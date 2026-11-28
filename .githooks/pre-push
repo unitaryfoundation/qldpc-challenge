@@ -1,0 +1,46 @@
+#!/bin/sh
+# Advisory pre-push hook: report the size of what is about to be pushed so that
+# oversized (often generated) files are visible before they land. Never blocks
+# the push; it only prints. See AGENTS.md "Compact by default".
+#
+# Enable once per clone: git config core.hooksPath .githooks
+
+# Resolve the base we are pushing against.
+BASE=${BASE:-origin/main}
+if git remote get-url upstream >/dev/null 2>&1; then
+    BASE=${BASE:-upstream/main}
+fi
+
+# Only report when there is a base to diff against.
+if ! git rev-parse --verify "$BASE" >/dev/null 2>&1; then
+    exit 0
+fi
+
+# Files added in this push (vs base), with sizes.
+ADDED=$(git diff --name-only --diff-filter=A "$BASE"...HEAD 2>/dev/null)
+if [ -z "$ADDED" ]; then
+    exit 0
+fi
+
+BIG=""
+TOTAL=0
+for f in $ADDED; do
+    if [ -f "$f" ]; then
+        sz=$(wc -c < "$f" 2>/dev/null | tr -d ' ')
+        TOTAL=$((TOTAL + sz))
+        if [ "$sz" -gt 102400 ]; then
+            BIG="$BIG  $f ($sz bytes)\n"
+        fi
+    fi
+done
+
+LINES=$(git diff --shortstat "$BASE"...HEAD 2>/dev/null | grep -oE '[0-9]+ insertion' | grep -oE '^[0-9]+' || echo 0)
+
+if [ -n "$BIG" ]; then
+    printf '\n[pre-push size report] added files over 100 KB:\n'
+    printf "$BIG"
+fi
+printf '[pre-push size report] %s added files, %s bytes, %s insertions (base %s)\n\n' \
+    "$(echo "$ADDED" | wc -l | tr -d ' ')" "$TOTAL" "${LINES:-0}" "$BASE"
+
+exit 0

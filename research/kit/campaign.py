@@ -1419,7 +1419,10 @@ class Ledger:
                 "consumed": {f: round(spent[f], 3) for f in shown},
                 "remaining": {f: round(budget[f] - spent.get(f, 0), 3) for f in budget},
             },
-            "experiments": self.experiments,
+            "experiments": [
+                {k: v for k, v in e.items() if k not in ("spent", "contract_hash")}
+                for e in self.experiments
+            ],
             # How well the cheap screen ordered this campaign's candidates
             # against the gate, per family. Rank correlation, not error: the
             # screen is a ranking instrument, and the only question a later
@@ -1596,6 +1599,9 @@ def write_summary(summary, path, *, validate=True):
         validate_summary(summary)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(summary, f, indent=2, sort_keys=True)
+        # Compact on disk: these files are machine-read (./qldpc screened /
+        # negatives) and committed, so whitespace is pure bloat. sort_keys
+        # keeps diffs stable.
+        json.dump(summary, f, sort_keys=True, separators=(",", ":"))
         f.write("\n")
     return path
