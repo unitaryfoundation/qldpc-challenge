@@ -47,8 +47,13 @@ import math
 import os
 import sys
 
+import numpy as np
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
+for _p in (_HERE, os.path.join(_HERE, "kit"), os.path.join(_ROOT, "verify")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 RUNG_LOG = os.path.join(_ROOT, "research", "audits", "sat-rungs.jsonl")
 WALLMAP = os.path.join(_ROOT, "research", "campaigns", "sat-2dlocal-wallmap-2026-11", "wallmap.json")
@@ -260,6 +265,124 @@ def show(wallmap, cell_filter=None):
         )
 
 
+# -- staging a SAT model as a candidate ------------------------------------------
+
+LOCALITY_CAPS = (("local-2d-single", 1, 4.0), ("local-2d-bilayer", 2, 7.0))
+DEFAULT_SOLVER = "CaDiCaL 1.9.5 via python-sat"
+
+
+def locality_class(coords, layers, supports):
+    """Return ``(class, interaction radius)`` by the verifier's caps, for the pre-check only.
+
+    The caps are ``verify/qldpc_verify.py``'s; the verifier's own reading is the one that counts.
+    """
+    pts = [tuple(c) for c in coords]
+
+    def diam(sup):
+        ps = [pts[q] for q in sup]
+        return max((math.dist(a, b) for a in ps for b in ps), default=0.0)
+
+    radius = max((diam(sup) for sup in supports), default=0.0)
+    for name, cap_layers, cap in LOCALITY_CAPS:
+        if layers <= cap_layers and radius <= cap + 1e-9:
+            return name, radius
+    return "unrestricted", radius
+
+
+def stage_model(
+    model_path, *, out_dir, authors, model_rel=None, solver=DEFAULT_SOLVER, trials=20_000, seed=7, notes="", gate=True
+):
+    """Stage the SAT model ``research/sat_rungs.py`` wrote at ``model_path`` as a candidate, and gate it.
+
+    The model file carries the instance (``spec``), the matrices, the grid
+    sites, and ``k``. The document gets the sites as its layout, the family
+    tag the board uses for these codes, and a recipe whose constructor is
+    ``local_sat.enumerate_local_sat_codes`` on ``model_rel``, the committed
+    path the model file will have (the campaign's ``models/`` directory), so
+    ``repro/<slug>.json`` round-trips once that file is in the tree. Returns
+    the record: the staged path, the pre-check reading, and the gate's
+    novelty block when ``gate`` is set.
+    """
+    from coordination import gate_and_record, unique_path
+    from submit import make_submission, save_submission
+
+    with open(model_path, encoding="utf-8") as f:
+        m = json.load(f)
+    spec = m["spec"]
+    HX, HZ = np.array(m["HX"], dtype=np.int8), np.array(m["HZ"], dtype=np.int8)
+    coords = [[float(x) for x in site] for site in m["sites"]]
+    n = HX.shape[1]
+    if len(coords) != n:
+        raise ValueError(f"{model_path}: {len(coords)} sites for {n} qubits")
+    layers = int(spec.get("layers", 1))
+    supports = [list(map(int, np.flatnonzero(r))) for r in HX] + [list(map(int, np.flatnonzero(r))) for r in HZ]
+    lc, r_meas = locality_class(coords, layers, supports)
+    w = int(max(HX.sum(1).max(), HZ.sum(1).max()))
+    side, G, t = spec.get("n_side"), spec.get("n_generators"), spec.get("t")
+    rung = f"{side}x{side}{'x' + str(layers) if layers != 1 else ''} G={G} w{spec.get('max_weight')} t={t}"
+    doc = make_submission(
+        HX,
+        HZ,
+        name=f"[[{n},{m['k']},?]] 2D-local SAT {rung}",
+        construction=(
+            f"2D-local SAT search (research/local_sat.py build_local_cnf through research/sat_rungs.py): {side}x{side} "
+            f"grid, {layers} layer(s), G={G} generators per side, max row weight {spec.get('max_weight')}, detects "
+            f"every Pauli error of weight <= {t}, anchor radius {spec.get('radius')}, solver {solver}. Qubit q sits "
+            f"at the layout coordinate with the same index. The distance is a witness-backed upper bound from the "
+            f"kit's search at {trials} trials."
+        ),
+        authors=authors,
+        family="local-sat-css",
+        confidence="upper_bound",
+        coordinates=coords,
+        layers=layers,
+        trials=trials,
+        seed=seed,
+        notes=notes or None,
+    )
+    d = doc["distance"]["d"]
+    doc["name"] = f"[[{n},{doc['k']},{d}]] 2D-local SAT {rung}"
+    os.makedirs(out_dir, exist_ok=True)
+    path = unique_path(os.path.join(out_dir, f"{n}-{doc['k']}-{d}.json"), doc)
+    recipe = {
+        "constructor": "local_sat.enumerate_local_sat_codes",
+        "params": {
+            "n_side": side,
+            "n_generators": G,
+            "max_weight": spec.get("max_weight"),
+            "t": t,
+            "radius": spec.get("radius"),
+            "layers": layers,
+            "model_path": model_rel or os.path.relpath(model_path, _ROOT),
+        },
+        "solver": solver,
+        "rung": rung,
+    }
+    save_submission(doc, path, spec=recipe)
+    rec = {
+        "rung": rung,
+        "staged": os.path.relpath(path, _ROOT),
+        "n": n,
+        "k": int(doc["k"]),
+        "d": d,
+        "w": w,
+        "locality_class_precheck": lc,
+        "interaction_radius": round(r_meas, 4),
+    }
+    if gate:
+        verdict, vpath = gate_and_record(path)
+        novelty = (verdict.get("gates") or {}).get("novelty") or {}
+        rec["gate"] = {
+            "passed": verdict.get("passed"),
+            "board_advancing": novelty.get("board_advancing"),
+            "dominated_by": novelty.get("dominated_by"),
+            "advances_by": novelty.get("advances_by"),
+            "cell": novelty.get("cell"),
+            "verdict": os.path.relpath(vpath, _ROOT),
+        }
+    return rec
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -277,7 +400,30 @@ def main(argv=None):
     s = sub.add_parser("show")
     s.add_argument("--rungs", nargs="*", default=[])
     s.add_argument("--cell", help="substring of the cell key, e.g. '7x7 r2 w6'")
+    st = sub.add_parser("stage", help="stage a sat_rungs.py model file as a candidate and gate it")
+    st.add_argument("model", nargs="+", help="model JSON files sat_rungs.py --out-dir wrote")
+    st.add_argument("--out-dir", required=True, help="staging directory for the candidates")
+    st.add_argument("--authors", nargs="+", default=["vprusso"])
+    st.add_argument("--model-rel", help="the committed path the model file will have (for a single model)")
+    st.add_argument("--solver", default=DEFAULT_SOLVER)
+    st.add_argument("--trials", type=int, default=20_000)
+    st.add_argument("--notes", default="")
+    st.add_argument("--no-gate", action="store_true")
     a = ap.parse_args(argv)
+    if a.cmd == "stage":
+        for path in a.model:
+            rec = stage_model(
+                path,
+                out_dir=a.out_dir,
+                authors=a.authors,
+                model_rel=a.model_rel if len(a.model) == 1 else None,
+                solver=a.solver,
+                trials=a.trials,
+                notes=a.notes,
+                gate=not a.no_gate,
+            )
+            print(json.dumps(rec, sort_keys=True))
+        return 0
     wm = build(a.rungs)
     if a.cmd == "build":
         os.makedirs(os.path.dirname(a.out), exist_ok=True)

@@ -116,3 +116,35 @@ def test_the_command_builds_and_shows(tmp_path, monkeypatch, capsys):
     assert wm["wallmap_version"] == 1 and wm["cells"][0]["frontier"]["min_sat_G"] == 10
     assert W.main(["show", "--cell", "5x5"]) == 0
     assert "5x5 r2 w4 t2" in capsys.readouterr().out
+
+
+def test_stage_packages_a_model_with_its_layout_and_recipe(tmp_path):
+    """A sat_rungs.py model becomes a staged candidate with the sites as its layout and the replay recipe beside it."""
+    import local_sat
+
+    side, G, w, t, radius = 4, 5, 6, 2, 2.0
+    found = None
+    for spec, HX, HZ in local_sat.enumerate_local_sat_codes(
+        side, G, w, t, radius, max_codes=1, seed=3, solver="cadical195"
+    ):
+        found = (spec, HX, HZ)
+        break
+    assert found is not None, "the 4x4 G=5 w6 t=2 instance is SAT ([[16,6,3]] lives there)"
+    spec, HX, HZ = found
+    model = tmp_path / "4x4_G5_w6_t2.json"
+    with open(model, "w", encoding="utf-8") as f:
+        json.dump({"spec": spec, "HX": HX.tolist(), "HZ": HZ.tolist(), "sites": spec["sites"], "k": 6}, f)
+    rec = W.stage_model(
+        str(model), out_dir=str(tmp_path / "stage"), authors=["tester"], model_rel="research/x/m.json", gate=False
+    )
+    assert rec["n"] == 16 and rec["k"] >= 6 and rec["d"] >= 3 and rec["locality_class_precheck"] == "local-2d-single"
+    staged = tmp_path / "stage" / os.path.basename(rec["staged"])
+    doc = json.loads(staged.read_text(encoding="utf-8"))
+    assert (
+        doc["family"] == "local-sat-css"
+        and doc["locality"]["layers"] == 1
+        and len(doc["locality"]["coordinates"]) == 16
+    )
+    recipe = json.loads((tmp_path / "stage" / (staged.name[:-5] + ".recipe.json")).read_text(encoding="utf-8"))
+    assert recipe["spec"]["constructor"] == "local_sat.enumerate_local_sat_codes"
+    assert recipe["spec"]["params"]["model_path"] == "research/x/m.json" and recipe["spec"]["rung"] == "4x4 G=5 w6 t=2"
