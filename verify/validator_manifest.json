@@ -20,7 +20,7 @@
     "verify/check_codes_format.py": "81e706322455a9becbbdd3f69d85f82ab25ea0bc5217f532c5e704d71737963e",
     "verify/check_pr_duplicates.py": "b2a6b824998396ee838678b5d6bd1097dc76437ac13b72f26b121c40d8263ea0",
     "verify/check_prose.py": "a57df8838493978ce3060b60900227586d96e620566bced14bf06fb8ff66b44a",
-    "verify/check_submission_scope.py": "8467e0ff489940576779f61fd9be9ab57154a2e0aa222a1b013dacd0e99059f7",
+    "verify/check_submission_scope.py": "e97938916ecd0d40908bdd2d64e09905fd5ffcaa241ec2d5cfc12aa920e25f73",
     "verify/check_tree_consistency.py": "c7dbb65399845158c2ad50aae44dc3b82f69f3b1e7892268d6d1c7398af8464e",
     "verify/check_validator_integrity.py": "ad6d47982ffcba9b57faa9ebc1b410c581a4f6a64b31c034a87ca5b1b78cd3dd",
     "verify/circuit_tools.py": "5dd0a2747508ec18425e56fbf42b2ca0f9a5b85bfedb4471a51cd1f56b402073",

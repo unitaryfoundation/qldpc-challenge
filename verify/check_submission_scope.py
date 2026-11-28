@@ -211,6 +211,14 @@ def main(argv):
     deleted = deleted_files(base, root)
     if added is None or deleted is None:
         return 1
+    # Size guard: research/ content that is too large bloats the repository.
+    size_problems = oversized_research(base, root)
+    if size_problems:
+        print("PR exceeds research/ size limits.")
+        print("Keep generated ledgers compact (see AGENTS.md, Compact by default).")
+        for path, reason in size_problems:
+            print("  %s: %s" % (path, reason))
+        return 1
     codes = [f for f in files if is_code_submission(f)]
     new_codes = [f for f in added if is_code_submission(f)]
     # A board entry is one file, codes/<slug>.json. A path nested under
@@ -283,6 +291,48 @@ def main(argv):
         return 1
     print("submission scope ok")
     return 0
+
+
+# Size guard for research/ content, where oversized generated ledgers bloat the
+# repository (the failure mode of the oversized campaign PRs). circuits/ and
+# codes/ are exempt: circuits/ legitimately carries multi-MB .stim files and
+# codes/ is capped at one entry per PR above.
+RESEARCH_FILE_BYTES_LIMIT = 200 * 1024
+RESEARCH_PR_ADDITIONS_LIMIT = 10000
+
+
+def oversized_research(base, root):
+    """Return (path, reason) pairs for research/ additions that are too large."""
+    problems = []
+    added = added_files(base, root) or []
+    research_added = [f for f in added if f.startswith("research/")]
+    for f in research_added:
+        fp = os.path.join(root, f)
+        if os.path.isfile(fp):
+            sz = os.path.getsize(fp)
+            if sz > RESEARCH_FILE_BYTES_LIMIT:
+                problems.append(
+                    (f, "file too large: %d bytes (limit %d)" % (sz, RESEARCH_FILE_BYTES_LIMIT))
+                )
+    try:
+        out = subprocess.check_output(
+            ["git", "diff", "--numstat", "%s...HEAD" % base], cwd=root, text=True
+        )
+    except Exception:
+        out = ""
+    total = 0
+    for line in out.splitlines():
+        parts = line.split("\\t")
+        if len(parts) < 3:
+            continue
+        a, _d, path = parts[0], parts[1], parts[2]
+        if path.startswith("research/") and a.isdigit():
+            total += int(a)
+    if total > RESEARCH_PR_ADDITIONS_LIMIT:
+        problems.append(
+            ("<research/>", "PR too large: %d research additions (limit %d)" % (total, RESEARCH_PR_ADDITIONS_LIMIT))
+        )
+    return problems
 
 
 if __name__ == "__main__":
