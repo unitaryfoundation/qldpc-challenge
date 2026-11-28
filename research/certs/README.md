@@ -61,7 +61,21 @@ solve (600 s by default), until the job budget is spent (four hours by
 default). Each entry runs in a subprocess
 under a hard wall clock of six solves plus five minutes, because the solver's
 own limit is advisory: CryptoMiniSat checks it between search rounds, and a
-442-qubit instance ran nine minutes past a 60 s limit in testing. Each entry
+442-qubit instance ran nine minutes past a 60 s limit in testing. The
+tropidist backend's `--time-limit` is advisory in the same way (its runs
+measured 2 to 2.5 times the limit, Fanerst/tropidist#2), so
+`research/certs/tropidist_certify.py` kills each solve at `1.1 x tlim + 5 s`
+and records the side as `TIMEOUT` with whatever the tool had written; the
+per-entry wall clock of two solves plus five minutes stays as the outer net
+(issue #7404). A kill at that wall clock is an expected outcome, not a fault
+(issue #7403): the sweep sends the certifier's process group SIGTERM, gives it
+five seconds, then SIGKILL, and prints one line to the run log naming the
+entry, the wall clock, and the signal that ended it (`<slug>: killed by wall
+clock after 4100 s (tropidist_certify); ended by SIGKILL ...`). The entry's
+attempt row says the same in its `note`, its outcome is `timeout`, and
+nothing of it is staged. A desktop may report the killed tool as a process
+that quit unexpectedly; that is the kill, and the run log line is the
+record of it. Each entry
 opened is one line of `attempts.jsonl`, committed to `main` by the workflow:
 
 | field | meaning |
@@ -93,7 +107,7 @@ author and the checks start on their own. The run's output directory (the
 staged certificates, `run.json`, the summary) is uploaded as a workflow
 artifact for 30 days whatever happens after the sweep, so a failed stage
 step or a closed PR loses no solving, and `stage` records what it copied in
-`staged.json`, which is what the PR body lists.
+`staged.json`, which is what the PR body lists. `run.json`, `summary.md` and `counts.txt` are rewritten after every entry and carry a `status` (`running`, `complete`, `stopped_by_budget`, `interrupted`), so a run cut short by Ctrl-C, SIGTERM or the job budget still leaves the tally of what it opened (issue #7406).
 
 ```
 uv run --extra research python research/certs/certify_sweep.py run --tlim 600 --job-seconds 14400

@@ -101,7 +101,10 @@ Useful flags:
   title, body file, branch, the remaining commands, the PR URL, or an
   error with a class and a stage) and move the human output to stderr,
   so a script drives the tool without parsing prose; with `--dry-run` the
-  record carries the full submission under `doc`;
+  record carries the full submission under `doc`. A run that leaves the flag
+  out while its stdout is not a terminal gets a one-line reminder on stderr
+  (`QLDPC_NO_JSON_TIP=1` silences it), and `./qldpc --help` lists the
+  subcommands that take the flag;
 - `--base-ref origin/main` start the submission branch from that ref and
   return to your current branch afterwards, so a loop of `--open-pr` runs
   from one checkout opens one independent PR per code;
@@ -556,6 +559,12 @@ codes. Goal: find a CSS qLDPC code that advances a frontier, and submit it.
    https://github.com/unitaryfoundation/qldpc-challenge.git && git fetch
    upstream) or pass BASE=<remote>/main. It must exit 0 before the push.
 
+   Run the full pre-submission check in one command instead of the steps
+   above: `./qldpc preflight` (or `./qldpc preflight --body-file <body.md>`)
+   runs the submission scope, ruff, family-tag consistency, board-marked
+   tests, and prose checks in order and exits non-zero on the first
+   failure.
+
    Enable the repository's local git hooks so the codes-format, prose, and
    validator-integrity checks run before each commit:
        git config core.hooksPath .githooks
@@ -568,7 +577,9 @@ codes. Goal: find a CSS qLDPC code that advances a frontier, and submit it.
    site, receipts, and decode is about 225 MB; add circuits/<slug> only for
    a circuit-tier PR. The recipe, and the cleanup rule (remove the worktree
    once the branch is pushed), are in AGENTS.md under "Worktrees" (issue
-   #6515).
+   #6515). Keep codes/ in the set: verify/check_certs.py binds certificates
+   to their entries and refuses to run in a checkout without it (issue
+   #7405).
 
 Report the [[n,k,d]], which track it advances, and that the distance held under
 deep re-verification.
@@ -652,6 +663,22 @@ interval `d_lower <= d <= d`. The gap is how much of the claim is unproven;
 a later witness below `d_lower` fails `verify/check_certs.py`, since one of
 the two is then wrong.
 
+A `formal` certificate (`verification.level: formal`) records a theorem in
+a Lean development and its replay recipe, and binds the theorem to this
+entry through `verification.checks_sha256`, the hash of the entry's exact
+matrix pair. The hash is of the presentation: a development that numbers
+the qubits in another order (QECLean's bivariate-bicycle complex interleaves
+them by group element where the board is block-major) has proved a theorem
+about a relabeled code, and `check_certs.py` refuses the certificate. A
+cited development therefore states its qubit numbering, and the
+certificate's note says how its definitions were checked against the entry:
+`research/formal/lean_binding.py check` decodes a development's `BitVec`
+literals and compares them with the entry row for row, `emit` generates the
+literals from `codes/<slug>.json` so a new development starts bound, and
+`relabel` writes the permutation between QECLean's numbering and the
+board's for a bivariate-bicycle entry (`research/formal/README.md`, issue
+#7254).
+
 ## Reproducing an entry
 
 Every board entry is self-verifying: anyone can run the trusted gate against `codes/<slug>.json` and re-check its structure, `k`, witnesses, layout and distance upper bound. `qldpc reproduce` re-runs the whole evidence chain instead of that one stage, and writes down what happened.
@@ -700,6 +727,21 @@ stages the verified document and prints the `pair` command to run.
 
 ## Tips
 
+The board memo. Every `./qldpc` command that compares a code with the board
+runs the verifier's structural pass over `codes/`, about 44 s on 3,900
+entries when nothing is memoized and about 2 s when it is. The verifier
+memoizes per entry on disk, keyed on the entry's bytes and the validator
+closure, and the CLI points that memo at one per-user directory,
+`$XDG_CACHE_HOME/qldpc/boardcache` or `~/.cache/qldpc/boardcache`, shared by
+every checkout and worktree on the machine, so only the first run on a
+machine is cold (issue #7381). `QLDPC_BOARD_CACHE=<dir>` overrides the
+location and an empty value turns the memo off; CI never uses it unless the
+job names a directory of its own.
+
+
+- Pre-submission: `./qldpc preflight` runs the scope, ruff, family-tag,
+  board-marked, and prose checks in one command. `scripts/prepush_check.sh`
+  does the same inside a clean worktree of HEAD.
 - Lint before pushing: `uv run ruff check .` and `uv run ruff format --check .`
   use the repository's pinned configuration (see `[tool.ruff]` in
   `pyproject.toml`). The CI job is advisory while the existing code is brought

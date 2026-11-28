@@ -66,6 +66,7 @@ sys.path.insert(0, os.path.join(_ROOT, "research", "audits"))
 # Reuse the site's computed-cell + Pareto-frontier helpers so the PR body
 # states exactly what the board will show (no drift between the two).
 import coordination  # noqa: E402
+import equivalence  # noqa: E402
 import frontier  # noqa: E402
 import frontier_history  # noqa: E402
 import gf2  # noqa: E402
@@ -916,14 +917,47 @@ def board_dedup(report, *, exclude=None):
     return {"checked": True, "match": None, "kind": None}
 
 
+def audit_wl_match(doc, dedup, *, root=None):
+    """Decide a WL-signature match with the permutation audit (issue #6186).
+
+    A dedup whose kind is a shared WL signature is handed to
+    ``equivalence.decide_pair`` against the entry it names; the record is
+    attached as ``dedup["audit"]`` and written under
+    ``research/candidates/equivalence/<slug>.equivalence.json`` (gitignored
+    working output, never part of the PR). Any other dedup is returned as is.
+    """
+    if not (dedup and dedup.get("match") and dedup.get("kind") == "WL signature"):
+        return dedup
+    root = root or _ROOT
+    try:
+        record = equivalence.decide_pair(doc, dedup["match"], root=root)
+    except Exception as e:  # noqa: BLE001 - the box falls back to the human rule
+        print(f"  note: permutation audit against {dedup['match']} skipped ({e})")
+        return dedup
+    dedup = dict(dedup, audit=record)
+    try:
+        out_dir = os.path.join(root, "research", "candidates", "equivalence")
+        os.makedirs(out_dir, exist_ok=True)
+        slug = os.path.splitext(os.path.basename(str(dedup["match"])))[0]
+        path = equivalence.save_record(
+            record, os.path.join(out_dir, f"candidate-vs-{slug}{equivalence.RECORD_SUFFIX}"))
+        print(f"  permutation audit against {dedup['match']}: {record.get('verdict')} "
+              f"({record.get('reason') or record.get('found_by')}); record -> {path}")
+    except OSError as e:
+        print(f"  note: equivalence record not written ({e})")
+    return dedup
+
+
 def _equivalence_box(dedup):
     """Return the equivalence checklist line, ticked only on evidence.
 
     No match on a checked board: ticked, and it says what was checked, so an
-    unedited draft passes the prose gate and --open-pr can succeed. A match,
-    or no board to check against: unticked, naming the entry, so the gate
-    holds the PR until a human has said in `provenance.notes` why this is a
-    different code.
+    unedited draft passes the prose gate and --open-pr can succeed. A WL match
+    the permutation audit decided (issue #6186): ticked with the separating
+    invariant, or unticked naming the exhibited permutation, which is a
+    duplicate to withdraw. A match the audit did not decide, or no board to
+    check against: unticked, naming the entry, so the gate holds the PR until
+    a human has said in `provenance.notes` why this is a different code.
     """
     if dedup and dedup.get("checked") and not dedup.get("match"):
         return _box(
@@ -932,6 +966,10 @@ def _equivalence_box(dedup):
             "fingerprint and WL signature, local-Hadamard images "
             "included: no equivalent entry",
         )
+    if dedup and dedup.get("audit"):
+        decided, text = equivalence.finding(dedup["audit"])
+        if decided is not None:
+            return _box(decided, text[0].upper() + text[1:])
     if dedup and dedup.get("match"):
         return _box(
             False,
@@ -1063,6 +1101,39 @@ def write_pr_body(slug, body):
 # ----------------------------------------------------------------------------
 # frontier comparison (reuses the site's own cell + Pareto logic)
 # ----------------------------------------------------------------------------
+# The board memo the CLI reads (issue #7381). verify/qldpc_verify.py memoizes
+# the structural pass per entry on disk, keyed on the entry's bytes, the
+# validator closure and the bytes of the entries it reads, so a hit is what a
+# fresh pass would compute whichever checkout wrote it. The verifier's own
+# default directory sits inside the checkout, so every new git worktree starts
+# cold: about 44 s over the board before any submission logic, a third of a
+# harness's 120 s budget. The CLI therefore points the memo at one per-user
+# directory outside any checkout, shared by every checkout and worktree on the
+# machine, unless the caller set QLDPC_BOARD_CACHE (an empty value turns the
+# memo off, as the test suite does) or CI is set (a runner is answered only by
+# a directory its job named; verify.yml does that itself).
+BOARD_MEMO_ENV = "QLDPC_BOARD_CACHE"
+COLD_BOARD_SECONDS = 10.0
+
+
+def _shared_board_memo_dir():
+    """Return the per-user memo directory: $XDG_CACHE_HOME/qldpc/boardcache, else ~/.cache/qldpc/boardcache."""
+    base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+    return os.path.join(base, "qldpc", "boardcache")
+
+
+def _default_board_memo():
+    """Point the verifier's memo at the shared directory, unless a caller or CI already chose.
+
+    Returns the directory it set, or None when it left the environment alone.
+    """
+    if os.environ.get(BOARD_MEMO_ENV) is not None or os.environ.get("CI"):
+        return None
+    path = _shared_board_memo_dir()
+    os.environ[BOARD_MEMO_ENV] = path
+    return path
+
+
 def _load_board_entries(quiet=False):
     """The board's current entries as the site sees them (verified, earned
     distance). Returns [] if the site builder cannot be imported or the board
@@ -1071,14 +1142,16 @@ def _load_board_entries(quiet=False):
     This runs a structural verification pass over ``codes/`` and is the
     single most expensive thing the CLI does. ``verify/qldpc_verify.py`` already
     memoizes it -- per entry, on disk, keyed by the entry bytes and the
-    validator closure digest -- so a warm checkout measures ~2 s here while a
-    cold one takes minutes. The memo lives inside the checkout, which means a
-    freshly created git worktree starts cold. Either way it used to print
-    nothing until it finished, so ``targets`` looked hung; twice on a harness
-    with a 120 s limit before these two lines existed. They go to stderr, which
-    keeps stdout clean for ``--json``, and report the measured time rather than
-    an estimate, because warm-versus-cold is a hundredfold difference and the
-    reader cannot otherwise tell which one they are paying.
+    validator closure digest -- so a warm memo measures ~2 s here while a
+    cold one takes about 44 s on 3,900 entries. The memo is the shared
+    per-user directory _default_board_memo names (issue #7381), so only the
+    first run on a machine is cold, not the first run in each worktree.
+    Either way it used to print nothing until it finished, so ``targets``
+    looked hung; twice on a harness with a 120 s limit before these lines
+    existed. They go to stderr, which keeps stdout clean for ``--json``, and
+    report the measured time rather than an estimate, because warm-versus-cold
+    is a twentyfold difference and the reader cannot otherwise tell which one
+    they are paying; a cold run also says where the memo is being written.
 
     ``quiet`` suppresses them for library callers that do their own reporting.
     """
@@ -1102,7 +1175,15 @@ def _load_board_entries(quiet=False):
         )
         return []
     if not quiet:
-        print(f"  loaded {_plural(len(entries), 'entry', 'entries')} in {time.time() - t0:.1f}s", file=sys.stderr)
+        took = time.time() - t0
+        print(f"  loaded {_plural(len(entries), 'entry', 'entries')} in {took:.1f}s", file=sys.stderr)
+        memo = os.environ.get(BOARD_MEMO_ENV)
+        if took >= COLD_BOARD_SECONDS and memo:
+            print(
+                f"  (cold memo: the reports were written to {memo}, which every checkout and "
+                "worktree on this machine reads, so the next run here is seconds)",
+                file=sys.stderr,
+            )
     return entries
 
 
@@ -1486,7 +1567,11 @@ def _peer_audit_check(doc, report, args, res, slug):
     if staged:
         print(f"  the verified document was staged at {staged} for the audit")
         res["staged"] = staged
-    res["error"] = {"stage": "peer-audit", "message": "; ".join(problems)}
+    hint = (
+        f"Run: {peer_audit.pair_command(staged or '<candidate>.json', trials=trials, pair_depth=pair_depth)}, "
+        f"then re-run submit with --peer-audit peer-audit.json"
+    )
+    res["error"] = {"stage": "peer-audit", "message": "; ".join(problems), "hint": hint}
     return 1
 
 
@@ -1614,7 +1699,12 @@ def _revision_check(doc, report, args, res, slug=None):
     print("\nsubmission refused; nothing written to the board:")
     for p in problems:
         print(f"  {p}")
-    res["error"] = {"stage": "revision", "class": "revision", "message": "; ".join(problems)}
+    res["error"] = {
+        "stage": "revision",
+        "class": "revision",
+        "message": "; ".join(problems),
+        "hint": "re-run with --slug %s" % _suggested_slug_doc(slug, out_dir),
+    }
     return 1
 
 
@@ -1666,8 +1756,136 @@ def _frontier_check(doc, report, args, res):
     print("\nsubmission refused; nothing written to the board:")
     for p in problems:
         print(f"  {p}")
-    res["error"] = {"stage": "frontier", "message": "; ".join(problems)}
+    res["error"] = {
+        "stage": "frontier",
+        "message": "; ".join(problems),
+        "hint": "re-run submit with --allow-non-frontier to file it as a non-frontier record",
+    }
     return 1
+
+
+def _fmt_hours(h):
+    """Format a number of hours for the note: 2 significant figures, no trailing zeros."""
+    return f"{float(h):.2g}" if float(h) < 10 else f"{float(h):.0f}"
+
+
+def note_stub(doc, report, args, slug):
+    """Return the Markdown of the note stub ``qldpc submit`` stages without --note-file.
+
+    Every section of notes/TEMPLATE.md is present, seeded from what the run
+    already knows (issue #7384): the header's one-line description from
+    --name, then the construction text; the track cell the verifier computed;
+    the search budget the --budget-* flags or --budget-json recorded under
+    provenance.search_budget (candidates screened, RIS trials per side, the
+    harness, compute, model tokens) in "What was searched"; and the witness
+    ladder of each side (the found weight, the samples it was found at and
+    survived, the tool and seeds) in "Evidence trail". What the run cannot
+    know stays a TODO line, so the author edits measured numbers instead of
+    writing them from scratch, and a TODO left in is visible at review.
+    """
+    n, k, d = doc["n"], doc["k"], doc["distance"]["d"]
+    prov = doc.get("provenance") or {}
+    comp = (report or {}).get("computed") or {}
+    construction = (prov.get("construction") or getattr(args, "construction", "") or "").strip()
+    name = (getattr(args, "name", "") or "").strip()
+    if name and name != f"[[{n},{k},{d}]]":
+        headline = name
+    elif construction and construction != "contributed via qldpc submit":
+        headline = construction.split(". ")[0].split("; ")[0][:90].rstrip(" .")
+    else:
+        headline = "submitted via qldpc submit"
+    family = doc.get("family") or (getattr(args, "family", "") or "").strip() or "TODO"
+    model = (prov.get("model") or "").strip() or "TODO"
+    harness = (prov.get("harness") or "").strip() or "TODO"
+    authors = " ".join(prov.get("authors") or getattr(args, "authors", []) or []) or "TODO"
+    w = comp.get("max_check_weight")
+    if w is None:
+        rows = [r for side in ("X", "Z") for r in ((doc.get("checks") or {}).get(side) or [])]
+        w = max((len(r) for r in rows), default="TODO")
+    cell = ""
+    if comp.get("weight_class") and comp.get("locality_class"):
+        cell = f"Track cell as the verifier computed it: {comp['weight_class']} x {comp['locality_class']}.\n"
+
+    # What was searched: the recorded budget, one sentence per figure.
+    budget = prov.get("search_budget") or {}
+    searched = []
+    if budget.get("candidates_screened") is not None:
+        searched.append(f"{int(budget['candidates_screened']):,} candidates were built and screened before this one.")
+    if budget.get("ris_trials_per_side") is not None:
+        searched.append(f"Screening ran to {int(budget['ris_trials_per_side']):,} RIS trials per side at the deepest.")
+    if budget.get("tool"):
+        searched.append(f"Search harness: {budget['tool']}.")
+    compute = []
+    if budget.get("cpu_hours") is not None:
+        compute.append(f"{_fmt_hours(budget['cpu_hours'])} CPU core-hours")
+    if budget.get("gpu_hours") is not None:
+        compute.append(f"{_fmt_hours(budget['gpu_hours'])} GPU-hours")
+    if budget.get("wall_clock_hours") is not None:
+        compute.append(f"{_fmt_hours(budget['wall_clock_hours'])} h of wall clock")
+    if compute:
+        searched.append("Compute: " + ", ".join(compute) + ".")
+    if budget.get("llm_tokens"):
+        toks = ", ".join(f"{m} {int(t):,}" for m, t in sorted(budget["llm_tokens"].items()))
+        searched.append(f"Model tokens: {toks}.")
+    if budget.get("notes"):
+        searched.append(f"Budget notes: {budget['notes']}")
+    searched.append(
+        "TODO: the constructions tried, the sweep's parameter ranges, the screening method, and the seeds."
+        if searched
+        else "TODO: constructions, sweep sizes, screening method, trial counts, seeds."
+    )
+
+    # Evidence trail: the witness ladder per side, from the document itself.
+    evidence = []
+    exact = False
+    for side, rec in (doc.get("distance") or {}).items():
+        if not isinstance(rec, dict) or "value" not in rec:
+            continue
+        conf = rec.get("confidence", "upper_bound")
+        exact = exact or conf == "exact"
+        line = f"{side} side: d_{side} {'=' if conf == 'exact' else '<='} {rec['value']} ({conf})"
+        wit = rec.get("witness")
+        if isinstance(wit, list) and wit:
+            line += f"; lightest logical found has weight {len(wit)}"
+        wp = rec.get("witness_provenance") or {}
+        found, survived = wp.get("found_at_samples"), wp.get("survived_samples")
+        if found is not None:
+            line += f", found at {int(found):,} samples"
+            if survived is not None:
+                line += f" and survived {int(survived):,}"
+        if wp.get("tool"):
+            seeds = f", seeds {', '.join(str(x) for x in wp['seeds'])}" if wp.get("seeds") else ""
+            line += f" ({wp['tool']}{seeds})"
+        evidence.append(line + ".")
+    evidence.append(
+        f"The claim d = {d} is certified exact."
+        if exact
+        else f"The claim d = {d} is a witness-backed upper bound, not an exact value."
+    )
+    evidence.append("TODO: near-miss candidates that collapsed under the same ladder, with their trial counts.")
+
+    tools = f"Authors: {authors}. Model: {model}. Harness: {harness}. Max check weight: {w}."
+    if budget.get("tool"):
+        tools += f" Search harness: {budget['tool']}."
+    else:
+        tools += "\nTODO: tooling used (kit modules, accelerators, decoders)."
+    repro = (
+        f"Construction: {construction}.\n" if construction and construction != "contributed via qldpc submit" else ""
+    ) + "TODO: exact parameters or a committed script path to rebuild H_X and H_Z."
+
+    return (
+        f"# [[{n},{k},{d}]] \u2014 {headline}\n\n"
+        "## Direction & hypothesis\n\n"
+        f"Family: {family}. Construction: {construction or 'TODO'}.\n"
+        f"{cell}"
+        "TODO: why this cell and this construction looked like an opening.\n\n"
+        "## What was searched\n\n" + "\n".join(searched) + "\n\n"
+        "## Evidence trail\n\n" + "\n".join(evidence) + "\n\n"
+        "## Dead ends\n\n"
+        "TODO: families or approaches that screened well and collapsed, with numbers.\n\n"
+        "## Tools\n\n" + tools + "\n\n"
+        "## Reproduction\n\n" + repro + "\n"
+    )
 
 
 def cmd_submit(args):
@@ -1720,6 +1938,7 @@ def cmd_submit(args):
             "stage": "verify",
             "message": "verification failed",
             "failed_checks": [{"check": c["check"], "detail": c["detail"]} for c in report["checks"] if not c["ok"]],
+            "hint": "fix the failed checks above, then re-run submit",
         }
         return 1
     n, k, d = doc["n"], doc["k"], doc["distance"]["d"]
@@ -1744,6 +1963,25 @@ def cmd_submit(args):
     rc = _frontier_check(doc, report, args, res)
     if rc:
         return rc
+    # --open-pr ships the note with the entry, so a note that still carries TODO
+    # placeholders must stop the run before anything is written: drafting
+    # scaffolding is replaced before review (AGENTS.md). The auto-staged stub is
+    # all placeholders, so --open-pr needs a finished --note-file.
+    if args.open_pr and not args.dry_run:
+        stub_here = not args.note_file and os.path.abspath(args.out) == os.path.join(os.path.abspath(_ROOT), "codes")
+        if args.note_file:
+            with open(args.note_file, encoding="utf-8") as f:
+                todos = [i + 1 for i, line in enumerate(f) if re.search(r"\bTODO\b", line)]
+            where = f"{args.note_file} still has TODO placeholders (lines {', '.join(map(str, todos[:10]))})" if todos else ""
+        elif stub_here:
+            where = "no --note-file given, and --open-pr would ship the auto-staged TODO stub"
+        else:
+            where = ""
+        if where:
+            msg = f"{where}; write the note (see notes/TEMPLATE.md) and re-run with --open-pr"
+            print(f"\n{msg}")
+            res["error"] = {"stage": "note", "message": msg}
+            return 1
     out = os.path.join(args.out, f"{slug}.json")
     circuits_dir = os.path.join(os.path.dirname(os.path.abspath(args.out)), "circuits", slug)
     if not args.dry_run and not args.force:
@@ -1802,12 +2040,32 @@ def cmd_submit(args):
             f.write(note_md)
         print(f"  wrote {note_out}")
     else:
-        print(
-            "\n  note: no --note-file given. Submissions should ship a "
-            "research note\n  (notes/{}.md) — the search story, sweep "
-            "sizes, ladder, dead ends.\n  See notes/TEMPLATE.md; the site "
-            "renders it beside your code.".format(slug)
-        )
+        # Auto-stage a minimal note stub so a one-command submission still
+        # ships a notes/<slug>.md (makes submission simple for models/harnesses).
+        # The stub carries the required [[n,k,d]] header and placeholder
+        # sections; the author replaces them before review. Only write into the
+        # repo's notes/ when submitting to the repo's own codes/ (a real
+        # submission); otherwise just warn, so tests and custom --out runs do
+        # not pollute the tree.
+        if os.path.abspath(args.out) == os.path.join(os.path.abspath(_ROOT), "codes"):
+            note_out = os.path.join(_ROOT, "notes", f"{slug}.md")
+            os.makedirs(os.path.dirname(note_out), exist_ok=True)
+            stub = note_stub(doc, report, args, slug)
+            with open(note_out, "w", encoding="utf-8", newline="\n") as f:
+                f.write(stub)
+            print(
+                "\n  note: no --note-file given; staged a minimal stub at "
+                "{}\n  (replace the TODO sections before review; see "
+                "notes/TEMPLATE.md).".format(note_out)
+            )
+            res["note_stub"] = True
+        else:
+            print(
+                "\n  note: no --note-file given. Submissions should ship a "
+                "research note\n  (notes/{}.md) — the search story, sweep "
+                "sizes, ladder, dead ends.\n  See notes/TEMPLATE.md; the site "
+                "renders it beside your code.".format(slug)
+            )
 
     res["note_path"] = note_out
     res["stage"] = "draft"
@@ -1815,7 +2073,8 @@ def cmd_submit(args):
     # run is writing into the board's own directory the dedup is told to skip it:
     # the question the equivalence box asks is whether some OTHER entry already
     # carries this code, and the file this run just added is not an answer to it.
-    args._dedup = board_dedup(report, exclude=_self_entry_name(args.out, out))
+    args._dedup = audit_wl_match(doc, board_dedup(
+        report, exclude=_self_entry_name(args.out, out)))
     title = pr_title(n, k, d, _descriptor(args))
     body_file = write_pr_body(slug, pr_body(doc, report, args, out, note_out))
     branch = f"submit-{slug}"
@@ -1983,6 +2242,402 @@ def open_pr(
         "(gh pr edit)."
     )
     return 0
+
+
+# ---------------------------------------------------------------------------
+# submit-batch (issue #7449): the bulk path as one command. Each candidate is
+# run through `submit` with the shared flags (the argument list is parsed by
+# the real parser, so the defaults are submit's), and the PR is opened by
+# `open_pr` only after the batch has checked the result against what it has
+# already filed. A dropped or refused candidate costs nothing beyond its own
+# search; an --open-pr failure stops the batch, because the files it wrote are
+# then in the working tree unfiled and the next PR must not carry them.
+
+BATCH_DROPPED = ("duplicate", "parameter-tie")
+BATCH_OK = ("filed", "written", "dry-run") + BATCH_DROPPED
+_BATCH_REFUSAL_STAGES = ("verify", "frontier", "peer-audit", "revision", "structure")
+_BATCH_SUBMIT_KEYS = (
+    "stage",
+    "slug",
+    "n",
+    "k",
+    "d",
+    "code_type",
+    "score",
+    "earned_distance",
+    "code_path",
+    "note_path",
+    "note_stub",
+    "circuits_dir",
+    "body_file",
+    "title",
+    "branch",
+    "novelty",
+    "dedup",
+    "revision",
+    "next_steps",
+    "would_write",
+    "would_refuse",
+)
+
+
+def _batch_paths(items):
+    """Expand files, directories, and globs into candidate paths, in the order given, without repeats."""
+    out = []
+    for item in items:
+        hits = sorted(glob.glob(item)) if any(ch in item for ch in "*?[") else [item]
+        for hit in hits:
+            if os.path.isdir(hit):
+                for name in sorted(os.listdir(hit)):
+                    if name.endswith((".json", ".npz")) and not name.endswith((".verdict.json", ".preflight.json")):
+                        out.append(os.path.join(hit, name))
+            else:
+                out.append(hit)
+    seen, uniq = set(), []
+    for path in out:
+        key = os.path.abspath(path)
+        if key not in seen:
+            seen.add(key)
+            uniq.append(path)
+    return uniq
+
+
+def _batch_identity(HX, HZ, draft):
+    """Return the fingerprint and WL-signature sets the gate recognizes a candidate by.
+
+    A CSS candidate gets the oracle's matrix identity. A stabilizer draft gets
+    the identity of its packaged document when it passes the structural
+    checks, and otherwise its symplectic fingerprint alone (the WL signature
+    is a CSS object), so a draft the batch will rebuild is still deduplicated.
+    """
+    import dedup_oracle
+
+    if isinstance(draft, dict) and draft.get("code_type") == "stabilizer":
+        ident, _fails = dedup_oracle.identity_doc(draft)
+        if ident is not None:
+            return ident
+        import hashlib
+
+        S = np.concatenate([np.asarray(HX, dtype=np.int8) % 2, np.asarray(HZ, dtype=np.int8) % 2], axis=1)
+        fp = hashlib.sha256(gf2.rref(S)[0].tobytes()).hexdigest()[:16]
+        return {
+            "n": int(S.shape[1] // 2),
+            "fingerprint": fp,
+            "signature": None,
+            "fingerprints": {fp},
+            "signatures": set(),
+        }
+    return dedup_oracle.identity_matrices(HX, HZ)
+
+
+def _batch_index(args):
+    """Return the board (and with --against-open-prs the open pull requests) as the dedup oracle indexes them."""
+    import dedup_oracle
+
+    return dedup_oracle.combined_index(
+        include_board=True, include_open_prs=bool(args.against_open_prs), open_pr_limit=args.open_pr_limit
+    )
+
+
+def _batch_submit_argv(args, path):
+    """Return the `submit` argument list for one candidate of the batch."""
+    argv = [
+        "submit",
+        path,
+        "--authors",
+        *args.authors,
+        "--out",
+        args.out,
+        "--trials",
+        str(args.trials),
+        "--fast-trials",
+        str(args.fast_trials),
+        "--seed",
+        str(args.seed),
+        "--json",
+    ]
+    if not args.circuit:
+        argv.append("--no-circuit")
+    if args.dry_run:
+        argv.append("--dry-run")
+    if args.base_ref:
+        argv += ["--base-ref", args.base_ref]
+    for flag in ("anonymous", "allow_non_frontier", "force"):
+        if getattr(args, flag, False):
+            argv.append("--" + flag.replace("_", "-"))
+    for flag in ("model", "harness", "construction", "family"):
+        value = getattr(args, flag, "")
+        if value:
+            argv += ["--" + flag, value]
+    if args.note_dir:
+        stem = os.path.splitext(os.path.basename(path))[0]
+        note = os.path.join(args.note_dir, stem + ".md")
+        if os.path.exists(note):
+            argv += ["--note-file", note]
+    return argv
+
+
+def _batch_weight(record):
+    """Return the check weight of the code a submit run produced, from its document or its written file."""
+    doc = record.get("doc")
+    if doc is None and record.get("code_path"):
+        try:
+            with open(record["code_path"], encoding="utf-8") as f:
+                doc = json.load(f)
+        except (OSError, ValueError):
+            return None
+    if not isinstance(doc, dict):
+        return None
+    checks = doc.get("checks") or {}
+    if doc.get("code_type") == "stabilizer":
+        weights = [len(set(g.get("X", [])) | set(g.get("Z", []))) for g in checks.get("S", [])]
+    else:
+        weights = [len(r) for r in list(checks.get("X", [])) + list(checks.get("Z", []))]
+    return max(weights) if weights else None
+
+
+def _batch_discard(record):
+    """Remove what a submit run wrote for a candidate the batch then dropped."""
+    import shutil
+
+    removed = []
+    for key in ("code_path", "note_path"):
+        path = record.get(key)
+        if path and os.path.isfile(path):
+            os.remove(path)
+            removed.append(path)
+    circuits = record.get("circuits_dir")
+    if circuits and os.path.isdir(circuits):
+        shutil.rmtree(circuits)
+        removed.append(circuits)
+    return removed
+
+
+def _batch_run_submit(args, row):
+    """Run `submit` for one candidate; return (exit code, its result record)."""
+    argv = _batch_submit_argv(args, row["path"])
+    try:
+        sub_args = build_parser().parse_args(argv)
+    except SystemExit as e:
+        return 2, {"error": {"stage": "usage", "message": f"submit {' '.join(argv[1:])}: exit {e.code}"}}
+    try:
+        rc = cmd_submit(sub_args)
+    except SystemExit as e:
+        code = e.code
+        if isinstance(code, str):
+            _result(sub_args)["error"] = {"stage": "usage", "message": code}
+            rc = 2
+        else:
+            rc = 0 if code is None else int(code)
+    return (0 if rc is None else int(rc)), _result(sub_args)
+
+
+def _batch_table(rows):
+    """Return the human summary, one line per candidate."""
+    lines = []
+    for row in rows:
+        what = row.get("pr_url") or row.get("slug") or ""
+        if row["status"] in BATCH_DROPPED:
+            dup = row.get("duplicate_of") or {}
+            what = "same as " + str(dup.get("path") or dup.get("name") or "?")
+            if dup.get("kind") == "wl":
+                what += " (probable permutation)"
+            elif dup.get("kind") == "parameters":
+                what += " on (n, k, d, w)"
+        elif row["status"] in ("refused", "error"):
+            err = row.get("error") or {}
+            what = f"{err.get('stage', 'error')}: {err.get('message', '')}"[:160]
+        lines.append(f"  {row['status']:<14} {row['path']}  {what}")
+    return "\n".join(lines)
+
+
+def cmd_submit_batch(args):
+    import contextlib
+    from collections import Counter
+
+    res = _result(args)
+    res["stage"] = "load"
+    args.authors = validate_authors(args.authors, args.anonymous)
+    paths = _batch_paths(args.candidates)
+    if not paths:
+        raise SystemExit("submit-batch: no candidate files (.npz or .json) found in " + ", ".join(args.candidates))
+    quiet = contextlib.redirect_stdout(sys.stderr) if args.json else contextlib.nullcontext()
+    say = (lambda msg: print(msg, file=sys.stderr, flush=True)) if args.json else (lambda msg: print(msg, flush=True))
+
+    # 1. load every candidate and compute the identity the gate would see
+    rows, loaded = [], []
+    for path in paths:
+        row = {"path": path, "status": None}
+        rows.append(row)
+        try:
+            HX, HZ, _coords, draft = load_checks(path)
+            ident = _batch_identity(HX, HZ, draft)
+        except SystemExit as e:
+            row.update(status="error", error={"stage": "load", "message": str(e)})
+            continue
+        except Exception as e:  # noqa: BLE001 - one bad file must not end the batch
+            row.update(status="error", error={"stage": "load", "message": f"{type(e).__name__}: {e}"})
+            continue
+        row["n"] = ident.get("n")
+        row["fingerprint"] = ident.get("fingerprint")
+        if isinstance(draft, dict):
+            row["claimed"] = {"k": draft.get("k"), "d": (draft.get("distance") or {}).get("d")}
+        loaded.append((row, ident))
+    say(f"submit-batch: {len(paths)} candidate(s), {len(loaded)} loaded")
+
+    # 2. dedup inside the batch (same code first, then probable permutations), then against the board
+    res["stage"] = "dedup"
+    by_fp, by_sig = {}, {}
+    for row, ident in loaded:
+        first = next((by_fp[fp] for fp in ident["fingerprints"] if fp in by_fp), None)
+        kind = "exact"
+        if first is None and not args.keep_wl_matches:
+            first = next((by_sig[sg] for sg in ident["signatures"] if sg in by_sig), None)
+            kind = "wl"
+        if first is not None:
+            row.update(status="duplicate", duplicate_of={"path": first["path"], "kind": kind})
+            continue
+        for fp in ident["fingerprints"]:
+            by_fp.setdefault(fp, row)
+        for sg in ident["signatures"]:
+            by_sig.setdefault(sg, row)
+    survivors = [(row, ident) for row, ident in loaded if row["status"] is None]
+    if survivors:
+        import dedup_oracle
+
+        with quiet:
+            index = _batch_index(args)
+        for row, ident in survivors:
+            hit = dedup_oracle.check(ident, index)
+            if hit["exact"]:
+                e = hit["exact"][0]
+                row.update(
+                    status="duplicate",
+                    duplicate_of={"name": e["name"], "source": e["source"], "pr": e.get("pr"), "kind": "exact"},
+                )
+            elif hit["wl"]:
+                row["wl_matches"] = [{"name": e["name"], "source": e["source"], "pr": e.get("pr")} for e in hit["wl"]]
+    dropped = sum(1 for row in rows if row["status"] == "duplicate")
+    say(f"  dedup: {dropped} duplicate(s) dropped, {sum(1 for r in rows if r['status'] is None)} to gate")
+
+    # 3. gate and file, one candidate at a time
+    res["stage"] = "submit"
+    filed_axes, filed_slugs = {}, {}
+    stopped = False
+    for row, _ident in loaded:
+        if row["status"] is not None:
+            continue
+        if stopped:
+            row["status"] = "not-run"
+            continue
+        say(f"\n== {row['path']}")
+        with quiet:
+            rc, rec = _batch_run_submit(args, row)
+        row["submit"] = {key: rec.get(key) for key in _BATCH_SUBMIT_KEYS if key in rec}
+        if rc != 0:
+            err = rec.get("error") or {"stage": rec.get("stage"), "message": f"exit {rc}"}
+            row["error"] = err
+            row["status"] = "refused" if err.get("stage") in _BATCH_REFUSAL_STAGES else "error"
+            continue
+        slug = rec.get("slug")
+        row.update(slug=slug, n=rec.get("n"), k=rec.get("k"), d=rec.get("d"), w=_batch_weight(rec))
+        axes = (row["n"], row["k"], row["d"], row["w"])
+        if axes in filed_axes and not args.keep_parameter_ties:
+            row["removed"] = [] if args.dry_run else _batch_discard(rec)
+            row.update(
+                status="parameter-tie",
+                duplicate_of={"path": filed_axes[axes], "kind": "parameters", "axes": list(axes)},
+            )
+            continue
+        if slug in filed_slugs:
+            row["removed"] = [] if args.dry_run else _batch_discard(rec)
+            row.update(
+                status="error",
+                error={
+                    "stage": "slug",
+                    "message": f"slug {slug} was already used in this batch by {filed_slugs[slug]} "
+                    "(a distinct code with the same n, k, d)",
+                    "hint": f"./qldpc submit {row['path']} ... --slug {slug}-b",
+                },
+            )
+            continue
+        filed_axes.setdefault(axes, row["path"])
+        filed_slugs.setdefault(slug, row["path"])
+        if args.dry_run:
+            row["status"] = "dry-run"
+            continue
+        if not args.open_pr:
+            row["status"] = "written"
+            row["next_steps"] = rec.get("next_steps")
+            continue
+        with quiet:
+            rc = open_pr(
+                slug,
+                rec["code_path"],
+                rec.get("note_path"),
+                rec.get("title"),
+                rec.get("body_file"),
+                root=_ROOT,
+                circuits_dir=rec.get("circuits_dir"),
+                pr_author=rec.get("pr_author"),
+                base_ref=rec.get("base_ref"),
+                res=rec,
+            )
+        if rc != 0:
+            row["status"] = "error"
+            row["error"] = rec.get("error") or {"stage": "open-pr", "message": f"exit {rc}"}
+            written = (rec.get("code_path"), rec.get("note_path"), rec.get("circuits_dir"))
+            row["unfiled_files"] = [path for path in written if path]
+            stopped = True
+            continue
+        row.update(status="filed", pr_url=rec.get("pr_url"), pr_number=rec.get("pr_number"), branch=rec.get("branch"))
+
+    # 4. the summary
+    counts = Counter(row["status"] for row in rows)
+    res.update(
+        stage="done",
+        candidates=rows,
+        counts=dict(sorted(counts.items())),
+        filed=[row["pr_url"] for row in rows if row.get("pr_url")],
+        stopped_early=stopped,
+        settings={
+            "circuit": bool(args.circuit),
+            "trials": args.trials,
+            "fast_trials": args.fast_trials,
+            "base_ref": args.base_ref or None,
+            "open_pr": bool(args.open_pr),
+            "dry_run": bool(args.dry_run),
+            "against_open_prs": bool(args.against_open_prs),
+        },
+    )
+    bad = [row for row in rows if row["status"] not in BATCH_OK]
+    if stopped:
+        unfiled = [p for row in rows for p in row.get("unfiled_files", [])]
+        res["error"] = {
+            "stage": "open-pr",
+            "message": "a pull request could not be opened; the batch stopped so the next PR would not carry "
+            "the files already written",
+            "unfiled_files": unfiled,
+            "hint": "finish that candidate's steps by hand (its error names the command), then re-run the batch "
+            "on the candidates marked not-run",
+        }
+    elif bad:
+        res["error"] = {
+            "stage": "submit",
+            "message": f"{len(bad)} of {len(rows)} candidate(s) were refused or failed; see candidates[].error",
+        }
+    rc = 1 if (bad or stopped) else 0
+    res.update(ok=rc == 0, exit_code=rc)  # what _run_json would add; the summary file carries it in either mode
+    if args.summary_file:
+        with open(args.summary_file, "w", encoding="utf-8") as f:
+            json.dump(res, f, indent=1, default=str)
+            f.write("\n")
+        say(f"  summary written to {args.summary_file}")
+    summary = ", ".join(f"{v} {k}" for k, v in sorted(counts.items()))
+    say(f"\nsubmit-batch: {len(rows)} candidate(s): {summary}")
+    if not args.json:
+        print(_batch_table(rows))
+    return rc
 
 
 def _history_is_shallow(root):
@@ -2199,6 +2854,7 @@ def _recent_code_rows(days, family):
         cwd=_ROOT,
         capture_output=True,
         text=True,
+        check=False,
     )
     rows, date = [], ""
     for line in r.stdout.splitlines():
@@ -3438,15 +4094,116 @@ def cmd_reproduce(args):
     return 1 if failed else 0
 
 
-def main(argv=None):
-    # Windows consoles default to a legacy code page, and the summaries print
-    # "≤" (d <= 12, weight ≤ 6). Without this the run dies in the final print,
-    # after the search and the verification have already succeeded.
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure") and (stream.encoding or "").lower().replace("-", "") != "utf8":
-            stream.reconfigure(encoding="utf-8", errors="replace")
+def cmd_preflight(args):
+    """Run the cheap pre-submission checks and exit non-zero on the first failure.
 
-    p = argparse.ArgumentParser(prog="qldpc", description="qLDPC challenge submission tool")
+    The checks are: submission scope, ruff, family tag, board tests, prose.
+    """
+    import subprocess as _sp
+
+    base = args.base_ref or ""
+    if not base:
+        # prefer upstream/main when available, fall back to origin/main
+        # (mirroring verify/prepush_prose_check.sh). Refuse, rather than
+        # silently diff against a fork's stale main, when there is no
+        # upstream remote and origin is not the canonical repository.
+        try:
+            _sp.run(["git", "remote", "get-url", "upstream"], check=True, capture_output=True, cwd=_ROOT)
+            base = "upstream/main"
+        except Exception:
+            origin_url = ""
+            try:
+                r = _sp.run(
+                    ["git", "remote", "get-url", "origin"],
+                    check=True, capture_output=True, text=True, cwd=_ROOT,
+                )
+                origin_url = (r.stdout or "").strip()
+            except Exception:
+                origin_url = ""
+            canonical = "unitaryfoundation/qldpc-challenge"
+            if canonical not in origin_url:
+                print("ERROR: no upstream remote, and origin is not the canonical repository:", file=sys.stderr)
+                print("       %s" % (origin_url or "(none)"), file=sys.stderr)
+                print("       Add the canonical repository as a remote and fetch it:", file=sys.stderr)
+                print(
+                    "         git remote add upstream https://github.com/unitaryfoundation/qldpc-challenge.git",
+                    file=sys.stderr,
+                )
+                print("         git fetch upstream", file=sys.stderr)
+                print("       or pass --base-ref <remote>/main explicitly.", file=sys.stderr)
+                raise SystemExit(2)
+            base = "origin/main"
+    # verify the base ref exists before degrading behavior on it
+    if not _sp.run(
+        ["git", "rev-parse", "--verify", "--quiet", base],
+        cwd=_ROOT, capture_output=True, check=False,
+    ).returncode == 0:
+        print("ERROR: base ref '%s' not found; fetch or pass --base-ref <ref>." % base, file=sys.stderr)
+        raise SystemExit(2)
+
+    def run(label, cmd):
+        print(f"== {label} ==")
+        r = _sp.run(cmd, cwd=_ROOT, check=False)
+        if r.returncode != 0:
+            print(f"preflight: FAILED at {label}", file=sys.stderr)
+            raise SystemExit(r.returncode)
+
+    run(
+        "submission scope",
+        ["uv", "run", "--frozen", "python", "verify/check_submission_scope.py", "--root", _ROOT, "--base", base],
+    )
+
+    # ruff on added Python files
+    out = _sp.run(
+        ["git", "diff", "--name-only", "--no-renames", "--diff-filter=A", "-z", f"{base}...HEAD", "--", "*.py"],
+        cwd=_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    added = [f for f in out.stdout.split("\x00") if f]
+    if added:
+        run("ruff check", ["uv", "run", "--frozen", "--only-group", "dev", "ruff", "check", *added])
+        run("ruff format", ["uv", "run", "--frozen", "--only-group", "dev", "ruff", "format", "--check", *added])
+
+    run(
+        "family-tag consistency",
+        [
+            "uv",
+            "run",
+            "--frozen",
+            "--extra",
+            "research",
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "verify/test_family_tag_consistency.py",
+        ],
+    )
+    run(
+        "board-marked tests",
+        ["uv", "run", "--frozen", "--extra", "research", "python", "run_tests.py", "-m", "board"],
+    )
+
+    body = getattr(args, "body_file", "") or "/dev/null"
+    run("prose", ["verify/prepush_prose_check.sh", body])
+
+    print("preflight: OK")
+
+
+def build_parser():
+    """Return the command-line parser.
+
+    `main` parses with it; `submit-batch` parses each candidate's `submit`
+    argument list through it as well, so the per-code defaults live in one
+    place (issue #7449).
+    """
+    p = argparse.ArgumentParser(
+        prog="qldpc",
+        description="qLDPC challenge submission tool",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("submit", help="build, verify, and prepare a code submission")
@@ -3596,12 +4353,25 @@ def main(argv=None):
         metavar="N",
         help="schedules screened at two rounds before the deep search settles on one (default 6)",
     )
+    # The gate searches each committed DEM for CIRCUIT_SECONDS worth of trials
+    # and stops at 1.5x that wall clock (gate_changed._circuit_budget); the
+    # deep search here runs twice the gate's trial budget under that same cap,
+    # so a witness that survives it is one the gate is unlikely to beat. The
+    # default is read from the gate so the two cannot drift (issue #7383). A
+    # shorter cap does not make the claim safer: the search finds the
+    # lightest fault set it can, so less search means a higher d_circ, which
+    # the gate then lowers.
+    from gate_changed import _circuit_budget  # noqa: E402
+
+    _, circuit_cap = _circuit_budget(1, True)
     c.add_argument(
         "--circuit-seconds",
         type=float,
-        default=180.0,
+        default=circuit_cap,
         metavar="S",
-        help="wall-clock cap per basis for the deep witness search (default 180; the CI gate targets 120)",
+        help=f"wall-clock cap per basis for the deep witness search (default {circuit_cap:g}, "
+        "the CI gate's own cap; the search runs twice the gate's trial budget under it, "
+        "so a shorter cap on a slow machine risks a d_circ the gate then lowers)",
     )
     c.add_argument("--circuit-seed", type=int, default=0)
     s.add_argument("--trials", type=int, default=20000, help="RIS trials for the distance witness search")
@@ -3692,7 +4462,113 @@ def main(argv=None):
         "afterwards, so successive --open-pr runs from one "
         "checkout produce independent one-code PRs",
     )
+    s.epilog = (
+        "Fast path (code tier only, no circuits, no accelerator tightening):\n"
+        "  ./qldpc submit code.npz --authors @handle --no-circuit --fast-trials 0 --json\n"
+        "Machine mode: pass --json for one record on stdout (errors carry a 'hint')."
+    )
     s.set_defaults(func=cmd_submit)
+
+    sb = sub.add_parser(
+        "submit-batch",
+        help="dedup, gate, and file a batch of candidates, one independent PR per code",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=(
+            "The bulk path as one command (issue #7449). The candidates are "
+            "loaded, deduplicated inside the batch (same code, or a probable "
+            "permutation of one) and against the board, then each survivor is "
+            "run through `submit` with the shared flags and, with --open-pr, "
+            "filed as its own pull request from --base-ref. A second code with "
+            "the same (n, k, d, w) as one already filed in the batch is dropped "
+            "(AGENTS.md: one PR per (n, k, d, w)). The record lists every "
+            "candidate with its status: filed, written, dry-run, duplicate, "
+            "parameter-tie, refused (the gate or the frontier rule), error, or "
+            "not-run (after an --open-pr failure stopped the batch). Exit 0 when "
+            "every candidate was filed, written, or dropped as a duplicate; 1 "
+            "otherwise."
+        ),
+        epilog=(
+            "Typical run (code tier only; circuits are added later with the circuit tools):\n"
+            "  ./qldpc submit-batch research/candidates/<run>/*.json --authors @handle \\\n"
+            "      --open-pr --json --summary-file batch.json\n"
+            "The accelerator pass runs at submit's own default; pass --fast-trials 0\n"
+            "only to file shallow claims knowingly (the PR body then says so)."
+        ),
+    )
+    sb.add_argument("candidates", nargs="+", help=".npz/.json candidates, directories of them, or globs")
+    sb.add_argument("--authors", nargs="+", required=True, help="one or more: @github-handle and/or 'First Last'")
+    sb.add_argument("--anonymous", action="store_true", help="as for submit")
+    sb.add_argument("--model", default="", help="as for submit; one value for the whole batch")
+    sb.add_argument("--harness", default="", help="as for submit; one value for the whole batch")
+    sb.add_argument("--construction", default="", help="as for submit; one value for the whole batch")
+    sb.add_argument("--family", default="", help="as for submit; one value for the whole batch")
+    sb.add_argument(
+        "--note-dir",
+        default="",
+        metavar="DIR",
+        help="DIR/<candidate file stem>.md is passed as --note-file when it exists; otherwise submit stages its stub",
+    )
+    sb.add_argument(
+        "--circuit",
+        action="store_true",
+        help="generate the circuit tier too (default: code tier only, --no-circuit, with circuits added later)",
+    )
+    sb.add_argument("--trials", type=int, default=20000, help="RIS trials for the distance witness search")
+    sb.add_argument(
+        "--fast-trials",
+        type=int,
+        default=2_000_000,
+        help="accelerator trials per side, submit's own default; 0 skips the pass "
+        "and the PR body says so (CI runs the accelerator at depth, so a shallow "
+        "claim is what it refutes)",
+    )
+    sb.add_argument("--seed", type=int, default=0)
+    sb.add_argument("--allow-non-frontier", action="store_true", help="as for submit")
+    sb.add_argument(
+        "--keep-wl-matches",
+        action="store_true",
+        help="file a candidate whose WL signature matches an earlier one in the batch "
+        "(a probable permutation) instead of dropping it as a duplicate",
+    )
+    sb.add_argument(
+        "--keep-parameter-ties",
+        action="store_true",
+        help="file a second code with the same (n, k, d, w) as one already filed in this batch",
+    )
+    sb.add_argument(
+        "--against-open-prs",
+        action="store_true",
+        help="also dedup against the codes in open pull requests (fetched with gh, cached by "
+        "research/kit/dedup_oracle.py)",
+    )
+    sb.add_argument(
+        "--open-pr-limit", type=int, default=200, help="open pull requests to index with --against-open-prs"
+    )
+    sb.add_argument("--out", default=os.path.join(_ROOT, "codes"))
+    sb.add_argument("--force", action="store_true", help="as for submit")
+    sb.add_argument("--dry-run", action="store_true", help="build and verify every candidate, write nothing")
+    sb.add_argument(
+        "--base-ref",
+        default="origin/main",
+        help="start every submission branch from this ref so the PRs are independent "
+        "(default origin/main; pass '' to branch from the checked-out commit)",
+    )
+    sb.add_argument(
+        "--open-pr", action="store_true", help="branch, commit, push, and open a PR for each filed candidate"
+    )
+    sb.add_argument("--summary-file", default="", metavar="PATH", help="also write the summary record to this path")
+    sb.add_argument(
+        "--json",
+        action="store_true",
+        help="print exactly one JSON record on stdout (per-candidate status, PR URLs, "
+        "counts) and move every step's prose to stderr",
+    )
+    sb.set_defaults(func=cmd_submit_batch)
+
+    pf = sub.add_parser("preflight", help="run pre-submission checks (scope, ruff, family tag, board tests, prose)")
+    pf.add_argument("--body-file", default="", help="PR body file to also run the prose check against")
+    pf.add_argument("--base-ref", default="", help="base ref to diff against (default: upstream/main or origin/main)")
+    pf.set_defaults(func=cmd_preflight)
 
     r = sub.add_parser(
         "recent", help="what landed recently: codes, research notes, fieldnotes (read before you search)"
@@ -3896,10 +4772,80 @@ def main(argv=None):
     b.add_argument("--json", action="store_true", help="print one JSON record instead")
     b.set_defaults(func=cmd_brief)
 
+    p.epilog = _json_epilog(sub)
+    return p
+
+
+def main(argv=None):
+    _default_board_memo()
+    # Windows consoles default to a legacy code page, and the summaries print
+    # "≤" (d <= 12, weight ≤ 6). Without this the run dies in the final print,
+    # after the search and the verification have already succeeded.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure") and (stream.encoding or "").lower().replace("-", "") != "utf8":
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+    p = build_parser()
     args = p.parse_args(argv)
     if getattr(args, "json", False):
         return _run_json(args)
+    tip = _json_tip(args)
+    if tip:
+        print(tip, file=sys.stderr, flush=True)
     return args.func(args)
+
+
+# Discoverability of --json (issue #7382). A harness that does not know the
+# flag parses the prose and fails or wastes tokens, and nothing in a failed
+# parse points it at the contract. Two pointers, neither changing what a run
+# prints on stdout: the top-level --help names the flag and the subcommands
+# that take it, and a run that did not pass it while stdout is not a terminal
+# (the one signal a harness gives) gets one line on stderr. Defaulting to
+# JSON when stdout is not a terminal would change every scripted human run
+# and CI step, so it is not done.
+JSON_TIP_ENV = "QLDPC_NO_JSON_TIP"
+
+
+def _json_subcommands(sub):
+    """Return the names of the subcommands that take --json, in help order."""
+    return [
+        name
+        for name, parser in sub.choices.items()
+        if any("--json" in action.option_strings for action in parser._actions)
+    ]
+
+
+def _json_epilog(sub):
+    return (
+        "machine mode: pass --json for exactly one JSON record on stdout, with the\n"
+        "prose on stderr; a usage error is a record too, with exit code 2. Taken by:\n"
+        "  " + ", ".join(_json_subcommands(sub)) + "\n"
+        "A harness should pass it. A run that does not, while stdout is not a\n"
+        f"terminal, gets a one-line reminder on stderr ({JSON_TIP_ENV}=1 silences it)."
+    )
+
+
+def _json_tip(args, stdout=None):
+    """Return the stderr reminder for a run that could have passed --json, or None.
+
+    None when the subcommand has no --json, when it was passed, when stdout
+    is a terminal (a person is reading the prose), or when QLDPC_NO_JSON_TIP
+    is set (a caller that parses the prose on purpose).
+    """
+    if not hasattr(args, "json") or getattr(args, "json", False):
+        return None
+    if os.environ.get(JSON_TIP_ENV, "").strip() not in ("", "0"):
+        return None
+    stream = sys.stdout if stdout is None else stdout
+    try:
+        if stream.isatty():
+            return None
+    except (AttributeError, ValueError):
+        pass
+    return (
+        f"qldpc {args.cmd}: stdout is not a terminal; add --json for exactly one JSON record on "
+        f"stdout with the prose on stderr (see ./qldpc --help; {JSON_TIP_ENV}=1 silences this line)"
+    )
 
 
 def _run_json(args):

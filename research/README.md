@@ -16,7 +16,9 @@ so that two scripts that look alike are not picked by name (issue #3383).
 | `geometric_grafts/` | the affine-checkerboard contraction campaign and its reproduce scripts | the docstrings; `geometric_grafts/campaign.py` is the entry point |
 | `literature/` | the literature harvest | `literature/README.md` |
 | `provenance/` | the literature-novelty checker and `derived.json` | `provenance/README.md` |
+| `formal/` | bind a Lean development's code definition to a board entry: emit the entry's matrices as Lean literals, decode a development's literals back and compare them, and the QECLean-to-board qubit permutation for bivariate-bicycle entries (issue #7254) | `formal/README.md` |
 | `candidates/`, `out/`, `runs/` | gitignored working output: staging, run output, run logs | never cite them as evidence |
+| `rfcs/` | design proposals for Tier 1 changes, written for maintainer review before any code | the document itself; RFC 0001 was issue #505 |
 
 ## Top-level scripts
 
@@ -28,7 +30,7 @@ nothing; **audit** re-prices or triages what already exists.
 | Script | Status | What it does |
 |---|---|---|
 | `cyclic_gb.py` | canonical | cyclic generalized-bicycle search stack over Z_m: designed-divisor construction plus the staged distance ladder |
-| `local_sat.py` | canonical | 2D-local SAT search: every check is anchored at a lattice site and acts within a radius, so each find carries a layout and a geometric-efficiency score |
+| `local_sat.py` | canonical | 2D-local SAT search: every check is anchored at a lattice site and acts within a radius, and optionally inside at most M hardware modules (a fixed grid-block partition or a co-searched one, issue #5836), so each find carries a layout, a module assignment when asked for, and a geometric-efficiency score |
 | `sat_rungs.py` | canonical | runs one rung of the 2D-local SAT ladder on `local_sat.py` and records how it ended (issue #2703) |
 | `sat_search.py` | base | the unconstrained SAT formulation `local_sat.py` extends; its finds carry no layout and cannot enter the 2D-local tracks |
 | `build_halved_pp.py` | canonical | symplectic-halved CPM pair-partition codes (arXiv:2609.30069) |
@@ -50,6 +52,8 @@ nothing; **audit** re-prices or triages what already exists.
 | `foldbound.py` | audit | distance upper bound by folding a code onto a symmetric subspace; a refuter, not a layout tool |
 | `qedist_audit.py` | audit | certify a challenge CSS code's exact distance with the optional external QEDist tool (research/kit/qedist.py); evidence only, not board certification || `annihilator_sweep.py` | audit | the annihilator attack over the board's uncertified block-shaped entries (issue #2706) |
 | `board_bar.py` | audit | the smallest undominated d for a candidate (n, k, w), read off the board before any distance search |
+| `kit/equivalence.py` | canonical | decides a Weisfeiler-Leman equivalence flag at packaging time with `audits/permutation_audit.py`'s procedure, so `kit/promote.py` and `qldpc submit` refuse an exhibited permutation and tick the box on a separating invariant (issue #6186) |
+| `kit/bulk_preflight.py` | canonical | preflight a batch of staged candidates in one command: refuses to gate without the accelerator, finds duplicates inside the batch, runs the gate with the verdict beside each file, reads the frontier verdicts and the batch's own dominance and the peer-audit status, and prints one status line per candidate (`ready`, `tie`, `needs-audit`, `batch-dominated`, `dominated`, `duplicate`, `blocked`) with a JSON record on `--json` (issue #7450) |
 | `does_it_advance.py` | audit | mirror of the gate's novelty block: would this candidate beat the board, and on which axes, before paying for the gate |
 | `derive_provenance.py` | audit | literature-versus-discovered provenance for every entry from the isomorphism check (issue #1279) |
 | `reachability_campaign.py` | canonical | unified reachability campaign driver: enumerates parents, runs the distance ladder, asks `kit/dedup_oracle.py` whether the board or an open PR already holds each child (issue #6814), and stages the rest (issue #5822) |

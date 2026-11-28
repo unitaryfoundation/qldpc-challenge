@@ -658,18 +658,17 @@
  "circuit": {
   "d_circ": {
    "Z": {
-    "value": 9,
+    "value": 8,
     "confidence": "upper_bound",
     "witness": [
-     592,
-     599,
-     1112,
-     1150,
-     1168,
-     1363,
-     1417,
-     1453,
-     3803
+     4999,
+     5004,
+     6019,
+     6028,
+     6161,
+     6776,
+     6778,
+     8331
     ]
    },
    "X": {
@@ -690,7 +689,7 @@
   },
   "rounds": 9,
   "stim_version": "1.16.0",
-  "notes": "SAT-scheduled interleaved X+Z extraction with 1-flag co-scheduled into idle ancilla slots (10 CX layers, 12 TICKs/round, 146 qubits total; replaces 53.1-TICK/round schedule); witnesses from RIS on ker(H_dem) at twice the gate trial budget.",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 1-flag co-scheduled into idle ancilla slots (10 CX layers, 12 TICKs/round, 146 qubits total; replaces 53.1-TICK/round schedule); witnesses from RIS on ker(H_dem) at twice the gate trial budget. The Z-memory d_circ is 8, not 9: the verify workflow's refutation gate on this pull request found a weight-8 undetected logical fault set in the committed Z detector error model (RIS on ker(H_dem)), recorded by @vprusso on 2026-11-28 and re-verified with verify/circuit_tools.witness_errors.",
   "contributed_by": {
    "by": [
     "@FarLab"

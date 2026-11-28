@@ -1,6 +1,10 @@
 # Agent guide
 
 This repo is a public, automatically verified leaderboard for quantum LDPC (qLDPC) codes.
+
+**Submitting a code?** Read [`SUBMIT.md`](SUBMIT.md) first — it is the compact, machine-oriented
+spec (one command, `--json` mode, pre-push checklist, common failure modes). The long-form
+rules below and in `CONTRIBUTING.md` are the source of truth; `SUBMIT.md` is the short view.
 The `verify/` stack machine-checks submissions; `research/` is a starter kit for constructing
 and searching for new codes.
 
@@ -130,7 +134,8 @@ The two rules, here so they are never missed:
 **Dedup before submitting.** Before opening PRs for a batch of candidates, run
 `uv run python research/kit/dedup_submissions.py <candidate files...>` and collapse each
 `(n,k,d,w)` / canonical-form group to one representative. Do not open multiple PRs for
-the same `(n,k,d,w)`.
+the same `(n,k,d,w)`. `./qldpc submit-batch <candidates...> --authors @handle` does the dedup, the gate,
+and one PR per code in one command (SUBMIT.md, Bulk submission).
 
 **No code is a "find" until `verify/validate_candidate.py` returns `passed: true` for it.**
 Run it as `uv run --extra research python research/kit/coordination.py gate <path>`, which
@@ -221,7 +226,9 @@ It re-runs the check inside a clean worktree of HEAD (committed content only), w
 exactly when CI would, and it runs the submission scope check first: a submission PR
 carries the entry, its note, and at most its `repro/<slug>.json` manifest, so a stray file
 under `research/` or a directory of run output under `repro/` is reported here rather than
-by CI (issue #3810). It must exit 0 before the push. Treat this as part of pushing, not
+by CI (issue #3810). For the full pre-submission sweep (scope, ruff, family-tag consistency,
+board-marked tests, and prose) in one command, run `./qldpc preflight` (or
+`scripts/prepush_check.sh`) before that. It must exit 0 before the push. Treat this as part of pushing, not
 as an optional review step — the working-tree check proves nothing about what CI sees.
 
 **Agent self-check before staging or submitting.** These are the mistakes that have turned
@@ -283,7 +290,11 @@ cp verify/gf2_fast.cpython-*.so <path>/verify/      # the built accelerator is i
 The last line matters: without the accelerator the circuit gate and the RIS
 screen fall back to a handful of trials, which is how #5094 came to be
 refuted in CI. `docs/` is generated output and is never needed in a worktree;
-add `.github` only for a workflow change.
+add `.github` only for a workflow change. Keep `codes/` in the set even on a
+certificate-only branch: `verify/check_certs.py` binds every partial and
+formal certificate to its entry in `codes/`, and in a checkout without that
+directory it refuses to run and says what to add, rather than reporting every
+certificate as missing from the board (issue #7405).
 
 Remove a worktree as soon as its branch is pushed, with `git worktree remove
 <path>`. It refuses a worktree with modified or untracked files, but it
