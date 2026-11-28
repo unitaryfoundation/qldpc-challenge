@@ -1806,6 +1806,7 @@
   "construction": "4-block quasi-twisted Hermitian self-orthogonal [75, 18]_4 linear code over GF(4) = GF(2)[w]/(w^2+w+1) with 3 Vandermonde eigenmode border columns (eliminating pure-border comb codewords of weight <= 3), basis-reduced over GF(2) from check weight 48 to max check weight 32",
   "origin": "submission",
   "date": "2026-11-28",
+  "model": "Gemini 4 Carbon",
   "harness": "Google Antigravity",
   "references": [
    "https://doi.org/10.5281/zenodo.24617669",
