@@ -939,6 +939,7 @@
   "construction": "5-block circulant Hermitian self-orthogonal [55, 11]_4 linear code [I_11 | M(a_1) | M(a_2) | M(a_3) | M(a_4)] over GF(4) = GF(2)[w]/(w^2+w+1) with first columns a_1 = (1+w, w, 1, 0, 1, 0, 1+w, w, 1+w, 1, 0), a_2 = (1, w, w, 0, 1+w, w, 1+w, 1, w, 1, 0), a_3 = (1, w, 1+w, w, 1, w, w, w, 1, 1, w), a_4 = (1, 0, 0, w, 1, 1+w, 1+w, 1, w, 1+w, w), basis-reduced over GF(2) from check weight 38 to max check weight 28",
   "origin": "submission",
   "date": "2026-11-28",
+  "model": "Gemini 4 Carbon",
   "harness": "Google Antigravity",
   "references": [
    "https://doi.org/10.5281/zenodo.24617669",
