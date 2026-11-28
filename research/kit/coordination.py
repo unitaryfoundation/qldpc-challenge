@@ -119,19 +119,28 @@ class PreflightFailure(RuntimeError):
 # -- identity and staging -------------------------------------------------
 
 
+_DEFAULT_RUN_ID = {}  # {"id": ...} once this process has one
+
+
 def run_id():
-    """Identify this executor: ``$QLDPC_RUN_ID`` if set, else host-pid-time.
+    """Identify this executor: ``$QLDPC_RUN_ID`` if set, else time-host-pid.
 
     A session that wants two runs to share a staging directory, or a harness
     that wants a readable name in the tree, sets the environment variable. The
     fallback is unique per process on one machine and close enough to unique
-    across machines that two sessions do not collide by accident.
+    across machines that two sessions do not collide by accident. Its time
+    part is taken once, at the first call, so one process has one id for its
+    whole life: a record written early and a reader asking later agree even
+    when a second boundary passed between them (the deep-verify ladder made
+    that window long enough to see, issue #7441).
     """
     forced = os.environ.get(RUN_ID_ENV)
     if forced and forced.strip():
         return _slug(forced.strip())
-    host = _slug(socket.gethostname().split(".")[0] or "host")
-    return f"{time.strftime('%Y%m%d-%H%M%S')}-{host}-{os.getpid()}"
+    if "id" not in _DEFAULT_RUN_ID:
+        host = _slug(socket.gethostname().split(".")[0] or "host")
+        _DEFAULT_RUN_ID["id"] = f"{time.strftime('%Y%m%d-%H%M%S')}-{host}-{os.getpid()}"
+    return _DEFAULT_RUN_ID["id"]
 
 
 def _slug(text):
