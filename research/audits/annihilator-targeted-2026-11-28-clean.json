@@ -1,0 +1,9995 @@
+{
+ "issue": 6181,
+ "parent_issue": 2706,
+ "campaign": "annihilator-targeted-2026-11",
+ "pass": "clean",
+ "partial": false,
+ "dates": "2026-11-28",
+ "attack": "single-block annihilator: kernel of one block of H = [A | B], information-set decoding inside the subspace; a vector in the subspace is a logical of the side when it is outside the side's row space (research/kit/annihilator.py)",
+ "tool": "research/kit/annihilator.py via research/annihilator_sweep.py",
+ "budget": {
+  "trials_per_side_and_block": 200000,
+  "seed": 12
+ },
+ "selection": "entries a prior annihilator audit called clean at its budget, re-attacked at this one",
+ "prior_audits": [
+  "research/audits/annihilator-sweep-2026-10-04.json",
+  "research/audits/annihilator-sweep-2026-09-29.json",
+  "research/audits/annihilator-targeted-2026-11-28.json"
+ ],
+ "targets_run": 453,
+ "targets_planned": 453,
+ "counts": {
+  "clean": 453
+ },
+ "seconds_per_target": {
+  "1000-200-29": 26.4,
+  "996-166-36": 23.1,
+  "996-166-34": 23.4,
+  "996-166-32": 23.2,
+  "994-142-38": 23.7,
+  "972-166-34": 22.6,
+  "968-32-25": 21.1,
+  "968-29-28": 22.9,
+  "960-8-23": 20.7,
+  "960-24-38": 16.5,
+  "960-20-38": 15.7,
+  "930-18-36": 22.9,
+  "922-18-30": 24.2,
+  "920-18-30": 24.3,
+  "914-18-30": 402.4,
+  "898-197-1": 702.9,
+  "898-18-29": 24.5,
+  "874-8-22": 23.9,
+  "864-20-34": 17.4,
+  "800-8-27": 22.4,
+  "800-32-22": 22.9,
+  "800-29-24": 24.7,
+  "798-8-27": 807.3,
+  "796-8-27": 681.7,
+  "794-8-27": 839.0,
+  "794-18-27": 23.9,
+  "792-8-21": 542.8,
+  "792-18-27": 22.6,
+  "786-8-27": 7600.9,
+  "784-8-27": 7453.9,
+  "774-8-21": 2097.0,
+  "764-8-21": 2320.8,
+  "762-28-32": 21.8,
+  "760-18-25": 23.6,
+  "722-8-25": 21.7,
+  "722-18-24": 22.7,
+  "720-16-36": 21.9,
+  "720-145-1": 606.3,
+  "714-102-25": 20.1,
+  "712-8-25": 3648.5,
+  "710-8-25": 3606.1,
+  "700-26-50-c": 22.7,
+  "700-26-50-b": 22.8,
+  "700-26-50": 22.7,
+  "700-20-60": 22.1,
+  "700-146-20": 4633.3,
+  "698-2-59": 21.9,
+  "696-48-24": 5134.4,
+  "690-12-84": 19.1,
+  "686-98-24": 18.2,
+  "684-8-53": 17.5,
+  "684-8-36": 17.8,
+  "684-8-106": 18.3,
+  "684-6-55": 18.2,
+  "684-4-98": 19.5,
+  "684-4-50": 19.8,
+  "684-20-36": 17.7,
+  "684-14-54": 17.6,
+  "684-12-49": 16.5,
+  "684-12-46": 16.1,
+  "684-12-45": 16.2,
+  "684-10-90": 17.0,
+  "682-92-64-b": 17.7,
+  "682-92-64": 17.3,
+  "682-82-35": 17.3,
+  "682-62-92": 17.2,
+  "682-62-82": 17.6,
+  "682-40-66": 18.9,
+  "682-40-50": 18.4,
+  "682-32-38": 19.8,
+  "682-20-37": 21.6,
+  "682-2-104": 21.2,
+  "682-182-50": 20.0,
+  "682-182-42": 20.2,
+  "682-172-52": 19.7,
+  "682-172-48-b": 19.8,
+  "682-172-48": 19.4,
+  "682-142-85": 18.8,
+  "682-142-54": 18.8,
+  "682-142-50": 19.1,
+  "682-140-76-b": 19.1,
+  "682-132-56": 18.6,
+  "682-130-52": 18.6,
+  "682-122-50": 18.5,
+  "682-122-44": 18.7,
+  "682-102-88": 18.4,
+  "674-86-88": 17.7,
+  "674-86-87-b": 17.4,
+  "674-86-86": 17.5,
+  "674-86-83": 17.5,
+  "674-86-56": 17.4,
+  "674-84-82": 17.7,
+  "674-44-87": 18.4,
+  "674-44-53": 18.3,
+  "674-42-87": 18.0,
+  "674-170-72": 19.2,
+  "674-170-64-b": 19.4,
+  "674-170-51-b": 19.3,
+  "674-170-51": 19.3,
+  "674-168-48-b": 19.5,
+  "674-168-48": 19.4,
+  "674-128-81": 18.3,
+  "674-128-77": 18.8,
+  "674-126-80": 18.4,
+  "672-24-26": 14.1,
+  "672-16-46": 18.5,
+  "672-14-44": 17.8,
+  "670-8-20": 3499.9,
+  "666-6-69": 17.1,
+  "662-62-89": 17.2,
+  "662-62-88": 17.7,
+  "662-60-92-b": 17.6,
+  "662-60-92": 18.4,
+  "662-2-100": 22.7,
+  "662-180-50": 20.5,
+  "662-122-77": 18.0,
+  "662-122-75": 18.3,
+  "658-8-20": 2202.3,
+  "656-64-24": 2977.7,
+  "656-2-68": 22.1,
+  "654-6-45": 17.5,
+  "648-8-23": 19.2,
+  "648-18-23": 20.2,
+  "646-2-97": 21.0,
+  "640-16-40": 16.0,
+  "640-16-32": 14.6,
+  "636-106-24": 16.3,
+  "630-48-54": 17.8,
+  "630-44-60-b": 17.3,
+  "630-44-50": 17.7,
+  "630-44-30": 18.2,
+  "630-40-60": 18.3,
+  "630-40-42-b": 17.7,
+  "630-36-60-c": 18.9,
+  "630-36-60-b": 19.5,
+  "630-36-54-b": 19.0,
+  "630-34-32": 19.4,
+  "630-32-66-b": 18.8,
+  "630-32-60": 19.1,
+  "630-32-54": 19.3,
+  "630-28-42": 20.7,
+  "630-28-26": 14.0,
+  "630-26-35": 20.9,
+  "630-20-72": 21.8,
+  "630-20-66-c": 20.5,
+  "630-20-66-b": 20.0,
+  "630-20-66": 21.1,
+  "628-24-32": 5288.0,
+  "620-52-28": 16.8,
+  "620-4-74": 19.1,
+  "620-20-70": 17.4,
+  "620-130-20": 1681.7,
+  "618-48-24": 2683.6,
+  "616-6-34": 19.8,
+  "616-56-22": 3320.2,
+  "612-18-21": 21.3,
+  "610-128-28": 18.6,
+  "610-122-69": 18.2,
+  "608-152-19": 18.2,
+  "606-6-52": 17.4,
+  "606-2-49": 21.0,
+  "604-4-74": 20.0,
+  "602-8-32": 17.6,
+  "602-2-49": 21.9,
+  "600-8-70": 1445.4,
+  "600-16-30": 18.5,
+  "598-2-91": 20.4,
+  "588-98-22": 15.5,
+  "588-18-28": 15.3,
+  "580-4-43": 19.4,
+  "578-8-21": 18.8,
+  "576-16-30": 16.1,
+  "570-2-49": 21.3,
+  "570-12-70": 18.5,
+  "560-34-40": 18.1,
+  "560-32-40": 20.1,
+  "560-28-56": 21.4,
+  "560-26-40": 22.7,
+  "560-20-56": 22.0,
+  "560-20-48": 22.2,
+  "560-10-64": 17.8,
+  "558-4-69": 21.7,
+  "558-12-40": 19.0,
+  "556-2-70": 20.4,
+  "546-34-30": 19.2,
+  "546-32-34": 19.0,
+  "546-28-38": 21.2,
+  "544-8-74": 18.2,
+  "544-18-48": 16.5,
+  "544-10-48": 17.2,
+  "542-2-45": 21.0,
+  "540-12-38": 19.6,
+  "526-2-74": 21.3,
+  "518-2-72": 21.4,
+  "514-98-55": 16.2,
+  "514-98-50": 16.2,
+  "514-96-56": 16.6,
+  "514-66-59-b": 16.5,
+  "514-66-57": 16.6,
+  "514-64-62": 16.6,
+  "514-64-60-b": 16.0,
+  "514-34-59": 19.8,
+  "514-32-66": 19.4,
+  "514-32-62-b": 20.0,
+  "514-32-48": 19.8,
+  "514-32-38": 19.9,
+  "514-130-49": 17.3,
+  "514-130-46": 16.7,
+  "514-130-38": 16.5,
+  "514-128-50": 16.6,
+  "512-8-20": 18.2,
+  "512-18-19": 21.1,
+  "512-18-18": 20.9,
+  "512-132-16": 92.8,
+  "512-128-20": 15.9,
+  "510-6-66": 16.4,
+  "510-38-25": 18.6,
+  "510-20-29": 21.9,
+  "510-14-38": 18.3,
+  "510-12-60": 18.3,
+  "510-102-19": 16.7,
+  "508-30-32": 20.5,
+  "508-14-32": 19.5,
+  "506-2-71": 20.3,
+  "504-24-34": 19.5,
+  "504-18-38": 20.0,
+  "504-16-28": 19.8,
+  "504-16-26": 15.6,
+  "502-2-71": 19.2,
+  "502-2-48": 18.9,
+  "492-8-20": 2251.2,
+  "492-18-19": 262.6,
+  "490-20-56-e": 19.9,
+  "490-20-56-d": 20.0,
+  "490-20-56-c": 20.2,
+  "490-20-56-b": 20.6,
+  "490-20-56": 21.3,
+  "490-104-26": 15.2,
+  "482-98-48": 15.5,
+  "482-96-48": 15.0,
+  "482-50-56": 15.9,
+  "482-48-50": 16.4,
+  "482-146-33": 15.8,
+  "474-18-18": 372.0,
+  "470-2-62": 19.4,
+  "470-100-26": 14.7,
+  "466-60-52": 15.4,
+  "466-60-49-b": 15.8,
+  "466-60-49": 15.4,
+  "466-58-50-b": 15.3,
+  "466-58-50": 15.4,
+  "466-58-42": 15.6,
+  "466-118-41": 14.8,
+  "460-98-24": 14.7,
+  "452-2-38": 19.0,
+  "450-96-24": 14.5,
+  "450-12-26": 19.7,
+  "446-76-44": 15.1,
+  "446-74-46": 14.9,
+  "442-2-55": 19.2,
+  "440-94-24": 14.7,
+  "440-261-1": 11.0,
+  "434-52-44": 15.7,
+  "434-40-32": 17.0,
+  "434-30-24": 18.4,
+  "434-16-25": 18.6,
+  "430-92-24": 14.7,
+  "430-58-42": 15.2,
+  "430-56-40": 15.7,
+  "430-56-38": 15.3,
+  "420-32-40": 17.1,
+  "420-28-32": 18.8,
+  "420-24-40": 19.8,
+  "410-88-22": 13.8,
+  "410-48-30": 15.6,
+  "410-2-53": 18.6,
+  "408-18-32": 19.3,
+  "406-8-35": 15.7,
+  "406-180-14": 14.4,
+  "404-8-18": 442.3,
+  "402-6-47": 14.5,
+  "400-86-22": 14.0,
+  "398-2-37": 18.7,
+  "392-22-28": 15.1,
+  "392-18-28": 18.5,
+  "390-84-22": 13.7,
+  "390-82-35": 13.8,
+  "390-82-30-b": 14.2,
+  "390-68-26": 13.9,
+  "390-6-47": 14.6,
+  "390-54-37": 14.6,
+  "390-50-39": 15.2,
+  "390-32-30": 17.7,
+  "390-28-29": 18.6,
+  "384-18-30": 18.7,
+  "384-18-28": 14.7,
+  "384-16-30": 16.4,
+  "380-82-22": 13.4,
+  "378-44-26": 15.6,
+  "378-42-29": 15.9,
+  "378-4-46": 15.5,
+  "378-26-26": 18.2,
+  "378-18-29": 17.5,
+  "378-18-27": 14.8,
+  "378-16-25": 18.7,
+  "372-34-24": 16.8,
+  "372-10-30": 111.0,
+  "370-80-22-b": 13.3,
+  "370-80-22": 13.4,
+  "360-8-43": 15.8,
+  "360-78-18": 13.6,
+  "360-20-27": 15.2,
+  "360-20-26": 18.1,
+  "360-18-28": 18.7,
+  "360-18-27": 19.0,
+  "360-16-28": 18.5,
+  "360-16-25": 13.7,
+  "360-12-29": 24.8,
+  "358-2-41": 18.0,
+  "352-6-32": 14.7,
+  "350-76-20": 13.3,
+  "350-20-40": 18.5,
+  "348-2-41": 16.5,
+  "346-2-32": 17.7,
+  "342-42-34": 15.6,
+  "342-40-34": 15.9,
+  "342-40-32": 15.7,
+  "340-74-20": 13.4,
+  "340-18-26": 18.8,
+  "340-16-28": 17.4,
+  "336-4-32": 17.2,
+  "336-16-26": 18.6,
+  "330-72-20": 112.1,
+  "330-50-30": 14.8,
+  "330-2-40": 18.1,
+  "322-2-39": 17.7,
+  "320-70-20": 13.3,
+  "320-2-32": 632.8,
+  "320-16-24": 18.1,
+  "320-12-27": 16.0,
+  "320-10-28": 16.2,
+  "314-254-1": 8.9,
+  "310-68-18": 13.0,
+  "310-2-38": 16.0,
+  "308-4-30": 14.8,
+  "302-32-28": 17.9,
+  "302-120-20": 12.4,
+  "300-66-18": 13.4,
+  "300-18-24": 18.1,
+  "300-10-26": 17.5,
+  "296-222-2": 8.5,
+  "294-16-24": 17.0,
+  "294-12-26": 15.7,
+  "292-22-23": 19.0,
+  "292-18-24": 17.6,
+  "288-6-28": 15.6,
+  "288-16-24-b": 19.3,
+  "288-12-23": 125.1,
+  "286-2-29": 17.3,
+  "280-8-26": 17.1,
+  "280-62-16": 13.3,
+  "280-4-28": 15.1,
+  "280-12-24": 16.8,
+  "276-2-27": 13.9,
+  "270-60-16": 13.6,
+  "264-6-25": 14.2,
+  "264-4-26": 14.2,
+  "262-2-27": 17.9,
+  "260-58-16": 13.5,
+  "256-68-12-b": 13.0,
+  "256-10-24": 17.8,
+  "254-98-18": 11.9,
+  "254-86-18": 12.6,
+  "254-84-16": 12.7,
+  "254-28-22": 17.9,
+  "254-14-26": 17.8,
+  "254-126-14": 12.2,
+  "252-8-23": 15.2,
+  "252-22-24": 19.5,
+  "252-18-20": 18.6,
+  "250-56-16": 13.7,
+  "248-186-2": 8.7,
+  "248-16-22": 19.0,
+  "246-164-2": 9.3,
+  "240-54-16": 13.5,
+  "234-6-24": 13.0,
+  "234-12-22": 14.8,
+  "224-12-21": 17.6,
+  "222-148-2": 8.8,
+  "220-50-16": 13.7,
+  "210-10-21": 14.5,
+  "208-6-22": 13.4,
+  "200-16-19": 16.6,
+  "200-16-17": 140.7,
+  "196-12-19": 16.9,
+  "192-4-22": 13.4,
+  "186-124-2": 9.0,
+  "176-4-21": 13.0,
+  "164-82-2": 9.0,
+  "148-74-2": 9.1,
+  "142-84-2": 10.7,
+  "140-92-2": 10.3,
+  "138-92-2": 9.5,
+  "128-36-6": 14.7,
+  "124-62-2": 9.8,
+  "120-4-16": 13.5,
+  "116-58-2": 10.1,
+  "114-76-2": 10.2,
+  "112-29-1": 10.6,
+  "106-66-2": 11.2,
+  "104-70-2": 11.0,
+  "102-68-2": 10.5,
+  "92-46-2-b": 11.3,
+  "84-6-6-b": 13.3,
+  "76-38-2-b": 12.4,
+  "72-39-1": 13.4,
+  "68-34-2-b": 13.0,
+  "66-44-2-b": 12.2,
+  "58-32-1": 14.9,
+  "54-36-2-b": 13.5,
+  "52-26-2-b": 14.9,
+  "44-22-2-b": 15.4,
+  "40-25-1": 15.3,
+  "38-26-2-b": 15.0,
+  "36-18-2-b": 13.9,
+  "34-9-2-b": 14.6,
+  "34-8-5-b": 12.2,
+  "34-22-1": 15.0,
+  "34-21-2": 15.4,
+  "32-19-1": 16.0,
+  "32-14-4-b": 14.6,
+  "30-23-1": 16.3,
+  "28-15-2": 14.3,
+  "28-14-2-b": 12.6,
+  "22-11-2": 13.1,
+  "20-4-4": 11.9,
+  "14-9-1-ccpilot": 11.7,
+  "14-9-1": 12.2,
+  "14-7-1-b": 12.2,
+  "14-7-1": 12.3,
+  "12-8-1-ccpilot": 12.0,
+  "12-6-1": 11.2,
+  "12-5-1": 11.1,
+  "10-7-1-b": 11.6,
+  "10-6-1-b": 11.5,
+  "8-6-1-ca6696bffd91d382": 11.5,
+  "8-6-1-3f743147ad0b56a8": 11.3,
+  "8-5-1-c": 11.4,
+  "8-5-1-bc16cdc3f19fc228": 11.5,
+  "8-5-1-99826a95cc6cebda": 11.0,
+  "8-5-1-8bf0bb06bb2532c6": 10.5,
+  "8-5-1-714718feeaa44e62": 10.5,
+  "8-5-1-64b4b354f2379296": 9.3
+ },
+ "results": [
+  {
+   "n": 1000,
+   "claimed_d": 29,
+   "claimed_sides": {
+    "X": 29,
+    "Z": 29
+   },
+   "subspace_dims": {
+    "X-left": 101,
+    "X-right": 101,
+    "Z-left": 101,
+    "Z-right": 101
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 26.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "1000-200-29"
+  },
+  {
+   "n": 996,
+   "claimed_d": 36,
+   "claimed_sides": {
+    "X": 36,
+    "Z": 36
+   },
+   "subspace_dims": {
+    "X-left": 85,
+    "X-right": 85,
+    "Z-left": 85,
+    "Z-right": 85
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 23.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "996-166-36"
+  },
+  {
+   "n": 996,
+   "claimed_d": 34,
+   "claimed_sides": {
+    "X": 34,
+    "Z": 34
+   },
+   "subspace_dims": {
+    "X-left": 85,
+    "X-right": 85,
+    "Z-left": 85,
+    "Z-right": 85
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 23.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "996-166-34"
+  },
+  {
+   "n": 996,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 85,
+    "X-right": 85,
+    "Z-left": 85,
+    "Z-right": 85
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 23.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "996-166-32"
+  },
+  {
+   "n": 994,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 38,
+    "Z": 38
+   },
+   "subspace_dims": {
+    "X-left": 73,
+    "X-right": 73,
+    "Z-left": 73,
+    "Z-right": 73
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 23.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "994-142-38"
+  },
+  {
+   "n": 972,
+   "claimed_d": 34,
+   "claimed_sides": {
+    "X": 34,
+    "Z": 34
+   },
+   "subspace_dims": {
+    "X-left": 85,
+    "X-right": 85,
+    "Z-left": 85,
+    "Z-right": 85
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "972-166-34"
+  },
+  {
+   "n": 968,
+   "claimed_d": 25,
+   "claimed_sides": {
+    "X": 25,
+    "Z": 36
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "968-32-25"
+  },
+  {
+   "n": 968,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 14,
+    "Z-left": 15,
+    "Z-right": 15
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "968-29-28"
+  },
+  {
+   "n": 960,
+   "claimed_d": 23,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 23
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "960-8-23"
+  },
+  {
+   "n": 960,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 38,
+    "Z": 38
+   },
+   "subspace_dims": {
+    "X-left": 32,
+    "X-right": 32,
+    "Z-left": 32,
+    "Z-right": 32
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "960-24-38"
+  },
+  {
+   "n": 960,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 38,
+    "Z": 40
+   },
+   "subspace_dims": {
+    "X-left": 48,
+    "X-right": 52,
+    "Z-left": 52,
+    "Z-right": 48
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "960-20-38"
+  },
+  {
+   "n": 930,
+   "claimed_d": 36,
+   "claimed_sides": {
+    "X": 36,
+    "Z": 36
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "930-18-36"
+  },
+  {
+   "n": 922,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 31,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 11,
+    "X-right": 11,
+    "Z-left": 7,
+    "Z-right": 7
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 24.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "922-18-30"
+  },
+  {
+   "n": 920,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 31,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 10,
+    "Z-left": 8,
+    "Z-right": 8
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 24.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "920-18-30"
+  },
+  {
+   "n": 914,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 31,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 8,
+    "X-right": 8,
+    "Z-left": 11,
+    "Z-right": 11
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 402.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "914-18-30"
+  },
+  {
+   "n": 898,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 228,
+    "X-right": 140,
+    "Z-left": 99,
+    "Z-right": 130
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 702.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "898-197-1"
+  },
+  {
+   "n": 898,
+   "claimed_d": 29,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 29
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 24.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "898-18-29"
+  },
+  {
+   "n": 874,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 25,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 5,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 23.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "874-8-22"
+  },
+  {
+   "n": 864,
+   "claimed_d": 34,
+   "claimed_sides": {
+    "X": 34,
+    "Z": 34
+   },
+   "subspace_dims": {
+    "X-left": 48,
+    "X-right": 48,
+    "Z-left": 48,
+    "Z-right": 48
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "864-20-34"
+  },
+  {
+   "n": 800,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 27,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "800-8-27"
+  },
+  {
+   "n": 800,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "800-32-22"
+  },
+  {
+   "n": 800,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 14,
+    "Z-left": 15,
+    "Z-right": 15
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 24.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "800-29-24"
+  },
+  {
+   "n": 798,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 27,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 3,
+    "Z-left": 5,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 807.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "798-8-27"
+  },
+  {
+   "n": 796,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 27,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 2,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 681.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "796-8-27"
+  },
+  {
+   "n": 794,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 27,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 3,
+    "Z-left": 5,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 839.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "794-8-27"
+  },
+  {
+   "n": 794,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 6,
+    "Z-left": 12,
+    "Z-right": 12
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 23.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "794-18-27"
+  },
+  {
+   "n": 792,
+   "claimed_d": 21,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 21
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 6,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 542.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "792-8-21"
+  },
+  {
+   "n": 792,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 5,
+    "X-right": 5,
+    "Z-left": 13,
+    "Z-right": 13
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "792-18-27"
+  },
+  {
+   "n": 786,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 27,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 5,
+    "Z-left": 3,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 7600.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "786-8-27"
+  },
+  {
+   "n": 784,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 27,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 5,
+    "Z-left": 3,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 7453.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "784-8-27"
+  },
+  {
+   "n": 774,
+   "claimed_d": 21,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 21
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 9,
+    "Z-right": 7
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 2097.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "774-8-21"
+  },
+  {
+   "n": 764,
+   "claimed_d": 21,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 21
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 12,
+    "Z-right": 11
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 2320.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "764-8-21"
+  },
+  {
+   "n": 762,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 15,
+    "X-right": 21,
+    "Z-left": 21,
+    "Z-right": 15
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "762-28-32"
+  },
+  {
+   "n": 760,
+   "claimed_d": 25,
+   "claimed_sides": {
+    "X": 25,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 12,
+    "X-right": 12,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 23.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "760-18-25"
+  },
+  {
+   "n": 722,
+   "claimed_d": 25,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 25
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "722-8-25"
+  },
+  {
+   "n": 722,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 25,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "722-18-24"
+  },
+  {
+   "n": 720,
+   "claimed_d": 36,
+   "claimed_sides": {
+    "X": 36,
+    "Z": 36
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "720-16-36"
+  },
+  {
+   "n": 720,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 3,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 180,
+    "X-right": 108,
+    "Z-left": 73,
+    "Z-right": 108
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 606.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "720-145-1"
+  },
+  {
+   "n": 714,
+   "claimed_d": 25,
+   "claimed_sides": {
+    "X": 25,
+    "Z": 25
+   },
+   "subspace_dims": {
+    "X-left": 57,
+    "X-right": 57,
+    "Z-left": 57,
+    "Z-right": 57
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "714-102-25"
+  },
+  {
+   "n": 712,
+   "claimed_d": 25,
+   "claimed_sides": {
+    "X": 25,
+    "Z": 25
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 5,
+    "Z-left": 3,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 3648.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "712-8-25"
+  },
+  {
+   "n": 710,
+   "claimed_d": 25,
+   "claimed_sides": {
+    "X": 25,
+    "Z": 25
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 5,
+    "Z-left": 3,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 3606.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "710-8-25"
+  },
+  {
+   "n": 700,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 13,
+    "X-right": 13,
+    "Z-left": 13,
+    "Z-right": 13
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "700-26-50-c"
+  },
+  {
+   "n": 700,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 13,
+    "X-right": 13,
+    "Z-left": 13,
+    "Z-right": 13
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "700-26-50-b"
+  },
+  {
+   "n": 700,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 13,
+    "X-right": 13,
+    "Z-left": 13,
+    "Z-right": 13
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "700-26-50"
+  },
+  {
+   "n": 700,
+   "claimed_d": 60,
+   "claimed_sides": {
+    "X": 60,
+    "Z": 60
+   },
+   "subspace_dims": {
+    "X-left": 13,
+    "X-right": 13,
+    "Z-left": 13,
+    "Z-right": 13
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "700-20-60"
+  },
+  {
+   "n": 700,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 78,
+    "X-right": 78,
+    "Z-left": 108,
+    "Z-right": 108
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 4633.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "700-146-20"
+  },
+  {
+   "n": 698,
+   "claimed_d": 59,
+   "claimed_sides": {
+    "X": 59,
+    "Z": 59
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "698-2-59"
+  },
+  {
+   "n": 696,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 87,
+    "X-right": 61,
+    "Z-left": 81,
+    "Z-right": 71
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 5134.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "696-48-24"
+  },
+  {
+   "n": 690,
+   "claimed_d": 84,
+   "claimed_sides": {
+    "X": 84,
+    "Z": 84
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 6,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "690-12-84"
+  },
+  {
+   "n": 686,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 51,
+    "X-right": 51,
+    "Z-left": 51,
+    "Z-right": 51
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "686-98-24"
+  },
+  {
+   "n": 684,
+   "claimed_d": 53,
+   "claimed_sides": {
+    "X": 54,
+    "Z": 53
+   },
+   "subspace_dims": {
+    "X-left": 20,
+    "X-right": 38,
+    "Z-left": 38,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "684-8-53"
+  },
+  {
+   "n": 684,
+   "claimed_d": 36,
+   "claimed_sides": {
+    "X": 36,
+    "Z": 57
+   },
+   "subspace_dims": {
+    "X-left": 38,
+    "X-right": 24,
+    "Z-left": 24,
+    "Z-right": 38
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "684-8-36"
+  },
+  {
+   "n": 684,
+   "claimed_d": 106,
+   "claimed_sides": {
+    "X": 108,
+    "Z": 106
+   },
+   "subspace_dims": {
+    "X-left": 20,
+    "X-right": 38,
+    "Z-left": 38,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "684-8-106"
+  },
+  {
+   "n": 684,
+   "claimed_d": 55,
+   "claimed_sides": {
+    "X": 55,
+    "Z": 57
+   },
+   "subspace_dims": {
+    "X-left": 38,
+    "X-right": 19,
+    "Z-left": 19,
+    "Z-right": 38
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "684-6-55"
+  },
+  {
+   "n": 684,
+   "claimed_d": 98,
+   "claimed_sides": {
+    "X": 100,
+    "Z": 98
+   },
+   "subspace_dims": {
+    "X-left": 20,
+    "X-right": 19,
+    "Z-left": 19,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "684-4-98"
+  },
+  {
+   "n": 684,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 54
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 2,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "684-4-50"
+  },
+  {
+   "n": 684,
+   "claimed_d": 36,
+   "claimed_sides": {
+    "X": 36,
+    "Z": 36
+   },
+   "subspace_dims": {
+    "X-left": 57,
+    "X-right": 55,
+    "Z-left": 55,
+    "Z-right": 57
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "684-20-36"
+  },
+  {
+   "n": 684,
+   "claimed_d": 54,
+   "claimed_sides": {
+    "X": 72,
+    "Z": 54
+   },
+   "subspace_dims": {
+    "X-left": 55,
+    "X-right": 38,
+    "Z-left": 38,
+    "Z-right": 55
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "684-14-54"
+  },
+  {
+   "n": 684,
+   "claimed_d": 49,
+   "claimed_sides": {
+    "X": 49,
+    "Z": 52
+   },
+   "subspace_dims": {
+    "X-left": 42,
+    "X-right": 22,
+    "Z-left": 22,
+    "Z-right": 42
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "684-12-49"
+  },
+  {
+   "n": 684,
+   "claimed_d": 46,
+   "claimed_sides": {
+    "X": 46,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 38,
+    "X-right": 40,
+    "Z-left": 40,
+    "Z-right": 38
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "684-12-46"
+  },
+  {
+   "n": 684,
+   "claimed_d": 45,
+   "claimed_sides": {
+    "X": 45,
+    "Z": 45
+   },
+   "subspace_dims": {
+    "X-left": 40,
+    "X-right": 38,
+    "Z-left": 38,
+    "Z-right": 40
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "684-12-45"
+  },
+  {
+   "n": 684,
+   "claimed_d": 90,
+   "claimed_sides": {
+    "X": 102,
+    "Z": 90
+   },
+   "subspace_dims": {
+    "X-left": 37,
+    "X-right": 38,
+    "Z-left": 38,
+    "Z-right": 37
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "684-10-90"
+  },
+  {
+   "n": 682,
+   "claimed_d": 64,
+   "claimed_sides": {
+    "X": 72,
+    "Z": 64
+   },
+   "subspace_dims": {
+    "X-left": 46,
+    "X-right": 46,
+    "Z-left": 46,
+    "Z-right": 46
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-92-64-b"
+  },
+  {
+   "n": 682,
+   "claimed_d": 64,
+   "claimed_sides": {
+    "X": 64,
+    "Z": 66
+   },
+   "subspace_dims": {
+    "X-left": 46,
+    "X-right": 46,
+    "Z-left": 46,
+    "Z-right": 46
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-92-64"
+  },
+  {
+   "n": 682,
+   "claimed_d": 35,
+   "claimed_sides": {
+    "X": 35,
+    "Z": 35
+   },
+   "subspace_dims": {
+    "X-left": 41,
+    "X-right": 41,
+    "Z-left": 41,
+    "Z-right": 41
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-82-35"
+  },
+  {
+   "n": 682,
+   "claimed_d": 92,
+   "claimed_sides": {
+    "X": 95,
+    "Z": 92
+   },
+   "subspace_dims": {
+    "X-left": 31,
+    "X-right": 31,
+    "Z-left": 31,
+    "Z-right": 31
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-62-92"
+  },
+  {
+   "n": 682,
+   "claimed_d": 82,
+   "claimed_sides": {
+    "X": 82,
+    "Z": 82
+   },
+   "subspace_dims": {
+    "X-left": 31,
+    "X-right": 31,
+    "Z-left": 31,
+    "Z-right": 31
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-62-82"
+  },
+  {
+   "n": 682,
+   "claimed_d": 66,
+   "claimed_sides": {
+    "X": 74,
+    "Z": 66
+   },
+   "subspace_dims": {
+    "X-left": 20,
+    "X-right": 20,
+    "Z-left": 20,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-40-66"
+  },
+  {
+   "n": 682,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 20,
+    "X-right": 20,
+    "Z-left": 20,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-40-50"
+  },
+  {
+   "n": 682,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 38,
+    "Z": 38
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-32-38"
+  },
+  {
+   "n": 682,
+   "claimed_d": 37,
+   "claimed_sides": {
+    "X": 37,
+    "Z": 37
+   },
+   "subspace_dims": {
+    "X-left": 11,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 11
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-20-37"
+  },
+  {
+   "n": 682,
+   "claimed_d": 104,
+   "claimed_sides": {
+    "X": 105,
+    "Z": 104
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-2-104"
+  },
+  {
+   "n": 682,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 66,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 91,
+    "X-right": 91,
+    "Z-left": 91,
+    "Z-right": 91
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-182-50"
+  },
+  {
+   "n": 682,
+   "claimed_d": 42,
+   "claimed_sides": {
+    "X": 42,
+    "Z": 42
+   },
+   "subspace_dims": {
+    "X-left": 91,
+    "X-right": 91,
+    "Z-left": 91,
+    "Z-right": 91
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-182-42"
+  },
+  {
+   "n": 682,
+   "claimed_d": 52,
+   "claimed_sides": {
+    "X": 52,
+    "Z": 52
+   },
+   "subspace_dims": {
+    "X-left": 86,
+    "X-right": 86,
+    "Z-left": 86,
+    "Z-right": 86
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-172-52"
+  },
+  {
+   "n": 682,
+   "claimed_d": 48,
+   "claimed_sides": {
+    "X": 52,
+    "Z": 48
+   },
+   "subspace_dims": {
+    "X-left": 96,
+    "X-right": 86,
+    "Z-left": 86,
+    "Z-right": 96
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-172-48-b"
+  },
+  {
+   "n": 682,
+   "claimed_d": 48,
+   "claimed_sides": {
+    "X": 48,
+    "Z": 52
+   },
+   "subspace_dims": {
+    "X-left": 86,
+    "X-right": 86,
+    "Z-left": 86,
+    "Z-right": 86
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-172-48"
+  },
+  {
+   "n": 682,
+   "claimed_d": 85,
+   "claimed_sides": {
+    "X": 85,
+    "Z": 85
+   },
+   "subspace_dims": {
+    "X-left": 71,
+    "X-right": 71,
+    "Z-left": 71,
+    "Z-right": 71
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-142-85"
+  },
+  {
+   "n": 682,
+   "claimed_d": 54,
+   "claimed_sides": {
+    "X": 54,
+    "Z": 54
+   },
+   "subspace_dims": {
+    "X-left": 71,
+    "X-right": 71,
+    "Z-left": 71,
+    "Z-right": 71
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-142-54"
+  },
+  {
+   "n": 682,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 71,
+    "X-right": 71,
+    "Z-left": 71,
+    "Z-right": 71
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-142-50"
+  },
+  {
+   "n": 682,
+   "claimed_d": 76,
+   "claimed_sides": {
+    "X": 80,
+    "Z": 76
+   },
+   "subspace_dims": {
+    "X-left": 70,
+    "X-right": 70,
+    "Z-left": 70,
+    "Z-right": 70
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-140-76-b"
+  },
+  {
+   "n": 682,
+   "claimed_d": 56,
+   "claimed_sides": {
+    "X": 56,
+    "Z": 64
+   },
+   "subspace_dims": {
+    "X-left": 66,
+    "X-right": 66,
+    "Z-left": 66,
+    "Z-right": 66
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-132-56"
+  },
+  {
+   "n": 682,
+   "claimed_d": 52,
+   "claimed_sides": {
+    "X": 52,
+    "Z": 56
+   },
+   "subspace_dims": {
+    "X-left": 65,
+    "X-right": 65,
+    "Z-left": 65,
+    "Z-right": 65
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-130-52"
+  },
+  {
+   "n": 682,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 52
+   },
+   "subspace_dims": {
+    "X-left": 61,
+    "X-right": 61,
+    "Z-left": 61,
+    "Z-right": 61
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-122-50"
+  },
+  {
+   "n": 682,
+   "claimed_d": 44,
+   "claimed_sides": {
+    "X": 44,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 61,
+    "X-right": 61,
+    "Z-left": 61,
+    "Z-right": 61
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-122-44"
+  },
+  {
+   "n": 682,
+   "claimed_d": 88,
+   "claimed_sides": {
+    "X": 89,
+    "Z": 88
+   },
+   "subspace_dims": {
+    "X-left": 51,
+    "X-right": 51,
+    "Z-left": 51,
+    "Z-right": 51
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "682-102-88"
+  },
+  {
+   "n": 674,
+   "claimed_d": 88,
+   "claimed_sides": {
+    "X": 90,
+    "Z": 88
+   },
+   "subspace_dims": {
+    "X-left": 43,
+    "X-right": 43,
+    "Z-left": 43,
+    "Z-right": 43
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-86-88"
+  },
+  {
+   "n": 674,
+   "claimed_d": 87,
+   "claimed_sides": {
+    "X": 89,
+    "Z": 87
+   },
+   "subspace_dims": {
+    "X-left": 43,
+    "X-right": 43,
+    "Z-left": 43,
+    "Z-right": 43
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-86-87-b"
+  },
+  {
+   "n": 674,
+   "claimed_d": 86,
+   "claimed_sides": {
+    "X": 86,
+    "Z": 88
+   },
+   "subspace_dims": {
+    "X-left": 43,
+    "X-right": 43,
+    "Z-left": 43,
+    "Z-right": 43
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-86-86"
+  },
+  {
+   "n": 674,
+   "claimed_d": 83,
+   "claimed_sides": {
+    "X": 86,
+    "Z": 83
+   },
+   "subspace_dims": {
+    "X-left": 43,
+    "X-right": 43,
+    "Z-left": 43,
+    "Z-right": 43
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-86-83"
+  },
+  {
+   "n": 674,
+   "claimed_d": 56,
+   "claimed_sides": {
+    "X": 56,
+    "Z": 56
+   },
+   "subspace_dims": {
+    "X-left": 43,
+    "X-right": 43,
+    "Z-left": 43,
+    "Z-right": 43
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-86-56"
+  },
+  {
+   "n": 674,
+   "claimed_d": 82,
+   "claimed_sides": {
+    "X": 82,
+    "Z": 90
+   },
+   "subspace_dims": {
+    "X-left": 42,
+    "X-right": 42,
+    "Z-left": 42,
+    "Z-right": 42
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-84-82"
+  },
+  {
+   "n": 674,
+   "claimed_d": 87,
+   "claimed_sides": {
+    "X": 89,
+    "Z": 87
+   },
+   "subspace_dims": {
+    "X-left": 22,
+    "X-right": 22,
+    "Z-left": 22,
+    "Z-right": 22
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-44-87"
+  },
+  {
+   "n": 674,
+   "claimed_d": 53,
+   "claimed_sides": {
+    "X": 53,
+    "Z": 53
+   },
+   "subspace_dims": {
+    "X-left": 22,
+    "X-right": 22,
+    "Z-left": 22,
+    "Z-right": 22
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-44-53"
+  },
+  {
+   "n": 674,
+   "claimed_d": 87,
+   "claimed_sides": {
+    "X": 87,
+    "Z": 92
+   },
+   "subspace_dims": {
+    "X-left": 21,
+    "X-right": 22,
+    "Z-left": 22,
+    "Z-right": 21
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-42-87"
+  },
+  {
+   "n": 674,
+   "claimed_d": 72,
+   "claimed_sides": {
+    "X": 72,
+    "Z": 72
+   },
+   "subspace_dims": {
+    "X-left": 85,
+    "X-right": 85,
+    "Z-left": 85,
+    "Z-right": 85
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-170-72"
+  },
+  {
+   "n": 674,
+   "claimed_d": 64,
+   "claimed_sides": {
+    "X": 64,
+    "Z": 64
+   },
+   "subspace_dims": {
+    "X-left": 85,
+    "X-right": 85,
+    "Z-left": 85,
+    "Z-right": 85
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-170-64-b"
+  },
+  {
+   "n": 674,
+   "claimed_d": 51,
+   "claimed_sides": {
+    "X": 51,
+    "Z": 51
+   },
+   "subspace_dims": {
+    "X-left": 85,
+    "X-right": 85,
+    "Z-left": 85,
+    "Z-right": 85
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-170-51-b"
+  },
+  {
+   "n": 674,
+   "claimed_d": 51,
+   "claimed_sides": {
+    "X": 51,
+    "Z": 51
+   },
+   "subspace_dims": {
+    "X-left": 85,
+    "X-right": 85,
+    "Z-left": 85,
+    "Z-right": 85
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-170-51"
+  },
+  {
+   "n": 674,
+   "claimed_d": 48,
+   "claimed_sides": {
+    "X": 48,
+    "Z": 48
+   },
+   "subspace_dims": {
+    "X-left": 84,
+    "X-right": 84,
+    "Z-left": 84,
+    "Z-right": 84
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-168-48-b"
+  },
+  {
+   "n": 674,
+   "claimed_d": 48,
+   "claimed_sides": {
+    "X": 48,
+    "Z": 48
+   },
+   "subspace_dims": {
+    "X-left": 84,
+    "X-right": 84,
+    "Z-left": 84,
+    "Z-right": 84
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-168-48"
+  },
+  {
+   "n": 674,
+   "claimed_d": 81,
+   "claimed_sides": {
+    "X": 81,
+    "Z": 81
+   },
+   "subspace_dims": {
+    "X-left": 64,
+    "X-right": 64,
+    "Z-left": 64,
+    "Z-right": 64
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-128-81"
+  },
+  {
+   "n": 674,
+   "claimed_d": 77,
+   "claimed_sides": {
+    "X": 79,
+    "Z": 77
+   },
+   "subspace_dims": {
+    "X-left": 64,
+    "X-right": 64,
+    "Z-left": 64,
+    "Z-right": 64
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-128-77"
+  },
+  {
+   "n": 674,
+   "claimed_d": 80,
+   "claimed_sides": {
+    "X": 80,
+    "Z": 80
+   },
+   "subspace_dims": {
+    "X-left": 63,
+    "X-right": 63,
+    "Z-left": 63,
+    "Z-right": 63
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "674-126-80"
+  },
+  {
+   "n": 672,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 36,
+    "X-right": 52,
+    "Z-left": 52,
+    "Z-right": 36
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "672-24-26"
+  },
+  {
+   "n": 672,
+   "claimed_d": 46,
+   "claimed_sides": {
+    "X": 46,
+    "Z": 46
+   },
+   "subspace_dims": {
+    "X-left": 28,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 28
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "672-16-46"
+  },
+  {
+   "n": 672,
+   "claimed_d": 44,
+   "claimed_sides": {
+    "X": 56,
+    "Z": 44
+   },
+   "subspace_dims": {
+    "X-left": 28,
+    "X-right": 20,
+    "Z-left": 20,
+    "Z-right": 28
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "672-14-44"
+  },
+  {
+   "n": 670,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 5,
+    "Z-left": 4,
+    "Z-right": 7
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 3499.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "670-8-20"
+  },
+  {
+   "n": 666,
+   "claimed_d": 69,
+   "claimed_sides": {
+    "X": 69,
+    "Z": 69
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "666-6-69"
+  },
+  {
+   "n": 662,
+   "claimed_d": 89,
+   "claimed_sides": {
+    "X": 89,
+    "Z": 92
+   },
+   "subspace_dims": {
+    "X-left": 31,
+    "X-right": 31,
+    "Z-left": 31,
+    "Z-right": 31
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "662-62-89"
+  },
+  {
+   "n": 662,
+   "claimed_d": 88,
+   "claimed_sides": {
+    "X": 88,
+    "Z": 90
+   },
+   "subspace_dims": {
+    "X-left": 31,
+    "X-right": 31,
+    "Z-left": 31,
+    "Z-right": 31
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "662-62-88"
+  },
+  {
+   "n": 662,
+   "claimed_d": 92,
+   "claimed_sides": {
+    "X": 94,
+    "Z": 92
+   },
+   "subspace_dims": {
+    "X-left": 30,
+    "X-right": 30,
+    "Z-left": 30,
+    "Z-right": 30
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "662-60-92-b"
+  },
+  {
+   "n": 662,
+   "claimed_d": 92,
+   "claimed_sides": {
+    "X": 92,
+    "Z": 92
+   },
+   "subspace_dims": {
+    "X-left": 30,
+    "X-right": 30,
+    "Z-left": 30,
+    "Z-right": 30
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "662-60-92"
+  },
+  {
+   "n": 662,
+   "claimed_d": 100,
+   "claimed_sides": {
+    "X": 101,
+    "Z": 100
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "662-2-100"
+  },
+  {
+   "n": 662,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 90,
+    "X-right": 90,
+    "Z-left": 90,
+    "Z-right": 90
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "662-180-50"
+  },
+  {
+   "n": 662,
+   "claimed_d": 77,
+   "claimed_sides": {
+    "X": 77,
+    "Z": 78
+   },
+   "subspace_dims": {
+    "X-left": 61,
+    "X-right": 61,
+    "Z-left": 61,
+    "Z-right": 61
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "662-122-77"
+  },
+  {
+   "n": 662,
+   "claimed_d": 75,
+   "claimed_sides": {
+    "X": 81,
+    "Z": 75
+   },
+   "subspace_dims": {
+    "X-left": 61,
+    "X-right": 61,
+    "Z-left": 61,
+    "Z-right": 61
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "662-122-75"
+  },
+  {
+   "n": 658,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 4,
+    "Z-left": 6,
+    "Z-right": 7
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 2202.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "658-8-20"
+  },
+  {
+   "n": 656,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 80,
+    "X-right": 54,
+    "Z-left": 73,
+    "Z-right": 80
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 2977.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "656-64-24"
+  },
+  {
+   "n": 656,
+   "claimed_d": 68,
+   "claimed_sides": {
+    "X": 68,
+    "Z": 72
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "656-2-68"
+  },
+  {
+   "n": 654,
+   "claimed_d": 45,
+   "claimed_sides": {
+    "X": 45,
+    "Z": 45
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "654-6-45"
+  },
+  {
+   "n": 648,
+   "claimed_d": 23,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 23
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "648-8-23"
+  },
+  {
+   "n": 648,
+   "claimed_d": 23,
+   "claimed_sides": {
+    "X": 23,
+    "Z": 23
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "648-18-23"
+  },
+  {
+   "n": 646,
+   "claimed_d": 97,
+   "claimed_sides": {
+    "X": 99,
+    "Z": 97
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "646-2-97"
+  },
+  {
+   "n": 640,
+   "claimed_d": 40,
+   "claimed_sides": {
+    "X": 48,
+    "Z": 40
+   },
+   "subspace_dims": {
+    "X-left": 32,
+    "X-right": 32,
+    "Z-left": 32,
+    "Z-right": 32
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "640-16-40"
+  },
+  {
+   "n": 640,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 32,
+    "X-right": 32,
+    "Z-left": 32,
+    "Z-right": 32
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "640-16-32"
+  },
+  {
+   "n": 636,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 55,
+    "X-right": 55,
+    "Z-left": 55,
+    "Z-right": 55
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "636-106-24"
+  },
+  {
+   "n": 630,
+   "claimed_d": 54,
+   "claimed_sides": {
+    "X": 54,
+    "Z": 54
+   },
+   "subspace_dims": {
+    "X-left": 24,
+    "X-right": 24,
+    "Z-left": 24,
+    "Z-right": 24
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-48-54"
+  },
+  {
+   "n": 630,
+   "claimed_d": 60,
+   "claimed_sides": {
+    "X": 60,
+    "Z": 60
+   },
+   "subspace_dims": {
+    "X-left": 22,
+    "X-right": 24,
+    "Z-left": 24,
+    "Z-right": 22
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-44-60-b"
+  },
+  {
+   "n": 630,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 22,
+    "X-right": 22,
+    "Z-left": 22,
+    "Z-right": 22
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-44-50"
+  },
+  {
+   "n": 630,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 22,
+    "X-right": 22,
+    "Z-left": 22,
+    "Z-right": 22
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-44-30"
+  },
+  {
+   "n": 630,
+   "claimed_d": 60,
+   "claimed_sides": {
+    "X": 60,
+    "Z": 60
+   },
+   "subspace_dims": {
+    "X-left": 20,
+    "X-right": 20,
+    "Z-left": 20,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-40-60"
+  },
+  {
+   "n": 630,
+   "claimed_d": 42,
+   "claimed_sides": {
+    "X": 42,
+    "Z": 42
+   },
+   "subspace_dims": {
+    "X-left": 20,
+    "X-right": 26,
+    "Z-left": 26,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-40-42-b"
+  },
+  {
+   "n": 630,
+   "claimed_d": 60,
+   "claimed_sides": {
+    "X": 60,
+    "Z": 60
+   },
+   "subspace_dims": {
+    "X-left": 18,
+    "X-right": 18,
+    "Z-left": 18,
+    "Z-right": 18
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-36-60-c"
+  },
+  {
+   "n": 630,
+   "claimed_d": 60,
+   "claimed_sides": {
+    "X": 60,
+    "Z": 60
+   },
+   "subspace_dims": {
+    "X-left": 18,
+    "X-right": 18,
+    "Z-left": 18,
+    "Z-right": 18
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-36-60-b"
+  },
+  {
+   "n": 630,
+   "claimed_d": 54,
+   "claimed_sides": {
+    "X": 54,
+    "Z": 54
+   },
+   "subspace_dims": {
+    "X-left": 18,
+    "X-right": 18,
+    "Z-left": 18,
+    "Z-right": 18
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-36-54-b"
+  },
+  {
+   "n": 630,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 17,
+    "X-right": 17,
+    "Z-left": 17,
+    "Z-right": 17
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-34-32"
+  },
+  {
+   "n": 630,
+   "claimed_d": 66,
+   "claimed_sides": {
+    "X": 66,
+    "Z": 70
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 22,
+    "Z-left": 22,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-32-66-b"
+  },
+  {
+   "n": 630,
+   "claimed_d": 60,
+   "claimed_sides": {
+    "X": 60,
+    "Z": 60
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 18,
+    "Z-left": 18,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-32-60"
+  },
+  {
+   "n": 630,
+   "claimed_d": 54,
+   "claimed_sides": {
+    "X": 54,
+    "Z": 54
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-32-54"
+  },
+  {
+   "n": 630,
+   "claimed_d": 42,
+   "claimed_sides": {
+    "X": 42,
+    "Z": 42
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 14,
+    "Z-left": 14,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-28-42"
+  },
+  {
+   "n": 630,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 40,
+    "X-right": 45,
+    "Z-left": 45,
+    "Z-right": 40
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-28-26"
+  },
+  {
+   "n": 630,
+   "claimed_d": 35,
+   "claimed_sides": {
+    "X": 35,
+    "Z": 35
+   },
+   "subspace_dims": {
+    "X-left": 13,
+    "X-right": 17,
+    "Z-left": 17,
+    "Z-right": 13
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-26-35"
+  },
+  {
+   "n": 630,
+   "claimed_d": 72,
+   "claimed_sides": {
+    "X": 72,
+    "Z": 72
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 12,
+    "Z-left": 12,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-20-72"
+  },
+  {
+   "n": 630,
+   "claimed_d": 66,
+   "claimed_sides": {
+    "X": 66,
+    "Z": 72
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-20-66-c"
+  },
+  {
+   "n": 630,
+   "claimed_d": 66,
+   "claimed_sides": {
+    "X": 66,
+    "Z": 70
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-20-66-b"
+  },
+  {
+   "n": 630,
+   "claimed_d": 66,
+   "claimed_sides": {
+    "X": 66,
+    "Z": 66
+   },
+   "subspace_dims": {
+    "X-left": 12,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 12
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "630-20-66"
+  },
+  {
+   "n": 628,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 61,
+    "X-right": 53,
+    "Z-left": 61,
+    "Z-right": 52
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 5288.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "628-24-32"
+  },
+  {
+   "n": 620,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 27,
+    "X-right": 26,
+    "Z-left": 26,
+    "Z-right": 27
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "620-52-28"
+  },
+  {
+   "n": 620,
+   "claimed_d": 74,
+   "claimed_sides": {
+    "X": 78,
+    "Z": 74
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 2,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "620-4-74"
+  },
+  {
+   "n": 620,
+   "claimed_d": 70,
+   "claimed_sides": {
+    "X": 84,
+    "Z": 70
+   },
+   "subspace_dims": {
+    "X-left": 51,
+    "X-right": 47,
+    "Z-left": 47,
+    "Z-right": 51
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "620-20-70"
+  },
+  {
+   "n": 620,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 82,
+    "X-right": 82,
+    "Z-left": 96,
+    "Z-right": 96
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 1681.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "620-130-20"
+  },
+  {
+   "n": 618,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 72,
+    "X-right": 64,
+    "Z-left": 72,
+    "Z-right": 70
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 2683.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "618-48-24"
+  },
+  {
+   "n": 616,
+   "claimed_d": 34,
+   "claimed_sides": {
+    "X": 34,
+    "Z": 34
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 6,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "616-6-34"
+  },
+  {
+   "n": 616,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 66,
+    "X-right": 59,
+    "Z-left": 76,
+    "Z-right": 49
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 3320.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "616-56-22"
+  },
+  {
+   "n": 612,
+   "claimed_d": 21,
+   "claimed_sides": {
+    "X": 21,
+    "Z": 23
+   },
+   "subspace_dims": {
+    "X-left": 12,
+    "X-right": 12,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "612-18-21"
+  },
+  {
+   "n": 610,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 64,
+    "X-right": 64,
+    "Z-left": 64,
+    "Z-right": 64
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "610-128-28"
+  },
+  {
+   "n": 610,
+   "claimed_d": 69,
+   "claimed_sides": {
+    "X": 69,
+    "Z": 71
+   },
+   "subspace_dims": {
+    "X-left": 61,
+    "X-right": 61,
+    "Z-left": 61,
+    "Z-right": 61
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "610-122-69"
+  },
+  {
+   "n": 608,
+   "claimed_d": 19,
+   "claimed_sides": {
+    "X": 19,
+    "Z": 19
+   },
+   "subspace_dims": {
+    "X-left": 76,
+    "X-right": 76,
+    "Z-left": 76,
+    "Z-right": 76
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "608-152-19"
+  },
+  {
+   "n": 606,
+   "claimed_d": 52,
+   "claimed_sides": {
+    "X": 56,
+    "Z": 52
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "606-6-52"
+  },
+  {
+   "n": 606,
+   "claimed_d": 49,
+   "claimed_sides": {
+    "X": 49,
+    "Z": 57
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "606-2-49"
+  },
+  {
+   "n": 604,
+   "claimed_d": 74,
+   "claimed_sides": {
+    "X": 86,
+    "Z": 74
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 2,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "604-4-74"
+  },
+  {
+   "n": 602,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 36
+   },
+   "subspace_dims": {
+    "X-left": 42,
+    "X-right": 31,
+    "Z-left": 31,
+    "Z-right": 42
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "602-8-32"
+  },
+  {
+   "n": 602,
+   "claimed_d": 49,
+   "claimed_sides": {
+    "X": 49,
+    "Z": 49
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "602-2-49"
+  },
+  {
+   "n": 600,
+   "claimed_d": 70,
+   "claimed_sides": {
+    "X": 70,
+    "Z": 70
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 20,
+    "Z-left": 20,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 1445.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "600-8-70"
+  },
+  {
+   "n": 600,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 24,
+    "X-right": 20,
+    "Z-left": 20,
+    "Z-right": 24
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "600-16-30"
+  },
+  {
+   "n": 598,
+   "claimed_d": 91,
+   "claimed_sides": {
+    "X": 91,
+    "Z": 91
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "598-2-91"
+  },
+  {
+   "n": 588,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 51,
+    "X-right": 51,
+    "Z-left": 51,
+    "Z-right": 51
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "588-98-22"
+  },
+  {
+   "n": 588,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 36,
+    "X-right": 30,
+    "Z-left": 30,
+    "Z-right": 36
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "588-18-28"
+  },
+  {
+   "n": 580,
+   "claimed_d": 43,
+   "claimed_sides": {
+    "X": 44,
+    "Z": 43
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 2,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "580-4-43"
+  },
+  {
+   "n": 578,
+   "claimed_d": 21,
+   "claimed_sides": {
+    "X": 23,
+    "Z": 21
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "578-8-21"
+  },
+  {
+   "n": 576,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 32,
+    "X-right": 24,
+    "Z-left": 24,
+    "Z-right": 32
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "576-16-30"
+  },
+  {
+   "n": 570,
+   "claimed_d": 49,
+   "claimed_sides": {
+    "X": 49,
+    "Z": 49
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "570-2-49"
+  },
+  {
+   "n": 570,
+   "claimed_d": 70,
+   "claimed_sides": {
+    "X": 70,
+    "Z": 70
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 6,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "570-12-70"
+  },
+  {
+   "n": 560,
+   "claimed_d": 40,
+   "claimed_sides": {
+    "X": 40,
+    "Z": 40
+   },
+   "subspace_dims": {
+    "X-left": 20,
+    "X-right": 21,
+    "Z-left": 21,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "560-34-40"
+  },
+  {
+   "n": 560,
+   "claimed_d": 40,
+   "claimed_sides": {
+    "X": 40,
+    "Z": 40
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "560-32-40"
+  },
+  {
+   "n": 560,
+   "claimed_d": 56,
+   "claimed_sides": {
+    "X": 56,
+    "Z": 56
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 14,
+    "Z-left": 14,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "560-28-56"
+  },
+  {
+   "n": 560,
+   "claimed_d": 40,
+   "claimed_sides": {
+    "X": 40,
+    "Z": 40
+   },
+   "subspace_dims": {
+    "X-left": 13,
+    "X-right": 13,
+    "Z-left": 13,
+    "Z-right": 13
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "560-26-40"
+  },
+  {
+   "n": 560,
+   "claimed_d": 56,
+   "claimed_sides": {
+    "X": 56,
+    "Z": 64
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 13,
+    "Z-left": 13,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "560-20-56"
+  },
+  {
+   "n": 560,
+   "claimed_d": 48,
+   "claimed_sides": {
+    "X": 48,
+    "Z": 48
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 22.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "560-20-48"
+  },
+  {
+   "n": 560,
+   "claimed_d": 64,
+   "claimed_sides": {
+    "X": 64,
+    "Z": 70
+   },
+   "subspace_dims": {
+    "X-left": 5,
+    "X-right": 5,
+    "Z-left": 5,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "560-10-64"
+  },
+  {
+   "n": 558,
+   "claimed_d": 69,
+   "claimed_sides": {
+    "X": 69,
+    "Z": 69
+   },
+   "subspace_dims": {
+    "X-left": 7,
+    "X-right": 13,
+    "Z-left": 13,
+    "Z-right": 7
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "558-4-69"
+  },
+  {
+   "n": 558,
+   "claimed_d": 40,
+   "claimed_sides": {
+    "X": 40,
+    "Z": 42
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 6,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "558-12-40"
+  },
+  {
+   "n": 556,
+   "claimed_d": 70,
+   "claimed_sides": {
+    "X": 70,
+    "Z": 83
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "556-2-70"
+  },
+  {
+   "n": 546,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 17,
+    "X-right": 18,
+    "Z-left": 18,
+    "Z-right": 17
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "546-34-30"
+  },
+  {
+   "n": 546,
+   "claimed_d": 34,
+   "claimed_sides": {
+    "X": 34,
+    "Z": 34
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 21,
+    "Z-left": 21,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "546-32-34"
+  },
+  {
+   "n": 546,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 38,
+    "Z": 38
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 15,
+    "Z-left": 15,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "546-28-38"
+  },
+  {
+   "n": 544,
+   "claimed_d": 74,
+   "claimed_sides": {
+    "X": 74,
+    "Z": 74
+   },
+   "subspace_dims": {
+    "X-left": 18,
+    "X-right": 34,
+    "Z-left": 34,
+    "Z-right": 18
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "544-8-74"
+  },
+  {
+   "n": 544,
+   "claimed_d": 48,
+   "claimed_sides": {
+    "X": 48,
+    "Z": 70
+   },
+   "subspace_dims": {
+    "X-left": 35,
+    "X-right": 51,
+    "Z-left": 51,
+    "Z-right": 35
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "544-18-48"
+  },
+  {
+   "n": 544,
+   "claimed_d": 48,
+   "claimed_sides": {
+    "X": 48,
+    "Z": 48
+   },
+   "subspace_dims": {
+    "X-left": 33,
+    "X-right": 33,
+    "Z-left": 33,
+    "Z-right": 33
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "544-10-48"
+  },
+  {
+   "n": 542,
+   "claimed_d": 45,
+   "claimed_sides": {
+    "X": 45,
+    "Z": 45
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "542-2-45"
+  },
+  {
+   "n": 540,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 38,
+    "Z": 38
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 6,
+    "Z-left": 6,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "540-12-38"
+  },
+  {
+   "n": 526,
+   "claimed_d": 74,
+   "claimed_sides": {
+    "X": 74,
+    "Z": 75
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "526-2-74"
+  },
+  {
+   "n": 518,
+   "claimed_d": 72,
+   "claimed_sides": {
+    "X": 72,
+    "Z": 72
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "518-2-72"
+  },
+  {
+   "n": 514,
+   "claimed_d": 55,
+   "claimed_sides": {
+    "X": 55,
+    "Z": 55
+   },
+   "subspace_dims": {
+    "X-left": 49,
+    "X-right": 49,
+    "Z-left": 49,
+    "Z-right": 49
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-98-55"
+  },
+  {
+   "n": 514,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 52
+   },
+   "subspace_dims": {
+    "X-left": 65,
+    "X-right": 49,
+    "Z-left": 49,
+    "Z-right": 65
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-98-50"
+  },
+  {
+   "n": 514,
+   "claimed_d": 56,
+   "claimed_sides": {
+    "X": 56,
+    "Z": 56
+   },
+   "subspace_dims": {
+    "X-left": 48,
+    "X-right": 48,
+    "Z-left": 48,
+    "Z-right": 48
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-96-56"
+  },
+  {
+   "n": 514,
+   "claimed_d": 59,
+   "claimed_sides": {
+    "X": 59,
+    "Z": 60
+   },
+   "subspace_dims": {
+    "X-left": 33,
+    "X-right": 33,
+    "Z-left": 33,
+    "Z-right": 33
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-66-59-b"
+  },
+  {
+   "n": 514,
+   "claimed_d": 57,
+   "claimed_sides": {
+    "X": 57,
+    "Z": 57
+   },
+   "subspace_dims": {
+    "X-left": 33,
+    "X-right": 33,
+    "Z-left": 33,
+    "Z-right": 33
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-66-57"
+  },
+  {
+   "n": 514,
+   "claimed_d": 62,
+   "claimed_sides": {
+    "X": 62,
+    "Z": 62
+   },
+   "subspace_dims": {
+    "X-left": 32,
+    "X-right": 32,
+    "Z-left": 32,
+    "Z-right": 32
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-64-62"
+  },
+  {
+   "n": 514,
+   "claimed_d": 60,
+   "claimed_sides": {
+    "X": 60,
+    "Z": 62
+   },
+   "subspace_dims": {
+    "X-left": 32,
+    "X-right": 32,
+    "Z-left": 32,
+    "Z-right": 32
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-64-60-b"
+  },
+  {
+   "n": 514,
+   "claimed_d": 59,
+   "claimed_sides": {
+    "X": 59,
+    "Z": 59
+   },
+   "subspace_dims": {
+    "X-left": 17,
+    "X-right": 17,
+    "Z-left": 17,
+    "Z-right": 17
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-34-59"
+  },
+  {
+   "n": 514,
+   "claimed_d": 66,
+   "claimed_sides": {
+    "X": 66,
+    "Z": 66
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-32-66"
+  },
+  {
+   "n": 514,
+   "claimed_d": 62,
+   "claimed_sides": {
+    "X": 62,
+    "Z": 66
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-32-62-b"
+  },
+  {
+   "n": 514,
+   "claimed_d": 48,
+   "claimed_sides": {
+    "X": 48,
+    "Z": 48
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-32-48"
+  },
+  {
+   "n": 514,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 38,
+    "Z": 38
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-32-38"
+  },
+  {
+   "n": 514,
+   "claimed_d": 49,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 49
+   },
+   "subspace_dims": {
+    "X-left": 65,
+    "X-right": 65,
+    "Z-left": 65,
+    "Z-right": 65
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-130-49"
+  },
+  {
+   "n": 514,
+   "claimed_d": 46,
+   "claimed_sides": {
+    "X": 51,
+    "Z": 46
+   },
+   "subspace_dims": {
+    "X-left": 65,
+    "X-right": 65,
+    "Z-left": 65,
+    "Z-right": 65
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-130-46"
+  },
+  {
+   "n": 514,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 38,
+    "Z": 38
+   },
+   "subspace_dims": {
+    "X-left": 65,
+    "X-right": 65,
+    "Z-left": 65,
+    "Z-right": 65
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-130-38"
+  },
+  {
+   "n": 514,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 52,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 64,
+    "X-right": 64,
+    "Z-left": 64,
+    "Z-right": 64
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "514-128-50"
+  },
+  {
+   "n": 512,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 21,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "512-8-20"
+  },
+  {
+   "n": 512,
+   "claimed_d": 19,
+   "claimed_sides": {
+    "X": 19,
+    "Z": 19
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "512-18-19"
+  },
+  {
+   "n": 512,
+   "claimed_d": 18,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 18
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "512-18-18"
+  },
+  {
+   "n": 512,
+   "claimed_d": 16,
+   "claimed_sides": {
+    "X": 16,
+    "Z": 16
+   },
+   "subspace_dims": {
+    "X-left": 70,
+    "X-right": 70,
+    "Z-left": 70,
+    "Z-right": 70
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 92.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "512-132-16"
+  },
+  {
+   "n": 512,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 64,
+    "X-right": 64,
+    "Z-left": 64,
+    "Z-right": 64
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "512-128-20"
+  },
+  {
+   "n": 510,
+   "claimed_d": 66,
+   "claimed_sides": {
+    "X": 66,
+    "Z": 69
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "510-6-66"
+  },
+  {
+   "n": 510,
+   "claimed_d": 25,
+   "claimed_sides": {
+    "X": 25,
+    "Z": 25
+   },
+   "subspace_dims": {
+    "X-left": 19,
+    "X-right": 19,
+    "Z-left": 19,
+    "Z-right": 19
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "510-38-25"
+  },
+  {
+   "n": 510,
+   "claimed_d": 29,
+   "claimed_sides": {
+    "X": 29,
+    "Z": 29
+   },
+   "subspace_dims": {
+    "X-left": 11,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 11
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "510-20-29"
+  },
+  {
+   "n": 510,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 38,
+    "Z": 38
+   },
+   "subspace_dims": {
+    "X-left": 7,
+    "X-right": 7,
+    "Z-left": 7,
+    "Z-right": 7
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "510-14-38"
+  },
+  {
+   "n": 510,
+   "claimed_d": 60,
+   "claimed_sides": {
+    "X": 60,
+    "Z": 60
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 6,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "510-12-60"
+  },
+  {
+   "n": 510,
+   "claimed_d": 19,
+   "claimed_sides": {
+    "X": 19,
+    "Z": 19
+   },
+   "subspace_dims": {
+    "X-left": 52,
+    "X-right": 52,
+    "Z-left": 52,
+    "Z-right": 52
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "510-102-19"
+  },
+  {
+   "n": 508,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 15,
+    "Z-left": 15,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "508-30-32"
+  },
+  {
+   "n": 508,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 8,
+    "X-right": 7,
+    "Z-left": 7,
+    "Z-right": 8
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "508-14-32"
+  },
+  {
+   "n": 506,
+   "claimed_d": 71,
+   "claimed_sides": {
+    "X": 73,
+    "Z": 71
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "506-2-71"
+  },
+  {
+   "n": 504,
+   "claimed_d": 34,
+   "claimed_sides": {
+    "X": 34,
+    "Z": 34
+   },
+   "subspace_dims": {
+    "X-left": 19,
+    "X-right": 15,
+    "Z-left": 15,
+    "Z-right": 19
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "504-24-34"
+  },
+  {
+   "n": 504,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 40,
+    "Z": 38
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "504-18-38"
+  },
+  {
+   "n": 504,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 8,
+    "Z-left": 8,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "504-16-28"
+  },
+  {
+   "n": 504,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 28,
+    "X-right": 28,
+    "Z-left": 28,
+    "Z-right": 28
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "504-16-26"
+  },
+  {
+   "n": 502,
+   "claimed_d": 71,
+   "claimed_sides": {
+    "X": 71,
+    "Z": 73
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "502-2-71"
+  },
+  {
+   "n": 502,
+   "claimed_d": 48,
+   "claimed_sides": {
+    "X": 48,
+    "Z": 73
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "502-2-48"
+  },
+  {
+   "n": 492,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 7,
+    "X-right": 8,
+    "Z-left": 5,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 2251.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "492-8-20"
+  },
+  {
+   "n": 492,
+   "claimed_d": 19,
+   "claimed_sides": {
+    "X": 19,
+    "Z": 19
+   },
+   "subspace_dims": {
+    "X-left": 5,
+    "X-right": 2,
+    "Z-left": 17,
+    "Z-right": 17
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 262.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "492-18-19"
+  },
+  {
+   "n": 490,
+   "claimed_d": 56,
+   "claimed_sides": {
+    "X": 56,
+    "Z": 56
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "490-20-56-e"
+  },
+  {
+   "n": 490,
+   "claimed_d": 56,
+   "claimed_sides": {
+    "X": 56,
+    "Z": 56
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "490-20-56-d"
+  },
+  {
+   "n": 490,
+   "claimed_d": 56,
+   "claimed_sides": {
+    "X": 56,
+    "Z": 56
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "490-20-56-c"
+  },
+  {
+   "n": 490,
+   "claimed_d": 56,
+   "claimed_sides": {
+    "X": 56,
+    "Z": 56
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 20.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "490-20-56-b"
+  },
+  {
+   "n": 490,
+   "claimed_d": 56,
+   "claimed_sides": {
+    "X": 56,
+    "Z": 56
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 21.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "490-20-56"
+  },
+  {
+   "n": 490,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 52,
+    "X-right": 52,
+    "Z-left": 52,
+    "Z-right": 52
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "490-104-26"
+  },
+  {
+   "n": 482,
+   "claimed_d": 48,
+   "claimed_sides": {
+    "X": 48,
+    "Z": 49
+   },
+   "subspace_dims": {
+    "X-left": 49,
+    "X-right": 49,
+    "Z-left": 49,
+    "Z-right": 49
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "482-98-48"
+  },
+  {
+   "n": 482,
+   "claimed_d": 48,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 48
+   },
+   "subspace_dims": {
+    "X-left": 48,
+    "X-right": 48,
+    "Z-left": 48,
+    "Z-right": 48
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "482-96-48"
+  },
+  {
+   "n": 482,
+   "claimed_d": 56,
+   "claimed_sides": {
+    "X": 57,
+    "Z": 56
+   },
+   "subspace_dims": {
+    "X-left": 25,
+    "X-right": 25,
+    "Z-left": 25,
+    "Z-right": 25
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "482-50-56"
+  },
+  {
+   "n": 482,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 54
+   },
+   "subspace_dims": {
+    "X-left": 24,
+    "X-right": 24,
+    "Z-left": 24,
+    "Z-right": 24
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "482-48-50"
+  },
+  {
+   "n": 482,
+   "claimed_d": 33,
+   "claimed_sides": {
+    "X": 33,
+    "Z": 36
+   },
+   "subspace_dims": {
+    "X-left": 73,
+    "X-right": 73,
+    "Z-left": 73,
+    "Z-right": 73
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "482-146-33"
+  },
+  {
+   "n": 474,
+   "claimed_d": 18,
+   "claimed_sides": {
+    "X": 19,
+    "Z": 18
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 19,
+    "Z-right": 19
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 372.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "474-18-18"
+  },
+  {
+   "n": 470,
+   "claimed_d": 62,
+   "claimed_sides": {
+    "X": 64,
+    "Z": 62
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "470-2-62"
+  },
+  {
+   "n": 470,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 50,
+    "X-right": 50,
+    "Z-left": 50,
+    "Z-right": 50
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "470-100-26"
+  },
+  {
+   "n": 466,
+   "claimed_d": 52,
+   "claimed_sides": {
+    "X": 52,
+    "Z": 52
+   },
+   "subspace_dims": {
+    "X-left": 30,
+    "X-right": 30,
+    "Z-left": 30,
+    "Z-right": 30
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "466-60-52"
+  },
+  {
+   "n": 466,
+   "claimed_d": 49,
+   "claimed_sides": {
+    "X": 49,
+    "Z": 49
+   },
+   "subspace_dims": {
+    "X-left": 30,
+    "X-right": 30,
+    "Z-left": 30,
+    "Z-right": 30
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "466-60-49-b"
+  },
+  {
+   "n": 466,
+   "claimed_d": 49,
+   "claimed_sides": {
+    "X": 49,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 30,
+    "X-right": 30,
+    "Z-left": 30,
+    "Z-right": 30
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "466-60-49"
+  },
+  {
+   "n": 466,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 29,
+    "X-right": 29,
+    "Z-left": 29,
+    "Z-right": 29
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "466-58-50-b"
+  },
+  {
+   "n": 466,
+   "claimed_d": 50,
+   "claimed_sides": {
+    "X": 50,
+    "Z": 50
+   },
+   "subspace_dims": {
+    "X-left": 29,
+    "X-right": 29,
+    "Z-left": 29,
+    "Z-right": 29
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "466-58-50"
+  },
+  {
+   "n": 466,
+   "claimed_d": 42,
+   "claimed_sides": {
+    "X": 46,
+    "Z": 42
+   },
+   "subspace_dims": {
+    "X-left": 29,
+    "X-right": 29,
+    "Z-left": 29,
+    "Z-right": 29
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "466-58-42"
+  },
+  {
+   "n": 466,
+   "claimed_d": 41,
+   "claimed_sides": {
+    "X": 41,
+    "Z": 42
+   },
+   "subspace_dims": {
+    "X-left": 59,
+    "X-right": 59,
+    "Z-left": 59,
+    "Z-right": 59
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "466-118-41"
+  },
+  {
+   "n": 460,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 49,
+    "X-right": 49,
+    "Z-left": 49,
+    "Z-right": 49
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "460-98-24"
+  },
+  {
+   "n": 452,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 38,
+    "Z": 38
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "452-2-38"
+  },
+  {
+   "n": 450,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 48,
+    "X-right": 48,
+    "Z-left": 48,
+    "Z-right": 48
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "450-96-24"
+  },
+  {
+   "n": 450,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 14,
+    "Z-left": 14,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "450-12-26"
+  },
+  {
+   "n": 446,
+   "claimed_d": 44,
+   "claimed_sides": {
+    "X": 46,
+    "Z": 44
+   },
+   "subspace_dims": {
+    "X-left": 38,
+    "X-right": 38,
+    "Z-left": 38,
+    "Z-right": 38
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "446-76-44"
+  },
+  {
+   "n": 446,
+   "claimed_d": 46,
+   "claimed_sides": {
+    "X": 46,
+    "Z": 46
+   },
+   "subspace_dims": {
+    "X-left": 37,
+    "X-right": 37,
+    "Z-left": 37,
+    "Z-right": 37
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "446-74-46"
+  },
+  {
+   "n": 442,
+   "claimed_d": 55,
+   "claimed_sides": {
+    "X": 55,
+    "Z": 55
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "442-2-55"
+  },
+  {
+   "n": 440,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 47,
+    "X-right": 47,
+    "Z-left": 47,
+    "Z-right": 47
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "440-94-24"
+  },
+  {
+   "n": 440,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 1,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 163,
+    "X-right": 163,
+    "Z-left": 98,
+    "Z-right": 98
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "440-261-1"
+  },
+  {
+   "n": 434,
+   "claimed_d": 44,
+   "claimed_sides": {
+    "X": 48,
+    "Z": 44
+   },
+   "subspace_dims": {
+    "X-left": 26,
+    "X-right": 26,
+    "Z-left": 26,
+    "Z-right": 26
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "434-52-44"
+  },
+  {
+   "n": 434,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 20,
+    "X-right": 20,
+    "Z-left": 20,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "434-40-32"
+  },
+  {
+   "n": 434,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 15,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 15
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "434-30-24"
+  },
+  {
+   "n": 434,
+   "claimed_d": 25,
+   "claimed_sides": {
+    "X": 25,
+    "Z": 25
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 8,
+    "Z-left": 8,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "434-16-25"
+  },
+  {
+   "n": 430,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 46,
+    "X-right": 46,
+    "Z-left": 46,
+    "Z-right": 46
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "430-92-24"
+  },
+  {
+   "n": 430,
+   "claimed_d": 42,
+   "claimed_sides": {
+    "X": 42,
+    "Z": 45
+   },
+   "subspace_dims": {
+    "X-left": 29,
+    "X-right": 29,
+    "Z-left": 29,
+    "Z-right": 29
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "430-58-42"
+  },
+  {
+   "n": 430,
+   "claimed_d": 40,
+   "claimed_sides": {
+    "X": 42,
+    "Z": 40
+   },
+   "subspace_dims": {
+    "X-left": 28,
+    "X-right": 28,
+    "Z-left": 28,
+    "Z-right": 28
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "430-56-40"
+  },
+  {
+   "n": 430,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 42,
+    "Z": 38
+   },
+   "subspace_dims": {
+    "X-left": 28,
+    "X-right": 28,
+    "Z-left": 28,
+    "Z-right": 28
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "430-56-38"
+  },
+  {
+   "n": 420,
+   "claimed_d": 40,
+   "claimed_sides": {
+    "X": 40,
+    "Z": 40
+   },
+   "subspace_dims": {
+    "X-left": 19,
+    "X-right": 18,
+    "Z-left": 18,
+    "Z-right": 19
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "420-32-40"
+  },
+  {
+   "n": 420,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 15,
+    "Z-left": 15,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "420-28-32"
+  },
+  {
+   "n": 420,
+   "claimed_d": 40,
+   "claimed_sides": {
+    "X": 40,
+    "Z": 40
+   },
+   "subspace_dims": {
+    "X-left": 12,
+    "X-right": 14,
+    "Z-left": 14,
+    "Z-right": 12
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "420-24-40"
+  },
+  {
+   "n": 410,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 44,
+    "X-right": 44,
+    "Z-left": 44,
+    "Z-right": 44
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "410-88-22"
+  },
+  {
+   "n": 410,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 24,
+    "X-right": 24,
+    "Z-left": 24,
+    "Z-right": 24
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "410-48-30"
+  },
+  {
+   "n": 410,
+   "claimed_d": 53,
+   "claimed_sides": {
+    "X": 53,
+    "Z": 53
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "410-2-53"
+  },
+  {
+   "n": 408,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "408-18-32"
+  },
+  {
+   "n": 406,
+   "claimed_d": 35,
+   "claimed_sides": {
+    "X": 35,
+    "Z": 35
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "406-8-35"
+  },
+  {
+   "n": 406,
+   "claimed_d": 14,
+   "claimed_sides": {
+    "X": 14,
+    "Z": 14
+   },
+   "subspace_dims": {
+    "X-left": 90,
+    "X-right": 90,
+    "Z-left": 90,
+    "Z-right": 90
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "406-180-14"
+  },
+  {
+   "n": 404,
+   "claimed_d": 18,
+   "claimed_sides": {
+    "X": 18,
+    "Z": 18
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 5,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 442.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "404-8-18"
+  },
+  {
+   "n": 402,
+   "claimed_d": 47,
+   "claimed_sides": {
+    "X": 47,
+    "Z": 48
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "402-6-47"
+  },
+  {
+   "n": 400,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 43,
+    "X-right": 43,
+    "Z-left": 43,
+    "Z-right": 43
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "400-86-22"
+  },
+  {
+   "n": 398,
+   "claimed_d": 37,
+   "claimed_sides": {
+    "X": 37,
+    "Z": 57
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "398-2-37"
+  },
+  {
+   "n": 392,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 26,
+    "X-right": 26,
+    "Z-left": 26,
+    "Z-right": 26
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "392-22-28"
+  },
+  {
+   "n": 392,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 15,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 15
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "392-18-28"
+  },
+  {
+   "n": 390,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 42,
+    "X-right": 42,
+    "Z-left": 42,
+    "Z-right": 42
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "390-84-22"
+  },
+  {
+   "n": 390,
+   "claimed_d": 35,
+   "claimed_sides": {
+    "X": 35,
+    "Z": 35
+   },
+   "subspace_dims": {
+    "X-left": 41,
+    "X-right": 41,
+    "Z-left": 41,
+    "Z-right": 41
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "390-82-35"
+  },
+  {
+   "n": 390,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 41,
+    "X-right": 41,
+    "Z-left": 41,
+    "Z-right": 41
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "390-82-30-b"
+  },
+  {
+   "n": 390,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 34,
+    "X-right": 47,
+    "Z-left": 47,
+    "Z-right": 34
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "390-68-26"
+  },
+  {
+   "n": 390,
+   "claimed_d": 47,
+   "claimed_sides": {
+    "X": 47,
+    "Z": 48
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "390-6-47"
+  },
+  {
+   "n": 390,
+   "claimed_d": 37,
+   "claimed_sides": {
+    "X": 41,
+    "Z": 37
+   },
+   "subspace_dims": {
+    "X-left": 27,
+    "X-right": 27,
+    "Z-left": 27,
+    "Z-right": 27
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "390-54-37"
+  },
+  {
+   "n": 390,
+   "claimed_d": 39,
+   "claimed_sides": {
+    "X": 39,
+    "Z": 39
+   },
+   "subspace_dims": {
+    "X-left": 25,
+    "X-right": 25,
+    "Z-left": 25,
+    "Z-right": 25
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "390-50-39"
+  },
+  {
+   "n": 390,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "390-32-30"
+  },
+  {
+   "n": 390,
+   "claimed_d": 29,
+   "claimed_sides": {
+    "X": 29,
+    "Z": 29
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 15,
+    "Z-left": 15,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "390-28-29"
+  },
+  {
+   "n": 384,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 12,
+    "Z-left": 12,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "384-18-30"
+  },
+  {
+   "n": 384,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 32,
+    "X-right": 24,
+    "Z-left": 24,
+    "Z-right": 32
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "384-18-28"
+  },
+  {
+   "n": 384,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 24,
+    "X-right": 15,
+    "Z-left": 15,
+    "Z-right": 24
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "384-16-30"
+  },
+  {
+   "n": 380,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 41,
+    "X-right": 41,
+    "Z-left": 41,
+    "Z-right": 41
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "380-82-22"
+  },
+  {
+   "n": 378,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 22,
+    "X-right": 22,
+    "Z-left": 22,
+    "Z-right": 22
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "378-44-26"
+  },
+  {
+   "n": 378,
+   "claimed_d": 29,
+   "claimed_sides": {
+    "X": 29,
+    "Z": 29
+   },
+   "subspace_dims": {
+    "X-left": 21,
+    "X-right": 21,
+    "Z-left": 21,
+    "Z-right": 21
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "378-42-29"
+  },
+  {
+   "n": 378,
+   "claimed_d": 46,
+   "claimed_sides": {
+    "X": 46,
+    "Z": 47
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 2,
+    "Z-left": 2,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "378-4-46"
+  },
+  {
+   "n": 378,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 13,
+    "X-right": 17,
+    "Z-left": 17,
+    "Z-right": 13
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "378-26-26"
+  },
+  {
+   "n": 378,
+   "claimed_d": 29,
+   "claimed_sides": {
+    "X": 29,
+    "Z": 29
+   },
+   "subspace_dims": {
+    "X-left": 17,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 17
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "378-18-29"
+  },
+  {
+   "n": 378,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 27,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 25,
+    "X-right": 28,
+    "Z-left": 28,
+    "Z-right": 25
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "378-18-27"
+  },
+  {
+   "n": 378,
+   "claimed_d": 25,
+   "claimed_sides": {
+    "X": 25,
+    "Z": 25
+   },
+   "subspace_dims": {
+    "X-left": 11,
+    "X-right": 8,
+    "Z-left": 8,
+    "Z-right": 11
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "378-16-25"
+  },
+  {
+   "n": 372,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 17,
+    "X-right": 17,
+    "Z-left": 17,
+    "Z-right": 17
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "372-34-24"
+  },
+  {
+   "n": 372,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 15,
+    "X-right": 14,
+    "Z-left": 14,
+    "Z-right": 15
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 111.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "372-10-30"
+  },
+  {
+   "n": 370,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 34
+   },
+   "subspace_dims": {
+    "X-left": 40,
+    "X-right": 40,
+    "Z-left": 40,
+    "Z-right": 40
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "370-80-22-b"
+  },
+  {
+   "n": 370,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 40,
+    "X-right": 40,
+    "Z-left": 40,
+    "Z-right": 40
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "370-80-22"
+  },
+  {
+   "n": 360,
+   "claimed_d": 43,
+   "claimed_sides": {
+    "X": 43,
+    "Z": 43
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 5,
+    "Z-left": 5,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "360-8-43"
+  },
+  {
+   "n": 360,
+   "claimed_d": 18,
+   "claimed_sides": {
+    "X": 18,
+    "Z": 18
+   },
+   "subspace_dims": {
+    "X-left": 39,
+    "X-right": 39,
+    "Z-left": 39,
+    "Z-right": 39
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "360-78-18"
+  },
+  {
+   "n": 360,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 27,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 20,
+    "X-right": 22,
+    "Z-left": 22,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "360-20-27"
+  },
+  {
+   "n": 360,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 18,
+    "X-right": 11,
+    "Z-left": 11,
+    "Z-right": 18
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "360-20-26"
+  },
+  {
+   "n": 360,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 14,
+    "Z-left": 14,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "360-18-28"
+  },
+  {
+   "n": 360,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 27,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 13,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 13
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "360-18-27"
+  },
+  {
+   "n": 360,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 8,
+    "X-right": 12,
+    "Z-left": 12,
+    "Z-right": 8
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "360-16-28"
+  },
+  {
+   "n": 360,
+   "claimed_d": 25,
+   "claimed_sides": {
+    "X": 25,
+    "Z": 25
+   },
+   "subspace_dims": {
+    "X-left": 30,
+    "X-right": 28,
+    "Z-left": 28,
+    "Z-right": 30
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "360-16-25"
+  },
+  {
+   "n": 360,
+   "claimed_d": 29,
+   "claimed_sides": {
+    "X": 29,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 26,
+    "X-right": 24,
+    "Z-left": 24,
+    "Z-right": 26
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 24.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "360-12-29"
+  },
+  {
+   "n": 358,
+   "claimed_d": 41,
+   "claimed_sides": {
+    "X": 41,
+    "Z": 41
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "358-2-41"
+  },
+  {
+   "n": 352,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "352-6-32"
+  },
+  {
+   "n": 350,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 38,
+    "X-right": 38,
+    "Z-left": 38,
+    "Z-right": 38
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "350-76-20"
+  },
+  {
+   "n": 350,
+   "claimed_d": 40,
+   "claimed_sides": {
+    "X": 40,
+    "Z": 40
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "350-20-40"
+  },
+  {
+   "n": 348,
+   "claimed_d": 41,
+   "claimed_sides": {
+    "X": 43,
+    "Z": 41
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "348-2-41"
+  },
+  {
+   "n": 346,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 41
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "346-2-32"
+  },
+  {
+   "n": 342,
+   "claimed_d": 34,
+   "claimed_sides": {
+    "X": 34,
+    "Z": 34
+   },
+   "subspace_dims": {
+    "X-left": 21,
+    "X-right": 21,
+    "Z-left": 21,
+    "Z-right": 21
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "342-42-34"
+  },
+  {
+   "n": 342,
+   "claimed_d": 34,
+   "claimed_sides": {
+    "X": 34,
+    "Z": 34
+   },
+   "subspace_dims": {
+    "X-left": 20,
+    "X-right": 20,
+    "Z-left": 20,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "342-40-34"
+  },
+  {
+   "n": 342,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 20,
+    "X-right": 20,
+    "Z-left": 20,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "342-40-32"
+  },
+  {
+   "n": 340,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 37,
+    "X-right": 37,
+    "Z-left": 37,
+    "Z-right": 37
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "340-74-20"
+  },
+  {
+   "n": 340,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "340-18-26"
+  },
+  {
+   "n": 340,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 8,
+    "X-right": 8,
+    "Z-left": 8,
+    "Z-right": 8
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "340-16-28"
+  },
+  {
+   "n": 336,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 2,
+    "Z-left": 2,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "336-4-32"
+  },
+  {
+   "n": 336,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 10,
+    "Z-left": 10,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "336-16-26"
+  },
+  {
+   "n": 330,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 42,
+    "X-right": 42,
+    "Z-left": 36,
+    "Z-right": 36
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 112.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "330-72-20"
+  },
+  {
+   "n": 330,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 25,
+    "X-right": 25,
+    "Z-left": 25,
+    "Z-right": 25
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "330-50-30"
+  },
+  {
+   "n": 330,
+   "claimed_d": 40,
+   "claimed_sides": {
+    "X": 40,
+    "Z": 41
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "330-2-40"
+  },
+  {
+   "n": 322,
+   "claimed_d": 39,
+   "claimed_sides": {
+    "X": 39,
+    "Z": 39
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "322-2-39"
+  },
+  {
+   "n": 320,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 35,
+    "X-right": 35,
+    "Z-left": 35,
+    "Z-right": 35
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "320-70-20"
+  },
+  {
+   "n": 320,
+   "claimed_d": 32,
+   "claimed_sides": {
+    "X": 32,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 2,
+    "Z-left": 2,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 632.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "320-2-32"
+  },
+  {
+   "n": 320,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 8,
+    "X-right": 11,
+    "Z-left": 11,
+    "Z-right": 8
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "320-16-24"
+  },
+  {
+   "n": 320,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 27,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 8,
+    "Z-left": 8,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "320-12-27"
+  },
+  {
+   "n": 320,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 32
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 6,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "320-10-28"
+  },
+  {
+   "n": 314,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 137,
+    "X-right": 137,
+    "Z-left": 117,
+    "Z-right": 117
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 8.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "314-254-1"
+  },
+  {
+   "n": 310,
+   "claimed_d": 18,
+   "claimed_sides": {
+    "X": 18,
+    "Z": 18
+   },
+   "subspace_dims": {
+    "X-left": 34,
+    "X-right": 34,
+    "Z-left": 34,
+    "Z-right": 34
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "310-68-18"
+  },
+  {
+   "n": 310,
+   "claimed_d": 38,
+   "claimed_sides": {
+    "X": 38,
+    "Z": 38
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 6,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "310-2-38"
+  },
+  {
+   "n": 308,
+   "claimed_d": 30,
+   "claimed_sides": {
+    "X": 30,
+    "Z": 30
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 2,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "308-4-30"
+  },
+  {
+   "n": 302,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "302-32-28"
+  },
+  {
+   "n": 302,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 60,
+    "X-right": 60,
+    "Z-left": 60,
+    "Z-right": 60
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 12.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "302-120-20"
+  },
+  {
+   "n": 300,
+   "claimed_d": 18,
+   "claimed_sides": {
+    "X": 18,
+    "Z": 18
+   },
+   "subspace_dims": {
+    "X-left": 33,
+    "X-right": 33,
+    "Z-left": 33,
+    "Z-right": 33
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "300-66-18"
+  },
+  {
+   "n": 300,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 14,
+    "Z-left": 14,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "300-18-24"
+  },
+  {
+   "n": 300,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 7,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 7
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "300-10-26"
+  },
+  {
+   "n": 296,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 111,
+    "X-right": 111,
+    "Z-left": 111,
+    "Z-right": 111
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 8.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "296-222-2"
+  },
+  {
+   "n": 294,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 8,
+    "X-right": 8,
+    "Z-left": 8,
+    "Z-right": 8
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "294-16-24"
+  },
+  {
+   "n": 294,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 6,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "294-12-26"
+  },
+  {
+   "n": 292,
+   "claimed_d": 23,
+   "claimed_sides": {
+    "X": 23,
+    "Z": 23
+   },
+   "subspace_dims": {
+    "X-left": 11,
+    "X-right": 11,
+    "Z-left": 11,
+    "Z-right": 11
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "292-22-23"
+  },
+  {
+   "n": 292,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "292-18-24"
+  },
+  {
+   "n": 288,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 8,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 8
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "288-6-28"
+  },
+  {
+   "n": 288,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 12,
+    "X-right": 12,
+    "Z-left": 12,
+    "Z-right": 12
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "288-16-24-b"
+  },
+  {
+   "n": 288,
+   "claimed_d": 23,
+   "claimed_sides": {
+    "X": 23,
+    "Z": 23
+   },
+   "subspace_dims": {
+    "X-left": 12,
+    "X-right": 8,
+    "Z-left": 8,
+    "Z-right": 12
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 125.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "288-12-23"
+  },
+  {
+   "n": 286,
+   "claimed_d": 29,
+   "claimed_sides": {
+    "X": 29,
+    "Z": 29
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "286-2-29"
+  },
+  {
+   "n": 280,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 8,
+    "X-right": 8,
+    "Z-left": 8,
+    "Z-right": 8
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "280-8-26"
+  },
+  {
+   "n": 280,
+   "claimed_d": 16,
+   "claimed_sides": {
+    "X": 16,
+    "Z": 16
+   },
+   "subspace_dims": {
+    "X-left": 31,
+    "X-right": 31,
+    "Z-left": 31,
+    "Z-right": 31
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "280-62-16"
+  },
+  {
+   "n": 280,
+   "claimed_d": 28,
+   "claimed_sides": {
+    "X": 28,
+    "Z": 28
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 2,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "280-4-28"
+  },
+  {
+   "n": 280,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 8,
+    "Z-left": 8,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "280-12-24"
+  },
+  {
+   "n": 276,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 27,
+    "Z": 27
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 2,
+    "Z-left": 2,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "276-2-27"
+  },
+  {
+   "n": 270,
+   "claimed_d": 16,
+   "claimed_sides": {
+    "X": 16,
+    "Z": 16
+   },
+   "subspace_dims": {
+    "X-left": 30,
+    "X-right": 30,
+    "Z-left": 30,
+    "Z-right": 30
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "270-60-16"
+  },
+  {
+   "n": 264,
+   "claimed_d": 25,
+   "claimed_sides": {
+    "X": 25,
+    "Z": 25
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "264-6-25"
+  },
+  {
+   "n": 264,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "264-4-26"
+  },
+  {
+   "n": 262,
+   "claimed_d": 27,
+   "claimed_sides": {
+    "X": 27,
+    "Z": 29
+   },
+   "subspace_dims": {
+    "X-left": 1,
+    "X-right": 1,
+    "Z-left": 1,
+    "Z-right": 1
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "262-2-27"
+  },
+  {
+   "n": 260,
+   "claimed_d": 16,
+   "claimed_sides": {
+    "X": 16,
+    "Z": 16
+   },
+   "subspace_dims": {
+    "X-left": 29,
+    "X-right": 29,
+    "Z-left": 29,
+    "Z-right": 29
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "260-58-16"
+  },
+  {
+   "n": 256,
+   "claimed_d": 12,
+   "claimed_sides": {
+    "X": 12,
+    "Z": 12
+   },
+   "subspace_dims": {
+    "X-left": 34,
+    "X-right": 34,
+    "Z-left": 34,
+    "Z-right": 34
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "256-68-12-b"
+  },
+  {
+   "n": 256,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 16,
+    "Z-left": 16,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "256-10-24"
+  },
+  {
+   "n": 254,
+   "claimed_d": 18,
+   "claimed_sides": {
+    "X": 18,
+    "Z": 18
+   },
+   "subspace_dims": {
+    "X-left": 49,
+    "X-right": 49,
+    "Z-left": 49,
+    "Z-right": 49
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "254-98-18"
+  },
+  {
+   "n": 254,
+   "claimed_d": 18,
+   "claimed_sides": {
+    "X": 18,
+    "Z": 18
+   },
+   "subspace_dims": {
+    "X-left": 43,
+    "X-right": 43,
+    "Z-left": 43,
+    "Z-right": 43
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 12.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "254-86-18"
+  },
+  {
+   "n": 254,
+   "claimed_d": 16,
+   "claimed_sides": {
+    "X": 16,
+    "Z": 16
+   },
+   "subspace_dims": {
+    "X-left": 42,
+    "X-right": 42,
+    "Z-left": 42,
+    "Z-right": 42
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 12.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "254-84-16"
+  },
+  {
+   "n": 254,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 14,
+    "Z-left": 14,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "254-28-22"
+  },
+  {
+   "n": 254,
+   "claimed_d": 26,
+   "claimed_sides": {
+    "X": 26,
+    "Z": 26
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 7,
+    "Z-left": 7,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "254-14-26"
+  },
+  {
+   "n": 254,
+   "claimed_d": 14,
+   "claimed_sides": {
+    "X": 14,
+    "Z": 14
+   },
+   "subspace_dims": {
+    "X-left": 63,
+    "X-right": 63,
+    "Z-left": 63,
+    "Z-right": 63
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 12.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "254-126-14"
+  },
+  {
+   "n": 252,
+   "claimed_d": 23,
+   "claimed_sides": {
+    "X": 23,
+    "Z": 23
+   },
+   "subspace_dims": {
+    "X-left": 5,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "252-8-23"
+  },
+  {
+   "n": 252,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 11,
+    "X-right": 11,
+    "Z-left": 11,
+    "Z-right": 11
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "252-22-24"
+  },
+  {
+   "n": 252,
+   "claimed_d": 20,
+   "claimed_sides": {
+    "X": 20,
+    "Z": 20
+   },
+   "subspace_dims": {
+    "X-left": 11,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 11
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 18.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "252-18-20"
+  },
+  {
+   "n": 250,
+   "claimed_d": 16,
+   "claimed_sides": {
+    "X": 16,
+    "Z": 16
+   },
+   "subspace_dims": {
+    "X-left": 28,
+    "X-right": 28,
+    "Z-left": 28,
+    "Z-right": 28
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "250-56-16"
+  },
+  {
+   "n": 248,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 93,
+    "X-right": 93,
+    "Z-left": 93,
+    "Z-right": 93
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 8.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "248-186-2"
+  },
+  {
+   "n": 248,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 13,
+    "X-right": 13,
+    "Z-left": 13,
+    "Z-right": 13
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 19.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "248-16-22"
+  },
+  {
+   "n": 246,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 82,
+    "X-right": 82,
+    "Z-left": 82,
+    "Z-right": 82
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 9.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "246-164-2"
+  },
+  {
+   "n": 240,
+   "claimed_d": 16,
+   "claimed_sides": {
+    "X": 16,
+    "Z": 16
+   },
+   "subspace_dims": {
+    "X-left": 27,
+    "X-right": 27,
+    "Z-left": 27,
+    "Z-right": 27
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "240-54-16"
+  },
+  {
+   "n": 234,
+   "claimed_d": 24,
+   "claimed_sides": {
+    "X": 24,
+    "Z": 24
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "234-6-24"
+  },
+  {
+   "n": 234,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 6,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "234-12-22"
+  },
+  {
+   "n": 224,
+   "claimed_d": 21,
+   "claimed_sides": {
+    "X": 21,
+    "Z": 21
+   },
+   "subspace_dims": {
+    "X-left": 16,
+    "X-right": 12,
+    "Z-left": 12,
+    "Z-right": 16
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 17.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "224-12-21"
+  },
+  {
+   "n": 222,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 74,
+    "X-right": 74,
+    "Z-left": 74,
+    "Z-right": 74
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 8.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "222-148-2"
+  },
+  {
+   "n": 220,
+   "claimed_d": 16,
+   "claimed_sides": {
+    "X": 16,
+    "Z": 16
+   },
+   "subspace_dims": {
+    "X-left": 25,
+    "X-right": 25,
+    "Z-left": 25,
+    "Z-right": 25
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "220-50-16"
+  },
+  {
+   "n": 210,
+   "claimed_d": 21,
+   "claimed_sides": {
+    "X": 21,
+    "Z": 21
+   },
+   "subspace_dims": {
+    "X-left": 5,
+    "X-right": 5,
+    "Z-left": 5,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "210-10-21"
+  },
+  {
+   "n": 208,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "208-6-22"
+  },
+  {
+   "n": 200,
+   "claimed_d": 19,
+   "claimed_sides": {
+    "X": 19,
+    "Z": 19
+   },
+   "subspace_dims": {
+    "X-left": 10,
+    "X-right": 8,
+    "Z-left": 8,
+    "Z-right": 10
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "200-16-19"
+  },
+  {
+   "n": 200,
+   "claimed_d": 17,
+   "claimed_sides": {
+    "X": 17,
+    "Z": 17
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 14,
+    "Z-left": 14,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 140.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "200-16-17"
+  },
+  {
+   "n": 196,
+   "claimed_d": 19,
+   "claimed_sides": {
+    "X": 19,
+    "Z": 19
+   },
+   "subspace_dims": {
+    "X-left": 6,
+    "X-right": 11,
+    "Z-left": 11,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "196-12-19"
+  },
+  {
+   "n": 192,
+   "claimed_d": 22,
+   "claimed_sides": {
+    "X": 22,
+    "Z": 22
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 2,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "192-4-22"
+  },
+  {
+   "n": 186,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 62,
+    "X-right": 62,
+    "Z-left": 62,
+    "Z-right": 62
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 9.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "186-124-2"
+  },
+  {
+   "n": 176,
+   "claimed_d": 21,
+   "claimed_sides": {
+    "X": 21,
+    "Z": 21
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 3,
+    "Z-left": 3,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "176-4-21"
+  },
+  {
+   "n": 164,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 41,
+    "X-right": 41,
+    "Z-left": 41,
+    "Z-right": 41
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 9.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "164-82-2"
+  },
+  {
+   "n": 148,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 37,
+    "X-right": 37,
+    "Z-left": 37,
+    "Z-right": 37
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 9.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "148-74-2"
+  },
+  {
+   "n": 142,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 42,
+    "X-right": 42,
+    "Z-left": 42,
+    "Z-right": 42
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 10.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "142-84-2"
+  },
+  {
+   "n": 140,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 46,
+    "X-right": 46,
+    "Z-left": 46,
+    "Z-right": 46
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 10.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "140-92-2"
+  },
+  {
+   "n": 138,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 46,
+    "X-right": 46,
+    "Z-left": 46,
+    "Z-right": 46
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 9.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "138-92-2"
+  },
+  {
+   "n": 128,
+   "claimed_d": 6,
+   "claimed_sides": {
+    "X": 6,
+    "Z": 6
+   },
+   "subspace_dims": {
+    "X-left": 18,
+    "X-right": 18,
+    "Z-left": 18,
+    "Z-right": 18
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "128-36-6"
+  },
+  {
+   "n": 124,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 31,
+    "X-right": 31,
+    "Z-left": 31,
+    "Z-right": 31
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 9.8,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "124-62-2"
+  },
+  {
+   "n": 120,
+   "claimed_d": 16,
+   "claimed_sides": {
+    "X": 16,
+    "Z": 16
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 6,
+    "Z-left": 6,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "120-4-16"
+  },
+  {
+   "n": 116,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 29,
+    "X-right": 29,
+    "Z-left": 29,
+    "Z-right": 29
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 10.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "116-58-2"
+  },
+  {
+   "n": 114,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 38,
+    "X-right": 38,
+    "Z-left": 38,
+    "Z-right": 38
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 10.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "114-76-2"
+  },
+  {
+   "n": 112,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 1,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 34,
+    "X-right": 36,
+    "Z-left": 35,
+    "Z-right": 33
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 10.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "112-29-1"
+  },
+  {
+   "n": 106,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 33,
+    "X-right": 33,
+    "Z-left": 33,
+    "Z-right": 33
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "106-66-2"
+  },
+  {
+   "n": 104,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 35,
+    "X-right": 35,
+    "Z-left": 35,
+    "Z-right": 35
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "104-70-2"
+  },
+  {
+   "n": 102,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 34,
+    "X-right": 34,
+    "Z-left": 34,
+    "Z-right": 34
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 10.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "102-68-2"
+  },
+  {
+   "n": 92,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 23,
+    "X-right": 23,
+    "Z-left": 23,
+    "Z-right": 23
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "92-46-2-b"
+  },
+  {
+   "n": 84,
+   "claimed_d": 6,
+   "claimed_sides": {
+    "X": 6,
+    "Z": 6
+   },
+   "subspace_dims": {
+    "X-left": 7,
+    "X-right": 3,
+    "Z-left": 3,
+    "Z-right": 7
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "84-6-6-b"
+  },
+  {
+   "n": 76,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 19,
+    "X-right": 19,
+    "Z-left": 19,
+    "Z-right": 19
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 12.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "76-38-2-b"
+  },
+  {
+   "n": 72,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 3,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 21,
+    "X-right": 21,
+    "Z-left": 21,
+    "Z-right": 20
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "72-39-1"
+  },
+  {
+   "n": 68,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 17,
+    "X-right": 17,
+    "Z-left": 17,
+    "Z-right": 17
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "68-34-2-b"
+  },
+  {
+   "n": 66,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 22,
+    "X-right": 22,
+    "Z-left": 22,
+    "Z-right": 22
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 12.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "66-44-2-b"
+  },
+  {
+   "n": 58,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 17,
+    "X-right": 15,
+    "Z-left": 17,
+    "Z-right": 17
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "58-32-1"
+  },
+  {
+   "n": 54,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 18,
+    "X-right": 18,
+    "Z-left": 18,
+    "Z-right": 18
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "54-36-2-b"
+  },
+  {
+   "n": 52,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 13,
+    "X-right": 13,
+    "Z-left": 13,
+    "Z-right": 13
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "52-26-2-b"
+  },
+  {
+   "n": 44,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 11,
+    "X-right": 11,
+    "Z-left": 11,
+    "Z-right": 11
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "44-22-2-b"
+  },
+  {
+   "n": 40,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 4,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 14,
+    "Z-left": 15,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "40-25-1"
+  },
+  {
+   "n": 38,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 14,
+    "Z-left": 14,
+    "Z-right": 14
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "38-26-2-b"
+  },
+  {
+   "n": 36,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 9,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "36-18-2-b"
+  },
+  {
+   "n": 34,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 8,
+    "X-right": 9,
+    "Z-left": 9,
+    "Z-right": 9
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "34-9-2-b"
+  },
+  {
+   "n": 34,
+   "claimed_d": 5,
+   "claimed_sides": {
+    "X": 5,
+    "Z": 5
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 12.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "34-8-5-b"
+  },
+  {
+   "n": 34,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 1,
+    "Z": 3
+   },
+   "subspace_dims": {
+    "X-left": 15,
+    "X-right": 15,
+    "Z-left": 11,
+    "Z-right": 11
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "34-22-1"
+  },
+  {
+   "n": 34,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 14,
+    "X-right": 14,
+    "Z-left": 11,
+    "Z-right": 11
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 15.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "34-21-2"
+  },
+  {
+   "n": 32,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 4,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 11,
+    "X-right": 11,
+    "Z-left": 12,
+    "Z-right": 11
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "32-19-1"
+  },
+  {
+   "n": 32,
+   "claimed_d": 4,
+   "claimed_sides": {
+    "X": 4,
+    "Z": 4
+   },
+   "subspace_dims": {
+    "X-left": 8,
+    "X-right": 8,
+    "Z-left": 8,
+    "Z-right": 8
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "32-14-4-b"
+  },
+  {
+   "n": 30,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 11,
+    "X-right": 11,
+    "Z-left": 12,
+    "Z-right": 12
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 16.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "30-23-1"
+  },
+  {
+   "n": 28,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 7,
+    "X-right": 7,
+    "Z-left": 8,
+    "Z-right": 8
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 14.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "28-15-2"
+  },
+  {
+   "n": 28,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 7,
+    "X-right": 7,
+    "Z-left": 7,
+    "Z-right": 7
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 12.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "28-14-2-b"
+  },
+  {
+   "n": 22,
+   "claimed_d": 2,
+   "claimed_sides": {
+    "X": 3,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 5,
+    "X-right": 6,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 13.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "22-11-2"
+  },
+  {
+   "n": 20,
+   "claimed_d": 4,
+   "claimed_sides": {
+    "X": 4,
+    "Z": 4
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.9,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "20-4-4"
+  },
+  {
+   "n": 14,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 1,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 5,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.7,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "14-9-1-ccpilot"
+  },
+  {
+   "n": 14,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 5,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 12.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "14-9-1"
+  },
+  {
+   "n": 14,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 3,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 3,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 12.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "14-7-1-b"
+  },
+  {
+   "n": 14,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 12.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "14-7-1"
+  },
+  {
+   "n": 12,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 6,
+    "Z-right": 6
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 12.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "12-8-1-ccpilot"
+  },
+  {
+   "n": 12,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 3,
+    "Z-left": 4,
+    "Z-right": 5
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.2,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "12-6-1"
+  },
+  {
+   "n": 12,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 4,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.1,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "12-5-1"
+  },
+  {
+   "n": 10,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 1,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 5,
+    "X-right": 5,
+    "Z-left": 2,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.6,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "10-7-1-b"
+  },
+  {
+   "n": 10,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "10-6-1-b"
+  },
+  {
+   "n": 8,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 1,
+    "Z": 2
+   },
+   "subspace_dims": {
+    "X-left": 4,
+    "X-right": 4,
+    "Z-left": 2,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "8-6-1-ca6696bffd91d382"
+  },
+  {
+   "n": 8,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 2,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 4,
+    "Z-right": 4
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "8-6-1-3f743147ad0b56a8"
+  },
+  {
+   "n": 8,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 1,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.4,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "8-5-1-c"
+  },
+  {
+   "n": 8,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 1,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 2,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "8-5-1-bc16cdc3f19fc228"
+  },
+  {
+   "n": 8,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 1,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 2,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 11.0,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "8-5-1-99826a95cc6cebda"
+  },
+  {
+   "n": 8,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 1,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 10.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "8-5-1-8bf0bb06bb2532c6"
+  },
+  {
+   "n": 8,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 1,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 2,
+    "X-right": 2,
+    "Z-left": 3,
+    "Z-right": 3
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 10.5,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "8-5-1-714718feeaa44e62"
+  },
+  {
+   "n": 8,
+   "claimed_d": 1,
+   "claimed_sides": {
+    "X": 1,
+    "Z": 1
+   },
+   "subspace_dims": {
+    "X-left": 3,
+    "X-right": 3,
+    "Z-left": 2,
+    "Z-right": 2
+   },
+   "trials": 200000,
+   "seed": 12,
+   "secs": 9.3,
+   "verdict": "clean",
+   "lightest": null,
+   "findings": [],
+   "slug": "8-5-1-64b4b354f2379296"
+  }
+ ]
+}
