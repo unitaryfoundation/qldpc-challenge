@@ -167,3 +167,29 @@ def test_the_module_runs_as_a_script_on_an_entry():
     assert out.returncode == 0, out.stderr
     record = json.loads(out.stdout)
     assert record["entry"]["binding_hash"] == qldpc_verify.checks_sha256(_entry("12-4-2"))
+
+
+def test_require_fails_fast_on_a_missing_or_other_line_checkout(tmp_path, monkeypatch):
+    monkeypatch.setattr(CB, "_importable", lambda: False)
+    with pytest.raises(SystemExit, match="code-calculus not found"):
+        CB.require("0.3", environ={}, parent=str(tmp_path), refresh=True)
+    fake = tmp_path / "cc"
+    (fake / "machine").mkdir(parents=True)
+    (fake / "machine" / "__init__.py").write_text("")
+    for name in ("priced_calculus", "ingestion", "intervals"):
+        (fake / "machine" / f"{name}.py").write_text(
+            "CodeState = DistanceLedger = Malformed = NoDerivation = object\n"
+            "def ingest(d): pass\ndef checks_sha256(d): pass\n"
+        )
+    (fake / "CHANGELOG.md").write_text("# Changelog\n\n## [0.4.0] - 2026-12-01\n")
+    with pytest.raises(SystemExit, match="release 0.4.0"):
+        CB.require("0.3", explicit=str(fake))
+    calculus = CB.require("0.4", explicit=str(fake))
+    assert calculus.version["release"] == "0.4.0"
+
+
+@smoke
+def test_require_accepts_the_checkout_on_its_own_line():
+    calculus = CB.load()
+    line = ".".join(calculus.version["release"].split(".")[:2])
+    assert CB.require(line).root == calculus.root

@@ -241,6 +241,37 @@ def load(explicit=None, *, environ=None, parent=None, refresh=False):
     return calculus
 
 
+def require(release_line="0.3", *, explicit=None, environ=None, parent=None, refresh=False):
+    """Load code-calculus for a script written against ``release_line`` and fail fast otherwise (issue #7551).
+
+    A campaign script calls this before any ``from machine ...`` import. It
+    returns the loaded `Calculus` (with the checkout on ``sys.path``), and
+    raises SystemExit with the places searched when no checkout is found, or
+    with the checkout's release when it is on another line than the one the
+    script names, so a stale script stops before its first call rather than
+    on every parent. ``release_line`` is ``"major.minor"``.
+    """
+    try:
+        calculus = load(explicit, environ=environ, parent=parent, refresh=refresh)
+    except CalculusUnavailable as exc:
+        raise SystemExit(str(exc)) from None
+    want = tuple(int(x) for x in str(release_line).split(".")[:2])
+    release = (calculus.version or {}).get("release")
+    if not release:
+        raise SystemExit(
+            f"code-calculus at {calculus.root} has no CHANGELOG release line, so this script cannot tell whether it "
+            f"is the {release_line} line it was written against; set {ENV} to a release checkout"
+        )
+    have = tuple(int(x) for x in release.split(".")[:2])
+    if have != want:
+        raise SystemExit(
+            f"code-calculus at {calculus.root} is release {release}; this script was written against the "
+            f"{release_line} line and has not been checked against {release}. Update the script (and its "
+            f"CODE_CALCULUS_RELEASE) or point {ENV} at a {release_line}.x checkout"
+        )
+    return calculus
+
+
 # --- entries -----------------------------------------------------------------
 
 
