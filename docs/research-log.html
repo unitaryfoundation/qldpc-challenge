@@ -591,6 +591,21 @@
 <li>Family 2 (<code>checks.S</code> rows 12–17): <code>Z0 Y2 Z6 Z7 X10 Y14</code></li>
 </ul>
 <p>The single-layer 2D coordinates (<code>layers = 1</code>, <code>min_spacing = 1.0001</code>, <code>interaction_radius = 3.605912</code>) are stored directly in <code>codes/23-5-5.json</code> under <code>locality.coordinates</code>.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/23-5-5.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/25-19-1.html">[[25,19,1]] — 25-19-1</a></h3><div class=kv style="color:var(--mut)">2026-11-27 &middot; submission note &middot; <a href="https://github.com/MathysRennela">@MathysRennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[25,19,1]] — code-calculus greedy campaign candidate</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Targeted a board-advancing entry in the weight-9plus, unrestricted track cell via the code-calculus greedy campaign.</p>
+<h4>What was searched</h4>
+<p>Code-calculus greedy campaign over 2D-local parents, 3 steps, budget 64, deep-verified with RIS trials.</p>
+<h4>Evidence trail</h4>
+<p>Witness-backed upper bound: d &lt;= 1. Candidate passed the trusted validation gate and is board-advancing in its track cell (max check weight 13).</p>
+<h4>Dead ends</h4>
+<p>Not recorded for this candidate.</p>
+<h4>Tools</h4>
+<p>Model: Beam 1.0. Harness: opencode. Repo tooling: verify/validate_candidate.py, verify/qldpc_verify.py, research/kit/coordination.py.</p>
+<h4>Reproduction</h4>
+<p>Rebuild from the check matrices (H_X, H_Z) in the submitted code JSON.</p>
+<h4>Benchmark comparison (optional, Tier B/C)</h4>
+<p>Not applicable.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/25-19-1.md">raw markdown</a></div></details></section>
 <section class=blk><h3><a href="codes/262-2-27.html">[[262,2,27]] — 262-2-27</a></h3><div class=kv style="color:var(--mut)">2026-11-27 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[262,2,27]] — generalized-bicycle CSS code from PR 7367 polynomials</h3>
 <h4>Direction &amp; hypothesis</h4>
 <p>Weight-8 unrestricted CSS cell; low-rate, high-distance point from the PR 7367 alternating-sum telescoping family polynomials assembled as a generalized-bicycle (two-block) code.</p>
