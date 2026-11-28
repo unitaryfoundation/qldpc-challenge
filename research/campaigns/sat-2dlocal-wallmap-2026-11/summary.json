@@ -48,7 +48,6 @@
   "errors": [],
   "experiments": [
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=20 w4 t=2: walled",
@@ -71,16 +70,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.9778,
-        "gpu_hours": 0,
-        "walltime_hours": 1.8553336202684375e-08
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=26 w4 t=2: walled",
@@ -103,16 +95,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 1.3844,
-        "gpu_hours": 0,
-        "walltime_hours": 5.115822811300556e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=27 w4 t=2: walled",
@@ -135,16 +120,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 1.6356,
-        "gpu_hours": 0,
-        "walltime_hours": 3.5997234388358062e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=28 w4 t=2: SAT",
@@ -173,17 +151,10 @@
         "trials": 2500014
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.3386,
-        "gpu_hours": 0,
-        "walltime_hours": 1.772455612404479e-07
-      },
       "survivors": 1,
       "verified_kd2_over_n": 1.125
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=33 w4 t=2: walled",
@@ -206,16 +177,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 2.3097,
-        "gpu_hours": 0,
-        "walltime_hours": 3.205835431193312e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=34 w4 t=2: walled",
@@ -238,16 +202,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 2.4206,
-        "gpu_hours": 0,
-        "walltime_hours": 1.863340407402979e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=35 w4 t=2: walled",
@@ -270,16 +227,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 2.8194,
-        "gpu_hours": 0,
-        "walltime_hours": 3.043888783496287e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "10x10 G=40 w4 t=2: walled",
@@ -302,16 +252,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0206,
-        "gpu_hours": 0,
-        "walltime_hours": 1.909728679392073e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "10x10 G=41 w4 t=2: walled",
@@ -334,16 +277,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.04,
-        "gpu_hours": 0,
-        "walltime_hours": 2.337781350231833e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "10x10 G=42 w4 t=2: walled",
@@ -366,16 +302,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0486,
-        "gpu_hours": 0,
-        "walltime_hours": 2.7891655918210743e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=14 w6 t=2: walled",
@@ -398,16 +327,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.64,
-        "gpu_hours": 0,
-        "walltime_hours": 1.7361081619229581e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=19 w6 t=2: walled",
@@ -430,16 +352,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 1.1272,
-        "gpu_hours": 0,
-        "walltime_hours": 1.4816598397576147e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=24 w6 t=2: walled",
@@ -462,16 +377,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 1.4786,
-        "gpu_hours": 0,
-        "walltime_hours": 1.423613866791129e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "10x10 G=29 w6 t=2: walled",
@@ -494,16 +402,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 2.3722,
-        "gpu_hours": 0,
-        "walltime_hours": 1.4813849702477455e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "10x10 G=30 w6 t=2: walled",
@@ -526,16 +427,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 2.4644,
-        "gpu_hours": 0,
-        "walltime_hours": 1.5624876444538435e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "10x10 G=31 w6 t=2: SAT",
@@ -564,17 +458,10 @@
         "trials": 6750026
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 1.395,
-        "gpu_hours": 0,
-        "walltime_hours": 9.58797237318423e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 3.42
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "11x11 G=35 w6 t=2: walled",
@@ -597,16 +484,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0167,
-        "gpu_hours": 0,
-        "walltime_hours": 2.4075011929704084e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "11x11 G=36 w6 t=2: walled",
@@ -629,16 +509,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0058,
-        "gpu_hours": 0,
-        "walltime_hours": 1.8866719781524605e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "12x12 G=42 w6 t=2: walled",
@@ -661,16 +534,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0356,
-        "gpu_hours": 0,
-        "walltime_hours": 2.175834702534808e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "12x12 G=43 w6 t=2: walled",
@@ -693,16 +559,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0211,
-        "gpu_hours": 0,
-        "walltime_hours": 1.5972182154655457e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "5x5 G=6 w8 t=2: UNSAT",
@@ -725,16 +584,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.5658,
-        "gpu_hours": 0,
-        "walltime_hours": 4.39805767705871e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "5x5 G=7 w8 t=2: SAT",
@@ -763,17 +615,10 @@
         "trials": 1
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.0,
-        "gpu_hours": 0,
-        "walltime_hours": 8.13888942098452e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 3.96
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "6x6 G=8 w8 t=2: walled",
@@ -796,16 +641,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.4556,
-        "gpu_hours": 0,
-        "walltime_hours": 2.3958273231983183e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "6x6 G=9 w8 t=2: SAT",
@@ -834,17 +672,10 @@
         "trials": 11250044
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.2922,
-        "gpu_hours": 0,
-        "walltime_hours": 6.909723096113238e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 4.5
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "6x6 G=10 w8 t=2: SAT",
@@ -873,17 +704,10 @@
         "trials": 1
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.0014,
-        "gpu_hours": 0,
-        "walltime_hours": 7.131945393565628e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 4.0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=11 w8 t=2: walled",
@@ -906,16 +730,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.4611,
-        "gpu_hours": 0,
-        "walltime_hours": 3.009449250789152e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=12 w8 t=2: walled",
@@ -938,16 +755,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.6289,
-        "gpu_hours": 0,
-        "walltime_hours": 2.30332564873e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=13 w8 t=2: SAT",
@@ -976,17 +786,10 @@
         "trials": 1
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.0069,
-        "gpu_hours": 0,
-        "walltime_hours": 8.36922198585752e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 4.224489795918367
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=14 w8 t=2: SAT",
@@ -1015,17 +818,10 @@
         "trials": 1
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.0025,
-        "gpu_hours": 0,
-        "walltime_hours": 7.961805547691054e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 3.857142857142857
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=15 w8 t=2: walled",
@@ -1048,16 +844,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.7225,
-        "gpu_hours": 0,
-        "walltime_hours": 4.895830190637045e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=16 w8 t=2: walled",
@@ -1080,16 +869,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.9736,
-        "gpu_hours": 0,
-        "walltime_hours": 2.4422317639821105e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=17 w8 t=2: SAT",
@@ -1118,17 +900,10 @@
         "trials": 250001
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.0303,
-        "gpu_hours": 0,
-        "walltime_hours": 6.964111687718995e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 4.21875
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=18 w8 t=2: SAT",
@@ -1157,17 +932,10 @@
         "trials": 1
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.0114,
-        "gpu_hours": 0,
-        "walltime_hours": 7.69908365327865e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 3.9375
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=18 w8 t=2: walled",
@@ -1190,16 +958,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.9744,
-        "gpu_hours": 0,
-        "walltime_hours": 3.2986119751714996e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=19 w8 t=2: walled",
@@ -1222,16 +983,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 1.0489,
-        "gpu_hours": 0,
-        "walltime_hours": 1.9213863803694645e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=20 w8 t=2: walled",
@@ -1254,16 +1008,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 1.2506,
-        "gpu_hours": 0,
-        "walltime_hours": 1.7013775909112559e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "5x5 G=10 w4 t=3: walled",
@@ -1286,16 +1033,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 2.2583,
-        "gpu_hours": 0,
-        "walltime_hours": 1.5741615142259334e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "5x5 G=11 w4 t=3: walled",
@@ -1318,16 +1058,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 2.4711,
-        "gpu_hours": 0,
-        "walltime_hours": 1.5277732422368394e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "6x6 G=15 w4 t=3: walled",
@@ -1350,16 +1083,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0225,
-        "gpu_hours": 0,
-        "walltime_hours": 1.7130514606833458e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "6x6 G=16 w4 t=3: walled",
@@ -1382,16 +1108,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0194,
-        "gpu_hours": 0,
-        "walltime_hours": 1.4583282690081331e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "6x6 G=17 w4 t=3: SAT",
@@ -1420,17 +1139,10 @@
         "trials": 5750027
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 2.55,
-        "gpu_hours": 0,
-        "walltime_hours": 7.954861050368184e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 0.8888888888888888
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=20 w4 t=3: walled",
@@ -1453,16 +1165,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.095,
-        "gpu_hours": 0,
-        "walltime_hours": 5.104165110323164e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=21 w4 t=3: walled",
@@ -1485,16 +1190,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0356,
-        "gpu_hours": 0,
-        "walltime_hours": 2.696663917352756e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=22 w4 t=3: walled",
@@ -1517,16 +1215,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0386,
-        "gpu_hours": 0,
-        "walltime_hours": 2.0138880548377833e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "6x6 G=11 w6 t=3: walled",
@@ -1549,16 +1240,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0072,
-        "gpu_hours": 0,
-        "walltime_hours": 2.384444491730796e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=16 w6 t=3: walled",
@@ -1581,16 +1265,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0447,
-        "gpu_hours": 0,
-        "walltime_hours": 1.551120981781019e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=17 w6 t=3: walled",
@@ -1613,16 +1290,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0119,
-        "gpu_hours": 0,
-        "walltime_hours": 1.470002138780223e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=18 w6 t=3: walled",
@@ -1645,16 +1315,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0672,
-        "gpu_hours": 0,
-        "walltime_hours": 1.53917224249906e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=23 w6 t=3: walled",
@@ -1677,16 +1340,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.2936,
-        "gpu_hours": 0,
-        "walltime_hours": 1.4122148665289084e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=24 w6 t=3: walled",
@@ -1709,16 +1365,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.3258,
-        "gpu_hours": 0,
-        "walltime_hours": 1.4352715677685208e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=25 w6 t=3: walled",
@@ -1741,16 +1390,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.1172,
-        "gpu_hours": 0,
-        "walltime_hours": 2.1527780012951955e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=29 w6 t=3: walled",
@@ -1773,16 +1415,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.8353,
-        "gpu_hours": 0,
-        "walltime_hours": 1.5160993724647495e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=30 w6 t=3: walled",
@@ -1805,16 +1440,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.74,
-        "gpu_hours": 0,
-        "walltime_hours": 1.4349966982586517e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=31 w6 t=3: walled",
@@ -1837,16 +1465,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.5892,
-        "gpu_hours": 0,
-        "walltime_hours": 2.1180635990781915e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "5x5 G=8 w8 t=3: SAT",
@@ -1875,17 +1496,10 @@
         "trials": 3750011
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.4006,
-        "gpu_hours": 0,
-        "walltime_hours": 8.091416222871177e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 5.76
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "6x6 G=9 w8 t=3: walled",
@@ -1908,16 +1522,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 2.305,
-        "gpu_hours": 0,
-        "walltime_hours": 2.4191588939478e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "6x6 G=10 w8 t=3: walled",
@@ -1940,16 +1547,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0158,
-        "gpu_hours": 0,
-        "walltime_hours": 1.701393759705954e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "6x6 G=11 w8 t=3: walled",
@@ -1972,16 +1572,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.005,
-        "gpu_hours": 0,
-        "walltime_hours": 3.599448569325937e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=15 w8 t=3: walled",
@@ -2004,16 +1597,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.0006,
-        "gpu_hours": 0,
-        "walltime_hours": 1.7708387329346604e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=16 w8 t=3: SAT",
@@ -2042,17 +1628,10 @@
         "trials": 250000
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.4497,
-        "gpu_hours": 0,
-        "walltime_hours": 8.455999907002681e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 5.551020408163265
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "7x7 G=17 w8 t=3: SAT",
@@ -2081,17 +1660,10 @@
         "trials": 250000
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 0.4503,
-        "gpu_hours": 0,
-        "walltime_hours": 8.715277848144372e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 4.8979591836734695
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=22 w8 t=3: SAT",
@@ -2120,17 +1692,10 @@
         "trials": 1250007
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.2606,
-        "gpu_hours": 0,
-        "walltime_hours": 7.968750045013924e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 5.0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=23 w8 t=3: SAT",
@@ -2159,17 +1724,10 @@
         "trials": 250000
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 1.035,
-        "gpu_hours": 0,
-        "walltime_hours": 7.239584293630388e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 4.5
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "8x8 G=24 w8 t=3: SAT",
@@ -2198,17 +1756,10 @@
         "trials": 500000
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 1.7697,
-        "gpu_hours": 0,
-        "walltime_hours": 6.47800010887699e-08
-      },
       "survivors": 1,
       "verified_kd2_over_n": 4.0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=27 w8 t=3: walled",
@@ -2231,16 +1782,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.2858,
-        "gpu_hours": 0,
-        "walltime_hours": 3.842772760738929e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=28 w8 t=3: walled",
@@ -2263,16 +1807,9 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.2714,
-        "gpu_hours": 0,
-        "walltime_hours": 1.9677908211532567e-09
-      },
       "survivors": 0
     },
     {
-      "contract_hash": null,
       "family": "other",
       "mode": "enumeration",
       "note": "9x9 G=29 w8 t=3: walled",
@@ -2295,12 +1832,6 @@
         "wall_cap_hours": 3.0
       },
       "seed": null,
-      "spent": {
-        "candidates_screened": 1,
-        "cpu_hours": 3.3775,
-        "gpu_hours": 0,
-        "walltime_hours": 1.66667935748895e-09
-      },
       "survivors": 0
     }
   ],
