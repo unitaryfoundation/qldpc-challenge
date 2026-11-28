@@ -44,6 +44,7 @@ Input:
 import argparse
 import datetime
 import glob
+import hashlib
 import json
 import math
 import os
@@ -1135,10 +1136,57 @@ def _default_board_memo():
     return path
 
 
+# One process, one board (issue #7563). site/build.load_entries() costs about
+# 5 s over 3,974 entries even when the verifier's structural pass is memoized
+# (0.6 s warm), because the site loader also scores layouts, reads the
+# certificates, and parses the circuits, none of which the CLI reads: it
+# compares a candidate to the board on n, k, d, w, and the two classes.
+# ``submit`` asks for the board three times per candidate (the body's frontier
+# section, the peer audit, the frontier check) and ``submit-batch`` runs
+# ``submit`` once per candidate, so a batch of thirty re-derived one unchanged
+# list ninety times, about 450 s. The memo below keeps the loaded entries by
+# the state of codes/ (every entry's name, size, and mtime), so an unchanged
+# board is answered from memory and a changed one, such as the entry a
+# write-mode batch just filed, is loaded again. The key costs one stat per
+# entry and serves this process only; the memo that crosses processes is the
+# verifier's, which hashes the bytes.
+_BOARD_ENTRIES_MEMO = {}
+_BOARD_MEMO_KEEP = 4
+
+
+def _board_state(code_dir=None):
+    """Return a digest of codes/ as a listing (each entry's name, size, and mtime), or None when unreadable."""
+    code_dir = code_dir or os.path.join(_ROOT, "codes")
+    try:
+        names = sorted(os.listdir(code_dir))
+    except OSError:
+        return None
+    h = hashlib.sha256()
+    for name in names:
+        if not name.endswith(".json"):
+            continue
+        try:
+            st = os.stat(os.path.join(code_dir, name))
+        except OSError:
+            continue
+        h.update(f"{name}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
+    return h.hexdigest()
+
+
+def forget_board():
+    """Drop the in-process board memo, for a test or a caller that rewrote codes/ without changing a listing."""
+    _BOARD_ENTRIES_MEMO.clear()
+
+
 def _load_board_entries(quiet=False):
     """The board's current entries as the site sees them (verified, earned
     distance). Returns [] if the site builder cannot be imported or the board
     is empty, so the frontier section degrades gracefully to a TODO.
+
+    Memoized in this process on the state of codes/ (issue #7563): the first
+    call loads, later calls against an unchanged board return the same
+    entries without a pass, and a board that changed under the process is
+    loaded again. The entries are shared between callers and read-only.
 
     This runs a structural verification pass over ``codes/`` and is the
     single most expensive thing the CLI does. ``verify/qldpc_verify.py`` already
@@ -1156,6 +1204,9 @@ def _load_board_entries(quiet=False):
 
     ``quiet`` suppresses them for library callers that do their own reporting.
     """
+    state = _board_state()
+    if state is not None and state in _BOARD_ENTRIES_MEMO:
+        return list(_BOARD_ENTRIES_MEMO[state])
     try:
         from build import load_entries
     except Exception as e:
@@ -1175,6 +1226,10 @@ def _load_board_entries(quiet=False):
             f"comparison ({e}); leaving the frontier section as a TODO"
         )
         return []
+    if state is not None and entries:
+        while len(_BOARD_ENTRIES_MEMO) >= _BOARD_MEMO_KEEP:
+            _BOARD_ENTRIES_MEMO.pop(next(iter(_BOARD_ENTRIES_MEMO)))
+        _BOARD_ENTRIES_MEMO[state] = list(entries)
     if not quiet:
         took = time.time() - t0
         print(f"  loaded {_plural(len(entries), 'entry', 'entries')} in {took:.1f}s", file=sys.stderr)
@@ -2583,8 +2638,17 @@ def cmd_submit_batch(args):
     dropped = sum(1 for row in rows if row["status"] == "duplicate")
     say(f"  dedup: {dropped} duplicate(s) dropped, {sum(1 for r in rows if r['status'] is None)} to gate")
 
-    # 3. gate and file, one candidate at a time
+    # 3. gate and file, one candidate at a time, against one board: this is
+    #    the batch's one full load, and each candidate's submit reads the
+    #    memoized entries until a filed entry changes codes/ (issue #7563)
     res["stage"] = "submit"
+    if any(row["status"] is None for row in rows):
+        t0 = time.time()
+        with quiet:
+            entries = _load_board_entries()
+        say(
+            f"  board: {_plural(len(entries), 'entry', 'entries')} loaded once in {time.time() - t0:.1f}s for the batch"
+        )
     filed_axes, filed_slugs = {}, {}
     stopped = False
     for row, _ident in loaded:

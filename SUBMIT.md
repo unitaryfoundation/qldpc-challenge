@@ -16,7 +16,7 @@ Dry runs and staging only: `--no-circuit --fast-trials 0` skips the circuit sear
 
 ## Performance notes
 
-- First run on a fresh worktree loads the board (about five minutes on a laptop, about four seconds warm). The
+- First run on a fresh worktree loads the board (about five minutes on a laptop, about four seconds warm; `submit-batch` loads it once for the whole batch). The
   per-entry memo lives inside the checkout; `./qldpc targets`/`submit` print
   the measured time so you can tell warm from cold.
 - A full checkout is ~8 GB (mostly `circuits/`). Use the sparse checkout in
