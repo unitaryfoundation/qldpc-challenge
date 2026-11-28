@@ -1,0 +1,356 @@
+{
+ "s10_G31_w6_t2": {
+  "d": 3,
+  "gate": {
+   "advances_by": [],
+   "board_advancing": true,
+   "cell": [
+    "weight-6",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 38,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s10_G31_w6_t2.json",
+  "n": 100,
+  "rung": "10x10 G=31 w6 t=2",
+  "w": 6
+ },
+ "s5_G7_w8_t2": {
+  "d": 3,
+  "gate": {
+   "advances_by": [],
+   "board_advancing": false,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [
+    "[[23,11,3]] w=8 23-11-3.json"
+   ],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 11,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s5_G7_w8_t2.json",
+  "n": 25,
+  "rung": "5x5 G=7 w8 t=2",
+  "w": 8
+ },
+ "s5_G8_w8_t3": {
+  "d": 4,
+  "gate": {
+   "advances_by": [],
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 9,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s5_G8_w8_t3.json",
+  "n": 25,
+  "rung": "5x5 G=8 w8 t=3",
+  "w": 8
+ },
+ "s6_G10_w8_t2": {
+  "d": 3,
+  "gate": {
+   "advances_by": [],
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 16,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s6_G10_w8_t2.json",
+  "n": 36,
+  "rung": "6x6 G=10 w8 t=2",
+  "w": 8
+ },
+ "s6_G17_w4_t3": {
+  "d": 4,
+  "gate": {
+   "advances_by": [],
+   "board_advancing": false,
+   "cell": [
+    "weight-4",
+    "local-2d-single"
+   ],
+   "dominated_by": [
+    "[[16,2,4]] w=4 16-2-4.json",
+    "[[35,2,5]] w=4 35-2-5.json",
+    "[[36,2,6]] w=4 36-2-6.json"
+   ],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 2,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s6_G17_w4_t3.json",
+  "n": 36,
+  "rung": "6x6 G=17 w4 t=3",
+  "w": 4
+ },
+ "s6_G9_w8_t2": {
+  "d": 3,
+  "gate": {
+   "advances_by": [],
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 18,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s6_G9_w8_t2.json",
+  "n": 36,
+  "rung": "6x6 G=9 w8 t=2",
+  "w": 8
+ },
+ "s7_G13_w8_t2": {
+  "d": 3,
+  "gate": {
+   "advances_by": [],
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 23,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s7_G13_w8_t2.json",
+  "n": 49,
+  "rung": "7x7 G=13 w8 t=2",
+  "w": 8
+ },
+ "s7_G14_w8_t2": {
+  "d": 3,
+  "gate": {
+   "advances_by": [],
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 21,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s7_G14_w8_t2.json",
+  "n": 49,
+  "rung": "7x7 G=14 w8 t=2",
+  "w": 8
+ },
+ "s7_G16_w8_t3": {
+  "d": 4,
+  "gate": {
+   "advances_by": [
+    "k",
+    "n"
+   ],
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 17,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s7_G16_w8_t3.json",
+  "n": 49,
+  "rung": "7x7 G=16 w8 t=3",
+  "w": 8
+ },
+ "s7_G17_w8_t3": {
+  "d": 4,
+  "gate": {
+   "advances_by": [
+    "k",
+    "n"
+   ],
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 15,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s7_G17_w8_t3.json",
+  "n": 49,
+  "rung": "7x7 G=17 w8 t=3",
+  "w": 8
+ },
+ "s8_G17_w8_t2": {
+  "d": 3,
+  "gate": {
+   "advances_by": [],
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 30,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s8_G17_w8_t2.json",
+  "n": 64,
+  "rung": "8x8 G=17 w8 t=2",
+  "w": 8
+ },
+ "s8_G18_w8_t2": {
+  "d": 3,
+  "gate": {
+   "advances_by": [],
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 28,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s8_G18_w8_t2.json",
+  "n": 64,
+  "rung": "8x8 G=18 w8 t=2",
+  "w": 8
+ },
+ "s8_G22_w8_t3": {
+  "d": 4,
+  "gate": {
+   "advances_by": [
+    "k"
+   ],
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 20,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s8_G22_w8_t3.json",
+  "n": 64,
+  "rung": "8x8 G=22 w8 t=3",
+  "w": 8
+ },
+ "s8_G23_w8_t3": {
+  "d": 4,
+  "gate": {
+   "advances_by": [
+    "k"
+   ],
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 18,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s8_G23_w8_t3.json",
+  "n": 64,
+  "rung": "8x8 G=23 w8 t=3",
+  "w": 8
+ },
+ "s8_G24_w8_t3": {
+  "d": 4,
+  "gate": {
+   "advances_by": [
+    "k"
+   ],
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 16,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s8_G24_w8_t3.json",
+  "n": 64,
+  "rung": "8x8 G=24 w8 t=3",
+  "w": 8
+ },
+ "s8_G28_w4_t2": {
+  "d": 3,
+  "gate": {
+   "advances_by": [],
+   "board_advancing": true,
+   "cell": [
+    "weight-4",
+    "local-2d-single"
+   ],
+   "dominated_by": [],
+   "passed": true,
+   "submittable": true
+  },
+  "interaction_radius": 4.0,
+  "k": 8,
+  "locality_class_precheck": "local-2d-single",
+  "model": "research/campaigns/sat-2dlocal-wallmap-2026-11/models/s8_G28_w4_t2.json",
+  "n": 64,
+  "rung": "8x8 G=28 w4 t=2",
+  "w": 4
+ }
+}

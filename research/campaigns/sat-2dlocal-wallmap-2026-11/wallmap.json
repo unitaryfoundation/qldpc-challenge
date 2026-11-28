@@ -164,6 +164,7 @@
      11
     ],
     "walled_open_G": [
+     10,
      11
     ]
    },
@@ -178,6 +179,22 @@
    "w": 4,
    "walled": [
     {
+     "G": 10,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000075,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 0.35,
+     "secs": 8130.3,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    },
+    {
      "G": 11,
      "best_k_seen": null,
      "conflict_cap": 3000000,
@@ -191,6 +208,22 @@
      "solver": "CaDiCaL 1.9.5 via python-sat",
      "source": "research/audits/sat-rungs.jsonl",
      "wall_cap_hours": 0.75,
+     "wall_hit": false
+    },
+    {
+     "G": 11,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000102,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 0.43,
+     "secs": 8896.2,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
      "wall_hit": false
     }
    ]
@@ -262,28 +295,37 @@
   {
    "d_min": 3,
    "frontier": {
-    "best_k": null,
-    "max_unsat_G": 5,
-    "min_sat_G": null,
-    "open_G": [
-     6,
-     7,
-     8,
-     9,
-     10,
-     11
-    ],
-    "walled_open_G": [
-     6
-    ]
+    "best_k": 11,
+    "max_unsat_G": 6,
+    "min_sat_G": 7,
+    "open_G": [],
+    "walled_open_G": []
    },
    "layers": 1,
    "n": 25,
    "radius": 2.0,
-   "sat": [],
+   "sat": [
+    {
+     "G": 7,
+     "date": "2026-11-28",
+     "k": 11,
+     "secs": 0.7,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    }
+   ],
    "side": 5,
    "t": 2,
-   "unsat": [],
+   "unsat": [
+    {
+     "G": 6,
+     "conflicts": 12250042,
+     "date": "2026-11-28",
+     "secs": 2037.8,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    }
+   ],
    "unsat_below": 6,
    "w": 8,
    "walled": [
@@ -308,16 +350,12 @@
   {
    "d_min": 4,
    "frontier": {
-    "best_k": null,
+    "best_k": 9,
     "max_unsat_G": 5,
-    "min_sat_G": null,
+    "min_sat_G": 8,
     "open_G": [
      6,
-     7,
-     8,
-     9,
-     10,
-     11
+     7
     ],
     "walled_open_G": [
      7
@@ -326,7 +364,16 @@
    "layers": 1,
    "n": 25,
    "radius": 2.0,
-   "sat": [],
+   "sat": [
+    {
+     "G": 8,
+     "date": "2026-11-28",
+     "k": 9,
+     "secs": 1442.5,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    }
+   ],
    "side": 5,
    "t": 3,
    "unsat": [],
@@ -399,28 +446,53 @@
   {
    "d_min": 4,
    "frontier": {
-    "best_k": null,
+    "best_k": 2,
     "max_unsat_G": 14,
-    "min_sat_G": null,
+    "min_sat_G": 17,
     "open_G": [
      15,
-     16,
-     17
+     16
     ],
     "walled_open_G": [
+     15,
      16
     ]
    },
    "layers": 1,
    "n": 36,
    "radius": 2.0,
-   "sat": [],
+   "sat": [
+    {
+     "G": 17,
+     "date": "2026-11-28",
+     "k": 2,
+     "secs": 9180.1,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    }
+   ],
    "side": 6,
    "t": 3,
    "unsat": [],
    "unsat_below": 15,
    "w": 4,
    "walled": [
+    {
+     "G": 15,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 9250045,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.72,
+     "secs": 10881.8,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
     {
      "G": 16,
      "best_k_seen": null,
@@ -435,6 +507,22 @@
      "solver": "CaDiCaL 1.9.5 via python-sat",
      "source": "research/audits/sat-rungs.jsonl",
      "wall_cap_hours": 0.75,
+     "wall_hit": true
+    },
+    {
+     "G": 16,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 7000029,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.94,
+     "secs": 10870.5,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
      "wall_hit": true
     }
    ]
@@ -477,6 +565,7 @@
      12
     ],
     "walled_open_G": [
+     11,
      12
     ]
    },
@@ -497,6 +586,22 @@
    "unsat_below": 11,
    "w": 6,
    "walled": [
+    {
+     "G": 11,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 14750056,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.36,
+     "secs": 10826.7,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
     {
      "G": 12,
      "best_k_seen": null,
@@ -550,30 +655,37 @@
   {
    "d_min": 3,
    "frontier": {
-    "best_k": null,
+    "best_k": 18,
     "max_unsat_G": 7,
-    "min_sat_G": null,
+    "min_sat_G": 9,
     "open_G": [
-     8,
-     9,
-     10,
-     11,
-     12,
-     13,
-     14,
-     15,
-     16,
-     17
+     8
     ],
     "walled_open_G": [
-     8,
-     9
+     8
     ]
    },
    "layers": 1,
    "n": 36,
    "radius": 2.0,
-   "sat": [],
+   "sat": [
+    {
+     "G": 9,
+     "date": "2026-11-28",
+     "k": 18,
+     "secs": 1052.9,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    },
+    {
+     "G": 10,
+     "date": "2026-11-28",
+     "k": 16,
+     "secs": 5.2,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    }
+   ],
    "side": 6,
    "t": 2,
    "unsat": [],
@@ -594,6 +706,22 @@
      "solver": "CaDiCaL 1.9.5 via python-sat",
      "source": "research/audits/sat-rungs.jsonl",
      "wall_cap_hours": 0.75,
+     "wall_hit": false
+    },
+    {
+     "G": 8,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000077,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 0.18,
+     "secs": 1640.1,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
      "wall_hit": false
     },
     {
@@ -627,6 +755,8 @@
      11
     ],
     "walled_open_G": [
+     9,
+     10,
      11
     ]
    },
@@ -648,6 +778,38 @@
    "w": 8,
    "walled": [
     {
+     "G": 9,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000058,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.12,
+     "secs": 8298.8,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    },
+    {
+     "G": 10,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 19750071,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.19,
+     "secs": 10857.9,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
      "G": 11,
      "best_k_seen": null,
      "conflict_cap": 3000000,
@@ -661,6 +823,22 @@
      "solver": "CaDiCaL 1.9.5 via python-sat",
      "source": "research/audits/sat-rungs.jsonl",
      "wall_cap_hours": 0.75,
+     "wall_hit": true
+    },
+    {
+     "G": 11,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 11500039,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.5,
+     "secs": 10818.2,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
      "wall_hit": true
     }
    ]
@@ -712,6 +890,100 @@
      "source": "research/audits/sat-rungs.jsonl",
      "wall_cap_hours": 0.67,
      "wall_hit": false
+    },
+    {
+     "G": 20,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000089,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 0.79,
+     "secs": 3520.1,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    }
+   ]
+  },
+  {
+   "d_min": 4,
+   "frontier": {
+    "best_k": null,
+    "max_unsat_G": 19,
+    "min_sat_G": null,
+    "open_G": [
+     20,
+     21,
+     22,
+     23
+    ],
+    "walled_open_G": [
+     20,
+     21,
+     22
+    ]
+   },
+   "layers": 1,
+   "n": 49,
+   "radius": 2.0,
+   "sat": [],
+   "side": 7,
+   "t": 3,
+   "unsat": [],
+   "unsat_below": 20,
+   "w": 4,
+   "walled": [
+    {
+     "G": 20,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 2750011,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 6.67,
+     "secs": 11142.9,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 21,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 2750010,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 7.55,
+     "secs": 10928.3,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 22,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 2500010,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 7.8,
+     "secs": 10939.0,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
     }
    ]
   },
@@ -724,7 +996,9 @@
     "open_G": [
      14
     ],
-    "walled_open_G": []
+    "walled_open_G": [
+     14
+    ]
    },
    "layers": 1,
    "n": 49,
@@ -742,7 +1016,24 @@
    "unsat": [],
    "unsat_below": 14,
    "w": 6,
-   "walled": []
+   "walled": [
+    {
+     "G": 14,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000070,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 0.56,
+     "secs": 2304.1,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    }
+   ]
   },
   {
    "d_min": 4,
@@ -757,7 +1048,11 @@
      17,
      18
     ],
-    "walled_open_G": []
+    "walled_open_G": [
+     16,
+     17,
+     18
+    ]
    },
    "layers": 1,
    "n": 49,
@@ -775,28 +1070,66 @@
    "unsat": [],
    "unsat_below": 14,
    "w": 6,
-   "walled": []
+   "walled": [
+    {
+     "G": 16,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 3750022,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 5.37,
+     "secs": 10961.4,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 17,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 3500009,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 5.32,
+     "secs": 10843.5,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 18,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 3000011,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 6.42,
+     "secs": 11042.9,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    }
+   ]
   },
   {
    "d_min": 3,
    "frontier": {
-    "best_k": null,
+    "best_k": 23,
     "max_unsat_G": 10,
-    "min_sat_G": null,
+    "min_sat_G": 13,
     "open_G": [
      11,
-     12,
-     13,
-     14,
-     15,
-     16,
-     17,
-     18,
-     19,
-     20,
-     21,
-     22,
-     23
+     12
     ],
     "walled_open_G": [
      11,
@@ -806,7 +1139,24 @@
    "layers": 1,
    "n": 49,
    "radius": 2.0,
-   "sat": [],
+   "sat": [
+    {
+     "G": 13,
+     "date": "2026-11-28",
+     "k": 23,
+     "secs": 25.7,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    },
+    {
+     "G": 14,
+     "date": "2026-11-28",
+     "k": 21,
+     "secs": 9.1,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    }
+   ],
    "side": 7,
    "t": 2,
    "unsat": [],
@@ -830,6 +1180,22 @@
      "wall_hit": false
     },
     {
+     "G": 11,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000063,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 0.35,
+     "secs": 1660.3,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    },
+    {
      "G": 12,
      "best_k_seen": null,
      "conflict_cap": 3000000,
@@ -844,30 +1210,62 @@
      "source": "research/audits/sat-rungs.jsonl",
      "wall_cap_hours": 0.67,
      "wall_hit": false
+    },
+    {
+     "G": 12,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000049,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 0.49,
+     "secs": 2264.4,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
     }
    ]
   },
   {
    "d_min": 4,
    "frontier": {
-    "best_k": 13,
+    "best_k": 17,
     "max_unsat_G": 10,
-    "min_sat_G": 18,
+    "min_sat_G": 16,
     "open_G": [
      11,
      12,
      13,
      14,
-     15,
-     16,
-     17
+     15
     ],
-    "walled_open_G": []
+    "walled_open_G": [
+     15
+    ]
    },
    "layers": 1,
    "n": 49,
    "radius": 2.0,
    "sat": [
+    {
+     "G": 16,
+     "date": "2026-11-28",
+     "k": 17,
+     "secs": 1619.4,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    },
+    {
+     "G": 17,
+     "date": "2026-11-28",
+     "k": 15,
+     "secs": 1621.5,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    },
     {
      "G": 18,
      "inferred": "t = d - 1 and G from the entry's rows",
@@ -880,21 +1278,34 @@
    "unsat": [],
    "unsat_below": 11,
    "w": 8,
-   "walled": []
+   "walled": [
+    {
+     "G": 15,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 3500008,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 5.4,
+     "secs": 10802.6,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    }
+   ]
   },
   {
    "d_min": 3,
    "frontier": {
-    "best_k": null,
+    "best_k": 8,
     "max_unsat_G": 25,
-    "min_sat_G": null,
+    "min_sat_G": 28,
     "open_G": [
      26,
-     27,
-     28,
-     29,
-     30,
-     31
+     27
     ],
     "walled_open_G": [
      26,
@@ -904,7 +1315,16 @@
    "layers": 1,
    "n": 64,
    "radius": 2.0,
-   "sat": [],
+   "sat": [
+    {
+     "G": 28,
+     "date": "2026-11-28",
+     "k": 8,
+     "secs": 1219.8,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    }
+   ],
    "side": 8,
    "t": 2,
    "unsat": [],
@@ -928,6 +1348,22 @@
      "wall_hit": false
     },
     {
+     "G": 26,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000073,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.36,
+     "secs": 4984.2,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    },
+    {
      "G": 27,
      "best_k_seen": null,
      "conflict_cap": 3000000,
@@ -942,6 +1378,22 @@
      "source": "research/audits/sat-rungs.jsonl",
      "wall_cap_hours": 0.5,
      "wall_hit": true
+    },
+    {
+     "G": 27,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000159,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.26,
+     "secs": 5888.9,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
     }
    ]
   },
@@ -954,7 +1406,9 @@
     "open_G": [
      19
     ],
-    "walled_open_G": []
+    "walled_open_G": [
+     19
+    ]
    },
    "layers": 1,
    "n": 64,
@@ -978,7 +1432,24 @@
    "unsat": [],
    "unsat_below": 19,
    "w": 6,
-   "walled": []
+   "walled": [
+    {
+     "G": 19,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000094,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.2,
+     "secs": 4058.5,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    }
+   ]
   },
   {
    "d_min": 4,
@@ -995,7 +1466,11 @@
      24,
      25
     ],
-    "walled_open_G": []
+    "walled_open_G": [
+     23,
+     24,
+     25
+    ]
    },
    "layers": 1,
    "n": 64,
@@ -1019,14 +1494,139 @@
    "unsat": [],
    "unsat_below": 19,
    "w": 6,
-   "walled": []
+   "walled": [
+    {
+     "G": 23,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 1500004,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 11.07,
+     "secs": 11857.9,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 24,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 1500004,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 11.59,
+     "secs": 11973.9,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 25,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 1250002,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 11.51,
+     "secs": 11222.4,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    }
+   ]
+  },
+  {
+   "d_min": 3,
+   "frontier": {
+    "best_k": 30,
+    "max_unsat_G": 14,
+    "min_sat_G": 17,
+    "open_G": [
+     15,
+     16
+    ],
+    "walled_open_G": [
+     15,
+     16
+    ]
+   },
+   "layers": 1,
+   "n": 64,
+   "radius": 2.0,
+   "sat": [
+    {
+     "G": 17,
+     "date": "2026-11-28",
+     "k": 30,
+     "secs": 109.4,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    },
+    {
+     "G": 18,
+     "date": "2026-11-28",
+     "k": 28,
+     "secs": 41.3,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    }
+   ],
+   "side": 8,
+   "t": 2,
+   "unsat": [],
+   "unsat_below": 15,
+   "w": 8,
+   "walled": [
+    {
+     "G": 15,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000061,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 0.78,
+     "secs": 2601.2,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    },
+    {
+     "G": 16,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000089,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 0.84,
+     "secs": 3505.6,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    }
+   ]
   },
   {
    "d_min": 4,
    "frontier": {
-    "best_k": 14,
+    "best_k": 20,
     "max_unsat_G": 14,
-    "min_sat_G": 25,
+    "min_sat_G": 22,
     "open_G": [
      15,
      16,
@@ -1034,10 +1634,7 @@
      18,
      19,
      20,
-     21,
-     22,
-     23,
-     24
+     21
     ],
     "walled_open_G": []
    },
@@ -1045,6 +1642,30 @@
    "n": 64,
    "radius": 2.0,
    "sat": [
+    {
+     "G": 22,
+     "date": "2026-11-28",
+     "k": 20,
+     "secs": 11738.1,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    },
+    {
+     "G": 23,
+     "date": "2026-11-28",
+     "k": 18,
+     "secs": 3726.9,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    },
+    {
+     "G": 24,
+     "date": "2026-11-28",
+     "k": 16,
+     "secs": 6371.1,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    },
     {
      "G": 25,
      "inferred": "t = d - 1 and G from the entry's rows",
@@ -1084,7 +1705,8 @@
     ],
     "walled_open_G": [
      33,
-     34
+     34,
+     35
     ]
    },
    "layers": 1,
@@ -1114,6 +1736,22 @@
      "wall_hit": true
     },
     {
+     "G": 33,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000079,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 2.94,
+     "secs": 8315.5,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    },
+    {
      "G": 34,
      "best_k_seen": null,
      "conflict_cap": 2000000,
@@ -1128,6 +1766,38 @@
      "source": "research/audits/sat-rungs.jsonl",
      "wall_cap_hours": 0.25,
      "wall_hit": true
+    },
+    {
+     "G": 34,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000091,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 2.28,
+     "secs": 8714.1,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    },
+    {
+     "G": 35,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000091,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 2.78,
+     "secs": 10150.7,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
     }
    ]
   },
@@ -1140,7 +1810,9 @@
     "open_G": [
      24
     ],
-    "walled_open_G": []
+    "walled_open_G": [
+     24
+    ]
    },
    "layers": 1,
    "n": 81,
@@ -1158,7 +1830,627 @@
    "unsat": [],
    "unsat_below": 24,
    "w": 6,
-   "walled": []
+   "walled": [
+    {
+     "G": 24,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000080,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.8,
+     "secs": 5323.2,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    }
+   ]
+  },
+  {
+   "d_min": 4,
+   "frontier": {
+    "best_k": null,
+    "max_unsat_G": 23,
+    "min_sat_G": null,
+    "open_G": [
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    "walled_open_G": [
+     29,
+     30,
+     31
+    ]
+   },
+   "layers": 1,
+   "n": 81,
+   "radius": 2.0,
+   "sat": [],
+   "side": 9,
+   "t": 3,
+   "unsat": [],
+   "unsat_below": 24,
+   "w": 6,
+   "walled": [
+    {
+     "G": 29,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 750003,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 26.26,
+     "secs": 13807.0,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 30,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 750002,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 26.62,
+     "secs": 13464.5,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 31,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 750000,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 26.97,
+     "secs": 12921.0,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    }
+   ]
+  },
+  {
+   "d_min": 3,
+   "frontier": {
+    "best_k": null,
+    "max_unsat_G": 17,
+    "min_sat_G": null,
+    "open_G": [
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    "walled_open_G": [
+     18,
+     19,
+     20
+    ]
+   },
+   "layers": 1,
+   "n": 81,
+   "radius": 2.0,
+   "sat": [],
+   "side": 9,
+   "t": 2,
+   "unsat": [],
+   "unsat_below": 18,
+   "w": 8,
+   "walled": [
+    {
+     "G": 18,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000068,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.13,
+     "secs": 3508.2,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    },
+    {
+     "G": 19,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000069,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.38,
+     "secs": 3776.0,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    },
+    {
+     "G": 20,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000072,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 1.81,
+     "secs": 4502.3,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    }
+   ]
+  },
+  {
+   "d_min": 4,
+   "frontier": {
+    "best_k": null,
+    "max_unsat_G": 17,
+    "min_sat_G": null,
+    "open_G": [
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    "walled_open_G": [
+     27,
+     28,
+     29
+    ]
+   },
+   "layers": 1,
+   "n": 81,
+   "radius": 2.0,
+   "sat": [],
+   "side": 9,
+   "t": 3,
+   "unsat": [],
+   "unsat_below": 18,
+   "w": 8,
+   "walled": [
+    {
+     "G": 27,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 750000,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 25.57,
+     "secs": 11829.6,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 28,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 750001,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 25.92,
+     "secs": 11777.2,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 29,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 750002,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 26.27,
+     "secs": 12159.0,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    }
+   ]
+  },
+  {
+   "d_min": 3,
+   "frontier": {
+    "best_k": null,
+    "max_unsat_G": 39,
+    "min_sat_G": null,
+    "open_G": [
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49
+    ],
+    "walled_open_G": [
+     40,
+     41,
+     42
+    ]
+   },
+   "layers": 1,
+   "n": 100,
+   "radius": 2.0,
+   "sat": [],
+   "side": 10,
+   "t": 2,
+   "unsat": [],
+   "unsat_below": 40,
+   "w": 4,
+   "walled": [
+    {
+     "G": 40,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 10750050,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 4.67,
+     "secs": 10874.8,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 41,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 9750026,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 4.92,
+     "secs": 10944.8,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 42,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 8750034,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 5.11,
+     "secs": 10975.6,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    }
+   ]
+  },
+  {
+   "d_min": 3,
+   "frontier": {
+    "best_k": 38,
+    "max_unsat_G": 28,
+    "min_sat_G": 31,
+    "open_G": [
+     29,
+     30
+    ],
+    "walled_open_G": [
+     29,
+     30
+    ]
+   },
+   "layers": 1,
+   "n": 100,
+   "radius": 2.0,
+   "sat": [
+    {
+     "G": 31,
+     "date": "2026-11-28",
+     "k": 38,
+     "secs": 5022.4,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl"
+    }
+   ],
+   "side": 10,
+   "t": 2,
+   "unsat": [],
+   "unsat_below": 29,
+   "w": 6,
+   "walled": [
+    {
+     "G": 29,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000070,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 2.5,
+     "secs": 8540.6,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    },
+    {
+     "G": 30,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 20000061,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 2.71,
+     "secs": 8872.8,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": false
+    }
+   ]
+  },
+  {
+   "d_min": 3,
+   "frontier": {
+    "best_k": null,
+    "max_unsat_G": 34,
+    "min_sat_G": null,
+    "open_G": [
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59
+    ],
+    "walled_open_G": [
+     35,
+     36
+    ]
+   },
+   "layers": 1,
+   "n": 121,
+   "radius": 2.0,
+   "sat": [],
+   "side": 11,
+   "t": 2,
+   "unsat": [],
+   "unsat_below": 35,
+   "w": 6,
+   "walled": [
+    {
+     "G": 35,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 15500051,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 4.45,
+     "secs": 10860.3,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 36,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 8750047,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 6.5,
+     "secs": 10821.3,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    }
+   ]
+  },
+  {
+   "d_min": 3,
+   "frontier": {
+    "best_k": null,
+    "max_unsat_G": 41,
+    "min_sat_G": null,
+    "open_G": [
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62,
+     63,
+     64,
+     65,
+     66,
+     67,
+     68,
+     69,
+     70,
+     71
+    ],
+    "walled_open_G": [
+     42,
+     43
+    ]
+   },
+   "layers": 1,
+   "n": 144,
+   "radius": 2.0,
+   "sat": [],
+   "side": 12,
+   "t": 2,
+   "unsat": [],
+   "unsat_below": 42,
+   "w": 6,
+   "walled": [
+    {
+     "G": 42,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 6500030,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 9.94,
+     "secs": 10928.4,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    },
+    {
+     "G": 43,
+     "best_k_seen": null,
+     "conflict_cap": 20000000,
+     "conflicts": 5750016,
+     "date": "2026-11-28",
+     "host": "nid005511",
+     "k_min": 0,
+     "models_seen": 0,
+     "peak_rss_gb": 7.72,
+     "secs": 10876.3,
+     "solver": "CaDiCaL 1.9.5 via python-sat",
+     "source": "research/audits/sat-rungs.jsonl",
+     "wall_cap_hours": 3.0,
+     "wall_hit": true
+    }
+   ]
   },
   {
    "d_min": 3,
