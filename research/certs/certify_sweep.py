@@ -86,6 +86,10 @@ from collections import Counter
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "verify"))
+sys.path.insert(0, HERE)
+
+from qedist_certify import error_line  # noqa: E402  (one line of a failed certifier's output, issue #7503)
+
 CODES = os.path.join(ROOT, "codes")
 CERTS = os.path.join(ROOT, "certs")
 TODO = os.path.join(HERE, "todo.json")
@@ -646,8 +650,7 @@ def tropidist_in_subprocess(path, slug, tlim, root, threads, wall, kmin=None, sc
         end_at_wall_clock(proc, slug, wall, "tropidist_certify")
         return None, None, True
     if proc.returncode not in (0, 1) or not out.strip():
-        tail = (err or "").strip().splitlines()
-        return None, (tail[-1] if tail else f"tropidist_certify exit {proc.returncode}"), False
+        return None, error_line(err) if (err or "").strip() else f"tropidist_certify exit {proc.returncode}", False
     try:
         return json.loads(out), None, False
     except ValueError:
@@ -674,8 +677,7 @@ def certify_in_subprocess(path, slug, tlim, proof_dir, wall, script=None, ladder
         end_at_wall_clock(proc, slug, wall, "sat_certify")
         return None, None, True
     if proc.returncode not in (0, 1) or not out.strip():
-        tail = (err or "").strip().splitlines()
-        return None, (tail[-1] if tail else f"sat_certify exit {proc.returncode}"), False
+        return None, error_line(err) if (err or "").strip() else f"sat_certify exit {proc.returncode}", False
     try:
         return json.loads(out), None, False
     except ValueError:
@@ -809,8 +811,7 @@ def qedist_in_subprocess(
         end_at_wall_clock(proc, slug, wall, "routed_certify")
         return None, None, True
     if proc.returncode not in (0, 1) or not out.strip():
-        tail = (err or "").strip().splitlines()
-        return None, (tail[-1] if tail else f"qedist_certify exit {proc.returncode}"), False
+        return None, error_line(err) if (err or "").strip() else f"qedist_certify exit {proc.returncode}", False
     try:
         return json.loads(out), None, False
     except ValueError:
