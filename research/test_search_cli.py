@@ -199,3 +199,24 @@ def test_the_tally_still_counts_the_prepass_outcomes():
     S.screen([BB72, BB72], trials=20, seed=0, board=None, audit=audit)
     assert audit["rejected_repeat"] == 1 and audit["rejected_board_dominated"] == 0
     assert isinstance(np.asarray(BB72[1]).shape[1], int)
+
+
+def test_survivors_are_kept_with_their_matrices_and_written_as_they_are_admitted(tmp_path):
+    recs = S.screen([BB72, BB90], trials=50, seed=0, board=None, keep_matrices=True)
+    assert all(r["HX"].shape[1] == r["n"] and r["checks"]["X"][0] == sorted(r["checks"]["X"][0]) for r in recs)
+    assert S.fingerprint(recs[0]["HX"], recs[0]["HZ"]) == recs[0]["fingerprint"]
+    out = tmp_path / "survivors"
+
+    def cut_short():
+        yield BB72
+        yield BB90
+        time.sleep(0.6)
+        yield BB72
+
+    audit = {}
+    recs = S.screen(cut_short(), trials=50, seed=0, board=None, survivors_dir=str(out), max_seconds=0.3, audit=audit)
+    written = sorted(p.name for p in out.iterdir())
+    assert written == sorted(f"{r['fingerprint']}.json" for r in recs) and len(written) == 2
+    row = json.loads((out / written[0]).read_text())
+    assert row["checks"]["X"] and row["recipe"]["constructor"] == "bb.build_bb" and "HX" not in row
+    assert audit["deadline_hit"] is True

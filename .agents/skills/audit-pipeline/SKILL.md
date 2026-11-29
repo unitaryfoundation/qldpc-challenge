@@ -100,7 +100,10 @@ arguments, for example:
 python3 A/run.py check --run <id> --file <result> [--slug <entry>]
 ```
 
-`check` exits 1 for any outcome other than success; that is not a script error.
+`--file` is relative to the clone (an absolute path inside it works too); a
+path that does not resolve is a usage error that records nothing, so a typo
+does not spend the run's one check. `check` exits 1 for any outcome other
+than success; that is not a script error.
 For `find` it writes the gate's verdict to `<run dir>/verdict.json`, and for
 `layout` the verifier's report to `<run dir>/report.json`, so the review reads
 the decision as data rather than out of `out-N.txt`.
@@ -133,7 +136,8 @@ Otherwise review the log yourself to the same brief and pass
 `--reviewer self`.
 
 Before proposing a new key, run `python3 A/report.py --ledger` and reuse the
-key of any finding that is the same problem.
+key of any finding that is the same problem. A run with nothing to report
+passes a findings file holding `[]` (an empty file is read the same way).
 
 Check each draft finding against the log and the repository before you keep it.
 

@@ -527,6 +527,33 @@ def test_gate_and_record_goes_through_the_refutation_cache(tmp_path):
         assert json.load(f)["recorded"]["refutation_reused"] is True
 
 
+def test_a_skipped_deep_verify_leaves_a_record_that_says_so(tmp_path):
+    """--no-deep used to leave no trace, so the verdict read as if the claim had been checked at depth (issue #7720)."""
+    from coordination import gate_and_record
+
+    doc = candidate()
+    path = str(tmp_path / "4-2-2.json")
+    save_submission(doc, path)
+
+    def fake_gate(d, *, seed=None, refute=True):
+        return stamped(passed=True)
+
+    _, out = gate_and_record(path, cache=cache_at(tmp_path), validator=fake_gate, deep=False)
+    with open(out, encoding="utf-8") as f:
+        record = json.load(f)
+    assert record["deep_verify"]["status"] == "skipped" and "--no-deep" in record["deep_verify"]["reason"]
+    assert record["submittable"] is True  # the gate's passed alone, and the record says so
+    # a gate that fails records no ladder either way
+    _, out = gate_and_record(
+        path,
+        cache=cache_at(tmp_path / "b"),
+        validator=lambda d, *, seed=None, refute=True: stamped(passed=False),
+        deep=False,
+    )
+    with open(out, encoding="utf-8") as f:
+        assert "deep_verify" not in json.load(f)
+
+
 def test_a_failed_gate_is_recorded_too(tmp_path):
     """Negative verdicts are evidence as well; the file is written either way."""
     from coordination import gate_and_record
@@ -938,11 +965,12 @@ def test_gate_and_record_writes_the_ladder_and_the_submittable_flag(tmp_path, mo
     assert rec["deep_verify"]["corrected_d"] == 1 and rec["deep_verify"]["rungs"][0]["trials"] == 2_000
     assert rec["submittable"] is False and rec["passed"] is True
     assert "deep_verify" not in verdict and "submittable" not in verdict, "the gate's own verdict is returned untouched"
-    # --no-deep keeps the record as it was
+    # --no-deep runs no ladder and says so in the record (issue #7720); submittable is the gate's passed alone
     verdict, out = gate_and_record(path, cache=cache_at(tmp_path / "b"), validator=_passing, deep=False)
     with open(out, encoding="utf-8") as f:
         rec = json.load(f)
-    assert "deep_verify" not in rec and rec["submittable"] is True
+    assert rec["deep_verify"]["status"] == "skipped" and "rungs" not in rec["deep_verify"]
+    assert rec["submittable"] is True
     # a candidate the gate refuses is not submittable and the ladder is not spent on it
     ran = []
     monkeypatch.setattr(C, "_deep_search", lambda HX, HZ, t, s, th: ran.append(t) or _found(2, "X", [0, 1]))

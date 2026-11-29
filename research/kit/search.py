@@ -275,6 +275,8 @@ def screen(
     dominated=None,
     board_rows=None,
     max_seconds=None,
+    keep_matrices=False,
+    survivors_dir=None,
 ):
     """Screen an iterable of ``(spec, HX, HZ)`` candidates.
 
@@ -339,6 +341,15 @@ def screen(
     screened so far is returned, with ``audit["deadline_hit"]`` set; a batch
     already handed to the workers finishes. ``audit["seconds"]`` is the wall
     time spent either way.
+
+    A record carries the code's parameters and its ``spec``, not the code:
+    ``keep_matrices=True`` adds ``HX`` and ``HZ`` (int8 arrays) and
+    ``checks`` (the supports as index lists) to each record, so a survivor
+    can be packaged without rebuilding the sample list and matching records
+    back by spec, and ``survivors_dir`` writes each survivor as it is
+    admitted, as ``<fingerprint>.json`` holding the spec, the parameters,
+    the supports, and its rebuild recipe when the spec has one. A sweep that
+    a timeout or a crash ends keeps what it had screened (issue #7720).
     """
     if workers < 1:
         raise ValueError("workers must be at least 1")
@@ -366,8 +377,13 @@ def screen(
         return rec
 
     seen = {}
+    if survivors_dir:
+        os.makedirs(survivors_dir, exist_ok=True)
 
-    def _admit(rec):
+    def _supports(H):
+        return [sorted(int(q) for q in np.flatnonzero(np.asarray(row))) for row in H]
+
+    def _admit(rec, job=None):
         """Keep a scored record unless the batch has it or the board dominates it; returns it or None."""
         if rec is None or rec["fingerprint"] in seen:
             return None
@@ -379,7 +395,23 @@ def screen(
                     return None
                 rec["dominated_by"] = doms
                 tally["flagged_board_dominated"] += 1
-        return _record(rec)
+        rec = _record(rec)
+        if job is not None and (keep_matrices or survivors_dir):
+            HX, HZ = job[1], job[2]
+            checks = {"X": _supports(HX), "Z": _supports(HZ)}
+            if keep_matrices:
+                rec["HX"], rec["HZ"], rec["checks"] = HX, HZ, checks
+            if survivors_dir:
+                import rebuild
+
+                row = {key: value for key, value in rec.items() if key not in ("HX", "HZ")}
+                row["checks"] = checks
+                row["recipe"] = rebuild.recipe_of(rec["spec"])
+                path = os.path.join(survivors_dir, f"{rec['fingerprint']}.json")
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(row, f, indent=1, default=list)
+                    f.write("\n")
+        return rec
 
     def _until_deadline(it):
         # The deadline is checked where candidates are consumed, before the
@@ -403,7 +435,7 @@ def screen(
 
     if workers == 1:
         for job in jobs:
-            kept = _admit(_screen_one(job))
+            kept = _admit(_screen_one(job), job)
             if kept is not None:
                 seen[kept["fingerprint"]] = kept
     else:
@@ -416,8 +448,8 @@ def screen(
         try:
             with ctx.Pool(processes=workers) as pool:
                 for chunk in _batches(jobs, max(1, batch)):
-                    for rec in pool.map(_screen_one, chunk):
-                        kept = _admit(rec)
+                    for job, rec in zip(chunk, pool.map(_screen_one, chunk)):
+                        kept = _admit(rec, job)
                         if kept is not None:
                             seen[kept["fingerprint"]] = kept
         except (OSError, RuntimeError, ValueError, ImportError):
@@ -425,7 +457,7 @@ def screen(
             # fall back rather than fail, since the serial path is the same
             # computation.
             for job in jobs:
-                kept = _admit(_screen_one(job))
+                kept = _admit(_screen_one(job), job)
                 if kept is not None:
                     seen[kept["fingerprint"]] = kept
 
@@ -1009,6 +1041,13 @@ def main(argv=None):
         help="records the board dominates at the screened d: drop them, flag them, or skip the check (default drop)",
     )
     ap.add_argument("--keep", type=int, default=None, help="return only the best N records")
+    ap.add_argument(
+        "--survivors-dir",
+        default=None,
+        metavar="DIR",
+        help="write each survivor to DIR/<fingerprint>.json as it is admitted, with its supports and recipe, "
+        "so a sweep the budget cuts keeps what it screened",
+    )
     ap.add_argument("--out", default=None, help="write the JSON report here instead of stdout")
     ap.add_argument("--verbose", action="store_true", help="print each record as it is kept")
     args = ap.parse_args(argv)
@@ -1049,6 +1088,7 @@ def main(argv=None):
         dominated=dominated,
         max_seconds=args.max_seconds,
         audit=audit,
+        survivors_dir=args.survivors_dir,
     )
     import rebuild
 
@@ -1069,6 +1109,7 @@ def main(argv=None):
             "max_seconds": args.max_seconds,
             "board": board,
             "dominated": dominated,
+            "survivors_dir": args.survivors_dir,
         },
         "seconds": round(time.monotonic() - started, 1),
         "audit": audit,
