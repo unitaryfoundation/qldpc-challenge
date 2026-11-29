@@ -19,7 +19,8 @@ Each parent record carries:
 * ``checks_sha256``: the binding hash (``verify/qldpc_verify.checks_sha256``,
   which code-calculus's ``machine.ingestion.checks_sha256`` reproduces);
 * ``distance``: the entry's block (``d``, per-side ``value``, ``confidence``,
-  and ``witness``) plus ``tier`` and ``lower_bound`` from ``certs/<slug>.json``
+  and ``witness``) plus ``tier``, ``lower_bound``, and ``lower_bound_gap``
+  (``d - lower_bound``, null without a bound) from ``certs/<slug>.json``
   as the site reads them: ``exact`` when an honored certificate proves d,
   ``lower_bounded`` when a partial certificate proves ``lower_bound <= d``,
   ``upper_bound`` otherwise;
@@ -120,6 +121,10 @@ def distance_block(doc, cert, slug):
             lower = lb
     dist["tier"] = tier
     dist["lower_bound"] = lower
+    # The interval's width (issue #7631): 0 for an exact distance, d - lower
+    # bound for a partial certificate, null when nothing is proven, so a
+    # consumer can ask for parents whose remaining uncertainty is small.
+    dist["lower_bound_gap"] = (int(dist["d"]) - int(lower)) if lower is not None and dist.get("d") is not None else None
     return dist
 
 
@@ -179,6 +184,14 @@ def _passes(rec, f):
         return False
     if f.get("tiers") and rec["distance"]["tier"] not in f["tiers"]:
         return False
+    # Both bound filters exclude an entry with no proven bound: a missing
+    # lower bound is an interval [1, d], which is neither "at least N" nor
+    # "within N of d" in any sense a campaign could spend on (issue #7631).
+    lower, gap = rec["distance"]["lower_bound"], rec["distance"]["lower_bound_gap"]
+    if f.get("lower_bound_min") is not None and (lower is None or lower < f["lower_bound_min"]):
+        return False
+    if f.get("max_gap") is not None and (gap is None or gap > f["max_gap"]):
+        return False
     if f.get("slugs") is not None and rec["slug"] not in f["slugs"]:
         return False
     return True
@@ -198,6 +211,8 @@ def build(
     localities=None,
     code_types=None,
     tiers=None,
+    lower_bound_min=None,
+    max_gap=None,
     slugs=None,
     since_commit=None,
     include_checks=True,
@@ -221,6 +236,8 @@ def build(
         "localities": sorted(localities) if localities else None,
         "code_types": sorted(code_types) if code_types else None,
         "tiers": sorted(tiers) if tiers else None,
+        "lower_bound_min": lower_bound_min,
+        "max_gap": max_gap,
         "slugs": sorted(slugs) if slugs is not None else None,
         "since_commit": since_commit,
     }
@@ -279,9 +296,11 @@ def summary(manifest, limit=20):
     ]
     for r in manifest["parents"][:limit]:
         tier = r["distance"]["tier"]
+        bound = r["distance"]["lower_bound"]
+        proven = f" d>={bound} gap={r['distance']['lower_bound_gap']}" if bound is not None else ""
         lines.append(
             f"  {r['slug']:<16} [[{r['n']},{r['k']},{r['d']}]] w={r['w']} {r['code_type']} {r['family'] or '-'} "
-            f"{r['locality_class']} d:{tier} kd2/n={r['kd2_over_n']}"
+            f"{r['locality_class']} d:{tier}{proven} kd2/n={r['kd2_over_n']}"
         )
     if manifest["count"] > limit:
         lines.append(f"  ... {manifest['count'] - limit} more")
@@ -301,6 +320,20 @@ def main(argv=None):
     ap.add_argument("--locality", action="append", default=None, help="keep this locality class (repeatable)")
     ap.add_argument("--code-type", action="append", default=None, choices=["CSS", "stabilizer"], help="repeatable")
     ap.add_argument("--tier", action="append", default=None, choices=list(TIERS), help="distance tier (repeatable)")
+    ap.add_argument(
+        "--lower-bound-min",
+        type=int,
+        default=None,
+        metavar="N",
+        help="keep only entries whose proven lower bound is at least N (an entry with no bound is left out)",
+    )
+    ap.add_argument(
+        "--max-gap",
+        type=int,
+        default=None,
+        metavar="N",
+        help="keep only entries with d - lower_bound at most N (0 is an exact distance; no bound, left out)",
+    )
     ap.add_argument("--slug", action="append", default=None, help="keep this slug (repeatable)")
     ap.add_argument("--since-commit", default=None, help="keep entries whose file was added after this commit")
     ap.add_argument("--no-checks", action="store_true", help="leave the check matrices out (a parameter listing)")
@@ -320,6 +353,8 @@ def main(argv=None):
         localities=args.locality,
         code_types=args.code_type,
         tiers=args.tier,
+        lower_bound_min=args.lower_bound_min,
+        max_gap=args.max_gap,
         slugs=args.slug,
         since_commit=args.since_commit,
         include_checks=not args.no_checks,

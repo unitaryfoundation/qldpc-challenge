@@ -91,6 +91,21 @@ def test_the_filters_select_by_parameters_family_type_and_tier(board):
     assert "checks" not in _build(board, include_checks=False)["parents"][0]
 
 
+def test_proven_bounds_filter_and_the_gap_is_reported(board):
+    """The fixture's only certificate is 12-4-2's exact one, so it alone has a proven bound (issue #7631)."""
+    by = {r["slug"]: r["distance"] for r in _build(board)["parents"]}
+    assert by["12-4-2"]["tier"] == "exact" and by["12-4-2"]["lower_bound"] == 2 and by["12-4-2"]["lower_bound_gap"] == 0
+    assert by["7-1-3"]["lower_bound"] is None and by["7-1-3"]["lower_bound_gap"] is None
+    assert {r["slug"] for r in _build(board, lower_bound_min=2)["parents"]} == {"12-4-2"}
+    assert _build(board, lower_bound_min=3)["count"] == 0
+    # a missing bound is excluded by both filters, not read as a gap of d - 1
+    assert {r["slug"] for r in _build(board, max_gap=0)["parents"]} == {"12-4-2"}
+    assert {r["slug"] for r in _build(board, max_gap=5)["parents"]} == {"12-4-2"}
+    m = _build(board, lower_bound_min=1, max_gap=0)
+    assert m["count"] == 1 and m["filters"]["lower_bound_min"] == 1 and m["filters"]["max_gap"] == 0
+    assert "d>=2 gap=0" in PP.summary(m)
+
+
 def test_since_commit_keeps_the_entries_added_after_it(board):
     m = _build(board, since_commit=board["first"])
     assert [r["slug"] for r in m["parents"]] == ["72-12-6"] and m["filters"]["since_commit"] == board["first"]
