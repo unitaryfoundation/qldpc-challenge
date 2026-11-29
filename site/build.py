@@ -3491,6 +3491,16 @@ def detail_page(e):
             f"{circ.get('rounds')} rounds, stim "
             f"{html.escape(str(circ.get('stim_version', '?')))}</div>"
         )
+        # circuit credit: like the layout credit (issue #648), the
+        # contributed_by of the circuit block is shown beside the circuits it
+        # is for, never in the authors line.
+        cb = circ.get("contributed_by")
+        if cb:
+            parts = ["circuit contributed by " + authors_html(cb["by"])]
+            if cb.get("method"):
+                parts.append(html.escape(cb["method"]))
+            parts.append(html.escape(cb["date"]))
+            P.append('<div class=kv style="color:var(--mut)">' + " &middot; ".join(parts) + "</div>")
         if e.get("sched"):
             P.append(schedule_table(e["sched"]))
         dc = circ.get("d_circ") or {}

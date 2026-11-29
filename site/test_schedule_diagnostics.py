@@ -168,6 +168,9 @@ def test_code_page_shows_the_schedule_of_the_committed_circuits(tmp_path):
     assert f"&#9881;6 &middot; {depth}/rd</span>" in board
     assert f"{depth} TICK layers per round" in board
 
+    # no contributed_by on this circuit block, so no circuit credit line
+    assert "circuit contributed by" not in page
+
     # the entry without circuits has no schedule section
     with open(tmp_path / "docs" / "codes" / "17-1-7.html", encoding="utf-8") as f:
         assert "lerpts sched" not in f.read()
@@ -187,3 +190,37 @@ def test_schedule_depth_label_is_the_deeper_basis():
     assert build.schedule_depth_label({"X": {"layers_per_round": 7.5}}) == 7.5
     assert build.schedule_depth_label({"X": {"layers_per_round": None}}) is None
     assert build.schedule_depth_label({}) is None
+
+
+def test_code_page_credits_the_circuit_contributor(tmp_path):
+    build = load_site_build()
+    doc = _fixture("72-6-6.json")
+    doc["schema_version"] = "0.5"
+    rounds = doc["distance"]["d"]
+    side = {"value": 6, "confidence": "upper_bound", "witness": [0, 1, 2, 3, 4, 5]}
+    doc["circuit"] = {
+        "d_circ": {"X": side, "Z": dict(side)},
+        "rounds": rounds,
+        "stim_version": "1.16.0",
+        "contributed_by": {"by": ["@octocat", "@hubot"], "method": "a <schedule> search", "date": "2026-11-29"},
+    }
+    (tmp_path / "codes").mkdir()
+    with open(tmp_path / "codes" / "72-6-6.json", "w") as f:
+        json.dump(doc, f)
+    cdir = tmp_path / "circuits" / "72-6-6"
+    cdir.mkdir(parents=True)
+    for s, circuit in _memory_pair(doc, rounds).items():
+        circuit.to_file(str(cdir / f"memory_{s.lower()}.stim"))
+    build.ROOT = str(tmp_path)
+    build.DOCS = str(tmp_path / "docs")
+    build.CERTS = str(tmp_path / "certs")
+    build.build()
+
+    with open(tmp_path / "docs" / "codes" / "72-6-6.html", encoding="utf-8") as f:
+        page = f.read()
+    credit = (
+        'circuit contributed by <a href="https://github.com/octocat">@octocat</a> and <a href="https://github.com/hubot">@hubot</a>'
+        " &middot; a &lt;schedule&gt; search &middot; 2026-11-29"
+    )
+    assert credit in page
+    assert page.index("<h3>Circuit tier</h3>") < page.index(credit)
