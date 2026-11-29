@@ -1,6 +1,6 @@
 {
-  "verified_codes": 4026,
-  "css_codes": 3585,
+  "verified_codes": 4038,
+  "css_codes": 3597,
   "stabilizer_codes": 441,
   "certified_exact": 2827,
   "tracks": 12,
@@ -8,21 +8,21 @@
   "best_geometric_efficiency": 1.7555,
   "provenance": {
     "no_match": 2548,
-    "not_derived": 127,
-    "parameters_only": 421,
     "literature": 489,
+    "not_derived": 139,
+    "parameters_only": 421,
     "method": "isomorphism against the literature index",
     "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs"
   },
   "novelty": {
-    "unknown": 2954,
-    "known_parameters": 973,
+    "unknown": 2960,
+    "known_parameters": 979,
     "new_parameters": 99
   },
-  "novelty_audited": 1072,
+  "novelty_audited": 1078,
   "board_screen": {
-    "not_screened": 1150,
     "distinct": 2398,
+    "not_screened": 1162,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
@@ -85,10 +85,10 @@
         "moved": false
       },
       "local-2d-bilayer~weight-6": {
-        "records": 591,
+        "records": 590,
         "families": 14,
-        "untagged": 156,
-        "untagged_share": 0.264,
+        "untagged": 155,
+        "untagged_share": 0.263,
         "top": [
           {
             "family": "generalized-bicycle",
@@ -102,9 +102,9 @@
           }
         ],
         "top1_share": 0.234,
-        "top2_share": 0.399,
+        "top2_share": 0.4,
         "hhi": 0.111,
-        "members": 1183,
+        "members": 1185,
         "leader": {
           "slug": "518-74-14",
           "family": "pair-partition-cpm",
@@ -118,15 +118,15 @@
         "moved": true
       },
       "local-2d-bilayer~weight-8": {
-        "records": 915,
+        "records": 914,
         "families": 15,
-        "untagged": 237,
-        "untagged_share": 0.259,
+        "untagged": 236,
+        "untagged_share": 0.258,
         "top": [
           {
             "family": "generalized-bicycle",
             "records": 261,
-            "share": 0.285
+            "share": 0.286
           },
           {
             "family": "bivariate-bicycle",
@@ -134,10 +134,10 @@
             "share": 0.114
           }
         ],
-        "top1_share": 0.285,
+        "top1_share": 0.286,
         "top2_share": 0.399,
         "hhi": 0.118,
-        "members": 1941,
+        "members": 1944,
         "leader": {
           "slug": "240-20-19",
           "family": "bivariate-bicycle",
@@ -151,10 +151,10 @@
         "moved": true
       },
       "local-2d-bilayer~weight-any": {
-        "records": 1142,
+        "records": 1141,
         "families": 16,
-        "untagged": 354,
-        "untagged_share": 0.31,
+        "untagged": 353,
+        "untagged_share": 0.309,
         "top": [
           {
             "family": "generalized-bicycle",
@@ -164,13 +164,13 @@
           {
             "family": "bivariate-bicycle",
             "records": 141,
-            "share": 0.123
+            "share": 0.124
           }
         ],
         "top1_share": 0.278,
         "top2_share": 0.401,
         "hhi": 0.108,
-        "members": 2399,
+        "members": 2404,
         "leader": {
           "slug": "136-34-12",
           "family": "other",
@@ -269,7 +269,7 @@
         "top1_share": 0.236,
         "top2_share": 0.47,
         "hhi": 0.121,
-        "members": 617,
+        "members": 618,
         "leader": {
           "slug": "784-8-27",
           "family": "tile",
@@ -302,7 +302,7 @@
         "top1_share": 0.232,
         "top2_share": 0.461,
         "hhi": 0.118,
-        "members": 632,
+        "members": 633,
         "leader": {
           "slug": "784-8-27",
           "family": "tile",
@@ -335,7 +335,7 @@
         "top1_share": 0.346,
         "top2_share": 0.683,
         "hhi": 0.237,
-        "members": 440,
+        "members": 441,
         "leader": {
           "slug": "100-2-10-c",
           "family": "topological",
@@ -368,7 +368,7 @@
         "top1_share": 0.214,
         "top2_share": 0.377,
         "hhi": 0.102,
-        "members": 1312,
+        "members": 1321,
         "leader": {
           "slug": "938-134-16",
           "family": "pair-partition-cpm",
@@ -401,7 +401,7 @@
         "top1_share": 0.261,
         "top2_share": 0.388,
         "hhi": 0.109,
-        "members": 2470,
+        "members": 2480,
         "leader": {
           "slug": "994-142-40",
           "family": "pair-partition-cpm",
@@ -434,7 +434,7 @@
         "top1_share": 0.303,
         "top2_share": 0.408,
         "hhi": 0.119,
-        "members": 3585,
+        "members": 3597,
         "leader": {
           "slug": "682-140-82",
           "family": "generalized-bicycle",
