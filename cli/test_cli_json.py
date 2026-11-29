@@ -56,7 +56,12 @@ def test_dry_run_record_carries_the_document(npz, capsys, tmp_path):
     assert not os.path.exists(out)
 
 
-def test_written_submission_record_names_files_and_next_steps(npz, capsys, tmp_path):
+def test_written_submission_record_names_files_and_next_steps(npz, capsys, tmp_path, monkeypatch):
+    # --note-file copies the note to <root>/notes/<slug>.md; a scratch root keeps it off the committed
+    # notes/12-4-2.md, which the test used to overwrite and then delete
+    real_note = os.path.join(ROOT, "notes", "12-4-2.md")
+    before = open(real_note, "rb").read() if os.path.exists(real_note) else None
+    monkeypatch.setattr(qldpc, "_ROOT", str(tmp_path / "repo"))
     out = str(tmp_path / "codes")
     note = tmp_path / "note.md"
     note.write_text("# [[12,4,2]] test note\n\nA note.\n", encoding="utf-8")
@@ -68,7 +73,7 @@ def test_written_submission_record_names_files_and_next_steps(npz, capsys, tmp_p
     assert record["stage"] == "draft"
     assert record["code_path"] == os.path.join(out, "12-4-2.json")
     assert os.path.exists(record["code_path"])
-    assert record["note_path"].endswith(os.path.join("notes", "12-4-2.md"))
+    assert record["note_path"] == str(tmp_path / "repo" / "notes" / "12-4-2.md")
     assert record["circuits_dir"] is None
     assert record["title"].startswith("Add [[12,4,2]]")
     assert record["branch"] == "submit-12-4-2"
@@ -84,7 +89,7 @@ def test_written_submission_record_names_files_and_next_steps(npz, capsys, tmp_p
     body = open(record["body_file"], encoding="utf-8").read()
     assert "- [x] Checked against the current board" in body
     assert "- [ ]" not in body
-    os.remove(record["note_path"])  # notes/ is the real tree
+    assert (open(real_note, "rb").read() if os.path.exists(real_note) else None) == before
 
 
 def test_base_ref_is_carried_into_the_first_step(npz, capsys, tmp_path):

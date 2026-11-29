@@ -1326,3 +1326,23 @@ def test_a_wall_clock_kill_is_logged_and_tries_sigterm_before_sigkill(tmp_path, 
         S.WALL_GRACE = saved
     assert killed and rec is None and err is None
     assert "x-1-1: killed by wall clock after 0.3 s (tropidist_certify); ended by SIGKILL" in capsys.readouterr().out
+
+
+def test_a_certifier_that_dies_after_printing_json_reports_the_line_that_says_why(tmp_path):
+    """Issue #7503: the sweep used to keep the last stderr line, a brace, as the error note."""
+    S = _script()
+    bad = tmp_path / "bad_certify.py"
+    bad.write_text(
+        "import sys\n"
+        "print('RuntimeError: QEDist failed (exit 75): shard 2 incomplete', file=sys.stderr)\n"
+        "print('{', file=sys.stderr)\n"
+        'print(\'  "status": "INCOMPLETE"\', file=sys.stderr)\n'
+        "print('}', file=sys.stderr)\n"
+        "sys.exit(2)\n",
+        encoding="utf-8",
+    )
+    rec, err, killed = S.qedist_in_subprocess(
+        str(tmp_path / "x.json"), "x-1-1", 1, str(tmp_path), 1, wall=10, script=str(bad)
+    )
+    assert rec is None and not killed
+    assert err == "RuntimeError: QEDist failed (exit 75): shard 2 incomplete"
