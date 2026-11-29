@@ -1978,6 +1978,37 @@ def note_stub(doc, report, args, slug):
     )
 
 
+def _mint_trivial_cert(doc, slug, certs_dir=None):
+    """Write certs/<slug>.json with the trivial lower bound d >= 2 and return its path, or None.
+
+    The bound is exact linear algebra (no weight-1 logical exists), minted by
+    research/certs/trivial_bound.py in the shape the certification tier
+    already commits, so every new d > 1 entry lands as an interval rather
+    than fully unbounded (issue #7632). An entry at d = 1, an existing
+    certificate, or a weight-1 logical (which contradicts the claim and is
+    reported) each leave the certificate unwritten.
+    """
+    if int(doc["distance"]["d"]) < 2:
+        return None
+    certs_dir = certs_dir or os.path.join(_ROOT, "certs")
+    path = os.path.join(certs_dir, f"{slug}.json")
+    if os.path.exists(path):
+        return None
+    here = os.path.join(_ROOT, "research", "certs")
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import trivial_bound
+
+    try:
+        cert = trivial_bound.trivial_certificate(doc)
+    except trivial_bound.Contradiction as found:
+        print(f"  note: no trivial certificate: {found}; the claimed distance is contradicted")
+        return None
+    trivial_bound.write_certificate(cert, path)
+    print(f"  wrote {path} (d >= 2 by exact linear algebra, issue #7632)")
+    return path
+
+
 def cmd_submit(args):
     res = _result(args)
     res["stage"] = "build"
@@ -2106,6 +2137,11 @@ def cmd_submit(args):
         f.write("\n")
     print(f"  wrote {out}")
     res["code_path"] = out
+    res["cert_path"] = None
+    if not getattr(args, "no_trivial_cert", False) and os.path.abspath(args.out) == os.path.join(
+        os.path.abspath(_ROOT), "codes"
+    ):
+        res["cert_path"] = _mint_trivial_cert(doc, slug)
     if circuit_files:
         os.makedirs(circuits_dir, exist_ok=True)
         for name, text in circuit_files.items():
@@ -2203,6 +2239,7 @@ def cmd_submit(args):
             pr_author=pr_author,
             base_ref=args.base_ref or None,
             res=res,
+            cert_path=res.get("cert_path"),
         )
     print("\nnext: open a PR with " + ("these files" if note_out or circuits_dir else "this file"))
     for step in steps:
@@ -2301,6 +2338,7 @@ def open_pr(
     pr_author=None,
     base_ref=None,
     res=None,
+    cert_path=None,
 ):
     """Branch, commit, push, and open the PR; the result goes into `res`.
 
@@ -2347,7 +2385,12 @@ def open_pr(
                 )
                 print("\n" + _prose_preflight_text(res["error"]))
                 return 1
-    add = ["git", "add", out] + ([note_out] if note_out else []) + ([circuits_dir] if circuits_dir else [])
+    add = (
+        ["git", "add", out]
+        + ([note_out] if note_out else [])
+        + ([circuits_dir] if circuits_dir else [])
+        + ([cert_path] if cert_path else [])
+    )
     # --title/--body-file rather than --fill: the body is the filled-in
     # pull request template, which the commit message does not carry (#404).
     create = ["gh", "pr", "create", "--title", title]
@@ -2781,7 +2824,7 @@ def _batch_submit_argv(args, path):
         argv.append("--dry-run")
     if args.base_ref:
         argv += ["--base-ref", args.base_ref]
-    for flag in ("anonymous", "allow_non_frontier", "force"):
+    for flag in ("anonymous", "allow_non_frontier", "force", "no_trivial_cert"):
         if getattr(args, flag, False):
             argv.append("--" + flag.replace("_", "-"))
     for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit"):
@@ -3105,11 +3148,12 @@ def cmd_submit_batch(args):
                 pr_author=rec.get("pr_author"),
                 base_ref=rec.get("base_ref"),
                 res=rec,
+                cert_path=rec.get("cert_path"),
             )
         if rc != 0:
             row["status"] = "error"
             row["error"] = rec.get("error") or {"stage": "open-pr", "message": f"exit {rc}"}
-            written = (rec.get("code_path"), rec.get("note_path"), rec.get("circuits_dir"))
+            written = (rec.get("code_path"), rec.get("note_path"), rec.get("circuits_dir"), rec.get("cert_path"))
             row["unfiled_files"] = [path for path in written if path]
             stopped = True
             continue
@@ -4972,6 +5016,11 @@ def build_parser():
         "overwriting it (issue #5732).",
     )
     s.add_argument("--force", action="store_true", help="overwrite an existing codes/<slug>.json")
+    s.add_argument(
+        "--no-trivial-cert",
+        action="store_true",
+        help="do not mint certs/<slug>.json with the linear-algebra lower bound d >= 2 (issue #7632)",
+    )
     s.add_argument("--dry-run", action="store_true", help="build and verify but do not write the file")
     s.add_argument(
         "--json",
@@ -5096,6 +5145,7 @@ def build_parser():
     )
     sb.add_argument("--out", default=os.path.join(_ROOT, "codes"))
     sb.add_argument("--force", action="store_true", help="as for submit")
+    sb.add_argument("--no-trivial-cert", action="store_true", help="as for submit")
     sb.add_argument("--dry-run", action="store_true", help="build and verify every candidate, write nothing")
     sb.add_argument(
         "--base-ref",

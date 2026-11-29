@@ -29,9 +29,17 @@ lists. This script writes ``todo.json`` from ``codes/`` and ``certs/``:
   certifies (research/certs/tropidist_certify.py, Pauli weight, solver level).
   research/cost/cost_table.json, when present, is cross-checked: the nearest
   measured shape's certification status rides along;
-* the order: records first, then by band, then cheapest first (peer median,
-  then n), then slug. A cheap certificate on an entry no frontier needs buys
-  less than a dear one on a record, so value enters before cost.
+* how each is bounded today (issue #7632): ``bound_source`` is ``solver`` when
+  an honored partial certificate came from a solver ladder, ``trivial`` when it
+  is only the weight-one linear-algebra bound d >= 2 of
+  ``research/certs/trivial_bound.py``, and ``none`` when nothing is proved. A
+  trivial bound makes the board show an interval, but it is not a solver
+  result, so such an entry is not treated as bounded for ordering;
+* the order: records first, then by band, then the entries with no solver
+  bound (``none`` and ``trivial``) before those a solver already bounded, then
+  cheapest first (peer median, then n), then slug. A cheap certificate on an
+  entry no frontier needs buys less than a dear one on a record, so value
+  enters before cost.
 
 Nothing here is a distance claim: every d in the queue stays an upper bound
 until a certificate says otherwise, and the queue certifies nothing.
@@ -53,6 +61,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "verify"))
+sys.path.insert(0, HERE)
+
+from trivial_bound import TRIVIAL_SOLVER  # noqa: E402
+
 CODES = os.path.join(ROOT, "codes")
 CERTS = os.path.join(ROOT, "certs")
 TODO = os.path.join(HERE, "todo.json")
@@ -70,9 +82,10 @@ BANDS = {
 BAND_ORDER = {b: i for i, b in enumerate("ABCDP")}
 RULE = (
     "records first (on a cell frontier or the global one), then band A to D (P last), then "
-    "cheapest first by the peers' median side seconds and then by n, then slug; regenerated "
-    "from codes/ and certs/, so an honored certificate removes an entry and a changed distance "
-    "re-lists it at the new value"
+    "entries with no solver bound (bound_source none or trivial) before those a solver ladder "
+    "already bounded, then cheapest first by the peers' median side seconds and then by n, then "
+    "slug; regenerated from codes/ and certs/, so an honored exact certificate removes an entry "
+    "and a changed distance re-lists it at the new value"
 )
 
 
@@ -153,6 +166,27 @@ def nearest_measured(n, w, code_type, shapes):
     return {"slug": best[3], "n": best[0], "w": best[1], "certify": best[4]}
 
 
+def cert_solver(slug):
+    """Return the ``solver`` string of certs/<slug>.json, or None."""
+    try:
+        with open(os.path.join(CERTS, slug + ".json"), encoding="utf-8") as f:
+            return json.load(f).get("solver")
+    except (OSError, ValueError):
+        return None
+
+
+def queue_key(r):
+    """Return the sort key the header states: records, band, no solver bound first, peer cost, n, slug."""
+    return (
+        0 if r["record"] else 1,
+        BAND_ORDER[r["band"]],
+        1 if r.get("bound_source") == "solver" else 0,
+        r["peers"]["median_side_secs"] if r["peers"]["median_side_secs"] is not None else float("inf"),
+        r["n"],
+        r["slug"],
+    )
+
+
 def build_queue(build, entries, records):
     import gf2
     import qldpc_verify as V
@@ -201,10 +235,14 @@ def build_queue(build, entries, records):
                     "lp_constraints": rank_kernel + 2,
                     "milps_at_most": gens,
                 }
+        rec["bound_source"] = "none"
         if e.get("d_lb"):
             # a partial certificate on file (issue #4718): the entry stays in the
-            # queue, and the sweep reopens it at this bound rather than at 1
+            # queue, and the sweep reopens it at this bound rather than at 1.
+            # The weight-one bound d >= 2 (issue #7632) is an interval on the
+            # board but no solver result, so it is named and not counted as one.
             rec["certified_lower_bound"] = int(e["d_lb"])
+            rec["bound_source"] = "trivial" if cert_solver(slug) == TRIVIAL_SOLVER else "solver"
         median, count = peers_for(n, d, rows) if not stab else (None, 0)
         rec["peers"] = {"median_side_secs": median, "count": count}
         rec["band"] = band_for(rec["code_type"], n, d, median, count)
@@ -212,15 +250,7 @@ def build_queue(build, entries, records):
         if near:
             rec["measured_shape"] = near
         queue.append(rec)
-    queue.sort(
-        key=lambda r: (
-            0 if r["record"] else 1,
-            BAND_ORDER[r["band"]],
-            r["peers"]["median_side_secs"] if r["peers"]["median_side_secs"] is not None else float("inf"),
-            r["n"],
-            r["slug"],
-        )
-    )
+    queue.sort(key=queue_key)
     for pos, r in enumerate(queue, 1):
         r["position"] = pos
     return queue, len(honored), len(rows)
@@ -232,6 +262,7 @@ def payload(build, entries, records):
         "upper_bound": len(queue),
         "records": sum(r["record"] for r in queue),
         "by_band": {b: sum(r["band"] == b for r in queue) for b in BANDS},
+        "by_bound_source": {k: sum(r["bound_source"] == k for r in queue) for k in ("none", "trivial", "solver")},
         "exact": n_honored,
         "entries": len(entries),
         "certificates_with_seconds": n_timed,
@@ -271,6 +302,7 @@ def summary(p):
     lines = [
         f"{c['upper_bound']} upper-bound entries ({c['records']} records) of {c['entries']}; "
         f"{c['exact']} exact; bands " + ", ".join(f"{b} {n}" for b, n in c["by_band"].items()),
+        "bounded by: " + ", ".join(f"{k} {n}" for k, n in c.get("by_bound_source", {}).items()),
         "next ten: " + " ".join(p["next_ten"]),
     ]
     return "\n".join(lines)
