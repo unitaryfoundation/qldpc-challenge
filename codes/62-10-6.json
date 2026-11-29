@@ -810,36 +810,36 @@
     "value": 6,
     "confidence": "upper_bound",
     "witness": [
-     110,
-     112,
-     325,
-     331,
-     387,
-     398
+     1616,
+     1695,
+     2012,
+     2588,
+     2732,
+     3721
     ]
    },
    "Z": {
     "value": 6,
     "confidence": "upper_bound",
     "witness": [
-     710,
-     762,
-     1030,
-     1544,
-     1549,
-     1792
+     48,
+     50,
+     3764,
+     3765,
+     3901,
+     4022
     ]
    }
   },
   "rounds": 6,
   "stim_version": "1.16.0",
-  "notes": "Flag-qubit sequential two-block extraction: one ancilla and one flag qubit per check, X checks then Z checks each round with joint reset/measure layers. Each check's 6 CNOTs occupy 6 slot layers (a proper edge coloring of its Tanner graph); the flag (|0> for X checks, |+> for Z checks) is coupled to the ancilla after the check's CNOT 1 and again after CNOT 5, and measured every round as a single-record detector, so an ancilla hook in that window also fires the flag. 8 X + 8 Z CX layers per round, schedule seed 0. Hook-aware orders: every proper suffix S_j of a check's CNOT order needs >= d-1 further data errors if unflagged and >= d-2 if flagged, and every same-ancilla pair of hooks needs >= d-2 (or d-3 when exactly one is flagged) further errors to complete a logical; layered by min-conflicts search. Screened by RIS on ker(H_dem) and an observable-constrained seeded BP+OSD search; witnesses validated in GF(2).",
+  "notes": "Local-ASC depth-7 cycle-aligned schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by exact d_circ (dist_m4ri). Per round: RX on X-check ancillas shares the first CX layer, M on Z-check ancillas shares the last, then one layer of MX on X-check ancillas and R on Z-check ancillas; 8 layers per round, 124 qubits. Exact d_circ by dist_m4ri (connected-cluster lower bound = random-window upper bound) on both memories.",
   "contributed_by": {
    "by": [
-    "@vprusso"
+    "@0hsuanyin"
    ],
-   "date": "2026-09-19",
-   "method": "generic CSS memory schedule with one flag qubit per check: CX layers from a bipartite edge coloring, the flag coupled to the ancilla after the first and the fifth CNOT and measured every round, CNOT orders filtered by a single- and pair-hook cost criterion; screened by RIS on ker(H_dem) and an observable-constrained seeded BP+OSD search"
+   "date": "2026-11-29",
+   "method": "Local-ASC depth-7 cycle-aligned schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by exact d_circ (dist_m4ri)"
   }
  }
 }
