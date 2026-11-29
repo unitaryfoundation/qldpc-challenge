@@ -256,6 +256,14 @@ removal (`git branch keep/<name>`), or the commits become unreachable. Run
 `git worktree prune` at the start of a session and `git worktree list` to see
 what is still registered.
 
+## Integrating an external tool
+
+Trying, benchmarking, wiring in or upgrading an outside certifier, searcher or solver
+(as with QEDist, tropidist and Sisyphus) follows the
+[`integrate-tool`](.agents/skills/integrate-tool/SKILL.md) skill: staged checks, Tier 0
+evidence before any Tier 1 wiring. Read that file directly if your harness does not load
+skills.
+
 ## Working on the repo itself
 
 This is a Tier 1 activity: see "Two tiers of change" above. An agent does not
