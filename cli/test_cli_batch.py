@@ -512,3 +512,102 @@ def test_a_failed_prose_preflight_names_the_offending_file_and_the_note_stub(tmp
     # the checker's report and the per-file summary both reach the reader
     assert "/Users/me/run/x.npz" in printed and f"  {root / 'notes' / '7-1-3.md'}:" in printed
     assert "- cites a local path" in printed
+
+
+# --- --jobs: gate in parallel as dry runs, write the survivors in order ------------------------------
+
+
+def _strip_volatile(rec):
+    """Drop what differs between two runs of the same batch by construction: paths and timings."""
+    rows = []
+    for r in rec["candidates"]:
+        rows.append(
+            {k: r.get(k) for k in ("status", "n", "k", "d", "w", "slug", "cell", "code_type")}
+            | {"path": os.path.basename(r["path"])}
+        )
+    return rows
+
+
+def test_jobs_gives_the_serial_batch_verdicts(tmp_path, capsys):
+    a = _npz(tmp_path, "12-4-2")
+    again = _npz(tmp_path, "12-4-2", name="again")  # the same code: dropped as a duplicate before gating
+    b = _npz(tmp_path, "7-1-3")
+    c = _npz(tmp_path, "15-7-3")
+    records = {}
+    for jobs in ("1", "3"):
+        out = str(tmp_path / f"codes-{jobs}")
+        argv = ["submit-batch", a, again, b, c, "--authors", "@me", "--out", out, "--json", "--dry-run"]
+        rc = qldpc.main([*argv, "--jobs", jobs, *FAST])
+        record, _ = _record(capsys)  # one JSON record on stdout, workers' prose included
+        assert rc == 0, record
+        records[jobs] = record
+    assert _strip_volatile(records["1"]) == _strip_volatile(records["3"])
+    assert records["3"]["settings"]["jobs"] == 3 and records["1"]["settings"]["jobs"] == 1
+
+
+def test_jobs_writes_the_same_files_as_a_serial_batch(tmp_path, capsys):
+    paths = [_npz(tmp_path, s) for s in ("12-4-2", "7-1-3", "15-7-3")]
+    outs = {}
+    for jobs in ("1", "2"):
+        out = tmp_path / f"codes-{jobs}"
+        rc = qldpc.main(
+            ["submit-batch", *paths, "--authors", "@me", "--out", str(out), "--json", "--jobs", jobs, *FAST]
+        )
+        record, _ = _record(capsys)
+        assert rc == 0 and all(r["status"] == "written" for r in record["candidates"]), record
+        outs[jobs] = {p.name: json.loads(p.read_text()) for p in sorted(out.iterdir())}
+    assert sorted(outs["1"]) == sorted(outs["2"]) == ["12-4-2.json", "15-7-3.json", "7-1-3.json"]
+    for name in outs["1"]:
+        assert outs["1"][name]["checks"] == outs["2"][name]["checks"]
+        assert outs["1"][name]["distance"] == outs["2"][name]["distance"]
+
+
+def test_a_write_on_other_parameters_than_its_gating_run_is_discarded(tmp_path, capsys, monkeypatch):
+    a, b = _npz(tmp_path, "12-4-2"), _npz(tmp_path, "7-1-3")
+    real = qldpc._batch_write_gated
+
+    def write(args, row, gated):
+        rc, rec = real(args, row, gated)
+        if row["path"].endswith("7-1-3.npz"):
+            rec["d"] = 2  # as if the accelerator had found a lighter logical at write time
+        return rc, rec
+
+    monkeypatch.setattr(qldpc, "_batch_write_gated", write)
+    out = tmp_path / "codes"
+    rc = qldpc.main(["submit-batch", a, b, "--authors", "@me", "--out", str(out), "--json", "--jobs", "2", *FAST])
+    record, _ = _record(capsys)
+    rows = _by_path(record)
+    assert rows["12-4-2.npz"]["status"] == "written"
+    bad = rows["7-1-3.npz"]
+    assert bad["status"] == "error" and bad["error"]["stage"] == "write-mismatch"
+    assert bad["removed"] == [str(out / "7-1-3.json")] and not (out / "7-1-3.json").exists()
+    assert rc == 1
+
+
+def test_a_deep_gating_pass_is_reused_at_write_and_credited(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(qldpc, "_batch_run_submit_argv", lambda argv: seen.append(list(argv)) or (0, {}))
+    args = qldpc.build_parser().parse_args(
+        ["submit-batch", str(tmp_path / "c.npz"), "--authors", "@me", "--fast-trials", "2000000", "--jobs", "2"]
+    )
+    qldpc._batch_write_gated(args, {"path": str(tmp_path / "c.npz")}, {"doc": {"n": 7, "checks": {}}})
+    argv = seen[0]
+    assert argv[1].endswith(".json") and not os.path.exists(argv[1])  # the temporary draft is removed
+    assert "--reuse-witnesses" in argv and argv[argv.index("--gating-pass-trials") + 1] == "20000"
+    assert "--dry-run" not in argv
+    # a shallow batch cannot meet the reuse floor, so its write is a full (seeded, so identical) run
+    args.fast_trials = 0
+    qldpc._batch_write_gated(args, {"path": str(tmp_path / "c.npz")}, {"doc": {"n": 7, "checks": {}}})
+    assert "--reuse-witnesses" not in seen[1]
+    sub = qldpc.build_parser().parse_args(
+        ["submit", "x.json", "--authors", "@me", "--reuse-witnesses", "--gating-pass-trials", "20000"]
+    )
+    assert qldpc._depth_line(sub).startswith("RIS 20,000 trials per side in the submit-batch gating pass")
+
+
+def test_jobs_zero_is_one_per_cpu_and_never_more_than_the_work(monkeypatch):
+    monkeypatch.setattr(os, "cpu_count", lambda: 8)
+    ns = qldpc.build_parser().parse_args(["submit-batch", "x.npz", "--authors", "@me", "--jobs", "0"])
+    assert qldpc._batch_jobs(ns, 20) == 8 and qldpc._batch_jobs(ns, 3) == 3
+    ns.jobs = 1
+    assert qldpc._batch_jobs(ns, 20) == 1

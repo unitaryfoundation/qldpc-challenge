@@ -400,11 +400,33 @@ def _accelerator_requirement(args):
     fast = int(getattr(args, "fast_trials", 0) or 0)
     if fast > 0 and hd._fast is None:
         raise SystemExit(
-            "the C++ accelerator (verify/gf2_fast) is not built, so the "
-            f"--fast-trials {fast:,} pass would not run and the claim would "
+            "the C++ accelerator (verify/gf2_fast) is not "
+            + ("loadable here: " + _accelerator_abi_mismatch() if _accelerator_abi_mismatch() else "built")
+            + f", so the --fast-trials {fast:,} pass would not run and the claim would "
             "rest on the RIS pass alone; build it (make fast) or pass "
             "--fast-trials 0 to file without it, which the PR body then says"
         )
+
+
+def _accelerator_abi_mismatch():
+    """Name a built accelerator this Python cannot import, or return "".
+
+    A worktree that copies ``verify/gf2_fast.cpython-3XY-*.so`` from another
+    checkout gets the build for that checkout's Python. When this
+    environment's ``uv`` picked another minor version the import fails, and
+    "not built" would send the reader looking for a build that is right there.
+    """
+    import sysconfig
+
+    here = sysconfig.get_config_var("EXT_SUFFIX") or ""
+    built = sorted(glob.glob(os.path.join(_ROOT, "verify", "gf2_fast.*.so")))
+    others = [os.path.basename(p) for p in built if not p.endswith(here)]
+    if not others or any(p.endswith(here) for p in built):
+        return ""
+    return (
+        f"found {', '.join(others)}, built for another Python, and this environment runs "
+        f"Python {sys.version_info.major}.{sys.version_info.minor} (it imports gf2_fast{here})"
+    )
 
 
 def _depth_line(args):
@@ -412,7 +434,11 @@ def _depth_line(args):
     trials = int(getattr(args, "trials", 0) or 0)
     fast = int(getattr(args, "fast_trials", 0) or 0)
     reused = bool(getattr(args, "reuse_witnesses", False))
-    parts = ["witnesses reused from the draft" if reused else f"RIS {trials:,} trials per side"]
+    gated = int(getattr(args, "gating_pass_trials", 0) or 0)
+    if reused and gated:  # submit-batch --jobs: the search ran in the batch's gating pass, this run reused it
+        parts = [f"RIS {gated:,} trials per side in the submit-batch gating pass, witnesses reused at write"]
+    else:
+        parts = ["witnesses reused from the draft" if reused else f"RIS {trials:,} trials per side"]
     if fast > 0 and hd._fast is not None:
         parts.append(f"accelerator {fast:,} trials per side at pair depth 8")
     else:
@@ -1147,7 +1173,6 @@ def write_pr_body(slug, body):
 # memo off, as the test suite does) or CI is set (a runner is answered only by
 # a directory its job named; verify.yml does that itself).
 BOARD_MEMO_ENV = "QLDPC_BOARD_CACHE"
-COLD_BOARD_SECONDS = 10.0
 
 
 def _shared_board_memo_dir():
@@ -1210,6 +1235,65 @@ def forget_board():
     _BOARD_ENTRIES_MEMO.clear()
 
 
+# What site/build.load_entries computes for the page and the CLI never reads:
+# each entry's syndrome-schedule diagnostics, which parse its committed
+# memory circuits with stim (twice per entry, about 35 s over the 4,026-entry
+# board, 1,260 of them with circuits), and its layout score, about 8 s. The
+# CLI's board consumers (the frontier, the peer audit, targets, brief,
+# staleness) read n, k, d, w, the classes, eff, family, and provenance, so the
+# CLI's load swaps the two for stubs that return what the loader already
+# writes for an entry without a layout or a circuit. The swap lasts only for
+# the CLI's own call, and site/build.py is untouched (it is Tier 1): the site
+# build and anything else in the process see the real functions.
+_SITE_ONLY_STUBS = {
+    "schedule_diagnostics": lambda doc, slug: {},
+    "geo_score": lambda doc, n, k, d, locality_class: (None, None, None),
+}
+
+
+# Seconds per entry of a structural pass with no memo: about 0.066 on an idle
+# laptop (116.9 s over 1,778 entries, verify/qldpc_verify.py board_reports),
+# 0.15 measured with the machine's load average at 16. The estimate a cold
+# load prints is a floor; it says so.
+_COLD_SECONDS_PER_ENTRY = 0.07
+
+
+def _board_memo_misses(code_dir=None):
+    """Return how many board entries the verifier's on-disk memo cannot answer, 0 with the memo off.
+
+    The count uses the verifier's own key (``qldpc_verify._memo_path``), so it
+    is what the pass is about to find, not an inference from how long it took.
+    It reads every entry's bytes, which costs well under a second.
+    """
+    try:
+        import qldpc_verify as qv
+
+        memo = qv.board_cache_dir()  # where the pass will look, whoever chose it
+        if not memo:
+            return 0
+        code_dir = code_dir or os.path.join(_ROOT, "codes")
+        misses = 0
+        for path in glob.glob(os.path.join(code_dir, "*.json")):
+            with open(path, "rb") as f:
+                if not os.path.exists(qv._memo_path(memo, f.read())):
+                    misses += 1
+        return misses
+    except Exception:  # noqa: BLE001 - a progress line must never fail a load
+        return 0
+
+
+def _light_load_entries(build):
+    """Run ``build.load_entries()`` with the site-only work stubbed out; see _SITE_ONLY_STUBS."""
+    saved = {name: getattr(build, name) for name in _SITE_ONLY_STUBS if hasattr(build, name)}
+    try:
+        for name in saved:
+            setattr(build, name, _SITE_ONLY_STUBS[name])
+        return build.load_entries()
+    finally:
+        for name, fn in saved.items():
+            setattr(build, name, fn)
+
+
 def _load_board_entries(quiet=False):
     """The board's current entries as the site sees them (verified, earned
     distance). Returns [] if the site builder cannot be imported or the board
@@ -1240,18 +1324,28 @@ def _load_board_entries(quiet=False):
     if state is not None and state in _BOARD_ENTRIES_MEMO:
         return list(_BOARD_ENTRIES_MEMO[state])
     try:
-        from build import load_entries
+        import build
     except Exception as e:
         print(
             f"  note: could not load the current board for frontier "
             f"comparison ({e}); leaving the frontier section as a TODO"
         )
         return []
+    memo = os.environ.get(BOARD_MEMO_ENV)
+    cold = _board_memo_misses()
     if not quiet:
-        print("  loading the board (structural verification pass over codes/)...", file=sys.stderr)
+        if cold:
+            print(
+                f"  loading the board: {cold} of the entries are not in the memo yet, so this is a "
+                f"structural pass over them (at least {_COLD_SECONDS_PER_ENTRY * cold:.0f} s, "
+                "more on a busy machine)...",
+                file=sys.stderr,
+            )
+        else:
+            print("  loading the board (memo warm, a few seconds)...", file=sys.stderr)
     t0 = time.time()
     try:
-        entries = load_entries()
+        entries = _light_load_entries(build)
     except Exception as e:
         print(
             f"  note: could not load the current board for frontier "
@@ -1265,8 +1359,9 @@ def _load_board_entries(quiet=False):
     if not quiet:
         took = time.time() - t0
         print(f"  loaded {_plural(len(entries), 'entry', 'entries')} in {took:.1f}s", file=sys.stderr)
-        memo = os.environ.get(BOARD_MEMO_ENV)
-        if took >= COLD_BOARD_SECONDS and memo:
+        # "cold" is what the memo said before the pass, not a guess from the time it took: a warm
+        # load on a busy machine can pass any threshold, and then "the next run is seconds" is false
+        if cold and memo:
             print(
                 f"  (cold memo: the reports were written to {memo}, which every checkout and "
                 "worktree on this machine reads, so the next run here is seconds)",
@@ -2064,8 +2159,11 @@ def cmd_submit(args):
     res = _result(args)
     res["stage"] = "build"
     args.authors = validate_authors(args.authors, args.anonymous)
-    if args.no_circuit and args.circuits:
-        raise SystemExit("--no-circuit and --circuits contradict each other")
+    if args.no_circuit and (args.circuits or getattr(args, "circuit", False)):
+        raise SystemExit(f"--no-circuit and {'--circuits' if args.circuits else '--circuit'} contradict each other")
+    # Code tier only unless asked: the circuit search runs to its cap on each basis, about six
+    # minutes a code whatever the code, and most of a default run's wall clock went to it
+    args.no_circuit = not (getattr(args, "circuit", False) or args.circuits)
     HX, HZ, coords, _draft = load_checks(args.code)
     if getattr(args, "reuse_witnesses", False) and not (isinstance(_draft, dict) and "checks" in _draft):
         raise SystemExit(
@@ -2879,8 +2977,7 @@ def _batch_submit_argv(args, path):
         str(args.seed),
         "--json",
     ]
-    if not args.circuit:
-        argv.append("--no-circuit")
+    argv.append("--circuit" if args.circuit else "--no-circuit")
     if args.dry_run:
         argv.append("--dry-run")
     if args.base_ref:
@@ -2948,7 +3045,49 @@ def _batch_discard(record):
 
 def _batch_run_submit(args, row):
     """Run `submit` for one candidate; return (exit code, its result record)."""
-    argv = _batch_submit_argv(args, row["path"])
+    return _batch_run_submit_argv(_batch_submit_argv(args, row["path"]))
+
+
+# submit-batch --jobs N (N > 1): the three phases.
+#
+#   A. gate every live candidate as `submit --dry-run` in a pool of worker
+#      processes, which writes nothing, so workers cannot race on a slug;
+#   B. the batch's own frontier rules, unchanged, on the gated parameters;
+#   C. write the survivors one at a time, in the order given, from each one's
+#      gated document with --reuse-witnesses (the Python search already ran in
+#      phase A; the accelerator pass runs again and the PR body credits the
+#      gating search), so the codes are written, and their slugs checked
+#      against codes/, in the order given, as in a serial batch.
+#
+# A write whose (n, k, d, w) differs from its gating run is discarded as an
+# error: the frontier decision of phase B was made on parameters that no longer
+# hold. The workers get the parent's board in their initializer rather than
+# loading it, which costs each one a few seconds warm and, with the memo off,
+# a full structural pass.
+
+_BATCH_WORKER_BOARD = {}
+
+
+def _batch_worker_init(entries, identity_rows):
+    """Give a gating worker the parent's board, so it neither loads nor re-verifies it."""
+    import validate_candidate as vc
+
+    _BATCH_WORKER_BOARD.update(entries=list(entries), identities=list(identity_rows))
+    globals()["_load_board_entries"] = lambda quiet=False: list(_BATCH_WORKER_BOARD["entries"])
+    globals()["_board_identities"] = lambda: (list(_BATCH_WORKER_BOARD["identities"]), vc._identity_sets)
+
+
+def _batch_worker_gate(argv):
+    """Run one `submit` in a worker process; return (exit code, its record as plain JSON data)."""
+    import contextlib
+
+    with contextlib.redirect_stdout(sys.stderr):  # the parent's stdout carries the one --json record
+        rc, rec = _batch_run_submit_argv(argv)
+    return rc, json.loads(json.dumps(rec, default=str))
+
+
+def _batch_run_submit_argv(argv):
+    """Run `submit` on an argument list; return (exit code, its result record)."""
     try:
         sub_args = build_parser().parse_args(argv)
     except SystemExit as e:
@@ -2963,6 +3102,75 @@ def _batch_run_submit(args, row):
         else:
             rc = 0 if code is None else int(code)
     return (0 if rc is None else int(rc)), _result(sub_args)
+
+
+def _batch_jobs(args, todo):
+    """Return the gating pass's worker count: --jobs, 0 meaning one per CPU, never more than the work."""
+    jobs = int(getattr(args, "jobs", 1) or 0)
+    if jobs <= 0:
+        jobs = os.cpu_count() or 1
+    return max(1, min(jobs, todo))
+
+
+def _batch_gate_parallel(args, rows, jobs, board, say):
+    """Phase A: gate ``rows`` as dry runs in ``jobs`` worker processes; return {path: (rc, record)}.
+
+    ``board`` is the batch's own load (step 2b), handed to every worker.
+    """
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+
+    identity_rows = _board_identities()[0]
+    argvs = {}
+    for row in rows:
+        argv = _batch_submit_argv(args, row["path"])
+        if "--dry-run" not in argv:
+            argv.append("--dry-run")
+        argvs[row["path"]] = argv
+    say(f"\n  gating {_plural(len(rows), 'candidate')} as dry runs in {jobs} worker processes")
+    out = {}
+    ctx = multiprocessing.get_context("spawn")  # fork is unsafe under the accelerator's threads and macOS
+    with ProcessPoolExecutor(
+        max_workers=jobs, mp_context=ctx, initializer=_batch_worker_init, initargs=(board, identity_rows)
+    ) as pool:
+        futures = {pool.submit(_batch_worker_gate, argv): path for path, argv in argvs.items()}
+        for fut in as_completed(futures):
+            path = futures[fut]
+            try:
+                out[path] = fut.result()
+            except Exception as e:  # noqa: BLE001 - a crashed worker is one error row, not a dead batch
+                out[path] = (1, {"error": {"stage": "worker", "message": f"{type(e).__name__}: {e}"}})
+            say(f"  gated {path}: exit {out[path][0]}")
+    return out
+
+
+def _batch_write_gated(args, row, gated):
+    """Phase C: write one gated candidate from its dry-run document; return (exit code, record).
+
+    The document goes to a temporary draft and `submit` runs on it in write
+    mode with --reuse-witnesses when the accelerator pass is deep enough for
+    the reuse rule (REUSE_MIN_FAST_TRIALS), and as a full run otherwise, which
+    repeats the seeded search and so lands on the same witnesses. The note
+    lookup (--note-dir) and every flag are the candidate's own, from its
+    original path.
+    """
+    import contextlib
+
+    doc = gated.get("doc")
+    if not isinstance(doc, dict):
+        return 1, {"error": {"stage": "write", "message": "the gating run returned no document to write from"}}
+    fd, draft = tempfile.mkstemp(prefix="submit-batch-", suffix=".json")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(doc, f)
+        argv = _batch_submit_argv(args, row["path"])
+        argv[1] = draft
+        if int(args.fast_trials or 0) >= REUSE_MIN_FAST_TRIALS:
+            argv += ["--reuse-witnesses", "--gating-pass-trials", str(args.trials)]
+        return _batch_run_submit_argv(argv)
+    finally:
+        with contextlib.suppress(OSError):
+            os.remove(draft)
 
 
 def _batch_table(rows):
@@ -3108,12 +3316,19 @@ def cmd_submit_batch(args):
     # 3. gate every survivor through `submit`, one at a time, writing its files and opening no PR yet
     res["stage"] = "submit"
     recs = {}
-    for row, _ident, _claim in loaded:
-        if row["status"] is not None:
-            continue
-        say(f"\n== {row['path']}")
+    todo = [row for row, _ident, _claim in loaded if row["status"] is None]
+    jobs = _batch_jobs(args, len(todo))
+    gated = {}
+    if jobs > 1:  # phase A of --jobs: every candidate gated as a dry run, in parallel, nothing written
         with quiet:
-            rc, rec = _batch_run_submit(args, row)
+            gated = _batch_gate_parallel(args, todo, jobs, board, say)
+    for row in todo:
+        if jobs > 1:
+            rc, rec = gated[row["path"]]
+        else:
+            say(f"\n== {row['path']}")
+            with quiet:
+                rc, rec = _batch_run_submit(args, row)
         row["submit"] = {key: rec.get(key) for key in _BATCH_SUBMIT_KEYS if key in rec}
         if rc != 0:
             err = rec.get("error") or {"stage": rec.get("stage"), "message": f"exit {rc}"}
@@ -3187,6 +3402,41 @@ def cmd_submit_batch(args):
     pruned = sum(1 for row in live if row["status"] in ("dominated", "parameter-tie"))
     say(f"\n  frontier: {pruned} dropped inside the batch, {sum(1 for r in live if r['status'] is None)} to file")
 
+    # 4b. phase C of --jobs: write the survivors one at a time from their gated documents, in the order
+    # given, so slugs are taken in order as in a serial batch; a write that lands on other parameters
+    # than its gating run is discarded, since the frontier decision above was made on the gated ones
+    if jobs > 1 and not args.dry_run:
+        res["stage"] = "write"
+        for row in live:
+            if row["status"] is not None:
+                continue
+            say(f"\n== writing {row['path']}")
+            with quiet:
+                rc, rec = _batch_write_gated(args, row, recs[row["path"]])
+            row["submit"] = {key: rec.get(key) for key in _BATCH_SUBMIT_KEYS if key in rec}
+            if rc != 0:
+                err = rec.get("error") or {"stage": rec.get("stage"), "message": f"exit {rc}"}
+                row["error"] = err
+                row["status"] = "refused" if err.get("stage") in _BATCH_REFUSAL_STAGES else "error"
+                row["removed"] = _batch_discard(rec)
+                continue
+            point = (rec.get("n"), rec.get("k"), rec.get("d"), _batch_weight(rec))
+            if point != (row["n"], row["k"], row["d"], row["w"]):
+                row["removed"] = _batch_discard(rec)
+                row.update(
+                    status="error",
+                    error={
+                        "stage": "write-mismatch",
+                        "message": f"the write run gave (n, k, d, w) = {point}, the gating run "
+                        f"{(row['n'], row['k'], row['d'], row['w'])}; the batch's frontier decision was made "
+                        "on the gated parameters, so this candidate was discarded",
+                        "hint": "re-run it on its own with ./qldpc submit",
+                    },
+                )
+                continue
+            recs[row["path"]] = rec
+            row["slug"] = rec.get("slug")
+
     # 5. file what is left, in the order given
     stopped = False
     for row in live:
@@ -3244,6 +3494,7 @@ def cmd_submit_batch(args):
             "open_pr": bool(args.open_pr),
             "dry_run": bool(args.dry_run),
             "against_open_prs": bool(args.against_open_prs),
+            "jobs": jobs,
         },
     )
     bad = [row for row in rows if row["status"] not in BATCH_OK]
@@ -4976,14 +5227,26 @@ def build_parser():
     b.add_argument("--budget-notes", default="", help="what the numbers cover and what they leave out")
     c = s.add_argument_group(
         "circuit tier",
-        "memory_x and memory_z syndrome-extraction circuits (RFC 0001) are "
-        "generated, searched for d_circ witnesses, verified, and written under "
-        "circuits/<slug>/ by default: an interleaved two-block schedule for "
+        "with --circuit (or --circuits DIR), memory_x and memory_z syndrome-extraction "
+        "circuits (RFC 0001) are generated, searched for d_circ witnesses, verified, and "
+        "written under circuits/<slug>/: an interleaved two-block schedule for "
         "bicycle-type codes, a layout zigzag for surface patches, and a "
         "generic sequential schedule otherwise. d_circ is penalty-only, so a "
-        "circuit can discount an entry but never inflate it.",
+        "circuit can discount an entry but never inflate it. The default is the "
+        "code tier only, as for submit-batch: the circuit search runs to its "
+        "wall-clock cap on each basis (about six minutes a code), and circuits "
+        "can be added to an entry later.",
     )
-    c.add_argument("--no-circuit", action="store_true", help="submit the code tier only, no circuits")
+    c.add_argument(
+        "--circuit",
+        action="store_true",
+        help="also generate, search, and verify the circuit tier (about six minutes more per code)",
+    )
+    c.add_argument(
+        "--no-circuit",
+        action="store_true",
+        help="code tier only; the default, kept so existing commands keep working",
+    )
     c.add_argument(
         "--circuits",
         default="",
@@ -5030,6 +5293,9 @@ def build_parser():
     )
     c.add_argument("--circuit-seed", type=int, default=0)
     s.add_argument("--trials", type=int, default=20000, help="RIS trials for the distance witness search")
+    # internal: submit-batch --jobs writes a gated candidate with --reuse-witnesses and names the RIS
+    # depth its gating pass searched at, so the PR body credits that search rather than "reused"
+    s.add_argument("--gating-pass-trials", type=int, default=0, help=argparse.SUPPRESS)
     s.add_argument(
         "--reuse-witnesses",
         action="store_true",
@@ -5214,6 +5480,18 @@ def build_parser():
         "claim is what it refutes)",
     )
     sb.add_argument("--seed", type=int, default=0)
+    sb.add_argument(
+        "--jobs",
+        type=int,
+        default=1,
+        metavar="N",
+        help="gate N candidates at once in worker processes (0: one per CPU; default 1, one at a time). "
+        "With N > 1 every candidate is first gated as a dry run in parallel, the batch's frontier rules "
+        "run on the gated parameters, and the survivors are then written one at a time, reusing the "
+        "gating pass's witnesses when --fast-trials is at least the reuse floor, so slugs are chosen "
+        "in order exactly as a serial batch chooses them. Each worker can use several hundred MB at "
+        "large n, and the accelerator already runs 8 threads per call",
+    )
     sb.add_argument("--allow-non-frontier", action="store_true", help="as for submit")
     sb.add_argument(
         "--keep-wl-matches",

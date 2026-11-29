@@ -134,3 +134,69 @@ def test_an_unreadable_codes_dir_is_never_memoized(tmp_path, monkeypatch):
     qldpc._load_board_entries(quiet=True)
     qldpc._load_board_entries(quiet=True)
     assert calls == [1, 1] and qldpc._BOARD_ENTRIES_MEMO == {}
+
+
+# -- the CLI's load skips the site-only work --------------------------------------------------------
+
+
+def test_the_cli_load_stubs_the_site_only_work_and_restores_it(tmp_path, monkeypatch):
+    import build
+
+    real_sched, real_geo = build.schedule_diagnostics, build.geo_score
+    seen = {}
+
+    def load_entries():
+        seen["sched"] = build.schedule_diagnostics({"circuit": {"rounds": 3}}, "7-1-3")
+        seen["geo"] = build.geo_score({}, 7, 1, 3, "2d-local")
+        return [{"slug": "7-1-3", "n": 7, "k": 1, "d": 3, "w": 4}]
+
+    codes = tmp_path / "codes"
+    codes.mkdir()
+    (codes / "7-1-3.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(qldpc, "_ROOT", str(tmp_path))
+    monkeypatch.setattr(build, "load_entries", load_entries)
+    qldpc.forget_board()
+    assert qldpc._load_board_entries(quiet=True)[0]["slug"] == "7-1-3"
+    assert seen == {"sched": {}, "geo": (None, None, None)}
+    assert build.schedule_diagnostics is real_sched and build.geo_score is real_geo
+
+
+def test_the_stubs_are_restored_when_the_load_fails(monkeypatch):
+    import build
+
+    real_sched = build.schedule_diagnostics
+
+    def boom():
+        raise RuntimeError("load failed")
+
+    monkeypatch.setattr(build, "load_entries", boom)
+    try:
+        qldpc._light_load_entries(build)
+    except RuntimeError:
+        pass
+    assert build.schedule_diagnostics is real_sched
+
+
+def test_cold_is_read_from_the_memo_not_from_the_time_taken(tmp_path, monkeypatch, capsys):
+    import qldpc_verify as Q
+
+    codes, calls = _fake_board(tmp_path, monkeypatch)
+    memo = tmp_path / "memo"
+    monkeypatch.setenv(qldpc.BOARD_MEMO_ENV, str(memo))
+    assert qldpc._board_memo_misses() == 1
+    qldpc._load_board_entries()
+    err = capsys.readouterr().err
+    assert "1 of the entries are not in the memo yet" in err and "cold memo" in err
+    # once the entry's report is in the memo, the same load is announced warm, however long it takes
+    path = Q._memo_path(str(memo), (codes / "7-1-3.json").read_bytes())
+    os.makedirs(os.path.dirname(path))
+    open(path, "w").write("{}")
+    assert qldpc._board_memo_misses() == 0
+    (codes / "9-1-3.json").write_text("{}", encoding="utf-8")  # a new state, so the in-process memo misses
+    os.remove(codes / "9-1-3.json")
+    qldpc.forget_board()
+    qldpc._load_board_entries()
+    err = capsys.readouterr().err
+    assert "memo warm" in err and "cold memo" not in err
+    monkeypatch.setenv(qldpc.BOARD_MEMO_ENV, "")  # memo off: nothing to call cold
+    assert qldpc._board_memo_misses() == 0
