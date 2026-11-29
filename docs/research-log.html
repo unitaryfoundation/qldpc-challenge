@@ -94,6 +94,21 @@
 <p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Kit modules: search, submit, coordination. Accelerator: gf2_fast.</p>
 <h4>Reproduction</h4>
 <p>Rebuild from the staged candidate&#x27;s parameters (family bbga); the exact (l, m, A, B) / (n, k, r, a, b) / group supports are recorded in the candidate file and its recipe sidecar in the staging directory.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/24-8-3-d.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/337-22-86.html">[[337,22,86]] — 337-22-86</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[337,22,86]] — submitted via qldpc submit</h3>
+<h4>Distance revision</h4>
+<p>The claim was lowered from 101 to 90 to 88 to 86 on 2026-11-29. The verify gate on this pull request refuted the original claim with a lighter logical (orbit-fold pass); a further local run of the gate&#x27;s orbit-fold and accelerator passes found nothing lighter than the new value. The witness is stored in the code JSON with its provenance; the checks are unchanged and the distance remains a witness-backed upper bound.</p>
+<h4>Direction &amp; hypothesis</h4>
+<p>Family: other. Construction: contributed via qldpc submit. Track cell as the verifier computed it: weight-9plus x unrestricted. Motivation: fill a gap in the stabilizer frontier with a mirror-folded GB code.</p>
+<h4>What was searched</h4>
+<p>Construction: symplectic halving of cyclic GB code over Z_337. Screening via coordination.py gate.</p>
+<h4>Evidence trail</h4>
+<p>P side: d_P &lt;= 86 (upper_bound). The claim d = 86 is a witness-backed upper bound, not an exact value. No near-miss candidates recorded.</p>
+<h4>Dead ends</h4>
+<p>No additional families screened.</p>
+<h4>Tools</h4>
+<p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Max check weight: 12. Tooling: research/kit/coordination.py, verify/qldpc_verify.py.</p>
+<h4>Reproduction</h4>
+<p>Parameters in the code provenance construction field.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/337-22-86.md">raw markdown</a></div></details></section>
 <section class=blk><h3><a href="codes/337-43-49.html">[[337,43,49]] — 337-43-49</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[337,43,49]] — submitted via qldpc submit</h3>
 <h4>Direction &amp; hypothesis</h4>
 <p>Family: other. Construction: contributed via qldpc submit. Track cell as the verifier computed it: weight-9plus x unrestricted. Motivation: fill a gap in the stabilizer frontier with a mirror-folded GB code.</p>
