@@ -101,6 +101,7 @@ Both must exit 0. In a fork, add `upstream` first:
 2. `./qldpc preflight --body-file <body.md>` exits 0.
 3. PR body prompts replaced with real content; checklist boxes ticked only when true.
 4. Note present at `notes/<slug>.md` (or deliberately omitted).
+5. `certs/<slug>.json` with the trivial lower bound d >= 2 is minted by `submit` for a d > 1 entry and travels with the PR (`--no-trivial-cert` skips it; `python research/certs/trivial_bound.py --only-missing` fills gaps later).
 
 ## Anti-patterns (do not do)
 

@@ -155,6 +155,26 @@ at the filed `d_lower` (`tropidist_certify.py --kmin`) instead of re-proving
 the thresholds below it; the file is replaced only when the bound rose, and
 records the bound it was raised from.
 
+### The trivial bound
+
+Whether a weight-1 logical operator exists is exact linear algebra: for a CSS
+entry an X on qubit i commutes with every Z check exactly when column i of
+H_Z is zero and is a logical when it is also outside the row space of H_X, and
+a stabilizer entry's single-qubit Paulis are tested against the symplectic
+generator matrix the same way. When none exists, d >= 2 is proved, and
+`research/certs/trivial_bound.py` writes that as the certificate PRs #7628 and
+#7630 committed by hand for the backlog: partial with `d_lower` 2 and one UNSAT
+rung at W = 1 per side, exact when the entry claims d = 2, the single side `P`
+for a stabilizer entry, bound by `checks_sha256`. `./qldpc submit` mints it
+beside every new entry with d > 1 and the PR carries it (`--no-trivial-cert`
+skips it), and `python research/certs/trivial_bound.py --only-missing --write`
+fills whatever has no honored bound, which is what a weekly sweep should run
+before its solver ladder. A weight-1 logical on an entry that claims d > 1 is
+a contradiction of the claim, reported and never minted. The queue names the
+bound an entry has (`bound_source`: `none`, `trivial`, `solver`) and orders
+entries with no solver bound ahead of those a ladder already bounded, so a
+trivially bounded entry is not mistaken for a closed one (issue #7632).
+
 ## The tropidist backend
 
 `tropidist_certify.py` (issue #4716) runs tropidist, the exact-distance tool

@@ -44,6 +44,28 @@ def test_bands_follow_the_documented_thresholds():
     assert Q.peers_for(100, 10, [(90, 9, 5.0, "a"), (120, 12, 7.0, "b"), (200, 10, 1.0, "c")]) == (6.0, 2)
 
 
+def test_the_order_puts_unbounded_and_trivially_bounded_entries_before_solver_bounded_ones():
+    Q = _script()
+
+    def rec(slug, source, n=100, median=None, record=False, band="B"):
+        return {
+            "slug": slug,
+            "record": record,
+            "band": band,
+            "bound_source": source,
+            "peers": {"median_side_secs": median},
+            "n": n,
+        }
+
+    rows = [
+        rec("c", "solver", n=50),
+        rec("b", "trivial", n=90),
+        rec("a", "none", n=100),
+        rec("r", "solver", record=True),
+    ]
+    assert [r["slug"] for r in sorted(rows, key=Q.queue_key)] == ["r", "b", "a", "c"]
+
+
 @pytest.mark.board
 def test_the_committed_queue_is_the_upper_bound_set_in_order():
     Q = _script()
@@ -72,17 +94,9 @@ def test_the_committed_queue_is_the_upper_bound_set_in_order():
                 assert side["lp_constraints"] >= 2
         else:
             assert r["band"] == "P" and "P" in r["sides"]
-    keys = [
-        (
-            0 if r["record"] else 1,
-            Q.BAND_ORDER[r["band"]],
-            r["peers"]["median_side_secs"] if r["peers"]["median_side_secs"] is not None else float("inf"),
-            r["n"],
-            r["slug"],
-        )
-        for r in q["entries"]
-    ]
+    keys = [Q.queue_key(r) for r in q["entries"]]
     assert keys == sorted(keys), "the file is in the order its rule states"
+    assert all(r["bound_source"] in ("none", "trivial", "solver") for r in q["entries"])
     assert [r["position"] for r in q["entries"]] == list(range(1, len(listed) + 1))
     assert q["next_ten"] == listed[:10]
     c = q["counts"]
@@ -93,3 +107,4 @@ def test_the_committed_queue_is_the_upper_bound_set_in_order():
     if c["exact"] != len(honored):
         print(f"queue counted {c['exact']} honored certificates; the board has {len(honored)} today")
     assert sum(c["by_band"].values()) == len(listed)
+    assert sum(c["by_bound_source"].values()) == len(listed)
