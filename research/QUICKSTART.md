@@ -53,7 +53,7 @@ byte-identical copies and empty shelves, dry run unless `--apply` is given.
 ./qldpc recent --family <your family>    # what already landed, and what failed
 ./qldpc screened --family <your family>  # what was screened, at what depth, how it went
 ./qldpc negatives --family <your family> # why routes were closed, and what would reopen them
-./qldpc targets                          # which track cells are open
+./qldpc targets --stale --compact        # which track cells are open, stalest first, three lines per cell
 ```
 
 Run those four before the first sweep, not after it, and then read the

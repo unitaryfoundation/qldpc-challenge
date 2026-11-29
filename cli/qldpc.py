@@ -3444,6 +3444,10 @@ def cmd_targets(args):
             if held.get("campaign"):
                 who += f" ({held['campaign']})"
             print(f"  claimed by {who}, expires {held['expires_at']} -- advisory, not enforced")
+        if getattr(args, "compact", False):
+            best = max(front, key=eff)
+            print(f"  best [[{best['n']},{best['k']},{best['d']}]] w={best['w']} kd2/n={eff(best):.2f}")
+            continue
         if args.n:
             near = [e for e in front if e["n"] <= args.n]
             if not near:
@@ -5394,6 +5398,13 @@ def build_parser():
     g.add_argument("--cell", default=None, help="focus one cell, e.g. 'weight-6/unrestricted'")
     g.add_argument("--n", type=int, default=None, help="what a code at this blocklength would need")
     g.add_argument("--top", type=int, default=6, help="frontier entries to list per cell (default 6)")
+    g.add_argument(
+        "--compact",
+        action="store_true",
+        help="one block of three or four lines per cell (size, nondominated count, best kd2/n, when the "
+        "frontier and the record last moved, the best entry) and no entry lists: the newcomer's view, "
+        "with --stale (issue #7690)",
+    )
     g.add_argument(
         "--claim",
         default="",
