@@ -2321,8 +2321,11 @@ def cmd_submit(args):
     res = _result(args)
     res["stage"] = "build"
     args.authors = validate_authors(args.authors, args.anonymous)
-    if args.no_circuit and args.circuits:
-        raise SystemExit("--no-circuit and --circuits contradict each other")
+    if args.no_circuit and (args.circuits or getattr(args, "circuit", False)):
+        raise SystemExit(f"--no-circuit and {'--circuits' if args.circuits else '--circuit'} contradict each other")
+    # Code tier only unless asked: the circuit search runs to its cap on each basis, about six
+    # minutes a code whatever the code, and most of a default run's wall clock went to it
+    args.no_circuit = not (getattr(args, "circuit", False) or args.circuits)
     HX, HZ, coords, _draft = load_checks(args.code)
     if getattr(args, "reuse_witnesses", False) and not (isinstance(_draft, dict) and "checks" in _draft):
         raise SystemExit(
@@ -3136,8 +3139,7 @@ def _batch_submit_argv(args, path):
         str(args.seed),
         "--json",
     ]
-    if not args.circuit:
-        argv.append("--no-circuit")
+    argv.append("--circuit" if args.circuit else "--no-circuit")
     if args.dry_run:
         argv.append("--dry-run")
     if args.base_ref:
@@ -5400,14 +5402,26 @@ def build_parser():
     b.add_argument("--budget-notes", default="", help="what the numbers cover and what they leave out")
     c = s.add_argument_group(
         "circuit tier",
-        "memory_x and memory_z syndrome-extraction circuits (RFC 0001) are "
-        "generated, searched for d_circ witnesses, verified, and written under "
-        "circuits/<slug>/ by default: an interleaved two-block schedule for "
+        "with --circuit (or --circuits DIR), memory_x and memory_z syndrome-extraction "
+        "circuits (RFC 0001) are generated, searched for d_circ witnesses, verified, and "
+        "written under circuits/<slug>/: an interleaved two-block schedule for "
         "bicycle-type codes, a layout zigzag for surface patches, and a "
         "generic sequential schedule otherwise. d_circ is penalty-only, so a "
-        "circuit can discount an entry but never inflate it.",
+        "circuit can discount an entry but never inflate it. The default is the "
+        "code tier only, as for submit-batch: the circuit search runs to its "
+        "wall-clock cap on each basis (about six minutes a code), and circuits "
+        "can be added to an entry later.",
     )
-    c.add_argument("--no-circuit", action="store_true", help="submit the code tier only, no circuits")
+    c.add_argument(
+        "--circuit",
+        action="store_true",
+        help="also generate, search, and verify the circuit tier (about six minutes more per code)",
+    )
+    c.add_argument(
+        "--no-circuit",
+        action="store_true",
+        help="code tier only; the default, kept so existing commands keep working",
+    )
     c.add_argument(
         "--circuits",
         default="",

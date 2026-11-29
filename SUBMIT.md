@@ -27,10 +27,12 @@ so widen a sampler or aim at a cell before drawing thousands of candidates.
 ./qldpc submit code.npz --authors @yourhandle --json
 ```
 
-Dry runs and staging only: `--no-circuit --fast-trials 0` skips the circuit search and the accelerator tightening, so its witness comes from a shallow search. Do not file its output as a submission.
+`submit` files the code tier only by default; `--circuit` adds the circuit tier (about six minutes more per code, since its search runs to the gate's cap on each basis), and circuits can be added to an entry later.
+
+Dry runs and staging only: `--fast-trials 0` skips the accelerator tightening, so its witness comes from a shallow search. Do not file its output as a submission.
 
 ```bash
-./qldpc submit code.npz --authors @yourhandle --no-circuit --fast-trials 0 --dry-run --json
+./qldpc submit code.npz --authors @yourhandle --fast-trials 0 --dry-run --json
 ```
 
 ## Performance notes
@@ -55,7 +57,7 @@ Machine mode: always pass `--json`. Exit code 0 = success. On failure, `res.erro
 - `--construction "..."` — how it was built.
 - `--coords coords.npz --layers 2` — 2D layout (layers required with coords).
 - `--note-file note.md` — research note staged as `notes/<slug>.md` (10 KiB cap). If omitted, the CLI warns that no note was given and ships none; submissions should always pass one.
-- `--no-circuit` — skip the circuit tier (faster; code tier only).
+- `--circuit` — also generate, search, and verify the circuit tier (off by default; `--no-circuit` is still accepted and means the default).
 - `--open-pr` — create branch, commit, push, open PR automatically.
 - `--base-ref origin/main` — independent PRs from one checkout.
 - `--slug 32-14-4-b` — suffixed slug when (n,k,d) collides with an existing entry; `--auto-slug` picks the next free one itself when the colliding code is a different code (a same-code collision is a revision and is checked as one).
