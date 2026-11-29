@@ -6217,7 +6217,8 @@
     "seeds": [
      1269396356
     ],
-    "tool": "CI gate orbit-fold, PR 7680, run 46264013099"
+    "tool": "CI gate orbit-fold, PR 7680, run 46264013099",
+    "found_at_samples": 50000
    }
   }
  },
