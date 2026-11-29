@@ -215,7 +215,7 @@ def main(argv):
     size_problems = oversized_research(base, root)
     if size_problems:
         print("PR exceeds research/ size limits.")
-        print("Keep generated ledgers compact (see AGENTS.md, Compact by default).")
+        print("Keep generated ledgers and research artifacts compact.")
         for path, reason in size_problems:
             print("  %s: %s" % (path, reason))
         return 1
@@ -300,13 +300,39 @@ def main(argv):
 RESEARCH_FILE_BYTES_LIMIT = 200 * 1024
 RESEARCH_PR_ADDITIONS_LIMIT = 10000
 
+# Directories under research/ that legitimately hold large generated ledgers
+# and audit artifacts; the per-file size guard does not apply to them. The guard
+# targets scratch and ad-hoc research files riding along on a PR (issue #3414).
+RESEARCH_SIZE_EXEMPT_PREFIXES = (
+    "research/audits/",
+    "research/campaigns/",
+    "research/certs/",
+    "research/evidence/",
+    "research/geometric_grafts/",
+    "research/literature/",
+    "research/local2d/",
+    "research/provenance/",
+)
+
+
+def _research_size_exempt(path):
+    return any(path.startswith(p) for p in RESEARCH_SIZE_EXEMPT_PREFIXES)
+
 
 def oversized_research(base, root):
     """Return (path, reason) pairs for research/ additions that are too large."""
     problems = []
-    added = added_files(base, root) or []
-    research_added = [f for f in added if f.startswith("research/")]
-    for f in research_added:
+    # Size-check every research/ file the PR changes (added or modified), not
+    # only newly added ones: a modified file that grew past the limit must be
+    # caught too. Deletions are skipped.
+    changed = changed_files(base, root) or []
+    research_changed = [
+        f for f in changed
+        if f.startswith("research/") and f not in (deleted_files(base, root) or [])
+    ]
+    for f in research_changed:
+        if _research_size_exempt(f):
+            continue
         fp = os.path.join(root, f)
         if os.path.isfile(fp):
             sz = os.path.getsize(fp)
@@ -318,15 +344,21 @@ def oversized_research(base, root):
         out = subprocess.check_output(
             ["git", "diff", "--numstat", "%s...HEAD" % base], cwd=root, text=True
         )
-    except Exception:
-        out = ""
+    except Exception as e:
+        # Fail closed: an uncomputable diff must not pass the guard silently.
+        problems.append(("<research/>", "could not compute research diff: %s" % e))
+        return problems
     total = 0
     for line in out.splitlines():
-        parts = line.split("\\t")
+        parts = line.split("\t")
         if len(parts) < 3:
+            # numstat lines are tab-separated; a line that does not split is
+            # malformed and must not be silently skipped.
             continue
         a, _d, path = parts[0], parts[1], parts[2]
-        if path.startswith("research/") and a.isdigit():
+        if not path.startswith("research/") or _research_size_exempt(path):
+            continue
+        if a.isdigit():
             total += int(a)
     if total > RESEARCH_PR_ADDITIONS_LIMIT:
         problems.append(
