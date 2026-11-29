@@ -6,9 +6,13 @@
 # Enable once per clone: git config core.hooksPath .githooks
 
 # Resolve the base we are pushing against.
-BASE=${BASE:-origin/main}
-if git remote get-url upstream >/dev/null 2>&1; then
-    BASE=${BASE:-upstream/main}
+# A fork's origin/main may be stale, so an upstream remote wins when present.
+if [ -z "$BASE" ]; then
+    if git remote get-url upstream >/dev/null 2>&1; then
+        BASE=upstream/main
+    else
+        BASE=origin/main
+    fi
 fi
 
 # Only report when there is a base to diff against.
@@ -38,7 +42,7 @@ LINES=$(git diff --shortstat "$BASE"...HEAD 2>/dev/null | grep -oE '[0-9]+ inser
 
 if [ -n "$BIG" ]; then
     printf '\n[pre-push size report] added files over 100 KB:\n'
-    printf "$BIG"
+    printf '%b' "$BIG"
 fi
 printf '[pre-push size report] %s added files, %s bytes, %s insertions (base %s)\n\n' \
     "$(echo "$ADDED" | wc -l | tr -d ' ')" "$TOTAL" "${LINES:-0}" "$BASE"

@@ -1625,9 +1625,9 @@ def write_summary(summary, path, *, validate=True):
         validate_summary(summary)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        # Compact on disk: these files are machine-read (./qldpc screened /
-        # negatives) and committed, so whitespace is pure bloat. sort_keys
-        # keeps diffs stable.
-        json.dump(summary, f, sort_keys=True, separators=(",", ":"))
+        # One-space indent: these files are committed, so they stay small
+        # but keep one value per line for review diffs and merge conflicts.
+        # sort_keys keeps diffs stable.
+        json.dump(summary, f, indent=1, sort_keys=True)
         f.write("\n")
     return path
