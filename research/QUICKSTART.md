@@ -39,6 +39,9 @@ sessions stage there at once, so take a run directory from
 another session is about to write too, and pass the name through
 `coordination.unique_path(path, doc)`: `save_submission` refuses to write over
 a different candidate, and `unique_path` gives the second one its own name.
+Each shelf carries a `run.json` marker, and `research/kit/staging.py index` lists the
+shelves with their campaign, candidates, and verdicts; its `dedup` and `prune` remove
+byte-identical copies and empty shelves, dry run unless `--apply` is given.
 
 ## The loop
 

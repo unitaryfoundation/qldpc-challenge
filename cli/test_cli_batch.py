@@ -350,3 +350,165 @@ def test_a_code_the_gate_finds_to_have_distance_1_is_dropped_as_a_placeholder(tm
     row = record["candidates"][0]
     assert row["status"] == "placeholder" and row["d"] == 1 and "earned distance 1" in row["detail"]
     assert rc == 0 and not os.listdir(out) if os.path.exists(out) else True
+
+
+def test_open_pr_is_called_with_each_candidates_own_slug(tmp_path, capsys, monkeypatch):
+    slugs = []
+
+    def fake_open_pr(slug, out, note_out=None, title=None, body_file=None, *, res=None, **kw):
+        slugs.append(slug)
+        res["pr_url"] = f"https://github.com/o/r/pull/{len(slugs)}"
+        return 0
+
+    monkeypatch.setattr(qldpc, "open_pr", fake_open_pr)
+    a, b = _npz(tmp_path, "12-4-2"), _npz(tmp_path, "7-1-3")
+    out = str(tmp_path / "codes")
+    rc = qldpc.main(["submit-batch", a, b, "--authors", "@me", "--out", out, "--json", "--open-pr", *FAST])
+    record, _ = _record(capsys)
+    assert rc == 0 and slugs == [r["slug"] for r in record["candidates"]] and len(set(slugs)) == 2
+
+
+# --- issue #7557: the kit's sidecar files are not candidates ------------------------------------------
+
+
+def test_recipe_and_other_sidecars_are_skipped_from_a_directory_a_glob_and_the_argument_list(tmp_path, capsys):
+    d = tmp_path / "run"
+    d.mkdir()
+    _draft(d, "12-4-2", layout=False)
+    for suffix in qldpc.SIDECAR_SUFFIXES:
+        (d / f"12-4-2{suffix}").write_text('{"spec": {}}')
+    out = str(tmp_path / "codes")
+    for items in ([str(d)], [str(d / "*.json")], [str(d / "12-4-2.json"), str(d / "12-4-2.recipe.json")]):
+        rc = qldpc.main(["submit-batch", *items, "--authors", "@me", "--out", out, "--json", "--dry-run", *FAST])
+        record, _ = _record(capsys)
+        assert rc == 0, record
+        assert [os.path.basename(r["path"]) for r in record["candidates"]] == ["12-4-2.json"]
+        assert all("sidecar" in s["reason"] for s in record["skipped"])
+    assert {os.path.basename(s["path"]) for s in record["skipped"]} == {"12-4-2.recipe.json"}
+
+
+def test_a_json_that_is_not_a_candidate_is_a_clear_load_error_not_a_key_error(tmp_path, capsys):
+    stray = tmp_path / "stray.json"
+    stray.write_text('{"constructor": "bb", "params": {}}')
+    rc = qldpc.main(["submit-batch", str(stray), "--authors", "@me", "--out", str(tmp_path / "c"), "--json"])
+    record, _ = _record(capsys)
+    err = record["candidates"][0]["error"]
+    assert rc == 1 and err["stage"] == "load" and "not a candidate document" in err["message"]
+    assert "KeyError" not in err["message"]
+
+
+# --- issue #7571: a candidate manifest ---------------------------------------------------------------
+
+
+def test_a_manifest_lists_candidates_with_per_candidate_metadata(tmp_path, capsys, monkeypatch):
+    run = tmp_path / "run"
+    run.mkdir()
+    _npz(run, "12-4-2")
+    _npz(run, "7-1-3")
+    (run / "steane.md").write_text("# [[7,1,3]] note\n")
+    manifest = run / "batch.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "defaults": {"construction": "shared construction"},
+                "candidates": ["12-4-2.npz", {"path": "7-1-3.npz", "note_file": "steane.md", "family": "other"}],
+            }
+        )
+    )
+    seen = {}
+    real = qldpc._batch_run_submit
+
+    def spy(args, row):
+        seen[os.path.basename(row["path"])] = qldpc._batch_submit_argv(args, row["path"])
+        return real(args, row)
+
+    monkeypatch.setattr(qldpc, "_batch_run_submit", spy)
+    out = str(tmp_path / "codes")
+    rc = qldpc.main(
+        ["submit-batch", "--manifest", str(manifest), "--authors", "@me", "--out", out, "--json", "--dry-run", *FAST]
+    )
+    record, _ = _record(capsys)
+    assert rc == 0, record
+    assert [os.path.basename(r["path"]) for r in record["candidates"]] == ["12-4-2.npz", "7-1-3.npz"]
+    a, b = seen["12-4-2.npz"], seen["7-1-3.npz"]
+    assert a[a.index("--construction") + 1] == "shared construction" and "--note-file" not in a
+    assert b[b.index("--note-file") + 1] == str(run / "steane.md")
+    assert b[b.index("--family") + 1] == "other"
+    assert _by_path(record)["7-1-3.npz"]["manifest"]["family"] == "other"
+
+
+def test_a_manifest_entry_is_validated_before_any_search(tmp_path, capsys, monkeypatch):
+    _npz(tmp_path, "12-4-2")
+    monkeypatch.setattr(qldpc, "_batch_run_submit", lambda *a: pytest.fail("a search ran"))
+    cases = [
+        ([{"path": "12-4-2.npz", "family": "made-up"}], "is not a family tag"),
+        ([{"path": "12-4-2.npz", "model": "human"}], "--model human"),
+        ([{"path": "12-4-2.npz", "trials": "5"}], "cannot; allowed"),
+        ({"candidates": "12-4-2.npz"}, "carries 'candidates'"),
+        ([], "lists no candidates"),
+        ([{"note_file": "x.md"}], "must be a path or an object"),
+    ]
+    for doc, needle in cases:
+        manifest = tmp_path / "m.json"
+        manifest.write_text(json.dumps(doc))
+        rc = qldpc.main(["submit-batch", "--manifest", str(manifest), "--authors", "@me", "--json"])
+        record, _ = _record(capsys)
+        assert rc == 2 and needle in record["error"]["message"], (doc, record["error"])
+
+
+def test_submit_given_a_manifest_points_at_submit_batch(tmp_path, capsys):
+    manifest = tmp_path / "m.json"
+    manifest.write_text(json.dumps(["a.npz"]))
+    rc = qldpc.main(["submit", str(manifest), "--authors", "@me", "--out", str(tmp_path / "c"), "--json"])
+    record, _ = _record(capsys)
+    assert rc != 0 and "submit-batch --manifest" in record["error"]["message"]
+
+
+def test_submit_batch_with_no_candidates_and_no_manifest_is_a_usage_error(capsys):
+    rc = qldpc.main(["submit-batch", "--authors", "@me", "--json"])
+    record, _ = _record(capsys)
+    assert rc == 2 and "--manifest" in record["error"]["message"]
+
+
+# --- issue #7559: a failed prose pre-flight names the file, the problem, and the fix ------------------
+
+
+def test_a_failed_prose_preflight_names_the_offending_file_and_the_note_stub(tmp_path, capsys):
+    root = tmp_path / "repo"
+    (root / "verify").mkdir(parents=True)
+    (root / "codes").mkdir()
+    (root / "notes").mkdir()
+    (root / "codes" / "7-1-3.json").write_text("{}")
+    (root / "notes" / "7-1-3.md").write_text("# [[7,1,3]]\n")
+    body = root / "body.md"
+    body.write_text("body\n")
+    (root / "verify" / "check_prose.py").write_text(
+        "print('Prose check failed: the text points at things a reviewer cannot open.\\n')\n"
+        "print('  notes/7-1-3.md: cites a local path\\n    /Users/me/run/x.npz')\n"
+        "print('  PR body: names research/candidates/ as evidence\\n    research/candidates/x.json')\n"
+        "raise SystemExit(1)\n"
+    )
+    res = {"note_stub": True}
+    rc = qldpc.open_pr(
+        "7-1-3",
+        str(root / "codes" / "7-1-3.json"),
+        str(root / "notes" / "7-1-3.md"),
+        body_file=str(body),
+        root=str(root),
+        res=res,
+    )
+    printed = capsys.readouterr().out
+    err = res["error"]
+    assert rc == 1 and err["stage"] == "prose-preflight"
+    assert err["offending"] == [str(root / "notes" / "7-1-3.md"), str(body)]
+    assert err["problems"][0] == {
+        "label": "notes/7-1-3.md",
+        "problem": "cites a local path",
+        "detail": "/Users/me/run/x.npz",
+        "file": str(root / "notes" / "7-1-3.md"),
+    }
+    assert "cites a local path" in err["message"] and "and 1 more" in err["message"]
+    assert "stub submit staged" in err["hint"] and "Prose check failed" in err["output"]
+    # the checker's report and the per-file summary both reach the reader
+    assert "/Users/me/run/x.npz" in printed and f"  {root / 'notes' / '7-1-3.md'}:" in printed
+    assert "- cites a local path" in printed
