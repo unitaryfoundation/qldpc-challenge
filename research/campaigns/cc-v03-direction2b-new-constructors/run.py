@@ -290,8 +290,31 @@ def state_check_matrices(state):
     return HX, HZ
 
 
+def skip_entry(rec, reason, **extra):
+    """One gate.json row for a candidate the phase did not gate, with why (issue #7659).
+
+    ``skip_reason`` is one of ``filter`` (not derived, w > 4, or k < 2),
+    ``disconnected`` (a direct sum by ``prescreen.block_structure``),
+    ``capped`` (connected but past ``--cap`` in the n, w, k order),
+    ``preflight`` (``save_submission`` refused the document), ``gate_failed``
+    (the gate did not pass it), or ``dominated`` (passed, not
+    board-advancing). A campaign reads the rows back to learn which parameter
+    regions to stop drawing from.
+    """
+    row = {
+        "label": rec["label"],
+        "constructor": rec["constructor"],
+        "n": rec["n"],
+        "k": rec["k"],
+        "w": rec["w"],
+        "skip_reason": reason,
+    }
+    row.update(extra)
+    return row
+
+
 def phase_b(records, out_path, trials=8000, cap=8):
-    from coordination import gate_and_record, staging_dir, unique_path
+    from coordination import PreflightFailure, gate_and_record, staging_dir, unique_path
     from submit import make_submission, save_submission
 
     staging = staging_dir()
@@ -299,20 +322,30 @@ def phase_b(records, out_path, trials=8000, cap=8):
     from prescreen import block_structure
 
     candidates = []
+    out = []
     for r in records:
         if not (r["derived"] and r["w"] <= 4 and r["k"] >= 2):
+            out.append(
+                skip_entry(
+                    r,
+                    "filter",
+                    detail="not derived" if not r["derived"] else ("w > 4" if r["w"] > 4 else "k < 2"),
+                )
+            )
             continue
         HX, HZ = state_check_matrices(r["state"])
         structure = block_structure(HX, HZ)
         r["connected"] = structure["connected"]
         r["structure"] = structure
         if not structure["connected"]:
+            out.append(skip_entry(r, "disconnected", blocks=structure.get("blocks")))
             continue
         candidates.append(r)
     # Prefer small n, then lower w, then higher k.
     candidates.sort(key=lambda r: (r["n"], r["w"], -r["k"]))
+    for rec in candidates[cap:]:
+        out.append(skip_entry(rec, "capped", cap=cap))
     candidates = candidates[:cap]
-    out = []
     for rec in candidates:
         entry = {"label": rec["label"], "constructor": rec["constructor"], "n": rec["n"], "k": rec["k"], "w": rec["w"]}
         try:
@@ -340,24 +373,41 @@ def phase_b(records, out_path, trials=8000, cap=8):
                 },
             )
             verdict, _ = gate_and_record(path)
+            novelty = verdict.get("gates", {}).get("novelty", {}) or {}
+            advancing = novelty.get("board_advancing")
             entry.update(
                 {
                     "distance": doc.get("distance"),
                     "gate_passed": verdict.get("passed"),
-                    "board_advancing": (verdict.get("gates", {}).get("novelty", {}).get("board_advancing")),
+                    "board_advancing": advancing,
                     "gate": verdict,
                     "path": path,
                 }
             )
+            if not verdict.get("passed"):
+                entry["skip_reason"] = "gate_failed"
+                entry["detail"] = "; ".join(verdict.get("labels") or [])[:300]
+            elif advancing is False:
+                entry["skip_reason"] = "dominated"
+                entry["dominated_by"] = list(novelty.get("dominated_by") or [])
             print(
-                f"  GATE {rec['label']}: passed={verdict.get('passed')} "
-                f"advancing={(verdict.get('gates', {}).get('novelty', {}).get('board_advancing'))}",
+                f"  GATE {rec['label']}: passed={verdict.get('passed')} advancing={advancing}"
+                + (f" skip={entry['skip_reason']}" if entry.get("skip_reason") else ""),
                 flush=True,
             )
+        except PreflightFailure as exc:
+            entry["skip_reason"] = "preflight"
+            entry["error"] = f"{type(exc).__name__}: {str(exc)[:200]}"
+            print(f"  REFUSE {rec['label']}: preflight: {entry['error'][:120]}", flush=True)
         except Exception as exc:
+            entry["skip_reason"] = "error"
             entry["error"] = f"{type(exc).__name__}: {str(exc)[:200]}"
             print(f"  REFUSE {rec['label']}: {entry['error'][:120]}", flush=True)
         out.append(entry)
+    counts = {}
+    for row in out:
+        counts[row.get("skip_reason") or "gated"] = counts.get(row.get("skip_reason") or "gated", 0) + 1
+    print("  phase B rows by outcome: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())), flush=True)
     with open(out_path, "w") as fh:
         json.dump(out, fh, indent=2)
     return out
