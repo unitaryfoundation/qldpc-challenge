@@ -182,6 +182,12 @@ def run_logged(run, meta, command, label, timeout=None):
         timeout = min(timeout or left, left)
     env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "VIRTUAL_ENV")}
     env["GIT_TERMINAL_PROMPT"] = "0"
+    # The child's stdout is a file, so a Python child block-buffers its prints
+    # and a command the timeout kills leaves nothing behind but the first few
+    # bytes (issue #7695: 600 s of a sweep kept 30 bytes of uv's install line).
+    # Unbuffered, the output file holds the last completed stage. Non-Python
+    # children ignore the variable.
+    env.setdefault("PYTHONUNBUFFERED", "1")
     out_path = os.path.join(run, f"running-{os.getpid()}.txt")
     began = now()
     timed_out = False
