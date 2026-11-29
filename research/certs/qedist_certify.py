@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -39,6 +40,32 @@ from qedist import challenge_to_qedist, find_qedist, solver_string  # noqa: E402
 QEDIST_REPO = "github.com/yeon-lee/QEDist"
 LEVEL = "solver"
 MAX_CUTOFF = 64
+# QEDist's exit codes that carry a result: 0 a complete search, 10 a witness lighter than the
+# cutoff, 75 an incomplete search (the budget ran out; result.json holds what was proved).
+# Anything else is a failure with no result to read. Shared with qedist_stabilizer_certify.py.
+OK_EXITS = (0, 10, 75)
+
+
+def error_line(text, limit=300):
+    """Return the one line of a tool's output worth quoting as an error.
+
+    A tool that fails after printing a JSON record ends its output with a
+    brace, and the last line of its stderr says nothing (issue #7503). The
+    line kept is the last one that names an error (``Error``, ``error:``,
+    ``Traceback``), else the last line that is more than punctuation, else
+    the whole output collapsed to one line; whichever it is, cut to
+    ``limit`` characters.
+    """
+    lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
+    if not lines:
+        return "no output"
+    named = [ln for ln in lines if re.search(r"error|traceback", ln, re.I)]
+    if named:
+        return named[-1][:limit]
+    said = [ln for ln in lines if re.search(r"[A-Za-z0-9]", ln.strip("{}[](),;: "))]
+    if said:
+        return said[-1][:limit]
+    return " ".join(lines)[:limit]
 
 
 class QEDistCertifyError(RuntimeError):
@@ -110,7 +137,6 @@ def certify(doc, *, root=None, tlim=60.0, threads=1, cutoff=None, work_dir=None,
         # 10 a witness lighter than the cutoff, 75 an incomplete search, 2 an
         # invalid input or a failure. The first three leave a result.json to
         # read; only the last is an error here.
-        OK_EXITS = (0, 10, 75)
         t0 = time.time()
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode not in OK_EXITS and n_sym and "symmetr" in (proc.stderr + proc.stdout).lower():
@@ -125,11 +151,13 @@ def certify(doc, *, root=None, tlim=60.0, threads=1, cutoff=None, work_dir=None,
             proc = subprocess.run(cmd, capture_output=True, text=True)
         wall = round(time.time() - t0, 1)
         if proc.returncode not in OK_EXITS:
-            raise QEDistCertifyError(f"QEDist failed (exit {proc.returncode}): {(proc.stderr or proc.stdout)[-300:]}")
+            raise QEDistCertifyError(
+                f"QEDist failed (exit {proc.returncode}): {error_line(proc.stderr or proc.stdout)}"
+            )
         # audit (its exit code mirrors the run's: 75 for an incomplete search is not a failure)
         aproc = subprocess.run(prefix + ["audit", str(out_dir)], capture_output=True, text=True)
         if aproc.returncode not in OK_EXITS:
-            raise QEDistCertifyError(f"QEDist audit failed: {(aproc.stderr or aproc.stdout)[-300:]}")
+            raise QEDistCertifyError(f"QEDist audit failed: {error_line(aproc.stderr or aproc.stdout)}")
         result = json.loads((out_dir / "result.json").read_text())
     finally:
         # leave artifacts for debugging? remove to save space
