@@ -397,8 +397,13 @@ paper's entries is not constant across the function's.
 
 ```python
 from search import screen, pareto_frontier, sample_bb, update_leaderboard
-records = screen(sample_bb(400, seed=7), min_k=4, min_d=4, trials=250)
+records = screen(sample_bb(400, seed=7), min_k=4, min_d=4, trials=250, backend="fast")
 records[:5]                       # best by k*d^2/n (the board's headline metric)
+# backend="fast" is the accelerator (make fast); the default "numpy" is the
+# portable search, about 60x slower per trial, and screen says so once when
+# the accelerator is built. Trial counts are not comparable across backends.
+# max_seconds=600 returns what was screened when the deadline passes
+# (audit["stopped"] == "deadline") instead of losing it to a kill.
 
 # ``auto`` uses gf2_fast when available and otherwise falls back to NumPy.
 records = screen(sample_bb(10_000, seed=7), min_k=4, min_d=4, trials=2_000,

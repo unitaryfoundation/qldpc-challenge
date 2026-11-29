@@ -41,6 +41,39 @@ except ImportError:
     _fast = None
 
 
+def fast_unavailable_reason():
+    """Say why ``gf2_fast`` did not import: no build, or a build for another Python.
+
+    The common case on a copied worktree is a ``.so`` built for one CPython
+    (``cpython-313``) under an interpreter of another (3.14): the file is
+    there, the import fails, and "run make fast" sends the reader to rebuild
+    what exists (issue #7698). The message names the interpreter running and
+    every accelerator build found beside the verifier, so the mismatch is
+    visible.
+    """
+    import glob
+    import os
+    import sys
+
+    here = os.path.dirname(os.path.abspath(__file__))
+    verify_dir = os.path.join(os.path.dirname(os.path.dirname(here)), "verify")
+    builds = sorted(os.path.basename(p) for p in glob.glob(os.path.join(verify_dir, "gf2_fast*.so")))
+    tag = getattr(sys.implementation, "cache_tag", None) or f"python{sys.version_info[0]}{sys.version_info[1]}"
+    running = f"{sys.executable} ({tag}, {sys.version.split()[0]})"
+    if not builds:
+        return f"gf2_fast is unavailable: no build under {verify_dir}; run `make fast` with {running}"
+    matching = [b for b in builds if tag in b]
+    if matching:
+        return (
+            f"gf2_fast is unavailable: {', '.join(matching)} exists under {verify_dir} but did not import under "
+            f"{running}; rebuild it with `make fast` from this interpreter"
+        )
+    return (
+        f"gf2_fast is unavailable for {running}: the builds under {verify_dir} are {', '.join(builds)}, "
+        f"none for {tag}; run `make fast` with this interpreter, or run the kit with the Python they were built for"
+    )
+
+
 class LogicalWitness(namedtuple("LogicalWitness", "weight side support rejected")):
     """A logical operator found by the search, or the absence of one.
 
@@ -114,7 +147,7 @@ def _weight_or_inf(weight, n):
 def _fast_witness(HX, HZ, trials, seed, threads, pair_depth):
     """One accelerator search, validated in Python before it is returned."""
     if _fast is None:
-        raise RuntimeError("gf2_fast backend is unavailable")
+        raise RuntimeError(fast_unavailable_reason())
     weight, side, support = _fast.distance_rand_witness(
         np.asarray(HX, dtype=np.int8),
         np.asarray(HZ, dtype=np.int8),
@@ -357,7 +390,7 @@ def distance_rand_witness(
     if backend in ("fast", "auto") and _fast is not None:
         return _fast_witness(HX, HZ, trials, seed, threads, pair_depth)
     if backend == "fast":
-        raise ImportError("gf2_fast is unavailable; run `make fast` to build it")
+        raise ImportError(fast_unavailable_reason())
     x_seed, z_seed = np.random.SeedSequence(int(seed)).spawn(2)
     if prepared is None:
         wx, sx = _search_lightest(HX, HZ, trials, x_seed, pair_depth=pair_depth)

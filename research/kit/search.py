@@ -27,6 +27,8 @@ a new one for any other family is the same shape.
 import hashlib
 import json
 import os
+import sys
+import time
 
 import gf2poly
 import numpy as np
@@ -63,6 +65,38 @@ PREPASS_COUNTS = (
     "rejected_board_wl",
     "flagged_board_wl",
 )
+
+
+_BACKEND_NOTED = False
+
+
+def backend_note(backend, *, out=None):
+    """Say once per process when the portable backend runs although the accelerator is built.
+
+    ``screen`` defaults to ``backend="numpy"`` and the first documented sweep
+    passes nothing else, so a run on a machine with ``gf2_fast`` built pays
+    the pure-Python search, about 60x slower per trial at n = 72 (issue
+    #7694). The default stays, because ``trials`` counts different operations
+    in the two backends and every recorded screening depth means what it
+    meant; the note tells the caller what the alternative costs. Returns the
+    line it printed, or None.
+    """
+    global _BACKEND_NOTED  # noqa: PLW0603 - once per process is the point
+    if backend != "numpy" or _BACKEND_NOTED or getattr(surrogate_module(), "_fast", None) is None:
+        return None
+    _BACKEND_NOTED = True
+    line = (
+        "note: screening with backend='numpy' while gf2_fast is built; backend='fast' (or 'auto') is about 60x "
+        "faster per trial, and trial counts are not comparable across backends"
+    )
+    print(line, file=out or sys.stderr, flush=True)
+    return line
+
+
+def surrogate_module():
+    import surrogate
+
+    return surrogate
 
 
 def _board_setup(board, index, audit):
@@ -190,6 +224,8 @@ def screen(
     board="flag",
     index=None,
     audit=None,
+    max_seconds=None,
+    progress=0,
 ):
     """Screen an iterable of ``(spec, HX, HZ)`` candidates.
 
@@ -238,9 +274,22 @@ def screen(
     ties in score break on fingerprint, so a parallel run returns exactly what a
     serial one does. Candidates are pulled lazily in batches of ``batch``, so a
     long generator never has to be materialized.
+
+    ``max_seconds`` is a deadline on the sweep: once it has passed, no further
+    candidate is pulled from the generator and what was screened so far is
+    returned, with ``audit["stopped"] = "deadline"`` and ``audit["seconds"]``
+    recorded (issues #7693, #7694: a sweep killed from outside lost every
+    survivor it had found). A sweep that ends on its own records
+    ``audit["stopped"] = "exhausted"``. ``progress`` > 0 prints one flushed
+    line to stderr every that many screened candidates, so a long sweep shows
+    where it is and a killed one leaves its last count behind.
     """
     if workers < 1:
         raise ValueError("workers must be at least 1")
+    if max_seconds is not None and max_seconds <= 0:
+        raise ValueError("max_seconds must be positive")
+    backend_note(backend)
+    started = time.monotonic()
     if threads_per_candidate is None:
         threads_per_candidate = 1 if workers > 1 else threads
     if workers > 1 and threads_per_candidate > 1:
@@ -260,14 +309,41 @@ def screen(
         return rec
 
     seen = {}
+    screened = [0]
+
+    def _due():
+        return max_seconds is not None and time.monotonic() - started >= max_seconds
+
+    def _tick():
+        screened[0] += 1
+        if progress and screened[0] % progress == 0:
+            print(
+                f"  screened {screened[0]} candidates, {len(seen)} kept, {time.monotonic() - started:.0f} s",
+                file=sys.stderr,
+                flush=True,
+            )
+
+    def _until_deadline(it):
+        for item in it:
+            if _due():
+                tally["stopped"] = "deadline"
+                return
+            yield item
+
+    # The deadline is checked on every candidate drawn, before the prepass, so
+    # a generator whose draws are all rejected there (repeats, k too small)
+    # still returns at the deadline instead of spinning inside the prepass.
     jobs = (
         (spec, HX, HZ, k, fp, wl, min_d, trials, seed, backend, threads_per_candidate, distance, distance_kwargs)
-        for spec, HX, HZ, k, fp, wl in _prepass(candidates, min_k=min_k, board=board, index=index, tally=tally)
+        for spec, HX, HZ, k, fp, wl in _prepass(
+            _until_deadline(candidates), min_k=min_k, board=board, index=index, tally=tally
+        )
     )
 
     if workers == 1:
         for job in jobs:
             rec = _screen_one(job)
+            _tick()
             if rec is not None and rec["fingerprint"] not in seen:
                 seen[rec["fingerprint"]] = _record(rec)
     else:
@@ -281,6 +357,7 @@ def screen(
             with ctx.Pool(processes=workers) as pool:
                 for chunk in _batches(jobs, max(1, batch)):
                     for rec in pool.map(_screen_one, chunk):
+                        _tick()
                         if rec is not None and rec["fingerprint"] not in seen:
                             seen[rec["fingerprint"]] = _record(rec)
         except (OSError, RuntimeError, ValueError, ImportError):
@@ -289,9 +366,13 @@ def screen(
             # computation.
             for job in jobs:
                 rec = _screen_one(job)
+                _tick()
                 if rec is not None and rec["fingerprint"] not in seen:
                     seen[rec["fingerprint"]] = _record(rec)
 
+    tally.setdefault("stopped", "exhausted")
+    tally["seconds"] = round(time.monotonic() - started, 2)
+    tally["screened"] = screened[0]
     # Fingerprint breaks ties so the order does not depend on arrival order,
     # which it otherwise would once candidates are scored out of sequence.
     out = sorted(seen.values(), key=lambda r: (-r["efficiency"], r["fingerprint"]))
@@ -341,6 +422,7 @@ def screen_adaptive(
     ``screen``'s: the same direct-sum and board checks run on every candidate
     before the first stage.
     """
+    backend_note(backend)
     tally, index = _board_setup(board, index, audit)
     tally.setdefault("promoted", [])
     tally.setdefault("rejected", [])
@@ -791,16 +873,75 @@ def sample_kasai_affine(num, *, q_range=(7, 19), weight=4, seed=0):
         yield ({"family": "2bga-affine", "q": int(q), "a": a, "b": b}, HX, HZ)
 
 
-if __name__ == "__main__":
-    # Sweep a few hundred random BB codes and show the best + the frontier.
-    recs = screen(sample_bb(300, seed=1), min_k=4, min_d=4, trials=200)
-    print(f"screened -> {len(recs)} distinct codes with k>=4, d>=4")
-    print("top 5 by efficiency k*d^2/n:")
-    for r in recs[:5]:
-        print(f"  [[{r['n']},{r['k']},{r['d']}]]  eff={r['efficiency']:.3f}")
-    front = pareto_frontier(recs)
-    params = sorted({(r["n"], r["k"], r["d"]) for r in front})  # dedup for display
-    print(
-        f"Pareto frontier ({len(front)} codes, {len(params)} distinct params): "
-        + ", ".join(f"[[{n},{k},{d}]]" for n, k, d in params[:8])
+SAMPLERS = {
+    "bb": "sample_bb",
+    "cyclic-gb": "sample_cyclic_gb",
+    "dihedral": "sample_dihedral",
+    "bbga": "sample_bbga",
+    "metacyclic": "sample_metacyclic",
+    "kasai-affine": "sample_kasai_affine",
+}
+
+
+def main(argv=None):
+    """Sweep one sampler from the command line and print the survivors.
+
+    The module used to run a fixed 300-candidate demo on import as a script,
+    so a ``--help`` probe cost a 15-minute sweep (issue #7693). Now the
+    sweep's size, depth, backend, workers, and deadline are arguments, and
+    nothing runs without them.
+    """
+    import argparse
+    import json
+
+    ap = argparse.ArgumentParser(
+        prog="search.py",
+        description="Screen a sample of one code family: k, a randomized distance bound, and the board's prepass.",
     )
+    ap.add_argument("--sampler", choices=sorted(SAMPLERS), required=True)
+    ap.add_argument("--num", type=int, required=True, help="candidates to draw")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--min-k", type=int, default=1)
+    ap.add_argument("--min-d", type=int, default=1)
+    ap.add_argument("--trials", type=int, default=400, help="RIS trials per side; backend-specific units")
+    ap.add_argument("--backend", choices=("numpy", "fast", "auto"), default="numpy")
+    ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--max-seconds", type=float, default=None, help="stop pulling candidates after this long")
+    ap.add_argument("--board", choices=("flag", "drop", "none"), default="flag")
+    ap.add_argument("--progress", type=int, default=50, help="print a line every N screened candidates (0 off)")
+    ap.add_argument("--keep", type=int, default=None)
+    ap.add_argument("--json", help="write the records and the audit tally here")
+    a = ap.parse_args(argv)
+    sampler = globals()[SAMPLERS[a.sampler]]
+    audit = {}
+    recs = screen(
+        sampler(a.num, seed=a.seed),
+        min_k=a.min_k,
+        min_d=a.min_d,
+        trials=a.trials,
+        seed=a.seed,
+        backend=a.backend,
+        workers=a.workers,
+        board=None if a.board == "none" else a.board,
+        audit=audit,
+        max_seconds=a.max_seconds,
+        progress=a.progress,
+        keep=a.keep,
+    )
+    print(
+        f"screened {audit.get('screened', 0)} of {audit.get('candidates', 0)} drawn in {audit.get('seconds', 0)} s "
+        f"({audit.get('stopped')}): {len(recs)} distinct codes with k >= {a.min_k}, d >= {a.min_d}"
+    )
+    for r in recs[:10]:
+        flag = f"  ~ {r['board_wl']}" if "board_wl" in r else ""
+        print(f"  [[{r['n']},{r['k']},{r['d']}]]  eff={r['efficiency']:.3f}  {r['spec']}{flag}")
+    if a.json:
+        with open(a.json, "w", encoding="utf-8") as f:
+            json.dump({"records": recs, "audit": audit, "args": vars(a)}, f, indent=1, default=str)
+            f.write("\n")
+        print(f"wrote {a.json}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
