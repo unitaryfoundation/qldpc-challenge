@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, "verify"))
 sys.path.insert(0, os.path.join(ROOT, "research", "kit"))
 
 from qedist import challenge_stabilizer_to_qedist, find_qedist, solver_string  # noqa: E402
+from qedist_certify import OK_EXITS, error_line  # noqa: E402
 
 QEDIST_REPO = "github.com/yeon-lee/QEDist"
 LEVEL = "solver"
@@ -86,14 +87,24 @@ def certify(doc, *, root=None, tlim=60.0, threads=1, shards=1):
     t0 = time.time()
     proc = subprocess.run(cmd, capture_output=True, text=True)
     wall = round(time.time() - t0, 1)
-    if proc.returncode != 0:
+    # Exit 75 is an incomplete search: the tool stopped at its budget and
+    # result.json holds the bound it proved, which is a TIMEOUT record below
+    # and not an error (issue #7503: 63 band P entries of the 2026-11-27 run
+    # were filed as errors whose note was the last line of this JSON). Exit
+    # 10 is a lighter witness, read the same way as the CSS path reads it.
+    if proc.returncode not in OK_EXITS:
         raise QEDistStabilizerCertifyError(
-            f"QEDist failed (exit {proc.returncode}): {(proc.stderr or proc.stdout)[-300:]}"
+            f"QEDist failed (exit {proc.returncode}): {error_line(proc.stderr or proc.stdout)}"
         )
     aproc = subprocess.run(prefix + ["audit-stabilizer", str(out_dir)], capture_output=True, text=True)
-    if aproc.returncode != 0:
-        raise QEDistStabilizerCertifyError(f"QEDist audit failed: {(aproc.stderr or aproc.stdout)[-300:]}")
-    result = json.loads((out_dir / "result.json").read_text())
+    if aproc.returncode not in OK_EXITS:
+        raise QEDistStabilizerCertifyError(f"QEDist audit failed: {error_line(aproc.stderr or aproc.stdout)}")
+    try:
+        result = json.loads((out_dir / "result.json").read_text())
+    except (OSError, ValueError) as e:
+        raise QEDistStabilizerCertifyError(
+            f"QEDist exited {proc.returncode} but left no readable result.json ({e})"
+        ) from None
 
     claim = d
     exact = False

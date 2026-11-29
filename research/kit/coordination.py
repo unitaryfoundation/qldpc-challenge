@@ -62,6 +62,7 @@ import json
 import os
 import re
 import socket
+import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -187,11 +188,103 @@ def staging_dir(rid=None, *, root=None, create=True):
     sessions writing ``<n>-<k>-<d>.json`` into separate directories cannot
     overwrite each other, and the directory name says which session to ask.
     Still gitignored working state, exactly as the flat layout was.
+
+    A shelf this creates gets a ``run.json`` marker (:func:`register_run`):
+    who made it, when, from which commit, and for which campaign once a
+    :class:`campaign.Ledger` journals into it. ``research/kit/staging.py``
+    reads the markers back as the index of the staging root (issue #7552).
     """
     path = os.path.join(root or CANDIDATES, rid or run_id())
     if create:
         os.makedirs(path, exist_ok=True)
+        if not os.path.exists(os.path.join(path, RUN_MARKER)):
+            try:
+                register_run(path)
+            except OSError:
+                pass  # the marker is bookkeeping; staging must not fail on it
     return path
+
+
+# -- the run marker ---------------------------------------------------------
+#
+# ``research/candidates/`` is gitignored, so nothing in git history says which
+# session made a shelf, from which commit, or for which campaign; after a few
+# months the root is a hundred directories named by hand (issue #7552). The
+# marker is the one file per shelf that answers those questions, written when
+# the shelf is created and stamped with the campaign id when a Ledger journals
+# into it. It is not the evidence trail (the committed campaign summary is);
+# it is what lets ``research/kit/staging.py`` index, dedup, and prune the root.
+
+RUN_MARKER = "run.json"
+RUN_MARKER_VERSION = 1
+CAMPAIGN_ENV = "QLDPC_CAMPAIGN"
+
+
+def _git_head(root=None):
+    try:
+        out = subprocess.run(
+            ["git", "-C", root or _ROOT, "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return (out.stdout.strip() or None) if out.returncode == 0 else None
+
+
+def read_run(path):
+    """Return the ``run.json`` marker of the shelf at ``path``, or None."""
+    try:
+        with open(os.path.join(os.fspath(path), RUN_MARKER), encoding="utf-8") as f:
+            rec = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return rec if isinstance(rec, dict) else None
+
+
+def register_run(path, *, campaign_id=None, note=None):
+    """Write or update the ``run.json`` marker of the shelf at ``path``; return it.
+
+    The first write records who created the shelf (host, pid, the command
+    line's head, the checkout's commit) and when; later writes keep
+    ``created_at`` and refresh the rest. ``campaign_id`` (or
+    ``$QLDPC_CAMPAIGN`` when it is unset) names the campaign the shelf serves;
+    a shelf stamped for a second campaign keeps the earlier ids under
+    ``other_campaigns`` rather than losing them.
+    """
+    path = os.fspath(path)
+    rec = read_run(path) or {}
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    rec.setdefault("version", RUN_MARKER_VERSION)
+    rec.setdefault("run_id", os.path.basename(os.path.normpath(path)))
+    rec.setdefault("created_at", now)
+    rec["updated_at"] = now
+    rec["host"] = _slug(socket.gethostname().split(".")[0] or "host")
+    rec["pid"] = os.getpid()
+    rec["argv"] = [os.path.basename(sys.argv[0]) if sys.argv and sys.argv[0] else "python"] + list(sys.argv[1:6])
+    head = _git_head()
+    if head:
+        rec["git_head"] = head
+    cid = campaign_id or (os.environ.get(CAMPAIGN_ENV) or "").strip() or None
+    if cid:
+        prior = rec.get("campaign_id")
+        if prior and prior != cid:
+            others = rec.setdefault("other_campaigns", [])
+            if prior not in others:
+                others.append(prior)
+        rec["campaign_id"] = cid
+    if note:
+        rec["note"] = str(note)
+    os.makedirs(path, exist_ok=True)
+    marker = os.path.join(path, RUN_MARKER)
+    tmp = f"{marker}.{os.getpid()}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(rec, f, indent=1, sort_keys=True)
+        f.write("\n")
+    os.replace(tmp, marker)
+    return rec
 
 
 # -- advisory cell claims -------------------------------------------------
