@@ -121,6 +121,18 @@
             "string",
             "null"
           ]
+        },
+        "lower_bound_min": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "max_gap": {
+          "type": [
+            "integer",
+            "null"
+          ]
         }
       }
     },
@@ -299,7 +311,8 @@
           "required": [
             "d",
             "tier",
-            "lower_bound"
+            "lower_bound",
+            "lower_bound_gap"
           ],
           "properties": {
             "d": {
@@ -327,6 +340,14 @@
             },
             "P": {
               "$ref": "#/definitions/side"
+            },
+            "lower_bound_gap": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "d minus the proven lower bound: 0 for an exact distance, null when nothing is proven (issue #7631)"
             }
           }
         },
