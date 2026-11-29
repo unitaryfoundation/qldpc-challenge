@@ -2,6 +2,25 @@
 
 The whole submission is one command. Everything else is optional.
 
+## Step one: find where a new code can still win
+
+The board holds about 4,000 entries, the textbook families (the bivariate
+bicycles [[72,12,6]], [[90,8,10]], [[144,12,12]], and their relatives) are all
+present or dominated at weight 6, and a dominated code is refused, not merged.
+So before any search:
+
+```bash
+./qldpc targets --stale --compact        # the twelve cells, stalest first: size, nondominated count, best kd2/n, last moves
+./qldpc targets --cell weight-8/unrestricted --n 200   # what a code at that blocklength must beat in one cell
+./qldpc targets --claim weight-8/unrestricted          # say where you are aiming, so two sessions do not build the same ladder
+```
+
+The listing is regenerated from the live board on every run. A cell that is
+stale or thin is measurably open; whether it is open because nobody looked or
+because it is hard, the listing does not say. The kit's default samplers do not
+reach the efficiency frontier (`research/QUICKSTART.md`, the sweep paragraph),
+so widen a sampler or aim at a cell before drawing thousands of candidates.
+
 ## Happy path
 
 ```bash

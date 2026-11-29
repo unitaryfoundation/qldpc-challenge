@@ -156,3 +156,15 @@ def test_the_json_record_carries_staleness_as_data(_board, capsys):
     assert (w6["frontier"]["days"], w6["frontier"]["landings_ago"]) == (1, 0)
     assert "weight-any/unrestricted" not in record["staleness"]
     assert "replaying codes/ history" not in captured.out  # the prose went to stderr
+
+
+def test_compact_prints_one_block_per_cell_and_no_entry_lists(_board):
+    """The newcomer's view (issue #7690): size, nondominated count, best kd2/n, the moves, the best entry."""
+    rc, out = _run(["targets", "--stale", "--compact"])
+    assert rc == 0
+    assert "  best [[100,2,6]] w=6 kd2/n=0.72" in out and "  best [[90,2,6]] w=8 kd2/n=0.80" in out
+    assert "more nondominated" not in out
+    assert not [ln for ln in out.splitlines() if ln.startswith("    [[")]  # no entry lists
+    assert "frontier last moved 2026-11-04" in out  # the staleness lines stay
+    rc, full = _run(["targets", "--stale"])
+    assert rc == 0 and len(full.splitlines()) > len(out.splitlines())
