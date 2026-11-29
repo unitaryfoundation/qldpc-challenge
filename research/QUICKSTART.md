@@ -56,6 +56,12 @@ byte-identical copies and empty shelves, dry run unless `--apply` is given.
 ./qldpc targets                          # which track cells are open
 ```
 
+Run those four before the first sweep, not after it, and then read the
+`fieldnotes/` entries that touch your family: blocked routes and calibration
+findings live there, and repeating them spends the budget on what the record
+already says. A time-boxed run that skips this step tends to end with nothing
+staged, having re-measured by experiment what the manual states (issue #7695).
+
 If several sessions run at once, say where you are aiming, so a second one can
 decide whether to build the same ladder:
 
@@ -144,6 +150,17 @@ treat `duplicate` as the gate working rather than as a bug.
 Sweep a whole family with `search.py` instead of one code at a time. Repeat
 until the budget is spent, then report the survivors with their honest labels:
 `upper_bound`, "advances this board cell", novelty unverified.
+
+Check a sampler's reach before you sweep it. Measured over 3,000 draws at their
+defaults, `sample_bb` builds `n` up to 240 at check weight 6, and the three
+2BGA samplers reach `n` 320 to 684 at check weight 8, while the board's most
+efficient entries sit at `n` 630 to 682 with check weight 12 or more. So a
+large sweep of `sample_bb` at its defaults spends its budget on records that
+are dominated on arrival, and random low-weight draws rarely reach `k >= 8`
+at all. Raise `weight=` or widen the ranges, prefer `sample_kasai_affine` for
+the frontier's band, and read [`AUTORESEARCH.md` section 3](AUTORESEARCH.md)
+("Check a sampler's reach before you sweep it") for the table and the
+fieldnotes it points to.
 
 ## Record what you screened
 
