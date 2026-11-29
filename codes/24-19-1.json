@@ -106,12 +106,15 @@
  },
  "provenance": {
   "authors": [
-   "mathysrennela"
+   "@MathysRennela"
   ],
   "construction": "code-calculus PR #624 greedy weight-shed from 27-19-2 step 2",
   "references": [],
   "date": "2026-11-27",
-  "notes": ""
+  "notes": "",
+  "origin": "submission",
+  "model": "Beam 1.0",
+  "harness": "opencode"
  },
  "family": "code-calculus"
 }
