@@ -10142,10 +10142,10 @@
     ],
     "date": "2026-11-29",
     "seeds": [
-     1971390966
+     1003741499
     ],
-    "tool": "CI gate RIS-fast, PR 7436, run 46140915048",
-    "found_at_samples": 510000
+    "tool": "CI gate RIS-fast, PR 7436, run 46281990903",
+    "found_at_samples": 3710000
    }
   }
  },
