@@ -1760,6 +1760,19 @@ def _revision_check(doc, report, args, res, slug=None):
     if allowed:
         return 0
     status = _compare_status_doc(doc, old_doc)
+    if not same and getattr(args, "auto_slug", False):
+        # A distinct code whose (n, k, d) an entry already holds is a new entry
+        # under the next free suffix, the convention the board already uses
+        # (32-14-4-b); refusing it only to be re-run with the suffix the
+        # refusal itself names cost a batch six of nine codes (issue #7698).
+        suggested = _suggested_slug_doc(slug, out_dir)
+        args.slug = suggested
+        res["slug"] = suggested
+        res["revision"]["auto_slug"] = suggested
+        res["is_revision"] = False
+        res["is_overwrite"] = False
+        print(f"  slug {slug} is taken by a different code; filing as {suggested}")
+        return 0
     if not same:
         suggested = _suggested_slug_doc(slug, out_dir)
         problems = [
@@ -1859,7 +1872,7 @@ def _fmt_hours(h):
     return f"{float(h):.2g}" if float(h) < 10 else f"{float(h):.0f}"
 
 
-def note_stub(doc, report, args, slug):
+def note_stub(doc, report, args, slug, *, placeholders=True):
     """Return the Markdown of the note stub ``qldpc submit`` stages without --note-file.
 
     Every section of notes/TEMPLATE.md is present, seeded from what the run
@@ -1872,8 +1885,18 @@ def note_stub(doc, report, args, slug):
     survived, the tool and seeds) in "Evidence trail". What the run cannot
     know stays a TODO line, so the author edits measured numbers instead of
     writing them from scratch, and a TODO left in is visible at review.
+
+    With ``placeholders=False`` (``--stub-note``) each of those lines says
+    instead that the run did not record it, so the note is honest, carries no
+    scaffolding the prose check refuses, and a batch submission with no
+    written note can file (issue #7698). The data lines are the same either
+    way.
     """
     n, k, d = doc["n"], doc["k"], doc["distance"]["d"]
+
+    def todo(text, unrecorded):
+        return f"TODO: {text}" if placeholders else unrecorded
+
     prov = doc.get("provenance") or {}
     comp = (report or {}).get("computed") or {}
     construction = (prov.get("construction") or getattr(args, "construction", "") or "").strip()
@@ -1884,14 +1907,15 @@ def note_stub(doc, report, args, slug):
         headline = construction.split(". ")[0].split("; ")[0][:90].rstrip(" .")
     else:
         headline = "submitted via qldpc submit"
-    family = doc.get("family") or (getattr(args, "family", "") or "").strip() or "TODO"
-    model = (prov.get("model") or "").strip() or "TODO"
-    harness = (prov.get("harness") or "").strip() or "TODO"
-    authors = " ".join(prov.get("authors") or getattr(args, "authors", []) or []) or "TODO"
+    blank = "TODO" if placeholders else "not recorded"
+    family = doc.get("family") or (getattr(args, "family", "") or "").strip() or blank
+    model = (prov.get("model") or "").strip() or blank
+    harness = (prov.get("harness") or "").strip() or blank
+    authors = " ".join(prov.get("authors") or getattr(args, "authors", []) or []) or blank
     w = comp.get("max_check_weight")
     if w is None:
         rows = [r for side in ("X", "Z") for r in ((doc.get("checks") or {}).get(side) or [])]
-        w = max((len(r) for r in rows), default="TODO")
+        w = max((len(r) for r in rows), default=blank)
     cell = ""
     if comp.get("weight_class") and comp.get("locality_class"):
         cell = f"Track cell as the verifier computed it: {comp['weight_class']} x {comp['locality_class']}.\n"
@@ -1920,9 +1944,17 @@ def note_stub(doc, report, args, slug):
     if budget.get("notes"):
         searched.append(f"Budget notes: {budget['notes']}")
     searched.append(
-        "TODO: the constructions tried, the sweep's parameter ranges, the screening method, and the seeds."
+        todo(
+            "the constructions tried, the sweep's parameter ranges, the screening method, and the seeds.",
+            "The constructions tried, the sweep's parameter ranges, the screening method, and the seeds were "
+            "not recorded by the submitting run.",
+        )
         if searched
-        else "TODO: constructions, sweep sizes, screening method, trial counts, seeds."
+        else todo(
+            "constructions, sweep sizes, screening method, trial counts, seeds.",
+            "The submitting run recorded no search budget: constructions, sweep sizes, screening method, trial "
+            "counts, and seeds are not available.",
+        )
     )
 
     # Evidence trail: the witness ladder per side, from the document itself.
@@ -1952,27 +1984,46 @@ def note_stub(doc, report, args, slug):
         if exact
         else f"The claim d = {d} is a witness-backed upper bound, not an exact value."
     )
-    evidence.append("TODO: near-miss candidates that collapsed under the same ladder, with their trial counts.")
+    evidence.append(
+        todo(
+            "near-miss candidates that collapsed under the same ladder, with their trial counts.",
+            "Near-miss candidates that collapsed under the same ladder were not recorded.",
+        )
+    )
 
     tools = f"Authors: {authors}. Model: {model}. Harness: {harness}. Max check weight: {w}."
     if budget.get("tool"):
         tools += f" Search harness: {budget['tool']}."
     else:
-        tools += "\nTODO: tooling used (kit modules, accelerators, decoders)."
+        tools += "\n" + todo(
+            "tooling used (kit modules, accelerators, decoders).",
+            "The tooling used (kit modules, accelerators, decoders) was not recorded beyond what provenance says.",
+        )
     repro = (
         f"Construction: {construction}.\n" if construction and construction != "contributed via qldpc submit" else ""
-    ) + "TODO: exact parameters or a committed script path to rebuild H_X and H_Z."
+    ) + todo(
+        "exact parameters or a committed script path to rebuild H_X and H_Z.",
+        "No committed script rebuilds H_X and H_Z beyond the construction text and the matrices in the entry.",
+    )
 
     return (
         f"# [[{n},{k},{d}]] \u2014 {headline}\n\n"
         "## Direction & hypothesis\n\n"
-        f"Family: {family}. Construction: {construction or 'TODO'}.\n"
+        f"Family: {family}. Construction: {construction or blank}.\n"
         f"{cell}"
-        "TODO: why this cell and this construction looked like an opening.\n\n"
+        + todo(
+            "why this cell and this construction looked like an opening.",
+            "Why this cell and this construction looked like an opening was not recorded by the submitting run.",
+        )
+        + "\n\n"
         "## What was searched\n\n" + "\n".join(searched) + "\n\n"
         "## Evidence trail\n\n" + "\n".join(evidence) + "\n\n"
         "## Dead ends\n\n"
-        "TODO: families or approaches that screened well and collapsed, with numbers.\n\n"
+        + todo(
+            "families or approaches that screened well and collapsed, with numbers.",
+            "Families or approaches that screened well and collapsed were not recorded.",
+        )
+        + "\n\n"
         "## Tools\n\n" + tools + "\n\n"
         "## Reproduction\n\n" + repro + "\n"
     )
@@ -2078,6 +2129,7 @@ def cmd_submit(args):
     rc = _revision_check(doc, report, args, res, slug=slug)
     if rc:
         return rc
+    slug = res["slug"]  # --auto-slug may have moved it to the next free suffix
     rc = _peer_audit_check(doc, report, args, res, slug)
     if rc:
         return rc
@@ -2088,7 +2140,7 @@ def cmd_submit(args):
     # placeholders must stop the run before anything is written: drafting
     # scaffolding is replaced before review (AGENTS.md). The auto-staged stub is
     # all placeholders, so --open-pr needs a finished --note-file.
-    if args.open_pr and not args.dry_run:
+    if args.open_pr and not args.dry_run and not (getattr(args, "stub_note", False) and not args.note_file):
         stub_here = not args.note_file and os.path.abspath(args.out) == os.path.join(os.path.abspath(_ROOT), "codes")
         if args.note_file:
             with open(args.note_file, encoding="utf-8") as f:
@@ -2180,15 +2232,24 @@ def cmd_submit(args):
         if os.path.abspath(args.out) == os.path.join(os.path.abspath(_ROOT), "codes"):
             note_out = os.path.join(_ROOT, "notes", f"{slug}.md")
             os.makedirs(os.path.dirname(note_out), exist_ok=True)
-            stub = note_stub(doc, report, args, slug)
+            generated = bool(getattr(args, "stub_note", False))
+            stub = note_stub(doc, report, args, slug, placeholders=not generated)
             with open(note_out, "w", encoding="utf-8", newline="\n") as f:
                 f.write(stub)
-            print(
-                "\n  note: no --note-file given; staged a minimal stub at "
-                "{}\n  (replace the TODO sections before review; see "
-                "notes/TEMPLATE.md).".format(note_out)
-            )
-            res["note_stub"] = True
+            if generated:
+                print(
+                    "\n  note: no --note-file given; staged a generated note at "
+                    "{}\n  (what the run recorded, with the unrecorded sections "
+                    "saying so; --note-file replaces it).".format(note_out)
+                )
+                res["note_stub"] = "generated"
+            else:
+                print(
+                    "\n  note: no --note-file given; staged a minimal stub at "
+                    "{}\n  (replace the TODO sections before review; see "
+                    "notes/TEMPLATE.md).".format(note_out)
+                )
+                res["note_stub"] = True
         else:
             print(
                 "\n  note: no --note-file given. Submissions should ship a "
@@ -2827,6 +2888,14 @@ def _batch_submit_argv(args, path):
     for flag in ("anonymous", "allow_non_frontier", "force", "no_trivial_cert"):
         if getattr(args, flag, False):
             argv.append("--" + flag.replace("_", "-"))
+    # A batch is the machine path: a distinct code at a taken (n, k, d) takes the
+    # next suffix, and a candidate with no written note ships a generated one
+    # rather than stopping the batch (issue #7698). --no-auto-slug and
+    # --no-stub-note restore submit's own behavior.
+    if not getattr(args, "no_auto_slug", False) and not getattr(args, "slug", ""):
+        argv.append("--auto-slug")
+    if not getattr(args, "no_stub_note", False):
+        argv.append("--stub-note")
     for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit"):
         value = getattr(args, flag, "")
         if value:
@@ -4831,6 +4900,18 @@ def build_parser():
         "— hypothesis, sweep sizes, confirmation ladder, dead "
         "ends (see notes/TEMPLATE.md; 10 KiB cap)",
     )
+    s.add_argument(
+        "--auto-slug",
+        action="store_true",
+        help="when (n, k, d) is taken by a different code, file under the next free suffix (32-14-4-b) "
+        "instead of refusing; submit-batch passes this",
+    )
+    s.add_argument(
+        "--stub-note",
+        action="store_true",
+        help="with no --note-file, stage a generated note whose unrecorded sections say so, with no "
+        "placeholders, and let --open-pr ship it; submit-batch passes this",
+    )
     s.add_argument("--date", default="", help="submission date (YYYY-MM-DD); defaults to today")
     s.add_argument("--name", default="")
     s.add_argument(
@@ -5106,6 +5187,17 @@ def build_parser():
         default="",
         metavar="DIR",
         help="DIR/<candidate file stem>.md is passed as --note-file when it exists; otherwise submit stages its stub",
+    )
+    sb.add_argument(
+        "--no-auto-slug",
+        action="store_true",
+        help="refuse a candidate whose (n, k, d) a different code holds, as submit does, instead of "
+        "filing it under the next free suffix",
+    )
+    sb.add_argument(
+        "--no-stub-note",
+        action="store_true",
+        help="stop at a candidate with no note instead of shipping a generated one",
     )
     sb.add_argument(
         "--circuit",

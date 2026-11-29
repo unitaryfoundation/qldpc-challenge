@@ -39,7 +39,8 @@ Machine mode: always pass `--json`. Exit code 0 = success. On failure, `res.erro
 - `--no-circuit` — skip the circuit tier (faster; code tier only).
 - `--open-pr` — create branch, commit, push, open PR automatically.
 - `--base-ref origin/main` — independent PRs from one checkout.
-- `--slug 32-14-4-b` — suffixed slug when (n,k,d) collides with an existing entry.
+- `--slug 32-14-4-b` — suffixed slug when (n,k,d) collides with an existing entry; `--auto-slug` picks the next free one itself when the colliding code is a different code (a same-code collision is a revision and is checked as one).
+- `--stub-note` — with no `--note-file`, stage a generated note (the run's own data, with each unrecorded section saying so, no placeholders) and let `--open-pr` ship it.
 - `--dry-run` — build + verify, write nothing; record carries full `doc`.
 
 ## Bulk submission
@@ -57,7 +58,7 @@ the shared flags, and with `--open-pr` files each one as its own PR from
 - Code tier only by default (`--circuit` adds circuits); the accelerator pass runs at `submit`'s own depth. `--fast-trials 0` files shallow claims knowingly, and CI refutes shallow claims.
 - The batch gates every survivor before it files any, and files only board-advancing codes of distance at least 2 that are distinct in (n, k, d, w) and track cell (issue #7564): a d = 1 placeholder is dropped (`placeholder`), a candidate another candidate of the batch dominates in its cell is dropped (`dominated`), a second code at the same (n, k, d, w) in the same cell is dropped (`parameter-tie`; `--keep-parameter-ties` files it), and a declared point the board already dominates is refused before its search is spent (`refused`).
 - `--against-open-prs` also dedups against the codes in open PRs (fetched with `gh`).
-- `--note-dir DIR` passes `DIR/<candidate stem>.md` as the note when it exists.
+- `--note-dir DIR` passes `DIR/<candidate stem>.md` as the note when it exists. A candidate with no note ships a generated one (`submit --stub-note`) and a candidate whose (n, k, d) a different code holds files under the next free suffix (`submit --auto-slug`), so neither stops the batch (issue #7698); `--no-stub-note` and `--no-auto-slug` restore `submit`'s own refusals.
 - A directory or glob may hold the kit's sidecar files (`*.verdict.json`, `*.recipe.json`, `*.preflight.json`, `*.peer-audit.json`, ...); they are skipped and listed under `skipped` in the record (issue #7557).
 - `--manifest FILE` reads the candidates from a JSON file instead of argv (issue #7571): a list of paths, or `{"defaults": {...}, "candidates": [...]}` whose entries are a path or `{"path": ..., ...}` with any of `note_file`, `slug`, `name`, `notes`, `construction`, `family`, `model`, `harness`, `peer_audit`. An entry's keys override the shared flags for that candidate, relative paths are taken against the manifest's directory, and every entry is validated before any search runs:
 
