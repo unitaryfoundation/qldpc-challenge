@@ -43,10 +43,55 @@ def now():
 
 
 def git(cwd, *args, check=True):
-    done = subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True, check=False)
+    try:
+        done = subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True, check=False)
+    except FileNotFoundError:
+        die("git is not on PATH")
     if check and done.returncode:
         die(f"git {' '.join(args)} failed: {done.stderr.strip()}")
     return done.stdout.strip()
+
+
+def child_env():
+    """Return the environment a logged command runs in.
+
+    Tokens stay out so a command cannot publish; git never prompts; Python
+    children flush as they go (issue #7695). ``~/.local/bin`` and
+    ``~/.cargo/bin`` are put on PATH when they exist, because ``uv`` installs
+    there and a harness shell's non-interactive PATH often lacks them, which
+    made every ``uv run`` die with exit 127 (issue #7693).
+    """
+    env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "VIRTUAL_ENV")}
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    env.setdefault("PYTHONUNBUFFERED", "1")
+    path = [p for p in env.get("PATH", "").split(os.pathsep) if p]
+    for extra in (os.path.expanduser("~/.local/bin"), os.path.expanduser("~/.cargo/bin")):
+        if os.path.isdir(extra) and extra not in path:
+            path.insert(0, extra)
+    env["PATH"] = os.pathsep.join(path)
+    return env
+
+
+def clone_checkout(root, checkout):
+    """Clone the repository into ``checkout`` without copying its objects; returns how.
+
+    ``--local`` hardlinks the object store and fails across filesystems
+    ("Invalid cross-device link" when ``.audit-runs/`` is on another device,
+    issue #7693). ``--shared`` points the clone at the source's objects
+    instead, which works anywhere the source path is readable, so it is the
+    fallback. Either way the clone has no objects of its own to push.
+    """
+    done = subprocess.run(
+        ["git", "clone", "--quiet", "--local", "--no-checkout", root, checkout],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode == 0:
+        return "local"
+    shutil.rmtree(checkout, ignore_errors=True)
+    git(root, "clone", "--quiet", "--shared", "--no-checkout", root, checkout)
+    return "shared"
 
 
 def repo_root():
@@ -111,11 +156,16 @@ def start(args):
     checkout = os.path.join(run, "checkout")
     os.makedirs(run)
     began = now()
-    git(root, "clone", "--quiet", "--local", "--no-checkout", root, checkout)
+    clone = clone_checkout(root, checkout)
     git(checkout, "remote", "remove", "origin")
     # A commit reachable only through a remote-tracking ref is not copied by the
-    # clone's refs, so fetch it by id from the source repository.
-    git(checkout, "fetch", "--quiet", root, commit)
+    # clone's refs, so fetch it by id from the source repository. A shared
+    # clone already sees the object through its alternates, so a fetch that
+    # fails there (a cross-device temporary pack) is not fatal as long as the
+    # commit resolves afterwards.
+    git(checkout, "fetch", "--quiet", root, commit, check=False)
+    if git(checkout, "cat-file", "-t", commit, check=False) != "commit":
+        die(f"{commit} is not reachable from the run's clone; is the run directory on the repository's filesystem?")
     git(checkout, "sparse-checkout", "set", "--cone", *SPARSE)
     git(checkout, "checkout", "--quiet", "-B", "audit", commit)
     # Several repo scripts diff against upstream/main. A local ref satisfies them
@@ -159,6 +209,7 @@ def start(args):
         "model": args.model,
         "commit": commit,
         "commit_date": git(checkout, "log", "-1", "--format=%cI"),
+        "clone": clone,
         "accelerator": accelerator,
         "budget_minutes": args.budget_minutes,
         "setup_seconds": round(now() - began, 1),
@@ -180,35 +231,37 @@ def run_logged(run, meta, command, label, timeout=None):
         if left <= 0:
             die("the run's time budget is spent; check the outcome and write the report")
         timeout = min(timeout or left, left)
-    env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "VIRTUAL_ENV")}
-    env["GIT_TERMINAL_PROMPT"] = "0"
-    # The child's stdout is a file, so a Python child block-buffers its prints
-    # and a command the timeout kills leaves nothing behind but the first few
-    # bytes (issue #7695: 600 s of a sweep kept 30 bytes of uv's install line).
-    # Unbuffered, the output file holds the last completed stage. Non-Python
-    # children ignore the variable.
-    env.setdefault("PYTHONUNBUFFERED", "1")
+    env = child_env()
     out_path = os.path.join(run, f"running-{os.getpid()}.txt")
     began = now()
     timed_out = False
     with open(out_path, "wb") as sink:
         shell = len(command) == 1
-        proc = subprocess.Popen(
-            command[0] if shell else command,
-            shell=shell,
-            cwd=checkout,
-            env=env,
-            stdout=sink,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
         try:
-            code = proc.wait(timeout=timeout)
-        except (subprocess.TimeoutExpired, KeyboardInterrupt) as stop:
-            timed_out = isinstance(stop, subprocess.TimeoutExpired)
-            os.killpg(proc.pid, signal.SIGKILL)
-            proc.wait()
-            code = 124 if timed_out else 130
+            proc = subprocess.Popen(
+                command[0] if shell else command,
+                shell=shell,
+                cwd=checkout,
+                env=env,
+                stdout=sink,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        except FileNotFoundError as missing:
+            # A binary that is not on PATH is a logged failure with the
+            # shell's exit code for it, not a traceback out of the runner
+            # (issue #7693: `uv` off a harness's PATH killed `exec` and
+            # `check` before either wrote an event).
+            sink.write(f"audit: {missing.filename or command[0]}: command not found (PATH={env['PATH']})\n".encode())
+            proc, code = None, 127
+        if proc is not None:
+            try:
+                code = proc.wait(timeout=timeout)
+            except (subprocess.TimeoutExpired, KeyboardInterrupt) as stop:
+                timed_out = isinstance(stop, subprocess.TimeoutExpired)
+                os.killpg(proc.pid, signal.SIGKILL)
+                proc.wait()
+                code = 124 if timed_out else 130
     seconds = round(now() - began, 2)
     with open(out_path, errors="replace") as f:
         output = f.read()
@@ -327,11 +380,17 @@ def check(args):
     if scenario == "find":
         event, output = logged(["uv", "run", "--extra", "research", "python", "verify/validate_candidate.py", path])
         verdict = last_json(output) or {}
+        # The verdict the outcome was decided on, as a file beside it: the
+        # repo's convention is that a gated candidate carries its verdict
+        # (coordination.py gate writes <path>.verdict.json), and a reviewer
+        # reading the run should not have to parse it back out of out-N.txt
+        # (issue #7693).
+        write_json(os.path.join(run, "verdict.json"), verdict)
         passed = verdict.get("passed") is True
         advancing = verdict.get("gates", {}).get("novelty", {}).get("board_advancing") is True
         finish(
             "success" if passed and advancing else "failure",
-            f"gate passed={passed}, board_advancing={advancing}",
+            f"gate passed={passed}, board_advancing={advancing}; verdict in verdict.json",
         )
 
     if not args.slug:
@@ -355,6 +414,7 @@ def check(args):
         event, after = logged(["uv", "run", "python", "verify/qldpc_verify.py", path])
         old = locality_class(last_json(before) or {})
         report = last_json(after) or {}
+        write_json(os.path.join(run, "report.json"), report)
         new = locality_class(report)
         good = event["exit"] == 0 and report.get("ok") is True and new not in (None, "unrestricted") and new != old
         finish(

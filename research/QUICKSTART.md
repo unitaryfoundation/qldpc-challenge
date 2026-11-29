@@ -151,6 +151,20 @@ Sweep a whole family with `search.py` instead of one code at a time. Repeat
 until the budget is spent, then report the survivors with their honest labels:
 `upper_bound`, "advances this board cell", novelty unverified.
 
+```bash
+uv run --extra research python research/kit/search.py --sampler bb --num 300 --seed 1 \
+    --min-k 4 --min-d 4 --trials 2000 --backend auto --max-seconds 600 --out sweep.json
+```
+
+`--max-seconds` returns what was screened when the time is up instead of
+losing it with the process, and `--dominated drop` (the default) applies the
+board's frontier at the screened distance, so a code an entry already beats
+is not packaged; `research/board_bar.py` prints the same bar for one
+`(n, k, w)` by hand. The screened `d` is an upper bound, so neither filter
+drops a code that could have advanced. In code, `screen(...)` takes the same
+`max_seconds=` and `dominated=` keywords, and `rebuild.from_spec(spec)`
+rebuilds any record's code from its `spec`.
+
 Check a sampler's reach before you sweep it. Measured over 3,000 draws at their
 defaults, `sample_bb` builds `n` up to 240 at check weight 6, and the three
 2BGA samplers reach `n` 320 to 684 at check weight 8, while the board's most
