@@ -1,28 +1,28 @@
 {
-  "verified_codes": 4011,
-  "css_codes": 3570,
+  "verified_codes": 4013,
+  "css_codes": 3572,
   "stabilizer_codes": 441,
   "certified_exact": 2827,
   "tracks": 12,
   "best_kd2_over_n": 1504.33,
   "best_geometric_efficiency": 1.7555,
   "provenance": {
+    "parameters_only": 421,
     "no_match": 2550,
     "literature": 489,
-    "parameters_only": 421,
-    "not_derived": 110,
+    "not_derived": 112,
     "method": "isomorphism against the literature index",
     "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs"
   },
   "novelty": {
-    "unknown": 2944,
+    "unknown": 2946,
     "known_parameters": 969,
     "new_parameters": 98
   },
   "novelty_audited": 1067,
   "board_screen": {
+    "not_screened": 1134,
     "distinct": 2401,
-    "not_screened": 1132,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
@@ -104,7 +104,7 @@
         "top1_share": 0.234,
         "top2_share": 0.4,
         "hhi": 0.111,
-        "members": 1179,
+        "members": 1180,
         "leader": {
           "slug": "518-74-14",
           "family": "pair-partition-cpm",
@@ -137,7 +137,7 @@
         "top1_share": 0.286,
         "top2_share": 0.399,
         "hhi": 0.118,
-        "members": 1937,
+        "members": 1938,
         "leader": {
           "slug": "240-20-19",
           "family": "bivariate-bicycle",
@@ -170,7 +170,7 @@
         "top1_share": 0.278,
         "top2_share": 0.402,
         "hhi": 0.109,
-        "members": 2391,
+        "members": 2392,
         "leader": {
           "slug": "136-34-12",
           "family": "other",
@@ -368,7 +368,7 @@
         "top1_share": 0.215,
         "top2_share": 0.377,
         "hhi": 0.103,
-        "members": 1305,
+        "members": 1307,
         "leader": {
           "slug": "938-134-16",
           "family": "pair-partition-cpm",
@@ -401,7 +401,7 @@
         "top1_share": 0.261,
         "top2_share": 0.388,
         "hhi": 0.109,
-        "members": 2462,
+        "members": 2464,
         "leader": {
           "slug": "996-166-36",
           "family": "pair-partition-cpm",
@@ -434,7 +434,7 @@
         "top1_share": 0.304,
         "top2_share": 0.409,
         "hhi": 0.119,
-        "members": 3570,
+        "members": 3572,
         "leader": {
           "slug": "682-142-85",
           "family": "generalized-bicycle",
