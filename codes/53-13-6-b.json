@@ -399,40 +399,40 @@
  },
  "circuit": {
   "d_circ": {
-   "X": {
-    "confidence": "upper_bound",
+   "Z": {
     "value": 6,
+    "confidence": "upper_bound",
     "witness": [
-     22856,
-     22859,
-     23211,
-     23226,
-     23233,
-     23253
+     4148,
+     4156,
+     4884,
+     4940,
+     7552,
+     7582
     ]
    },
-   "Z": {
-    "confidence": "upper_bound",
+   "X": {
     "value": 6,
+    "confidence": "upper_bound",
     "witness": [
-     23244,
-     23245,
-     23252,
-     23256,
-     23260,
-     23266
+     5080,
+     5088,
+     6984,
+     7294,
+     7424,
+     9898
     ]
    }
   },
-  "notes": "Johnson-coil + 4 span flags sequential extraction (max_flags=4 per check, 9 X + 10 Z edge-colored data CX layers per round, coloring candidate 0); found by research/kit/circuit_search.py (seed 0, 8 s per basis) over the committed schedule of 53-13-6-b",
   "rounds": 6,
   "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 2-flag-coil co-scheduled into idle ancilla slots (12 CX layers, 14 TICKs/round, 173 qubits total; replaces 64.2-TICK/round schedule); witnesses from RIS on ker(H_dem) at twice the gate trial budget.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-11-23",
+   "method": "SAT interleaved X+Z + co-scheduled minimal-flag schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",
