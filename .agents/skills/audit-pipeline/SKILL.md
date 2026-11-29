@@ -13,6 +13,16 @@ All paths below are relative to the repository root. `run.py` and `report.py`
 need only Python 3.9 or later; `A` stands for
 `.agents/skills/audit-pipeline/scripts`.
 
+`run.py` finds `uv` on `PATH` or in `~/.local/bin` and `~/.cargo/bin`, and puts
+those directories on the `PATH` of every logged command, so `./qldpc` works
+under a harness whose shell lacks them. Logged Python commands run unbuffered,
+so a command killed at its timeout keeps its last completed stage in
+`out-*.txt`. A missing binary is an exit-127 event, not a traceback. The clone
+falls back to a copy when the run directory is on another filesystem than the
+repository. For the `find` scenario, `check` keeps the gate verdict it decided
+on as `verdict.json` in the run directory and as `<stem>.verdict.json` beside
+the candidate.
+
 ## Ground rules
 
 - **Publish nothing.** No push, no PR, no issue, no comment, no `--open-pr`,
