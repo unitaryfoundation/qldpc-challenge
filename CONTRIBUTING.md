@@ -663,6 +663,22 @@ interval `d_lower <= d <= d`. The gap is how much of the claim is unproven;
 a later witness below `d_lower` fails `verify/check_certs.py`, since one of
 the two is then wrong.
 
+A `formal` certificate (`verification.level: formal`) records a theorem in
+a Lean development and its replay recipe, and binds the theorem to this
+entry through `verification.checks_sha256`, the hash of the entry's exact
+matrix pair. The hash is of the presentation: a development that numbers
+the qubits in another order (QECLean's bivariate-bicycle complex interleaves
+them by group element where the board is block-major) has proved a theorem
+about a relabeled code, and `check_certs.py` refuses the certificate. A
+cited development therefore states its qubit numbering, and the
+certificate's note says how its definitions were checked against the entry:
+`research/formal/lean_binding.py check` decodes a development's `BitVec`
+literals and compares them with the entry row for row, `emit` generates the
+literals from `codes/<slug>.json` so a new development starts bound, and
+`relabel` writes the permutation between QECLean's numbering and the
+board's for a bivariate-bicycle entry (`research/formal/README.md`, issue
+#7254).
+
 ## Reproducing an entry
 
 Every board entry is self-verifying: anyone can run the trusted gate against `codes/<slug>.json` and re-check its structure, `k`, witnesses, layout and distance upper bound. `qldpc reproduce` re-runs the whole evidence chain instead of that one stage, and writes down what happened.
@@ -744,3 +760,33 @@ job names a directory of its own.
   `provenance.notes`. If you believe your code is equivalent to an existing
   entry under a code symmetry, say so in `provenance.notes`; novelty is part of
   review.
+
+## Bulk submission playbook
+
+Bulk submission is slow because the contract is one code per PR and each PR
+pays a deep, independent refutation search. Do not try to batch codes into
+one PR or skip the search. Instead, make every PR as cheap as possible:
+
+1. Screen locally first.
+   - Run `uv run --extra research python research/kit/coordination.py gate <candidate.json>` on
+     every candidate and keep only `passed: true`.
+   - Run `uv run python research/kit/dedup_submissions.py <candidates...>` so
+     one PR represents one distinct code.
+   - Use `scripts/bulk_candidate_triage.sh <candidates...>` to do both.
+2. Submit code-only first.
+   - `./qldpc submit code.npz --authors @handle --no-circuit --json`
+   - Add circuits later with `research/circuit_backfill.py --by @handle <slugs...>`.
+3. Open independent PRs from one checkout.
+   - `./qldpc preflight && ./qldpc submit ... --open-pr --base-ref origin/main`
+   - Or `scripts/bulk_submit.sh --authors @handle --no-circuit --open-pr -- file1.npz file2.npz`
+4. Validate before pushing.
+   - For a hand-written PR body, `verify/prepush_prose_check.sh <body.md>`; the CLI path already ran `./qldpc preflight` in step 3.
+5. Keep worktrees sparse and remove them after push (see AGENTS.md).
+
+`--fast-trials 0` is legitimate only on a machine without the built accelerator
+(`verify/gf2_fast`), which the CLI otherwise refuses with a message; otherwise
+leave the default or name a lighter budget (e.g. `--fast-trials 500000`).
+
+What cannot be sped up without changing the contract: the per-code deep
+refutation search, the cross-PR duplicate check, and the trusted-base
+verification. Those are the guarantees the board relies on.

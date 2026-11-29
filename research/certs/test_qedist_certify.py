@@ -217,3 +217,80 @@ def test_a_lighter_witness_exit_10_is_a_refutation(monkeypatch):
     cert = M.certify(_steane_claiming(5), tlim=1)
     assert not cert["d_exact"]
     assert all(b["status"] == "SAT" and b["witness"] == [4, 5, 6] for b in cert["sides"].values())
+
+
+# -- the stabilizer path and the one-line error (issue #7503) -----------------------
+
+
+def _stab_module():
+    spec = importlib.util.spec_from_file_location(
+        "qedist_stabilizer_certify_mod", os.path.join(_HERE, "qedist_stabilizer_certify.py")
+    )
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def _fake_stab_tool(monkeypatch, M, returncode, result, *, stderr="", audit_code=None):
+    """Stand in for `qedist certify-stabilizer` and `audit-stabilizer`.
+
+    Writes result.json and exits with the given code.
+    """
+    import subprocess
+
+    monkeypatch.setattr(M, "qedist_root", lambda root=None: ["fake-qedist"])
+
+    def fake_run(cmd, **kw):
+        if cmd[1] == "certify-stabilizer":
+            out_dir = cmd[cmd.index("--out") + 1]
+            os.makedirs(out_dir, exist_ok=True)
+            if result is not None:
+                with open(os.path.join(out_dir, "result.json"), "w", encoding="utf-8") as f:
+                    json.dump(result, f)
+            return subprocess.CompletedProcess(cmd, returncode, "", stderr)
+        if cmd[1] == "audit-stabilizer":
+            return subprocess.CompletedProcess(cmd, audit_code if audit_code is not None else returncode, "", "")
+        return subprocess.CompletedProcess(cmd, 0, "QEDist 0.1\n", "")
+
+    monkeypatch.setattr(M.subprocess, "run", fake_run)
+
+
+def _stabilizer_doc():
+    with open(os.path.join(_ROOT, "codes", "5-1-3.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def test_a_stabilizer_search_that_stops_at_its_budget_is_a_timeout_record(monkeypatch):
+    """Exit 75 with a proved bound is a TIMEOUT side carrying the bound, as on the CSS path.
+
+    Before #7503 it was an error whose note was a brace.
+    """
+    M = _stab_module()
+    _fake_stab_tool(monkeypatch, M, 75, {"distance_lower_bound": 2, "distance_upper_bound": 3, "status": "INCOMPLETE"})
+    cert = M.certify(_stabilizer_doc(), tlim=1)
+    side = cert["sides"]["P"]
+    assert side["status"] == "TIMEOUT" and side["lower_bound"] == 2 and side["exact"] is False
+    assert cert["d_exact"] is False and cert["d"] == 3
+
+
+def test_a_failed_stabilizer_run_is_one_line_naming_the_error(monkeypatch):
+    M = _stab_module()
+    blob = 'Traceback (most recent call last):\n  File "x"\nRuntimeError: shard 3 died\n{\n  "status": "FAILED"\n}\n'
+    _fake_stab_tool(monkeypatch, M, 2, None, stderr=blob)
+    with pytest.raises(M.QEDistStabilizerCertifyError) as e:
+        M.certify(_stabilizer_doc(), tlim=1)
+    msg = str(e.value)
+    assert "\n" not in msg and msg.endswith("RuntimeError: shard 3 died") and not msg.endswith("}")
+    # a result-bearing exit with no result file is named too
+    _fake_stab_tool(monkeypatch, M, 75, None)
+    with pytest.raises(M.QEDistStabilizerCertifyError, match="no readable result.json"):
+        M.certify(_stabilizer_doc(), tlim=1)
+
+
+def test_error_line_keeps_the_line_that_says_something():
+    M = _module()
+    assert M.error_line('{\n  "status": "FAILED"\n}\n') == '"status": "FAILED"'
+    assert M.error_line("Traceback\n  File x\nValueError: X side spans 1 of 2\n") == "ValueError: X side spans 1 of 2"
+    assert M.error_line("QEDist failed (exit 3): disk full\n{\n}\n") == "QEDist failed (exit 3): disk full"
+    assert M.error_line("}\n") == "}" and M.error_line("") == "no output"
+    assert len(M.error_line("x" * 1000)) == 300

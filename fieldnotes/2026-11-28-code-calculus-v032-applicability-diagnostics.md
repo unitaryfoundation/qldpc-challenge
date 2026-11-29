@@ -20,9 +20,9 @@ n up to 1000) were run. No code is submitted; this is calibration.
 - Parents: `research/campaigns/cc-v03-direction2-sector-calibration/campaign3.json`
   (60 slugs) and `campaign4.json` (6 slugs).
 - Driver and results:
-  `research/campaigns/cc-v032-direction8-applicability/run.py`,
-  `research/campaigns/cc-v032-direction8-applicability/result-campaign3.json`, `research/campaigns/cc-v032-direction8-applicability/result-campaign4.json`,
-  `research/campaigns/cc-v032-direction8-applicability/REPORT.md`.
+  `research/campaigns/cc-v032-direction8-pilot-parents/run.py`,
+  `research/campaigns/cc-v032-direction8-pilot-parents/result-campaign3.json`, `research/campaigns/cc-v032-direction8-pilot-parents/result-campaign4.json`,
+  `research/campaigns/cc-v032-direction8-pilot-parents/REPORT.md`.
 - Campaign 4 parents are large, so P-REBASE (O(n^2) domain) was disabled
   (`--no-rebase`) for that run; the other five families completed in ~20 min.
 
