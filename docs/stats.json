@@ -1,6 +1,6 @@
 {
-  "verified_codes": 4009,
-  "css_codes": 3568,
+  "verified_codes": 4011,
+  "css_codes": 3570,
   "stabilizer_codes": 441,
   "certified_exact": 2827,
   "tracks": 12,
@@ -10,19 +10,19 @@
     "no_match": 2550,
     "literature": 489,
     "parameters_only": 421,
-    "not_derived": 108,
+    "not_derived": 110,
     "method": "isomorphism against the literature index",
     "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs"
   },
   "novelty": {
-    "unknown": 2943,
-    "known_parameters": 968,
+    "unknown": 2944,
+    "known_parameters": 969,
     "new_parameters": 98
   },
-  "novelty_audited": 1066,
+  "novelty_audited": 1067,
   "board_screen": {
+    "not_screened": 1132,
     "distinct": 2401,
-    "not_screened": 1130,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
@@ -335,7 +335,7 @@
         "top1_share": 0.346,
         "top2_share": 0.683,
         "hhi": 0.237,
-        "members": 438,
+        "members": 439,
         "leader": {
           "slug": "100-2-10-c",
           "family": "topological",
@@ -368,7 +368,7 @@
         "top1_share": 0.215,
         "top2_share": 0.377,
         "hhi": 0.103,
-        "members": 1303,
+        "members": 1305,
         "leader": {
           "slug": "938-134-16",
           "family": "pair-partition-cpm",
@@ -401,7 +401,7 @@
         "top1_share": 0.261,
         "top2_share": 0.388,
         "hhi": 0.109,
-        "members": 2460,
+        "members": 2462,
         "leader": {
           "slug": "996-166-36",
           "family": "pair-partition-cpm",
@@ -434,7 +434,7 @@
         "top1_share": 0.304,
         "top2_share": 0.409,
         "hhi": 0.119,
-        "members": 3568,
+        "members": 3570,
         "leader": {
           "slug": "682-142-85",
           "family": "generalized-bicycle",
