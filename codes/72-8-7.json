@@ -936,38 +936,38 @@
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     28449,
-     28450,
-     28467,
-     28469,
-     28474,
-     28486,
-     28506
+     16282,
+     16283,
+     18314,
+     18330,
+     18400,
+     18738,
+     19274
     ]
    },
    "Z": {
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     19025,
-     19026,
-     23662,
-     23671,
-     24364,
-     24396,
-     24440
+     16391,
+     16394,
+     16547,
+     16601,
+     16617,
+     16619,
+     16741
     ]
    }
   },
   "rounds": 7,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=3 per check, 7 data CX slots per round, X-check term slots [5, 1, 2, 4, 6, 3], Z-check term slots [1, 4, 5, 2, 0, 3] over terms A_0..A_3, B_0..B_1); verified against stim 1.16.0; RIS DEM search found nothing lighter than the claimed d_circ (generator: seed 0xC18C, 12 s per basis; independent re-check: seeds 0x5EED01 and 0x5EED02 at 1.5x the gate's trial budget, 180 s cap per basis)",
+  "notes": "Local-ASC depth-6 schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by exact d_circ (dist_m4ri). Per round: one layer of RX on X-check ancillas and R on Z-check ancillas, the 6 CX layers, then one layer of MX on X-check ancillas and M on Z-check ancillas; 8 layers per round, 144 qubits. Exact d_circ by dist_m4ri (connected-cluster lower bound = random-window upper bound) on both memories.",
   "contributed_by": {
    "by": [
-    "@FarLab"
+    "@0hsuanyin"
    ],
-   "date": "2026-11-05",
-   "method": "Johnson-coil flagged interleaved two-block extraction (max_flags=3 per check, 7 data CX slots per round, X-check term slots [5, 1, 2, 4, 6, 3], Z-check term slots [1, 4, 5, 2, 0, 3] over terms A_0..A_3, B_0..B_1)"
+   "date": "2026-11-29",
+   "method": "Local-ASC depth-6 schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by exact d_circ (dist_m4ri)"
   }
  }
 }
