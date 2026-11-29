@@ -1259,18 +1259,23 @@ _COLD_SECONDS_PER_ENTRY = 0.07
 
 
 def _board_memo_misses(code_dir=None):
-    """Return how many board entries the verifier's on-disk memo cannot answer, 0 with the memo off.
+    """Return how many board entries the verifier's on-disk memo cannot answer, or None.
 
     The count uses the verifier's own key (``qldpc_verify._memo_path``), so it
     is what the pass is about to find, not an inference from how long it took.
     It reads every entry's bytes, which costs well under a second.
+
+    None means there is no count to report: the memo is off, or counting
+    failed (``_memo_path`` is private to the verifier and may change shape).
+    The caller then prints a neutral line, so a broken count says nothing
+    about warmth rather than announcing a cold load as warm.
     """
     try:
         import qldpc_verify as qv
 
         memo = qv.board_cache_dir()  # where the pass will look, whoever chose it
         if not memo:
-            return 0
+            return None
         code_dir = code_dir or os.path.join(_ROOT, "codes")
         misses = 0
         for path in glob.glob(os.path.join(code_dir, "*.json")):
@@ -1279,7 +1284,7 @@ def _board_memo_misses(code_dir=None):
                     misses += 1
         return misses
     except Exception:  # noqa: BLE001 - a progress line must never fail a load
-        return 0
+        return None
 
 
 def _light_load_entries(build):
@@ -1334,7 +1339,9 @@ def _load_board_entries(quiet=False):
     memo = os.environ.get(BOARD_MEMO_ENV)
     cold = _board_memo_misses()
     if not quiet:
-        if cold:
+        if cold is None:
+            print("  loading the board (structural verification pass over codes/)...", file=sys.stderr)
+        elif cold:
             print(
                 f"  loading the board: {cold} of the entries are not in the memo yet, so this is a "
                 f"structural pass over them (at least {_COLD_SECONDS_PER_ENTRY * cold:.0f} s, "

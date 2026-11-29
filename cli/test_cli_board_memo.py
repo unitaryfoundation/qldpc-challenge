@@ -198,5 +198,22 @@ def test_cold_is_read_from_the_memo_not_from_the_time_taken(tmp_path, monkeypatc
     qldpc._load_board_entries()
     err = capsys.readouterr().err
     assert "memo warm" in err and "cold memo" not in err
-    monkeypatch.setenv(qldpc.BOARD_MEMO_ENV, "")  # memo off: nothing to call cold
-    assert qldpc._board_memo_misses() == 0
+    monkeypatch.setenv(qldpc.BOARD_MEMO_ENV, "")  # memo off: no count, so no claim either way
+    assert qldpc._board_memo_misses() is None
+
+
+def test_a_failed_memo_count_claims_neither_warm_nor_cold(tmp_path, monkeypatch, capsys):
+    import qldpc_verify as Q
+
+    _fake_board(tmp_path, monkeypatch)
+    monkeypatch.setenv(qldpc.BOARD_MEMO_ENV, str(tmp_path / "memo"))
+
+    def changed_shape(*args, **kwargs):
+        raise TypeError("the verifier's memo key changed")
+
+    monkeypatch.setattr(Q, "_memo_path", changed_shape)
+    assert qldpc._board_memo_misses() is None
+    qldpc._load_board_entries()
+    err = capsys.readouterr().err
+    assert "structural verification pass over codes/" in err
+    assert "memo warm" not in err and "not in the memo yet" not in err and "cold memo" not in err
