@@ -265,6 +265,16 @@ into one campaign rather than two results a human compares by hand.
 whenever it is called, and the status it records is `paused` until a stopping
 condition fires.
 
+## Reviewing one
+
+The [`campaign-review`](../../.agents/skills/campaign-review/SKILL.md) skill
+closes a campaign with `RETRO.md`: what happened, and suggested improvements to
+this repository and to the code calculus. It is a folder with a `SKILL.md` and a
+standard-library script, so any agent harness, or a person, can follow it. The
+script tracks the campaigns it `start`ed, in each one's `review.json`; `check`
+fails while one that ended has no valid review. A committed `review.json`
+therefore needs its `RETRO.md` in the same change.
+
 ## The run manifest
 
 `summary.json` says what a campaign found. It does not say what produced it:
@@ -288,7 +298,7 @@ everything that closed. It records:
 | `params` | the depth, ladder, seeds and workers actually invoked, recorded as given rather than re-derived from the campaign file |
 | `seeds`, `experiments`, `consumed` | what was run and what it cost |
 | `negative_results` | the dead ends: collapsed ladders and closed routes. A stage-only run drafts no note (`../AUTORESEARCH.md`, "Output & housekeeping"), so if these are not here they are lost with the staging directory |
-| `survivor_verdicts` | `(n, k, d)` and a fingerprint of each survivor's gate verdict, enough to detect one whose verdict changed between the run and the PR |
+| `survivor_verdicts` | `(n, k, d)` and a fingerprint of each survivor's gate verdict, enough to tell whether a saved verdict is the one the run recorded. A rerun of the gate draws a new seed and does not reproduce it. Null for a survivor recorded before the ledger stored it |
 | `logs` | excerpts promoted out of gitignored `*.log` files |
 
 `snapshot` and `params` are also written into `summary.json`, so a summary
