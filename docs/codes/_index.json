@@ -761,7 +761,7 @@
       "code_type": "CSS"
     },
     {
-      "id": "11-9-1",
+      "id": "11-9-1-b",
       "n": 11,
       "k": 9,
       "d": 1,
@@ -769,11 +769,11 @@
       "code_type": "CSS"
     },
     {
-      "id": "11-9-1-b",
+      "id": "11-9-1-cc",
       "n": 11,
       "k": 9,
       "d": 1,
-      "tier": "exact",
+      "tier": "ub",
       "code_type": "CSS"
     },
     {
@@ -2673,11 +2673,11 @@
       "code_type": "CSS"
     },
     {
-      "id": "29-11-2",
+      "id": "29-11-2-cc",
       "n": 29,
       "k": 11,
       "d": 2,
-      "tier": "exact",
+      "tier": "ub",
       "code_type": "CSS"
     },
     {
@@ -29375,6 +29375,14 @@
       "d": 11,
       "tier": "exact",
       "code_type": "CSS"
+    },
+    {
+      "id": "668-335-94",
+      "n": 668,
+      "k": 335,
+      "d": 94,
+      "tier": "ub",
+      "code_type": "stabilizer"
     },
     {
       "id": "668-336-98",
