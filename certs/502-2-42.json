@@ -1,0 +1,38 @@
+{
+ "name": "[[502,2,42]] code",
+ "d": 42,
+ "d_exact": false,
+ "d_lower": 2,
+ "solver": "linear algebra (weight-one logical check)",
+ "sides": {
+  "X": {
+   "value": 42,
+   "exact": false,
+   "status": "UNSAT",
+   "proved_min": 2,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ]
+  },
+  "Z": {
+   "value": 42,
+   "exact": false,
+   "status": "UNSAT",
+   "proved_min": 2,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ]
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side.",
+  "checks_sha256": "aca4fff48f66b948d6efe6b22e129c5906a1b74a68cd75fdbbd6f801860625df"
+ }
+}
