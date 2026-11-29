@@ -141,6 +141,13 @@ The two rules, here so they are never missed:
 the same `(n,k,d,w)`. `./qldpc submit-batch <candidates...> --authors @handle` does the dedup, the gate,
 and one PR per code in one command (SUBMIT.md, Bulk submission).
 
+**Compact by default.** Generated ledgers (`research/campaigns/<id>/summary.json`,
+audit JSONs, model files) are committed and machine-read, so drop per-row
+bookkeeping that the registry does not read (`spent`, `contract_hash`, constant
+fields) and indent by one space, which keeps the files diffable. Raw run output
+stays local and ignored by git; only the compacted summary and durable artifacts
+are committed.
+
 **No code is a "find" until `verify/validate_candidate.py` returns `passed: true` for it.**
 Run it as `uv run --extra research python research/kit/coordination.py gate <path>`, which
 calls the gate unchanged and writes its verdict to `<path>.verdict.json` beside the candidate;
