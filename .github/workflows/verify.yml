@@ -402,7 +402,7 @@ jobs:
             echo "::warning title=research/provenance/derived.json is behind the board::${stale} The weekly provenance-top-up workflow records them as not_derived; nothing to do in this PR."
           fi
       - name: submission scope check (code data cannot change its own verifier)
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true'
+        if: github.event_name == 'pull_request'
         working-directory: trusted
         run: uv run --frozen python verify/check_submission_scope.py --root ../submitted --base origin/${{ github.base_ref }}
       - name: "duplicate check against the other open PRs (issue #4107)"
