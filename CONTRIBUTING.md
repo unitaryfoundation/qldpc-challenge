@@ -790,3 +790,22 @@ leave the default or name a lighter budget (e.g. `--fast-trials 500000`).
 What cannot be sped up without changing the contract: the per-code deep
 refutation search, the cross-PR duplicate check, and the trusted-base
 verification. Those are the guarantees the board relies on.
+
+### `submit-batch`: the flags and the record
+
+Moved here from SUBMIT.md, which keeps the one command and a summary (issue #7692):
+
+- Code tier only by default (`--circuit` adds circuits); the accelerator pass runs at `submit`'s own depth. `--fast-trials 0` files shallow claims knowingly, and CI refutes shallow claims.
+- The batch gates every survivor before it files any, and files only board-advancing codes of distance at least 2 that are distinct in (n, k, d, w) and track cell (issue #7564): a d = 1 placeholder is dropped (`placeholder`), a candidate another candidate of the batch dominates in its cell is dropped (`dominated`), a second code at the same (n, k, d, w) in the same cell is dropped (`parameter-tie`; `--keep-parameter-ties` files it), and a declared point the board already dominates is refused before its search is spent (`refused`).
+- `--against-open-prs` also dedups against the codes in open PRs (fetched with `gh`).
+- `--jobs N` gates N candidates at once (`0`: one per CPU; default 1). Every candidate is first gated as a dry run in worker processes, the batch's frontier rules run on the gated parameters, and the survivors are then written one at a time in the order given, reusing the gating pass's witnesses (the PR body credits that search). A write that lands on other parameters than its gating run is discarded as `write-mismatch`.
+- `--note-dir DIR` passes `DIR/<candidate stem>.md` as the note when it exists. A candidate with no note ships a generated one (`submit --stub-note`) and a candidate whose (n, k, d) a different code holds files under the next free suffix (`submit --auto-slug`), so neither stops the batch (issue #7698); `--no-stub-note` and `--no-auto-slug` restore `submit`'s own refusals.
+- A directory or glob may hold the kit's sidecar files (`*.verdict.json`, `*.recipe.json`, `*.preflight.json`, `*.peer-audit.json`, ...); they are skipped and listed under `skipped` in the record (issue #7557).
+- `--manifest FILE` reads the candidates from a JSON file instead of argv (issue #7571): a list of paths, or `{"defaults": {...}, "candidates": [...]}` whose entries are a path or `{"path": ..., ...}` with any of `note_file`, `slug`, `name`, `notes`, `construction`, `family`, `model`, `harness`, `peer_audit`. An entry's keys override the shared flags for that candidate, relative paths are taken against the manifest's directory, and every entry is validated before any search runs:
+
+  ```json
+  {"defaults": {"construction": "BB search, l=6 m=6"},
+   "candidates": ["72-12-6.json", {"path": "90-8-10.json", "note_file": "notes/90-8-10.md", "family": "bivariate-bicycle"}]}
+  ```
+- A failed prose pre-flight names each offending file (the note, the code, or the drafted PR body), the checker's problems for it, and, when `submit` staged the note, that the stub's placeholder sections need replacing; the record carries them as `error.offending`, `error.problems`, and `error.output` (issue #7559).
+- The record lists every candidate with a status: `filed`, `written`, `dry-run`, `duplicate`, `parameter-tie`, `refused`, `error`, or `not-run`. An `--open-pr` failure stops the batch, because the files it wrote are in the tree unfiled; finish that one by hand and re-run on the `not-run` ones. Exit 0 when every candidate was filed, written, or dropped as a duplicate.

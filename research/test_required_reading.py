@@ -53,3 +53,9 @@ def test_the_gate_verdict_path_is_named_as_the_gate_writes_it():
     for path in (AGENTS, QUICKSTART, SUBMIT):
         text = _text(path)
         assert "<path>.verdict.json" not in text and "<the path>.verdict.json" not in text, path
+
+
+def test_submit_md_has_no_repeated_section():
+    """A stacked PR squashed onto main once applied a section twice; this names that cause directly."""
+    heads = [ln for ln in _text(SUBMIT).splitlines() if ln.startswith("## ")]
+    assert len(heads) == len(set(heads)), [h for h in heads if heads.count(h) > 1]
