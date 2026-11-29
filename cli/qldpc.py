@@ -386,6 +386,67 @@ def _reuse_accelerator_requirement(args):
             )
 
 
+def _no_deep_requirement(args, draft, sides):
+    """Let a draft's own witness ladder stand in for the search, or refuse (issue #7570).
+
+    ``--no-deep`` runs no distance search of its own, neither the RIS pass
+    nor the accelerator: the witnesses are the draft's, as with
+    ``--reuse-witnesses``, and the depth behind the claim is what their
+    ``witness_provenance`` records. That is only a claim with something
+    behind it when every side records ``survived_samples`` at or above the
+    floor ``research/kit/promote.py`` requires before it reuses a witness
+    instead of re-searching (``--min-fast-trials``, the same floor the reuse
+    path holds the accelerator pass to), so a draft that records no survival
+    depth, or a thinner one, is refused with the fix named. The verifier's
+    own refutation still runs on the document. Records the ladder on
+    ``args._ladder`` for the PR body and the peer-audit depth.
+    """
+    if not getattr(args, "no_deep", False):
+        return
+    if not (isinstance(draft, dict) and "checks" in draft):
+        raise SystemExit(
+            "--no-deep: the input carries no JSON draft to take the witness "
+            "ladder from (only a .json draft carries distance witnesses and "
+            "their witness_provenance); drop the flag"
+        )
+    floor = int(getattr(args, "min_fast_trials", REUSE_MIN_FAST_TRIALS) or 0)
+    ladder = {}
+    for side in sides:
+        wp = _reuse_witness_provenance(draft, side)
+        if wp is None:
+            raise SystemExit(
+                f"--no-deep: the draft's {side} witness carries no usable "
+                "witness_provenance, so the ladder behind it is unknown; drop "
+                "the flag to search for the witnesses, or record who found the "
+                "witness, when, and how many samples it survived"
+            )
+        survived = wp.get("survived_samples")
+        if not isinstance(survived, int) or isinstance(survived, bool) or survived < 1:
+            raise SystemExit(
+                f"--no-deep: the draft's {side} witness_provenance records no "
+                "survived_samples, so how deep its ladder went is unknown; a "
+                "found_at_samples alone says when the witness turned up, not "
+                "what the search reached. Record the survival depth, or drop "
+                "the flag to search"
+            )
+        if survived < floor:
+            raise SystemExit(
+                f"--no-deep: the draft's {side} witness survived {survived:,} "
+                f"samples, below the {floor:,} per side that "
+                "research/kit/promote.py requires before a ladder stands in "
+                "for the search; run a deeper rung, drop the flag to search, "
+                "or lower --min-fast-trials to say the thinner claim is intended"
+            )
+        ladder[side] = {
+            "survived_samples": int(survived),
+            "found_at_samples": int(wp["found_at_samples"]),
+            "tool": wp.get("tool"),
+            "seeds": list(wp.get("seeds") or []),
+        }
+    args._ladder = ladder
+    args.reuse_witnesses = True  # the witnesses are the draft's; nothing is searched for
+
+
 def _accelerator_requirement(args):
     """Refuse to skip the accelerator pass silently.
 
@@ -578,6 +639,13 @@ def cmd_gate(args):
 
 def _depth_line(args):
     """One line on the search depth behind the claim, for the PR body."""
+    ladder = getattr(args, "_ladder", None) if getattr(args, "no_deep", False) else None
+    if ladder:
+        sides = "; ".join(
+            f"{side} survived {rec['survived_samples']:,} samples" + (f" ({rec['tool']})" if rec.get("tool") else "")
+            for side, rec in ladder.items()
+        )
+        return f"witnesses carried from the draft's own ladder ({sides}); no search run by submit (--no-deep)"
     trials = int(getattr(args, "trials", 0) or 0)
     fast = int(getattr(args, "fast_trials", 0) or 0)
     reused = bool(getattr(args, "reuse_witnesses", False))
@@ -783,7 +851,9 @@ def build_stabilizer_submission(A, B, args):
     # accelerator on the symplectic doubling; runs on reused witnesses too.
     # A reused witness that the accelerator lightens is a different witness,
     # so the draft's witness_provenance no longer describes it.
-    if hd._fast is not None and args.fast_trials > 0:
+    if getattr(args, "no_deep", False):
+        print("  --no-deep: no search run by submit; the claim rests on the draft's ladder", flush=True)
+    elif hd._fast is not None and args.fast_trials > 0:
         print(f"  accelerator pass on the doubled matrices ({args.fast_trials} trials)...", flush=True)
         HX2, HZ2 = hd.doubled_matrices(A, B)
         wf, side, sup = hd._fast.distance_rand_witness(HX2, HZ2, args.fast_trials, args.seed, 8, 8)
@@ -885,7 +955,9 @@ def build_submission(HX, HZ, args):
     # Let the C++ accelerator tighten the claim (runs on reused witnesses too).
     # A reused witness that the accelerator lightens is a different witness,
     # so the draft's witness_provenance no longer describes it.
-    if hd._fast is not None and args.fast_trials > 0:
+    if getattr(args, "no_deep", False):
+        print("  --no-deep: no search run by submit; the claim rests on the draft's ladder", flush=True)
+    elif hd._fast is not None and args.fast_trials > 0:
         print(f"  accelerator pass ({args.fast_trials} trials)...", flush=True)
         wf, side, sup = hd._fast.distance_rand_witness(HX, HZ, args.fast_trials, args.seed, 8, 8)
         if wf is not None and side in ("X", "Z"):
@@ -1827,6 +1899,10 @@ def _claim_depth(args):
     (``build_submission``). A peer audit read shallower than this is an
     instrument artifact, not a distance difference (AUTORESEARCH.md 5b).
     """
+    ladder = getattr(args, "_ladder", None) if getattr(args, "no_deep", False) else None
+    if ladder:
+        # the claim rests on the draft's ladder; its pair depth is not recorded
+        return min(rec["survived_samples"] for rec in ladder.values()), None
     trials = int(getattr(args, "trials", 0) or 0)
     fast = int(getattr(args, "fast_trials", 0) or 0)
     if hd._fast is not None and fast > 0:
@@ -2330,8 +2406,13 @@ def cmd_submit(args):
             "to take witnesses from (only a .json draft carries "
             "distance witnesses); drop the flag"
         )
-    _reuse_accelerator_requirement(args)
-    _accelerator_requirement(args)
+    if getattr(args, "no_deep", False):
+        sides = ("P",) if (_draft or {}).get("code_type") == "stabilizer" else ("X", "Z")
+        _no_deep_requirement(args, _draft, sides)
+        res["ladder"] = args._ladder
+    else:
+        _reuse_accelerator_requirement(args)
+        _accelerator_requirement(args)
     if args.coords:  # explicit coords file overrides
         cz = np.load(args.coords) if args.coords.endswith(".npz") else None
         coords = _pick(cz, ("coords", "coordinates", "xy")) if cz is not None else np.loadtxt(args.coords)
@@ -3142,7 +3223,7 @@ def _batch_submit_argv(args, path):
         argv.append("--dry-run")
     if args.base_ref:
         argv += ["--base-ref", args.base_ref]
-    for flag in ("anonymous", "allow_non_frontier", "force", "no_trivial_cert"):
+    for flag in ("anonymous", "allow_non_frontier", "force", "no_trivial_cert", "no_deep"):
         if getattr(args, flag, False):
             argv.append("--" + flag.replace("_", "-"))
     # A batch is the machine path: a distinct code at a taken (n, k, d) takes the
@@ -3153,6 +3234,8 @@ def _batch_submit_argv(args, path):
         argv.append("--auto-slug")
     if not getattr(args, "no_stub_note", False):
         argv.append("--stub-note")
+    if getattr(args, "min_fast_trials", None) is not None:
+        argv += ["--min-fast-trials", str(args.min_fast_trials)]
     for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit"):
         value = getattr(args, flag, "")
         if value:
@@ -5518,6 +5601,14 @@ def build_parser():
         "have (default: research/kit/promote.py's floor); "
         "lower it to file a thinner claim knowingly",
     )
+    s.add_argument(
+        "--no-deep",
+        action="store_true",
+        help="run no distance search: carry the draft's witnesses and the ladder their witness_provenance "
+        "records (every side must record survived_samples at or above --min-fast-trials, the floor "
+        "research/kit/promote.py reuses a witness at); the verifier's own refutation still runs, and the "
+        "PR body says the claim rests on the draft's ladder (issue #7570)",
+    )
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--out", default=os.path.join(_ROOT, "codes"))
     s.add_argument(
@@ -5659,6 +5750,15 @@ def build_parser():
         "gating pass's witnesses when --fast-trials is at least the reuse floor, so slugs are chosen "
         "in order exactly as a serial batch chooses them. Each worker can use several hundred MB at "
         "large n, and the accelerator already runs 8 threads per call",
+    )
+    sb.add_argument(
+        "--no-deep",
+        action="store_true",
+        help="as for submit: every candidate carries its witness ladder and nothing is searched for "
+        "(a candidate whose ladder is missing or below --min-fast-trials is refused at its own row)",
+    )
+    sb.add_argument(
+        "--min-fast-trials", type=int, default=None, help="as for submit; the floor --no-deep holds each ladder to"
     )
     sb.add_argument("--allow-non-frontier", action="store_true", help="as for submit")
     sb.add_argument(

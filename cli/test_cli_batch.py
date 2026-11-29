@@ -209,10 +209,17 @@ def test_submit_argv_carries_the_shared_flags_and_a_note_from_the_note_dir(tmp_p
     assert argv[argv.index("--family") + 1] == "bivariate-bicycle"
     assert argv[argv.index("--note-file") + 1] == str(notes / "cand.md")
     assert "--allow-non-frontier" in argv and "--json" in argv
+    assert "--no-deep" not in argv and "--min-fast-trials" not in argv
     default = qldpc.build_parser().parse_args(["submit-batch", "x.npz", "--authors", "@me"])
     argv = qldpc._batch_submit_argv(default, "x.npz")
     assert "--no-circuit" in argv and argv[argv.index("--base-ref") + 1] == "origin/main"
     assert argv[argv.index("--fast-trials") + 1] == "2000000"  # submit's own depth, not a shallow default
+    # --no-deep and its floor travel to every candidate's submit (issue #7570)
+    deep = qldpc.build_parser().parse_args(
+        ["submit-batch", "x.json", "--authors", "@me", "--no-deep", "--min-fast-trials", "500000"]
+    )
+    argv = qldpc._batch_submit_argv(deep, "x.json")
+    assert "--no-deep" in argv and argv[argv.index("--min-fast-trials") + 1] == "500000"
 
 
 def test_the_top_level_help_lists_submit_batch_as_a_json_subcommand(capsys):
