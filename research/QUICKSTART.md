@@ -125,7 +125,7 @@ and flags a Weisfeiler-Leman signature match as `board_wl`,
 (issue #3620).
 
 That command runs `verify/validate_candidate.py` unchanged and writes the
-verdict it returned to `<the path>.verdict.json`, beside the candidate. A
+verdict it returned to `<stem>.verdict.json` (the path with `.json` replaced), beside the candidate. A
 candidate the verifier's structural half refuses is not gated at all: the
 command writes the failed checks to `<the path>.preflight.json` and exits 1.
 Running the gate script directly prints the same verdict and writes nothing,

@@ -1,6 +1,6 @@
 # Submitting a code (agent quick reference)
 
-The whole submission is one command. Everything else is optional.
+This is the required read for a code submission. `AGENTS.md` (the repository's working rules), `CONTRIBUTING.md` (the long form), and `research/AUTORESEARCH.md` (finding codes) are reference: read a section when a line here points at it. The whole submission is one command; the rest of this page is the rules no tool enforces and the refusals the tools make.
 
 ## Step one: find where a new code can still win
 
@@ -113,6 +113,10 @@ Both must exit 0. In a fork, add `upstream` first:
 - **One new code per PR.** No stray files under `research/` or directories under `repro/`.
 - **No committed `.dem` files** — derived from `.stim`.
 - **Code artifact is one file** `codes/<slug>.json`, never a directory.
+- **The body must match the file.** A distance is `upper_bound` until a certificate says otherwise: do not call a witnessed bound certified, and do not put a distance in the filename that the JSON does not support.
+- **A deleted or renamed code** leaves `research/provenance/derived.json` stale; run `uv run python research/derive_provenance.py --top-up` and commit it in the same PR.
+- **A fieldnote you add** credits your own GitHub handle in its frontmatter `author:` line; CI passes `--pr-author` to the prose check.
+- **A note named `<n>-<k>-<d>.md`** states its own `[[n,k,d]]` first and follows the sections of `notes/TEMPLATE.md`.
 
 ## Minimal checklist before requesting review
 
