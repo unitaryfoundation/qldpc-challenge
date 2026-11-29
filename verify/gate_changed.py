@@ -795,8 +795,11 @@ def _revalidated_hits(doc, hits):
     record arriving from it is a proposal exactly like an accelerator
     proposal, and it is confirmed the same way before anything is believed.
     The side is not stored, so both are tried; a refutation is a lighter
-    nontrivial logical on either side.
+    nontrivial logical on either side. A stabilizer code's witness is the
+    Pauli {"X", "Z"} dict, checked against (A | B) by its Pauli weight.
     """
+    if is_stabilizer(doc):
+        return _revalidated_pauli_hits(doc, hits)
     n = int(doc["n"])
     claimed = int(doc["distance"]["d"])
     HX = H._matrix(doc["checks"]["X"], n)
@@ -812,6 +815,29 @@ def _revalidated_hits(doc, hits):
             continue
         if any(_validated_logical(HX, HZ, n, w, side, support) for side in ("X", "Z")):
             out[m] = (w, support)
+    return out
+
+
+def _revalidated_pauli_hits(doc, hits):
+    """_revalidated_hits for a stabilizer code; a malformed record is dropped."""
+    n = int(doc["n"])
+    claimed = int(doc["distance"]["d"])
+    A, B = H.stabilizer_matrices(doc)
+    out = {}
+    for m, (found, witness) in hits.items():
+        try:
+            w = int(found)
+            x, z = ([int(q) for q in witness[side]] for side in ("X", "Z"))
+        except (TypeError, ValueError, KeyError):
+            continue
+        support = x + z
+        if w >= claimed or not support or max(support) >= n or min(support) < 0 or len(set(support)) != w:
+            continue
+        v = np.zeros(2 * n, dtype=np.int8)
+        v[x] = 1
+        v[[n + q for q in z]] = 1
+        if H.valid_pauli_logical(v, A, B):
+            out[m] = (w, H.pauli_witness(v, n))
     return out
 
 
