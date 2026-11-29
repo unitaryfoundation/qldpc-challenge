@@ -1,6 +1,6 @@
 {
-  "verified_codes": 4048,
-  "css_codes": 3607,
+  "verified_codes": 4049,
+  "css_codes": 3608,
   "stabilizer_codes": 441,
   "certified_exact": 2827,
   "tracks": 12,
@@ -9,20 +9,20 @@
   "provenance": {
     "no_match": 2548,
     "literature": 489,
+    "not_derived": 150,
     "parameters_only": 421,
-    "not_derived": 149,
     "method": "isomorphism against the literature index",
     "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs"
   },
   "novelty": {
     "unknown": 2969,
     "known_parameters": 980,
-    "new_parameters": 99
+    "new_parameters": 100
   },
-  "novelty_audited": 1079,
+  "novelty_audited": 1080,
   "board_screen": {
+    "not_screened": 1173,
     "distinct": 2398,
-    "not_screened": 1172,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
@@ -32,13 +32,13 @@
     "global": {
       "records": 1724,
       "families": 16,
-      "untagged": 475,
+      "untagged": 476,
       "untagged_share": 0.276,
       "top": [
         {
           "family": "generalized-bicycle",
-          "records": 520,
-          "share": 0.302
+          "records": 519,
+          "share": 0.301
         },
         {
           "family": "bivariate-bicycle",
@@ -46,9 +46,9 @@
           "share": 0.105
         }
       ],
-      "top1_share": 0.302,
-      "top2_share": 0.407,
-      "hhi": 0.118
+      "top1_share": 0.301,
+      "top2_share": 0.406,
+      "hhi": 0.117
     },
     "cells": {
       "local-2d-bilayer~weight-4": {
@@ -384,12 +384,12 @@
       "unrestricted~weight-8": {
         "records": 1110,
         "families": 14,
-        "untagged": 249,
-        "untagged_share": 0.224,
+        "untagged": 250,
+        "untagged_share": 0.225,
         "top": [
           {
             "family": "generalized-bicycle",
-            "records": 288,
+            "records": 287,
             "share": 0.259
           },
           {
@@ -399,9 +399,9 @@
           }
         ],
         "top1_share": 0.259,
-        "top2_share": 0.386,
-        "hhi": 0.108,
-        "members": 2487,
+        "top2_share": 0.385,
+        "hhi": 0.107,
+        "members": 2488,
         "leader": {
           "slug": "994-142-40",
           "family": "pair-partition-cpm",
@@ -417,13 +417,13 @@
       "unrestricted~weight-any": {
         "records": 1724,
         "families": 16,
-        "untagged": 475,
+        "untagged": 476,
         "untagged_share": 0.276,
         "top": [
           {
             "family": "generalized-bicycle",
-            "records": 520,
-            "share": 0.302
+            "records": 519,
+            "share": 0.301
           },
           {
             "family": "bivariate-bicycle",
@@ -431,10 +431,10 @@
             "share": 0.105
           }
         ],
-        "top1_share": 0.302,
-        "top2_share": 0.407,
-        "hhi": 0.118,
-        "members": 3607,
+        "top1_share": 0.301,
+        "top2_share": 0.406,
+        "hhi": 0.117,
+        "members": 3608,
         "leader": {
           "slug": "682-140-82",
           "family": "generalized-bicycle",

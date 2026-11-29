@@ -1115,6 +1115,43 @@
 <p>The 453 entries the September and October sweeps cleared (223 generalized bicycle, 62 pair-partition CPM, 50 bivariate bicycle, 29 tile, 16 2BGA coset, 73 other, n from 8 to 1,000) were re-attacked at five times the October budget with a different seed, and none moved. Together with the new pass this says the attack&#x27;s reach is set by the distribution it samples, not by how many samples it draws: every finding of both passes came within the first 3,281 information sets of a 200,000-candidate budget, and an entry the attack could not move at 40,000 it could not move at 200,000. More budget on this distribution is not the next experiment. A different annihilator is: a two-block or coset kernel, or the symplectic analogue that would bring the 166 stabilizer entries into scope.</p>
 <h4>Record</h4>
 <p><code>research/campaigns/annihilator-targeted-2026-11/</code>: <code>campaign.json</code>, <code>run.py</code> (<code>--pass new|clean</code>), <code>REPORT.md</code>, and <code>summary.json</code>, the merged ledger of both passes with one experiment per target and the findings as negatives. The per-target records are <code>research/audits/annihilator-targeted-2026-11-28.json</code> (pass new) and <code>research/audits/annihilator-targeted-2026-11-28-clean.json</code> (pass clean); <code>research/annihilator_sweep.py</code> reads both as prior audits, so the next pass skips what they cover.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/fieldnotes/2026-11-28-annihilator-targeted-sweep-three-refutations.md">raw markdown</a></div></details></section>
+<section class=blk><h3>Direction 8: applicability diagnostics on the v0.2/v0.3.0 negative pilots (code-calculus v0.3.2)</h3><div class=kv style="color:var(--mut)">2026-11-28 &middot; fieldnote &middot; <a href="https://github.com/MathysRennela">@MathysRennela</a></div><details ><summary>note</summary><div class=notebody><h4>Summary</h4>
+<p>Direction 8 of issue #7377: re-run the v0.3.0 negative-pilot parents with <code>machine.planner.move_applicability_report</code> and record, per move family, domain, derived, usable counts and the dominant refusal/screen. Campaign 3 (60 weight-shedding parents, n &lt;= 300) and campaign 4 (6 missing-n parents, n up to 1000) were run. No code is submitted; this is calibration.</p>
+<h4>What was run</h4>
+<ul>
+<li>Tool: <code>unitaryfoundation/code-calculus</code> @ v0.3.2, <code>move_applicability_report</code>,</li>
+<p><code>weight_cap = parent w</code>, rebase enabled for campaign 3.</p>
+<li>Parents: <code>research/campaigns/cc-v03-direction2-sector-calibration/campaign3.json</code></li>
+<p>(60 slugs) and <code>campaign4.json</code> (6 slugs).</p>
+<li>Driver and results:</li>
+<p><code>research/campaigns/cc-v032-direction8-pilot-parents/run.py</code>, <code>research/campaigns/cc-v032-direction8-pilot-parents/result-campaign3.json</code>, <code>research/campaigns/cc-v032-direction8-pilot-parents/result-campaign4.json</code>, <code>research/campaigns/cc-v032-direction8-pilot-parents/REPORT.md</code>.</p>
+<li>Campaign 4 parents are large, so P-REBASE (O(n^2) domain) was disabled</li>
+<p>(<code>--no-rebase</code>) for that run; the other five families completed in ~20 min.</p>
+</ul>
+<h4>Numbers</h4>
+<p>Campaign 3 (60 parents):</p>
+<p>| Family | Domain | Derived | Usable | |---|---:|---:|---:| | C-DELETE-CHECK | 9258 | 9258 | 8730 | | E-PEEL | 20194 | 614 | 613 | | E-PUNCTURE | 10097 | 10097 | 7692 | | E-GRAFT | 20194 | 20022 | 650 | | P-REBASE | 851194 | 851194 | 10492 | | E-EXTEND | 20254 | 60 | 0 |</p>
+<p>Campaign 4 (6 parents, rebase disabled):</p>
+<p>| Family | Domain | Derived | Usable | |---|---:|---:|---:| | C-DELETE-CHECK | 3460 | 3460 | 3329 | | E-PEEL | 8564 | 148 | 148 | | E-PUNCTURE | 4282 | 4282 | 3686 | | E-GRAFT | 8564 | 8530 | 141 | | E-EXTEND | 8570 | 6 | 0 |</p>
+<h4>Findings</h4>
+<ul>
+<li>Deletion and puncture derive every candidate and lose only children that would</li>
+<p>have distance 1 (validated weight-1 logical) or a bare qubit.</p>
+<li>E-PEEL is dominated by the unique-touch premise (~97% of its domain): it</li>
+<p>needs a qubit in exactly one displayed row per sector.</p>
+<li>E-GRAFT derives almost everything but 96% of children are screened by</li>
+<p><code>over_weight_cap</code>; only ~1% are usable.</p>
+<li>P-REBASE has the largest domain (851194 over 60 parents) and 99% are</li>
+<p>screened by <code>over_weight_cap</code>; it is the runtime bottleneck and was disabled on the large campaign-4 parents.</p>
+<li>E-EXTEND is refused on 99.77% of candidates by the opposite-sector</li>
+<p>commutation premise and yields zero usable children, confirming the v0.3.0 calibration.</p>
+</ul>
+<h4>Limits</h4>
+<ul>
+<li>Campaign 4 omits P-REBASE for runtime reasons.</li>
+<li>The report is search control: it moves no ledger endpoint and says nothing</li>
+<p>about distance beyond validated weight-1 witnesses. PY</p>
+</ul></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/fieldnotes/2026-11-28-code-calculus-v032-applicability-diagnostics.md">raw markdown</a></div></details></section>
 <section class=blk><h3>Irregular 4 x 10 pair-partition templates are rigid, and 1 x 2 ZSZ lifted products stop one below the frontier at n &lt;= 600</h3><div class=kv style="color:var(--mut)">2026-11-28 &middot; fieldnote &middot; <a href="https://github.com/vprusso">@vprusso</a> &middot; Claude Fable 5.1</div><details ><summary>note</summary><div class=notebody><h4>Summary</h4>
 <p>Issue #6184 asked for a CPU re-enumeration of irregular pair-partition CPM lifts and non-abelian lifted products at n &lt;= 600, screened to a durable survivor list and a <code>verify/ris_gpu.py</code> manifest for a GPU pass. The campaign <code>research/campaigns/pairpartition-cpu-enum-2026-11/</code> ran on 2026-11-28 in 12.4 CPU-hours and closes as a negative result: the pair-partition arm cannot produce a code from a 4 x 10 template, and 4,663 lifted products over 326 ZSZ groups in five check-weight profiles all read below their frontier threshold at the first screening rung. The GPU manifest is committed empty.</p>
 <h4>The pair-partition arm is empty by structure</h4>
@@ -1310,6 +1347,21 @@
 <p>Rebuild from the check matrices (H_X, H_Z) in the submitted code JSON.</p>
 <h4>Benchmark comparison (optional, Tier B/C)</h4>
 <p>Not applicable.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/60-45-1.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/622-2-69.html">[[622,2,69]] — 622-2-69</a></h3><div class=kv style="color:var(--mut)">2026-11-27 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[622,2,69]] — code submission</h3>
+<h4>Revision 2026-11-28: [[622,2,97]] -&gt; [[622,2,69]]</h4>
+<p>The claimed distance 97 was refuted by the verify workflow&#x27;s gate on pull request 7435: its accelerator pass (8,000,000 trials, seed 70394040) found a weight-69 Z logical, re-verified in GF(2) (zero syndrome against the X checks, outside the Z row space) and now the Z witness. The X side keeps its weight-105 witness; the code and its checks are unchanged. The original note follows with the slug updated; the distance remains a witness-backed upper bound.</p>
+<h4>Direction &amp; hypothesis</h4>
+<p>Board-advancing candidate from the PR 7367 alternating-sum telescoping family.</p>
+<h4>What was searched</h4>
+<p>Construction parameters and distance measured with the verifier&#x27;s RIS; claim tightened to the gate&#x27;s refuted minimum. Witness retained in the JSON.</p>
+<h4>Evidence trail</h4>
+<p>d &lt;= 69 (upper bound, witness-backed; revised from 97, see above). Verified by verify/qldpc_verify.py and coordination gate (board-advancing, no dominator).</p>
+<h4>Dead ends</h4>
+<p>None recorded for this point.</p>
+<h4>Tools</h4>
+<p>Model: Beam 1.0. Agent harness: OpenCode. Repo tooling: verify/qldpc_verify.py, coordination.py, heuristic_distance.py.</p>
+<h4>Reproduction</h4>
+<p>See provenance.construction in codes/622-2-69.json.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/622-2-69.md">raw markdown</a></div></details></section>
 <section class=blk><h3><a href="codes/625-4-32.html">[[625,4,32]] — 625-4-32</a></h3><div class=kv style="color:var(--mut)">2026-11-27 &middot; submission note &middot; <a href="https://github.com/joacibb">@joacibb</a> &middot; Gemini 4</div><details ><summary>note</summary><div class=notebody><h3>[[625,4,32]] — weight-8 mirror-folded single-layer planar non-CSS stabilizer code</h3>
 <h4>Direction &amp; hypothesis</h4>
 <p>Open-boundary planar bivariate-bicycle CSS codes on the 45-degree rotated single-layer square lattice <code>A(i, j) = (i + j, j - i)</code>, <code>B(i, j) = (i + j, j - i + 1)</code> (following Liang, Eberhardt, and Chen, arXiv:2504.08887, and the single-layer sublattice layout of <code>codes/454-8-17.json</code>) admit a natural <b>Euclidean mirror fold (symplectic halving)</b> onto the <code>y &lt;= 0</code> half-plane whenever the parent CSS code is symmetric under the horizontal reflection <code>sigma: (x, y) -&gt; (x, 1 - y)</code> (<code>A(i, j) &lt;-&gt; B(j, i)</code>). Because reflection across <code>y = 0.5</code> is a Euclidean contraction between opposite half-planes (<code>||p - sigma(q)|| &lt;= ||p - q||</code> for <code>p_y &lt;= 0</code> and <code>q_y &gt;= 1</code>), folding any <code>sigma</code>-symmetric planar CSS code onto the <code>y &lt;= 0</code> half-chip automatically preserves:</p>
