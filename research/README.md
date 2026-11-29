@@ -16,7 +16,9 @@ so that two scripts that look alike are not picked by name (issue #3383).
 | `geometric_grafts/` | the affine-checkerboard contraction campaign and its reproduce scripts | the docstrings; `geometric_grafts/campaign.py` is the entry point |
 | `literature/` | the literature harvest | `literature/README.md` |
 | `provenance/` | the literature-novelty checker and `derived.json` | `provenance/README.md` |
+| `formal/` | bind a Lean development's code definition to a board entry: emit the entry's matrices as Lean literals, decode a development's literals back and compare them, and the QECLean-to-board qubit permutation for bivariate-bicycle entries (issue #7254) | `formal/README.md` |
 | `candidates/`, `out/`, `runs/` | gitignored working output: staging, run output, run logs | never cite them as evidence |
+| `rfcs/` | design proposals for Tier 1 changes, written for maintainer review before any code | the document itself; RFC 0001 was issue #505 |
 
 ## Top-level scripts
 
@@ -51,6 +53,9 @@ nothing; **audit** re-prices or triages what already exists.
 | `qedist_audit.py` | audit | certify a challenge CSS code's exact distance with the optional external QEDist tool (research/kit/qedist.py); evidence only, not board certification || `annihilator_sweep.py` | audit | the annihilator attack over the board's uncertified block-shaped entries (issue #2706) |
 | `board_bar.py` | audit | the smallest undominated d for a candidate (n, k, w), read off the board before any distance search |
 | `kit/equivalence.py` | canonical | decides a Weisfeiler-Leman equivalence flag at packaging time with `audits/permutation_audit.py`'s procedure, so `kit/promote.py` and `qldpc submit` refuse an exhibited permutation and tick the box on a separating invariant (issue #6186) |
+| `kit/bulk_preflight.py` | canonical | preflight a batch of staged candidates in one command: refuses to gate without the accelerator, finds duplicates inside the batch, runs the gate with the verdict beside each file, reads the frontier verdicts and the batch's own dominance and the peer-audit status, and prints one status line per candidate (`ready`, `tie`, `needs-audit`, `batch-dominated`, `dominated`, `duplicate`, `blocked`) with a JSON record on `--json` (issue #7450) |
+| `sat_wallmap.py` | audit | the 2D-local SAT wall map: one frontier per (grid, layers, radius, weight, t) read off research/audits/sat-rungs.jsonl and the board's local-sat-css entries (smallest G known SAT, largest G known UNSAT or closed by the counting bound, the open G with the budgets that walled them), written to research/campaigns/sat-2dlocal-wallmap-2026-11/wallmap.json; `plan` lists the open rungs to run next (issue #6183) |
+| `kit/staging.py` | canonical | index, dedup, and prune the staging root: one row per shelf from its `run.json` marker (campaign, candidates, gated, passed, board-advancing, already on the board, duplicates, size), byte-identical copies across shelves, and marker-only shelves; deletes only those two kinds of thing, and only on `--apply` (issue #7552) |
 | `does_it_advance.py` | audit | mirror of the gate's novelty block: would this candidate beat the board, and on which axes, before paying for the gate |
 | `derive_provenance.py` | audit | literature-versus-discovered provenance for every entry from the isomorphism check (issue #1279) |
 | `reachability_campaign.py` | canonical | unified reachability campaign driver: enumerates parents, runs the distance ladder, asks `kit/dedup_oracle.py` whether the board or an open PR already holds each child (issue #6814), and stages the rest (issue #5822) |

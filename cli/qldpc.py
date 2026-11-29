@@ -44,6 +44,7 @@ Input:
 import argparse
 import datetime
 import glob
+import hashlib
 import json
 import math
 import os
@@ -95,6 +96,27 @@ def _pick(d, names):
     return None
 
 
+# The files the kit writes beside a staged candidate, which are not candidates
+# themselves: the gate's verdict and preflight report, the recipe spec
+# (research/kit/submit.py), a peer audit, an exact-first record, an
+# equivalence record, a witness, and a distance-search input (issue #7557).
+SIDECAR_SUFFIXES = (
+    ".verdict.json",
+    ".preflight.json",
+    ".recipe.json",
+    ".peer-audit.json",
+    ".exact_first.json",
+    ".equivalence.json",
+    ".witness.json",
+    ".input.json",
+)
+
+
+def _is_manifest(doc):
+    """Return True when a parsed JSON document is a candidate manifest rather than a candidate (issue #7571)."""
+    return isinstance(doc, list) or (isinstance(doc, dict) and "candidates" in doc and "checks" not in doc)
+
+
 def load_checks(path):
     """Return (HX, HZ, coords_or_None, draft_or_None).
 
@@ -109,6 +131,17 @@ def load_checks(path):
                 doc = json.load(f)
         except json.JSONDecodeError as e:
             raise SystemExit(f"{path}: not valid JSON ({e})")
+        if _is_manifest(doc):
+            raise SystemExit(
+                f"{path} is a candidate manifest, not a candidate; pass it as "
+                f"./qldpc submit-batch --manifest {path} (issue #7571)"
+            )
+        if not isinstance(doc, dict) or "n" not in doc or "checks" not in doc:
+            keys = sorted(doc)[:8] if isinstance(doc, dict) else type(doc).__name__
+            raise SystemExit(
+                f"{path}: not a candidate document (a candidate carries 'n' and 'checks'; found {keys}); "
+                "a gate verdict, recipe, or other sidecar file is not a candidate"
+            )
         n = doc["n"]
         coords = None
         if "locality" in doc:
@@ -939,10 +972,11 @@ def audit_wl_match(doc, dedup, *, root=None):
         out_dir = os.path.join(root, "research", "candidates", "equivalence")
         os.makedirs(out_dir, exist_ok=True)
         slug = os.path.splitext(os.path.basename(str(dedup["match"])))[0]
-        path = equivalence.save_record(
-            record, os.path.join(out_dir, f"candidate-vs-{slug}{equivalence.RECORD_SUFFIX}"))
-        print(f"  permutation audit against {dedup['match']}: {record.get('verdict')} "
-              f"({record.get('reason') or record.get('found_by')}); record -> {path}")
+        path = equivalence.save_record(record, os.path.join(out_dir, f"candidate-vs-{slug}{equivalence.RECORD_SUFFIX}"))
+        print(
+            f"  permutation audit against {dedup['match']}: {record.get('verdict')} "
+            f"({record.get('reason') or record.get('found_by')}); record -> {path}"
+        )
     except OSError as e:
         print(f"  note: equivalence record not written ({e})")
     return dedup
@@ -1134,10 +1168,57 @@ def _default_board_memo():
     return path
 
 
+# One process, one board (issue #7563). site/build.load_entries() costs about
+# 5 s over 3,974 entries even when the verifier's structural pass is memoized
+# (0.6 s warm), because the site loader also scores layouts, reads the
+# certificates, and parses the circuits, none of which the CLI reads: it
+# compares a candidate to the board on n, k, d, w, and the two classes.
+# ``submit`` asks for the board three times per candidate (the body's frontier
+# section, the peer audit, the frontier check) and ``submit-batch`` runs
+# ``submit`` once per candidate, so a batch of thirty re-derived one unchanged
+# list ninety times, about 450 s. The memo below keeps the loaded entries by
+# the state of codes/ (every entry's name, size, and mtime), so an unchanged
+# board is answered from memory and a changed one, such as the entry a
+# write-mode batch just filed, is loaded again. The key costs one stat per
+# entry and serves this process only; the memo that crosses processes is the
+# verifier's, which hashes the bytes.
+_BOARD_ENTRIES_MEMO = {}
+_BOARD_MEMO_KEEP = 4
+
+
+def _board_state(code_dir=None):
+    """Return a digest of codes/ as a listing (each entry's name, size, and mtime), or None when unreadable."""
+    code_dir = code_dir or os.path.join(_ROOT, "codes")
+    try:
+        names = sorted(os.listdir(code_dir))
+    except OSError:
+        return None
+    h = hashlib.sha256()
+    for name in names:
+        if not name.endswith(".json"):
+            continue
+        try:
+            st = os.stat(os.path.join(code_dir, name))
+        except OSError:
+            continue
+        h.update(f"{name}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
+    return h.hexdigest()
+
+
+def forget_board():
+    """Drop the in-process board memo, for a test or a caller that rewrote codes/ without changing a listing."""
+    _BOARD_ENTRIES_MEMO.clear()
+
+
 def _load_board_entries(quiet=False):
     """The board's current entries as the site sees them (verified, earned
     distance). Returns [] if the site builder cannot be imported or the board
     is empty, so the frontier section degrades gracefully to a TODO.
+
+    Memoized in this process on the state of codes/ (issue #7563): the first
+    call loads, later calls against an unchanged board return the same
+    entries without a pass, and a board that changed under the process is
+    loaded again. The entries are shared between callers and read-only.
 
     This runs a structural verification pass over ``codes/`` and is the
     single most expensive thing the CLI does. ``verify/qldpc_verify.py`` already
@@ -1155,6 +1236,9 @@ def _load_board_entries(quiet=False):
 
     ``quiet`` suppresses them for library callers that do their own reporting.
     """
+    state = _board_state()
+    if state is not None and state in _BOARD_ENTRIES_MEMO:
+        return list(_BOARD_ENTRIES_MEMO[state])
     try:
         from build import load_entries
     except Exception as e:
@@ -1174,6 +1258,10 @@ def _load_board_entries(quiet=False):
             f"comparison ({e}); leaving the frontier section as a TODO"
         )
         return []
+    if state is not None and entries:
+        while len(_BOARD_ENTRIES_MEMO) >= _BOARD_MEMO_KEEP:
+            _BOARD_ENTRIES_MEMO.pop(next(iter(_BOARD_ENTRIES_MEMO)))
+        _BOARD_ENTRIES_MEMO[state] = list(entries)
     if not quiet:
         took = time.time() - t0
         print(f"  loaded {_plural(len(entries), 'entry', 'entries')} in {took:.1f}s", file=sys.stderr)
@@ -1722,7 +1810,9 @@ def _frontier_check(doc, report, args, res):
     record. Returns an exit code; 0 means proceed. A dry run reports what the
     real run would refuse and proceeds, as the peer audit's does.
     """
-    doms = frontier.dominators(_entry_for(doc, report), _load_board_entries())
+    entry = _entry_for(doc, report)
+    res["entry"] = entry  # the row the rule read: n, k, d, w, and the cell (submit-batch reads it back)
+    doms = frontier.dominators(entry, _load_board_entries())
     allowed = bool(getattr(args, "allow_non_frontier", False))
     args._non_frontier = list(doms) if (doms and allowed) else []
     res["novelty"] = {
@@ -1963,6 +2053,29 @@ def cmd_submit(args):
     rc = _frontier_check(doc, report, args, res)
     if rc:
         return rc
+    # --open-pr ships the note with the entry, so a note that still carries TODO
+    # placeholders must stop the run before anything is written: drafting
+    # scaffolding is replaced before review (AGENTS.md). The auto-staged stub is
+    # all placeholders, so --open-pr needs a finished --note-file.
+    if args.open_pr and not args.dry_run:
+        stub_here = not args.note_file and os.path.abspath(args.out) == os.path.join(os.path.abspath(_ROOT), "codes")
+        if args.note_file:
+            with open(args.note_file, encoding="utf-8") as f:
+                todos = [i + 1 for i, line in enumerate(f) if re.search(r"\bTODO\b", line)]
+            where = (
+                f"{args.note_file} still has TODO placeholders (lines {', '.join(map(str, todos[:10]))})"
+                if todos
+                else ""
+            )
+        elif stub_here:
+            where = "no --note-file given, and --open-pr would ship the auto-staged TODO stub"
+        else:
+            where = ""
+        if where:
+            msg = f"{where}; write the note (see notes/TEMPLATE.md) and re-run with --open-pr"
+            print(f"\n{msg}")
+            res["error"] = {"stage": "note", "message": msg}
+            return 1
     out = os.path.join(args.out, f"{slug}.json")
     circuits_dir = os.path.join(os.path.dirname(os.path.abspath(args.out)), "circuits", slug)
     if not args.dry_run and not args.force:
@@ -2054,8 +2167,7 @@ def cmd_submit(args):
     # run is writing into the board's own directory the dedup is told to skip it:
     # the question the equivalence box asks is whether some OTHER entry already
     # carries this code, and the file this run just added is not an answer to it.
-    args._dedup = audit_wl_match(doc, board_dedup(
-        report, exclude=_self_entry_name(args.out, out)))
+    args._dedup = audit_wl_match(doc, board_dedup(report, exclude=_self_entry_name(args.out, out)))
     title = pr_title(n, k, d, _descriptor(args))
     body_file = write_pr_body(slug, pr_body(doc, report, args, out, note_out))
     branch = f"submit-{slug}"
@@ -2105,6 +2217,79 @@ def cmd_submit(args):
     return 0
 
 
+_PROSE_PROBLEM = re.compile(r"^  (?! )(.+?): (.+)$")
+_PROSE_OUTPUT_CAP = 4000  # characters of the checker's report kept in the record
+
+
+def _prose_preflight_error(returncode, output, files, body_file, note_out, note_stub, root):
+    """Return the error record for a failed prose pre-flight: which file failed, why, and where to fix it.
+
+    ``verify/check_prose.py`` reports each problem as ``  <label>: <why>``
+    over ``    <detail>``, the label being the file's path or ``PR body``.
+    Those are read back into ``problems``, and ``offending`` names the file
+    each label stands for, so a caller learns which of the note, the code, or
+    the drafted body to edit without parsing prose (issue #7559). The
+    checker's own report rides along as ``output`` either way, in case a
+    future format reads back as no problems at all.
+    """
+    problems, lines = [], output.splitlines()
+    for i, line in enumerate(lines):
+        m = _PROSE_PROBLEM.match(line)
+        if not m or line.startswith("  could not"):
+            continue
+        detail = lines[i + 1].strip() if i + 1 < len(lines) and lines[i + 1].startswith("    ") else ""
+        problems.append({"label": m.group(1), "problem": m.group(2), "detail": detail})
+    by_label = {rel: os.path.join(root, rel) for rel in files}
+    offending = []
+    for p in problems:
+        path = body_file if p["label"] == "PR body" else by_label.get(p["label"], p["label"])
+        p["file"] = path
+        if path not in offending:
+            offending.append(path)
+    if not offending:
+        hint = "read the checker's output above"
+    else:
+        hint = "edit " + ", ".join(offending)
+    if note_out and note_stub:
+        hint += (
+            f"; {note_out} is the stub submit staged: replace its TODO sections (notes/TEMPLATE.md) before re-running"
+        )
+    hint += ", then re-run with --open-pr"
+    text = output.strip()
+    if len(text) > _PROSE_OUTPUT_CAP:
+        text = text[:_PROSE_OUTPUT_CAP] + "\n... (truncated)"
+    return {
+        "stage": "prose-preflight",
+        "returncode": returncode,
+        "message": (
+            "verify/check_prose.py refused "
+            + (", ".join(offending) if offending else "the drafted body or staged files")
+            + (f": {problems[0]['problem']}" if problems else "")
+            + (f" (and {len(problems) - 1} more)" if len(problems) > 1 else "")
+            + "; no PR was opened"
+        ),
+        "offending": offending,
+        "problems": problems,
+        "body_file": body_file,
+        "note_path": note_out,
+        "note_stub": bool(note_stub),
+        "output": text,
+        "hint": hint,
+    }
+
+
+def _prose_preflight_text(err):
+    """Return a failed prose pre-flight as the lines a person reads: each offending file, its problems, the fix."""
+    lines = [f"prose pre-flight FAILED ({err['returncode']}); no PR was opened."]
+    for path in err["offending"]:
+        lines.append(f"  {path}:")
+        for p in err["problems"]:
+            if p["file"] == path:
+                lines.append(f"    - {p['problem']}" + (f" ({p['detail']})" if p["detail"] else ""))
+    lines.append(f"  fix: {err['hint']}")
+    return "\n".join(lines)
+
+
 def open_pr(
     slug,
     out,
@@ -2149,20 +2334,18 @@ def open_pr(
             ]
             if pr_author:
                 cmd += ["--pr-author", pr_author]
-            pre = subprocess.run(cmd, cwd=root, check=False)
+            # Captured, not inherited: the checker's report goes where this
+            # process's prose goes (stderr under --json, so the one record on
+            # stdout stays parseable) and into the error record (issue #7559).
+            pre = subprocess.run(cmd, cwd=root, check=False, capture_output=True, text=True)
+            output = (pre.stdout or "") + (pre.stderr or "")
+            if output.strip():
+                print(output.rstrip())
             if pre.returncode != 0:
-                print(
-                    f"\nprose pre-flight FAILED ({pre.returncode}); no PR "
-                    f"was opened. Fix the issues above (the drafted body is "
-                    f"at {body_file}) and re-run with --open-pr."
+                res["error"] = _prose_preflight_error(
+                    pre.returncode, output, files, body_file, note_out, bool(res.get("note_stub")), root
                 )
-                res["error"] = {
-                    "stage": "prose-preflight",
-                    "returncode": pre.returncode,
-                    "message": "the drafted body or staged files "
-                    "fail verify/check_prose.py; fix "
-                    "them and re-run with --open-pr",
-                }
+                print("\n" + _prose_preflight_text(res["error"]))
                 return 1
     add = ["git", "add", out] + ([note_out] if note_out else []) + ([circuits_dir] if circuits_dir else [])
     # --title/--body-file rather than --fill: the body is the filled-in
@@ -2223,6 +2406,771 @@ def open_pr(
         "(gh pr edit)."
     )
     return 0
+
+
+# ---------------------------------------------------------------------------
+# submit-batch (issue #7449): the bulk path as one command. Each candidate is
+# run through `submit` with the shared flags (the argument list is parsed by
+# the real parser, so the defaults are submit's). The batch gates every
+# survivor before it opens any PR, so the frontier it files is decided on the
+# gated parameters of the whole batch (issue #7564): a d = 1 placeholder, a
+# candidate another candidate of the batch dominates in its cell, and a second
+# code at the same (n, k, d, w) in the same cell are dropped first, and a
+# candidate whose declared distance the board already dominates is refused
+# before its search is spent. Only then does `open_pr` file what is left. A
+# dropped or refused candidate costs nothing beyond its own search; an
+# --open-pr failure stops the batch, because the files it wrote are then in
+# the working tree unfiled and the next PR must not carry them.
+
+FAMILY_CHOICES = (
+    "bivariate-bicycle",
+    "generalized-bicycle",
+    "2bga-coset",
+    "hypergraph-product",
+    "lifted-product",
+    "balanced-product",
+    "quantum-tanner",
+    "tile",
+    "topological",
+    "other",
+)
+MODEL_MAX_LENGTH = 80  # schema/code.schema.json provenance.model
+HARNESS_MAX_LENGTH = 120  # schema/code.schema.json provenance.harness
+
+
+def validate_batch_flags(args):
+    """Refuse a shared flag every candidate would fail on, before any search is paid for (issue #7558).
+
+    ``--family`` must be one of the vocabulary ``submit`` accepts; ``--model``
+    must name a version (a digit in every comma-separated member, the
+    verifier's ``model_version_specified`` rule) and never ``human``, which
+    claims a person produced a code the batch is filing from a search;
+    ``--harness`` is a free string within the schema's length. Raises
+    SystemExit with the allowed set so the failure is a usage record.
+    """
+    if args.family and args.family not in FAMILY_CHOICES:
+        raise SystemExit(
+            f"--family {args.family!r} is not a family tag submit accepts; allowed: {', '.join(FAMILY_CHOICES)}"
+        )
+    model = (args.model or "").strip()
+    if model:
+        if model.lower() == "human":
+            raise SystemExit(
+                "--model human: a batch files codes a search produced; omit --model or name the model and version"
+            )
+        if len(model) > MODEL_MAX_LENGTH:
+            raise SystemExit(f"--model is longer than {MODEL_MAX_LENGTH} characters, the schema's limit")
+        members = [m.strip() for m in model.split(",") if m.strip()]
+        if not all(any(ch.isdigit() for ch in m) for m in members):
+            raise SystemExit(
+                f"--model {model!r} names no version; the verifier refuses a bare model name "
+                "(give e.g. 'Claude Opus 4.8', or omit the flag)"
+            )
+    harness = (args.harness or "").strip()
+    if args.harness and not harness:
+        raise SystemExit("--harness is blank; omit it or name the harness")
+    if len(harness) > HARNESS_MAX_LENGTH:
+        raise SystemExit(f"--harness is longer than {HARNESS_MAX_LENGTH} characters, the schema's limit")
+
+
+def shell_words(argv):
+    """Return ``argv`` as one shell-quoted command line, so a message a reader copies runs as written (issue #7560)."""
+    import shlex
+
+    return shlex.join(str(a) for a in argv)
+
+
+BATCH_DROPPED = ("duplicate", "parameter-tie", "placeholder", "dominated")
+BATCH_OK = ("filed", "written", "dry-run") + BATCH_DROPPED
+_BATCH_REFUSAL_STAGES = ("verify", "frontier", "peer-audit", "revision", "structure")
+_BATCH_SUBMIT_KEYS = (
+    "stage",
+    "slug",
+    "n",
+    "k",
+    "d",
+    "code_type",
+    "score",
+    "earned_distance",
+    "code_path",
+    "note_path",
+    "note_stub",
+    "circuits_dir",
+    "body_file",
+    "title",
+    "branch",
+    "novelty",
+    "dedup",
+    "revision",
+    "next_steps",
+    "would_write",
+    "would_refuse",
+)
+
+
+def _batch_paths(items, skipped=None):
+    """Expand files, directories, and globs into candidate paths, in the order given, without repeats.
+
+    A sidecar the kit writes beside a candidate (:data:`SIDECAR_SUFFIXES`) is
+    not a candidate, whether a directory, a glob, or the argument list named
+    it, and is left out; with ``skipped`` a list, each one left out is
+    appended to it as ``{"path", "reason"}`` so the record says so (issue #7557).
+    """
+    out = []
+    for item in items:
+        hits = sorted(glob.glob(item)) if any(ch in item for ch in "*?[") else [item]
+        for hit in hits:
+            if os.path.isdir(hit):
+                out += [os.path.join(hit, name) for name in sorted(os.listdir(hit)) if name.endswith((".json", ".npz"))]
+            else:
+                out.append(hit)
+    seen, uniq = set(), []
+    for path in out:
+        key = os.path.abspath(path)
+        if key in seen:
+            continue
+        seen.add(key)
+        suffix = next((s for s in SIDECAR_SUFFIXES if os.path.basename(path).endswith(s)), None)
+        if suffix is not None:
+            if skipped is not None:
+                skipped.append({"path": path, "reason": f"a {suffix} sidecar, not a candidate"})
+            continue
+        uniq.append(path)
+    return uniq
+
+
+# What a manifest entry may set for its own candidate (issue #7571): the
+# submit flags that describe one code rather than the run. Anything the batch
+# shares (authors, trials, --open-pr, --base-ref) stays a command-line flag.
+MANIFEST_KEYS = ("note_file", "slug", "name", "notes", "construction", "family", "model", "harness", "peer_audit")
+_MANIFEST_FILE_KEYS = ("note_file", "peer_audit")  # resolved against the manifest's own directory
+
+
+def _batch_manifest(path):
+    """Read a candidate manifest; return ``[(candidate path, metadata), ...]`` in its order.
+
+    The manifest is a JSON list, or an object ``{"defaults": {...},
+    "candidates": [...]}``. Each entry is a candidate path, or an object with
+    ``path`` and any of :data:`MANIFEST_KEYS`; ``defaults`` applies to every
+    entry that does not set the key itself. A relative path (the candidate's,
+    ``note_file``, ``peer_audit``) is taken against the manifest's directory,
+    so a manifest staged beside its candidates works from any directory.
+    Raises SystemExit, a usage error, on any shape the batch could misread.
+    """
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except OSError as e:
+        raise SystemExit(f"--manifest {path}: {e.strerror or e}")
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"--manifest {path}: not valid JSON ({e})")
+    if isinstance(doc, dict):
+        unknown = sorted(set(doc) - {"defaults", "candidates"})
+        if unknown or not isinstance(doc.get("candidates"), list):
+            raise SystemExit(
+                f"--manifest {path}: an object manifest carries 'candidates' (a list) and optionally 'defaults'"
+                + (f"; unknown key(s) {unknown}" if unknown else "")
+            )
+        defaults, entries = doc.get("defaults") or {}, doc["candidates"]
+    elif isinstance(doc, list):
+        defaults, entries = {}, doc
+    else:
+        raise SystemExit(f"--manifest {path}: expected a JSON list of candidates or an object with 'candidates'")
+    if not isinstance(defaults, dict):
+        raise SystemExit(f"--manifest {path}: 'defaults' must be an object")
+    base = os.path.dirname(os.path.abspath(path))
+
+    def check(meta, where):
+        bad = sorted(set(meta) - set(MANIFEST_KEYS))
+        if bad:
+            raise SystemExit(
+                f"--manifest {path}: {where} sets {bad}, which a manifest entry cannot; "
+                f"allowed: {', '.join(MANIFEST_KEYS)}"
+            )
+        for key, value in meta.items():
+            if not isinstance(value, str):
+                raise SystemExit(f"--manifest {path}: {where} {key} must be a string, got {type(value).__name__}")
+        return {k: (os.path.join(base, v) if k in _MANIFEST_FILE_KEYS and v else v) for k, v in meta.items()}
+
+    defaults = check(defaults, "defaults")
+    out = []
+    for i, item in enumerate(entries):
+        entry = {"path": item} if isinstance(item, str) else item
+        if not isinstance(entry, dict) or not isinstance(entry.get("path"), str) or not entry["path"]:
+            raise SystemExit(f"--manifest {path}: candidates[{i}] must be a path or an object with a 'path'")
+        meta = check({k: v for k, v in entry.items() if k != "path"}, f"candidates[{i}]")
+        out.append((os.path.join(base, entry["path"]), {**defaults, **meta}))
+    if not out:
+        raise SystemExit(f"--manifest {path}: lists no candidates")
+    return out
+
+
+def _batch_args_for(args, path):
+    """Return the batch's flags as one candidate sees them: the shared flags with its manifest entry on top."""
+    meta = (getattr(args, "manifest_meta", None) or {}).get(os.path.abspath(path))
+    if not meta:
+        return args
+    merged = argparse.Namespace(**vars(args))
+    for key, value in meta.items():
+        setattr(merged, key, value)
+    return merged
+
+
+def _batch_identity(HX, HZ, draft):
+    """Return the fingerprint and WL-signature sets the gate recognizes a candidate by.
+
+    A CSS candidate gets the oracle's matrix identity. A stabilizer draft gets
+    the identity of its packaged document when it passes the structural
+    checks, and otherwise its symplectic fingerprint alone (the WL signature
+    is a CSS object), so a draft the batch will rebuild is still deduplicated.
+    """
+    import dedup_oracle
+
+    if isinstance(draft, dict) and draft.get("code_type") == "stabilizer":
+        ident, _fails = dedup_oracle.identity_doc(draft)
+        if ident is not None:
+            return ident
+        import hashlib
+
+        S = np.concatenate([np.asarray(HX, dtype=np.int8) % 2, np.asarray(HZ, dtype=np.int8) % 2], axis=1)
+        fp = hashlib.sha256(gf2.rref(S)[0].tobytes()).hexdigest()[:16]
+        return {
+            "n": int(S.shape[1] // 2),
+            "fingerprint": fp,
+            "signature": None,
+            "fingerprints": {fp},
+            "signatures": set(),
+        }
+    return dedup_oracle.identity_matrices(HX, HZ)
+
+
+def _batch_claim(HX, HZ, coords, draft):
+    """Return what a candidate declares about itself, as a board-shaped row.
+
+    ``n`` and the check weight come from the matrices and ``k`` from their
+    ranks, so a wrong declared ``k`` cannot put a wrong row in front of the
+    frontier rule. ``d`` is the draft's declared distance, an upper bound the
+    gate can only lower, or None for bare matrices. The locality class is
+    ``unrestricted`` when no coordinates came with the candidate (the verifier
+    lays out only a candidate that brings some) and None otherwise, since the
+    class is then the verifier's to decide.
+    """
+    HX = np.asarray(HX, dtype=np.int8) % 2
+    HZ = np.asarray(HZ, dtype=np.int8) % 2
+    stabilizer = isinstance(draft, dict) and draft.get("code_type") == "stabilizer"
+    n = int(HX.shape[1])
+    if stabilizer:
+        k = n - gf2.rank(np.concatenate([HX, HZ], axis=1))
+        w = int(max(((HX[i] | HZ[i]).sum() for i in range(HX.shape[0])), default=0))
+    else:
+        k = n - gf2.rank(HX) - gf2.rank(HZ)
+        w = int(max((row.sum() for row in np.vstack([HX, HZ])), default=0))
+    d = (draft.get("distance") or {}).get("d") if isinstance(draft, dict) else None
+    d = int(d) if isinstance(d, (int, float)) and not isinstance(d, bool) else None
+    return {
+        "n": n,
+        "k": int(k),
+        "d": d,
+        "w": w,
+        "code_type": "stabilizer" if stabilizer else "CSS",
+        "weight_class": frontier.weight_class(w),
+        "locality_class": "unrestricted" if coords is None else None,
+    }
+
+
+def _batch_prescreen(row, claim, args, board):
+    """Settle a candidate on its declared parameters when the gate could only agree.
+
+    Returns True when the row got its status here. A declared distance below
+    2 is a placeholder: the gate can only lower a distance, so the code
+    cannot end up one the board ranks. A declared point an entry in the
+    candidate's cell dominates is refused as ``submit`` would refuse the
+    gated code, because n, k, and w are the matrices' own and a lower earned
+    d only widens the dominance; ``--allow-non-frontier`` asks for dominated
+    codes as records, so it leaves the decision to ``submit``. A candidate
+    whose cell is not yet known (one that brings coordinates) waits for the
+    verifier's layout (issue #7564).
+    """
+    d = claim["d"]
+    if d is None:
+        return False
+    if d < 2:
+        row.update(
+            status="placeholder",
+            detail=f"declared distance {d}: a d = 1 placeholder is not a code the board ranks, "
+            "and the gate can only lower a distance",
+        )
+        return True
+    if args.allow_non_frontier or claim["locality_class"] is None or claim["k"] < 1 or not board:
+        return False
+    doms = frontier.dominators(claim, board)
+    if not doms:
+        return False
+    hint = "re-run submit with --allow-non-frontier to file it as a non-frontier record"
+    problems = frontier.blockers(doms, False, attach=hint)
+    row.update(
+        status="refused",
+        error={
+            "stage": "frontier",
+            "message": "; ".join(problems)
+            + f" (decided at the declared distance {d}, an upper bound the gate can only lower; no search was spent)",
+            "hint": hint,
+        },
+        novelty={"board_advancing": False, "dominated_by": list(doms), "decided_at": "declared distance"},
+    )
+    return True
+
+
+def _batch_entry(row):
+    """Return a gated candidate as the row `research/kit/frontier.py` compares: its point and its cell."""
+    wc, lc = row.get("cell") or (frontier.weight_class(row["w"]), "unrestricted")
+    return {
+        "slug": row.get("slug"),
+        "n": row["n"],
+        "k": row["k"],
+        "d": row["d"],
+        "w": row["w"],
+        "code_type": row.get("code_type", "CSS"),
+        "weight_class": wc,
+        "locality_class": lc,
+    }
+
+
+def _batch_point(row):
+    """Return the frontier point a gated candidate occupies: (n, k, d, w), its board, and its locality class.
+
+    Two codes at the same point in the same cell make one frontier claim, so
+    the batch files one of them. The weight class is a function of w and the
+    board is the code type, so the locality class is what the cell adds: a
+    laid-out code at the parameters of an unrestricted one is a record in a
+    tighter cell, not a tie (issue #7564).
+    """
+    return (row["n"], row["k"], row["d"], row["w"], row.get("code_type", "CSS"), (row.get("cell") or [None, None])[1])
+
+
+def _batch_index(args):
+    """Return the board (and with --against-open-prs the open pull requests) as the dedup oracle indexes them."""
+    import dedup_oracle
+
+    return dedup_oracle.combined_index(
+        include_board=True, include_open_prs=bool(args.against_open_prs), open_pr_limit=args.open_pr_limit
+    )
+
+
+def _batch_submit_argv(args, path):
+    """Return the `submit` argument list for one candidate of the batch, its manifest entry applied."""
+    args = _batch_args_for(args, path)
+    argv = [
+        "submit",
+        path,
+        "--authors",
+        *args.authors,
+        "--out",
+        args.out,
+        "--trials",
+        str(args.trials),
+        "--fast-trials",
+        str(args.fast_trials),
+        "--seed",
+        str(args.seed),
+        "--json",
+    ]
+    if not args.circuit:
+        argv.append("--no-circuit")
+    if args.dry_run:
+        argv.append("--dry-run")
+    if args.base_ref:
+        argv += ["--base-ref", args.base_ref]
+    for flag in ("anonymous", "allow_non_frontier", "force"):
+        if getattr(args, flag, False):
+            argv.append("--" + flag.replace("_", "-"))
+    for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit"):
+        value = getattr(args, flag, "")
+        if value:
+            argv += ["--" + flag.replace("_", "-"), value]
+    if getattr(args, "note_file", ""):
+        argv += ["--note-file", args.note_file]
+    elif args.note_dir:
+        stem = os.path.splitext(os.path.basename(path))[0]
+        note = os.path.join(args.note_dir, stem + ".md")
+        if os.path.exists(note):
+            argv += ["--note-file", note]
+    return argv
+
+
+def _batch_weight(record):
+    """Return the check weight of the code a submit run produced, from its document or its written file."""
+    doc = record.get("doc")
+    if doc is None and record.get("code_path"):
+        try:
+            with open(record["code_path"], encoding="utf-8") as f:
+                doc = json.load(f)
+        except (OSError, ValueError):
+            return None
+    if not isinstance(doc, dict):
+        return None
+    checks = doc.get("checks") or {}
+    if doc.get("code_type") == "stabilizer":
+        weights = [len(set(g.get("X", [])) | set(g.get("Z", []))) for g in checks.get("S", [])]
+    else:
+        weights = [len(r) for r in list(checks.get("X", [])) + list(checks.get("Z", []))]
+    return max(weights) if weights else None
+
+
+def _batch_discard(record):
+    """Remove what a submit run wrote for a candidate the batch then dropped."""
+    import shutil
+
+    removed = []
+    for key in ("code_path", "note_path"):
+        path = record.get(key)
+        if path and os.path.isfile(path):
+            os.remove(path)
+            removed.append(path)
+    circuits = record.get("circuits_dir")
+    if circuits and os.path.isdir(circuits):
+        shutil.rmtree(circuits)
+        removed.append(circuits)
+    return removed
+
+
+def _batch_run_submit(args, row):
+    """Run `submit` for one candidate; return (exit code, its result record)."""
+    argv = _batch_submit_argv(args, row["path"])
+    try:
+        sub_args = build_parser().parse_args(argv)
+    except SystemExit as e:
+        return 2, {"error": {"stage": "usage", "message": f"./qldpc {shell_words(argv)}: exit {e.code}"}}
+    try:
+        rc = cmd_submit(sub_args)
+    except SystemExit as e:
+        code = e.code
+        if isinstance(code, str):
+            _result(sub_args)["error"] = {"stage": "usage", "message": code}
+            rc = 2
+        else:
+            rc = 0 if code is None else int(code)
+    return (0 if rc is None else int(rc)), _result(sub_args)
+
+
+def _batch_table(rows):
+    """Return the human summary, one line per candidate."""
+    lines = []
+    for row in rows:
+        what = row.get("pr_url") or row.get("slug") or ""
+        if row["status"] in ("duplicate", "parameter-tie"):
+            dup = row.get("duplicate_of") or {}
+            what = "same as " + str(dup.get("path") or dup.get("name") or "?")
+            if dup.get("kind") == "wl":
+                what += " (probable permutation)"
+            elif dup.get("kind") == "parameters":
+                what += " on (n, k, d, w) in the same cell"
+        elif row["status"] == "dominated":
+            what = "dominated by " + ", ".join(
+                str(d.get("path") or d.get("entry")) for d in row.get("dominated_by", [])
+            )
+        elif row["status"] == "placeholder":
+            what = row.get("detail", "d = 1")
+        elif row["status"] == "unfiled":
+            what = "gated and written; the batch stopped before its PR"
+        elif row["status"] in ("refused", "error"):
+            err = row.get("error") or {}
+            what = f"{err.get('stage', 'error')}: {err.get('message', '')}"[:160]
+        lines.append(f"  {row['status']:<14} {row['path']}  {what}")
+        err = row.get("error") or {}
+        if err.get("stage") == "prose-preflight":  # the file, the problem, and the fix, not just "fix them"
+            lines += ["      " + line for line in _prose_preflight_text(err).splitlines()[1:]]
+    return "\n".join(lines)
+
+
+def cmd_submit_batch(args):
+    import contextlib
+    from collections import Counter
+
+    res = _result(args)
+    res["stage"] = "load"
+    args.authors = validate_authors(args.authors, args.anonymous)
+    validate_batch_flags(args)
+    items, args.manifest_meta = list(args.candidates), {}
+    for manifest in args.manifest:
+        for path, meta in _batch_manifest(manifest):
+            items.append(path)
+            if meta:
+                args.manifest_meta[os.path.abspath(path)] = meta
+    if not items:
+        raise SystemExit("submit-batch: name candidates (files, directories, globs) or pass --manifest FILE")
+    skipped = []
+    paths = _batch_paths(items, skipped)
+    res["skipped"] = skipped
+    if not paths:
+        where = ", ".join(list(args.candidates) + [f"--manifest {m}" for m in args.manifest])
+        raise SystemExit("submit-batch: no candidate files (.npz or .json) found in " + where)
+    for path in paths:  # a manifest's per-candidate flags are refused up front, as the shared ones are
+        if os.path.abspath(path) in args.manifest_meta:
+            try:
+                validate_batch_flags(_batch_args_for(args, path))
+            except SystemExit as e:
+                raise SystemExit(f"{path} (from --manifest): {e.code}")
+    quiet = contextlib.redirect_stdout(sys.stderr) if args.json else contextlib.nullcontext()
+    say = (lambda msg: print(msg, file=sys.stderr, flush=True)) if args.json else (lambda msg: print(msg, flush=True))
+
+    # 1. load every candidate and compute the identity the gate would see
+    rows, loaded = [], []
+    for path in paths:
+        row = {"path": path, "status": None}
+        if os.path.abspath(path) in args.manifest_meta:
+            row["manifest"] = args.manifest_meta[os.path.abspath(path)]
+        rows.append(row)
+        try:
+            HX, HZ, coords, draft = load_checks(path)
+            ident = _batch_identity(HX, HZ, draft)
+            claim = _batch_claim(HX, HZ, coords, draft)
+        except SystemExit as e:
+            row.update(status="error", error={"stage": "load", "message": str(e)})
+            continue
+        except Exception as e:  # noqa: BLE001 - one bad file must not end the batch
+            row.update(status="error", error={"stage": "load", "message": f"{type(e).__name__}: {e}"})
+            continue
+        row["n"] = ident.get("n")
+        row["fingerprint"] = ident.get("fingerprint")
+        if isinstance(draft, dict):
+            row["claimed"] = {"k": claim["k"], "d": claim["d"], "w": claim["w"]}
+        loaded.append((row, ident, claim))
+    say(
+        f"submit-batch: {len(paths)} candidate(s), {len(loaded)} loaded"
+        + (f", {len(skipped)} sidecar file(s) skipped" if skipped else "")
+    )
+
+    # 2. dedup inside the batch (same code first, then probable permutations), then against the board
+    res["stage"] = "dedup"
+    by_fp, by_sig = {}, {}
+    for row, ident, _claim in loaded:
+        first = next((by_fp[fp] for fp in ident["fingerprints"] if fp in by_fp), None)
+        kind = "exact"
+        if first is None and not args.keep_wl_matches:
+            first = next((by_sig[sg] for sg in ident["signatures"] if sg in by_sig), None)
+            kind = "wl"
+        if first is not None:
+            row.update(status="duplicate", duplicate_of={"path": first["path"], "kind": kind})
+            continue
+        for fp in ident["fingerprints"]:
+            by_fp.setdefault(fp, row)
+        for sg in ident["signatures"]:
+            by_sig.setdefault(sg, row)
+    survivors = [(row, ident) for row, ident, _claim in loaded if row["status"] is None]
+    if survivors:
+        import dedup_oracle
+
+        with quiet:
+            index = _batch_index(args)
+        for row, ident in survivors:
+            hit = dedup_oracle.check(ident, index)
+            if hit["exact"]:
+                e = hit["exact"][0]
+                row.update(
+                    status="duplicate",
+                    duplicate_of={"name": e["name"], "source": e["source"], "pr": e.get("pr"), "kind": "exact"},
+                )
+            elif hit["wl"]:
+                row["wl_matches"] = [{"name": e["name"], "source": e["source"], "pr": e.get("pr")} for e in hit["wl"]]
+    dropped = sum(1 for row in rows if row["status"] == "duplicate")
+    say(f"  dedup: {dropped} duplicate(s) dropped, {sum(1 for r in rows if r['status'] is None)} to screen")
+
+    # 2b. one board for the batch: its one full load, which each candidate's submit then reads from the
+    # memo until a filed entry changes codes/ (issue #7563). The declared parameters settle what they can
+    # before a search is spent (issue #7564): a d = 1 placeholder, or a declared point an entry in the
+    # candidate's cell already dominates
+    res["stage"] = "prescreen"
+    board = []
+    if any(row["status"] is None for row in rows):
+        t0 = time.time()
+        with quiet:
+            board = _load_board_entries()
+        say(f"  board: {_plural(len(board), 'entry', 'entries')} loaded once in {time.time() - t0:.1f}s for the batch")
+    for row, _ident, claim in loaded:
+        if row["status"] is None and claim["d"] is not None:
+            _batch_prescreen(row, claim, args, board)
+    settled = sum(1 for row in rows if row["status"] in ("placeholder", "refused"))
+    say(f"  prescreen: {settled} settled on declared parameters, {sum(1 for r in rows if r['status'] is None)} to gate")
+
+    # 3. gate every survivor through `submit`, one at a time, writing its files and opening no PR yet
+    res["stage"] = "submit"
+    recs = {}
+    for row, _ident, _claim in loaded:
+        if row["status"] is not None:
+            continue
+        say(f"\n== {row['path']}")
+        with quiet:
+            rc, rec = _batch_run_submit(args, row)
+        row["submit"] = {key: rec.get(key) for key in _BATCH_SUBMIT_KEYS if key in rec}
+        if rc != 0:
+            err = rec.get("error") or {"stage": rec.get("stage"), "message": f"exit {rc}"}
+            row["error"] = err
+            row["status"] = "refused" if err.get("stage") in _BATCH_REFUSAL_STAGES else "error"
+            continue
+        recs[row["path"]] = rec
+        entry = rec.get("entry") or {}
+        row.update(
+            slug=rec.get("slug"),
+            n=rec.get("n"),
+            k=rec.get("k"),
+            d=rec.get("d"),
+            w=_batch_weight(rec),
+            code_type=rec.get("code_type", "CSS"),
+        )
+        row["cell"] = [
+            entry.get("weight_class") or (frontier.weight_class(row["w"]) if row["w"] is not None else None),
+            entry.get("locality_class", "unrestricted"),
+        ]
+        if row["d"] is not None and row["d"] < 2:
+            row["removed"] = [] if args.dry_run else _batch_discard(rec)
+            row.update(
+                status="placeholder",
+                detail=f"the gate earned distance {row['d']}: a d = 1 placeholder is not a code the board ranks",
+            )
+
+    # 4. the batch's own frontier, on the gated parameters: a candidate another candidate dominates in its
+    # cell is dropped, then a second code at the same point in the same cell, then a slug used twice
+    res["stage"] = "frontier"
+    live = [row for row in rows if row["status"] is None]
+    entries = [_batch_entry(row) for row in live]
+    by_desc = {frontier.describe(e): row["path"] for e, row in zip(entries, live)}
+    for i, doms in frontier.within_batch(entries).items():
+        row = live[i]
+        row["removed"] = [] if args.dry_run else _batch_discard(recs[row["path"]])
+        row.update(status="dominated", dominated_by=[{"path": by_desc.get(desc), "entry": desc} for desc in doms])
+    filed_points, filed_slugs = {}, {}
+    for row in live:
+        if row["status"] is not None:
+            continue
+        slug, point = row["slug"], _batch_point(row)
+        if point in filed_points and not args.keep_parameter_ties:
+            row["removed"] = [] if args.dry_run else _batch_discard(recs[row["path"]])
+            row.update(
+                status="parameter-tie",
+                duplicate_of={
+                    "path": filed_points[point],
+                    "kind": "parameters",
+                    "axes": list(point[:4]),
+                    "cell": row["cell"],
+                },
+            )
+            continue
+        if slug in filed_slugs:
+            row["removed"] = [] if args.dry_run else _batch_discard(recs[row["path"]])
+            row.update(
+                status="error",
+                error={
+                    "stage": "slug",
+                    "message": f"slug {slug} was already used in this batch by {filed_slugs[slug]} "
+                    "(a distinct code with the same n, k, d)",
+                    "hint": shell_words(
+                        ["./qldpc"] + _batch_submit_argv(args, row["path"])[:2] + ["...", "--slug", f"{slug}-b"]
+                    ),
+                },
+            )
+            continue
+        filed_points.setdefault(point, row["path"])
+        filed_slugs.setdefault(slug, row["path"])
+    pruned = sum(1 for row in live if row["status"] in ("dominated", "parameter-tie"))
+    say(f"\n  frontier: {pruned} dropped inside the batch, {sum(1 for r in live if r['status'] is None)} to file")
+
+    # 5. file what is left, in the order given
+    stopped = False
+    for row in live:
+        if row["status"] is not None:
+            continue
+        rec = recs[row["path"]]
+        if stopped:
+            written = (rec.get("code_path"), rec.get("note_path"), rec.get("circuits_dir"))
+            row["status"] = "unfiled"
+            row["unfiled_files"] = [path for path in written if path]
+            continue
+        if args.dry_run:
+            row["status"] = "dry-run"
+            continue
+        if not args.open_pr:
+            row["status"] = "written"
+            row["next_steps"] = rec.get("next_steps")
+            continue
+        with quiet:
+            rc = open_pr(
+                row["slug"],
+                rec["code_path"],
+                rec.get("note_path"),
+                rec.get("title"),
+                rec.get("body_file"),
+                root=_ROOT,
+                circuits_dir=rec.get("circuits_dir"),
+                pr_author=rec.get("pr_author"),
+                base_ref=rec.get("base_ref"),
+                res=rec,
+            )
+        if rc != 0:
+            row["status"] = "error"
+            row["error"] = rec.get("error") or {"stage": "open-pr", "message": f"exit {rc}"}
+            written = (rec.get("code_path"), rec.get("note_path"), rec.get("circuits_dir"))
+            row["unfiled_files"] = [path for path in written if path]
+            stopped = True
+            continue
+        row.update(status="filed", pr_url=rec.get("pr_url"), pr_number=rec.get("pr_number"), branch=rec.get("branch"))
+
+    # 4. the summary
+    counts = Counter(row["status"] for row in rows)
+    res.update(
+        stage="done",
+        candidates=rows,
+        counts=dict(sorted(counts.items())),
+        filed=[row["pr_url"] for row in rows if row.get("pr_url")],
+        stopped_early=stopped,
+        settings={
+            "circuit": bool(args.circuit),
+            "trials": args.trials,
+            "fast_trials": args.fast_trials,
+            "base_ref": args.base_ref or None,
+            "open_pr": bool(args.open_pr),
+            "dry_run": bool(args.dry_run),
+            "against_open_prs": bool(args.against_open_prs),
+        },
+    )
+    bad = [row for row in rows if row["status"] not in BATCH_OK]
+    if stopped:
+        unfiled = [p for row in rows for p in row.get("unfiled_files", [])]
+        failed = next(row for row in rows if row["status"] == "error" and row.get("unfiled_files"))
+        cause = failed.get("error") or {}
+        res["error"] = {
+            "stage": "open-pr",
+            "message": f"a pull request could not be opened for {failed['path']} "
+            f"({cause.get('stage', 'open-pr')}: {cause.get('message', '')}); the batch stopped so the next PR "
+            "would not carry the files already written",
+            "candidate": failed["path"],
+            "cause": cause,
+            "unfiled_files": unfiled,
+            "hint": (
+                f"{failed['path']}: {cause['hint']}; "
+                if cause.get("hint")
+                else "finish that candidate's steps by hand (its error names the command); "
+            )
+            + "then re-run the batch on the candidates marked unfiled: they are gated and written, and the same "
+            "code re-gates as a revision of its own file",
+        }
+    elif bad:
+        res["error"] = {
+            "stage": "submit",
+            "message": f"{len(bad)} of {len(rows)} candidate(s) were refused or failed; see candidates[].error",
+        }
+    rc = 1 if (bad or stopped) else 0
+    res.update(ok=rc == 0, exit_code=rc)  # what _run_json would add; the summary file carries it in either mode
+    if args.summary_file:
+        with open(args.summary_file, "w", encoding="utf-8") as f:
+            json.dump(res, f, indent=1, default=str)
+            f.write("\n")
+        say(f"  summary written to {args.summary_file}")
+    summary = ", ".join(f"{v} {k}" for k, v in sorted(counts.items()))
+    say(f"\nsubmit-batch: {len(rows)} candidate(s): {summary}")
+    if not args.json:
+        print(_batch_table(rows))
+    return rc
 
 
 def _history_is_shallow(root):
@@ -3688,26 +4636,51 @@ def cmd_preflight(args):
 
     base = args.base_ref or ""
     if not base:
-        # prefer upstream/main when available, fall back to origin/main (only
-        # when origin is the canonical repository, matching prepush_prose_check.sh)
+        # prefer upstream/main when available, fall back to origin/main
+        # (mirroring verify/prepush_prose_check.sh). Refuse, rather than
+        # silently diff against a fork's stale main, when there is no
+        # upstream remote and origin is not the canonical repository.
         try:
             _sp.run(["git", "remote", "get-url", "upstream"], check=True, capture_output=True, cwd=_ROOT)
             base = "upstream/main"
         except Exception:
             origin_url = ""
             try:
-                r = _sp.run(["git", "remote", "get-url", "origin"], check=True, capture_output=True, text=True, cwd=_ROOT)
-                origin_url = r.stdout.strip()
-            except Exception:
-                pass
-            if "unitaryfoundation/qldpc-challenge" in origin_url:
-                base = "origin/main"
-            else:
-                print(
-                    "preflight: no upstream remote and origin is not the canonical "
-                    "repository; add upstream or pass --base-ref", file=sys.stderr,
+                r = _sp.run(
+                    ["git", "remote", "get-url", "origin"],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    cwd=_ROOT,
                 )
+                origin_url = (r.stdout or "").strip()
+            except Exception:
+                origin_url = ""
+            canonical = "unitaryfoundation/qldpc-challenge"
+            if canonical not in origin_url:
+                print("ERROR: no upstream remote, and origin is not the canonical repository:", file=sys.stderr)
+                print("       %s" % (origin_url or "(none)"), file=sys.stderr)
+                print("       Add the canonical repository as a remote and fetch it:", file=sys.stderr)
+                print(
+                    "         git remote add upstream https://github.com/unitaryfoundation/qldpc-challenge.git",
+                    file=sys.stderr,
+                )
+                print("         git fetch upstream", file=sys.stderr)
+                print("       or pass --base-ref <remote>/main explicitly.", file=sys.stderr)
                 raise SystemExit(2)
+            base = "origin/main"
+    # verify the base ref exists before degrading behavior on it
+    if (
+        not _sp.run(
+            ["git", "rev-parse", "--verify", "--quiet", base],
+            cwd=_ROOT,
+            capture_output=True,
+            check=False,
+        ).returncode
+        == 0
+    ):
+        print("ERROR: base ref '%s' not found; fetch or pass --base-ref <ref>." % base, file=sys.stderr)
+        raise SystemExit(2)
 
     def run(label, cmd):
         print(f"== {label} ==")
@@ -3760,15 +4733,13 @@ def cmd_preflight(args):
     print("preflight: OK")
 
 
-def main(argv=None):
-    _default_board_memo()
-    # Windows consoles default to a legacy code page, and the summaries print
-    # "≤" (d <= 12, weight ≤ 6). Without this the run dies in the final print,
-    # after the search and the verification have already succeeded.
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure") and (stream.encoding or "").lower().replace("-", "") != "utf8":
-            stream.reconfigure(encoding="utf-8", errors="replace")
+def build_parser():
+    """Return the command-line parser.
 
+    `main` parses with it; `submit-batch` parses each candidate's `submit`
+    argument list through it as well, so the per-code defaults live in one
+    place (issue #7449).
+    """
     p = argparse.ArgumentParser(
         prog="qldpc",
         description="qLDPC challenge submission tool",
@@ -3820,18 +4791,7 @@ def main(argv=None):
     s.add_argument("--name", default="")
     s.add_argument(
         "--family",
-        choices=[
-            "bivariate-bicycle",
-            "generalized-bicycle",
-            "2bga-coset",
-            "hypergraph-product",
-            "lifted-product",
-            "balanced-product",
-            "quantum-tanner",
-            "tile",
-            "topological",
-            "other",
-        ],
+        choices=list(FAMILY_CHOICES),
         help="construction family tag (a filter, not a ranking; track membership is computed from H and the layout)",
     )
     s.add_argument(
@@ -4038,6 +4998,122 @@ def main(argv=None):
         "Machine mode: pass --json for one record on stdout (errors carry a 'hint')."
     )
     s.set_defaults(func=cmd_submit)
+
+    sb = sub.add_parser(
+        "submit-batch",
+        help="dedup, gate, and file a batch of candidates, one independent PR per code",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=(
+            "The bulk path as one command (issue #7449). The candidates are "
+            "loaded, deduplicated inside the batch (same code, or a probable "
+            "permutation of one) and against the board, then each survivor is "
+            "run through `submit` with the shared flags and, with --open-pr, "
+            "filed as its own pull request from --base-ref. The batch gates every "
+            "survivor before it files any, and what it files is board-advancing, "
+            "of distance at least 2, and distinct in (n, k, d, w) and track cell "
+            "(issue #7564): a d = 1 placeholder is dropped, a declared point the "
+            "board already dominates is refused before its search, a candidate "
+            "another candidate of the batch dominates in its cell is dropped, and "
+            "a second code at the same (n, k, d, w) in the same cell is dropped "
+            "(AGENTS.md: one PR per frontier point). The record lists every "
+            "candidate with its status: filed, written, dry-run, duplicate, "
+            "parameter-tie, dominated, placeholder, refused (the gate or the "
+            "frontier rule), error, or unfiled (gated and written, but an "
+            "--open-pr failure stopped the batch before its PR). Exit 0 when "
+            "every candidate was filed, written, or dropped by the batch's own "
+            "rules; 1 otherwise."
+        ),
+        epilog=(
+            "Typical run (code tier only; circuits are added later with the circuit tools):\n"
+            "  ./qldpc submit-batch research/candidates/<run>/*.json --authors @handle \\\n"
+            "      --open-pr --json --summary-file batch.json\n"
+            "The accelerator pass runs at submit's own default; pass --fast-trials 0\n"
+            "only to file shallow claims knowingly (the PR body then says so)."
+        ),
+    )
+    sb.add_argument(
+        "candidates",
+        nargs="*",
+        help=".npz/.json candidates, directories of them, or globs; the kit's sidecar files "
+        "(*.verdict.json, *.recipe.json, ...) are skipped",
+    )
+    sb.add_argument(
+        "--manifest",
+        action="append",
+        default=[],
+        metavar="FILE",
+        help="a JSON list of candidate paths, or {'defaults': {...}, 'candidates': [...]} whose entries are a "
+        "path or {'path', and any of " + ", ".join(MANIFEST_KEYS) + "}; an entry's keys override the shared "
+        "flags for that candidate, and relative paths are taken against the manifest's directory (repeatable)",
+    )
+    sb.add_argument("--authors", nargs="+", required=True, help="one or more: @github-handle and/or 'First Last'")
+    sb.add_argument("--anonymous", action="store_true", help="as for submit")
+    sb.add_argument("--model", default="", help="as for submit; one value for the whole batch")
+    sb.add_argument("--harness", default="", help="as for submit; one value for the whole batch")
+    sb.add_argument("--construction", default="", help="as for submit; one value for the whole batch")
+    sb.add_argument("--family", default="", help="as for submit; one value for the whole batch")
+    sb.add_argument(
+        "--note-dir",
+        default="",
+        metavar="DIR",
+        help="DIR/<candidate file stem>.md is passed as --note-file when it exists; otherwise submit stages its stub",
+    )
+    sb.add_argument(
+        "--circuit",
+        action="store_true",
+        help="generate the circuit tier too (default: code tier only, --no-circuit, with circuits added later)",
+    )
+    sb.add_argument("--trials", type=int, default=20000, help="RIS trials for the distance witness search")
+    sb.add_argument(
+        "--fast-trials",
+        type=int,
+        default=2_000_000,
+        help="accelerator trials per side, submit's own default; 0 skips the pass "
+        "and the PR body says so (CI runs the accelerator at depth, so a shallow "
+        "claim is what it refutes)",
+    )
+    sb.add_argument("--seed", type=int, default=0)
+    sb.add_argument("--allow-non-frontier", action="store_true", help="as for submit")
+    sb.add_argument(
+        "--keep-wl-matches",
+        action="store_true",
+        help="file a candidate whose WL signature matches an earlier one in the batch "
+        "(a probable permutation) instead of dropping it as a duplicate",
+    )
+    sb.add_argument(
+        "--keep-parameter-ties",
+        action="store_true",
+        help="file a second code with the same (n, k, d, w) in the same track cell as one already filed in this batch",
+    )
+    sb.add_argument(
+        "--against-open-prs",
+        action="store_true",
+        help="also dedup against the codes in open pull requests (fetched with gh, cached by "
+        "research/kit/dedup_oracle.py)",
+    )
+    sb.add_argument(
+        "--open-pr-limit", type=int, default=200, help="open pull requests to index with --against-open-prs"
+    )
+    sb.add_argument("--out", default=os.path.join(_ROOT, "codes"))
+    sb.add_argument("--force", action="store_true", help="as for submit")
+    sb.add_argument("--dry-run", action="store_true", help="build and verify every candidate, write nothing")
+    sb.add_argument(
+        "--base-ref",
+        default="origin/main",
+        help="start every submission branch from this ref so the PRs are independent "
+        "(default origin/main; pass '' to branch from the checked-out commit)",
+    )
+    sb.add_argument(
+        "--open-pr", action="store_true", help="branch, commit, push, and open a PR for each filed candidate"
+    )
+    sb.add_argument("--summary-file", default="", metavar="PATH", help="also write the summary record to this path")
+    sb.add_argument(
+        "--json",
+        action="store_true",
+        help="print exactly one JSON record on stdout (per-candidate status, PR URLs, "
+        "counts) and move every step's prose to stderr",
+    )
+    sb.set_defaults(func=cmd_submit_batch)
 
     pf = sub.add_parser("preflight", help="run pre-submission checks (scope, ruff, family tag, board tests, prose)")
     pf.add_argument("--body-file", default="", help="PR body file to also run the prose check against")
@@ -4247,6 +5323,19 @@ def main(argv=None):
     b.set_defaults(func=cmd_brief)
 
     p.epilog = _json_epilog(sub)
+    return p
+
+
+def main(argv=None):
+    _default_board_memo()
+    # Windows consoles default to a legacy code page, and the summaries print
+    # "≤" (d <= 12, weight ≤ 6). Without this the run dies in the final print,
+    # after the search and the verification have already succeeded.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure") and (stream.encoding or "").lower().replace("-", "") != "utf8":
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+    p = build_parser()
     args = p.parse_args(argv)
     if getattr(args, "json", False):
         return _run_json(args)

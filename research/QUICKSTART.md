@@ -39,6 +39,9 @@ sessions stage there at once, so take a run directory from
 another session is about to write too, and pass the name through
 `coordination.unique_path(path, doc)`: `save_submission` refuses to write over
 a different candidate, and `unique_path` gives the second one its own name.
+Each shelf carries a `run.json` marker, and `research/kit/staging.py index` lists the
+shelves with their campaign, candidates, and verdicts; its `dedup` and `prune` remove
+byte-identical copies and empty shelves, dry run unless `--apply` is given.
 
 ## The loop
 
@@ -106,8 +109,12 @@ print(path)                                  # the recipe is kept beside the can
 uv run --extra research python research/kit/coordination.py gate <the path it printed>
 ```
 
-Exit 0 and `passed: true`, or it is not a find. The gate is the expensive step,
-so screen widely and spend it only on survivors.
+Exit 0 and `passed: true`, or it is not a find. After a pass the command also runs
+the staged trial ladder (2,000 to 2,000,000 trials) and exits 1 with
+`submittable: false` in the verdict file when a rung finds a logical lighter than
+the claim; the witness is kept there, so re-stage at the corrected distance rather
+than submitting. The gate is the expensive step, so screen widely and spend it
+only on survivors.
 
 Two of the gate's refusals cost nothing to make yourself: a direct sum (a
 stabilizer group in independent blocks on disjoint qubits) and a code the board
@@ -185,6 +192,7 @@ session; without one the work stays local.
 | exact confirmation for a standout | §6 |
 | what the gate catches and why | Pitfalls |
 | what a finished candidate looks like | Definition of done |
+| code-calculus: where it is found, how an entry becomes a `CodeState`, what is never exported | the docstring of `kit/calculus_bridge.py`, and its row in the Module reference |
 | every module in `research/kit` | Module reference |
 
 Submitting on a contributor's behalf is a different workflow with different

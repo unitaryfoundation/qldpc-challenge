@@ -40,7 +40,7 @@ imports its siblings by bare name (`from bb import build_bb`).
   thought — that is the surrogate fooling you, not a gate bug.
 
 ```
-uv run --extra research python research/kit/coordination.py gate candidate.json   # exit 0 iff passed
+uv run --extra research python research/kit/coordination.py gate candidate.json   # exit 0 iff passed and the deep ladder holds
 ```
 
 That is `verify/validate_candidate.py` run unchanged, with its verdict also written to
@@ -178,6 +178,17 @@ What is isolated, and the mechanics this repository already has for each:
   checkout that wrote them: a claim made from a worktree is not listed by `./qldpc targets`
   in another, so the orchestrator makes the cell claim from its own checkout and the workers
   make none.
+- **The staging index.** Every shelf `staging_dir()` creates carries a `run.json` marker
+  (`coordination.register_run`: host, pid, command line, commit, creation time), and a `Ledger`
+  that journals into the shelf stamps it with its campaign id (`QLDPC_CAMPAIGN` does the same
+  for a harness). `research/kit/staging.py index` reads the markers, the candidates, and the
+  verdicts under `research/candidates/` into one table, per shelf: campaign, candidates, gated,
+  passed, board-advancing, already on the board, duplicate files, size, and flags
+  (`unregistered`, `empty`, `no-campaign`). `dedup` lists the byte-identical candidates staged
+  twice (`coordination.content_digest`: same code, same claim, same witnesses) and on `--apply`
+  removes the copies with their sidecars, keeping the one with a verdict; `prune` removes shelves
+  that hold nothing but their marker. Nothing else is deleted: a staged candidate carries a
+  witness (issue #7552).
 - **The filename.** `coordination.unique_path(path, doc)` gives a second candidate with the
   same `[[n,k,d]]` its own name, and `save_submission` refuses to write over a different
   candidate at a path it is handed.
@@ -729,7 +740,16 @@ assembles; that manifest is what `qldpc reproduce --construction` re-derives the
 (`repro/144-12-12.json` is the worked example, and `submit.write_repro_manifest` is the writer).
 Without a recipe the manifest says `not_reproducible`, which is the honest default, not a
 failure; without a spec no manifest is written and `reproduce` derives its stages from the entry
-alone.
+alone. Before it writes anything, `kit/promote.py` runs the recipe round trip (issue #7443):
+the constructor must import under `research/kit`, every parameter that names a repository path
+must exist in the tree outside the gitignored directories and be committed (a submission PR
+carries only its own files, issue #3810, so a model file or a table goes in its own PR first), a
+`commit` field must be a hex commit that this repository has, and the recipe is run through
+`rebuild.py` and must rebuild the candidate's own code. A constructor that lives outside this
+repository (a planner, a solver) is pinned under the spec's `source` as `{repo, commit}`; the
+manifest then says `not_reproducible` and names that pin as the reproduction. The written
+manifest is validated against `schema/reproduction.schema.json`, and `research/test_promote.py`
+validates every committed one.
 
 For a small CSS candidate (n <= 90, screened d <= 8) try `escalation.exact_first(HX, HZ, d)`
 before the first deep rung: the certifier closes those in seconds, and `d =` beats a ladder's
@@ -891,7 +911,10 @@ What this means for a campaign:
   so a candidate that advanced the board at search time may not at submission time.
 - Within one batch, drop the candidates another candidate of the same batch dominates before
   any PR is opened; `frontier.within_batch(rows)` names them. Two PRs where one dominates the
-  other make a frontier claim only one of them can keep.
+  other make a frontier claim only one of them can keep. `./qldpc submit-batch` does this
+  itself (issue #7564): it gates every survivor before it files any, drops d = 1 placeholders
+  and batch-dominated candidates, keeps one code per (n, k, d, w) and track cell, and refuses
+  a declared point the board already dominates before spending its search.
 - A d-only gain still owes the matched-depth audit of 5b. Board-advancing does not discharge
   it, and the audit does not make a dominated code board-advancing.
 
@@ -1058,7 +1081,7 @@ something the next one should not have to re-learn.
 | File | What it gives you |
 |---|---|
 | `kit/css.py` | `compute_k`, `verify_css`, and the re-exported GF(2) core (`rref`, `rank`, `kernel_basis`, `logical_basis`, ...) shared with the verifier |
-| `kit/campaign.py` | `Ledger`, `load_campaign`, `write_summary`, `write_manifest`: the campaign contract and the **screening registry**. `Ledger.frontier_survivors` and `Ledger.non_frontier_survivors` split the validated rows into the ones a driver may promote and the dominated ones, each with its `dominated_by`; the summary counts both (section 5c, issue #5700). `record_screen` is what writes a screening depth and `record_verdict` what says how it ended: the two calls that make a run visible to the next session, and `record_negative(..., assumptions=, revisit_if=)` what makes a closed route reusable, read back by `./qldpc negatives` (issue #4233). Validates against `schema/campaign.schema.json` with `jsonschema`, a base dependency, so it runs under a bare `uv run`; see [`campaigns/README.md`](campaigns/README.md) |
+| `kit/campaign.py` | `Ledger`, `load_campaign`, `write_summary`, `write_manifest`: the campaign contract and the **screening registry**. `Ledger.frontier_survivors` and `Ledger.non_frontier_survivors` split the validated rows into the ones a driver may promote and the dominated ones, each with its `dominated_by`; the summary counts both (section 5c, issue #5700). `record_screen` is what writes a screening depth and `record_verdict` what says how it ended: the two calls that make a run visible to the next session, and `record_negative(..., assumptions=, revisit_if=)` what makes a closed route reusable, read back by `./qldpc negatives` (issue #4233). Validates against `schema/campaign.schema.json` with `jsonschema`, a base dependency, so it runs under a bare `uv run`; see [`campaigns/README.md`](campaigns/README.md). `discovery_block`, `Ledger.record_discovery`, and `check_parent_snapshot` pin a code-discovery campaign's parents to a board commit and record its funnel (issue #7445) |
 | `kit/gf2poly.py` | GF(2) polynomials as ints: `factor_squarefree` (x^m - 1 over GF(2), no sympy), `designed_divisor`, `sparse_multiples`, `cyclic_gb`, `designed_k`; the designed-divisor route behind `search.sample_cyclic_gb` (section 3c) |
 | `kit/bb.py` | `build_bb`, `poly_matrix`, `KNOWN` (known BB codes to start from) |
 | `kit/group_algebra.py` | `build_2bga` + group builders: `perm_group`, `cyclic_product`, `dihedral`, `metacyclic`, `sym`, `alt`; `small_group` reads a committed GAP SmallGroup table from `kit/groups/` (exported by `kit/groups/cayley_table.g`), `build_2bga_small_group` is its recipe form |
@@ -1067,13 +1090,15 @@ something the next one should not have to re-learn.
 | `kit/search.py` | `screen`, `screen_adaptive`, `pareto_frontier`, `update_leaderboard` (the funnel; `audit=` counts what the pre-pass dropped, `board=` sets how a board match is handled) + samplers: `sample_bb`, `sample_dihedral`, `sample_metacyclic`, `sample_kasai_affine` (all capped at check weight 8 by default), `sample_cyclic_gb` (designed k, check weight 24 to 32; section 3c) |
 | `kit/prescreen.py` | `block_structure`, `identity`, `board_index`, `lookup`, `prescreen`: the two refusals the gate makes before any distance work (a direct sum, a code the board holds) and the WL flag it admits with, decided with the verifier's own arithmetic against the gate's own board index (issue #3620). `preflight`, `describe_preflight`: the verifier's structural half on a packaged document, the checks the gate's verify step would fail it on, in the verifier's words and sorted into a fault in the code or in the document (issue #3616). Run on a staged file: `python research/kit/prescreen.py <path>` |
 | `kit/escalation.py` | `rung_brief`, `apply_verdict`, `append_journal`, `exact_first` (certify small CSS candidates before the first deep rung), `cc_first` and `exact_or_cc_first` (the connected-cluster pre-stage beyond the certifier's band, a screen that aims the ladder and never ends it; a no-op without the Qubitserf build) — the rung-boundary escalation gate (step 3b): deterministic ladder facts + fenced judgment-model verdict; advisory only, never repo evidence |
-| `kit/submit.py` | `make_submission`, `save_submission`, `validate`, `write_recipe`, `read_recipe` (the spec kept beside a staged candidate), `write_repro_manifest` (the `repro/<slug>.json` manifest for `qldpc reproduce`) |
+| `kit/submit.py` | `make_submission`, `save_submission`, `validate`, `write_recipe`, `read_recipe` (the spec kept beside a staged candidate), `write_repro_manifest` (the `repro/<slug>.json` manifest for `qldpc reproduce`), `construction_stage` and `external_source` (the manifest's construction stage from a spec, with a `{repo, commit}` pin for code outside the repository) |
 | `kit/circuit_search.py` | `search(slug, ...)`: the circuit-tier schedule search of section 7, over every applicable family of `research/circuit_autogen.py`, staging every attempt with its verdict and notes under `research/candidates/`, scoring by `d_circ` per basis (and LER with `--ler`); `verify/circuit_verify.py` is called, never edited |
 | `kit/rebuild.py` | runs a `{constructor, params}` recipe and prints the verifier's fingerprint; the construction stage of `qldpc reproduce` |
-| `kit/coordination.py` | `run_id`, `session_id`, `staging_dir`, `unique_path`, `validate_cached`: collision-safe staging and refutation reuse when several sessions run at once. `gate_and_record`, `PreflightFailure`, `quarantine`: the gate from a staged file, refused before it runs when the verifier's structural half would fail the document, with the verdict or the preflight report kept beside the candidate (issue #3616) (`session_id` is the shell a claim belongs to, `run_id` the process that wrote it). `claim`, `release`, `read_claim`, `live_claims`, `prune_claims`: advisory, expiring cell claims (`qldpc targets --claim`): a note to other sessions, never a lock, and never read by `verify/` |
-| `kit/promote.py` | `promote`, `promote_all`, `script_for`: the submission tail for a candidate the gate already passed. Renders `codes/<slug>.json`, `notes/<slug>.md`, the PR body, and `repro/<slug>.json` when the candidate was staged with a recipe, from one evidence record, runs the gate and `check_prose` in order, and returns one JSON report. Refuses a candidate the gate labels dominated unless `allow_non_frontier=True` (`--allow-non-frontier`) files it as a non-frontier record (section 5c). Writes files; never runs git or gh |
+| `kit/coordination.py` | `run_id`, `session_id`, `staging_dir`, `unique_path`, `validate_cached`: collision-safe staging and refutation reuse when several sessions run at once. `gate_and_record`, `PreflightFailure`, `quarantine`: the gate from a staged file, refused before it runs when the verifier's structural half would fail the document, with the verdict or the preflight report kept beside the candidate (issue #3616); `deep_verify`, `deep_ladder`: the staged trial ladder (2,000 to 2,000,000 trials) the gate command runs after a pass, recorded as `deep_verify` in the same file with `submittable: false` and the lighter witness when it tightens the claim (issue #7441; `--trials` caps it, `--no-deep` skips it) (`session_id` is the shell a claim belongs to, `run_id` the process that wrote it). `register_run`, `read_run`: the `run.json` marker of a staging shelf, written by `staging_dir` and stamped with the campaign id by `campaign.Ledger` (issue #7552). `claim`, `release`, `read_claim`, `live_claims`, `prune_claims`: advisory, expiring cell claims (`qldpc targets --claim`): a note to other sessions, never a lock, and never read by `verify/` |
+| `kit/promote.py` | `promote`, `promote_all`, `script_for`: the submission tail for a candidate the gate already passed. Renders `codes/<slug>.json`, `notes/<slug>.md`, the PR body, and `repro/<slug>.json` when the candidate was staged with a recipe, from one evidence record, runs the gate and `check_prose` in order, and returns one JSON report. Refuses a candidate the gate labels dominated unless `allow_non_frontier=True` (`--allow-non-frontier`) files it as a non-frontier record (section 5c), and a recipe that does not round-trip (`recipe_blockers`: the constructor must resolve, path and commit parameters must exist in the committed tree, and `rebuild.py` must rebuild the candidate's code; issue #7443). Writes files; never runs git or gh |
 | `kit/peer_audit.py` | `d_only_peers`, `blockers`, `load_audit`, `record`: the matched-depth peer audit a d-only gain owes (section 5b), as one rule for `kit/promote.py` and `./qldpc submit --peer-audit`; reads the record `research/audits/leader_audit.py pair --json-out` writes (issue #4236) |
-| `kit/frontier.py` | `dominators`, `blockers`, `body_line`, `within_batch`: the board-advancing rule as a refusal (section 5c), one module for `kit/promote.py` and `./qldpc submit`. `dominators` is the gate's cell filter and dominance test over board-shaped rows, `within_batch` the same over the candidates of one batch (issue #5700) |
+| `kit/frontier.py` | `dominators`, `blockers`, `body_line`, `within_batch`, `weight_class`: the board-advancing rule as a refusal (section 5c), one module for `kit/promote.py`, `./qldpc submit`, and `./qldpc submit-batch`. `dominators` is the gate's cell filter and dominance test over board-shaped rows, `within_batch` the same over the candidates of one batch (issues #5700, #7564), `weight_class` the verifier's thresholds for a row built from matrices |
+| `kit/bulk_preflight.py` | `preflight`, `classify`, `main`: the batch triage of several staged candidates at once, in order the accelerator check, duplicates inside the batch (`kit/dedup_submissions.py`'s rule), the gate through `coordination.gate_and_record`, then the reading of each verdict with `kit/frontier.within_batch` and `kit/peer_audit.blockers`; one status line per candidate and a JSON record (issue #7450) |
+| `kit/staging.py` | `index`, `scan_shelf`, `dedup`, `prune`, `main`: the index of the staging root from each shelf's `run.json` marker, the candidates and verdicts under it, the byte-identical duplicates across shelves (`coordination.content_digest`), the same-matrices variants (`matrix_key`), and the candidates already on the board; `dedup --apply` removes duplicate copies with their sidecars and `prune --apply` removes marker-only shelves, both logged to `.staging-actions.jsonl` at the root, and nothing else is deleted (issue #7552) |
 | `kit/distance.py` | `exact_distance` (MILP, `d=`), `sat_exact_distance` (SAT, `d=`), `decoder_distance` (BP+OSD), `weight_one_logical_exists`, `sat_lower_bound`, `sat_screen` (SAT-based lower-bound screening helpers), `qubitserf_screen`/`resolve_screen` (exact distance via the out-of-band Qubitserf build; a screen, never a certifier) — needs the `research` extra |
 | `kit/census_css.py` | exhaustive small CSS-code census up to qubit permutations and global X/Z swap, through n = 8 with the nauty canonicalizer (pynauty, in the `research` extra; n <= 6 without it); exact distance uses the trusted SAT certifier |
 | `kit/products.py` | classical combining products: `hypergraph_product`, `lifted_product`, `balanced_product` + a sampler each; the lifted/balanced ones cover the multi-block protographs `kit/lp_protograph.py` specializes |
@@ -1084,6 +1109,8 @@ something the next one should not have to re-learn.
 | `kit/phantom.py` | the phantom-code construction of arXiv:2609.16542 — `build_phantom_outer` and the rest of the three consolidated pieces |
 | `kit/gauss_law.py` | the quantum Gauss's law codes of arXiv:2608.00165 — `classical_gauss_law_1d`, `optimal_1d_multiplicities` (Theorem III.5's optimal duplication counts) and `quantum_gauss_law_1d`, the CSS code `[[N d(d+1)/2, N, d]]`; the family's `kd^2/n = 2d/(d+1)` is below 2 by construction, so it is a construction, not a board lead |
 | `kit/tensor_network.py` | the tensor-network codes of arXiv:2009.10329 — `glue` (Theorem 1's index contraction, done at the group level), the SWO08 `[[6,1,3]]` block and the `[[11,1,3]]` code it produces; the block is non-CSS and the paper's 7-qubit state is not abelian, so the family is not submittable |
+| `kit/parent_pool.py` | the parent-pool manifest for code-calculus consumers (issue #7440): `build(...)` exports the board as one JSON document, `schema_version` 1 against `kit/parent_pool.schema.json`, one record per entry with `n`, `k`, `d`, `w`, the classes, `checks` (so the record is the presentation `CodeState.from_challenge` takes), `checks_sha256`, the distance block with its certificate `tier` and `lower_bound`, and provenance; filters by parameters, family, locality, code type, tier, slug, and `since_commit` (entries added after a commit). CLI: `uv run python research/kit/parent_pool.py --n-max 200 --family bivariate-bicycle --out parents.json` |
+| `kit/calculus_bridge.py` | the code-calculus integration contract (issue #7444): `locate`/`load` find the checkout (an importable `machine` package, then `CODE_CALCULUS_PATH` or the older `CALCULUS`, then a sibling `code-calculus` or `code-calculus-dev` checkout) and `CalculusUnavailable` names every place searched; `state_from_entry` is `CodeState.from_challenge` on a CSS entry (dependent rows dropped, row spaces kept, a wrong declared `k` is `Malformed`), `ledger_from_entry` reads its witnesses as upper endpoints, `matrices_from_state` hands a child back to `kit/submit.make_submission` with no distance exported, and `binding_hash` checks that both repositories' `checks_sha256` agree. `research/test_calculus_bridge.py` is the smoke test; its code-calculus half is skipped without a checkout. Run on an entry: `uv run python research/kit/calculus_bridge.py codes/<slug>.json` |
 | `kit/coset_gap.py` | the coset two-block codes `Q_G^H(ahat, bhat)` of arXiv:2606.17268 — `build(ell, m, s, ahat, bhat)` assembles the check matrices inside GAP (`SmallGroup`, `Core`, `Normalizer`, `LeftCosets`, `Representative`), so no coset-representative convention is re-derived in Python; `PAPER_INSTANCES` transcribes all 29 published instances, and every one reproduces its stated (n, k) |
 | `local2d/planar.py` | fast greedy open-boundary builder, exact planar distance (scipy MILP), `grid_coordinates` for the bilayer layout |
 | `local2d/boundary_engine.py` | the general open-boundary construction (`build_planar`), `reduce_weights`, `graft_r1`/`graft_r1_safe` (qubit removal) |
