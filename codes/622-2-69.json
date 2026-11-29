@@ -6425,7 +6425,7 @@
     "seeds": [
      70394040
     ],
-    "tool": "the verify workflow's refutation gate on pull request 7435 (gate_changed.py RIS-fast pass), re-verified in GF(2)"
+    "tool": "gate_changed.py RIS-fast, PR 7435"
    }
   }
  },
