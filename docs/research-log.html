@@ -3,6 +3,35 @@
 <a class=back href="./">&larr; back to the board</a>
 <h1>Research log</h1>
 <p class=sub>The search behind the board: every submission ships a public research note (how the code was found, what was swept, what collapsed), and negative results land as stand-alone <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/fieldnotes">fieldnotes</a>. Newest first. See <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes">notes/</a> for the contract.</p>
+<section class=blk><h3>Code-calculus greedy campaigns: 112 board-advancing codes and pipeline lessons</h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; fieldnote &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details open><summary>note</summary><div class=notebody><h4>Summary</h4>
+<p>Ran two families of code-calculus greedy campaigns over the board:</p>
+<p>1. <b>Weight-shedding</b> (<code>objective=&quot;weight&quot;</code>, <code>rebase=True</code>) over 140 CSS parents: 23 gateable children, all 23 passed, 15 board-advancing (all d=1). 2. <b>Distance-raising</b> (<code>plan</code> with sector-targeted search, <code>sector_swap=True</code>) over 2D-local and unrestricted parents up to n=200: 1748+ gated, 105+ finds, 97 board-advancing (54 d=1, 41 d=2, 2 d=3).</p>
+<p>Across all runs this session, <b>112 distinct board-advancing codes</b> were found (57 d=1, 53 d=2, 2 d=3). Of these, 87 are mutually non-dominating and 83 are distinct in <code>(n,k,d,w,cell,board)</code>. Skipping d=1 leaves 12 distinct d&gt;1 candidates, all submitted.</p>
+<h4>What worked</h4>
+<ul>
+<li>Distance-raising greedy on 2D-local parents (n≤200) is the highest-yield</li>
+<p>path: 41 d=2 advances in weight-4/6/8 cells.</p>
+<li>Weight-shedding produces d=1 variants in thin weight cells (5 advances).</li>
+<li>Manual per-candidate PR submission (git + gh) is reliable; <code>submit-batch</code> is</li>
+<p>not, due to board-reload-per-candidate, prose-preflight on auto-staged stubs, and directory globs loading recipe/verdict files.</p>
+</ul>
+<h4>What did not work</h4>
+<ul>
+<li><b>New constructors</b> (pair-partition, PP-SCALE, nonabelian L-GROUP-ALGEBRA/</li>
+<p>L-LIFTED/L-BALANCED): 74 derived, 1 gated, 0 board-advancing (all disconnected or dominated).</p>
+<li><b>Layout provider</b> on small high-d codes: produced only <code>unrestricted</code></li>
+<p>layouts; no stricter-cell advances.</p>
+<li><b>Priced deletions</b>: 824 gated, 0 new board-advancing (net regression from</li>
+<p>board churn).</p>
+<li><b>Coset lifts</b>: first pilot failed on group-algebra input format; needs a</li>
+<p>smaller feasibility test before a campaign.</p>
+</ul>
+<h4>Pipeline issues opened</h4>
+<p>#7551, #7552, #7553, #7554, #7557, #7558, #7559, #7560, #7563, #7564, #7570, #7571, #7659 (qldpc-challenge); #737, #738, #739 (code-calculus-dev).</p>
+<h4>PRs opened</h4>
+<p>14 code PRs (11 d=2, 3 d=1) plus PR #7555 (campaign script fix).</p>
+<h4>Lessons</h4>
+<p>1. Validate the full submit→prose→PR path on one candidate before batching. 2. <code>submit-batch</code> needs: candidate-file filtering, upfront flag validation, informative prose errors, board loaded once, and a manifest input. 3. Campaign scripts must be version-gated against the code-calculus release. 4. Notes must be written (not auto-staged stubs) before <code>--open-pr</code>. 5. <code>provenance.model</code> must be set to the actual model string.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/fieldnotes/2026-11-29-code-calculus-greedy-campaigns.md">raw markdown</a></div></details></section>
 <section class=blk><h3><a href="codes/13-10-1.html">[[13,10,1]] — 13-10-1</a></h3><div class=kv style="color:var(--mut)">2026-11-28 &middot; submission note &middot; <a href="https://github.com/MathysRennela">@MathysRennela</a> &middot; Beam 1.0</div><details open><summary>note</summary><div class=notebody><h3>[[13,10,1]] — code-calculus greedy campaign candidate</h3>
 <h4>Direction &amp; hypothesis</h4>
 <p>Targeted a board-advancing entry in the weight-6, local-2d-bilayer track cell via the code-calculus greedy campaign.</p>
@@ -33,7 +62,7 @@
 <p>Rebuild from the check matrices (H_X, H_Z) in the submitted code JSON.</p>
 <h4>Benchmark comparison (optional, Tier B/C)</h4>
 <p>Not applicable.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/14-5-2.md">raw markdown</a></div></details></section>
-<section class=blk><h3><a href="codes/19-16-1.html">[[19,16,1]] — 19-16-1</a></h3><div class=kv style="color:var(--mut)">2026-11-28 &middot; submission note &middot; <a href="https://github.com/MathysRennela">@MathysRennela</a> &middot; Beam 1.0</div><details open><summary>note</summary><div class=notebody><h3>[[19,16,1]] — code-calculus greedy campaign candidate</h3>
+<section class=blk><h3><a href="codes/19-16-1.html">[[19,16,1]] — 19-16-1</a></h3><div class=kv style="color:var(--mut)">2026-11-28 &middot; submission note &middot; <a href="https://github.com/MathysRennela">@MathysRennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[19,16,1]] — code-calculus greedy campaign candidate</h3>
 <h4>Direction &amp; hypothesis</h4>
 <p>Targeted a board-advancing entry in the weight-8, unrestricted track cell via the code-calculus greedy campaign.</p>
 <h4>What was searched</h4>
