@@ -2,11 +2,13 @@
 
 This repo is a public, automatically verified leaderboard for quantum LDPC (qLDPC) codes.
 
-**Submitting a code?** Read [`SUBMIT.md`](SUBMIT.md) first — it is the compact, machine-oriented
-spec (one command, `--json` mode, pre-push checklist, common failure modes). The long-form
-rules below and in `CONTRIBUTING.md` are the source of truth; `SUBMIT.md` is the short view.
-The `verify/` stack machine-checks submissions; `research/` is a starter kit for constructing
-and searching for new codes.
+**Submitting a code?** [`SUBMIT.md`](SUBMIT.md) is the required read, and the only one: it
+carries every rule no tool enforces and names the refusal a tool makes for the rest. This
+file is the repository's working rules (tiers, workflows, autoresearch, worktrees),
+`CONTRIBUTING.md` is the long form, and `research/AUTORESEARCH.md` is the manual for finding
+codes; read a section of them when `SUBMIT.md` points at it (issue #7692). The `verify/`
+stack machine-checks submissions; `research/` is a starter kit for constructing and
+searching for new codes.
 
 ## The motto
 
@@ -150,7 +152,7 @@ are committed.
 
 **No code is a "find" until `verify/validate_candidate.py` returns `passed: true` for it.**
 Run it as `uv run --extra research python research/kit/coordination.py gate <path>`, which
-calls the gate unchanged and writes its verdict to `<path>.verdict.json` beside the candidate;
+calls the gate unchanged and writes its verdict to `<stem>.verdict.json` beside the candidate (the candidate's path with `.json` replaced);
 the gate script alone prints the verdict and keeps nothing. After a pass the command runs the
 staged trial ladder (2,000 to 2,000,000 accelerator trials) on the candidate and records every
 rung and the lightest logical it finds in the same file; a candidate the ladder tightens below
@@ -207,81 +209,11 @@ so someone can rewrite it. Do not mention the staging directory in submission pr
 you are explicitly explaining that it is forbidden as evidence; describe it as local staging
 output instead.
 
-Two more, same reason:
-
-- What you claim in the body must match the file in the diff. A distance is `upper_bound`
-  until a certificate says otherwise — do not call a witnessed bound "certified", and do
-  not put a distance in the filename that the JSON does not support.
-- Model attribution must be honest. `provenance.model` is `"human"` only when a person,
-  not a model, produced the code. If you do not know the exact model/version, omit the
-  field (or write `"unspecified"`) instead of claiming `"human"`; claiming `"human"` for
-  a model-produced code corrupts the board's model attribution and is treated as a
-  misattribution in review.
-- Delete the drafting scaffolding before asking for review: HTML comments, unticked
-  checklist boxes, session URLs. If a checklist box is not true, make it true or say why
-  (`qldpc submit` ticks the equivalence box itself when its board dedup finds nothing). The drafted body also carries parenthetical prompts (e.g. "(Name the
-  track and the existing entry this beats…)"): replace each with real content. Then run
-  `uv run python verify/check_prose.py --body-file <body.md> --files <changed .md files>`
-  locally; it must exit 0 before you request review.
-
-**Before pushing: run the worktree gate.** A passing local run of `check_prose.py` is not
-sufficient — it validates paths against your working tree, where uncommitted files exist.
-CI validates against the PR tree only, so citations to uncommitted files pass locally and
-fail remotely. Before every `git push` of a submission branch, run:
-
-```
-verify/prepush_prose_check.sh <pr-body.md>
-```
-
-Enable the repository's local hooks once per clone so the validator-integrity
-check runs on every commit (it fails in under a second if a critical file
-changed without re-pinning `verify/validator_manifest.json`):
-`git config core.hooksPath .githooks`.
-
-It re-runs the check inside a clean worktree of HEAD (committed content only), which fails
-exactly when CI would, and it runs the submission scope check first: a submission PR
-carries the entry, its note, and at most its `repro/<slug>.json` manifest, so a stray file
-under `research/` or a directory of run output under `repro/` is reported here rather than
-by CI (issue #3810). For the full pre-submission sweep (scope, ruff, family-tag consistency,
-board-marked tests, and prose) in one command, run `./qldpc preflight` (or
-`scripts/prepush_check.sh`) before that. It must exit 0 before the push. Treat this as part of pushing, not
-as an optional review step — the working-tree check proves nothing about what CI sees.
-
-**Agent self-check before staging or submitting.** These are the mistakes that have turned
-green local runs into red CI on submission PRs; verify each one before pushing:
-
-- **Family tag.** If `provenance.construction` names a family (pair-partition, bivariate
-  bicycle, generalized bicycle), `family` must carry that tag or a more specific one —
-  never `other`. `verify/test_family_tag_consistency.py` enforces this; the kit now infers
-  it in `submit.make_submission` and refuses a mismatch in `prescreen.preflight`.
-- **Code artifact shape.** A submission is one file, `codes/<slug>.json`. Never a directory
-  named `*.json`, never a nested path. `submit.save_submission` refuses a non-`.json` or
-  directory path.
-- **One concern per PR.** A code submission carries only `codes/` and `notes/`, plus
-  optionally its own `repro/<slug>.json` manifest. Kit modules, workflows, and verifier
-  changes go in their own PR first, so the citation resolves and the scope check stays green.
-- **Derived provenance after removals.** Deleting or renaming a code leaves
-  `research/provenance/derived.json` stale. Run
-  `uv run python research/derive_provenance.py --top-up` and commit the result in the same
-  PR. The weekly workflow repairs this on Monday, but until then every PR based on that
-  main inherits the red tests.
-
-In a fork, `origin` is the fork, and its `origin/main` is whatever the fork last synced,
-which is not what CI diffs against. The script uses `upstream/main` when an `upstream`
-remote exists and refuses to default to a fork's `origin/main` otherwise, so add the
-canonical repository as `upstream` (`git remote add upstream
-https://github.com/unitaryfoundation/qldpc-challenge.git && git fetch upstream`) or pass
-`BASE=<remote>/main`.
-
-A note named `<n>-<k>-<d>.md` must state its own `[[n,k,d]]` first. Follow
-`notes/TEMPLATE.md`; its sections are what a later searcher reads.
-
-**Attribution is checked, not assumed.** A fieldnote ADDED by a PR must credit
-the PR author's own GitHub handle in its frontmatter `author:` line — CI passes
-`--pr-author` to `check_prose.py` and fails on a missing or mismatched handle.
-Locally, reproduce it with
-`PR_AUTHOR=<your-login> verify/prepush_prose_check.sh <body.md>`. Modifying
-someone else's existing note is exempt.
+The rest of what a submission must get right is in `SUBMIT.md`, the required read: what the
+body may claim, model attribution, drafting scaffolding, the pre-push worktree gate, the
+family tag, the artifact shape, one concern per PR, derived provenance after a removal, the
+fork base, the note header, and fieldnote attribution. Each has a tool that refuses it and
+says why, and `SUBMIT.md` lists them by that refusal.
 
 ## Worktrees
 
@@ -327,6 +259,11 @@ This is a Tier 1 activity: see "Two tiers of change" above. An agent does not
 start it without an explicit human instruction naming the change, and never
 approves or merges autonomously. Re-pinning (step 3) is the instructed step
 that produces the reviewable manifest diff; it is not an approval.
+
+Enable the repository's local hooks once per clone so the validator-integrity
+check runs on every commit (it fails in under a second if a critical file
+changed without re-pinning `verify/validator_manifest.json`):
+`git config core.hooksPath .githooks`.
 
 - `verify/` is the trust anchor and is hash-pinned in CI (`verify/check_validator_integrity.py`).
   Changing it is deliberate. The checklist, in order (issue #4030):
