@@ -666,6 +666,30 @@ class Campaign:
 BUDGET_FIELDS = ("cpu_hours", "gpu_hours", "walltime_hours", "candidates_screened")
 
 
+def stamp_shelf(journal, campaign_id):
+    """Name the campaign in the run marker of the staging shelf ``journal`` sits on.
+
+    A journal under ``research/candidates/<run>/`` (at any depth) stamps
+    ``<run>/run.json`` with the campaign id, so the staging index can say
+    which campaign each shelf served (issue #7552). A journal anywhere else
+    (a test's temporary directory, a path outside the staging root) stamps
+    nothing. Returns the marker written, or None.
+    """
+    try:
+        import coordination
+    except ImportError:
+        return None
+    root = os.path.abspath(coordination.CANDIDATES)
+    rel = os.path.relpath(os.path.dirname(os.path.abspath(journal)), root)
+    top = rel.split(os.sep)[0]
+    if not top or top in (".", ".."):
+        return None
+    try:
+        return coordination.register_run(os.path.join(root, top), campaign_id=campaign_id)
+    except OSError:
+        return None
+
+
 class Ledger:
     """The running record of one campaign: what was spent, tried and found.
 
@@ -689,6 +713,8 @@ class Ledger:
     def __init__(self, campaign, *, journal=None, manifest=None, params=None):
         self.campaign = campaign
         self.journal = journal
+        if journal:
+            stamp_shelf(journal, campaign.id)
         self.manifest_path = manifest
         # Resolved run parameters: trials, ladder depth, seeds, workers, and
         # whatever else the executor actually invoked with. Recorded as given

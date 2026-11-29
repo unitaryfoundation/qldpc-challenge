@@ -96,6 +96,27 @@ def _pick(d, names):
     return None
 
 
+# The files the kit writes beside a staged candidate, which are not candidates
+# themselves: the gate's verdict and preflight report, the recipe spec
+# (research/kit/submit.py), a peer audit, an exact-first record, an
+# equivalence record, a witness, and a distance-search input (issue #7557).
+SIDECAR_SUFFIXES = (
+    ".verdict.json",
+    ".preflight.json",
+    ".recipe.json",
+    ".peer-audit.json",
+    ".exact_first.json",
+    ".equivalence.json",
+    ".witness.json",
+    ".input.json",
+)
+
+
+def _is_manifest(doc):
+    """Return True when a parsed JSON document is a candidate manifest rather than a candidate (issue #7571)."""
+    return isinstance(doc, list) or (isinstance(doc, dict) and "candidates" in doc and "checks" not in doc)
+
+
 def load_checks(path):
     """Return (HX, HZ, coords_or_None, draft_or_None).
 
@@ -110,6 +131,17 @@ def load_checks(path):
                 doc = json.load(f)
         except json.JSONDecodeError as e:
             raise SystemExit(f"{path}: not valid JSON ({e})")
+        if _is_manifest(doc):
+            raise SystemExit(
+                f"{path} is a candidate manifest, not a candidate; pass it as "
+                f"./qldpc submit-batch --manifest {path} (issue #7571)"
+            )
+        if not isinstance(doc, dict) or "n" not in doc or "checks" not in doc:
+            keys = sorted(doc)[:8] if isinstance(doc, dict) else type(doc).__name__
+            raise SystemExit(
+                f"{path}: not a candidate document (a candidate carries 'n' and 'checks'; found {keys}); "
+                "a gate verdict, recipe, or other sidecar file is not a candidate"
+            )
         n = doc["n"]
         coords = None
         if "locality" in doc:
@@ -2185,6 +2217,79 @@ def cmd_submit(args):
     return 0
 
 
+_PROSE_PROBLEM = re.compile(r"^  (?! )(.+?): (.+)$")
+_PROSE_OUTPUT_CAP = 4000  # characters of the checker's report kept in the record
+
+
+def _prose_preflight_error(returncode, output, files, body_file, note_out, note_stub, root):
+    """Return the error record for a failed prose pre-flight: which file failed, why, and where to fix it.
+
+    ``verify/check_prose.py`` reports each problem as ``  <label>: <why>``
+    over ``    <detail>``, the label being the file's path or ``PR body``.
+    Those are read back into ``problems``, and ``offending`` names the file
+    each label stands for, so a caller learns which of the note, the code, or
+    the drafted body to edit without parsing prose (issue #7559). The
+    checker's own report rides along as ``output`` either way, in case a
+    future format reads back as no problems at all.
+    """
+    problems, lines = [], output.splitlines()
+    for i, line in enumerate(lines):
+        m = _PROSE_PROBLEM.match(line)
+        if not m or line.startswith("  could not"):
+            continue
+        detail = lines[i + 1].strip() if i + 1 < len(lines) and lines[i + 1].startswith("    ") else ""
+        problems.append({"label": m.group(1), "problem": m.group(2), "detail": detail})
+    by_label = {rel: os.path.join(root, rel) for rel in files}
+    offending = []
+    for p in problems:
+        path = body_file if p["label"] == "PR body" else by_label.get(p["label"], p["label"])
+        p["file"] = path
+        if path not in offending:
+            offending.append(path)
+    if not offending:
+        hint = "read the checker's output above"
+    else:
+        hint = "edit " + ", ".join(offending)
+    if note_out and note_stub:
+        hint += (
+            f"; {note_out} is the stub submit staged: replace its TODO sections (notes/TEMPLATE.md) before re-running"
+        )
+    hint += ", then re-run with --open-pr"
+    text = output.strip()
+    if len(text) > _PROSE_OUTPUT_CAP:
+        text = text[:_PROSE_OUTPUT_CAP] + "\n... (truncated)"
+    return {
+        "stage": "prose-preflight",
+        "returncode": returncode,
+        "message": (
+            "verify/check_prose.py refused "
+            + (", ".join(offending) if offending else "the drafted body or staged files")
+            + (f": {problems[0]['problem']}" if problems else "")
+            + (f" (and {len(problems) - 1} more)" if len(problems) > 1 else "")
+            + "; no PR was opened"
+        ),
+        "offending": offending,
+        "problems": problems,
+        "body_file": body_file,
+        "note_path": note_out,
+        "note_stub": bool(note_stub),
+        "output": text,
+        "hint": hint,
+    }
+
+
+def _prose_preflight_text(err):
+    """Return a failed prose pre-flight as the lines a person reads: each offending file, its problems, the fix."""
+    lines = [f"prose pre-flight FAILED ({err['returncode']}); no PR was opened."]
+    for path in err["offending"]:
+        lines.append(f"  {path}:")
+        for p in err["problems"]:
+            if p["file"] == path:
+                lines.append(f"    - {p['problem']}" + (f" ({p['detail']})" if p["detail"] else ""))
+    lines.append(f"  fix: {err['hint']}")
+    return "\n".join(lines)
+
+
 def open_pr(
     slug,
     out,
@@ -2229,20 +2334,18 @@ def open_pr(
             ]
             if pr_author:
                 cmd += ["--pr-author", pr_author]
-            pre = subprocess.run(cmd, cwd=root, check=False)
+            # Captured, not inherited: the checker's report goes where this
+            # process's prose goes (stderr under --json, so the one record on
+            # stdout stays parseable) and into the error record (issue #7559).
+            pre = subprocess.run(cmd, cwd=root, check=False, capture_output=True, text=True)
+            output = (pre.stdout or "") + (pre.stderr or "")
+            if output.strip():
+                print(output.rstrip())
             if pre.returncode != 0:
-                print(
-                    f"\nprose pre-flight FAILED ({pre.returncode}); no PR "
-                    f"was opened. Fix the issues above (the drafted body is "
-                    f"at {body_file}) and re-run with --open-pr."
+                res["error"] = _prose_preflight_error(
+                    pre.returncode, output, files, body_file, note_out, bool(res.get("note_stub")), root
                 )
-                res["error"] = {
-                    "stage": "prose-preflight",
-                    "returncode": pre.returncode,
-                    "message": "the drafted body or staged files "
-                    "fail verify/check_prose.py; fix "
-                    "them and re-run with --open-pr",
-                }
+                print("\n" + _prose_preflight_text(res["error"]))
                 return 1
     add = ["git", "add", out] + ([note_out] if note_out else []) + ([circuits_dir] if circuits_dir else [])
     # --title/--body-file rather than --fill: the body is the filled-in
@@ -2405,25 +2508,112 @@ _BATCH_SUBMIT_KEYS = (
 )
 
 
-def _batch_paths(items):
-    """Expand files, directories, and globs into candidate paths, in the order given, without repeats."""
+def _batch_paths(items, skipped=None):
+    """Expand files, directories, and globs into candidate paths, in the order given, without repeats.
+
+    A sidecar the kit writes beside a candidate (:data:`SIDECAR_SUFFIXES`) is
+    not a candidate, whether a directory, a glob, or the argument list named
+    it, and is left out; with ``skipped`` a list, each one left out is
+    appended to it as ``{"path", "reason"}`` so the record says so (issue #7557).
+    """
     out = []
     for item in items:
         hits = sorted(glob.glob(item)) if any(ch in item for ch in "*?[") else [item]
         for hit in hits:
             if os.path.isdir(hit):
-                for name in sorted(os.listdir(hit)):
-                    if name.endswith((".json", ".npz")) and not name.endswith((".verdict.json", ".preflight.json")):
-                        out.append(os.path.join(hit, name))
+                out += [os.path.join(hit, name) for name in sorted(os.listdir(hit)) if name.endswith((".json", ".npz"))]
             else:
                 out.append(hit)
     seen, uniq = set(), []
     for path in out:
         key = os.path.abspath(path)
-        if key not in seen:
-            seen.add(key)
-            uniq.append(path)
+        if key in seen:
+            continue
+        seen.add(key)
+        suffix = next((s for s in SIDECAR_SUFFIXES if os.path.basename(path).endswith(s)), None)
+        if suffix is not None:
+            if skipped is not None:
+                skipped.append({"path": path, "reason": f"a {suffix} sidecar, not a candidate"})
+            continue
+        uniq.append(path)
     return uniq
+
+
+# What a manifest entry may set for its own candidate (issue #7571): the
+# submit flags that describe one code rather than the run. Anything the batch
+# shares (authors, trials, --open-pr, --base-ref) stays a command-line flag.
+MANIFEST_KEYS = ("note_file", "slug", "name", "notes", "construction", "family", "model", "harness", "peer_audit")
+_MANIFEST_FILE_KEYS = ("note_file", "peer_audit")  # resolved against the manifest's own directory
+
+
+def _batch_manifest(path):
+    """Read a candidate manifest; return ``[(candidate path, metadata), ...]`` in its order.
+
+    The manifest is a JSON list, or an object ``{"defaults": {...},
+    "candidates": [...]}``. Each entry is a candidate path, or an object with
+    ``path`` and any of :data:`MANIFEST_KEYS`; ``defaults`` applies to every
+    entry that does not set the key itself. A relative path (the candidate's,
+    ``note_file``, ``peer_audit``) is taken against the manifest's directory,
+    so a manifest staged beside its candidates works from any directory.
+    Raises SystemExit, a usage error, on any shape the batch could misread.
+    """
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except OSError as e:
+        raise SystemExit(f"--manifest {path}: {e.strerror or e}")
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"--manifest {path}: not valid JSON ({e})")
+    if isinstance(doc, dict):
+        unknown = sorted(set(doc) - {"defaults", "candidates"})
+        if unknown or not isinstance(doc.get("candidates"), list):
+            raise SystemExit(
+                f"--manifest {path}: an object manifest carries 'candidates' (a list) and optionally 'defaults'"
+                + (f"; unknown key(s) {unknown}" if unknown else "")
+            )
+        defaults, entries = doc.get("defaults") or {}, doc["candidates"]
+    elif isinstance(doc, list):
+        defaults, entries = {}, doc
+    else:
+        raise SystemExit(f"--manifest {path}: expected a JSON list of candidates or an object with 'candidates'")
+    if not isinstance(defaults, dict):
+        raise SystemExit(f"--manifest {path}: 'defaults' must be an object")
+    base = os.path.dirname(os.path.abspath(path))
+
+    def check(meta, where):
+        bad = sorted(set(meta) - set(MANIFEST_KEYS))
+        if bad:
+            raise SystemExit(
+                f"--manifest {path}: {where} sets {bad}, which a manifest entry cannot; "
+                f"allowed: {', '.join(MANIFEST_KEYS)}"
+            )
+        for key, value in meta.items():
+            if not isinstance(value, str):
+                raise SystemExit(f"--manifest {path}: {where} {key} must be a string, got {type(value).__name__}")
+        return {k: (os.path.join(base, v) if k in _MANIFEST_FILE_KEYS and v else v) for k, v in meta.items()}
+
+    defaults = check(defaults, "defaults")
+    out = []
+    for i, item in enumerate(entries):
+        entry = {"path": item} if isinstance(item, str) else item
+        if not isinstance(entry, dict) or not isinstance(entry.get("path"), str) or not entry["path"]:
+            raise SystemExit(f"--manifest {path}: candidates[{i}] must be a path or an object with a 'path'")
+        meta = check({k: v for k, v in entry.items() if k != "path"}, f"candidates[{i}]")
+        out.append((os.path.join(base, entry["path"]), {**defaults, **meta}))
+    if not out:
+        raise SystemExit(f"--manifest {path}: lists no candidates")
+    return out
+
+
+def _batch_args_for(args, path):
+    """Return the batch's flags as one candidate sees them: the shared flags with its manifest entry on top."""
+    meta = (getattr(args, "manifest_meta", None) or {}).get(os.path.abspath(path))
+    if not meta:
+        return args
+    merged = argparse.Namespace(**vars(args))
+    for key, value in meta.items():
+        setattr(merged, key, value)
+    return merged
 
 
 def _batch_identity(HX, HZ, draft):
@@ -2568,7 +2758,8 @@ def _batch_index(args):
 
 
 def _batch_submit_argv(args, path):
-    """Return the `submit` argument list for one candidate of the batch."""
+    """Return the `submit` argument list for one candidate of the batch, its manifest entry applied."""
+    args = _batch_args_for(args, path)
     argv = [
         "submit",
         path,
@@ -2593,11 +2784,13 @@ def _batch_submit_argv(args, path):
     for flag in ("anonymous", "allow_non_frontier", "force"):
         if getattr(args, flag, False):
             argv.append("--" + flag.replace("_", "-"))
-    for flag in ("model", "harness", "construction", "family"):
+    for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit"):
         value = getattr(args, flag, "")
         if value:
-            argv += ["--" + flag, value]
-    if args.note_dir:
+            argv += ["--" + flag.replace("_", "-"), value]
+    if getattr(args, "note_file", ""):
+        argv += ["--note-file", args.note_file]
+    elif args.note_dir:
         stem = os.path.splitext(os.path.basename(path))[0]
         note = os.path.join(args.note_dir, stem + ".md")
         if os.path.exists(note):
@@ -2684,6 +2877,9 @@ def _batch_table(rows):
             err = row.get("error") or {}
             what = f"{err.get('stage', 'error')}: {err.get('message', '')}"[:160]
         lines.append(f"  {row['status']:<14} {row['path']}  {what}")
+        err = row.get("error") or {}
+        if err.get("stage") == "prose-preflight":  # the file, the problem, and the fix, not just "fix them"
+            lines += ["      " + line for line in _prose_preflight_text(err).splitlines()[1:]]
     return "\n".join(lines)
 
 
@@ -2695,9 +2891,26 @@ def cmd_submit_batch(args):
     res["stage"] = "load"
     args.authors = validate_authors(args.authors, args.anonymous)
     validate_batch_flags(args)
-    paths = _batch_paths(args.candidates)
+    items, args.manifest_meta = list(args.candidates), {}
+    for manifest in args.manifest:
+        for path, meta in _batch_manifest(manifest):
+            items.append(path)
+            if meta:
+                args.manifest_meta[os.path.abspath(path)] = meta
+    if not items:
+        raise SystemExit("submit-batch: name candidates (files, directories, globs) or pass --manifest FILE")
+    skipped = []
+    paths = _batch_paths(items, skipped)
+    res["skipped"] = skipped
     if not paths:
-        raise SystemExit("submit-batch: no candidate files (.npz or .json) found in " + ", ".join(args.candidates))
+        where = ", ".join(list(args.candidates) + [f"--manifest {m}" for m in args.manifest])
+        raise SystemExit("submit-batch: no candidate files (.npz or .json) found in " + where)
+    for path in paths:  # a manifest's per-candidate flags are refused up front, as the shared ones are
+        if os.path.abspath(path) in args.manifest_meta:
+            try:
+                validate_batch_flags(_batch_args_for(args, path))
+            except SystemExit as e:
+                raise SystemExit(f"{path} (from --manifest): {e.code}")
     quiet = contextlib.redirect_stdout(sys.stderr) if args.json else contextlib.nullcontext()
     say = (lambda msg: print(msg, file=sys.stderr, flush=True)) if args.json else (lambda msg: print(msg, flush=True))
 
@@ -2705,6 +2918,8 @@ def cmd_submit_batch(args):
     rows, loaded = [], []
     for path in paths:
         row = {"path": path, "status": None}
+        if os.path.abspath(path) in args.manifest_meta:
+            row["manifest"] = args.manifest_meta[os.path.abspath(path)]
         rows.append(row)
         try:
             HX, HZ, coords, draft = load_checks(path)
@@ -2721,7 +2936,10 @@ def cmd_submit_batch(args):
         if isinstance(draft, dict):
             row["claimed"] = {"k": claim["k"], "d": claim["d"], "w": claim["w"]}
         loaded.append((row, ident, claim))
-    say(f"submit-batch: {len(paths)} candidate(s), {len(loaded)} loaded")
+    say(
+        f"submit-batch: {len(paths)} candidate(s), {len(loaded)} loaded"
+        + (f", {len(skipped)} sidecar file(s) skipped" if skipped else "")
+    )
 
     # 2. dedup inside the batch (same code first, then probable permutations), then against the board
     res["stage"] = "dedup"
@@ -2877,7 +3095,7 @@ def cmd_submit_batch(args):
             continue
         with quiet:
             rc = open_pr(
-                slug,
+                row["slug"],
                 rec["code_path"],
                 rec.get("note_path"),
                 rec.get("title"),
@@ -2918,14 +3136,23 @@ def cmd_submit_batch(args):
     bad = [row for row in rows if row["status"] not in BATCH_OK]
     if stopped:
         unfiled = [p for row in rows for p in row.get("unfiled_files", [])]
+        failed = next(row for row in rows if row["status"] == "error" and row.get("unfiled_files"))
+        cause = failed.get("error") or {}
         res["error"] = {
             "stage": "open-pr",
-            "message": "a pull request could not be opened; the batch stopped so the next PR would not carry "
-            "the files already written",
+            "message": f"a pull request could not be opened for {failed['path']} "
+            f"({cause.get('stage', 'open-pr')}: {cause.get('message', '')}); the batch stopped so the next PR "
+            "would not carry the files already written",
+            "candidate": failed["path"],
+            "cause": cause,
             "unfiled_files": unfiled,
-            "hint": "finish that candidate's steps by hand (its error names the command), then re-run the batch "
-            "on the candidates marked unfiled: they are gated and written, and the same code re-gates as a "
-            "revision of its own file",
+            "hint": (
+                f"{failed['path']}: {cause['hint']}; "
+                if cause.get("hint")
+                else "finish that candidate's steps by hand (its error names the command); "
+            )
+            + "then re-run the batch on the candidates marked unfiled: they are gated and written, and the same "
+            "code re-gates as a revision of its own file",
         }
     elif bad:
         res["error"] = {
@@ -4804,7 +5031,21 @@ def build_parser():
             "only to file shallow claims knowingly (the PR body then says so)."
         ),
     )
-    sb.add_argument("candidates", nargs="+", help=".npz/.json candidates, directories of them, or globs")
+    sb.add_argument(
+        "candidates",
+        nargs="*",
+        help=".npz/.json candidates, directories of them, or globs; the kit's sidecar files "
+        "(*.verdict.json, *.recipe.json, ...) are skipped",
+    )
+    sb.add_argument(
+        "--manifest",
+        action="append",
+        default=[],
+        metavar="FILE",
+        help="a JSON list of candidate paths, or {'defaults': {...}, 'candidates': [...]} whose entries are a "
+        "path or {'path', and any of " + ", ".join(MANIFEST_KEYS) + "}; an entry's keys override the shared "
+        "flags for that candidate, and relative paths are taken against the manifest's directory (repeatable)",
+    )
     sb.add_argument("--authors", nargs="+", required=True, help="one or more: @github-handle and/or 'First Last'")
     sb.add_argument("--anonymous", action="store_true", help="as for submit")
     sb.add_argument("--model", default="", help="as for submit; one value for the whole batch")
