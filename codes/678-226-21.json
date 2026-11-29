@@ -7240,55 +7240,53 @@
   ]
  },
  "distance": {
-  "d": 32,
+  "d": 21,
   "P": {
-   "value": 32,
+   "value": 21,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     24,
-     38,
-     57,
-     60,
-     84,
-     86,
-     95,
-     100,
-     116,
-     118,
-     127,
+     45,
+     62,
      132,
-     187,
-     198,
-     207,
-     221,
-     233,
-     273,
-     275,
-     277,
-     291,
-     324
+     206,
+     226,
+     381,
+     390,
+     405,
+     503,
+     650
     ],
     "Z": [
-     46,
-     60,
-     62,
-     65,
-     69,
-     80,
-     84,
-     98,
-     258,
-     271,
-     277,
-     291,
-     300,
-     333
+     10,
+     78,
+     95,
+     127,
+     172,
+     223,
+     292,
+     307,
+     379,
+     381,
+     405,
+     414,
+     507
+    ]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-11-29",
+    "found_at_samples": 354126,
+    "tool": "verify/gf2_fast distance_rand_witness, pair depth 16",
+    "seeds": [
+     1648909622
     ]
    }
   }
  },
- "name": "[[678,226,32]] 4x6 mirror-fold CPM pair-partition, w=10, P=113",
+ "name": "[[678,226,21]] 4x6 mirror-fold CPM pair-partition, w=10, P=113",
  "provenance": {
   "authors": [
    "@metaspartan"
@@ -7302,6 +7300,6 @@
   ],
   "date": "2026-11-27",
   "novelty": "new_parameters",
-  "notes": "Verified across all 20 3-block subcodes (400,000 Stern trials), all 15 4-block subcodes (60,000 Stern trials), 50,000 full block-aligned Stern trials (best_w=40), and 30,000 full uniform Stern trials (best_w=84). Prime P=113 guarantees no proper nontrivial cyclic orbit-fold subgroups."
+  "notes": "Verified across all 20 3-block subcodes (400,000 Stern trials), all 15 4-block subcodes (60,000 Stern trials), 50,000 full block-aligned Stern trials (best_w=40), and 30,000 full uniform Stern trials (best_w=84). Prime P=113 guarantees no proper nontrivial cyclic orbit-fold subgroups. Distance revision 2026-11-29 (witness by @FarLab): P side 32 -> 21 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 16), 354,126 trials per side, seed 1648909622)."
  }
 }
