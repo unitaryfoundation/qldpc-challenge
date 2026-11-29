@@ -1,28 +1,28 @@
 {
-  "verified_codes": 4049,
-  "css_codes": 3608,
-  "stabilizer_codes": 441,
+  "verified_codes": 4059,
+  "css_codes": 3617,
+  "stabilizer_codes": 442,
   "certified_exact": 2827,
   "tracks": 12,
   "best_kd2_over_n": 1380.29,
   "best_geometric_efficiency": 1.7555,
   "provenance": {
+    "no_match": 2547,
     "literature": 489,
-    "no_match": 2548,
     "parameters_only": 421,
-    "not_derived": 150,
+    "not_derived": 160,
     "method": "isomorphism against the literature index",
     "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs"
   },
   "novelty": {
-    "unknown": 2969,
+    "unknown": 2979,
     "known_parameters": 980,
     "new_parameters": 100
   },
   "novelty_audited": 1080,
   "board_screen": {
     "distinct": 2398,
-    "not_screened": 1173,
+    "not_screened": 1182,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
@@ -30,25 +30,25 @@
   },
   "family_concentration": {
     "global": {
-      "records": 1724,
-      "families": 16,
-      "untagged": 476,
-      "untagged_share": 0.276,
+      "records": 1733,
+      "families": 17,
+      "untagged": 480,
+      "untagged_share": 0.277,
       "top": [
         {
           "family": "generalized-bicycle",
           "records": 519,
-          "share": 0.301
+          "share": 0.299
         },
         {
           "family": "bivariate-bicycle",
-          "records": 181,
-          "share": 0.105
+          "records": 184,
+          "share": 0.106
         }
       ],
-      "top1_share": 0.301,
+      "top1_share": 0.299,
       "top2_share": 0.406,
-      "hhi": 0.117
+      "hhi": 0.116
     },
     "cells": {
       "local-2d-bilayer~weight-4": {
@@ -316,26 +316,26 @@
         "moved": true
       },
       "unrestricted~weight-4": {
-        "records": 240,
+        "records": 241,
         "families": 8,
-        "untagged": 50,
-        "untagged_share": 0.208,
+        "untagged": 51,
+        "untagged_share": 0.212,
         "top": [
           {
             "family": "local-2d-single",
             "records": 83,
-            "share": 0.346
+            "share": 0.344
           },
           {
             "family": "topological",
             "records": 81,
-            "share": 0.338
+            "share": 0.336
           }
         ],
-        "top1_share": 0.346,
-        "top2_share": 0.683,
-        "hhi": 0.237,
-        "members": 442,
+        "top1_share": 0.344,
+        "top2_share": 0.68,
+        "hhi": 0.235,
+        "members": 443,
         "leader": {
           "slug": "100-2-10-c",
           "family": "topological",
@@ -349,26 +349,26 @@
         "moved": false
       },
       "unrestricted~weight-6": {
-        "records": 622,
-        "families": 14,
-        "untagged": 134,
-        "untagged_share": 0.215,
+        "records": 626,
+        "families": 15,
+        "untagged": 137,
+        "untagged_share": 0.219,
         "top": [
           {
             "family": "generalized-bicycle",
             "records": 131,
-            "share": 0.211
+            "share": 0.209
           },
           {
             "family": "topological",
             "records": 101,
-            "share": 0.162
+            "share": 0.161
           }
         ],
-        "top1_share": 0.211,
-        "top2_share": 0.373,
-        "hhi": 0.101,
-        "members": 1326,
+        "top1_share": 0.209,
+        "top2_share": 0.371,
+        "hhi": 0.1,
+        "members": 1330,
         "leader": {
           "slug": "938-134-16",
           "family": "pair-partition-cpm",
@@ -382,30 +382,30 @@
         "moved": true
       },
       "unrestricted~weight-8": {
-        "records": 1110,
-        "families": 14,
-        "untagged": 250,
-        "untagged_share": 0.225,
+        "records": 1119,
+        "families": 15,
+        "untagged": 254,
+        "untagged_share": 0.227,
         "top": [
           {
             "family": "generalized-bicycle",
             "records": 287,
-            "share": 0.259
+            "share": 0.256
           },
           {
             "family": "bivariate-bicycle",
-            "records": 140,
-            "share": 0.126
+            "records": 143,
+            "share": 0.128
           }
         ],
-        "top1_share": 0.259,
-        "top2_share": 0.385,
-        "hhi": 0.107,
-        "members": 2488,
+        "top1_share": 0.256,
+        "top2_share": 0.384,
+        "hhi": 0.106,
+        "members": 2497,
         "leader": {
-          "slug": "994-142-40",
+          "slug": "996-166-36",
           "family": "pair-partition-cpm",
-          "eff": 228.571
+          "eff": 216.0
         },
         "incumbent": {
           "slug": "584-150-18",
@@ -415,26 +415,26 @@
         "moved": false
       },
       "unrestricted~weight-any": {
-        "records": 1724,
-        "families": 16,
-        "untagged": 476,
-        "untagged_share": 0.276,
+        "records": 1733,
+        "families": 17,
+        "untagged": 480,
+        "untagged_share": 0.277,
         "top": [
           {
             "family": "generalized-bicycle",
             "records": 519,
-            "share": 0.301
+            "share": 0.299
           },
           {
             "family": "bivariate-bicycle",
-            "records": 181,
-            "share": 0.105
+            "records": 184,
+            "share": 0.106
           }
         ],
-        "top1_share": 0.301,
+        "top1_share": 0.299,
         "top2_share": 0.406,
-        "hhi": 0.117,
-        "members": 3608,
+        "hhi": 0.116,
+        "members": 3617,
         "leader": {
           "slug": "682-140-82",
           "family": "generalized-bicycle",
@@ -461,6 +461,6 @@
     "caveat": "family is the one self-declared label on an entry, filterable and never ranked, so these shares measure the declared tag, not a property recovered from H; the derived provenance buckets are the computed axis wherever they cover an entry"
   },
   "best_kd2_over_n_w6": 36.5714,
-  "best_kd2_over_n_w8": 228.571,
+  "best_kd2_over_n_w8": 216.0,
   "best_kd2_over_n_w12": 611.273
 }

@@ -3,7 +3,137 @@
 <a class=back href="./">&larr; back to the board</a>
 <h1>Research log</h1>
 <p class=sub>The search behind the board: every submission ships a public research note (how the code was found, what was swept, what collapsed), and negative results land as stand-alone <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/fieldnotes">fieldnotes</a>. Newest first. See <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes">notes/</a> for the contract.</p>
-<section class=blk><h3>Code-calculus greedy campaigns: 112 board-advancing codes and pipeline lessons</h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; fieldnote &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details open><summary>note</summary><div class=notebody><h4>Summary</h4>
+<section class=blk><h3><a href="codes/10-2-3-c.html">[[10,2,3]] — 10-2-3-c</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details open><summary>note</summary><div class=notebody><h3>[[10,2,3]] — bbga code found by automated search</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Aimed at the  weight-4 unrestricted CSS track cell using the bbga family, which the surrogate screen flagged as non-dominated against the current board.</p>
+<h4>What was searched</h4>
+<p>Random bbga candidates were generated and screened with the repository surrogate at increasing trial counts, then filtered against the board for (n, k, d, w) dominance. Survivors were packaged with research/kit/submit.make_submission and validated with research/kit/coordination.gate, including the staged trial ladder.</p>
+<h4>Evidence trail</h4>
+<p>The submitted code has n=10, k=2, claimed d=3, max check weight 4. Both X and Z sector distances are witness-backed upper bounds of weight 3; the trusted gate reported passed=true and board_advancing=true. No lighter logical was found in the refutation search.</p>
+<h4>Dead ends</h4>
+<p>Most random draws were either duplicates or Weisfeiler-Leman equivalents of board entries, or were dominated in their track cell. Metacyclic candidates in particular frequently passed the gate but were not board-advancing.</p>
+<h4>Tools</h4>
+<p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Kit modules: search, submit, coordination. Accelerator: gf2_fast.</p>
+<h4>Reproduction</h4>
+<p>Rebuild from the staged candidate&#x27;s parameters (family bbga); the exact (l, m, A, B) / (n, k, r, a, b) / group supports are recorded in the candidate file and its recipe sidecar in the staging directory.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/10-2-3-c.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/112-2-16-b.html">[[112,2,16]] — 112-2-16-b</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details open><summary>note</summary><div class=notebody><h3>[[112,2,16]] — bb code found by automated search</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Aimed at the  weight-8 unrestricted CSS track cell using the bb family, which the surrogate screen flagged as non-dominated against the current board.</p>
+<h4>What was searched</h4>
+<p>Random bb candidates were generated and screened with the repository surrogate at increasing trial counts, then filtered against the board for (n, k, d, w) dominance. Survivors were packaged with research/kit/submit.make_submission and validated with research/kit/coordination.gate, including the staged trial ladder.</p>
+<h4>Evidence trail</h4>
+<p>The submitted code has n=112, k=2, claimed d=16, max check weight 8. Both X and Z sector distances are witness-backed upper bounds of weight 16; the trusted gate reported passed=true and board_advancing=true. No lighter logical was found in the refutation search.</p>
+<h4>Dead ends</h4>
+<p>Most random draws were either duplicates or Weisfeiler-Leman equivalents of board entries, or were dominated in their track cell. Metacyclic candidates in particular frequently passed the gate but were not board-advancing.</p>
+<h4>Tools</h4>
+<p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Kit modules: search, submit, coordination. Accelerator: gf2_fast.</p>
+<h4>Reproduction</h4>
+<p>Rebuild from the staged candidate&#x27;s parameters (family bb); the exact (l, m, A, B) / (n, k, r, a, b) / group supports are recorded in the candidate file and its recipe sidecar in the staging directory.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/112-2-16-b.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/12-2-4-c.html">[[12,2,4]] — 12-2-4-c</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details open><summary>note</summary><div class=notebody><h3>[[12,2,4]] — bbga code found by automated search</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Aimed at the  weight-6 unrestricted CSS track cell using the bbga family, which the surrogate screen flagged as non-dominated against the current board.</p>
+<h4>What was searched</h4>
+<p>Random bbga candidates were generated and screened with the repository surrogate at increasing trial counts, then filtered against the board for (n, k, d, w) dominance. Survivors were packaged with research/kit/submit.make_submission and validated with research/kit/coordination.gate, including the staged trial ladder.</p>
+<h4>Evidence trail</h4>
+<p>The submitted code has n=12, k=2, claimed d=4, max check weight 6. Both X and Z sector distances are witness-backed upper bounds of weight 4; the trusted gate reported passed=true and board_advancing=true. No lighter logical was found in the refutation search.</p>
+<h4>Dead ends</h4>
+<p>Most random draws were either duplicates or Weisfeiler-Leman equivalents of board entries, or were dominated in their track cell. Metacyclic candidates in particular frequently passed the gate but were not board-advancing.</p>
+<h4>Tools</h4>
+<p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Kit modules: search, submit, coordination. Accelerator: gf2_fast.</p>
+<h4>Reproduction</h4>
+<p>Rebuild from the staged candidate&#x27;s parameters (family bbga); the exact (l, m, A, B) / (n, k, r, a, b) / group supports are recorded in the candidate file and its recipe sidecar in the staging directory.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/12-2-4-c.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/16-4-4-b.html">[[16,4,4]] — 16-4-4-b</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[16,4,4]] — bbga code found by automated search</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Aimed at the  weight-6 unrestricted CSS track cell using the bbga family, which the surrogate screen flagged as non-dominated against the current board.</p>
+<h4>What was searched</h4>
+<p>Random bbga candidates were generated and screened with the repository surrogate at increasing trial counts, then filtered against the board for (n, k, d, w) dominance. Survivors were packaged with research/kit/submit.make_submission and validated with research/kit/coordination.gate, including the staged trial ladder.</p>
+<h4>Evidence trail</h4>
+<p>The submitted code has n=16, k=4, claimed d=4, max check weight 6. Both X and Z sector distances are witness-backed upper bounds of weight 4; the trusted gate reported passed=true and board_advancing=true. No lighter logical was found in the refutation search.</p>
+<h4>Dead ends</h4>
+<p>Most random draws were either duplicates or Weisfeiler-Leman equivalents of board entries, or were dominated in their track cell. Metacyclic candidates in particular frequently passed the gate but were not board-advancing.</p>
+<h4>Tools</h4>
+<p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Kit modules: search, submit, coordination. Accelerator: gf2_fast.</p>
+<h4>Reproduction</h4>
+<p>Rebuild from the staged candidate&#x27;s parameters (family bbga); the exact (l, m, A, B) / (n, k, r, a, b) / group supports are recorded in the candidate file and its recipe sidecar in the staging directory.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/16-4-4-b.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/24-16-2-c.html">[[24,16,2]] — 24-16-2-c</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[24,16,2]] — bbga code found by automated search</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Aimed at the  weight-8 unrestricted CSS track cell using the bbga family, which the surrogate screen flagged as non-dominated against the current board.</p>
+<h4>What was searched</h4>
+<p>Random bbga candidates were generated and screened with the repository surrogate at increasing trial counts, then filtered against the board for (n, k, d, w) dominance. Survivors were packaged with research/kit/submit.make_submission and validated with research/kit/coordination.gate, including the staged trial ladder.</p>
+<h4>Evidence trail</h4>
+<p>The submitted code has n=24, k=16, claimed d=2, max check weight 8. Both X and Z sector distances are witness-backed upper bounds of weight 2; the trusted gate reported passed=true and board_advancing=true. No lighter logical was found in the refutation search.</p>
+<h4>Dead ends</h4>
+<p>Most random draws were either duplicates or Weisfeiler-Leman equivalents of board entries, or were dominated in their track cell. Metacyclic candidates in particular frequently passed the gate but were not board-advancing.</p>
+<h4>Tools</h4>
+<p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Kit modules: search, submit, coordination. Accelerator: gf2_fast.</p>
+<h4>Reproduction</h4>
+<p>Rebuild from the staged candidate&#x27;s parameters (family bbga); the exact (l, m, A, B) / (n, k, r, a, b) / group supports are recorded in the candidate file and its recipe sidecar in the staging directory.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/24-16-2-c.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/24-4-5-b.html">[[24,4,5]] — 24-4-5-b</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[24,4,5]] — bb code found by automated search</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Aimed at the  weight-8 unrestricted CSS track cell using the bb family, which the surrogate screen flagged as non-dominated against the current board.</p>
+<h4>What was searched</h4>
+<p>Random bb candidates were generated and screened with the repository surrogate at increasing trial counts, then filtered against the board for (n, k, d, w) dominance. Survivors were packaged with research/kit/submit.make_submission and validated with research/kit/coordination.gate, including the staged trial ladder.</p>
+<h4>Evidence trail</h4>
+<p>The submitted code has n=24, k=4, claimed d=5, max check weight 8. Both X and Z sector distances are witness-backed upper bounds of weight 5; the trusted gate reported passed=true and board_advancing=true. No lighter logical was found in the refutation search.</p>
+<h4>Dead ends</h4>
+<p>Most random draws were either duplicates or Weisfeiler-Leman equivalents of board entries, or were dominated in their track cell. Metacyclic candidates in particular frequently passed the gate but were not board-advancing.</p>
+<h4>Tools</h4>
+<p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Kit modules: search, submit, coordination. Accelerator: gf2_fast.</p>
+<h4>Reproduction</h4>
+<p>Rebuild from the staged candidate&#x27;s parameters (family bb); the exact (l, m, A, B) / (n, k, r, a, b) / group supports are recorded in the candidate file and its recipe sidecar in the staging directory.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/24-4-5-b.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/24-8-3-d.html">[[24,8,3]] — 24-8-3-d</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[24,8,3]] — bbga code found by automated search</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Aimed at the  weight-6 unrestricted CSS track cell using the bbga family, which the surrogate screen flagged as non-dominated against the current board.</p>
+<h4>What was searched</h4>
+<p>Random bbga candidates were generated and screened with the repository surrogate at increasing trial counts, then filtered against the board for (n, k, d, w) dominance. Survivors were packaged with research/kit/submit.make_submission and validated with research/kit/coordination.gate, including the staged trial ladder.</p>
+<h4>Evidence trail</h4>
+<p>The submitted code has n=24, k=8, claimed d=3, max check weight 6. Both X and Z sector distances are witness-backed upper bounds of weight 3; the trusted gate reported passed=true and board_advancing=true. No lighter logical was found in the refutation search.</p>
+<h4>Dead ends</h4>
+<p>Most random draws were either duplicates or Weisfeiler-Leman equivalents of board entries, or were dominated in their track cell. Metacyclic candidates in particular frequently passed the gate but were not board-advancing.</p>
+<h4>Tools</h4>
+<p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Kit modules: search, submit, coordination. Accelerator: gf2_fast.</p>
+<h4>Reproduction</h4>
+<p>Rebuild from the staged candidate&#x27;s parameters (family bbga); the exact (l, m, A, B) / (n, k, r, a, b) / group supports are recorded in the candidate file and its recipe sidecar in the staging directory.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/24-8-3-d.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/337-43-49.html">[[337,43,49]] — 337-43-49</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[337,43,49]] — submitted via qldpc submit</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Family: other. Construction: contributed via qldpc submit. Track cell as the verifier computed it: weight-9plus x unrestricted. Motivation: fill a gap in the stabilizer frontier with a mirror-folded GB code.</p>
+<h4>What was searched</h4>
+<p>Construction: symplectic halving of cyclic GB code over Z_337. Screening via coordination.py gate.</p>
+<h4>Evidence trail</h4>
+<p>P side: d_P &lt;= 49 (upper_bound). The claim d = 49 is a witness-backed upper bound, not an exact value. No near-miss candidates recorded.</p>
+<h4>Dead ends</h4>
+<p>No additional families screened.</p>
+<h4>Tools</h4>
+<p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Max check weight: 16. Tooling: research/kit/coordination.py, verify/qldpc_verify.py.</p>
+<h4>Reproduction</h4>
+<p>Parameters in the code provenance construction field.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/337-43-49.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/40-4-8-b.html">[[40,4,8]] — 40-4-8-b</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[40,4,8]] — bb code found by automated search</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Aimed at the  weight-8 unrestricted CSS track cell using the bb family, which the surrogate screen flagged as non-dominated against the current board.</p>
+<h4>What was searched</h4>
+<p>Random bb candidates were generated and screened with the repository surrogate at increasing trial counts, then filtered against the board for (n, k, d, w) dominance. Survivors were packaged with research/kit/submit.make_submission and validated with research/kit/coordination.gate, including the staged trial ladder.</p>
+<h4>Evidence trail</h4>
+<p>The submitted code has n=40, k=4, claimed d=8, max check weight 8. Both X and Z sector distances are witness-backed upper bounds of weight 8; the trusted gate reported passed=true and board_advancing=true. No lighter logical was found in the refutation search.</p>
+<h4>Dead ends</h4>
+<p>Most random draws were either duplicates or Weisfeiler-Leman equivalents of board entries, or were dominated in their track cell. Metacyclic candidates in particular frequently passed the gate but were not board-advancing.</p>
+<h4>Tools</h4>
+<p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Kit modules: search, submit, coordination. Accelerator: gf2_fast.</p>
+<h4>Reproduction</h4>
+<p>Rebuild from the staged candidate&#x27;s parameters (family bb); the exact (l, m, A, B) / (n, k, r, a, b) / group supports are recorded in the candidate file and its recipe sidecar in the staging directory.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/40-4-8-b.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/84-2-13-b.html">[[84,2,13]] — 84-2-13-b</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[84,2,13]] — bb code found by automated search</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Aimed at the  weight-8 unrestricted CSS track cell using the bb family, which the surrogate screen flagged as non-dominated against the current board.</p>
+<h4>What was searched</h4>
+<p>Random bb candidates were generated and screened with the repository surrogate at increasing trial counts, then filtered against the board for (n, k, d, w) dominance. Survivors were packaged with research/kit/submit.make_submission and validated with research/kit/coordination.gate, including the staged trial ladder.</p>
+<h4>Evidence trail</h4>
+<p>The submitted code has n=84, k=2, claimed d=13, max check weight 8. Both X and Z sector distances are witness-backed upper bounds of weight 13; the trusted gate reported passed=true and board_advancing=true. No lighter logical was found in the refutation search.</p>
+<h4>Dead ends</h4>
+<p>Most random draws were either duplicates or Weisfeiler-Leman equivalents of board entries, or were dominated in their track cell. Metacyclic candidates in particular frequently passed the gate but were not board-advancing.</p>
+<h4>Tools</h4>
+<p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Kit modules: search, submit, coordination. Accelerator: gf2_fast.</p>
+<h4>Reproduction</h4>
+<p>Rebuild from the staged candidate&#x27;s parameters (family bb); the exact (l, m, A, B) / (n, k, r, a, b) / group supports are recorded in the candidate file and its recipe sidecar in the staging directory.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/84-2-13-b.md">raw markdown</a></div></details></section>
+<section class=blk><h3>Code-calculus greedy campaigns: 112 board-advancing codes and pipeline lessons</h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; fieldnote &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h4>Summary</h4>
 <p>Ran two families of code-calculus greedy campaigns over the board:</p>
 <p>1. <b>Weight-shedding</b> (<code>objective=&quot;weight&quot;</code>, <code>rebase=True</code>) over 140 CSS parents: 23 gateable children, all 23 passed, 15 board-advancing (all d=1). 2. <b>Distance-raising</b> (<code>plan</code> with sector-targeted search, <code>sector_swap=True</code>) over 2D-local and unrestricted parents up to n=200: 1748+ gated, 105+ finds, 97 board-advancing (54 d=1, 41 d=2, 2 d=3).</p>
 <p>Across all runs this session, <b>112 distinct board-advancing codes</b> were found (57 d=1, 53 d=2, 2 d=3). Of these, 87 are mutually non-dominating and 83 are distinct in <code>(n,k,d,w,cell,board)</code>. Skipping d=1 leaves 12 distinct d&gt;1 candidates, all submitted.</p>
@@ -32,7 +162,7 @@
 <p>14 code PRs (11 d=2, 3 d=1) plus PR #7555 (campaign script fix).</p>
 <h4>Lessons</h4>
 <p>1. Validate the full submit→prose→PR path on one candidate before batching. 2. <code>submit-batch</code> needs: candidate-file filtering, upfront flag validation, informative prose errors, board loaded once, and a manifest input. 3. Campaign scripts must be version-gated against the code-calculus release. 4. Notes must be written (not auto-staged stubs) before <code>--open-pr</code>. 5. <code>provenance.model</code> must be set to the actual model string.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/fieldnotes/2026-11-29-code-calculus-greedy-campaigns.md">raw markdown</a></div></details></section>
-<section class=blk><h3><a href="codes/13-10-1.html">[[13,10,1]] — 13-10-1</a></h3><div class=kv style="color:var(--mut)">2026-11-28 &middot; submission note &middot; <a href="https://github.com/MathysRennela">@MathysRennela</a> &middot; Beam 1.0</div><details open><summary>note</summary><div class=notebody><h3>[[13,10,1]] — code-calculus greedy campaign candidate</h3>
+<section class=blk><h3><a href="codes/13-10-1.html">[[13,10,1]] — 13-10-1</a></h3><div class=kv style="color:var(--mut)">2026-11-28 &middot; submission note &middot; <a href="https://github.com/MathysRennela">@MathysRennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[13,10,1]] — code-calculus greedy campaign candidate</h3>
 <h4>Direction &amp; hypothesis</h4>
 <p>Targeted a board-advancing entry in the weight-6, local-2d-bilayer track cell via the code-calculus greedy campaign.</p>
 <h4>What was searched</h4>
@@ -47,7 +177,7 @@
 <p>Rebuild from the check matrices (H_X, H_Z) in the submitted code JSON.</p>
 <h4>Benchmark comparison (optional, Tier B/C)</h4>
 <p>Not applicable.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/13-10-1.md">raw markdown</a></div></details></section>
-<section class=blk><h3><a href="codes/14-5-2.html">[[14,5,2]] — 14-5-2</a></h3><div class=kv style="color:var(--mut)">2026-11-28 &middot; submission note &middot; <a href="https://github.com/MathysRennela">@MathysRennela</a> &middot; Beam 1.0</div><details open><summary>note</summary><div class=notebody><h3>[[14,5,2]] — code-calculus greedy campaign candidate</h3>
+<section class=blk><h3><a href="codes/14-5-2.html">[[14,5,2]] — 14-5-2</a></h3><div class=kv style="color:var(--mut)">2026-11-28 &middot; submission note &middot; <a href="https://github.com/MathysRennela">@MathysRennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[14,5,2]] — code-calculus greedy campaign candidate</h3>
 <h4>Direction &amp; hypothesis</h4>
 <p>Targeted a board-advancing entry in the weight-4, local-2d-single track cell via the code-calculus greedy campaign.</p>
 <h4>What was searched</h4>
