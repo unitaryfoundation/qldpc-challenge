@@ -43,7 +43,7 @@ arrays or scipy sparse). The tool:
   self-certifying distance witness, so you never hand-write a witness;
 - assembles the schema-valid JSON;
 - runs the full verifier locally, the same gate CI runs;
-- with `--circuit`, generates the circuit tier: `memory_x` and `memory_z` syndrome-extraction
+- generates the circuit tier: `memory_x` and `memory_z` syndrome-extraction
   circuits on a schedule the code's structure supports (an interleaved
   two-block schedule for bicycle-type codes, a layout zigzag for surface
   patches, a generic sequential schedule otherwise), searches their detector
@@ -83,8 +83,7 @@ Useful flags:
 - `--circuits DIR` your own `memory_x.stim` and `memory_z.stim` (canonical
   noise recipe, see `verify/circuit_tools.py`) in place of the generated ones;
   the DEM is derived with the pinned stim and the witnesses searched
-  for you; no `.dem` file is committed. The circuit tier runs only with `--circuit`
-  or `--circuits DIR`; the default is the code tier only. `d_circ` is penalty-only:
+  for you; no `.dem` file is committed. `--no-circuit` submits the code tier only. `d_circ` is penalty-only:
   a circuit can discount an entry, never inflate it, and the value the CLI
   reports is what the board will show. A measured logical error rate is a
   separate, optional step after the circuits exist:
