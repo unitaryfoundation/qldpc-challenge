@@ -271,6 +271,17 @@ command on the Pauli-weight encoding:
     uv run python research/certs/qedist_stabilizer_certify.py codes/<slug>.json \
         --qedist /path/to/qedist --tlim 60 --threads 4 --json
 
+QEDist's exit codes carry results: 0 is a complete search, 10 a witness
+lighter than the cutoff, 75 an incomplete search whose `result.json` holds
+the bound proved before the budget ran out. Both paths read all three; a
+stop at the budget is a `TIMEOUT` side with its `lower_bound`, which the
+sweep files as a partial certificate when the bound is at least 2 below the
+claim, not an error. Any other exit is an error, and the message the sweep
+records is the one line of the tool's output that names it (the last line
+with `Error` or `Traceback` in it, else the last line that is more than
+punctuation), never the closing brace of a JSON record (issue #7503; the
+2026-11-27 run filed 63 stabilizer entries that way).
+
 ## Sweep backend
 
 `certify_sweep.py` now accepts `--backend qedist` (and `qedist+sat`), routing

@@ -666,6 +666,30 @@ class Campaign:
 BUDGET_FIELDS = ("cpu_hours", "gpu_hours", "walltime_hours", "candidates_screened")
 
 
+def stamp_shelf(journal, campaign_id):
+    """Name the campaign in the run marker of the staging shelf ``journal`` sits on.
+
+    A journal under ``research/candidates/<run>/`` (at any depth) stamps
+    ``<run>/run.json`` with the campaign id, so the staging index can say
+    which campaign each shelf served (issue #7552). A journal anywhere else
+    (a test's temporary directory, a path outside the staging root) stamps
+    nothing. Returns the marker written, or None.
+    """
+    try:
+        import coordination
+    except ImportError:
+        return None
+    root = os.path.abspath(coordination.CANDIDATES)
+    rel = os.path.relpath(os.path.dirname(os.path.abspath(journal)), root)
+    top = rel.split(os.sep)[0]
+    if not top or top in (".", ".."):
+        return None
+    try:
+        return coordination.register_run(os.path.join(root, top), campaign_id=campaign_id)
+    except OSError:
+        return None
+
+
 class Ledger:
     """The running record of one campaign: what was spent, tried and found.
 
@@ -689,6 +713,8 @@ class Ledger:
     def __init__(self, campaign, *, journal=None, manifest=None, params=None):
         self.campaign = campaign
         self.journal = journal
+        if journal:
+            stamp_shelf(journal, campaign.id)
         self.manifest_path = manifest
         # Resolved run parameters: trials, ladder depth, seeds, workers, and
         # whatever else the executor actually invoked with. Recorded as given
@@ -1085,6 +1111,9 @@ class Ledger:
             "fingerprint": (verdict.get("candidate") or {}).get("fingerprint"),
             "advanced_frontier": bool(advanced_frontier),
             "labels": list(verdict.get("labels") or []),
+            # the manifest's record of the whole verdict, which the row does
+            # not keep
+            "verdict_fingerprint": _verdict_fingerprint(verdict),
         }
         self.survivors.append(row)
         self._current["survivors"] += 1
@@ -1338,10 +1367,10 @@ class Ledger:
         reviewer checking a claim needs this one, and it has to be committed
         next to the note for that to be worth anything.
 
-        Verdicts are fingerprinted rather than copied: the full verdict lives
-        in the summary's survivor rows, and what the manifest owes is enough
-        to detect a survivor whose verdict changed between the run and the
-        PR.
+        Verdicts are fingerprinted rather than copied: the manifest owes only
+        enough to tell whether a saved verdict is the one the run recorded.
+        The gate refutes with a random seed unless given one, so a rerun does
+        not reproduce the fingerprint.
         """
         return {
             "manifest_version": MANIFEST_VERSION,
@@ -1363,7 +1392,7 @@ class Ledger:
             "errors": list(self.errors),
             "aborted_experiments": sum(1 for e in self.experiments if e.get("aborted")),
             "survivor_verdicts": [
-                {"n": s.get("n"), "k": s.get("k"), "d": s.get("d"), "fingerprint": _verdict_fingerprint(s)}
+                {"n": s.get("n"), "k": s.get("k"), "d": s.get("d"), "fingerprint": s.get("verdict_fingerprint")}
                 for s in self.survivors
             ],
             "logs": self.log_excerpts,
@@ -1448,11 +1477,8 @@ class Ledger:
         }
 
 
-def _verdict_fingerprint(survivor):
-    """Hash one survivor's recorded verdict, short and stable."""
-    v = survivor.get("verdict")
-    if v is None:
-        return None
+def _verdict_fingerprint(v):
+    """Hash one gate verdict, short and independent of key order."""
     return hashlib.sha256(json.dumps(v, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
