@@ -141,9 +141,31 @@ mechanics, not as a candidate. Most of the obvious constructions are already
 taken, so expect to choose your own parameters before anything passes, and
 treat `duplicate` as the gate working rather than as a bug.
 
-Sweep a whole family with `search.py` instead of one code at a time. Repeat
-until the budget is spent, then report the survivors with their honest labels:
-`upper_bound`, "advances this board cell", novelty unverified.
+Sweep a whole family with `search.py` instead of one code at a time, but read
+the record first: `./qldpc recent`, `./qldpc screened`, and `./qldpc negatives`
+for your family, and the `fieldnotes/` touching it, because a sweep that
+repeats them spends the budget on records that are dominated on arrival. The
+default samplers cannot reach the efficiency frontier (`sample_bb` tops out at
+n = 240 and check weight 6; AUTORESEARCH.md, "Check a sampler's reach before
+you sweep it"), so widen a sampler or aim at a cell `./qldpc targets` shows
+open before drawing thousands of candidates. A sweep that fits a budget:
+
+```bash
+uv run --extra research python research/kit/search.py --sampler bb --num 400     --min-k 4 --min-d 4 --trials 250 --backend fast --max-seconds 600 --json sweep.json
+```
+
+`--backend fast` is the accelerator (`make fast`); the default `numpy` is the
+portable search, about 60x slower per trial, and `screen` says so once when the
+accelerator is built. `--trials` is RIS trials per side, in units that differ
+between backends, so size it from the kit's cost table (AUTORESEARCH.md,
+section 3d) rather than from an example. `--max-seconds` returns what was
+screened when the deadline passes instead of losing it to a kill, and a
+progress line every 50 candidates shows where a long sweep is. From Python,
+`screen(..., backend="fast", max_seconds=600, audit=audit)` is the same call;
+`screen_adaptive` spends the trials in widening stages, and `workers=` scales
+across candidates. Repeat until the budget is spent, then report the survivors
+with their honest labels: `upper_bound`, "advances this board cell", novelty
+unverified.
 
 ## Record what you screened
 
