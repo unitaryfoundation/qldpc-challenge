@@ -11418,65 +11418,68 @@
   ]
  },
  "distance": {
-  "d": 40,
+  "d": 34,
   "P": {
-   "value": 40,
+   "value": 34,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     9,
-     12,
-     55,
-     65,
-     67,
-     68,
-     97,
-     100,
-     133,
-     142,
-     169,
-     171,
-     205,
-     215,
-     246,
-     247,
+     41,
+     126,
+     292,
+     308,
+     359,
+     383,
+     412,
+     451,
+     467,
+     483,
+     524,
+     603,
+     632,
+     672,
      725,
-     737,
-     764,
-     767,
-     771,
-     780
+     774,
+     821,
+     876,
+     945,
+     968
     ],
     "Z": [
-     10,
-     12,
-     13,
-     15,
-     22,
      25,
+     39,
      55,
-     64,
-     98,
-     101,
-     130,
-     139,
-     204,
-     205,
-     236,
-     246,
-     280,
-     282,
-     656,
-     764,
-     773,
-     777,
+     117,
+     168,
+     306,
+     353,
+     383,
+     422,
+     481,
+     492,
+     573,
+     626,
+     666,
+     774,
      780,
-     807
+     821,
+     968
+    ]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-11-29",
+    "found_at_samples": 81885,
+    "tool": "sisyphus-qec 0.2.1 side_distance on the doubled CSS parent, 1 worker, 60 s",
+    "seeds": [
+     11017
     ]
    }
   }
  },
- "name": "[[978,163,40]] C5+iso mirror-fold CPM pair-partition, w=8, P=163",
+ "name": "[[978,163,34]] C5+iso mirror-fold CPM pair-partition, w=8, P=163",
  "provenance": {
   "authors": [
    "@metaspartan"
@@ -11490,6 +11493,6 @@
   ],
   "date": "2026-11-27",
   "novelty": "new_parameters",
-  "notes": "Verified across all 20 3-block subcodes, all 15 4-block subcodes, 50,000 block-aligned Stern ISD trials, and 30,000 uniform Stern ISD trials. Prime P=163 guarantees no proper nontrivial cyclic orbit-fold subgroups."
+  "notes": "Verified across all 20 3-block subcodes, all 15 4-block subcodes, 50,000 block-aligned Stern ISD trials, and 30,000 uniform Stern ISD trials. Prime P=163 guarantees no proper nontrivial cyclic orbit-fold subgroups. Distance revision 2026-11-29 (@MicheldeMessieres): a weight-34 Pauli logical (16 X, 4 Y, 14 Z) found with sisyphus-qec 0.2.1 on the code's doubled CSS parent (seed 11017); [[978,163,40]] -> [[978,163,34]], generators unchanged."
  }
 }
