@@ -170,5 +170,39 @@
   "date": "2026-11-29",
   "model": "Beam 1.0",
   "harness": "opencode"
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 4,
+    "confidence": "upper_bound",
+    "witness": [
+     0,
+     1,
+     231,
+     274
+    ]
+   },
+   "Z": {
+    "value": 4,
+    "confidence": "upper_bound",
+    "witness": [
+     0,
+     2,
+     289,
+     291
+    ]
+   }
+  },
+  "rounds": 4,
+  "stim_version": "1.16.0",
+  "notes": "Local-ASC depth-6 schedule (no flags, one ancilla per check), solved with CP-SAT under a cyclic subgroup of Aut(T), d_circ checked exactly (dist_m4ri). Per round: one layer of RX on X-check ancillas and R on Z-check ancillas, the 6 CX layers, then one layer of MX on X-check ancillas and M on Z-check ancillas; 8 layers per round, 32 qubits. Exact d_circ by dist_m4ri (connected-cluster lower bound = random-window upper bound) on both memories.",
+  "contributed_by": {
+   "by": [
+    "@0hsuanyin"
+   ],
+   "date": "2026-11-30",
+   "method": "Local-ASC depth-6 schedule (no flags, one ancilla per check), solved with CP-SAT under a cyclic subgroup of Aut(T), d_circ checked exactly (dist_m4ri)"
+  }
  }
 }
