@@ -21,25 +21,6 @@ because it is hard, the listing does not say. The kit's default samplers do not
 reach the efficiency frontier (`research/QUICKSTART.md`, the sweep paragraph),
 so widen a sampler or aim at a cell before drawing thousands of candidates.
 
-## Step one: find where a new code can still win
-
-The board holds about 4,000 entries, the textbook families (the bivariate
-bicycles [[72,12,6]], [[90,8,10]], [[144,12,12]], and their relatives) are all
-present or dominated at weight 6, and a dominated code is refused, not merged.
-So before any search:
-
-```bash
-./qldpc targets --stale --compact        # the twelve cells, stalest first: size, nondominated count, best kd2/n, last moves
-./qldpc targets --cell weight-8/unrestricted --n 200   # what a code at that blocklength must beat in one cell
-./qldpc targets --claim weight-8/unrestricted          # say where you are aiming, so two sessions do not build the same ladder
-```
-
-The listing is regenerated from the live board on every run. A cell that is
-stale or thin is measurably open; whether it is open because nobody looked or
-because it is hard, the listing does not say. The kit's default samplers do not
-reach the efficiency frontier (`research/QUICKSTART.md`, the sweep paragraph),
-so widen a sampler or aim at a cell before drawing thousands of candidates.
-
 ## Happy path
 
 ```bash
@@ -93,20 +74,7 @@ the shared flags, and with `--open-pr` files each one as its own PR from
 ./qldpc submit-batch research/candidates/<run>/*.json --authors @yourhandle --open-pr --json --summary-file batch.json
 ```
 
-- Code tier only by default (`--circuit` adds circuits); the accelerator pass runs at `submit`'s own depth. `--fast-trials 0` files shallow claims knowingly, and CI refutes shallow claims.
-- The batch gates every survivor before it files any, and files only board-advancing codes of distance at least 2 that are distinct in (n, k, d, w) and track cell (issue #7564): a d = 1 placeholder is dropped (`placeholder`), a candidate another candidate of the batch dominates in its cell is dropped (`dominated`), a second code at the same (n, k, d, w) in the same cell is dropped (`parameter-tie`; `--keep-parameter-ties` files it), and a declared point the board already dominates is refused before its search is spent (`refused`).
-- `--against-open-prs` also dedups against the codes in open PRs (fetched with `gh`).
-- `--jobs N` gates N candidates at once (`0`: one per CPU; default 1). Every candidate is first gated as a dry run in worker processes, the batch's frontier rules run on the gated parameters, and the survivors are then written one at a time in the order given, reusing the gating pass's witnesses (the PR body credits that search). A write that lands on other parameters than its gating run is discarded as `write-mismatch`.
-- `--note-dir DIR` passes `DIR/<candidate stem>.md` as the note when it exists. A candidate with no note ships a generated one (`submit --stub-note`) and a candidate whose (n, k, d) a different code holds files under the next free suffix (`submit --auto-slug`), so neither stops the batch (issue #7698); `--no-stub-note` and `--no-auto-slug` restore `submit`'s own refusals.
-- A directory or glob may hold the kit's sidecar files (`*.verdict.json`, `*.recipe.json`, `*.preflight.json`, `*.peer-audit.json`, ...); they are skipped and listed under `skipped` in the record (issue #7557).
-- `--manifest FILE` reads the candidates from a JSON file instead of argv (issue #7571): a list of paths, or `{"defaults": {...}, "candidates": [...]}` whose entries are a path or `{"path": ..., ...}` with any of `note_file`, `slug`, `name`, `notes`, `construction`, `family`, `model`, `harness`, `peer_audit`. An entry's keys override the shared flags for that candidate, relative paths are taken against the manifest's directory, and every entry is validated before any search runs:
-
-  ```json
-  {"defaults": {"construction": "BB search, l=6 m=6"},
-   "candidates": ["72-12-6.json", {"path": "90-8-10.json", "note_file": "notes/90-8-10.md", "family": "bivariate-bicycle"}]}
-  ```
-- A failed prose pre-flight names each offending file (the note, the code, or the drafted PR body), the checker's problems for it, and, when `submit` staged the note, that the stub's placeholder sections need replacing; the record carries them as `error.offending`, `error.problems`, and `error.output` (issue #7559).
-- The record lists every candidate with a status: `filed`, `written`, `dry-run`, `duplicate`, `parameter-tie`, `refused`, `error`, or `not-run`. An `--open-pr` failure stops the batch, because the files it wrote are in the tree unfiled; finish that one by hand and re-run on the `not-run` ones. Exit 0 when every candidate was filed, written, or dropped as a duplicate.
+The batch dedups inside itself and against the board, gates every survivor, keeps only board-advancing codes of distance at least 2 that are distinct in (n, k, d, w) and cell (issue #7564), files a distinct code whose (n, k, d) is taken under the next free suffix, ships a generated note for a candidate without one, and files one PR per code; a failed prose pre-flight names the offending file. The flags (`--jobs`, `--manifest`, `--note-dir`, `--against-open-prs`, `--keep-parameter-ties`, `--no-auto-slug`, `--no-stub-note`, `--no-trivial-cert`) and the record's statuses are in CONTRIBUTING.md, "Bulk submission playbook". Exit 0 when every candidate was filed, written, or dropped as a duplicate.
 
 ## Before pushing
 
