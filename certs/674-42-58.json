@@ -1,12 +1,12 @@
 {
- "name": "[[674,42,61]]",
- "d": 61,
+ "name": "[[674,42,58]]",
+ "d": 58,
  "d_exact": false,
  "d_lower": 2,
  "solver": "linear algebra (weight-one logical check)",
  "sides": {
   "X": {
-   "value": 61,
+   "value": 60,
    "exact": false,
    "status": "UNSAT",
    "proved_min": 2,
@@ -18,7 +18,7 @@
    ]
   },
   "Z": {
-   "value": 61,
+   "value": 58,
    "exact": false,
    "status": "UNSAT",
    "proved_min": 2,
