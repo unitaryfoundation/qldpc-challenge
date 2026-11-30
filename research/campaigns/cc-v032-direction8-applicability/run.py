@@ -39,7 +39,12 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-CC = os.environ.get("CODE_CALCULUS_PATH", os.path.join(os.path.dirname(ROOT), "code-calculus"))
+if os.path.join(ROOT, "research", "kit") not in sys.path:
+    sys.path.insert(0, os.path.join(ROOT, "research", "kit"))
+CODE_CALCULUS_RELEASE = "0.3"  # the code-calculus consumer line this script was checked against (issue #7551)
+import calculus_bridge  # noqa: E402
+
+CC = calculus_bridge.require(CODE_CALCULUS_RELEASE).root  # fails fast on a missing or other-line checkout
 for _p in (CC, ROOT, os.path.join(ROOT, "verify")):
     if _p not in sys.path:
         sys.path.insert(0, _p)

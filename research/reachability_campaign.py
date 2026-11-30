@@ -78,7 +78,15 @@ import time
 # --- paths ---
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CH = os.environ.get("CH", REPO_ROOT)
-CALCULUS = os.environ.get("CALCULUS", os.path.join(os.path.dirname(REPO_ROOT), "code-calculus-dev"))
+sys.path.insert(0, os.path.join(CH, "research", "kit"))
+import calculus_bridge  # noqa: E402
+
+CODE_CALCULUS_RELEASE = "0.3"  # the code-calculus line this script was checked against (issue #7551)
+# The bridge reads CODE_CALCULUS_PATH, then the older CALCULUS, then a sibling checkout. Importing this
+# module only locates it, so the tests of the screening and dedup helpers run without a checkout (CI has
+# none); main() runs the version gate, which refuses a missing checkout or another release line.
+_LOCATION = calculus_bridge.locate()
+CALCULUS = (_LOCATION.root if _LOCATION else None) or os.path.join(os.path.dirname(REPO_ROOT), "code-calculus-dev")
 OUT_DIR = os.path.join(REPO_ROOT, "research", "out")
 os.makedirs(OUT_DIR, exist_ok=True)
 TARGET = os.environ.get("TARGET", "n").lower()
@@ -517,6 +525,7 @@ def write_outputs(reachable, results, pareto_frontier):
 
 # --- main ---
 def main():
+    calculus_bridge.require(CODE_CALCULUS_RELEASE)  # stop a stale script before its first parent, not on each
     parser = argparse.ArgumentParser()
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
@@ -695,7 +704,7 @@ def main():
 
         stg = staging_dir()
     except Exception:
-        stg = "/home/mathys/scratchpad/staged"
+        stg = os.path.join(CH, "research", "candidates", "reachability-staged")  # gitignored working output
         os.makedirs(stg, exist_ok=True)
     print("staging dir:", stg, flush=True)
 
