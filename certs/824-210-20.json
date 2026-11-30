@@ -1,33 +1,36 @@
 {
   "d": 20,
   "d_exact": false,
-  "d_lower": 16,
-  "encoding": "css-sides",
-  "logical_classes": 210,
+  "d_lower": 18,
+  "ladder": {
+    "budget_per_side": 300.0,
+    "raised_from": 16,
+    "start": 1
+  },
   "name": "[[824,210,20]] pair-partition CPM P=103",
   "sides": {
     "X": {
       "exact": false,
-      "note": "lower bound 16 after 30.0 s",
-      "proved_min": 16,
-      "secs": 30.0,
+      "note": "lower bound 18",
+      "proved_min": 18,
+      "secs": 29.9,
       "status": "TIMEOUT",
       "value": 20
     },
     "Z": {
       "exact": false,
-      "note": "lower bound 16 after 30.0 s",
-      "proved_min": 16,
-      "secs": 30.0,
+      "note": "lower bound 18",
+      "proved_min": 18,
+      "secs": 29.9,
       "status": "TIMEOUT",
       "value": 20
     }
   },
-  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
-  "tlim_per_solve": 30.0,
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search",
+  "tlim_per_solve": 300.0,
   "verification": {
     "checks_sha256": "9a23946a8b72fb0326609dd81bb5a5a67ebadb6894ee9e0d05b9e9ddd60a20f1",
     "level": "solver",
-    "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+    "note": "raised by a later run of the tool that started at the filed bound; solver verdicts on both runs"
   }
 }
