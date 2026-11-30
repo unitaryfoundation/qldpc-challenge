@@ -3708,6 +3708,28 @@ def _history_is_shallow(root):
     return out.returncode != 0 or out.stdout.strip() != "false"
 
 
+def _history_is_partial(root):
+    """Return True when the clone has its history but not its blobs (a promisor remote).
+
+    A `--filter=blob:none` clone, which is what the hosted CI checks out,
+    fetches each missing blob from the remote on first read. The staleness
+    replay reads one blob per landing of codes/, 4,580 of them, through one
+    `git cat-file --batch`, so there it is one round trip per landing: 1,243 s
+    on the runner for what a full clone replays in 5 s (issue #7801).
+    """
+    try:
+        out = subprocess.run(
+            ["git", "config", "--get-regexp", r"^remote\..*\.promisor$"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return True
+    return out.returncode == 0 and "true" in out.stdout.lower()
+
+
 def _cell_staleness(entries, today=None):
     """Return ``({(L, W): {"frontier", "record"}}, landings)``, or ``(None, 0)``.
 
@@ -3719,10 +3741,18 @@ def _cell_staleness(entries, today=None):
     ``landings_ago``, the number of board landings since, because a busy
     fortnight moves every cell's day count at once and the landing count is
     the one that says whether a cell is being worked. A shallow clone cannot
-    be replayed, so the answer there is None rather than a wrong date.
+    be replayed, so the answer there is None rather than a wrong date; a
+    partial (blobless) clone could, one remote fetch per landing, so the
+    answer there is None rather than twenty minutes.
     """
     if _history_is_shallow(_ROOT):
         print("  history is shallow (a truncated clone); cell staleness not computed", file=sys.stderr)
+        return None, 0
+    if _history_is_partial(_ROOT):
+        print(
+            "  history is partial (a blobless clone, each landing a fetch); cell staleness not computed",
+            file=sys.stderr,
+        )
         return None, 0
     classes = {
         f"codes/{e['slug']}.json": (e["locality_class"], e["weight_class"], e.get("w"), e.get("code_type", "CSS"))

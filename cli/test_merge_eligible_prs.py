@@ -54,6 +54,14 @@ def _successful_checks(head_sha="abc123"):
             "conclusion": "success",
             "started_at": "2026-09-25T10:03:00Z",
         },
+        {
+            "id": 5,
+            "name": "self-tests-summary",
+            "head_sha": head_sha,
+            "status": "completed",
+            "conclusion": "success",
+            "started_at": "2026-09-25T10:04:00Z",
+        },
     ]
 
 
@@ -353,6 +361,7 @@ def test_checks_require_success_on_the_current_head():
     failures = merge_eligible_prs.check_failures(_successful_checks(), "new-sha")
     assert failures == [
         "missing verify check on current head",
+        "missing self-tests-summary check on current head",
         "missing prose check on current head",
         "missing codes-format check on current head",
         "missing ruff check on current head",

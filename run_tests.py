@@ -6,8 +6,9 @@ research/, site/, and cli/ -- so a new test joins the suite the moment it exists
 cannot be silently left out of CI the way a hand-listed step can (which is how
 two of five tests once went unrun).
 
-  uv run --frozen python run_tests.py              # everything (what CI runs)
+  uv run --frozen python run_tests.py              # everything (what CI runs on main)
   uv run --frozen python run_tests.py --skip-slow  # quick local iteration
+  uv run --frozen python run_tests.py --shard 0/4  # one of four file shards (what CI runs on a PR)
 
 To run or debug one test, call pytest directly; it replaces running a test file
 as a standalone script:
@@ -19,10 +20,12 @@ as a standalone script:
 
 import argparse
 import os
+import re
 import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+DIRECTORIES = ["verify", "research", "site", "cli"]
 
 # The suite's heavy hitters, as pytest node ids or a whole path. --skip-slow is a
 # local-iteration flag: CI never passes it, so what it skips is the same set CI runs.
@@ -38,13 +41,190 @@ SLOW = [
     "verify/test_cli_targets.py",
 ]
 
+# Sharding (issue #7801). verify.yml runs the suite on a pull request as K
+# jobs of `--shard I/K`, each collecting a disjoint set of the test files, so
+# the suite's wall time is the heaviest shard's rather than the sum. Files are
+# the unit, not tests: a module-scoped fixture (test_cli_targets.py's board
+# load) is paid once in one shard, and pytest's collection order inside a file
+# is kept. The assignment is the same on every runner because it reads only
+# the tree: the files are weighted, sorted heaviest first, and each goes to
+# the lightest shard so far (longest-processing-time first). A file's weight
+# is its own seconds on the hosted runner when WEIGHTS names it and otherwise
+# SECONDS_PER_TEST times its test functions, which is what the light files
+# average. Refresh WEIGHTS from a run of `--durations=0` (the laptop
+# and the runner agree within a few percent on this suite) when a shard runs
+# long: `python run_tests.py --shard-plan` prints the plan with its weights.
+#
+# The files under BOARD_READERS load the committed board (site/build.py's
+# load_entries, the gate's _board_entries, the prescreen index), and the
+# first of them in a process pays the one cold structural pass over it,
+# COLD_PASS seconds on the runner (353 s over 4,068 entries on 2026-11-30),
+# which the rest then read from the in-process snapshot and the session's
+# board memo (conftest.py's `board_memo`). The plan charges a shard the pass
+# once when it holds any of them and packs them into as few shards as the
+# balance allows (two, today, since their own time is more than a pass); a
+# reader left off the list would cost its shard a second pass unannounced,
+# and a file listed that reads the board only through a fixture costs
+# nothing, so when in doubt list it. A new test that reads the whole board
+# belongs here; to find the readers again, wrap qldpc_verify.board_reports
+# in an autouse fixture and record the test file when its argument is the
+# committed codes/.
+SECONDS_PER_TEST = 0.15  # the 119 files under 10 s took 193 s between them
+COLD_PASS = 360.0
+MIN_GAIN = 60.0  # a further shard paying the pass must take at least this off the heaviest shard
+WEIGHTS = {
+    # a file's own seconds, without the cold pass: a local run of `--durations=0`
+    # on 2026-11-30, checked against the hosted runner's slowest-20 table
+    "research/test_promote.py": 93.0,
+    "verify/test_refute_gate.py": 87.0,
+    "research/test_documented_examples.py": 70.0,
+    "verify/test_transversal_gates.py": 54.0,
+    "verify/test_check_authorship.py": 51.0,
+    "research/audits/test_frontier_history.py": 44.0,
+    "research/test_circuit_autogen.py": 40.0,
+    "verify/test_cli_targets.py": 40.0,
+    "verify/test_ler.py": 38.0,
+    "verify/test_circuit_verify.py": 31.0,
+    "cli/test_cli_batch.py": 28.0,
+    "verify/test_verify_all.py": 26.0,
+    "verify/test_heuristic_distance.py": 22.0,
+    "verify/test_validate_candidate.py": 20.0,
+    "verify/test_circuit_gate.py": 20.0,
+    "research/test_prescreen.py": 20.0,
+    "cli/test_cli_circuits.py": 18.0,
+    "research/test_campaign.py": 16.0,
+    "verify/test_data_surface.py": 15.0,
+    "research/audits/test_sisyphus_circuit_sweep.py": 14.0,
+    "research/test_screen_adaptive.py": 13.0,
+    "research/test_dedup_oracle.py": 12.0,
+    "verify/test_recapture.py": 10.0,
+    "verify/test_board_pass_contract.py": 2.0,
+    "cli/test_cli_budget.py": 2.0,
+}
+BOARD_READERS = [
+    # pay the pass when first in their process, measured: 393 s, 380 s, 393 s, 352 s, and
+    # test_cli_targets's module fixture
+    "verify/test_board_pass_contract.py",
+    "research/test_documented_examples.py",
+    "cli/test_cli_budget.py",
+    "research/test_prescreen.py",
+    "verify/test_cli_targets.py",
+    # seen calling board_reports on the committed codes/ (the gate, a dry-run
+    # submit, a reproduction, a receipt) by a run that wrapped the function
+    "cli/test_reproduce.py",
+    "verify/test_cli_dry_run.py",
+    "verify/test_receipt.py",
+    "verify/test_validate_candidate.py",
+    "verify/test_verifier.py",
+]
+
+
+def test_files(root=ROOT):
+    """Every test_*.py pytest collects under DIRECTORIES, repo-relative and sorted.
+
+    research/candidates/ is gitignored staging output and conftest.py tells
+    pytest to ignore it, so it is left out here too.
+    """
+    out = []
+    for directory in DIRECTORIES:
+        for dirpath, dirnames, filenames in os.walk(os.path.join(root, directory)):
+            rel_dir = os.path.relpath(dirpath, root)
+            if rel_dir == os.path.join("research", "candidates"):
+                dirnames[:] = []
+                continue
+            dirnames.sort()
+            for name in sorted(filenames):
+                if name.startswith("test_") and name.endswith(".py"):
+                    out.append(os.path.join(rel_dir, name).replace(os.sep, "/"))
+    return sorted(out)
+
+
+def weight(path, root=ROOT):
+    """Estimated seconds for one test file: WEIGHTS, else SECONDS_PER_TEST per test function."""
+    if path in WEIGHTS:
+        return WEIGHTS[path]
+    try:
+        with open(os.path.join(root, path), encoding="utf-8") as f:
+            tests = len(re.findall(r"^\s*(?:async\s+)?def\s+test_", f.read(), re.M))
+    except OSError:
+        tests = 0
+    return SECONDS_PER_TEST * max(tests, 1)
+
+
+def shard_plan(shards, root=ROOT, files=None):
+    """Return ``[(files, seconds)]`` for each of ``shards`` shards, the files sorted within each.
+
+    Files go heaviest first to the lightest shard. A shard that holds any of
+    BOARD_READERS is charged COLD_PASS once, so the readers are first packed
+    into g shards, for every g from one up, the other files are spread over
+    all the shards after them, and the g with the lowest heaviest shard
+    wins, a larger g only when it takes MIN_GAIN seconds off the heaviest
+    shard: one pass while the readers fit beside the rest, a second only
+    when spreading them is clearly cheaper than the pass.
+    """
+    if shards < 1:
+        raise ValueError("shards must be at least 1")
+    files = test_files(root) if files is None else list(files)
+    readers = sorted((f for f in files if f in BOARD_READERS), key=lambda f: (-weight(f, root), f))
+    others = sorted((f for f in files if f not in BOARD_READERS), key=lambda f: (-weight(f, root), f))
+    best = None
+    for groups in range(0 if not readers else 1, min(shards, len(readers)) + 1):
+        bins = [([], COLD_PASS if j < groups else 0.0) for j in range(shards)]
+        for path in readers:
+            i = min(range(groups), key=lambda j: (bins[j][1], j))
+            bins[i] = (bins[i][0] + [path], bins[i][1] + weight(path, root))
+        for path in others:
+            i = min(range(shards), key=lambda j: (bins[j][1], j))
+            bins[i] = (bins[i][0] + [path], bins[i][1] + weight(path, root))
+        worst = max(seconds for _, seconds in bins)
+        if best is None or worst <= best[0] - MIN_GAIN:
+            best = (worst, bins)
+    return [(sorted(paths), seconds) for paths, seconds in best[1]]
+
+
+def parse_shard(spec):
+    """Return ``(index, count)`` for ``I/K`` with ``0 <= I < K``; raise ValueError otherwise."""
+    m = re.fullmatch(r"(\d+)/(\d+)", spec or "")
+    if not m:
+        raise ValueError(f"--shard takes I/K, got {spec!r}")
+    index, count = int(m.group(1)), int(m.group(2))
+    if count < 1 or index >= count:
+        raise ValueError(f"--shard {spec}: the index must be below the count")
+    return index, count
+
 
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-slow", action="store_true", help="skip the tests listed in SLOW")
+    ap.add_argument("--shard", metavar="I/K", help="run shard I of K (0-based), a disjoint set of the test files")
+    ap.add_argument(
+        "--shard-plan", action="store_true", help="print the shard plan for --shard's K (default 4) and exit"
+    )
     args, extra = ap.parse_known_args(argv)
 
-    cmd = [sys.executable, "-m", "pytest", "verify", "research", "site", "cli"]
+    if args.shard_plan:
+        count = parse_shard(args.shard)[1] if args.shard else 4
+        for i, (paths, seconds) in enumerate(shard_plan(count)):
+            print(f"shard {i}/{count}: {len(paths)} files, about {seconds:.0f} s")
+            for path in paths:
+                print(f"  {weight(path):7.1f}  {path}")
+        return 0
+
+    cmd = [sys.executable, "-m", "pytest"]
+    if args.shard:
+        try:
+            index, count = parse_shard(args.shard)
+        except ValueError as e:
+            print(f"run_tests.py: {e}", file=sys.stderr)
+            return 2
+        paths, seconds = shard_plan(count)[index]
+        print(
+            f"shard {index}/{count}: {len(paths)} files, about {seconds:.0f} s by the weights in run_tests.py",
+            flush=True,
+        )
+        cmd += paths
+    else:
+        cmd += DIRECTORIES
     if args.skip_slow and SLOW:
         for s in SLOW:
             # --deselect takes its id as a separate argv entry; a bare
