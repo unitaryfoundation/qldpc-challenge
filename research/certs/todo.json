@@ -21,7 +21,7 @@
   "records": 1023,
   "upper_bound": 1831
  },
- "date": "2026-11-23",
+ "date": "2026-11-30",
  "entries": [
   {
    "band": "A",
@@ -80818,7 +80818,7 @@
    "w": 24
   }
  ],
- "head": "9accea19d81044f38023e5687ae10bf5eff800f6",
+ "head": "eee65d2373790bbf0c3d638e63b57270e3c16ff1",
  "issue": 4027,
  "next_ten": [
   "17-9-2",
