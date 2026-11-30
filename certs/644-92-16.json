@@ -1,0 +1,33 @@
+{
+ "name": "[[644,92,16]] weight-6 pair-partition CPM CSS code on T. Keller's 6x14 template, P = 46",
+ "d": 16,
+ "d_exact": true,
+ "d_lower": 16,
+ "solver": "exhaustive connected-cluster branch-and-bound (certify_w6_cluster.c, sha256 783153c64a0a..., github.com/omar7550/low-weight-qldpc-frontier @ c640f45d2459f2f51c6d0437978dc582e5867387, src/certify_w6_cluster.c; certificate data/certificates/w6_phasec_exact_distances.json); independently cross-checked with exactB.c (sha256 e793e5b34eb6..., github.com/TimoKellerMath/quantum-error-correction @ 2a15e549f6f4, two-block-and-amplified-codes/src/exactB.c)",
+ "encoding": "iterative-deepening connected-cluster branch-and-bound through unsatisfied checks of the constraining matrix (H_X for Z-logicals, H_Z for X-logicals), run completely through weights 1..15 on both sectors in two modes: 14 verified left-translation orbits (sym_mode 1) and no symmetry (sym_mode 0, every qubit a root); cross-checked by exactB.c in translations and no_symmetry modes at W = 15 and W = 16",
+ "symmetry": false,
+ "logical_classes": 92,
+ "sides": {
+  "X": {
+   "value": 16,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 142.69,
+   "proved_min": 16,
+   "note": "no nontrivial X-logical of weight <= 15: certify_w6_cluster sym_mode 1 340604673 nodes (5.042 s) and sym_mode 0 8168436433 nodes (137.648 s, 3 threads); exactB W=15 found=none (translations 552795 nodes, no_symmetry 19067028 nodes) and W=16 found=yes"
+  },
+  "Z": {
+   "value": 16,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 166.836,
+   "proved_min": 16,
+   "note": "no nontrivial Z-logical of weight <= 15: certify_w6_cluster sym_mode 1 341813398 nodes (4.948 s) and sym_mode 0 9988816463 nodes (161.888 s, 3 threads); exactB W=15 found=none (translations 598518 nodes, no_symmetry 18952513 nodes) and W=16 found=yes"
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "e7d8742815de61971b0b22a57a55a6d32be41a0029f0e5f6352f3d7d792212be",
+  "note": "certify_w6_cluster.c (sym_mode 1 and symmetry-free sym_mode 0) and independent exactB.c find no nontrivial logical of weight <= 15 on either side (d_X = d_Z = 16). Source, certificate, and verify.py: github.com/omar7550/low-weight-qldpc-frontier @ c640f45d2459f2f51c6d0437978dc582e5867387 (code_id pp6_644_92_16_tkm_d_SG46_2; GAP SmallGroup(46,2) order relabeled block-wise to this entry's Z_46 order). No replayable proof object."
+ }
+}
