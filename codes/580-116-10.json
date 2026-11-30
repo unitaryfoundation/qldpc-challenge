@@ -3767,5 +3767,5 @@
   "model": "Gemini 4 Neon",
   "harness": "T3 Code"
  },
- "family": "other"
+ "family": "pair-partition-cpm"
 }
