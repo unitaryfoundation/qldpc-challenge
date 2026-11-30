@@ -24,7 +24,7 @@ jobs:
       - name: regenerate the erasure audit
         run: |
           uv run --frozen --extra research python research/audits/erasure_board.py \
-            --trials 1000 --workers 8 --p 0.1 --sides both \
+            --trials 1000 --workers 8 --max-n 100000 --p 0.1 --sides both \
             --out research/audits/erasure.csv
       - name: commit the audit and rebuild the site
         run: |
