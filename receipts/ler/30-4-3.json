@@ -1,7 +1,7 @@
 {
  "claim_digest": "d5e7fb5979d98204935d8024b0a0e0e21f272ad5da83d12dc33b02f6501812b6",
- "head_sha": "f57b34edc2a24cc085561847f5d77500ac976192",
- "measured_at": "2026-11-23T10:47:49+00:00",
+ "head_sha": "d5a5f4d9d9072373ac0154370e92729a27d3e8cc",
+ "measured_at": "2026-11-30T10:37:34+00:00",
  "ok": true,
  "points": {
   "X": {
