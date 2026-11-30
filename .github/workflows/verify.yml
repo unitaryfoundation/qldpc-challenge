@@ -787,6 +787,43 @@ jobs:
       # QLDPC_BOARD_CACHE is the directory the sweep filled: the gate's dedup
       # and frontier checks read the board's reports from it and do not
       # verify the board a second time.
+      # What the gate below is about to cost, before it starts (issue #7802):
+      # the step summary names each changed entry's n and the measured band
+      # for it, so a long run reads as expected rather than stuck. Measured
+      # over the 100 PRs before 2026-11-30: n < 300 about 3 min, 300 to 600
+      # about 14 min, n >= 600 about 31 min and up to 99 (issue #7799); the
+      # accelerated pass runs to 8,000,000 trials or a 90-minute cap,
+      # whichever first, so the cap is what binds at large n.
+      - name: expected gate budget by n
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
+        working-directory: submitted
+        run: |
+          python3 - "${{ github.event.pull_request.base.sha }}" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, subprocess, sys
+          base = sys.argv[1]
+          out = subprocess.run(["git", "diff", "--name-only", "--diff-filter=AM", f"{base}...HEAD", "--", "codes/*.json"],
+                               capture_output=True, text=True, check=False).stdout.split()
+          rows = []
+          for path in out:
+              try:
+                  with open(path, encoding="utf-8") as f:
+                      n = int(json.load(f)["n"])
+              except (OSError, ValueError, KeyError, TypeError):
+                  continue
+              band = ("about 3 min (n < 300)" if n < 300 else "about 14 min (300 <= n < 600)" if n < 600
+                      else "about 31 min, up to the 90-minute cap of the accelerated pass (n >= 600)")
+              rows.append(f"| `{path}` | {n} | {band} |")
+          if rows:
+              print("### Expected gate budget (issue #7802)")
+              print("")
+              print("| entry | n | measured band over the 100 PRs before 2026-11-30 |")
+              print("|---|---:|---|")
+              print("\n".join(rows))
+              print("")
+              print("The gate's own progress lines below say how far the accelerated pass is; a run past its band is slow, not stuck, until the job's 130-minute cap (issue #7799).")
+          else:
+              print("expected gate budget: no changed code entries to estimate")
+          PY
       - name: distance refutation gate (trusted verifier for code changes)
         if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
         working-directory: trusted

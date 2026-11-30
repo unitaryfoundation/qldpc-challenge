@@ -42,6 +42,7 @@ Dry runs and staging only: `--no-circuit --fast-trials 0` skips the circuit sear
   AGENTS.md; the pre-commit hook needs the full tree (`.github/`) to run the
   validator-integrity check.
 - Machine mode: pass `--json`. Errors carry a `hint` with the exact rerun command.
+- CI's distance gate takes about 3 min at n < 300, 14 min at 300 to 600, and 31 min (up to 99) at n >= 600; the verify job's step summary prints your entry's band before the gate starts.
 
 `code.npz` holds `hx`, `hz` (dense 0/1 or scipy sparse). For stabilizer codes use key `s` (or `a`,`b`). The command computes n,k,d, finds the distance witness, runs the verifier, writes `codes/<n>-<k>-<d>.json`, drafts the PR body, and prints a JSON record on stdout (human prose on stderr).
 
