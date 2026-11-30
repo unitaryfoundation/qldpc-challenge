@@ -1,0 +1,126 @@
+{
+ "claim_digest": "47fccf5f096ff622fe1c8dd2a83ee20377a89d5ad6903b5b4181a7d04f41e121",
+ "head_sha": "ad204242dd563ac2ca8de7b2e28fe9b325c0c636",
+ "measured_at": "2026-11-30T10:31:19+00:00",
+ "ok": true,
+ "points": {
+  "X": {
+   "0.001": {
+    "claimed_p_shot": 0.1315,
+    "decoder": "bposd-cs-10",
+    "detectable_factor": 1.145,
+    "p": 0.001,
+    "replica_failures": 1295,
+    "replica_p_shot": 0.12951295129512952,
+    "replica_shots": 9999,
+    "runs": [
+     {
+      "failures": 420,
+      "seed": 1608005276,
+      "shots": 3333
+     },
+     {
+      "failures": 433,
+      "seed": 1106202413,
+      "shots": 3333
+     },
+     {
+      "failures": 442,
+      "seed": 1672922622,
+      "shots": 3333
+     }
+    ],
+    "sigma": 0.0047794029116322865,
+    "status": "verified"
+   },
+   "0.002": {
+    "claimed_p_shot": 0.3671,
+    "decoder": "bposd-cs-10",
+    "detectable_factor": 1.074,
+    "p": 0.002,
+    "replica_failures": 3712,
+    "replica_p_shot": 0.3712371237123712,
+    "replica_shots": 9999,
+    "runs": [
+     {
+      "failures": 1239,
+      "seed": 1608005276,
+      "shots": 3333
+     },
+     {
+      "failures": 1269,
+      "seed": 1106202413,
+      "shots": 3333
+     },
+     {
+      "failures": 1204,
+      "seed": 1672922622,
+      "shots": 3333
+     }
+    ],
+    "sigma": 0.006816879169257793,
+    "status": "verified"
+   }
+  },
+  "Z": {
+   "0.001": {
+    "claimed_p_shot": 0.1321,
+    "decoder": "bposd-cs-10",
+    "detectable_factor": 1.145,
+    "p": 0.001,
+    "replica_failures": 1304,
+    "replica_p_shot": 0.13041304130413042,
+    "replica_shots": 9999,
+    "runs": [
+     {
+      "failures": 437,
+      "seed": 1608005276,
+      "shots": 3333
+     },
+     {
+      "failures": 445,
+      "seed": 1106202413,
+      "shots": 3333
+     },
+     {
+      "failures": 422,
+      "seed": 1672922622,
+      "shots": 3333
+     }
+    ],
+    "sigma": 0.00478863911884797,
+    "status": "verified"
+   },
+   "0.002": {
+    "claimed_p_shot": 0.3649,
+    "decoder": "bposd-cs-10",
+    "detectable_factor": 1.075,
+    "p": 0.002,
+    "replica_failures": 3692,
+    "replica_p_shot": 0.3692369236923692,
+    "replica_shots": 9999,
+    "runs": [
+     {
+      "failures": 1214,
+      "seed": 1608005276,
+      "shots": 3333
+     },
+     {
+      "failures": 1292,
+      "seed": 1106202413,
+      "shots": 3333
+     },
+     {
+      "failures": 1186,
+      "seed": 1672922622,
+      "shots": 3333
+     }
+    ],
+    "sigma": 0.006808224123196237,
+    "status": "verified"
+   }
+  }
+ },
+ "receipt_version": "1",
+ "slug": "17-1-5-b"
+}
