@@ -213,6 +213,64 @@ def build_2bga_small_group(order, gap_id, a, b):
     return build_2bga(small_group(order, gap_id), a, b)
 
 
+# Recipe forms of the groups ``search.py``'s samplers draw on (issue #7693):
+# a sampler's spec names the group by its parameters, and these turn that
+# spec back into the same table so ``rebuild.from_spec`` and
+# ``qldpc reproduce --construction`` can replay it.
+
+
+def primitive_root(q):
+    """Return the smallest generator of (Z/qZ)* for a prime ``q``, or None."""
+    for r in range(2, q):
+        if all(pow(r, k, q) != 1 for k in range(1, q - 1)):
+            return r
+    return None
+
+
+def named_group(label):
+    """Return the multiplication table of a group ``search.bbga_groups`` names: C{m}, D{m}, A4, S4, C7x|C3, C5x|C4."""
+    if label == "A4":
+        return alt(4)[0]
+    if label == "S4":
+        return sym(4)[0]
+    if label == "C7x|C3":
+        return metacyclic(7, 3, 2)[0]
+    if label == "C5x|C4":
+        return metacyclic(5, 4, 2)[0]
+    if label.startswith("C") and label[1:].isdigit():
+        return cyclic_product(int(label[1:]))[0]
+    if label.startswith("D") and label[1:].isdigit():
+        return dihedral(int(label[1:]))[0]
+    raise ValueError(f"no group named {label!r}; the named groups are C<m>, D<m>, A4, S4, C7x|C3, and C5x|C4")
+
+
+def build_2bga_dihedral(m, a, b):
+    """``build_2bga`` on the dihedral group D_m (order 2m, n = 4m): the recipe form of ``search.sample_dihedral``."""
+    return build_2bga(dihedral(m)[0], a, b)
+
+
+def build_2bga_metacyclic(n, k, r, a, b):
+    """``build_2bga`` on Z_n x| Z_k with r^k = 1 mod n: the recipe form of ``search.sample_metacyclic``."""
+    return build_2bga(metacyclic(n, k, r)[0], a, b)
+
+
+def build_2bga_affine(q, a, b):
+    """``build_2bga`` on the affine group of F_q as Z_q x| Z_{q-1}: the recipe form of ``search.sample_kasai_affine``.
+
+    The action is by the smallest primitive root of ``q``, the one the
+    sampler uses, so the table and the qubit numbering are the sampler's.
+    """
+    r = primitive_root(q)
+    if r is None:
+        raise ValueError(f"{q} has no primitive root (not a prime)")
+    return build_2bga(metacyclic(q, q - 1, r)[0], a, b)
+
+
+def build_bbga_named(group, a, b, A, B):
+    """``build_bbga`` on a named seed group: the recipe form of ``search.sample_bbga``."""
+    return build_bbga(named_group(group), a, b, A, B)
+
+
 # ----------------------------------------------------------------------
 #  Weighted-shift bivariate bicycle codes over F_2[G]   (arXiv:2609.36213)
 # ----------------------------------------------------------------------

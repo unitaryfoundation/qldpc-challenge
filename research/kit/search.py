@@ -24,6 +24,7 @@ groups (``sample_dihedral``, ``sample_metacyclic``, ``sample_kasai_affine``);
 a new one for any other family is the same shape.
 """
 
+import glob
 import hashlib
 import json
 import os
@@ -34,9 +35,14 @@ import gf2poly
 import numpy as np
 from bb import build_bb
 from css import compute_k, rref, verify_css
+from frontier import dominators as board_dominators
+from frontier import weight_class
 from group_algebra import alt, build_2bga, build_bbga, cyclic_product, dihedral, metacyclic, sym
 from prescreen import block_structure, board_index, identity, lookup
 from surrogate import distance_rand, prepare_distance_search
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(os.path.dirname(_HERE))
 
 
 def efficiency(n, k, d):
@@ -64,6 +70,8 @@ PREPASS_COUNTS = (
     "rejected_board_exact",
     "rejected_board_wl",
     "flagged_board_wl",
+    "rejected_board_dominated",
+    "flagged_board_dominated",
 )
 
 
@@ -114,6 +122,77 @@ def _board_setup(board, index, audit):
     if board is not None and index is None:
         index = board_index()
     return tally, index
+
+
+def board_points(codes_dir=None):
+    """Return the board's points as the rows ``frontier.dominators`` compares, read from ``codes/*.json``.
+
+    One row per entry: ``slug``, ``n``, ``k``, ``d``, ``w`` (the heaviest
+    check), ``code_type``, the weight class of ``w``, and the locality class
+    left ``unrestricted``. That class is right for the question asked here: a
+    screened candidate has no layout, so every entry on its board is its rival
+    whatever the entry's own layout, and only the weight class narrows the
+    cell. No verifier runs, so this costs the file reads and nothing else; the
+    gate's own novelty verdict is still the one that counts (issue #7693).
+    """
+    codes_dir = codes_dir or os.path.join(_ROOT, "codes")
+    rows = []
+    for path in sorted(glob.glob(os.path.join(codes_dir, "*.json"))):
+        try:
+            with open(path, encoding="utf-8") as f:
+                doc = json.load(f)
+        except (OSError, ValueError):
+            continue
+        dist = doc.get("distance")
+        d = dist.get("d") if isinstance(dist, dict) else None
+        checks = doc.get("checks") or {}
+        if doc.get("code_type") == "stabilizer":
+            w = max((len(set(g.get("X", [])) | set(g.get("Z", []))) for g in checks.get("S", [])), default=0)
+        else:
+            w = max((len(s) for key in ("X", "Z") for s in checks.get(key, [])), default=0)
+        if doc.get("n") is None or doc.get("k") is None or d is None:
+            continue
+        rows.append(
+            {
+                "slug": os.path.basename(path)[:-5],
+                "n": int(doc["n"]),
+                "k": int(doc["k"]),
+                "d": int(d),
+                "w": int(w),
+                "code_type": doc.get("code_type", "CSS"),
+                "weight_class": weight_class(int(w)),
+                "locality_class": "unrestricted",
+            }
+        )
+    return rows
+
+
+def _dominance_setup(dominated, board_rows):
+    """Resolve the ``dominated`` arguments of ``screen``: the board rows to compare against, or None."""
+    if dominated not in (None, "flag", "drop"):
+        raise ValueError('dominated must be None, "flag", or "drop"')
+    if dominated is None:
+        return None
+    return board_rows if board_rows is not None else board_points()
+
+
+def dominated_by(rec, rows):
+    """Return the board entries that dominate a screened record at its screened (upper-bound) distance.
+
+    Sound as a filter: the screen's ``d`` is an upper bound, so an entry that
+    dominates the candidate at this ``d`` dominates it at its true distance.
+    The names are the gate's (``[[n,k,d]] w=W slug.json``).
+    """
+    cand = {
+        "n": rec["n"],
+        "k": rec["k"],
+        "d": rec["d"],
+        "w": rec["w"],
+        "code_type": "CSS",
+        "weight_class": weight_class(rec["w"]),
+        "locality_class": "unrestricted",
+    }
+    return board_dominators(cand, rows)
 
 
 def _prepass(candidates, *, min_k, board, index, tally):
@@ -226,6 +305,10 @@ def screen(
     audit=None,
     max_seconds=None,
     progress=0,
+    dominated=None,
+    board_rows=None,
+    keep_matrices=False,
+    survivors_dir=None,
 ):
     """Screen an iterable of ``(spec, HX, HZ)`` candidates.
 
@@ -283,6 +366,24 @@ def screen(
     ``audit["stopped"] = "exhausted"``. ``progress`` > 0 prints one flushed
     line to stderr every that many screened candidates, so a long sweep shows
     where it is and a killed one leaves its last count behind.
+    ``dominated`` applies the board's frontier to each scored record
+    (issue #7693): a record some entry in its cell dominates at its screened
+    ``d`` is dropped under ``"drop"`` (counted as ``rejected_board_dominated``),
+    kept with the entries named under ``dominated_by`` under ``"flag"``
+    (``flagged_board_dominated``), and not compared under ``None``, the
+    default, which leaves the records as they always were. The screened ``d``
+    is an upper bound, so the filter is sound: a code dominated at it is
+    dominated at its true distance. ``board_rows`` injects the rows
+    (``board_points()``'s shape) in place of reading ``codes/``.
+
+    A record carries the code's parameters and its ``spec``, not the code:
+    ``keep_matrices=True`` adds ``HX`` and ``HZ`` (int8 arrays) and
+    ``checks`` (the supports as index lists) to each record, so a survivor
+    can be packaged without rebuilding the sample list and matching records
+    back by spec, and ``survivors_dir`` writes each survivor as it is
+    admitted, as ``<fingerprint>.json`` holding the spec, the parameters,
+    the supports, and its rebuild recipe when the spec has one, so a sweep
+    that a timeout or a crash ends keeps what it had screened (issue #7720).
     """
     if workers < 1:
         raise ValueError("workers must be at least 1")
@@ -300,16 +401,52 @@ def screen(
         )
 
     tally, index = _board_setup(board, index, audit)
+    rows = _dominance_setup(dominated, board_rows)
+    if survivors_dir:
+        os.makedirs(survivors_dir, exist_ok=True)
 
     def _record(rec):
         rec["efficiency"] = round(float(metric(rec["n"], rec["k"], rec["d"])), 4)
         if verbose:
             flag = f"  ~ {rec['board_wl']}" if "board_wl" in rec else ""
+            flag += f"  dominated by {rec['dominated_by'][0]}" if rec.get("dominated_by") else ""
             print(f"  [[{rec['n']},{rec['k']},{rec['d']}]] eff={rec['efficiency']:.3f}  {rec['spec']}{flag}")
         return rec
 
     seen = {}
     screened = [0]
+
+    def _supports(H):
+        return [sorted(int(q) for q in np.flatnonzero(np.asarray(row))) for row in H]
+
+    def _admit(rec, job=None):
+        """Keep a scored record unless the sweep has it or the board dominates it; returns it or None."""
+        if rec is None or rec["fingerprint"] in seen:
+            return None
+        if rows is not None:
+            doms = dominated_by(rec, rows)
+            if doms:
+                if dominated == "drop":
+                    tally["rejected_board_dominated"] += 1
+                    return None
+                rec["dominated_by"] = doms
+                tally["flagged_board_dominated"] += 1
+        rec = _record(rec)
+        if job is not None and (keep_matrices or survivors_dir):
+            HX, HZ = job[1], job[2]
+            checks = {"X": _supports(HX), "Z": _supports(HZ)}
+            if keep_matrices:
+                rec["HX"], rec["HZ"], rec["checks"] = HX, HZ, checks
+            if survivors_dir:
+                import rebuild
+
+                row = {key: value for key, value in rec.items() if key not in ("HX", "HZ")}
+                row["checks"] = checks
+                row["recipe"] = rebuild.recipe_of(rec["spec"])
+                with open(os.path.join(survivors_dir, f"{rec['fingerprint']}.json"), "w", encoding="utf-8") as f:
+                    json.dump(row, f, indent=1, default=list)
+                    f.write("\n")
+        return rec
 
     def _due():
         return max_seconds is not None and time.monotonic() - started >= max_seconds
@@ -342,10 +479,10 @@ def screen(
 
     if workers == 1:
         for job in jobs:
-            rec = _screen_one(job)
+            kept = _admit(_screen_one(job), job)
             _tick()
-            if rec is not None and rec["fingerprint"] not in seen:
-                seen[rec["fingerprint"]] = _record(rec)
+            if kept is not None:
+                seen[kept["fingerprint"]] = kept
     else:
         import multiprocessing as mp
 
@@ -356,19 +493,20 @@ def screen(
         try:
             with ctx.Pool(processes=workers) as pool:
                 for chunk in _batches(jobs, max(1, batch)):
-                    for rec in pool.map(_screen_one, chunk):
+                    for job, rec in zip(chunk, pool.map(_screen_one, chunk)):
+                        kept = _admit(rec, job)
                         _tick()
-                        if rec is not None and rec["fingerprint"] not in seen:
-                            seen[rec["fingerprint"]] = _record(rec)
+                        if kept is not None:
+                            seen[kept["fingerprint"]] = kept
         except (OSError, RuntimeError, ValueError, ImportError):
             # An unguarded caller under spawn, or a sandbox without processes:
             # fall back rather than fail, since the serial path is the same
             # computation.
             for job in jobs:
-                rec = _screen_one(job)
+                kept = _admit(_screen_one(job), job)
                 _tick()
-                if rec is not None and rec["fingerprint"] not in seen:
-                    seen[rec["fingerprint"]] = _record(rec)
+                if kept is not None:
+                    seen[kept["fingerprint"]] = kept
 
     tally.setdefault("stopped", "exhausted")
     tally["seconds"] = round(time.monotonic() - started, 2)
@@ -569,8 +707,10 @@ def sample_bb(num, *, l_range=(4, 12), m_range=(3, 10), weight=3, seed=0, n_rang
 
     Each picks a random torus Z_l x Z_m and two sets of ``weight`` distinct
     monomials (distinct so the supports do not cancel mod 2). ``spec`` is a dict
-    ``{"family": "bb", "l", "m", "A", "B"}`` -- pass it straight to ``build_bb``
-    to rebuild the code.
+    ``{"family": "bb", "l", "m", "A", "B"}``; rebuild the code with
+    ``rebuild.from_spec(spec)`` (``build_bb`` names its arguments ``A_terms``
+    and ``B_terms``, so the spec maps to it through ``rebuild.recipe_of``, or
+    positionally as ``build_bb(l, m, A, B)``).
 
     ``n_range`` and ``max_weight`` reject a candidate before ``build_bb`` runs,
     using the exact (n, w) that ``bb_shape`` reads off the parameters. Both are
@@ -883,6 +1023,17 @@ SAMPLERS = {
 }
 
 
+def _sampler_kwargs(text):
+    """Parse ``--sampler-args``: a JSON object whose list values become tuples (ranges), or refuse it."""
+    try:
+        kwargs = json.loads(text or "{}")
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"--sampler-args must be a JSON object: {e}")
+    if not isinstance(kwargs, dict):
+        raise SystemExit("--sampler-args must be a JSON object of keyword arguments for the sampler")
+    return {key: (tuple(value) if isinstance(value, list) else value) for key, value in kwargs.items()}
+
+
 def main(argv=None):
     """Sweep one sampler from the command line and print the survivors.
 
@@ -910,12 +1061,36 @@ def main(argv=None):
     ap.add_argument("--board", choices=("flag", "drop", "none"), default="flag")
     ap.add_argument("--progress", type=int, default=50, help="print a line every N screened candidates (0 off)")
     ap.add_argument("--keep", type=int, default=None)
+    ap.add_argument(
+        "--sampler-args",
+        default="{}",
+        metavar="JSON",
+        help="keyword arguments for the sampler as a JSON object, lists as ranges, e.g. "
+        '\'{"weight": 5, "q_range": [11, 19]}\' (issue #7693: the reach warnings are about raising weight)',
+    )
+    ap.add_argument(
+        "--dominated",
+        choices=("flag", "drop", "none"),
+        default="flag",
+        help="records the board dominates at the screened d: flag them with dominated_by (default), drop them, or skip",
+    )
+    ap.add_argument(
+        "--survivors-dir",
+        default=None,
+        metavar="DIR",
+        help="write each survivor to DIR/<fingerprint>.json as it is admitted, with its supports and recipe",
+    )
     ap.add_argument("--json", help="write the records and the audit tally here")
     a = ap.parse_args(argv)
     sampler = globals()[SAMPLERS[a.sampler]]
+    kwargs = _sampler_kwargs(a.sampler_args)
+    try:
+        candidates = sampler(a.num, seed=a.seed, **kwargs)
+    except TypeError as e:
+        raise SystemExit(f"--sampler-args: {e}")
     audit = {}
     recs = screen(
-        sampler(a.num, seed=a.seed),
+        candidates,
         min_k=a.min_k,
         min_d=a.min_d,
         trials=a.trials,
@@ -927,13 +1102,27 @@ def main(argv=None):
         max_seconds=a.max_seconds,
         progress=a.progress,
         keep=a.keep,
+        dominated=None if a.dominated == "none" else a.dominated,
+        survivors_dir=a.survivors_dir,
     )
+    import rebuild
+
+    for r in recs:
+        r["recipe"] = rebuild.recipe_of(r["spec"])
+    flagged = sum(1 for r in recs if r.get("dominated_by"))
     print(
         f"screened {audit.get('screened', 0)} of {audit.get('candidates', 0)} drawn in {audit.get('seconds', 0)} s "
         f"({audit.get('stopped')}): {len(recs)} distinct codes with k >= {a.min_k}, d >= {a.min_d}"
+        + (f"; {flagged} dominated by the board at the screened d" if flagged else "")
+        + (
+            f"; {audit['rejected_board_dominated']} dropped as dominated"
+            if audit.get("rejected_board_dominated")
+            else ""
+        )
     )
     for r in recs[:10]:
         flag = f"  ~ {r['board_wl']}" if "board_wl" in r else ""
+        flag += f"  dominated by {r['dominated_by'][0]}" if r.get("dominated_by") else ""
         print(f"  [[{r['n']},{r['k']},{r['d']}]]  eff={r['efficiency']:.3f}  {r['spec']}{flag}")
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:

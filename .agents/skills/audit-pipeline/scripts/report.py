@@ -46,6 +46,21 @@ def tier(paths):
     return "Tier 0"
 
 
+def load_findings(path):
+    """Read the findings file: a JSON list, or an empty file, which means no findings (issue #7720)."""
+    try:
+        with open(path) as f:
+            text = f.read()
+    except OSError as e:
+        die(f"cannot read findings file {path}: {e.strerror}")
+    if not text.strip():
+        return []
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as e:
+        die(f"{path} is not JSON ({e.msg} at line {e.lineno}); it must hold a JSON list of findings, [] for none")
+
+
 def validate(findings, known):
     if not isinstance(findings, list):
         die("findings must be a JSON list")
@@ -112,8 +127,7 @@ def main():
         die("no outcome yet: run `run.py check` first")
     with open(outcome_path) as f:
         outcome = json.load(f)
-    with open(args.findings) as f:
-        findings = json.load(f)
+    findings = load_findings(args.findings)
     validate(findings, {e["id"] for e in log})
 
     ledger = load_ledger()

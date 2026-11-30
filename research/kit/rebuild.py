@@ -57,6 +57,60 @@ def rebuild(constructor, params):
     return HX, HZ
 
 
+# What a sampler's spec rebuilds with (issue #7693). A spec names its family
+# and the parameters the sampler drew; the constructors take the same facts
+# under their own argument names, so the samplers' docstring promise ("pass
+# the spec to build_bb") only held positionally. This is the adapter: one
+# entry per family ``search.py`` samples, mapping the spec to a
+# ``{constructor, params}`` recipe that ``rebuild`` and
+# ``qldpc reproduce --construction`` both replay.
+FAMILY_RECIPES = {
+    "bb": lambda s: ("bb.build_bb", {"l": s["l"], "m": s["m"], "A_terms": s["A"], "B_terms": s["B"]}),
+    "cyclic-gb": lambda s: ("gf2poly.cyclic_gb", {"m": s["m"], "a": s["a"], "b": s["b"]}),
+    "2bga-dihedral": lambda s: ("group_algebra.build_2bga_dihedral", {"m": s["m"], "a": s["a"], "b": s["b"]}),
+    "2bga-metacyclic": lambda s: (
+        "group_algebra.build_2bga_metacyclic",
+        {"n": s["n"], "k": s["k_m"], "r": s["r"], "a": s["a"], "b": s["b"]},
+    ),
+    "2bga-affine": lambda s: ("group_algebra.build_2bga_affine", {"q": s["q"], "a": s["a"], "b": s["b"]}),
+    "bbga": lambda s: (
+        "group_algebra.build_bbga_named",
+        {"group": s["group"], "a": s["a"], "b": s["b"], "A": s["A"], "B": s["B"]},
+    ),
+}
+
+
+def recipe_of(spec):
+    """Return ``{"constructor", "params"}`` for a sampler's spec, or None when no recipe is known for its family.
+
+    A spec that already carries ``constructor`` and ``params`` (a staged
+    candidate's) is returned as that recipe.
+    """
+    if not isinstance(spec, dict):
+        return None
+    if isinstance(spec.get("constructor"), str) and isinstance(spec.get("params"), dict):
+        return {"constructor": spec["constructor"], "params": dict(spec["params"])}
+    make = FAMILY_RECIPES.get(spec.get("family"))
+    if make is None:
+        return None
+    try:
+        constructor, params = make(spec)
+    except KeyError as e:
+        raise ValueError(f"spec of family {spec.get('family')!r} lacks {e.args[0]!r}") from None
+    return {"constructor": constructor, "params": params}
+
+
+def from_spec(spec):
+    """Rebuild ``(HX, HZ)`` from a sampler's spec; the round trip ``search.py``'s samplers promise."""
+    recipe = recipe_of(spec)
+    if recipe is None:
+        raise ValueError(
+            f"no recipe for a spec of family {(spec or {}).get('family')!r}; "
+            f"known families: {', '.join(sorted(FAMILY_RECIPES))}, or a spec carrying constructor and params"
+        )
+    return rebuild(recipe["constructor"], recipe["params"])
+
+
 def fingerprint_of(HX, HZ):
     from qldpc_verify import css_fingerprint
 
