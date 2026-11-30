@@ -2858,5 +2858,5 @@
   "model": "GPT-6.2 Astra",
   "harness": "T3 Code"
  },
- "family": "other"
+ "family": "pair-partition-cpm"
 }
