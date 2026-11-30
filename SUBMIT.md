@@ -78,6 +78,20 @@ The batch dedups inside itself and against the board, gates every survivor, keep
 
 ## Before pushing
 
+CI refutes a distance it can beat, and it searches with its own fresh seed, so the
+check to run before opening the PR is CI's own battery on your entry:
+
+```bash
+./qldpc gate codes/<slug>.json          # verify/gate_changed.py as the verify job runs it; or ./qldpc preflight --gate
+```
+
+It prints how long the accelerated pass takes at your n first (minutes at n <= 300,
+CI's 90-minute cap near n = 1,000). `submit` already runs the gate's stage-1
+refuters (the circulant-GB pre-pass and the orbit fold) at CI's budget and lowers
+the claim when they find a lighter logical; a search of your own is not a
+substitute for either, since 25 of the 26 outside submissions closed unmerged
+since October carried no line from `submit`'s search and most fell to CI's.
+
 ```bash
 verify/prepush_prose_check.sh <body.md>
 ```
@@ -97,6 +111,7 @@ Both must exit 0. In a fork, add `upstream` first:
 - **The gitignored staging directory** can never be the audit trail.
 - **d-only gain over an entry** (same n,k,w) needs `--peer-audit <file>` from `research/audits/leader_audit.py pair`.
 - **Dominated code** is refused unless `--allow-non-frontier` (filed as a non-frontier record).
+- **CI refutes the distance** when its search beats the claim; the fix is a lower claim with the lighter witness, not a refile. Run `./qldpc gate` first; a claim that survives it can still fall in CI, which draws its own seed, but a claim no local search ever tested falls most often.
 - **Revision** (changing an existing slug's d) must fold the old note forward (>=70% of body lines) or reclassify into `fieldnotes/`.
 - **Family tag** must match `provenance.construction`. `verify/test_family_tag_consistency.py` checks the declared tag against the construction text, so a mismatch fails it.
 - **One new code per PR.** No stray files under `research/` or directories under `repro/`.

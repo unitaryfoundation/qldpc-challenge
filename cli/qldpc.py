@@ -429,6 +429,153 @@ def _accelerator_abi_mismatch():
     )
 
 
+def _structural_witness_provenance(args, tool, samples):
+    """Return a witness_provenance for a witness one of the gate's structural refuters found."""
+    handles = [a for a in getattr(args, "authors", []) if HANDLE.fullmatch(a)]
+    if not handles:
+        return None
+    return {
+        "found_by": handles,
+        "date": datetime.date.today().isoformat(),
+        "found_at_samples": int(samples),
+        "tool": tool,
+    }
+
+
+def _structural_refuters(doc, seed):
+    """Run the gate's stage 1 at CI's budget for a new claim.
+
+    Returns ``[(tool, d, witness, trials)]``.
+
+    The two mechanisms are the ones CI runs before any RIS seed (issue
+    #7688): the circulant-GB pre-pass, which hunts the single-block logicals
+    of a generalized bicycle code and needs the accelerator, and the orbit
+    fold, which searches the code's own symmetry classes in pure Python.
+    Both are deterministic for a seed and cheap next to the trial budgets
+    they sit beside; one audited refutation (#7291) was a circulant-GB find
+    that a submitter's own million-trial search had missed. A mechanism that
+    does not apply reports zero trials and is left out.
+    """
+    import gate_changed as GC
+
+    out = []
+    try:
+        sres = GC._structural_refute(doc, seed + 11, GC.STRUCT_TRIALS_DEEP)
+        if sres[3]:
+            out.append(("circulant-GB", sres[1], sres[2], sres[3]))
+    except Exception as e:  # noqa: BLE001 - the pre-pass is an extra; its failure is reported, not fatal
+        print(f"  structural pre-pass skipped: {type(e).__name__}: {e}", flush=True)
+    try:
+        fres = hd.orbit_fold_refute(doc, seed=seed + 13, trials=GC.FOLD_TRIALS_DEEP, max_seconds=GC.FOLD_SECONDS_DEEP)
+        if fres[3]:
+            out.append(("orbit-fold", fres[1], fres[2], fres[3]))
+    except Exception as e:  # noqa: BLE001
+        print(f"  orbit fold skipped: {type(e).__name__}: {e}", flush=True)
+    return out
+
+
+def _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z):
+    """Let the gate's structural refuters lower the claim, as the accelerator pass does.
+
+    Returns the six values: the two distances, witnesses, and provenances.
+    """
+    n = int(HX.shape[1])
+    doc = {
+        "n": n,
+        "k": int(k),
+        "code_type": "CSS",
+        "checks": {"X": _supports(HX), "Z": _supports(HZ)},
+        "distance": {"d": int(min(dX, dZ)), "X": {"value": int(dX)}, "Z": {"value": int(dZ)}},
+    }
+    ran = _structural_refuters(doc, int(getattr(args, "seed", 0) or 0))
+    notes = []
+    for tool, d_found, witness, trials in ran:
+        notes.append(f"{tool} x {int(trials):,}")
+        support = witness.get("support") if isinstance(witness, dict) else witness
+        if not support:
+            continue
+        v = np.zeros(n, dtype=np.int8)
+        v[sorted(int(q) for q in support)] = 1
+        w = int(v.sum())
+        # the refuter does not say which side it found; the validator does
+        if w < dX and hd._valid_logical(v, HZ, HX):
+            dX, witX = w, v
+            wp_x = _structural_witness_provenance(args, tool, trials)
+            print(f"    {tool} tightened d_X to {w}", flush=True)
+        elif w < dZ and hd._valid_logical(v, HX, HZ):
+            dZ, witZ = w, v
+            wp_z = _structural_witness_provenance(args, tool, trials)
+            print(f"    {tool} tightened d_Z to {w}", flush=True)
+    args._structural_note = ("gate stage 1: " + ", ".join(notes)) if notes else "gate stage 1: no applicable structure"
+    print(f"  {args._structural_note}", flush=True)
+    return dX, witX, dZ, witZ, wp_x, wp_z
+
+
+# The accelerator's RIS throughput on an idle laptop, trials per second per
+# side at 4 threads, measured 2026-11-29 (issue #7688); the n = 1000 point is
+# CI's own 4-core runner (3.1M trials in 1,770 s on #7626). Log-log
+# interpolation between the points; the estimate is a floor on a busy machine.
+_FAST_RATE_POINTS = ((50, 580_000), (100, 270_000), (150, 92_000), (300, 19_000), (600, 3_700), (1000, 1_750))
+CI_FAST_TRIALS = 8_000_000
+CI_FAST_SECONDS = 90 * 60.0
+
+
+def _fast_rate(n):
+    """Return the accelerator's trials per second at blocklength ``n``, interpolated log-log."""
+    import math
+
+    pts = _FAST_RATE_POINTS
+    if n <= pts[0][0]:
+        return float(pts[0][1])
+    if n >= pts[-1][0]:
+        return float(pts[-1][1]) * (pts[-1][0] / n) ** 2
+    for (n0, r0), (n1, r1) in zip(pts, pts[1:]):
+        if n0 <= n <= n1:
+            t = (math.log(n) - math.log(n0)) / (math.log(n1) - math.log(n0))
+            return math.exp(math.log(r0) + t * (math.log(r1) - math.log(r0)))
+    return float(pts[-1][1])
+
+
+def ci_fast_pass_estimate(n, trials=CI_FAST_TRIALS):
+    """Return (seconds, trials reached) for CI's accelerated pass at ``n``, whichever of target and cap comes first."""
+    rate = _fast_rate(n)
+    seconds = trials / rate
+    if seconds > CI_FAST_SECONDS:
+        return CI_FAST_SECONDS, int(CI_FAST_SECONDS * rate)
+    return seconds, int(trials)
+
+
+def cmd_gate(args):
+    """Run CI's refutation battery on changed or named entries, as the verify job does."""
+    import subprocess as _sp
+
+    base = args.base_ref or "origin/main"
+    files = list(args.files or [])
+    for path in files:
+        try:
+            with open(path, encoding="utf-8") as f:
+                doc = json.load(f)
+            n = int(doc["n"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        secs, reached = ci_fast_pass_estimate(n)
+        print(
+            f"  {path}: n = {n}; CI's accelerated pass is {CI_FAST_TRIALS:,} trials per side or "
+            f"{CI_FAST_SECONDS / 60:g} min, "
+            f"about {secs / 60:.0f} min here"
+            + ("" if reached >= CI_FAST_TRIALS else f" (reaching about {reached:,} trials)"),
+            file=sys.stderr,
+            flush=True,
+        )
+    cmd = ["uv", "run", "--frozen", "--extra", "research", "python", "verify/gate_changed.py"]
+    if args.seed is not None:
+        cmd += ["--seed", str(args.seed)]
+    cmd += [base, *files]
+    print("  running: " + shell_words(cmd), file=sys.stderr, flush=True)
+    r = _sp.run(cmd, cwd=_ROOT, check=False)
+    return int(r.returncode)
+
+
 def _depth_line(args):
     """One line on the search depth behind the claim, for the PR body."""
     trials = int(getattr(args, "trials", 0) or 0)
@@ -443,6 +590,8 @@ def _depth_line(args):
         parts.append(f"accelerator {fast:,} trials per side at pair depth 8")
     else:
         parts.append("no accelerator pass (--fast-trials 0)")
+    if getattr(args, "_structural_note", ""):
+        parts.append(args._structural_note)
     return "; ".join(parts)
 
 
@@ -752,6 +901,8 @@ def build_submission(HX, HZ, args):
                     dZ, witZ = int(v.sum()), v
                     wp_z = _accelerator_witness_provenance(args)
                 print(f"    accelerator tightened d_{side} to {int(v.sum())}", flush=True)
+    if not getattr(args, "no_structural", False):
+        dX, witX, dZ, witZ, wp_x, wp_z = _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z)
     d = min(dX, dZ)
     print(f"  distance (witnessed upper bound) d<={d}  (d_X<={dX}, d_Z<={dZ})", flush=True)
 
@@ -5103,6 +5254,15 @@ def cmd_preflight(args):
     body = getattr(args, "body_file", "") or "/dev/null"
     run("prose", ["verify/prepush_prose_check.sh", body])
 
+    if getattr(args, "gate", False):
+        # CI's refutation battery on the changed entries (issue #7688): the
+        # same script the verify job runs, at a fresh seed, so a claim that
+        # falls here falls before the PR is opened rather than after.
+        run(
+            "gate (CI's refutation battery on the changed entries)",
+            ["uv", "run", "--frozen", "--extra", "research", "python", "verify/gate_changed.py", base],
+        )
+
     print("preflight: OK")
 
 
@@ -5290,6 +5450,12 @@ def build_parser():
     )
     c.add_argument("--circuit-seed", type=int, default=0)
     s.add_argument("--trials", type=int, default=20000, help="RIS trials for the distance witness search")
+    s.add_argument(
+        "--no-structural",
+        action="store_true",
+        help="skip the gate's stage-1 refuters (the circulant-GB pre-pass and the orbit fold) that submit runs "
+        "at CI's budget after the witness search; they are deterministic and cheap, and a find lowers the claim",
+    )
     # internal: submit-batch --jobs writes a gated candidate with --reuse-witnesses and names the RIS
     # depth its gating pass searched at, so the PR body credits that search rather than "reused"
     s.add_argument("--gating-pass-trials", type=int, default=0, help=argparse.SUPPRESS)
@@ -5535,7 +5701,22 @@ def build_parser():
     pf = sub.add_parser("preflight", help="run pre-submission checks (scope, ruff, family tag, board tests, prose)")
     pf.add_argument("--body-file", default="", help="PR body file to also run the prose check against")
     pf.add_argument("--base-ref", default="", help="base ref to diff against (default: upstream/main or origin/main)")
+    pf.add_argument(
+        "--gate",
+        action="store_true",
+        help="also run CI's refutation battery (verify/gate_changed.py) on the changed entries, at a fresh seed; "
+        "the accelerated pass takes minutes at n <= 300 and up to CI's 90-minute cap at n near 1,000",
+    )
     pf.set_defaults(func=cmd_preflight)
+
+    gt = sub.add_parser(
+        "gate",
+        help="run CI's refutation battery (verify/gate_changed.py) on entries before opening the PR (issue #7688)",
+    )
+    gt.add_argument("files", nargs="*", help="codes/<slug>.json files; default: the entries changed against --base-ref")
+    gt.add_argument("--base-ref", default="", help="base to diff against (default origin/main)")
+    gt.add_argument("--seed", type=int, default=None, help="refutation seed; default a fresh one, as in CI")
+    gt.set_defaults(func=cmd_gate)
 
     r = sub.add_parser(
         "recent", help="what landed recently: codes, research notes, fieldnotes (read before you search)"
