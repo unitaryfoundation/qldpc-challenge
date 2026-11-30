@@ -1,6 +1,6 @@
 {
-  "verified_codes": 4072,
-  "css_codes": 3623,
+  "verified_codes": 4074,
+  "css_codes": 3625,
   "stabilizer_codes": 449,
   "certified_exact": 2825,
   "tracks": 12,
@@ -8,21 +8,21 @@
   "best_geometric_efficiency": 1.7555,
   "provenance": {
     "literature": 489,
-    "not_derived": 168,
     "no_match": 2545,
+    "not_derived": 170,
     "parameters_only": 421,
     "method": "isomorphism against the literature index",
     "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs"
   },
   "novelty": {
-    "unknown": 2990,
+    "unknown": 2992,
     "known_parameters": 981,
     "new_parameters": 101
   },
   "novelty_audited": 1082,
   "board_screen": {
     "distinct": 2398,
-    "not_screened": 1188,
+    "not_screened": 1190,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
@@ -30,7 +30,7 @@
   },
   "family_concentration": {
     "global": {
-      "records": 1735,
+      "records": 1736,
       "families": 17,
       "untagged": 482,
       "untagged_share": 0.278,
@@ -349,7 +349,7 @@
         "moved": false
       },
       "unrestricted~weight-6": {
-        "records": 627,
+        "records": 628,
         "families": 15,
         "untagged": 138,
         "untagged_share": 0.22,
@@ -366,13 +366,13 @@
           }
         ],
         "top1_share": 0.209,
-        "top2_share": 0.37,
+        "top2_share": 0.369,
         "hhi": 0.099,
-        "members": 1331,
+        "members": 1332,
         "leader": {
-          "slug": "938-134-16",
+          "slug": "944-120-18",
           "family": "pair-partition-cpm",
-          "eff": 36.5714
+          "eff": 41.1864
         },
         "incumbent": {
           "slug": "360-20-20",
@@ -382,7 +382,7 @@
         "moved": true
       },
       "unrestricted~weight-8": {
-        "records": 1122,
+        "records": 1123,
         "families": 15,
         "untagged": 257,
         "untagged_share": 0.229,
@@ -400,12 +400,12 @@
         ],
         "top1_share": 0.256,
         "top2_share": 0.383,
-        "hhi": 0.106,
-        "members": 2499,
+        "hhi": 0.105,
+        "members": 2501,
         "leader": {
-          "slug": "996-166-36",
+          "slug": "996-166-38",
           "family": "pair-partition-cpm",
-          "eff": 216.0
+          "eff": 240.667
         },
         "incumbent": {
           "slug": "584-150-18",
@@ -415,7 +415,7 @@
         "moved": false
       },
       "unrestricted~weight-any": {
-        "records": 1735,
+        "records": 1736,
         "families": 17,
         "untagged": 482,
         "untagged_share": 0.278,
@@ -434,7 +434,7 @@
         "top1_share": 0.299,
         "top2_share": 0.405,
         "hhi": 0.116,
-        "members": 3623,
+        "members": 3625,
         "leader": {
           "slug": "682-140-82",
           "family": "generalized-bicycle",
@@ -460,7 +460,7 @@
     },
     "caveat": "family is the one self-declared label on an entry, filterable and never ranked, so these shares measure the declared tag, not a property recovered from H; the derived provenance buckets are the computed axis wherever they cover an entry"
   },
-  "best_kd2_over_n_w6": 36.5714,
-  "best_kd2_over_n_w8": 216.0,
+  "best_kd2_over_n_w6": 41.1864,
+  "best_kd2_over_n_w8": 240.667,
   "best_kd2_over_n_w12": 611.273
 }
