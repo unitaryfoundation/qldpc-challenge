@@ -416,7 +416,8 @@ def test_the_summary_round_trips_through_disk(tmp_path):
 # -- the shipped definitions ---------------------------------------------
 
 
-@pytest.mark.parametrize("cid", ["w8-2dlocal-n700-1000", "smoke-bb-72"])
+@pytest.mark.parametrize("cid", ["w8-2dlocal-n700-1000", "smoke-bb-72",
+                                 "beat-surface-k10-w4-2d", "beat-surface-k25-w6-2d"])
 def test_the_committed_campaigns_validate(cid):
     """A shipped example that does not load is worse than no example."""
     c = load_campaign(os.path.join(_ROOT, "research", "campaigns", cid, "campaign.json"))

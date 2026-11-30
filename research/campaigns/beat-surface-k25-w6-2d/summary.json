@@ -1,0 +1,176 @@
+{
+ "aborted_experiments": 0,
+ "authority": "candidates listed here passed verify/validate_candidate.py; nothing here is a board entry until a human reviews and submits it",
+ "budget": {
+  "consumed": {
+   "candidates_screened": 3
+  },
+  "declared": {
+   "candidates_screened": 2000,
+   "cpu_hours": 40
+  },
+  "remaining": {
+   "candidates_screened": 1997,
+   "cpu_hours": 40
+  }
+ },
+ "campaign_id": "beat-surface-k25-w6-2d",
+ "campaign_name": "Beat the surface code at k=25, weight-6, 2D bilayer",
+ "contract_hash": "a6154480ae52b299",
+ "direction": {
+  "abandon_criterion": {
+   "flat_fresh_rungs": 2,
+   "trials_cap": 2000000
+  },
+  "bar": {
+   "axes": [
+    "kd2_over_n",
+    "n"
+   ],
+   "note": "Cell frontier entry (exact distance; certs/190-20-8.json); bilayer weight-6 cell already has 36 entries at k 20..30.",
+   "slug": "190-20-8"
+  },
+  "budget": {
+   "candidates_screened": 2000,
+   "cpu_hours": 40,
+   "trials_per_candidate": 200000
+  },
+  "cell": "local-2d-bilayer~weight-6",
+  "expected_value": "A bilayer weight-6 code on the cell frontier at kd^2/n > 6.7 would extend multi-logical 2D results.",
+  "family": "generalized-bicycle",
+  "feasibility": "Bilayer weight-6 cell has headroom; existing BB families reach this regime.",
+  "hypothesis": "A bilayer weight-6 code can beat the cell frontier entry 190-20-8 (k=20, d=8, n=190, kd^2/n=6.7) on kd^2/n; target kd^2/n > 6.7 (e.g. d>=9 at k=20, n=200, or d>=13 at k=30, n=700).",
+  "novelty": {
+   "against": "Existing local-2d-bilayer weight-6 entries, including 190-20-8 and 234-26-7.",
+   "claim": "Extend the bilayer weight-6 frontier beyond (k=20,d=8,n=190) / (k=26,d=7,n=234); not the first systematic k~25 probe in this cell."
+  },
+  "what_a_negative_would_teach": "Whether weight-6 bilayer constructions can reach k~25, or whether locality caps the cell."
+ },
+ "errors": [],
+ "experiments": [
+  {
+   "family": "topological",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "L": 6,
+    "k": 8,
+    "limit": 5,
+    "seed": [
+     51,
+     52,
+     53
+    ],
+    "trials": 200000
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 4,
+    "kd2_over_n": 1.7777777777777777,
+    "trials": 200
+   },
+   "seed": 51,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "topological",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "L": 7,
+    "k": 8,
+    "limit": 5,
+    "seed": [
+     51,
+     52,
+     53
+    ],
+    "trials": 200000
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 5,
+    "kd2_over_n": 2.0408163265306123,
+    "trials": 200
+   },
+   "seed": 51,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "topological",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "L": 8,
+    "k": 8,
+    "limit": 5,
+    "seed": [
+     51,
+     52,
+     53
+    ],
+    "trials": 200000
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 6,
+    "kd2_over_n": 2.25,
+    "trials": 200
+   },
+   "seed": 51,
+   "survivors": 0,
+   "verdict": "not_run"
+  }
+ ],
+ "frontier_advances": 0,
+ "negative_results": [
+  {
+   "detail": "3 weight-6 planar candidates (L=6..8), 200 RIS trials each (0 further draws had k = 0): best screened kd^2/n was 2.25 at [[128,8,6]] (L=8) against the cell bar (slug 190-20-8); Whether weight-6 bilayer constructions can reach k~25, or whether locality caps the cell.",
+   "what": "smoke run"
+  }
+ ],
+ "non_frontier_survivors": 0,
+ "objective": {
+  "direction": "maximize",
+  "metric": "kd2_over_n"
+ },
+ "params": {},
+ "report": "research/campaigns/beat-surface-k25-w6-2d/REPORT.md",
+ "required_outputs": [
+  "experiment_ledger",
+  "surviving_candidates",
+  "research_note",
+  "negative_results",
+  "campaign_summary"
+ ],
+ "retracted": [],
+ "run_contract": {
+  "parameters": {
+   "limit": 5,
+   "seed": [
+    51,
+    52,
+    53
+   ],
+   "trials": 200000
+  },
+  "template": "python research/campaigns/beat-surface-k25-w6-2d/run.py --limit {limit} --trials {trials} --seed {seed}"
+ },
+ "screen_quality": [],
+ "snapshot": {
+  "branch": "2d-runnable-campaigns",
+  "diff_sha256": "ad068e2929758bc86dff82bf3ee33570ecd192b02eeee52df0b615c00129612e",
+  "dirty": true,
+  "head": "27a05f6ec9c3e63d809b4bb238ea87cea79f7273",
+  "untracked_count": 3
+ },
+ "status": "paused",
+ "stopped_by": {
+  "detail": "still running",
+  "type": null
+ },
+ "summary_version": 1,
+ "survivors": []
+}
