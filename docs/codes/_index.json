@@ -7577,11 +7577,27 @@
       "code_type": "CSS"
     },
     {
+      "id": "62-26-7",
+      "n": 62,
+      "k": 26,
+      "d": 7,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
       "id": "62-29-3",
       "n": 62,
       "k": 29,
       "d": 3,
       "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
+      "id": "62-29-6",
+      "n": 62,
+      "k": 29,
+      "d": 6,
+      "tier": "ub",
       "code_type": "CSS"
     },
     {
@@ -7929,6 +7945,14 @@
       "code_type": "stabilizer"
     },
     {
+      "id": "64-26-8",
+      "n": 64,
+      "k": 26,
+      "d": 8,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
       "id": "64-32-2",
       "n": 64,
       "k": 32,
@@ -7958,6 +7982,14 @@
       "k": 34,
       "d": 4,
       "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
+      "id": "64-34-6",
+      "n": 64,
+      "k": 34,
+      "d": 6,
+      "tier": "ub",
       "code_type": "CSS"
     },
     {

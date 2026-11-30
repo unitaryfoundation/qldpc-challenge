@@ -89192,6 +89192,95 @@ HX, HZ = build_bb(18, 8, [(0, 0), (1, 4), (14, 1)], [(0, 0), (1, 2), (2, 7)])
 <h4>Reproduction</h4>
 <p>Steane code: the distance-3 2D color code.</p>
 <p>Max check weight: 4. Matrices in codes/7-1-3.json.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/7-1-3.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/62-26-7.html">[[62,26,7]] — 62-26-7</a></h3><div class=kv style="color:var(--mut)">submission note &middot; Sami Hani Badaoui and Sarah Ellen Mary Vaughan and <a href="https://github.com/bargainlandz-code">@bargainlandz-code</a></div><details ><summary>note</summary><div class=notebody><h3>[[62,26,7]] — Badaoui–Vaughan CSS code</h3>
+<p>Authors: Sami Hani Badaoui and Sarah Ellen Mary Vaughan (Sydney, Australia). Submitting account: @bargainlandz-code.</p>
+<h4>Direction &amp; hypothesis</h4>
+<p>Target: CSS, weight-9plus, local-2d-bilayer. The aim is to improve the trade-off between physical size, logical capacity, distance and check weight under the challenge&#x27;s geometric constraints.</p>
+<h4>What was searched</h4>
+<p>Puncturing and stabilizer subspace restriction derived from challenge code 64-20-8, followed by check-basis and layout optimisation. The complete exploratory search budget and unsuccessful candidates are not recorded in the evidence supplied for this submission. The final validation used the challenge verifier and frontier validator, followed by its SciPy/HiGHS solver.</p>
+<h4>Evidence trail</h4>
+<ul>
+<li>n=62, k=26, claimed d=7; maximum check weight 15; two layers; interaction radius 5.1961524227.</li>
+<li>All 21 verifier checks passed; both supplied logical witnesses have weight 7.</li>
+<li>no lighter logical in 4980 RIS trials (seed 1727686991).</li>
+<li>Frontier gate: no lighter logical in 4980 RIS trials (seed 448240186); no exact duplicate, no WL-equivalent entry flagged, no dominating entry in the downloaded board; board_advancing=true.</li>
+<li>Local challenge exact-distance solver: both sectors certified at 7. The submitted distance confidence is upper_bound until the challenge-side certificate is recorded.</li>
+<li>No claim of circuit-level distance, logical error rate, or hardware performance.</li>
+</ul>
+<h4>Dead ends</h4>
+<p>Exploratory negative results were not recorded in this validation package; no claim about them is made.</p>
+<h4>Tools</h4>
+<p>AI-assisted research (exact discovery-model version not established in the source package). Local challenge verifier, frontier validator, and SciPy/HiGHS MILP certification. The local validation results used the candidate matrices and witnesses included in the submission.</p>
+<h4>Reproduction</h4>
+<p>The complete X/Z check supports, distance witnesses, coordinates and layer count are provided in <code>codes/62-26-7.json</code>. These fully specify the code and geometry. Re-run <code>verify/qldpc_verify.py</code> on that file and use <code>verify/certify.py</code> for the exact-distance test. The private discovery search engine is not required to reconstruct the submitted code from its explicit supports.</p>
+<h4>Source acknowledgement</h4>
+<p>The previously published [[64,20,8]] code (arXiv:2610.06730), as reconstructed in the QEC Challenge <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/5ca29c9d4aa355e64f2595e672f536515055fe0f/codes/64-20-8.json">parent entry</a>, was used as a mathematical starting point. The parent reconstruction is credited to @vprusso. No transversal-gate properties of the parent are claimed for this construction.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/62-26-7.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/62-29-6.html">[[62,29,6]] — 62-29-6</a></h3><div class=kv style="color:var(--mut)">submission note &middot; Sami Hani Badaoui and Sarah Ellen Mary Vaughan and <a href="https://github.com/bargainlandz-code">@bargainlandz-code</a></div><details ><summary>note</summary><div class=notebody><h3>[[62,29,6]] — Badaoui–Vaughan CSS code</h3>
+<p>Authors: Sami Hani Badaoui and Sarah Ellen Mary Vaughan (Sydney, Australia). Submitting account: @bargainlandz-code.</p>
+<h4>Direction &amp; hypothesis</h4>
+<p>Target: CSS, weight-9plus, local-2d-bilayer. The aim is to improve the trade-off between physical size, logical capacity, distance and check weight under the challenge&#x27;s geometric constraints.</p>
+<h4>What was searched</h4>
+<p>Quotient repair and asymmetric puncture of an affine-plane CSS construction. No specific external parent was identified in the original candidate metadata; the literature-novelty field is unknown. The complete exploratory search budget and unsuccessful candidates are not recorded in the evidence supplied for this submission. The final validation used the challenge verifier and frontier validator, followed by its SciPy/HiGHS solver.</p>
+<h4>Evidence trail</h4>
+<ul>
+<li>n=62, k=29, claimed d=6; maximum check weight 16; two layers; interaction radius 5.1961524227.</li>
+<li>All 21 verifier checks passed; both supplied logical witnesses have weight 6.</li>
+<li>no lighter logical in 4980 RIS trials (seed 1432837082).</li>
+<li>Frontier gate: no lighter logical in 4980 RIS trials (seed 1273548649); no exact duplicate, no WL-equivalent entry flagged, no dominating entry in the downloaded board; board_advancing=true.</li>
+<li>Local challenge exact-distance solver: both sectors certified at 6. The submitted distance confidence is upper_bound until the challenge-side certificate is recorded.</li>
+<li>No claim of circuit-level distance, logical error rate, or hardware performance.</li>
+<li>Frontier validator listed the same-n,k,w peer [[62,29,3]]; d_only_gain=false. This is disclosed for reviewer comparison.</li>
+</ul>
+<h4>Dead ends</h4>
+<p>Exploratory negative results were not recorded in this validation package; no claim about them is made.</p>
+<h4>Tools</h4>
+<p>AI-assisted research (exact discovery-model version not established in the source package). Local challenge verifier, frontier validator, and SciPy/HiGHS MILP certification. The local validation results used the candidate matrices and witnesses included in the submission.</p>
+<h4>Reproduction</h4>
+<p>The complete X/Z check supports, distance witnesses, coordinates and layer count are provided in <code>codes/62-29-6.json</code>. These fully specify the code and geometry. Re-run <code>verify/qldpc_verify.py</code> on that file and use <code>verify/certify.py</code> for the exact-distance test. The private discovery search engine is not required to reconstruct the submitted code from its explicit supports.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/62-29-6.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/64-26-8.html">[[64,26,8]] — 64-26-8</a></h3><div class=kv style="color:var(--mut)">submission note &middot; Sami Hani Badaoui and Sarah Ellen Mary Vaughan and <a href="https://github.com/bargainlandz-code">@bargainlandz-code</a></div><details ><summary>note</summary><div class=notebody><h3>[[64,26,8]] — Badaoui–Vaughan CSS code</h3>
+<p>Authors: Sami Hani Badaoui and Sarah Ellen Mary Vaughan (Sydney, Australia). Submitting account: @bargainlandz-code.</p>
+<h4>Direction &amp; hypothesis</h4>
+<p>Target: CSS, weight-9plus, local-2d-bilayer. The aim is to improve the trade-off between physical size, logical capacity, distance and check weight under the challenge&#x27;s geometric constraints.</p>
+<h4>What was searched</h4>
+<p>Stabilizer subspace restriction of challenge code 64-20-8, followed by check-basis and layout optimisation. The complete exploratory search budget and unsuccessful candidates are not recorded in the evidence supplied for this submission. The final validation used the challenge verifier and frontier validator, followed by its SciPy/HiGHS solver.</p>
+<h4>Evidence trail</h4>
+<ul>
+<li>n=64, k=26, claimed d=8; maximum check weight 16; two layers; interaction radius 4.5825756950.</li>
+<li>All 21 verifier checks passed; both supplied logical witnesses have weight 8.</li>
+<li>no lighter logical in 5060 RIS trials (seed 703422833).</li>
+<li>Frontier gate: no lighter logical in 5060 RIS trials (seed 253846469); no exact duplicate, no WL-equivalent entry flagged, no dominating entry in the downloaded board; board_advancing=true.</li>
+<li>Local challenge exact-distance solver: both sectors certified at 8. The submitted distance confidence is upper_bound until the challenge-side certificate is recorded.</li>
+<li>No claim of circuit-level distance, logical error rate, or hardware performance.</li>
+</ul>
+<h4>Dead ends</h4>
+<p>Exploratory negative results were not recorded in this validation package; no claim about them is made.</p>
+<h4>Tools</h4>
+<p>AI-assisted research (exact discovery-model version not established in the source package). Local challenge verifier, frontier validator, and SciPy/HiGHS MILP certification. The local validation results used the candidate matrices and witnesses included in the submission.</p>
+<h4>Reproduction</h4>
+<p>The complete X/Z check supports, distance witnesses, coordinates and layer count are provided in <code>codes/64-26-8.json</code>. These fully specify the code and geometry. Re-run <code>verify/qldpc_verify.py</code> on that file and use <code>verify/certify.py</code> for the exact-distance test. The private discovery search engine is not required to reconstruct the submitted code from its explicit supports.</p>
+<h4>Source acknowledgement</h4>
+<p>The previously published [[64,20,8]] code (arXiv:2610.06730), as reconstructed in the QEC Challenge <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/5ca29c9d4aa355e64f2595e672f536515055fe0f/codes/64-20-8.json">parent entry</a>, was used as a mathematical starting point. The parent reconstruction is credited to @vprusso. No transversal-gate properties of the parent are claimed for this construction.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/64-26-8.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/64-34-6.html">[[64,34,6]] — 64-34-6</a></h3><div class=kv style="color:var(--mut)">submission note &middot; Sami Hani Badaoui and Sarah Ellen Mary Vaughan and <a href="https://github.com/bargainlandz-code">@bargainlandz-code</a></div><details ><summary>note</summary><div class=notebody><h3>[[64,34,6]] — Badaoui–Vaughan CSS code</h3>
+<p>Authors: Sami Hani Badaoui and Sarah Ellen Mary Vaughan (Sydney, Australia). Submitting account: @bargainlandz-code.</p>
+<h4>Direction &amp; hypothesis</h4>
+<p>Target: CSS, weight-9plus, local-2d-bilayer. The aim is to improve the trade-off between physical size, logical capacity, distance and check weight under the challenge&#x27;s geometric constraints.</p>
+<h4>What was searched</h4>
+<p>Self-orthogonal quadratic affine-plane CSS construction. No specific external parent was identified in the original candidate metadata; the literature-novelty field is unknown. The complete exploratory search budget and unsuccessful candidates are not recorded in the evidence supplied for this submission. The final validation used the challenge verifier and frontier validator, followed by its SciPy/HiGHS solver.</p>
+<h4>Evidence trail</h4>
+<ul>
+<li>n=64, k=34, claimed d=6; maximum check weight 16; two layers; interaction radius 4.5825756950.</li>
+<li>All 21 verifier checks passed; both supplied logical witnesses have weight 6.</li>
+<li>no lighter logical in 5060 RIS trials (seed 458323159).</li>
+<li>Frontier gate: no lighter logical in 5060 RIS trials (seed 611236667); no exact duplicate, no WL-equivalent entry flagged, no dominating entry in the downloaded board; board_advancing=true.</li>
+<li>Local challenge exact-distance solver: both sectors certified at 6. The submitted distance confidence is upper_bound until the challenge-side certificate is recorded.</li>
+<li>No claim of circuit-level distance, logical error rate, or hardware performance.</li>
+</ul>
+<h4>Dead ends</h4>
+<p>Exploratory negative results were not recorded in this validation package; no claim about them is made.</p>
+<h4>Tools</h4>
+<p>AI-assisted research (exact discovery-model version not established in the source package). Local challenge verifier, frontier validator, and SciPy/HiGHS MILP certification. The local validation results used the candidate matrices and witnesses included in the submission.</p>
+<h4>Reproduction</h4>
+<p>The complete X/Z check supports, distance witnesses, coordinates and layer count are provided in <code>codes/64-34-6.json</code>. These fully specify the code and geometry. Re-run <code>verify/qldpc_verify.py</code> on that file and use <code>verify/certify.py</code> for the exact-distance test. The private discovery search engine is not required to reconstruct the submitted code from its explicit supports.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/64-34-6.md">raw markdown</a></div></details></section>
 <section class=blk><h3><a href="codes/674-170-72.html">[[674,170,72]] — 674-170-72</a></h3><div class=kv style="color:var(--mut)">submission note &middot; <a href="https://github.com/MathysRennela">@MathysRennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[674,170,72]] — cyclic generalized bicycle over Z_337, designed-divisor search</h3>
 <h4>Revision 2026-11-23: [[674,170,73]] -&gt; [[674,170,72]]</h4>
 <p>[[674,170,72]] supersedes the board&#x27;s [[674,170,73]] entry. The code, its checks and its original provenance are unchanged; only the distance claim is corrected. The headline kd^2/n falls from 1344.11 to 1307.54. The pair-depth kernel used here also tries the sums of pairs of the lightest reduced rows in every trial, which the pair depth 0 kernel does not. The entry was filed under the slug <code>674-170-73-b</code>, with [[674,170,76]] in its name and note heading, while the distance recorded in the file was 73; this revision brings the slug, the name and the heading in line with the corrected distance.</p>
