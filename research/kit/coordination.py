@@ -1103,7 +1103,10 @@ def gate_and_record(
     (:func:`deep_verify`, issue #7441) and its reading is written into the
     record as ``deep_verify``; ``submittable`` in the record is the gate's
     ``passed`` and the ladder's verdict together. ``trials`` caps the ladder.
-    The returned verdict is the gate's own either way.
+    Without ``deep`` the record carries ``deep_verify: {"status": "skipped"}``
+    so the skipped ladder is visible (issue #7720), and ``submittable`` is
+    the gate's ``passed`` alone. The returned verdict is the gate's own
+    either way.
     """
     with open(path, encoding="utf-8") as f:
         doc = json.load(f)
@@ -1129,6 +1132,16 @@ def gate_and_record(
         reading = deep_verify(doc, trials=trials, seed=seed, threads=threads)
         record["deep_verify"] = reading
         submittable = submittable and bool(reading.get("submittable", True))
+    elif submittable:
+        # The ladder was asked for and not run: say so in the record, or the
+        # verdict reads as if the candidate had been checked at depth
+        # (issue #7720). submittable is then the gate's passed alone.
+        record["deep_verify"] = {
+            "status": "skipped",
+            "reason": "deep=False (--no-deep): the deep-verify ladder was not run; "
+            "submittable is the gate's passed alone",
+            "submittable": True,
+        }
     record["submittable"] = submittable
     _write_atomic(out, record)
     return verdict, out
@@ -1166,6 +1179,12 @@ def _main(argv):
         with open(out, encoding="utf-8") as f:
             record = json.load(f)
         reading = record.get("deep_verify")
+        if reading and reading.get("status") == "skipped":
+            print(
+                "deep verify: SKIPPED (--no-deep); the verdict is the gate's alone and the claim was not "
+                "checked at depth; run without --no-deep, or ./qldpc submit, before filing",
+                file=sys.stderr,
+            )
         if reading and reading.get("status") == "ran":
             print(
                 f"deep verify: claimed d = {reading['screened_d']}, ladder "

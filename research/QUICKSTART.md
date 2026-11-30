@@ -169,9 +169,17 @@ screened when the deadline passes instead of losing it to a kill, and a
 progress line every 50 candidates shows where a long sweep is. From Python,
 `screen(..., backend="fast", max_seconds=600, audit=audit)` is the same call;
 `screen_adaptive` spends the trials in widening stages, and `workers=` scales
-across candidates. Repeat until the budget is spent, then report the survivors
-with their honest labels: `upper_bound`, "advances this board cell", novelty
-unverified.
+across candidates. `--sampler-args '{"weight": 5, "q_range": [11, 19]}'`
+passes a sampler its keywords, which is how the reach warnings below are
+acted on; `--dominated drop` applies the board's frontier at the screened
+distance (the default flags such records with `dominated_by`), so a code an
+entry already beats is not packaged, and `research/board_bar.py` prints the
+same bar for one `(n, k, w)`; `--survivors-dir DIR` writes each survivor as
+it is admitted with its supports and its rebuild recipe
+(`rebuild.from_spec(spec)` rebuilds any record's code), so a sweep the
+deadline cuts keeps what it screened. Repeat until the budget is spent, then
+report the survivors with their honest labels: `upper_bound`, "advances this
+board cell", novelty unverified.
 
 Check a sampler's reach before you sweep it. Measured over 3,000 draws at their
 defaults, `sample_bb` builds `n` up to 240 at check weight 6, and the three

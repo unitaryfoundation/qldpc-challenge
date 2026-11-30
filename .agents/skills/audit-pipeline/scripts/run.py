@@ -283,6 +283,32 @@ def locality_class(report):
     return None
 
 
+def result_path(checkout, given):
+    """Resolve ``check --file`` to a file inside the run's clone, or die without recording an outcome.
+
+    The documented form is a path relative to the clone. An absolute path
+    inside the clone, or a path relative to the working directory that lands
+    inside it, is accepted too. A path that resolves nowhere is a usage error
+    (exit 2) rather than the run's outcome: a run is checked once, and a
+    mistyped path must not spend that check (issue #7720).
+    """
+    clone = os.path.realpath(checkout)
+    tried = []
+    for candidate in (os.path.join(checkout, given), given, os.path.join(os.getcwd(), given)):
+        full = os.path.realpath(candidate)
+        if full in tried:
+            continue
+        tried.append(full)
+        if os.path.isfile(full):
+            if full == clone or full.startswith(clone + os.sep):
+                return full
+            die(f"{given} resolves to {full}, outside the run's clone {checkout}; the result must be in the clone")
+    die(
+        f"no such file: {given} (looked under the run's clone {checkout}, then as given; --file is relative "
+        "to the clone, not to the repository root). Nothing was recorded; fix the path and run check again"
+    )
+
+
 def check(args):
     run, meta = load_run(args.run)
     checkout = os.path.join(run, "checkout")
@@ -320,9 +346,7 @@ def check(args):
 
     if not args.file:
         die(f"scenario {scenario!r} needs --file (or --none 'why' if nothing was produced)")
-    path = os.path.abspath(os.path.join(checkout, args.file))
-    if not os.path.isfile(path):
-        finish("failure", f"no such file: {args.file}")
+    path = result_path(checkout, args.file)
 
     if scenario == "find":
         event, output = logged(["uv", "run", "--extra", "research", "python", "verify/validate_candidate.py", path])
