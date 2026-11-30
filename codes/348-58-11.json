@@ -2376,6 +2376,7 @@
   "origin": "submission",
   "date": "2026-11-30",
   "harness": "Claude Code",
+  "model": "Claude Opus 5.5",
   "notes": "Exact distance d_X = d_Z = 11: two independent SAT encodings agree, one with LRAT-checked proofs (see the note).",
   "references": [
    "arXiv:2607.14091"
