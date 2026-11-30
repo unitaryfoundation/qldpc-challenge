@@ -1,6 +1,6 @@
 {
- "name": "[[682,2,102]]",
- "d": 102,
+ "name": "[[682,2,99]]",
+ "d": 99,
  "d_exact": false,
  "d_lower": 2,
  "solver": "linear algebra (weight-one logical check)",
@@ -18,7 +18,7 @@
    ]
   },
   "Z": {
-   "value": 102,
+   "value": 99,
    "exact": false,
    "status": "UNSAT",
    "proved_min": 2,
