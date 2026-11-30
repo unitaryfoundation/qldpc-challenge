@@ -229,7 +229,7 @@
       "n": 8,
       "k": 4,
       "d": 2,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -477,7 +477,7 @@
       "n": 10,
       "k": 2,
       "d": 3,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -821,7 +821,7 @@
       "n": 12,
       "k": 2,
       "d": 4,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -1221,7 +1221,7 @@
       "n": 14,
       "k": 8,
       "d": 2,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -1333,7 +1333,7 @@
       "n": 16,
       "k": 4,
       "d": 4,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -1565,7 +1565,7 @@
       "n": 18,
       "k": 10,
       "d": 2,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -1949,7 +1949,7 @@
       "n": 24,
       "k": 4,
       "d": 5,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -1997,7 +1997,7 @@
       "n": 24,
       "k": 8,
       "d": 3,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -2069,7 +2069,7 @@
       "n": 24,
       "k": 16,
       "d": 2,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -2077,7 +2077,7 @@
       "n": 24,
       "k": 16,
       "d": 2,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -2397,7 +2397,7 @@
       "n": 27,
       "k": 12,
       "d": 2,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -2693,7 +2693,7 @@
       "n": 29,
       "k": 11,
       "d": 2,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -3253,7 +3253,7 @@
       "n": 32,
       "k": 12,
       "d": 2,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -4205,7 +4205,7 @@
       "n": 36,
       "k": 18,
       "d": 2,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -4277,7 +4277,7 @@
       "n": 36,
       "k": 24,
       "d": 2,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -4597,7 +4597,7 @@
       "n": 38,
       "k": 25,
       "d": 2,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -4829,7 +4829,7 @@
       "n": 40,
       "k": 4,
       "d": 8,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -7581,7 +7581,7 @@
       "n": 62,
       "k": 26,
       "d": 7,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -7597,7 +7597,7 @@
       "n": 62,
       "k": 29,
       "d": 6,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -7949,7 +7949,7 @@
       "n": 64,
       "k": 26,
       "d": 8,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -7989,7 +7989,7 @@
       "n": 64,
       "k": 34,
       "d": 6,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -9741,7 +9741,7 @@
       "n": 84,
       "k": 2,
       "d": 13,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -11997,7 +11997,7 @@
       "n": 112,
       "k": 2,
       "d": 16,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -27461,6 +27461,14 @@
       "n": 546,
       "k": 74,
       "d": 3,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
+      "id": "546-78-15",
+      "n": 546,
+      "k": 78,
+      "d": 15,
       "tier": "exact",
       "code_type": "CSS"
     },
