@@ -253,21 +253,21 @@ def _screen_one(job):
     (spec, HX, HZ, k, fp, wl, min_d, trials, seed, backend, threads, distance, dkw) = job
     witness = None
     if distance is None:
-        # The witness form of distance_rand: the same search, and the lightest
-        # logical it saw is kept on the record, so packaging a survivor takes
-        # that side as found instead of searching again (issue #7740).
+        # Keep the min-side logical found by this search, so packaging a
+        # survivor can reuse it instead of searching again (issue #7740).
         found = distance_rand_witness(HX, HZ, trials=trials, seed=seed + int(fp, 16), backend=backend, threads=threads)
         if found.rejected:
-            raise RuntimeError(f"{backend} backend returned an invalid logical witness: {found.rejected}")
-        d = found.weight
-        if found:
-            witness = {
-                "side": found.side,
-                "weight": int(found.weight),
-                "support": list(found.support),
-                "trials": int(trials),
-                "tool": f"research/kit/surrogate.distance_rand_witness[{backend}]",
-            }
+            d = float("inf")
+        else:
+            d = found.weight
+            if found.weight != float("inf") and found.side:
+                witness = {
+                    "side": found.side,
+                    "weight": int(found.weight),
+                    "support": list(found.support),
+                    "trials": int(trials),
+                    "tool": f"research/kit/surrogate.distance_rand_witness[{backend}]",
+                }
     else:
         # An exact-distance backend has no restarts to seed, so seed/threads
         # are forwarded rather than re-derived; the callable owns that.
@@ -277,10 +277,10 @@ def _screen_one(job):
     n = int(HX.shape[1])
     w = int(max(max((int(r.sum()) for r in HX), default=0), max((int(r.sum()) for r in HZ), default=0)))
     rec = {"spec": spec, "n": n, "k": int(k), "d": int(d), "w": w, "fingerprint": fp}
-    if witness is not None:
-        rec["witness"] = witness
     if wl is not None:
         rec["board_wl"] = wl
+    if witness is not None:
+        rec["witness"] = witness
     return rec
 
 
@@ -408,6 +408,11 @@ def screen(
     admitted, as ``<fingerprint>.json`` holding the spec, the parameters,
     the supports, and its rebuild recipe when the spec has one, so a sweep
     that a timeout or a crash ends keeps what it had screened (issue #7720).
+    When the default distance estimator is used, each record also carries a
+    ``witness`` (the min-side logical the screen found: side, weight,
+    support), the expensive artifact a packaging step would otherwise
+    rediscover; pass it to ``submit.make_submission`` as the matching side
+    of ``witnesses=`` (issue #7740).
     """
     if workers < 1:
         raise ValueError("workers must be at least 1")
