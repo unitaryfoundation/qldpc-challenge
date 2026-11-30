@@ -424,7 +424,9 @@ A general stabilizer code (`code_type: "stabilizer"`, `schema_version:
   pure under single-qubit Cliffords on some qubits
   (`stabilizer_code_is_not_locally_css`): the report's `css_equivalent`
   names the qubits, the Clifford on each (the images of X, Y, Z), and the
-  generators that become X-type, which is the CSS image to submit instead.
+  CSS image's X/Z checks (and, when every generator is already pure up to
+  that Clifford, the generators that become X-type), which is the CSS image
+  to submit instead.
 - `distance.P` (required; `distance.X` and `distance.Z` forbidden):
   - `value`: the claimed minimum Pauli weight of a nontrivial logical
     operator. `distance.d` must equal it (`d_matches_pauli_side`).
