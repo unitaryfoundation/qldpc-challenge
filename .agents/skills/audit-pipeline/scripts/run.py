@@ -31,6 +31,47 @@ SCENARIOS = ("find", "layout", "certify", "other")
 # A guard against slips, not a sandbox: the agent can still run commands directly.
 PUBLISHING = re.compile(r"\bgit\b[^;&|]*\bpush\b|(^|[;&|\s])gh\s|--open-pr\b|\bgit\s+remote\s+(add|set-url)\b")
 TAIL = 4000
+# Where uv's installer puts it when it is not on the harness's PATH (issues #7693, #7698):
+# a non-interactive shell often lacks the login shell's additions.
+TOOL_DIRS = ("~/.local/bin", "~/.cargo/bin")
+
+
+def tool_dirs():
+    return [d for d in (os.path.expanduser(x) for x in TOOL_DIRS) if os.path.isdir(d)]
+
+
+def uv_path():
+    """Return the uv executable: the one on PATH, else the installer's usual places, else the bare name."""
+    found = shutil.which("uv")
+    if found:
+        return found
+    for d in tool_dirs():
+        cand = os.path.join(d, "uv")
+        if os.access(cand, os.X_OK):
+            return cand
+    return "uv"
+
+
+def child_env():
+    """Return the environment a logged command runs in.
+
+    Tokens are stripped so nothing can publish; git never prompts; Python
+    children are unbuffered, so a command killed at its timeout leaves its
+    last completed stage in ``out-*.txt`` instead of nothing (issue #7695);
+    and the tool directories are on PATH so ``./qldpc``, which execs ``uv``,
+    finds it under a harness whose PATH lacks them (issues #7693, #7698).
+    """
+    env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "VIRTUAL_ENV")}
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    env["PYTHONUNBUFFERED"] = "1"
+    path = [p for p in env.get("PATH", "").split(os.pathsep) if p]
+    env["PATH"] = os.pathsep.join([d for d in tool_dirs() if d not in path] + path)
+    return env
+
+
+def uv(*args):
+    """Return a uv command line, the executable resolved by :func:`uv_path`."""
+    return [uv_path(), *args]
 
 
 def die(message):
@@ -111,7 +152,17 @@ def start(args):
     checkout = os.path.join(run, "checkout")
     os.makedirs(run)
     began = now()
-    git(root, "clone", "--quiet", "--local", "--no-checkout", root, checkout)
+    # --local hardlinks the objects, which fails across filesystems ("Invalid
+    # cross-device link", issue #7693); a worktree elsewhere then clones by copy.
+    cloned = subprocess.run(
+        ["git", "clone", "--quiet", "--local", "--no-checkout", root, checkout],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if cloned.returncode:
+        shutil.rmtree(checkout, ignore_errors=True)
+        git(root, "clone", "--quiet", "--local", "--no-hardlinks", "--no-checkout", root, checkout)
     git(checkout, "remote", "remove", "origin")
     # A commit reachable only through a remote-tracking ref is not copied by the
     # clone's refs, so fetch it by id from the source repository.
@@ -139,11 +190,11 @@ def start(args):
     if accelerator != "copied" and os.path.isfile(pinned):
         # Without it the gate's refutation runs a handful of trials, so a pass
         # would not mean what it means on a set-up machine.
-        build = (
-            "uv run --frozen --with pybind11 --with setuptools python verify/setup_gf2_fast.py "
-            "build_ext --build-lib verify --build-temp build/gf2_fast"
+        build = uv(
+            *"run --frozen --with pybind11 --with setuptools python verify/setup_gf2_fast.py".split(),
+            *"build_ext --build-lib verify --build-temp build/gf2_fast".split(),
         )
-        made = subprocess.run(shlex.split(build), cwd=checkout, capture_output=True, text=True, check=False)
+        made = subprocess.run(build, cwd=checkout, env=child_env(), capture_output=True, text=True, check=False)
         if made.returncode == 0:
             accelerator = "built"
         else:
@@ -180,35 +231,35 @@ def run_logged(run, meta, command, label, timeout=None):
         if left <= 0:
             die("the run's time budget is spent; check the outcome and write the report")
         timeout = min(timeout or left, left)
-    env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "VIRTUAL_ENV")}
-    env["GIT_TERMINAL_PROMPT"] = "0"
-    # The child's stdout is a file, so a Python child block-buffers its prints
-    # and a command the timeout kills leaves nothing behind but the first few
-    # bytes (issue #7695: 600 s of a sweep kept 30 bytes of uv's install line).
-    # Unbuffered, the output file holds the last completed stage. Non-Python
-    # children ignore the variable.
-    env.setdefault("PYTHONUNBUFFERED", "1")
+    env = child_env()
     out_path = os.path.join(run, f"running-{os.getpid()}.txt")
     began = now()
     timed_out = False
     with open(out_path, "wb") as sink:
         shell = len(command) == 1
-        proc = subprocess.Popen(
-            command[0] if shell else command,
-            shell=shell,
-            cwd=checkout,
-            env=env,
-            stdout=sink,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
         try:
-            code = proc.wait(timeout=timeout)
-        except (subprocess.TimeoutExpired, KeyboardInterrupt) as stop:
-            timed_out = isinstance(stop, subprocess.TimeoutExpired)
-            os.killpg(proc.pid, signal.SIGKILL)
-            proc.wait()
-            code = 124 if timed_out else 130
+            proc = subprocess.Popen(
+                command[0] if shell else command,
+                shell=shell,
+                cwd=checkout,
+                env=env,
+                stdout=sink,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        except FileNotFoundError as missing:
+            # A binary that is not there is an exit-127 event like the shell's,
+            # not a traceback that leaves no record (issue #7693).
+            sink.write(f"audit: {missing.filename or command[0]}: command not found\n".encode())
+            proc, code = None, 127
+        if proc is not None:
+            try:
+                code = proc.wait(timeout=timeout)
+            except (subprocess.TimeoutExpired, KeyboardInterrupt) as stop:
+                timed_out = isinstance(stop, subprocess.TimeoutExpired)
+                os.killpg(proc.pid, signal.SIGKILL)
+                proc.wait()
+                code = 124 if timed_out else 130
     seconds = round(now() - began, 2)
     with open(out_path, errors="replace") as f:
         output = f.read()
@@ -349,8 +400,19 @@ def check(args):
     path = result_path(checkout, args.file)
 
     if scenario == "find":
-        event, output = logged(["uv", "run", "--extra", "research", "python", "verify/validate_candidate.py", path])
+        event, output = logged(uv("run", "--extra", "research", "python", "verify/validate_candidate.py", path))
         verdict = last_json(output) or {}
+        # The verdict the outcome was decided on, kept where the repo's own
+        # convention puts a gate verdict (issue #7693): beside the candidate as
+        # <stem>.verdict.json when the clone is writable there, and in the run
+        # directory either way.
+        if verdict:
+            write_json(os.path.join(run, "verdict.json"), verdict)
+            stem = path[:-5] if path.endswith(".json") else path
+            try:
+                write_json(stem + ".verdict.json", verdict)
+            except OSError:
+                pass
         passed = verdict.get("passed") is True
         advancing = verdict.get("gates", {}).get("novelty", {}).get("board_advancing") is True
         finish(
@@ -375,8 +437,8 @@ def check(args):
         base_path = os.path.join(run, "baseline.json")
         with open(base_path, "w") as f:
             f.write(base_text)
-        _, before = logged(["uv", "run", "python", "verify/qldpc_verify.py", base_path])
-        event, after = logged(["uv", "run", "python", "verify/qldpc_verify.py", path])
+        _, before = logged(uv("run", "python", "verify/qldpc_verify.py", base_path))
+        event, after = logged(uv("run", "python", "verify/qldpc_verify.py", path))
         old = locality_class(last_json(before) or {})
         report = last_json(after) or {}
         new = locality_class(report)
@@ -390,7 +452,7 @@ def check(args):
     target = os.path.join(checkout, "certs", f"{args.slug}.json")
     if os.path.realpath(path) != os.path.realpath(target):
         finish("failure", f"the certificate must be at certs/{args.slug}.json")
-    event, _ = logged(["uv", "run", "python", "verify/check_certs.py"])
+    event, _ = logged(uv("run", "python", "verify/check_certs.py"))
     previous = git(checkout, "show", f"{meta['commit']}:certs/{args.slug}.json", check=False)
     previous = json.loads(previous) if previous else {}
 
