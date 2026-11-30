@@ -7,10 +7,10 @@
   "best_kd2_over_n": 1380.29,
   "best_geometric_efficiency": 1.7555,
   "provenance": {
-    "parameters_only": 421,
-    "no_match": 2545,
     "literature": 489,
     "not_derived": 168,
+    "no_match": 2545,
+    "parameters_only": 421,
     "method": "isomorphism against the literature index",
     "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs"
   },
@@ -21,8 +21,8 @@
   },
   "novelty_audited": 1082,
   "board_screen": {
-    "not_screened": 1188,
     "distinct": 2398,
+    "not_screened": 1188,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
