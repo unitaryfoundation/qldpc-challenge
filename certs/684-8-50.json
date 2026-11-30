@@ -1,11 +1,11 @@
 {
- "d": 53,
+ "d": 50,
  "d_exact": false,
  "d_lower": 22,
  "ladder": {
   "budget_per_side": 120.0
  },
- "name": "[[684,8,53]]",
+ "name": "[[684,8,50]]",
  "sides": {
   "X": {
    "exact": false,
@@ -13,7 +13,7 @@
    "proved_min": 22,
    "secs": 50.1,
    "status": "TIMEOUT",
-   "value": 54
+   "value": 50
   },
   "Z": {
    "exact": false,
@@ -21,7 +21,7 @@
    "proved_min": 22,
    "secs": 50.1,
    "status": "TIMEOUT",
-   "value": 53
+   "value": 51
   }
  },
  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search",
