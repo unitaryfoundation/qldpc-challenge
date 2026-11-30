@@ -2215,5 +2215,5 @@
   "model": "Claude Fable 5.2",
   "harness": "T3 Code"
  },
- "family": "other"
+ "family": "pair-partition-cpm"
 }
