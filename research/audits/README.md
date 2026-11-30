@@ -478,6 +478,26 @@ the surface code only if its bound is tight. The comparison counts data
 qubits only; the operational comparison in #4601 (total qubits at matched
 logical error rate) is Level 2 and is not computed here.
 
+## Comparing an entry to a surface-code baseline: `compare_to_baseline.py`
+
+Read-only comparison of a candidate entry against a named surface-code baseline
+entry: structural parameters (n, k, d, kd^2/n) and, when present, the Tier B
+`benchmark` block (hardware track, noise model, decoder, resource counts,
+target vs. measured logical error rate, status). It also checks that the
+baseline entry exists on the board and encodes at least the candidate's k.
+Intended for the Beat the Surface Code campaign (issue #4601, Level 2).
+
+```
+uv run python research/audits/compare_to_baseline.py codes/CAND.json codes/BASE.json
+uv run python research/audits/compare_to_baseline.py codes/CAND.json codes/BASE.json --json
+```
+
+The `benchmark` block itself is schema 0.6 metadata: an entry carries at most
+one, `status` is `documented` until repository tooling can reproduce the
+comparison. The verifier records the reading in `computed.benchmark` and ranks
+nothing by it. A first entry carrying the block is still outstanding
+(help wanted); this script is the reporting half of that work.
+
 ## Certified circuit-distance lower bounds: `circuit_distance_bounds.py`
 
 Every circuit-tier entry records `d_circ` per memory basis as a witnessed
