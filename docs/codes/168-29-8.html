@@ -1,0 +1,242 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>[[168,29,8]] · QEC Challenge</title><link rel=icon type="image/svg+xml" href="../favicon.svg"><link rel=preconnect href="https://fonts.googleapis.com"><link rel=preconnect href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel=stylesheet><link rel=stylesheet href="../style.css"><!-- Privacy-friendly analytics by Plausible --><script async src="https://plausible.io/js/pa-BZqEmTRv5VBwv3HYwVpoB.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({"customProperties":{"code_family":"pair-partition-cpm","code_origin":"submission","code_tier":"exact","locality_class":"unrestricted","page_type":"code_detail","weight_class":"weight-6"},"fileDownloads":true,"outboundLinks":true})</script></head><body>
+<div class=wrap>
+<a class=back href="../">&larr; back to the board</a>
+<div class=codehead><span class="mono big">[[168,29,8]]</span> <span class="b exact">d =</span></div>
+<div class=params>
+<div class=cell title="physical qubits"><div class=l>n</div><div class=v>168</div></div>
+<div class=cell title="logical qubits"><div class=l>k</div><div class=v>29</div></div>
+<div class=cell title="distance (smallest undetectable error)"><div class=l>d</div><div class=v>8</div></div>
+<div class=cell title="operational efficiency (BPT ratio), compared within a track at comparable n"><div class=l>kd&sup2;/n</div><div class=v>11.0476</div></div>
+<div class=cell title="max check weight"><div class=l>w</div><div class=v>6</div></div>
+<div class=cell title="distance asymmetry max(d_X,d_Z)/min(d_X,d_Z): 1 = both Pauli types equally protected; larger = one side protected further, which biased-noise hardware and erasure decoding can exploit"><div class=l>X/Z</div><div class=v>1</div></div>
+</div>
+<section class=blk><h3>Share this result</h3><div class=share><button class=sharebtn type=button data-copy="https://unitaryfoundation.github.io/qldpc-challenge/codes/168-29-8.html" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg></button><a class=sharebtn href="https://twitter.com/intent/tweet?text=%5B%5B168%2C29%2C8%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge&amp;url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/168-29-8.html" target=_blank rel=noopener aria-label="Post on X" title="Post on X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class=sharebtn href="https://bsky.app/intent/compose?text=%5B%5B168%2C29%2C8%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge%20https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/168-29-8.html" target=_blank rel=noopener aria-label="Share on Bluesky" title="Bluesky"><svg viewBox="0 0 568 501" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M123.121 33.664C188.241 82.553 258.281 181.68 284 234.873c25.719-53.193 95.759-152.32 160.879-201.21C491.866-1.611 568-28.906 568 57.947c0 17.346-9.945 145.713-15.778 166.555-20.275 72.453-94.155 90.933-159.875 79.748C507.222 323.8 536.444 388.56 473.333 453.32c-119.86 122.992-172.272-30.859-185.702-70.281-2.462-7.227-3.614-10.608-3.631-7.733-.017-2.875-1.169.506-3.631 7.733-13.43 39.422-65.842 193.273-185.702 70.281-63.111-64.76-33.889-129.52 80.986-149.071-65.72 11.185-139.6-7.295-159.875-79.748C9.945 203.66 0 75.293 0 57.947 0-28.906 76.135-1.611 123.121 33.664Z"/></svg></a><a class=sharebtn href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/168-29-8.html" target=_blank rel=noopener aria-label="Share on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a></div></section>
+<section class=blk><h3>Distance</h3>
+<div class=kv><b>X/Z asymmetry</b> 1 &middot; d_X = 8, d_Z = 8 &middot; w_X = 6, w_Z = 6 <span class=claimed>(max(d_X,d_Z)/min(d_X,d_Z); each side carries its own earned tier: = certified exact, &le; witness upper bound)</span></div>
+<div class=kv><b>d_X</b> 8 &middot; witness weight 8 (claimed upper_bound)</div>
+<details><summary>witness operator (support, 8 qubits)</summary><div class=wit>[11, 37, 59, 66, 95, 137, 143, 148]</div></details>
+<div class=kv><b>d_Z</b> 8 &middot; witness weight 8 (claimed upper_bound)</div>
+<details><summary>witness operator (support, 8 qubits)</summary><div class=wit>[12, 13, 15, 26, 29, 55, 91, 100]</div></details>
+<div class=kv><b>certificate</b> <span class=cert-ok>exact, d = 8</span> &middot; CryptoMiniSat 5.14 SAT &middot; <span class=claimed>level solver: a solver verdict, no artifact a third party can check without re-running the encoding</span></div><div class=kv style="color:var(--mut)">X: no logical &lt; 8 exists; Z: no logical &lt; 8 exists</div>
+</section>
+
+<section class=blk><h3>Diagnostics</h3>
+<div class=kv style="color:var(--mut)">computed by the verifier from the parity checks, the layout, and the stored witnesses; shown as evidence, not used for ranking</div>
+<div class=kv title="Tanner-graph girth: the shortest cycle in the check/qubit graph a decoder runs on, per side (H_X detects Z errors, H_Z detects X errors). Longer is friendlier to belief propagation. A diagnostic computed by the verifier from H, never a ranking axis."><b>girth</b> H_X 6 &middot; H_Z 6 <span class=claimed>(shortest cycle of each side&rsquo;s Tanner graph; longer is friendlier to belief propagation)</span></div>
+<div class=kv title="row weights of each side, min to max with the mean"><b>check weights</b> H_X 6 &middot; H_Z 6</div>
+<div class=kv title="column weights of each side: how many checks of that type touch a qubit, min to max with the mean"><b>qubit degrees</b> H_X 2&ndash;3 (mean 2.5) &middot; H_Z 2&ndash;3 (mean 2.5)</div>
+<div class=kv title="(a,b) trapping sets: connected sets of a qubits whose error pattern has syndrome weight b; small b at small a is what stalls iterative decoders. Shown: the smallest b at each size and how many sets reach it, sizes up to 3 within the verifier&#x27;s cost cap."><b>trapping sets H_X</b> (1,2)×84 (2,2)×196 (3,2)×476 <span class=claimed>(smallest syndrome weight at each size, connected sets of up to 3 qubits)</span></div>
+<details><summary>full (size, syndrome weight): count census for H_X</summary><div class=wit>(1,2): 84
+(1,3): 84
+(2,2): 196
+(2,3): 448
+(2,4): 406
+(3,2): 476
+(3,3): 1680
+(3,4): 3864
+(3,5): 2828
+(3,6): 448
+(3,7): 392</div></details>
+<div class=kv title="(a,b) trapping sets: connected sets of a qubits whose error pattern has syndrome weight b; small b at small a is what stalls iterative decoders. Shown: the smallest b at each size and how many sets reach it, sizes up to 3 within the verifier&#x27;s cost cap."><b>trapping sets H_Z</b> (1,2)×84 (2,2)×140 (3,2)×238 <span class=claimed>(smallest syndrome weight at each size, connected sets of up to 3 qubits)</span></div>
+<details><summary>full (size, syndrome weight): count census for H_Z</summary><div class=wit>(1,2): 84
+(1,3): 84
+(2,2): 140
+(2,3): 560
+(2,4): 350
+(3,2): 238
+(3,3): 2268
+(3,4): 3962
+(3,5): 2240
+(3,6): 728
+(3,7): 224</div></details>
+</section>
+<section class=blk><h3>Construction &amp; provenance</h3>
+<div class=kv><b>authors</b> <a href="https://github.com/sanjog-p">@sanjog-p</a></div>
+<div class=kv><b>provenance</b> submitted through the challenge</div>
+<div class=kv><b>novelty</b> novelty not audited</div>
+<div class=kv><b>construction</b> Pair-partition CPM CSS code (Okada-Kasai pairing rule, arXiv:2607.14091) on a sparse 5x12 template with every check of weight 6, cyclic lift P = 14; template and exponents in the note</div>
+<div class=kv><b>model</b> <span class=modelmark><svg class=modelicon viewBox="0 0 24 24" width="15" height="15" role="img" aria-label="Claude"><title>Claude</title><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg> </span>Claude Opus 5.5 <span class=claimed>(claimed, not verified)</span></div>
+<div class=kv><b>harness</b> Claude Code <span class=claimed>(claimed, not verified)</span></div>
+<div class=kv><b>builds on</b> <a href="https://arxiv.org/abs/2607.14091">arXiv:2607.14091</a></div>
+<div class=kv><b>date</b> 2026-11-30</div>
+<div class=kv><b>notes</b> Exact distance d_X = d_Z = 8: SAT with LRAT-checked proofs and an independent meet-in-the-middle search agree (see the note).</div>
+<div class=kv><b>family</b> pair-partition CPM <span class=claimed>(a tag, not a ranking)</span></div>
+<div class=kv><b>locality</b> unrestricted <span class=claimed>(computed from the layout)</span></div>
+<div class=kv><b>weight class</b> weight ≤ 6 <span class=claimed>(computed)</span></div>
+</section>
+<section class=blk><h3>How this code was found</h3><div class=kv style="color:var(--mut)">the research note submitted with this code &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/168-29-8.md">raw markdown</a> &middot; <a href="../research-log.html">all notes</a></div><div class=notebody><h3>[[168,29,8]] — weight-6 pair-partition CPM code on a sparse 5x12 template, P = 14</h3>
+<p>Every check has weight 6, every qubit sits in 3 checks of each type at most, and k/n = 29/168 (0.173). The distance is exact, d_X = d_Z = 8, by two independent methods described below. The entry records witness-backed upper bounds, and <code>certs/168-29-8.json</code> holds the board certifier&#x27;s exact verdict.</p>
+<h4>Direction &amp; hypothesis</h4>
+<p>Cell: weight-6, unrestricted, at rate &gt;= 0.15. This is the regime of the PHYS-0001 problem on unsolvedscience.org (exact d &gt;= 7 with k/n &gt;= 0.15 and check weight &lt;= 6). On the board at 70e5fedc the smallest such code was [[540,112,8]]; nothing below n = 540 reached d &gt;= 7 at that rate and weight. Every weight-6 pair-partition code on the board uses a 6x14 template, so its design rate is exactly 1/7, and 5x12 templates appear only at weight 8. Related: <code>notes/990-198-17.md</code> sampled J = 5 weight-6 templates for a different target (kd^2/n &gt;= 40), and the CSS codes of Lee, Okada, Maskara, Kasai and Zhou (arXiv:2609.30069) use all-one templates with check weight 8 to 16.</p>
+<p>Hypothesis: the pair-partition commutation rule of Okada and Kasai (arXiv:2607.14091) does not need the all-one J x L protograph. On a sparse 5x12 template whose rows all have weight 6, the CPM lift keeps the design count k &gt;= (12 - 2*5)P = 2P at n = 12P, so rate &gt;= 1/6, while every check drops to weight 6.</p>
+<h4>What was searched</h4>
+<p>1. Template census for the 5x12 shape: X and Z templates with every row of weight 6, column degrees 2 to 3, every X-row/Z-row overlap even, and no repeated column pair inside a row of cells (that forces block 4-cycles), up to row and column symmetry, preferring anti-correlated degrees (the X-degree-3 block columns are the Z-degree-2 ones). 527 X templates up to symmetry, and more than 10,000 X/Z template pairs with a feasible pairing under the 4-cycle rule. 2. Pairings: the cells of each X-row/Z-row overlap are matched in pairs, and the exponent equations e_ia - e_ib = f_ja - f_jb are solved with a Smith normal form over Z, then mod each P, since torsion adds solutions when P shares a factor with a divisor. Kept: pairings with free dimension beyond the 2m + c - 1 trivial shifts and no forced equal block columns. 3. Lifts at n = 12P &lt; 540: exact k, a 4-cycle screen, a Lee-Brickell information-set-decoding upper bound at a few hundred and then thousands of iterations per side, and exact certification of the survivors.</p>
+<p>Calibration: the same pipeline on the 6x14 shape rebuilds the board&#x27;s [[196,28,10]] (<code>codes/196-28-10.json</code>).</p>
+<p>This code is one exponent solution at P = 14. The screen found weight-8 logicals on both sides. H_X and H_Z have 70 rows each and ranks 69 and 70, so k = 2P + 1, one dependency beyond the design count.</p>
+<h4>Evidence trail</h4>
+<ul>
+<li>Lower bound, method 1 (SAT): &quot;a nontrivial logical of weight &lt;= 7 exists&quot; is, on each side, UNSAT with CryptoMiniSat 5 with native XOR clauses (X 31.2 s, Z 8.7 s), and UNSAT again on a pure-CNF encoding with CaDiCaL 1.7.3 (X 17.63 s, Z 5.63 s of solver time). The LRAT proofs were checked by an independent LRAT checker that rejects a tampered proof.</li>
+<li>Lower bound, method 2 (exhaustive; separate code, written by a second agent from the template and exponents alone): a meet-in-the-middle search that uses the Z_14 shift symmetry finds no nontrivial logical of weight &lt;= 7 on the X side and none of weight &lt;= 7 on the Z side. Every logical can be shifted to contain qubit (u, 0) for the smallest block column u it touches; the search enumerates every such left half and looks the right half up by syndrome. The number of enumerated left halves equals its closed form, so each run went to completion. Positive controls: the same program finds a planted weight-6 logical (a Z block row deleted from [[192,33,8]]) and the known weight-7 X logical of [[132,22,7]].</li>
+<li>Upper bound: the witnesses in <code>codes/168-29-8.json</code>, found by <code>qldpc submit</code>, are nontrivial logicals of weight 8 (X) and 8 (Z).</li>
+<li>Third method, the board&#x27;s own: <code>uv run --extra research python verify/sat_certify.py codes/168-29-8.json</code> asks both sides at W = 7 and returns UNSAT on both. Its record is <code>certs/168-29-8.json</code> at solver level: no proof log is attached, so the certificate is CryptoMiniSat&#x27;s verdict, and the two methods above back it independently.</li>
+<li>Claim: exact, d_X = d_Z = 8, so d = 8. The two methods share no code: the SAT encoder and the meet-in-the-middle search were written separately, and both rebuilt H_X and H_Z from the template and exponents below.</li>
+</ul>
+<h4>Dead ends</h4>
+<ul>
+<li>Regular-map surface codes: all orientably regular {5,5} and {4,6} maps under 540 edges (135 codes, exact graph-like distance) reach d &lt;= 6.</li>
+<li>The (6,5)x13 shape (rate 2/13) read no better than d &lt;= 7 at n = 195.</li>
+<li>Deleting checks from a weight-6 code to raise k gives d &lt;= 6, since each deleted row becomes a weight-6 logical.</li>
+<li>In this family, the first templates lifted to P = 20 to 44 ((n, k) = (240, 41) up to (528, 89)) all read d &lt;= 8; d = 9 needed other exponent solutions at P = 20 and 24.</li>
+<li>Certified exactly but dominated within this batch: [[132,22,7]], [[144,24,7]] and [[156,27,7]], each with d_X = 7 and d_Z = 8.</li>
+</ul>
+<h4>Tools</h4>
+<p>Model: as recorded in provenance.model. Harness: Claude Code, as two agent threads, a solver and a reviewer that rebuilt every code from the template and exponents with its own code. Repo tooling: <code>./qldpc submit</code> with the gf2_fast accelerator, and verify/sat_certify.py. Outside tools: CryptoMiniSat 5, CaDiCaL 1.7.3 and an LRAT checker, GAP for the regular-map census, numpy, and a C meet-in-the-middle search. Compute: a few CPU-hours on a 4-core container for the census and screens; the exact checks for this code took 23 s of CaDiCaL time and under 10 s of meet-in-the-middle time, plus 62 s for the board certifier.</p>
+<h4>Reproduction</h4>
+<p>Qubit (u, s), with block column u = 0..11 and s in Z_14, is index u*14 + s. X-check (i, r), with template row i = 0..4 and r in Z_14, is row i*14 + r and acts on qubit u*14 + ((r + EX[i][u]) mod 14) for each block column u in X-template row i; Z-checks are the same with EZ. The checks in <code>codes/168-29-8.json</code> are exactly these matrices in this order, and the shift (u, s) -&gt; (u, s + 1) is an automorphism.</p>
+<p>| row i | X template, block column:exponent | Z template, block column:exponent | |---|---|---| | 0 | 0:0, 1:0, 2:0, 3:0, 4:0, 5:0 | 0:0, 1:13, 2:0, 4:13, 7:11, 10:13 | | 1 | 0:0, 1:13, 2:3, 3:6, 6:0, 7:0 | 0:0, 1:7, 3:0, 5:7, 6:0, 11:13 | | 2 | 2:0, 3:12, 4:13, 5:5, 8:0, 9:0 | 0:0, 5:0, 7:0, 9:9, 10:6, 11:4 | | 3 | 4:0, 5:8, 8:6, 9:5, 10:0, 11:0 | 1:0, 2:0, 6:11, 7:1, 8:0, 10:8 | | 4 | 6:0, 7:9, 8:8, 9:0, 10:11, 11:13 | 3:0, 4:0, 6:8, 8:2, 9:1, 11:0 |</p></div></section>
+<section class=blk><h3>Parity checks</h3>
+<div class=kv><b>X-checks</b> 70 (max weight 6) &middot; <b style="min-width:auto">Z-checks</b> 70 (max weight 6)</div>
+<details><summary>H_X (70 checks, sparse supports)</summary><div class=wit>[0, 14, 28, 42, 56, 70]
+[1, 15, 29, 43, 57, 71]
+[2, 16, 30, 44, 58, 72]
+[3, 17, 31, 45, 59, 73]
+[4, 18, 32, 46, 60, 74]
+[5, 19, 33, 47, 61, 75]
+[6, 20, 34, 48, 62, 76]
+[7, 21, 35, 49, 63, 77]
+[8, 22, 36, 50, 64, 78]
+[9, 23, 37, 51, 65, 79]
+[10, 24, 38, 52, 66, 80]
+[11, 25, 39, 53, 67, 81]
+[12, 26, 40, 54, 68, 82]
+[13, 27, 41, 55, 69, 83]
+[0, 27, 31, 48, 84, 98]
+[1, 14, 32, 49, 85, 99]
+[2, 15, 33, 50, 86, 100]
+[3, 16, 34, 51, 87, 101]
+[4, 17, 35, 52, 88, 102]
+[5, 18, 36, 53, 89, 103]
+[6, 19, 37, 54, 90, 104]
+[7, 20, 38, 55, 91, 105]
+[8, 21, 39, 42, 92, 106]
+[9, 22, 40, 43, 93, 107]
+[10, 23, 41, 44, 94, 108]
+[11, 24, 28, 45, 95, 109]
+[12, 25, 29, 46, 96, 110]
+[13, 26, 30, 47, 97, 111]
+[28, 54, 69, 75, 112, 126]
+[29, 55, 56, 76, 113, 127]
+[30, 42, 57, 77, 114, 128]
+[31, 43, 58, 78, 115, 129]
+[32, 44, 59, 79, 116, 130]
+[33, 45, 60, 80, 117, 131]
+[34, 46, 61, 81, 118, 132]
+[35, 47, 62, 82, 119, 133]
+[36, 48, 63, 83, 120, 134]
+[37, 49, 64, 70, 121, 135]
+[38, 50, 65, 71, 122, 136]
+[39, 51, 66, 72, 123, 137]
+[40, 52, 67, 73, 124, 138]
+[41, 53, 68, 74, 125, 139]
+[56, 78, 118, 131, 140, 154]
+[57, 79, 119, 132, 141, 155]
+[58, 80, 120, 133, 142, 156]
+[59, 81, 121, 134, 143, 157]
+[60, 82, 122, 135, 144, 158]
+[61, 83, 123, 136, 145, 159]
+[62, 70, 124, 137, 146, 160]
+[63, 71, 125, 138, 147, 161]
+[64, 72, 112, 139, 148, 162]
+[65, 73, 113, 126, 149, 163]
+[66, 74, 114, 127, 150, 164]
+[67, 75, 115, 128, 151, 165]
+[68, 76, 116, 129, 152, 166]
+[69, 77, 117, 130, 153, 167]
+[84, 107, 120, 126, 151, 167]
+[85, 108, 121, 127, 152, 154]
+[86, 109, 122, 128, 153, 155]
+[87, 110, 123, 129, 140, 156]
+[88, 111, 124, 130, 141, 157]
+[89, 98, 125, 131, 142, 158]
+[90, 99, 112, 132, 143, 159]
+[91, 100, 113, 133, 144, 160]
+[92, 101, 114, 134, 145, 161]
+[93, 102, 115, 135, 146, 162]
+[94, 103, 116, 136, 147, 163]
+[95, 104, 117, 137, 148, 164]
+[96, 105, 118, 138, 149, 165]
+[97, 106, 119, 139, 150, 166]</div></details>
+<details><summary>H_Z (70 checks, sparse supports)</summary><div class=wit>[0, 27, 28, 69, 109, 153]
+[1, 14, 29, 56, 110, 140]
+[2, 15, 30, 57, 111, 141]
+[3, 16, 31, 58, 98, 142]
+[4, 17, 32, 59, 99, 143]
+[5, 18, 33, 60, 100, 144]
+[6, 19, 34, 61, 101, 145]
+[7, 20, 35, 62, 102, 146]
+[8, 21, 36, 63, 103, 147]
+[9, 22, 37, 64, 104, 148]
+[10, 23, 38, 65, 105, 149]
+[11, 24, 39, 66, 106, 150]
+[12, 25, 40, 67, 107, 151]
+[13, 26, 41, 68, 108, 152]
+[0, 21, 42, 77, 84, 167]
+[1, 22, 43, 78, 85, 154]
+[2, 23, 44, 79, 86, 155]
+[3, 24, 45, 80, 87, 156]
+[4, 25, 46, 81, 88, 157]
+[5, 26, 47, 82, 89, 158]
+[6, 27, 48, 83, 90, 159]
+[7, 14, 49, 70, 91, 160]
+[8, 15, 50, 71, 92, 161]
+[9, 16, 51, 72, 93, 162]
+[10, 17, 52, 73, 94, 163]
+[11, 18, 53, 74, 95, 164]
+[12, 19, 54, 75, 96, 165]
+[13, 20, 55, 76, 97, 166]
+[0, 70, 98, 135, 146, 158]
+[1, 71, 99, 136, 147, 159]
+[2, 72, 100, 137, 148, 160]
+[3, 73, 101, 138, 149, 161]
+[4, 74, 102, 139, 150, 162]
+[5, 75, 103, 126, 151, 163]
+[6, 76, 104, 127, 152, 164]
+[7, 77, 105, 128, 153, 165]
+[8, 78, 106, 129, 140, 166]
+[9, 79, 107, 130, 141, 167]
+[10, 80, 108, 131, 142, 154]
+[11, 81, 109, 132, 143, 155]
+[12, 82, 110, 133, 144, 156]
+[13, 83, 111, 134, 145, 157]
+[14, 28, 95, 99, 112, 148]
+[15, 29, 96, 100, 113, 149]
+[16, 30, 97, 101, 114, 150]
+[17, 31, 84, 102, 115, 151]
+[18, 32, 85, 103, 116, 152]
+[19, 33, 86, 104, 117, 153]
+[20, 34, 87, 105, 118, 140]
+[21, 35, 88, 106, 119, 141]
+[22, 36, 89, 107, 120, 142]
+[23, 37, 90, 108, 121, 143]
+[24, 38, 91, 109, 122, 144]
+[25, 39, 92, 110, 123, 145]
+[26, 40, 93, 111, 124, 146]
+[27, 41, 94, 98, 125, 147]
+[42, 56, 92, 114, 127, 154]
+[43, 57, 93, 115, 128, 155]
+[44, 58, 94, 116, 129, 156]
+[45, 59, 95, 117, 130, 157]
+[46, 60, 96, 118, 131, 158]
+[47, 61, 97, 119, 132, 159]
+[48, 62, 84, 120, 133, 160]
+[49, 63, 85, 121, 134, 161]
+[50, 64, 86, 122, 135, 162]
+[51, 65, 87, 123, 136, 163]
+[52, 66, 88, 124, 137, 164]
+[53, 67, 89, 125, 138, 165]
+[54, 68, 90, 112, 139, 166]
+[55, 69, 91, 113, 126, 167]</div></details>
+<div class=kv style="margin-top:10px"><b>Code ID</b> <code>168-29-8</code> &middot; <a href="168-29-8.json" download title="the verified submission, served by this site">download JSON</a> &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/168-29-8.json">raw on GitHub</a></div>
+</section>
+<script>document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(b.dataset.copy);const o=b.innerHTML;plausible('Result Link Copied');b.innerHTML='\u2713';b.title='link copied';setTimeout(()=>{b.innerHTML=o;b.title='Copy link';},1400);}));document.querySelectorAll('.lofig').forEach(svg=>{const dots={};svg.querySelectorAll('[data-s]').forEach(d=>{(dots[d.dataset.s]=dots[d.dataset.s]||[]).push(d);});let pin=null;const clear=()=>{svg.classList.remove('lo-hover');svg.querySelectorAll('.lo-cur,.lo-mem').forEach(e=>e.classList.remove('lo-cur','lo-mem'));};const show=el=>{clear();svg.classList.add('lo-hover');el.classList.add('lo-cur');el.dataset.sites.split(' ').forEach(s=>(dots[s]||[]).forEach(d=>d.classList.add('lo-mem')));};svg.querySelectorAll('.lo-chk').forEach(el=>{el.addEventListener('mouseenter',()=>{if(!pin)show(el);});el.addEventListener('mouseleave',()=>{if(!pin)clear();});el.addEventListener('click',e=>{e.stopPropagation();const stack=document.elementsFromPoint(e.clientX,e.clientY).filter(x=>x.classList&&x.classList.contains('lo-chk')&&svg.contains(x));if(!stack.length)return;const i=pin?stack.indexOf(pin):-1;pin=stack[(i+1)%stack.length];show(pin);});});svg.addEventListener('click',()=>{if(pin){pin=null;clear();}});});</script>
+</div></body></html>
