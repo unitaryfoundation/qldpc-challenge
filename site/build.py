@@ -1954,8 +1954,44 @@ def board_screen_counts(slugs):
     return counts
 
 
+def _erasure_fail(row):
+    if not row:
+        return None
+    v = row.get("both_p0.1")
+    if v is None or v == "":
+        return None
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def load_erasure_audit():
+    """Return {slug: row dict} from the committed erasure audit CSV, or {}.
+
+    Non-scoring diagnostic (issue #5808): independent-erasure failure rate
+    at a fixed rate, read off the committed audit. Missing file or row ->
+    no value, rendered as "·".
+    """
+    path = os.path.join(ROOT, "research", "audits", "erasure.csv")
+    if not os.path.isfile(path):
+        return {}
+    out = {}
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                slug = row.get("slug")
+                if not slug:
+                    continue
+                out[slug] = row
+    except (OSError, ValueError):
+        return {}
+    return out
+
+
 def load_entries():
     entries = []
+    erasure_audit = load_erasure_audit()
     # One memoized structural pass over the board (qldpc_verify.board_reports),
     # shared with the candidate validator and the tests in the same process.
     # Site render: structural checks only, refutation is a CI/cron job.
@@ -2114,6 +2150,9 @@ def load_entries():
                 # sortable one-number summaries of the table columns
                 "girth": min(girths) if girths else None,
                 "ldiam": max(ldiams) if ldiams else None,
+                # non-scoring erasure failure rate at p=0.1 from the committed
+                # audit (issue #5808); None when the entry is not audited
+                "erasure_fail": _erasure_fail(erasure_audit.get(slug)),
                 "doc": doc,
                 "cert": cert,
             }
@@ -3260,6 +3299,14 @@ def detail_page(e):
                 "modules",
                 e["modules"]["count"],
                 "hardware modules the layout assigns qubits to (verified: every qubit carries a module id)",
+            )
+        )
+    if e.get("erasure_fail") is not None:
+        params.append(
+            (
+                "eras",
+                f"{e['erasure_fail']:.3g}",
+                "independent-erasure failure rate at p = 0.1 (Monte Carlo, exact rank test per sample); lower is better. Non-scoring diagnostic (issue #5808).",
             )
         )
     for lab, val, tip in params:
@@ -6214,6 +6261,13 @@ def board_table(entries, records, lrec=frozenset()):
             + LDIAM_TIP
         )
         + '">diam</th>'
+        + '<th data-c=erasure class="num col-diag" title="'
+        + html.escape(
+            "independent-erasure failure rate at p = 0.1 (Monte Carlo, exact "
+            "rank test per sample); lower is better; · = not audited. "
+            "Non-scoring diagnostic (issue #5808)."
+        )
+        + '">eras</th>'
         '<th data-c=auth class=col-auth title="who submitted it">authors</th>'
         '<th class=model data-c=model title="claimed model that produced '
         "the code (self-reported, not verified); person icon = classical "
@@ -6276,6 +6330,7 @@ def board_table(entries, records, lrec=frozenset()):
             # acyclic sides have no cycle to bound: sort them past every girth
             f'data-girth="{e["girth"] if e["girth"] is not None else 10**9}" '
             f'data-ldiam="{e["ldiam"] if e["ldiam"] is not None else -1}" '
+            f'data-erasure="{e["erasure_fail"] if e["erasure_fail"] is not None else 1.0}" '
             f'data-tracks="{html.escape(search_terms)}" '
             f'data-cells="{html.escape(cell_keys)}" '
             f'data-ct="{html.escape(e.get("code_type", "CSS"))}" '
@@ -6359,7 +6414,14 @@ def board_table(entries, records, lrec=frozenset()):
             f'<td class="num col-diag" data-label="diam" '
             f'title="{html.escape(ldiam_cell_title(e))}">'
             f"{ldiam_text}</td>"
-            f'<td class="auth col-auth" data-label="authors" '
+            + (
+                f'<td class="num col-diag" data-label="eras" '
+                f'title="independent-erasure failure rate at p=0.1 (Monte Carlo, exact rank test); lower is better">'
+                f"{e['erasure_fail']:.3g}</td>"
+                if e["erasure_fail"] is not None
+                else '<td class="num col-diag" data-label="eras" title="not audited">&middot;</td>'
+            )
+            + f'<td class="auth col-auth" data-label="authors" '
             f'title="{html.escape(e["authors"])}">'
             f"{authors_compact(e['authors_list'])}</td>"
             '<td class=model data-label="model">'
