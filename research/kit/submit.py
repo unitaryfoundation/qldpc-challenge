@@ -127,6 +127,31 @@ def infer_family(construction):
     return None
 
 
+def _screen_witness(witness):
+    """Return ``{"side", "weight", "support", "trials", "tool"}`` for a screen witness, or None.
+
+    Accepts the dict ``search.screen`` writes on a record and a
+    ``surrogate.LogicalWitness``; a no-logical result (no side) is None.
+    """
+    if witness is None:
+        return None
+    if hasattr(witness, "side") and hasattr(witness, "support"):
+        side, weight, support, trials, tool = witness.side, witness.weight, witness.support, None, None
+    else:
+        side, weight, support = witness.get("side"), witness.get("weight"), witness.get("support")
+        trials, tool = witness.get("trials"), witness.get("tool")
+    if side not in ("X", "Z") or not support:
+        return None
+    support = [int(q) for q in support]
+    return {
+        "side": side,
+        "weight": int(weight if weight is not None else len(set(support))),
+        "support": support,
+        "trials": trials,
+        "tool": tool,
+    }
+
+
 def make_submission(
     HX,
     HZ,
@@ -147,6 +172,8 @@ def make_submission(
     seed=0,
     found_by=None,
     witnesses=None,
+    witness=None,
+    model=None,
 ):
     """Build a submission dict for the CSS code (HX, HZ).
 
@@ -204,6 +231,20 @@ def make_submission(
         validated them with (commutes with the opposite checks, outside the
         row space of its own), so a caller cannot hand in an operator the
         verifier will reject.
+    witness : optional dict or ``surrogate.LogicalWitness``
+        One side's lightest logical, as ``search.screen`` keeps it on each
+        record (``{"side", "weight", "support"}``, with ``trials`` and
+        ``backend`` when the screen recorded them). That side is taken as
+        given and re-checked like ``witnesses``; only the other side is
+        searched here, so a survivor the accelerator bounded at ``d`` is not
+        re-staged above it by a shorter NumPy search (issue #7740). Its
+        ``witness_provenance`` records the screen's trials and tool when the
+        dict carries them.
+    model : optional str
+        The model that produced the code, written to ``provenance.model``
+        when given. AGENTS.md asks for it to be honest: ``"human"`` only for a
+        code a person produced, ``"unspecified"`` when the exact model is not
+        known, and omitted otherwise (issue #7740).
 
     Returns
     -------
@@ -225,14 +266,24 @@ def make_submission(
     n = HX.shape[1]
     k = compute_k(HX, HZ)
 
+    screened = {}  # side -> (trials, tool) for a witness the screen found
     if witnesses is not None:
         wx, xwit, wz, zwit = witnesses
         wx, wz = int(wx), int(wz)
         xwit = [int(q) for q in xwit]
         zwit = [int(q) for q in zwit]
     else:
-        wx, xwit = lightest_logical(HX, HZ, trials=trials, seed=seed)
-        wz, zwit = lightest_logical(HZ, HX, trials=trials, seed=seed + 1)
+        known = _screen_witness(witness)
+        if known is not None and known["side"] == "X":
+            wx, xwit = known["weight"], known["support"]
+        else:
+            wx, xwit = lightest_logical(HX, HZ, trials=trials, seed=seed)
+        if known is not None and known["side"] == "Z":
+            wz, zwit = known["weight"], known["support"]
+        else:
+            wz, zwit = lightest_logical(HZ, HX, trials=trials, seed=seed + 1)
+        if known is not None:
+            screened[known["side"]] = (known.get("trials"), known.get("tool"))
     if not xwit or not zwit:
         raise ValueError(f"no nontrivial logical found on some side (k={k}); is this a valid encoding code?")
     # Mirror the verifier's witness criteria so the doc is guaranteed to pass.
@@ -246,13 +297,17 @@ def make_submission(
     today = date or datetime.date.today().isoformat()
     handles = _handles(found_by if found_by is not None else authors)
 
-    def _provenance(side_seed):
+    def _provenance(side, side_seed):
+        # The budget and the tool are this call's search unless the screen
+        # found the side's witness and said what it spent.
+        spent, tool = screened.get(side, (None, None))
+        samples = int(spent) if spent else int(trials)
         return {
             "found_by": handles,
             "date": today,
-            "found_at_samples": int(trials),
-            "survived_samples": int(trials),
-            "tool": "research/kit/surrogate.lightest_logical",
+            "found_at_samples": samples,
+            "survived_samples": samples,
+            "tool": tool or "research/kit/surrogate.lightest_logical",
             "seeds": [int(side_seed)],
         }
 
@@ -279,8 +334,10 @@ def make_submission(
         },
     }
     if handles:
-        doc["distance"]["X"]["witness_provenance"] = _provenance(seed)
-        doc["distance"]["Z"]["witness_provenance"] = _provenance(seed + 1)
+        doc["distance"]["X"]["witness_provenance"] = _provenance("X", seed)
+        doc["distance"]["Z"]["witness_provenance"] = _provenance("Z", seed + 1)
+    if model:
+        doc["provenance"]["model"] = str(model)
     if family is None or family == "other":
         inferred = infer_family(construction)
         if inferred is not None:

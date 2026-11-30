@@ -19,9 +19,11 @@ under a harness whose shell lacks them. Logged Python commands run unbuffered,
 so a command killed at its timeout keeps its last completed stage in
 `out-*.txt`. A missing binary is an exit-127 event, not a traceback. The clone
 falls back to a copy when the run directory is on another filesystem than the
-repository. For the `find` scenario, `check` keeps the gate verdict it decided
-on as `verdict.json` in the run directory and as `<stem>.verdict.json` beside
-the candidate.
+repository. For the `find` scenario, `check` runs `research/kit/coordination.py
+gate` on the file, the gate and its trial ladder, and succeeds only when the
+gate passed, the code is board-advancing, and the ladder held (exit 0); the
+gate's record (`verdict.json`) is kept in the run directory and beside the
+candidate as `<stem>.verdict.json`.
 
 ## Ground rules
 

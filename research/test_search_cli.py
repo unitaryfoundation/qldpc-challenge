@@ -281,3 +281,27 @@ def test_the_tally_keeps_the_new_counts_at_zero_when_the_bar_is_off():
     audit = {}
     S.screen([BB72, BB72], trials=20, seed=0, board=None, audit=audit)
     assert audit["rejected_repeat"] == 1 and audit["rejected_board_dominated"] == 0
+
+
+def test_every_record_keeps_the_lightest_logical_the_screen_found(tmp_path):
+    """The witness the screen paid for travels with the record and packages without a second search (issue #7740)."""
+    from submit import make_submission
+    from surrogate import validate_logical
+
+    def two():
+        yield BB72
+        yield BB90
+
+    recs = S.screen(two(), min_k=1, trials=120, seed=3, board=None, keep_matrices=True)
+    assert len(recs) == 2
+    for rec in recs:
+        w = rec["witness"]
+        assert w["side"] in ("X", "Z") and w["weight"] == rec["d"] and w["trials"] == 120
+        assert w["tool"].startswith("research/kit/surrogate.distance_rand_witness")
+        assert validate_logical(rec["HX"], rec["HZ"], w["side"], w["weight"], w["support"])[0]
+    rec = recs[0]
+    doc = make_submission(
+        rec["HX"], rec["HZ"], name="t", construction="bb", authors=["t"], witness=rec["witness"], trials=40
+    )
+    assert doc["distance"]["d"] <= rec["d"]
+    assert doc["distance"][rec["witness"]["side"]]["witness"] == sorted(rec["witness"]["support"])

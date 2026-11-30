@@ -66,6 +66,7 @@ sys.path.insert(0, os.path.join(_ROOT, "research", "audits"))
 
 # Reuse the site's computed-cell + Pareto-frontier helpers so the PR body
 # states exactly what the board will show (no drift between the two).
+import board_memo  # noqa: E402
 import coordination  # noqa: E402
 import equivalence  # noqa: E402
 import frontier  # noqa: E402
@@ -1327,25 +1328,22 @@ def write_pr_body(slug, body):
 # machine, unless the caller set QLDPC_BOARD_CACHE (an empty value turns the
 # memo off, as the test suite does) or CI is set (a runner is answered only by
 # a directory its job named; verify.yml does that itself).
-BOARD_MEMO_ENV = "QLDPC_BOARD_CACHE"
+BOARD_MEMO_ENV = board_memo.ENV
 
 
 def _shared_board_memo_dir():
     """Return the per-user memo directory: $XDG_CACHE_HOME/qldpc/boardcache, else ~/.cache/qldpc/boardcache."""
-    base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
-    return os.path.join(base, "qldpc", "boardcache")
+    return board_memo.shared_dir()
 
 
 def _default_board_memo():
     """Point the verifier's memo at the shared directory, unless a caller or CI already chose.
 
     Returns the directory it set, or None when it left the environment alone.
+    The rule lives in ``research/kit/board_memo.py`` so that the kit's own
+    board readers apply the same one (issue #7740).
     """
-    if os.environ.get(BOARD_MEMO_ENV) is not None or os.environ.get("CI"):
-        return None
-    path = _shared_board_memo_dir()
-    os.environ[BOARD_MEMO_ENV] = path
-    return path
+    return board_memo.apply_default()
 
 
 # One process, one board (issue #7563). site/build.load_entries() costs about
@@ -1406,11 +1404,14 @@ _SITE_ONLY_STUBS = {
 }
 
 
-# Seconds per entry of a structural pass with no memo: about 0.066 on an idle
-# laptop (116.9 s over 1,778 entries, verify/qldpc_verify.py board_reports),
-# 0.15 measured with the machine's load average at 16. The estimate a cold
-# load prints is a floor; it says so.
-_COLD_SECONDS_PER_ENTRY = 0.07
+# Seconds per entry of a structural pass with no memo: 0.085 on an idle laptop
+# (349 s over 4,107 entries, 2026-11-30) and the same on the hosted runner
+# (353 s over 4,068), 0.15 measured with the machine's load average at 16.
+# The older figure, 0.066, was measured on the 1,778-entry board (116.9 s);
+# the pass grew per entry as the board did, because the dedup scan inside it
+# reads the whole tree. The estimate a cold load prints is a floor; it says
+# so (issue #7740).
+_COLD_SECONDS_PER_ENTRY = 0.085
 
 
 def _board_memo_misses(code_dir=None):
@@ -1468,9 +1469,11 @@ def _load_board_entries(quiet=False):
     single most expensive thing the CLI does. ``verify/qldpc_verify.py`` already
     memoizes it -- per entry, on disk, keyed by the entry bytes and the
     validator closure digest -- so a warm memo measures ~2 s here while a
-    cold one takes about 44 s on 3,900 entries. The memo is the shared
-    per-user directory _default_board_memo names (issue #7381), so only the
-    first run on a machine is cold, not the first run in each worktree.
+    cold one takes about 350 s on 4,100 entries (44 s when the board had
+    1,800). The memo is the shared per-user directory _default_board_memo
+    names (issue #7381), so only the first run on a machine is cold, not the
+    first run in each worktree; a change to the validator closure makes it
+    cold again everywhere, since the key carries the closure digest.
     Either way it used to print nothing until it finished, so ``targets``
     looked hung; twice on a harness with a 120 s limit before these lines
     existed. They go to stderr, which keeps stdout clean for ``--json``, and
