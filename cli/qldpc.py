@@ -901,7 +901,11 @@ def build_submission(HX, HZ, args):
                     dZ, witZ = int(v.sum()), v
                     wp_z = _accelerator_witness_provenance(args)
                 print(f"    accelerator tightened d_{side} to {int(v.sum())}", flush=True)
-    if not getattr(args, "no_structural", False):
+    # The stage-1 refuters belong to the search: a run that reuses a draft's
+    # witnesses (--reuse-witnesses, and submit-batch's write phase after its
+    # gating pass) keeps them as they are, since the run that produced the
+    # draft already searched.
+    if not getattr(args, "no_structural", False) and not reuse:
         dX, witX, dZ, witZ, wp_x, wp_z = _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z)
     d = min(dX, dZ)
     print(f"  distance (witnessed upper bound) d<={d}  (d_X<={dX}, d_Z<={dZ})", flush=True)
@@ -5454,7 +5458,8 @@ def build_parser():
         "--no-structural",
         action="store_true",
         help="skip the gate's stage-1 refuters (the circulant-GB pre-pass and the orbit fold) that submit runs "
-        "at CI's budget after the witness search; they are deterministic and cheap, and a find lowers the claim",
+        "at CI's budget after its own witness search; they are deterministic and cheap, and a find lowers the "
+        "claim. A run that reuses a draft's witnesses does not run them",
     )
     # internal: submit-batch --jobs writes a gated candidate with --reuse-witnesses and names the RIS
     # depth its gating pass searched at, so the PR body credits that search rather than "reused"
