@@ -3,6 +3,19 @@
 <a class=back href="./">&larr; back to the board</a>
 <h1>Research log</h1>
 <p class=sub>The search behind the board: every submission ships a public research note (how the code was found, what was swept, what collapsed), and negative results land as stand-alone <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/fieldnotes">fieldnotes</a>. Newest first. See <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes">notes/</a> for the contract.</p>
+<section class=blk><h3><a href="codes/137-7-4.html">[[137,7,4]] — 137-7-4</a></h3><div class=kv style="color:var(--mut)">2026-11-30 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details open><summary>note</summary><div class=notebody><h3>[[137,7,4]] — [[137,7,4]] code-calculus child</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Family: other. Construction: contributed via qldpc submit. Track cell as the verifier computed it: weight-4 x unrestricted. Why this cell and this construction looked like an opening was not recorded by the submitting run.</p>
+<h4>What was searched</h4>
+<p>The submitting run recorded no search budget: constructions, sweep sizes, screening method, trial counts, and seeds are not available.</p>
+<h4>Evidence trail</h4>
+<p>X side: d_X &lt;= 4 (upper_bound); lightest logical found has weight 4. Z side: d_Z &lt;= 5 (upper_bound); lightest logical found has weight 5. The claim d = 4 is a witness-backed upper bound, not an exact value. Near-miss candidates that collapsed under the same ladder were not recorded.</p>
+<h4>Dead ends</h4>
+<p>Families or approaches that screened well and collapsed were not recorded.</p>
+<h4>Tools</h4>
+<p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Max check weight: 4. The tooling used (kit modules, accelerators, decoders) was not recorded beyond what provenance says.</p>
+<h4>Reproduction</h4>
+<p>No committed script rebuilds H_X and H_Z beyond the construction text and the matrices in the entry.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/137-7-4.md">raw markdown</a></div></details></section>
 <section class=blk><h3><a href="codes/10-2-3-c.html">[[10,2,3]] — 10-2-3-c</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details open><summary>note</summary><div class=notebody><h3>[[10,2,3]] — bbga code found by automated search</h3>
 <h4>Direction &amp; hypothesis</h4>
 <p>Aimed at the  weight-4 unrestricted CSS track cell using the bbga family, which the surrogate screen flagged as non-dominated against the current board.</p>
@@ -29,7 +42,7 @@
 <p>Authors: @mathysrennela. Model: Beam 1.0. Harness: opencode. Kit modules: search, submit, coordination. Accelerator: gf2_fast.</p>
 <h4>Reproduction</h4>
 <p>Rebuild from the staged candidate&#x27;s parameters (family bb); the exact (l, m, A, B) / (n, k, r, a, b) / group supports are recorded in the candidate file and its recipe sidecar in the staging directory.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/112-2-16-b.md">raw markdown</a></div></details></section>
-<section class=blk><h3><a href="codes/12-2-4-c.html">[[12,2,4]] — 12-2-4-c</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details open><summary>note</summary><div class=notebody><h3>[[12,2,4]] — bbga code found by automated search</h3>
+<section class=blk><h3><a href="codes/12-2-4-c.html">[[12,2,4]] — 12-2-4-c</a></h3><div class=kv style="color:var(--mut)">2026-11-29 &middot; submission note &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam 1.0</div><details ><summary>note</summary><div class=notebody><h3>[[12,2,4]] — bbga code found by automated search</h3>
 <h4>Direction &amp; hypothesis</h4>
 <p>Aimed at the  weight-6 unrestricted CSS track cell using the bbga family, which the surrogate screen flagged as non-dominated against the current board.</p>
 <h4>What was searched</h4>
