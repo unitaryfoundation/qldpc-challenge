@@ -1,0 +1,152 @@
+{
+ "aborted_experiments": 0,
+ "authority": "candidates listed here passed verify/validate_candidate.py; nothing here is a board entry until a human reviews and submits it",
+ "budget": {
+  "consumed": {
+   "candidates_screened": 2
+  },
+  "declared": {
+   "candidates_screened": 2000,
+   "cpu_hours": 40
+  },
+  "remaining": {
+   "candidates_screened": 1998,
+   "cpu_hours": 40
+  }
+ },
+ "campaign_id": "beat-surface-k50-w8-unrestricted",
+ "campaign_name": "Beat the surface code at k=50, weight-8, unrestricted",
+ "contract_hash": "ea24c9b79d71d800",
+ "direction": {
+  "abandon_criterion": {
+   "flat_fresh_rungs": 2,
+   "trials_cap": 2000000
+  },
+  "bar": {
+   "axes": [
+    "kd2_over_n",
+    "n"
+   ],
+   "note": "Cell frontier entry (exact); unrestricted weight-8 cell already has high-k entries.",
+   "slug": "184-50-10"
+  },
+  "budget": {
+   "candidates_screened": 2000,
+   "cpu_hours": 40,
+   "trials_per_candidate": 200000
+  },
+  "cell": "unrestricted~weight-8",
+  "expected_value": "An unrestricted weight-8 code on the cell frontier at kd^2/n > 27.2 would extend high-k results.",
+  "family": "generalized-bicycle",
+  "feasibility": "Unrestricted weight-8 cell already has high-k entries; board_bar.py can price candidates.",
+  "hypothesis": "An unrestricted weight-8 code can beat the cell frontier entry 184-50-10 (k=50, d=10, n=184, kd^2/n=27.2) on kd^2/n; target kd^2/n > 27.2 (e.g. d>=14 at k=45, n=300, or d>=23 at k=55, n=1000).",
+  "novelty": {
+   "against": "Existing unrestricted weight-8 entries, including 184-50-10.",
+   "claim": "Extend the unrestricted weight-8 frontier beyond (k=50,d=10,n=184); not the first systematic k~50 probe in this cell."
+  },
+  "what_a_negative_would_teach": "Whether unrestricted weight-8 constructions can reach k~50, or whether the cell saturates earlier."
+ },
+ "errors": [],
+ "experiments": [
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "A": "[(4, 18), (3, 13), (12, 22), (4, 6)]",
+    "B": "[(10, 20), (3, 0), (12, 6), (5, 10)]",
+    "k": 2,
+    "l": 14,
+    "limit": 5,
+    "m": 23,
+    "seed": [
+     51,
+     52,
+     53
+    ],
+    "trials": 200000
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 21,
+    "kd2_over_n": 1.3695652173913044,
+    "trials": 500
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "A": "[(9, 1), (1, 12), (1, 14), (4, 12)]",
+    "B": "[(1, 7), (7, 6), (6, 13), (7, 12)]",
+    "k": 10,
+    "l": 10,
+    "limit": 5,
+    "m": 15,
+    "seed": [
+     51,
+     52,
+     53
+    ],
+    "trials": 200000
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 10,
+    "kd2_over_n": 3.3333333333333335,
+    "trials": 500
+   },
+   "seed": 1,
+   "survivors": 0,
+   "verdict": "not_run"
+  }
+ ],
+ "frontier_advances": 0,
+ "negative_results": [],
+ "non_frontier_survivors": 0,
+ "objective": {
+  "direction": "maximize",
+  "metric": "kd2_over_n"
+ },
+ "params": {},
+ "report": "research/campaigns/beat-surface-k50-w8-unrestricted/REPORT.md",
+ "required_outputs": [
+  "experiment_ledger",
+  "surviving_candidates",
+  "research_note",
+  "negative_results",
+  "campaign_summary"
+ ],
+ "retracted": [],
+ "run_contract": {
+  "parameters": {
+   "limit": 5,
+   "seed": [
+    51,
+    52,
+    53
+   ],
+   "trials": 200000
+  },
+  "template": "python research/campaigns/beat-surface-k50-w8-unrestricted/run.py --limit {limit} --trials {trials} --seed {seed}"
+ },
+ "screen_quality": [],
+ "snapshot": {
+  "branch": "bsc-runnable-campaigns",
+  "diff_sha256": "f7f4d61552ff3dad503733e82aace5ff5e6f9a645685422c500b37c5e562053b",
+  "dirty": true,
+  "head": "273fc66ac48b1f47e68bab5246e1806dc97d7d9d",
+  "untracked_count": 2
+ },
+ "status": "paused",
+ "stopped_by": {
+  "detail": "still running",
+  "type": null
+ },
+ "summary_version": 1,
+ "survivors": []
+}
