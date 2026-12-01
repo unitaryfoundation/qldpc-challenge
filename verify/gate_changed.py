@@ -646,6 +646,12 @@ def _circuits_diffed(base, code_root, slug):
 SISYPHUS_MIN_SECONDS = 15.0
 SISYPHUS_MAX_SECONDS = 60.0
 SISYPHUS_LARGE_DEM = 50_000
+# The ramp from the minimum to the maximum below SISYPHUS_LARGE_DEM is a share
+# of this many mechanisms. It was the tier cap when the ramp was set, and it
+# stays at that value now that the cap is 300,000 (issue #7820), so raising
+# the cap released larger memories without shortening the proposer's time
+# on the small ones it already had.
+SISYPHUS_RAMP_MECHANISMS = 135_000
 SISYPHUS_GRACE = 120.0
 SISYPHUS_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sisyphus_propose.py")
 SISYPHUS_MARKER = "SISYPHUS_RESULT "
@@ -655,7 +661,7 @@ def _sisyphus_seconds(m):
     """Return the Sisyphus search limit, in seconds, for a DEM of m mechanisms."""
     if m >= SISYPHUS_LARGE_DEM:
         return SISYPHUS_MAX_SECONDS
-    share = max(0.0, m / MAX_DEM_MECHANISMS)
+    share = max(0.0, m / SISYPHUS_RAMP_MECHANISMS)
     return SISYPHUS_MIN_SECONDS + (SISYPHUS_MAX_SECONDS - SISYPHUS_MIN_SECONDS) * share
 
 
