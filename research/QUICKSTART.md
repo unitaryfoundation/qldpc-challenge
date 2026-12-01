@@ -66,6 +66,11 @@ whose newest Python is 3.14 every such command exits 2 before any Python runs.
 Pass `--python 3.13` (`uv run --python 3.13 --extra research ...`) there
 (issue #7740).
 
+The first board load on a machine takes about five minutes at the current
+board size and prints progress on stderr; later loads take seconds, because
+the structural pass is memoized per user (issue #7691). If a `screen` or
+`gate` looks silent, it is that pass, not a hang.
+
 Run those four before the first sweep, not after it, and then read the
 `fieldnotes/` entries that touch your family: blocked routes and calibration
 findings live there, and repeating them spends the budget on what the record
