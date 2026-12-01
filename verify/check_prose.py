@@ -714,6 +714,60 @@ def main(argv):
             with open(path, encoding="utf-8") as f:
                 check_fieldnote_author(rel, f.read(), args.pr_author, problems)
 
+    # Promote the dangling-reference check to PR time when a deletion removes a
+    # cited code (issue #7727).
+    if not args.all:
+        deleted_slugs = []
+        deleted_set = set()
+        try:
+            out = subprocess.check_output(
+                ["git", "diff", "--name-only", "--diff-filter=D", f"{args.base}...HEAD", "--", "codes/"],
+                cwd=root, text=True, stderr=subprocess.DEVNULL,
+            )
+            for f in out.splitlines():
+                m = re.match(r"^codes/(.+)\.json$", f)
+                if m:
+                    deleted_slugs.append(m.group(1))
+            out2 = subprocess.check_output(
+                ["git", "diff", "--name-only", "--diff-filter=D", f"{args.base}...HEAD"],
+                cwd=root, text=True, stderr=subprocess.DEVNULL,
+            )
+            deleted_set = set(out2.splitlines())
+        except Exception:
+            deleted_slugs = []
+            deleted_set = set()
+        for slug in deleted_slugs:
+            pat = re.compile(r"(?<![\w-])" + re.escape(slug) + r"(?![\w-])")
+            pathspecs = []
+            for d in ("notes", "fieldnotes"):
+                if os.path.isdir(os.path.join(root, d)):
+                    pathspecs.append(d + "/")
+            if not pathspecs:
+                out = ""
+            else:
+                try:
+                    out = subprocess.check_output(
+                        ["git", "grep", "-l", "-F", "--", slug] + pathspecs,
+                        cwd=root, text=True, stderr=subprocess.DEVNULL,
+                    )
+                except subprocess.CalledProcessError:
+                    out = ""
+                except Exception:
+                    out = ""
+            for rel in (out.splitlines() if isinstance(out, str) else []):
+                if rel in deleted_set or not rel.endswith(".md"):
+                    continue
+                path = os.path.join(root, rel)
+                if not os.path.exists(path):
+                    continue
+                try:
+                    with open(path, encoding="utf-8", errors="ignore") as fh:
+                        if not pat.search(fh.read()):
+                            continue
+                except OSError:
+                    continue
+                problems.append((rel, "path does not exist in this tree", f"codes/{slug}.json"))
+
     # Not under --all: a sweep has no diff to read revisions from. Under
     # --files the diff is still the source of truth for these checks, but the
     # root may be a bare directory with no git history (the self-tests), so

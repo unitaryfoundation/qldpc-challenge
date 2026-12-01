@@ -96,6 +96,50 @@ def deleted_files(base, root):
     """Return the paths the PR removes; a removal under repro/ is never refused."""
     return _diff_names("D", base, root)
 
+def deleted_code_slugs(base, root):
+    """Slugs of the board entries (codes/<slug>.json) the PR removes."""
+    out = []
+    for f in (deleted_files(base, root) or []):
+        m = __import__("re").match(r"^codes/([^/]+)\.json$", f)
+        if m:
+            out.append(m.group(1))
+    return out
+
+
+def _committed_files_containing(root, slug):
+    import subprocess, re
+    try:
+        out = subprocess.check_output(
+            ["git", "grep", "-l", "-F", "--", slug], cwd=root, text=True, stderr=subprocess.DEVNULL
+        )
+    except subprocess.CalledProcessError:
+        return []
+    except Exception:
+        return []
+    pat = re.compile(r"(?<![\w-])" + re.escape(slug) + r"(?![\w-])")
+    result = []
+    for f in out.splitlines():
+        if not f:
+            continue
+        try:
+            with open(__import__("os").path.join(root, f), encoding="utf-8", errors="ignore") as fh:
+                if pat.search(fh.read()):
+                    result.append(f)
+        except OSError:
+            continue
+    return result
+
+
+def code_deletion_references(slugs, root, deleted=()):
+    import os
+    out = []
+    deleted_set = set(deleted or ())
+    for slug in slugs:
+        refs = [f for f in _committed_files_containing(root, slug) if f not in deleted_set]
+        if refs:
+            out.append((slug, sorted(set(refs))))
+    return out
+
 
 def is_code_submission(path):
     """Return whether path is untrusted code data.
@@ -288,6 +332,19 @@ def main(argv):
         print("\nNot a manifest of this PR's entry:")
         for f in misplaced:
             print(f"  {f}")
+        return 1
+    dangling = code_deletion_references(deleted_code_slugs(base, root), root, set(deleted))
+    if dangling:
+        print("Submission PR deletes an existing board code that is still referenced.")
+        print("Code deletion must be an explicit, maintainer-reviewed action; a")
+        print("normal submission PR may not remove a code that other committed")
+        print("files still cite. Update or remove every reference to the deleted")
+        print("entry in the same PR, or have a maintainer perform the removal.")
+        print("\nDangling references to deleted board entries:")
+        for slug, refs in dangling:
+            print(f"  {slug}:")
+            for r in refs:
+                print(f"    {r}")
         return 1
     print("submission scope ok")
     return 0
