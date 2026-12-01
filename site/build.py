@@ -25,6 +25,7 @@ import urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "verify"))
 import circuit_tools as ctools  # noqa: E402
+import family_rules  # noqa: E402
 import ler_receipts as lr  # noqa: E402
 import ler_tools as lt  # noqa: E402
 import stim  # noqa: E402
@@ -4852,35 +4853,11 @@ WEIGHT_LABEL = {
 
 
 # Layer-2 family tags (filterable, never ranked).
-FAMILY_LABEL = {
-    "bivariate-bicycle": "bivariate bicycle",
-    "generalized-bicycle": "generalized bicycle",
-    "2bga-coset": "2BGA coset",
-    "hypergraph-product": "hypergraph product",
-    "lifted-product": "lifted product",
-    "balanced-product": "balanced product",
-    "quantum-tanner": "quantum Tanner",
-    "tile": "tile",
-    "pair-partition-cpm": "pair-partition CPM",
-    "topological": "topological",
-    "other": "other",
-}
+FAMILY_LABEL = dict(family_rules.LABEL)
 
 
 # A short, distinctive search token per family, used by the filter pills.
-FAMILY_TERM = {
-    "bivariate-bicycle": "bivariate",
-    "generalized-bicycle": "generalized",
-    "2bga-coset": "2bga",
-    "hypergraph-product": "hypergraph",
-    "lifted-product": "lifted",
-    "balanced-product": "balanced",
-    "quantum-tanner": "tanner",
-    "tile": "tile",
-    "pair-partition-cpm": "pair-partition",
-    "topological": "topological",
-    "other": "other",
-}
+FAMILY_TERM = dict(family_rules.TERM)
 
 
 def family_label(f):
