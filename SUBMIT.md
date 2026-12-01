@@ -27,9 +27,9 @@ so widen a sampler or aim at a cell before drawing thousands of candidates.
 ./qldpc submit code.npz --authors @yourhandle --json
 ```
 
-`submit` files the code tier only by default; `--circuit` adds the circuit tier (about six minutes more per code, since its search runs to the gate's cap on each basis), and circuits can be added to an entry later.
+`submit` files the code tier only by default; `--circuit` adds the circuit tier (about six minutes more per code); circuits can be added later.
 
-Dry runs and staging only: `--fast-trials 0` skips the accelerator tightening, so its witness comes from a shallow search. Do not file its output as a submission.
+Dry runs and staging only: `--fast-trials 0` skips the accelerator tightening, so its witness comes from a shallow search. Do not file its output.
 
 ```bash
 ./qldpc submit code.npz --authors @yourhandle --fast-trials 0 --dry-run --json
@@ -43,7 +43,6 @@ Dry runs and staging only: `--fast-trials 0` skips the accelerator tightening, s
 - A full checkout is ~8 GB (mostly `circuits/`). Use the sparse checkout in
   AGENTS.md; the pre-commit hook needs the full tree (`.github/`) to run the
   validator-integrity check.
-- Machine mode: pass `--json`. Errors carry a `hint` with the exact rerun command.
 - CI's distance gate takes about 3 min at n < 300, 14 min at 300 to 600, and 31 min (up to 99) at n >= 600; the verify job's step summary prints your entry's band before the gate starts.
 
 `code.npz` holds `hx`, `hz` (dense 0/1 or scipy sparse). For stabilizer codes use key `s` (or `a`,`b`). The command computes n,k,d, finds the distance witness, runs the verifier, writes `codes/<n>-<k>-<d>.json`, drafts the PR body, and prints a JSON record on stdout (human prose on stderr).
@@ -58,7 +57,7 @@ Machine mode: always pass `--json`. Exit code 0 = success. On failure, `res.erro
 - `--construction "..."` — how it was built.
 - `--coords coords.npz --layers 2` — 2D layout (layers required with coords).
 - `--note-file note.md` — research note staged as `notes/<slug>.md` (10 KiB cap). If omitted, the CLI warns that no note was given and ships none; submissions should always pass one.
-- `--circuit` — also generate, search, and verify the circuit tier (off by default; `--no-circuit` is still accepted and means the default).
+- `--circuit` — build and verify the circuit tier too (`--no-circuit` still means the default).
 - `--open-pr` — create branch, commit, push, open PR automatically.
 - `--base-ref origin/main` — independent PRs from one checkout.
 - `--slug 32-14-4-b` — suffixed slug when (n,k,d) collides with an existing entry; `--auto-slug` picks the next free one itself when the colliding code is a different code (a same-code collision is a revision and is checked as one).
