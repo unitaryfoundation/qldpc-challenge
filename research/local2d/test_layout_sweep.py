@@ -80,7 +80,8 @@ def test_selection_is_smallest_first_and_skips_what_an_earlier_run_settled(tmp_p
         with open(codes / f"{slug}.json", "w", encoding="utf-8") as f:
             json.dump(doc, f)
     entries = LS.layoutless(str(codes))
-    assert [s for s, _ in entries] == ["small", "done", "stale", "missed", "screened", "cheap", "big"]
+    # Both code types are placeable now: the stabilizer fixture sorts first by n.
+    assert [s for s, _ in entries] == ["stab", "small", "done", "stale", "missed", "screened", "cheap", "big"]
     last = {
         "done": {"outcome": "accepted", "entry_seconds": 600, "date": "2026-10-20"},
         "stale": {"outcome": "accepted", "entry_seconds": 600, "date": "2026-09-01"},
@@ -90,14 +91,14 @@ def test_selection_is_smallest_first_and_skips_what_an_earlier_run_settled(tmp_p
     }
     today = "2026-10-26"
     chosen, skipped = LS.select(entries, last=last, entry_seconds=600, today=today)
-    assert [s for s, _ in chosen] == ["small", "stale", "screened", "cheap", "big"], (
+    assert [s for s, _ in chosen] == ["stab", "small", "stale", "screened", "cheap", "big"], (
         "a shorter budget, fewer stages, or an accepted row older than AWAITING_DAYS: reopened"
     )
     assert skipped == {"awaiting_pr": 1, "missed_at_budget": 1}
     chosen, skipped = LS.select(entries, last=last, entry_seconds=600, stages=("screen",), today=today)
-    assert [s for s, _ in chosen] == ["small", "stale", "cheap", "big"] and skipped["missed_at_budget"] == 2
+    assert [s for s, _ in chosen] == ["stab", "small", "stale", "cheap", "big"] and skipped["missed_at_budget"] == 2
     chosen, _ = LS.select(entries, last=last, entry_seconds=600, retry=True, today=today)
-    assert [s for s, _ in chosen] == ["small", "stale", "missed", "screened", "cheap", "big"], (
+    assert [s for s, _ in chosen] == ["stab", "small", "stale", "missed", "screened", "cheap", "big"], (
         "retry reopens misses, not accepted ones"
     )
     chosen, _ = LS.select(entries, last=last, entry_seconds=600, slugs=["missed", "done", "big"], today=today)
