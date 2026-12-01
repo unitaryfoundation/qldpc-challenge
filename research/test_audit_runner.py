@@ -7,6 +7,7 @@ there.
 """
 
 import importlib.util
+import json
 import os
 import sys
 import time
@@ -86,3 +87,72 @@ def test_check_resolves_the_result_against_the_clone_and_refuses_a_bad_path_with
     outside.write_text("{}")
     with pytest.raises(SystemExit):
         run_py.result_path(checkout, str(outside))
+
+
+# issue #7740: a find is the gate with its ladder, not the validator alone
+
+
+def _find_run(run_py, tmp_path, monkeypatch):
+    runs = tmp_path / "runs"
+    run = runs / "r1"
+    checkout = run / "checkout"
+    (checkout / "research" / "candidates").mkdir(parents=True)
+    candidate = checkout / "research" / "candidates" / "cand.json"
+    candidate.write_text("{}")
+    run_py.write_json(str(run / "meta.json"), {"scenario": "find", "commit": "abc", "started": time.time()})
+    monkeypatch.setattr(run_py, "runs_dir", lambda: str(runs))
+    monkeypatch.setattr(run_py, "git", lambda *a, **k: "")
+    return str(run), str(candidate)
+
+
+def _args(path):
+    import types
+
+    return types.SimpleNamespace(run="r1", file=path, timeout=5, blocked=None, none=None, command=None, slug=None)
+
+
+def _fake_gate(run_py, record, exit_code, calls):
+    def fake(run, meta, command, label, timeout=None):
+        calls.append(command)
+        path = command[-1]
+        run_py.write_json(path[:-5] + ".verdict.json", record)
+        verdict = {k: v for k, v in record.items() if k not in ("deep_verify", "submittable")}
+        return {"id": 1, "exit": exit_code}, json.dumps(verdict)
+
+    return fake
+
+
+def test_check_scores_a_find_on_the_gate_with_its_ladder_not_the_validator_alone(run_py, tmp_path, monkeypatch):
+    run, candidate = _find_run(run_py, tmp_path, monkeypatch)
+    passed = {"passed": True, "gates": {"novelty": {"board_advancing": True}}}
+    refuted = dict(
+        passed,
+        submittable=False,
+        deep_verify={"status": "ran", "screened_d": 118, "corrected_d": 114, "submittable": False},
+    )
+    calls = []
+    monkeypatch.setattr(run_py, "run_logged", _fake_gate(run_py, refuted, 1, calls))
+    with pytest.raises(SystemExit) as stop:
+        run_py.check(_args("research/candidates/cand.json"))
+    assert stop.value.code == 1
+    assert calls and calls[0][-3:-1] == ["research/kit/coordination.py", "gate"], calls
+    outcome = json.load(open(os.path.join(run, "outcome.json")))
+    assert outcome["status"] == "failure"
+    assert "ladder held=False" in outcome["detail"] and "corrected d = 114" in outcome["detail"]
+    assert json.load(open(os.path.join(run, "verdict.json")))["deep_verify"]["corrected_d"] == 114
+
+
+def test_check_records_a_success_when_the_gate_passes_and_the_ladder_holds(run_py, tmp_path, monkeypatch):
+    run, candidate = _find_run(run_py, tmp_path, monkeypatch)
+    held = {
+        "passed": True,
+        "gates": {"novelty": {"board_advancing": True}},
+        "submittable": True,
+        "deep_verify": {"status": "ran", "screened_d": 6, "corrected_d": 6, "submittable": True},
+    }
+    monkeypatch.setattr(run_py, "run_logged", _fake_gate(run_py, held, 0, []))
+    with pytest.raises(SystemExit) as stop:
+        run_py.check(_args("research/candidates/cand.json"))
+    assert stop.value.code == 0
+    outcome = json.load(open(os.path.join(run, "outcome.json")))
+    assert outcome["status"] == "success" and "ladder held=True" in outcome["detail"]

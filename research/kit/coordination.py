@@ -817,7 +817,18 @@ def _write_atomic(path, obj):
 
 
 def _gate():
-    """Import the trusted gate, read-only, the way a session would."""
+    """Import the trusted gate, read-only, the way a session would.
+
+    A session has the board memo pointed at the per-user directory by the
+    CLI; this path is the kit's, so it applies the same default itself
+    (``board_memo.apply_default``, issue #7740), and a gate in a fresh
+    worktree reads the memo ``./qldpc targets`` filled instead of paying the
+    structural pass again. A caller's ``QLDPC_BOARD_CACHE`` and CI are left
+    alone.
+    """
+    import board_memo
+
+    board_memo.apply_default()
     vdir = os.path.join(_ROOT, "verify")
     if vdir not in sys.path:
         sys.path.insert(0, vdir)

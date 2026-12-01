@@ -39,7 +39,7 @@ from frontier import dominators as board_dominators
 from frontier import weight_class
 from group_algebra import alt, build_2bga, build_bbga, cyclic_product, dihedral, metacyclic, sym
 from prescreen import block_structure, board_index, identity, lookup
-from surrogate import distance_rand, prepare_distance_search
+from surrogate import distance_rand, distance_rand_witness, prepare_distance_search
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
@@ -251,8 +251,23 @@ def _screen_one(job):
     the same trials wherever it runs and whatever order it arrives in.
     """
     (spec, HX, HZ, k, fp, wl, min_d, trials, seed, backend, threads, distance, dkw) = job
+    witness = None
     if distance is None:
-        d = distance_rand(HX, HZ, trials=trials, seed=seed + int(fp, 16), backend=backend, threads=threads)
+        # The witness form of distance_rand: the same search, and the lightest
+        # logical it saw is kept on the record, so packaging a survivor takes
+        # that side as found instead of searching again (issue #7740).
+        found = distance_rand_witness(HX, HZ, trials=trials, seed=seed + int(fp, 16), backend=backend, threads=threads)
+        if found.rejected:
+            raise RuntimeError(f"{backend} backend returned an invalid logical witness: {found.rejected}")
+        d = found.weight
+        if found:
+            witness = {
+                "side": found.side,
+                "weight": int(found.weight),
+                "support": list(found.support),
+                "trials": int(trials),
+                "tool": f"research/kit/surrogate.distance_rand_witness[{backend}]",
+            }
     else:
         # An exact-distance backend has no restarts to seed, so seed/threads
         # are forwarded rather than re-derived; the callable owns that.
@@ -262,6 +277,8 @@ def _screen_one(job):
     n = int(HX.shape[1])
     w = int(max(max((int(r.sum()) for r in HX), default=0), max((int(r.sum()) for r in HZ), default=0)))
     rec = {"spec": spec, "n": n, "k": int(k), "d": int(d), "w": w, "fingerprint": fp}
+    if witness is not None:
+        rec["witness"] = witness
     if wl is not None:
         rec["board_wl"] = wl
     return rec
@@ -376,7 +393,14 @@ def screen(
     dominated at its true distance. ``board_rows`` injects the rows
     (``board_points()``'s shape) in place of reading ``codes/``.
 
-    A record carries the code's parameters and its ``spec``, not the code:
+    A record carries the code's parameters, its ``spec``, and under the
+    default estimator its ``witness``: the lightest logical the screen found
+    (``side``, ``weight`` equal to ``d``, ``support``, the ``trials`` and the
+    ``tool``), which ``submit.make_submission(..., witness=rec["witness"])``
+    takes as that side's operator so that only the other side is searched at
+    packaging and the staged distance is never looser than the screen's
+    bound (issue #7740); an exact-distance ``distance`` callable returns a
+    number and leaves the field out. It does not carry the code:
     ``keep_matrices=True`` adds ``HX`` and ``HZ`` (int8 arrays) and
     ``checks`` (the supports as index lists) to each record, so a survivor
     can be packaged without rebuilding the sample list and matching records

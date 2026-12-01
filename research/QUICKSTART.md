@@ -6,8 +6,12 @@ need when you need it rather than all of it up front.
 
 ## Two rules
 
-**No code is a "find" until `verify/validate_candidate.py` returns
-`passed: true` for it.** The surrogate ranks candidates cheaply; it never
+**No code is a "find" until `research/kit/coordination.py gate` exits 0 for
+it: `verify/validate_candidate.py` returns `passed: true` and the trial ladder
+the command runs afterwards finds nothing lighter than the claim.** The
+validator alone refutes only at its own default depth; a staged 684-qubit
+code passed it two minutes after the ladder had read its distance four below
+the claim (issue #7740). The surrogate ranks candidates cheaply; it never
 claims one. Never write your own distance check and never edit anything under
 `verify/` — CI pins its hashes. If you think the gate is wrong, stop and tell
 the human.
@@ -55,6 +59,12 @@ byte-identical copies and empty shelves, dry run unless `--apply` is given.
 ./qldpc negatives --family <your family> # why routes were closed, and what would reopen them
 ./qldpc targets --stale --compact        # which track cells are open, stalest first, three lines per cell
 ```
+
+`uv run --extra research` needs CPython 3.13 or older until `pycryptosat`
+ships wheels for 3.14: the repository pins no interpreter, so on a machine
+whose newest Python is 3.14 every such command exits 2 before any Python runs.
+Pass `--python 3.13` (`uv run --python 3.13 --extra research ...`) there
+(issue #7740).
 
 Run those four before the first sweep, not after it, and then read the
 `fieldnotes/` entries that touch your family: blocked routes and calibration
@@ -105,7 +115,8 @@ d = distance_rand(HX, HZ, trials=600)        # an upper bound, never a proof
 doc = make_submission(HX, HZ, name=f"[[72,12,{d}]] my BB code",
                       construction="Bivariate bicycle on Z_6 x Z_6.",
                       authors=["your-handle"], family="bivariate-bicycle",
-                      confidence="upper_bound")
+                      confidence="upper_bound")  # model="<name>" when a model
+                                                  # produced the code; never "human" for one
 path = unique_path(f"{staging_dir()}/72-12-6.json", doc)   # research/candidates/<run_id>/...
 save_submission(doc, path, spec=spec)        # a second [[72,12,6]] gets its own name;
 print(path)                                  # the recipe is kept beside the candidate
@@ -177,7 +188,12 @@ entry already beats is not packaged, and `research/board_bar.py` prints the
 same bar for one `(n, k, w)`; `--survivors-dir DIR` writes each survivor as
 it is admitted with its supports and its rebuild recipe
 (`rebuild.from_spec(spec)` rebuilds any record's code), so a sweep the
-deadline cuts keeps what it screened. Repeat until the budget is spent, then
+deadline cuts keeps what it screened. Each record also keeps the lightest
+logical the screen found as `witness` (its side, weight, and support, with
+the trials and the backend); package a survivor with
+`make_submission(HX, HZ, ..., witness=rec["witness"])` and that side is taken
+as found while only the other is searched, so the staged distance is never
+looser than the bound the sweep already held (issue #7740). Repeat until the budget is spent, then
 report the survivors with their honest labels: `upper_bound`, "advances this
 board cell", novelty unverified.
 
