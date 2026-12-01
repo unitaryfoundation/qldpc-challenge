@@ -19,7 +19,6 @@ only reads and reports.
 import argparse
 import json
 import os
-import sys
 
 
 def load(path):
@@ -92,12 +91,26 @@ def print_benchmark(c, b):
     res = bm.get("resources") or {}
     cand = res.get("candidate") or {}
     base = res.get("baseline") or {}
-    print("  resources (candidate): data=%s ancilla=%s total=%s rounds=%s volume=%s" % (
-        cand.get("data_qubits"), cand.get("ancilla_qubits"), cand.get("total_qubits"),
-        cand.get("rounds"), cand.get("spacetime_volume")))
-    print("  resources (baseline) : data=%s ancilla=%s total=%s rounds=%s volume=%s" % (
-        base.get("data_qubits"), base.get("ancilla_qubits"), base.get("total_qubits"),
-        base.get("rounds"), base.get("spacetime_volume")))
+    print(
+        "  resources (candidate): data=%s ancilla=%s total=%s rounds=%s volume=%s"
+        % (
+            cand.get("data_qubits"),
+            cand.get("ancilla_qubits"),
+            cand.get("total_qubits"),
+            cand.get("rounds"),
+            cand.get("spacetime_volume"),
+        )
+    )
+    print(
+        "  resources (baseline) : data=%s ancilla=%s total=%s rounds=%s volume=%s"
+        % (
+            base.get("data_qubits"),
+            base.get("ancilla_qubits"),
+            base.get("total_qubits"),
+            base.get("rounds"),
+            base.get("spacetime_volume"),
+        )
+    )
     tgt = bm.get("target_logical_error_rate")
     meas = bm.get("measured_logical_error_rate")
     print(f"  target pL      : {tgt}")
@@ -110,11 +123,16 @@ def print_benchmark(c, b):
     if slug:
         entry = baseline_on_board(slug)
         if entry is None:
-            print(f"  board check    : baseline '{slug}' NOT found in codes/ (verifier would fail benchmark_baseline_on_board)")
+            print(
+                f"  board check    : baseline '{slug}' NOT found in codes/ "
+                "(verifier would fail benchmark_baseline_on_board)"
+            )
         else:
             ok_k = (entry.get("k", 0) >= c["k"]) if c["k"] else True
-            print(f"  board check    : baseline '{slug}' found on board; k={entry.get('k')} (>= candidate k={c['k']}: {ok_k}); "
-                  f"n={entry.get('n')}")
+            print(
+                f"  board check    : baseline '{slug}' found on board; "
+                f"k={entry.get('k')} (>= candidate k={c['k']}: {ok_k}); n={entry.get('n')}"
+            )
 
 
 def main():
@@ -130,8 +148,7 @@ def main():
     b = summary(base, args.baseline)
 
     if args.json:
-        out = {"candidate": c, "baseline": b,
-               "kd2_candidate": kd2(c), "kd2_baseline": kd2(b)}
+        out = {"candidate": c, "baseline": b, "kd2_candidate": kd2(c), "kd2_baseline": kd2(b)}
         print(json.dumps(out, indent=1, sort_keys=True))
         return
 
