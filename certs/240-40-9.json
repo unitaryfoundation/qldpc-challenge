@@ -1,121 +1,31 @@
 {
-  "d": 9,
-  "d_exact": true,
-  "d_lower": 9,
-  "encoding": "selector",
-  "ladder": {
-    "budget_per_side": null,
-    "start": 1
+ "d": 9,
+ "d_exact": true,
+ "d_lower": 9,
+ "encoding": "css-sides",
+ "logical_classes": 40,
+ "name": "[[240,40,9]]",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 9 exists",
+   "secs": 0.1,
+   "status": "UNSAT",
+   "value": 9
   },
-  "logical_classes": 40,
-  "name": "[[240,40,9]]",
-  "sides": {
-    "X": {
-      "exact": true,
-      "ladder": [
-        {
-          "W": 1,
-          "secs": 0.0,
-          "status": "UNSAT"
-        },
-        {
-          "W": 2,
-          "secs": 0.3,
-          "status": "UNSAT"
-        },
-        {
-          "W": 3,
-          "secs": 0.5,
-          "status": "UNSAT"
-        },
-        {
-          "W": 4,
-          "secs": 4.3,
-          "status": "UNSAT"
-        },
-        {
-          "W": 5,
-          "secs": 15.7,
-          "status": "UNSAT"
-        },
-        {
-          "W": 6,
-          "secs": 46.4,
-          "status": "UNSAT"
-        },
-        {
-          "W": 7,
-          "secs": 152.2,
-          "status": "UNSAT"
-        },
-        {
-          "W": 8,
-          "secs": 487.1,
-          "status": "UNSAT"
-        }
-      ],
-      "note": "no logical < 9 exists",
-      "proved_min": 9,
-      "secs": 706.6,
-      "status": "UNSAT",
-      "value": 9
-    },
-    "Z": {
-      "exact": true,
-      "ladder": [
-        {
-          "W": 1,
-          "secs": 0.0,
-          "status": "UNSAT"
-        },
-        {
-          "W": 2,
-          "secs": 0.1,
-          "status": "UNSAT"
-        },
-        {
-          "W": 3,
-          "secs": 0.6,
-          "status": "UNSAT"
-        },
-        {
-          "W": 4,
-          "secs": 0.9,
-          "status": "UNSAT"
-        },
-        {
-          "W": 5,
-          "secs": 9.0,
-          "status": "UNSAT"
-        },
-        {
-          "W": 6,
-          "secs": 17.1,
-          "status": "UNSAT"
-        },
-        {
-          "W": 7,
-          "secs": 64.9,
-          "status": "UNSAT"
-        },
-        {
-          "W": 8,
-          "secs": 185.5,
-          "status": "UNSAT"
-        }
-      ],
-      "note": "no logical < 9 exists",
-      "proved_min": 9,
-      "secs": 278.1,
-      "status": "UNSAT",
-      "value": 9
-    }
-  },
-  "solver": "CryptoMiniSat 5.14 SAT",
-  "symmetry": false,
-  "tlim_per_solve": 600,
-  "verification": {
-    "level": "solver",
-    "note": "no proof path was run; a solver verdict with no artifact a third party can check"
+  "Z": {
+   "exact": true,
+   "note": "no logical < 10 exists",
+   "secs": 0.1,
+   "status": "UNSAT",
+   "value": 10
   }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 90.0,
+ "verification": {
+  "checks_sha256": "700b0ba7badf418e935c92e2a805a65bc6353f93c7b3517dd015078c9678bbac",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
 }
