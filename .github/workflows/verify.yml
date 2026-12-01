@@ -76,17 +76,17 @@ on:
     - cron: "0 8 * * 1"
   workflow_dispatch: {}
 
-# Superseded runs queue rather than cancel (issue #2615). Cancelling threw
-# away a gate that was about to come back clean whenever a push touched only
-# a note or the PR body, and the replacement run paid the whole search again
-# from a fresh seed, which the search cache cannot help with because a clean
-# result is never stored. Actions cannot key a concurrency group on the diff,
-# so the queued run instead exits early below when nothing the gate reads has
-# changed since a run that already passed on these bytes. GitHub keeps one
-# pending run per group, so a burst of pushes still costs one extra run.
+# Superseded pull-request runs are cancelled rather than queued (issue #7800).
+# A second push no longer waits behind a run that is about to be superseded,
+# which could take an hour for a large submission. Cancellation costs the
+# cancelled run's search, but a cancelled run stores no verdict, so the
+# replacement run re-runs everything the cancelled run would have attested
+# to; the verdict cache only skips a run when an earlier one already passed
+# on these exact bytes, so a failure is never skipped past. Push-to-main,
+# scheduled and dispatched runs are never cancelled.
 concurrency:
   group: verify-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Compile-only coverage for the optional CUDA accelerator.  This deliberately
