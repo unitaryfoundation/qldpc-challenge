@@ -66,6 +66,7 @@ What "verified" means per field:
 import collections
 import glob
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -562,8 +563,6 @@ def _lc_act(rows, qs):
 
 
 def _lc_recognize(rows, n):
-    import itertools as _it
-
     g, _ = _lc_rref(rows, 2 * n)
     qs = [None] * n
     for component in _lc_factors(g, n):
@@ -572,7 +571,7 @@ def _lc_recognize(rows, n):
         equations = _lc_preserving_equations(local, pivots, size)
         answer = None
         for anchor in (1, 2):
-            answer, _ = _lc_solve(_it.chain(equations, [1 << anchor]), 3 * size)
+            answer, _ = _lc_solve(itertools.chain(equations, [1 << anchor]), 3 * size)
             if answer is not None:
                 break
         if answer is None:
@@ -602,6 +601,15 @@ def _lc_letter(x, z):
 
 
 def group_lc_css(A, B):
+    """Test whether the stabilizer group spanned by (A | B) is CSS up to local Cliffords.
+
+    A ``dict`` return is self-certifying: every per-qubit map is an invertible
+    single-qubit Clifford and the transformed X/Z projections satisfy
+    ``rank(H_X) + rank(H_Z) == rank(S)`` with ``H_X @ H_Z^T == 0``. The
+    nonlinear ``b*c == 0`` constraint is anchored only at the first qubit of
+    each connected component, and a solution violating it elsewhere falls back
+    to ``None``; that is a completeness gap, not a soundness one.
+    """
     A = _as_int8(A)
     B = _as_int8(B)
     m, n = A.shape
@@ -618,7 +626,7 @@ def group_lc_css(A, B):
         rows.append(val)
     try:
         rec = _lc_recognize(rows, n)
-    except Exception:
+    except (AssertionError, StopIteration):
         return None
     if rec is None:
         return None
@@ -3036,12 +3044,4 @@ if __name__ == "__main__":
         print("usage: python qldpc_verify.py <submission.json>", file=sys.stderr)
         sys.exit(2)
     sys.exit(main(sys.argv[1]))
-
-# Aliases for the group-level solver under plausible names used by callers/tests.
-is_lc_css_group = group_lc_css
-group_is_lc_css = group_lc_css
-lc_css_group = group_lc_css
-stabilizer_group_is_lc_css = group_lc_css
-is_css_up_to_local_clifford_group = group_lc_css
-group_lc_css_images = group_clifford_css_images
 
