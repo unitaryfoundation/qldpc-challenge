@@ -20,7 +20,6 @@ missing tag is a gap rather than a contradiction.
 
 import json
 import os
-import re
 import sys
 
 import pytest
@@ -29,68 +28,19 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, _HERE)
 
+import family_rules as FR  # noqa: E402
 from qldpc_verify import _FAMILIES  # noqa: E402
 
-# How far into the construction counts as naming the family. Long enough for
-# the usual "<family> CSS code (<paper>)" lead, short enough that a mechanism
-# mentioned later in the sentence does not trip the rule. The window is
-# measured in characters and can cut mid-token, so every pattern below is
-# written to match on its own rather than to rely on where the cut lands.
-OPENING = 90
-
-# (tag, how a construction names that family). Anchored on the citation as
-# well as the prose, because one family is written several ways:
-# "Pair-partition CPM", "Cyclic all-one pair-partition CPM" and "Okada-Kasai
-# pair-partition CPM" are one thing. The pair-partition pattern also matches
-# the symplectic-halved variant of arXiv:2609.30069 on purpose: it is a
-# pair-partition CPM code built by a different recipe and belongs in the same
-# filter.
-#
-# "<family> base" names the family of the code an entry was derived from, not
-# the entry's own: "One amplification of [[126,20,11]] bivariate-bicycle base
-# by flagged [[4,2,2]] amplifier" is a distance-amplified code, and tagging it
-# `bivariate-bicycle` would put it in a filter it does not belong to. The two
-# bicycle patterns skip that phrasing.
-_NOT_BASE = r"(?![- ]base\b)"
-# "quotient of ... <family>" names the base family the same way: "Genon code:
-# quotient of the [[288,12,18]] bivariate-bicycle code by the ZX-duality
-# D_{(0,1)}" is a non-CSS quotient, not a bivariate-bicycle code. A family
-# named after "quotient of" in the opening is the operand of the quotient, so
-# it does not have to agree with the tag.
-_DERIVED_FROM = re.compile(r"\bquotient of\b", re.I)
-RULES = [
-    ("pair-partition-cpm", re.compile(r"pair[- ]partition|2607\.14091|2609\.30069", re.I)),
-    ("bivariate-bicycle", re.compile(r"\bbivariate[- ]bicycle\b" + _NOT_BASE, re.I)),
-    ("generalized-bicycle", re.compile(r"\bgenerali[sz]ed[- ]bicycle\b" + _NOT_BASE, re.I)),
-]
-assert all(f in _FAMILIES for f, _ in RULES), "a rule names a family the verifier does not accept"
-
-# Two families can both be true of one code, and then the more specific tag is
-# the right one. A construction naming F excuses tag T only when T is at least
-# as specific as F. The open-boundary tile codes keep `tile` over
-# `bivariate-bicycle`, and a derived code keeps `check-deletion` over the
-# family of the entry it came from.
-#
-# Checking instead that the construction merely mentions T anywhere lets a
-# method note excuse a wrong tag: "Pair-partition CPM CSS code (lifted product
-# of a 3x8 base matrix)" passes under `lifted-product` that way. That version
-# caught 19 of the 21 codes above, including neither 632-162-18 nor
-# 664-170-18, which is why specificity is explicit here rather than inferred
-# from the text.
-MORE_SPECIFIC = {
-    "pair-partition-cpm": {"lifted-product", "hypergraph-product", "other"},
-    "tile": {"bivariate-bicycle", "generalized-bicycle", "topological", "other"},
-    "2bga-coset": {"generalized-bicycle", "other"},
-    "check-deletion": {
-        "bivariate-bicycle",
-        "generalized-bicycle",
-        "pair-partition-cpm",
-        "lifted-product",
-        "hypergraph-product",
-        "tile",
-        "other",
-    },
-}
+# The rule lives in verify/family_rules.py, one module for the verifier, the
+# site, the kit, and this test (issue #7959); these names are kept for the
+# kit and the scripts that import them from here.
+OPENING = FR.OPENING
+RULES = list(FR.RULES)
+MORE_SPECIFIC = FR.MORE_SPECIFIC
+_NOT_BASE = FR._NOT_BASE
+_DERIVED_FROM = FR.DERIVED_FROM
+_excused = FR.excused
+_contradictions = FR.contradictions
 
 
 def _entries():
@@ -100,32 +50,6 @@ def _entries():
             continue
         with open(os.path.join(root, fname), encoding="utf-8") as f:
             yield fname[:-5], json.load(f)
-
-
-def _excused(tag, family):
-    """Report whether `tag` describes the code at least as specifically."""
-    return tag == family or family in MORE_SPECIFIC.get(tag, ())
-
-
-def _contradictions(slug, doc):
-    con = str((doc.get("provenance") or {}).get("construction") or "")
-    tag = doc.get("family")
-    if not con or not tag:
-        return []
-    out = []
-    for family, pat in RULES:
-        if _excused(tag, family):
-            continue  # `continue`, not `break`: later rules apply too
-        m = pat.search(con[:OPENING])
-        if m and _DERIVED_FROM.search(con[: m.start()]):
-            continue  # the family is the quotient's operand
-        if m:
-            out.append(
-                f"  {slug}: construction names {family!r} "
-                f"(matched {m.group(0)!r}) but family={tag!r}\n"
-                f"      {con[:OPENING].strip()}"
-            )
-    return out
 
 
 @pytest.mark.board
@@ -147,7 +71,6 @@ def test_a_derived_code_naming_its_base_family_is_not_a_contradiction():
         "One amplification of [[126,20,11]] bivariate-bicycle base by flagged [[4,2,2]] amplifier (arXiv:2609.37231)."
     )
     assert _contradictions("x", doc("other", derived)) == []
-    assert _contradictions("x", doc("distance-amplified", derived)) == []
     assert _contradictions("x", doc("other", "Generalized-bicycle base, amplified once")) == []
     genon = (
         "Genon code: quotient of the [[288,12,18]] bivariate-bicycle code "
@@ -160,7 +83,7 @@ def test_a_derived_code_naming_its_base_family_is_not_a_contradiction():
     assert _contradictions("x", doc("other", "Bivariate-bicycle based CSS code, l=6 m=6"))
 
 
-def test_every_rule_family_has_a_site_label():
+def test_every_family_has_a_site_label():
     """A tag the site cannot label or filter hides the entry a different way.
 
     The 21 codes this test exists for were tagged `lifted-product`, and the
@@ -170,7 +93,50 @@ def test_every_rule_family_has_a_site_label():
     sys.path.insert(0, os.path.join(_ROOT, "site"))
     from build import FAMILY_LABEL, FAMILY_TERM
 
+    assert set(FAMILY_LABEL) == set(_FAMILIES), "site labels and the vocabulary differ"
+    assert set(FAMILY_TERM) == set(_FAMILIES), "site filter pills and the vocabulary differ"
+    assert len(set(FAMILY_TERM.values())) == len(FAMILY_TERM), "two families share a filter token"
     for family, _ in RULES:
         assert family in _FAMILIES, f"{family} missing from _FAMILIES"
-        assert family in FAMILY_LABEL, f"{family} has no site label"
-        assert family in FAMILY_TERM, f"{family} has no filter pill"
+
+
+def test_the_schemas_carry_the_same_vocabulary():
+    """Hold both schemas to the vocabulary.
+
+    schema/code.schema.json lists it as examples (a new tag is allowed, with
+    an issue); schema/campaign.schema.json enumerates it, so a campaign can
+    only target a family the site can filter on (issue #7959).
+    """
+    with open(os.path.join(_ROOT, "schema", "code.schema.json"), encoding="utf-8") as f:
+        code = json.load(f)
+    with open(os.path.join(_ROOT, "schema", "campaign.schema.json"), encoding="utf-8") as f:
+        campaign = json.load(f)
+    assert set(code["properties"]["family"]["examples"]) == set(_FAMILIES)
+    enums = [
+        node["enum"]
+        for node in _walk(campaign)
+        if isinstance(node, dict)
+        and node.get("type") == "string"
+        and "enum" in node
+        and "other" in node["enum"]
+        and "bivariate-bicycle" in node["enum"]
+    ]
+    assert enums, "campaign.schema.json has no family enum"
+    for enum in enums:
+        assert set(enum) == set(_FAMILIES), sorted(set(enum) ^ set(_FAMILIES))
+
+
+def test_more_specific_names_only_vocabulary_tags():
+    for tag, families in MORE_SPECIFIC.items():
+        assert tag in _FAMILIES or tag == "check-deletion", tag  # the one retired tag, see family_rules
+        assert families <= set(_FAMILIES), (tag, families - set(_FAMILIES))
+
+
+def _walk(node):
+    yield node
+    if isinstance(node, dict):
+        for v in node.values():
+            yield from _walk(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _walk(v)

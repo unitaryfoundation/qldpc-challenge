@@ -90,10 +90,16 @@ re-measured at matched depth.
 
 The construction family cannot be recovered from `H`, which is exactly why it is a
 filterable tag and not a board: a tag confers no ranking advantage, so there is
-nothing to game by relabeling. Vocabulary: `bivariate-bicycle`,
-`generalized-bicycle`, `2bga-coset`, `hypergraph-product`, `lifted-product`,
-`balanced-product`, `quantum-tanner`, `tile`, `topological` (surface / toric /
-color), `other`. On the board it is a filter, not a leaderboard.
+nothing to game by relabeling. Vocabulary (`verify/family_rules.py`):
+`bivariate-bicycle`, `generalized-bicycle`, `multivariate-bicycle`, `2bga-coset`,
+`2bga-nonabelian`, `cyclic-stabilizer`, `hypergraph-product`, `lifted-product`,
+`balanced-product`, `quantum-tanner`, `tile`, `pair-partition-cpm`, `topological`
+(surface / toric / color), `other`. A tag names the construction a code comes
+from: a locality class is a track, a search method is provenance, and a code
+derived from another family's code by removing checks or qubits carries that
+family, while a product, amplification, or quotient of it is `other` with the
+base named in `provenance.construction`. On the board it is a filter, not a
+leaderboard.
 
 ## Layer 3: verified flags (earned badges)
 
