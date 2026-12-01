@@ -169,7 +169,8 @@
   "origin": "submission",
   "date": "2026-11-29",
   "model": "Beam 1.0",
-  "harness": "opencode"
+  "harness": "opencode",
+  "notes": "Layout added 2026-12-01 by @MathysRennela: single-layer coordinates with interaction radius 3.6056 (research/local2d/layout_sweep.py, fold stage)."
  },
  "circuit": {
   "d_circ": {
@@ -203,6 +204,83 @@
    ],
    "date": "2026-11-30",
    "method": "Local-ASC depth-6 schedule (no flags, one ancilla per check), solved with CP-SAT under a cyclic subgroup of Aut(T), d_circ checked exactly (dist_m4ri)"
+  }
+ },
+ "locality": {
+  "coordinates": [
+   [
+    3.0,
+    3.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    3.0,
+    0.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    3.0,
+    2.0
+   ]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.6056,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.anneal on a 4 x 4 integer grid, 1 per site, seed 4, 250000 iterations (research/local2d/layout_sweep.py)"
   }
  }
 }
