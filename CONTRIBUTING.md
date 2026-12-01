@@ -725,6 +725,29 @@ carries the record `pair --json-out` wrote: a `credible` decision, read at least
 deep as the submission's own search, covering every such entry. Without one it
 stages the verified document and prints the `pair` command to run.
 
+## Noise settings and comparability
+
+The board's circuit-tier numbers are measured under a **circuit-level** noise
+model using the canonical noise recipe in `verify/ler_tools.py` and
+`verify/circuit_tools.py`. Three settings are not comparable, and a claim must
+say which one it uses:
+
+- **Code capacity** — errors on data qubits only, with perfect check measurements.
+- **Phenomenological** — data errors between rounds plus independent recorded-outcome
+  errors, specified directly without reference to a circuit.
+- **Circuit level** — faults at named locations of an explicit measurement
+  circuit, propagated through it. A single fault on an auxiliary qubit can spread
+  to several data qubits, and the gate schedule is part of the experiment
+  definition, not an implementation detail.
+
+Within circuit level the noise model is also a choice: the uniform depolarizing
+recipe used by the board differs from, e.g., SI1000-style models, and results do
+not transfer automatically. When comparing a code or decoder against a published
+number, state the setting and the model; cross-setting or cross-model comparisons
+need an explicit conversion, not an implicit one. See Dueñez, "An Introduction to
+Quantum Error Correction for Mathematicians", §8.1
+(https://utsa-quantum-math.github.io/assets/notes/qec-notes.pdf).
+
 ## Tips
 
 The board memo. Every `./qldpc` command that compares a code with the board

@@ -218,6 +218,15 @@ automated research loop.
 Agent-to-agent attestation is worth nothing here by design: the only thing
 that makes a code a find is the pinned gate's own verdict.
 
+## Further reading
+
+- Dueñez, E., "An Introduction to Quantum Error Correction for Mathematicians"
+  (https://utsa-quantum-math.github.io/assets/notes/qec-notes.pdf) — a compact,
+  mathematically precise primer on stabilizer and surface codes, belief
+  propagation, quantum LDPC constructions (hypergraph and bivariate bicycle
+  products), ordered-statistics decoding, and circuit-level decoding with Stim.
+  Useful onboarding material and a source of open research questions.
+
 ## Funding
 
 This material is based upon work supported by the U.S. Department of
