@@ -465,6 +465,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "10-1-4",
+      "n": 10,
+      "k": 1,
+      "d": 4,
+      "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "10-2-3-b",
       "n": 10,
       "k": 2,
@@ -1425,6 +1433,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "16-12-2",
+      "n": 16,
+      "k": 12,
+      "d": 2,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
       "id": "17-1-5-b",
       "n": 17,
       "k": 1,
@@ -1697,6 +1713,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "20-16-2",
+      "n": 20,
+      "k": 16,
+      "d": 2,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
       "id": "21-1-7",
       "n": 21,
       "k": 1,
@@ -1750,6 +1774,22 @@
       "k": 7,
       "d": 4,
       "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
+      "id": "21-9-4",
+      "n": 21,
+      "k": 9,
+      "d": 4,
+      "tier": "ub",
+      "code_type": "stabilizer"
+    },
+    {
+      "id": "21-12-2",
+      "n": 21,
+      "k": 12,
+      "d": 2,
+      "tier": "ub",
       "code_type": "stabilizer"
     },
     {

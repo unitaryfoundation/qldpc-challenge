@@ -1,0 +1,105 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>[[10,1,4]] · QEC Challenge</title><link rel=icon type="image/svg+xml" href="../favicon.svg"><link rel=preconnect href="https://fonts.googleapis.com"><link rel=preconnect href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel=stylesheet><link rel=stylesheet href="../style.css"><!-- Privacy-friendly analytics by Plausible --><script async src="https://plausible.io/js/pa-BZqEmTRv5VBwv3HYwVpoB.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({"customProperties":{"code_family":"other","code_origin":"submission","code_tier":"exact","locality_class":"unrestricted","page_type":"code_detail","weight_class":"weight-4"},"fileDownloads":true,"outboundLinks":true})</script></head><body>
+<div class=wrap>
+<a class=back href="../stabilizer.html">&larr; back to the stabilizer board</a>
+<div class=codehead><span class="mono big">[[10,1,4]]</span> <span class="b exact">d =</span><span class="tchip stab" title="general (non-CSS) stabilizer code: one Pauli-weight distance, ranked on the stabilizer board">stabilizer</span></div>
+<div class=params>
+<div class=cell title="physical qubits"><div class=l>n</div><div class=v>10</div></div>
+<div class=cell title="logical qubits"><div class=l>k</div><div class=v>1</div></div>
+<div class=cell title="distance (smallest undetectable error)"><div class=l>d</div><div class=v>4</div></div>
+<div class=cell title="operational efficiency (BPT ratio), compared within a track at comparable n"><div class=l>kd&sup2;/n</div><div class=v>1.6</div></div>
+<div class=cell title="max check weight |supp X_i ∪ supp Z_i| (a Y factor counts one qubit)"><div class=l>w</div><div class=v>4</div></div>
+</div>
+<section class=blk><h3>Share this result</h3><div class=share><button class=sharebtn type=button data-copy="https://unitaryfoundation.github.io/qldpc-challenge/codes/10-1-4.html" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg></button><a class=sharebtn href="https://twitter.com/intent/tweet?text=%5B%5B10%2C1%2C4%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge&amp;url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/10-1-4.html" target=_blank rel=noopener aria-label="Post on X" title="Post on X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class=sharebtn href="https://bsky.app/intent/compose?text=%5B%5B10%2C1%2C4%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge%20https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/10-1-4.html" target=_blank rel=noopener aria-label="Share on Bluesky" title="Bluesky"><svg viewBox="0 0 568 501" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M123.121 33.664C188.241 82.553 258.281 181.68 284 234.873c25.719-53.193 95.759-152.32 160.879-201.21C491.866-1.611 568-28.906 568 57.947c0 17.346-9.945 145.713-15.778 166.555-20.275 72.453-94.155 90.933-159.875 79.748C507.222 323.8 536.444 388.56 473.333 453.32c-119.86 122.992-172.272-30.859-185.702-70.281-2.462-7.227-3.614-10.608-3.631-7.733-.017-2.875-1.169.506-3.631 7.733-13.43 39.422-65.842 193.273-185.702 70.281-63.111-64.76-33.889-129.52 80.986-149.071-65.72 11.185-139.6-7.295-159.875-79.748C9.945 203.66 0 75.293 0 57.947 0-28.906 76.135-1.611 123.121 33.664Z"/></svg></a><a class=sharebtn href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/10-1-4.html" target=_blank rel=noopener aria-label="Share on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a></div></section>
+<section class=blk><h3>Distance</h3>
+<div class=kv style="color:var(--mut)">a general stabilizer code has no X and Z sides: d is the minimum Pauli weight of a nontrivial logical operator (a Y factor counts one qubit), and the witness is one Pauli operator that commutes with every generator and is not a product of them</div>
+<div class=kv><b>d</b> 4 &middot; witness Pauli weight 4 (1 Y factor; Hamming weight over 2n bits 5) (claimed upper_bound)</div>
+<details><summary>witness operator (Pauli string, 4 qubits)</summary><div class=wit>XXIIIYIIIZ
+X: [0, 1, 5]
+Z: [5, 9]</div></details>
+<div class=kv><b>certificate</b> <span class=cert-ok>exact, d = 4</span> &middot; QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer) &middot; <span class=claimed>level solver: a solver verdict, no artifact a third party can check without re-running the encoding</span></div><div class=kv style="color:var(--mut)">P: no logical &lt; 4 exists</div>
+</section>
+
+<section class=blk><h3>Diagnostics</h3>
+<div class=kv style="color:var(--mut)">computed by the verifier from the parity checks, the layout, and the stored witnesses; shown as evidence, not used for ranking</div>
+<div class=kv title="Tanner-graph girth: the shortest cycle in the generator/qubit graph a decoder runs on (one graph, over the generator supports). Longer is friendlier to belief propagation. A diagnostic computed by the verifier from S, never a ranking axis."><b>girth</b> S 4 <span class=claimed>(shortest cycle of the generator Tanner graph; longer is friendlier to belief propagation)</span></div>
+<div class=kv title="row weights of each side, min to max with the mean"><b>check weights</b> S 4</div>
+<div class=kv title="column weights of each side: how many checks of that type touch a qubit, min to max with the mean"><b>qubit degrees</b> S 3&ndash;4 (mean 3.6)</div>
+<div class=kv title="(a,b) trapping sets: connected sets of a qubits whose error pattern has syndrome weight b; small b at small a is what stalls iterative decoders. Shown: the smallest b at each size and how many sets reach it, sizes up to 3 within the verifier&#x27;s cost cap."><b>trapping sets S</b> (1,3)×4 (2,2)×2 (3,2)×4 <span class=claimed>(smallest syndrome weight at each size, connected sets of up to 3 qubits)</span></div>
+<details><summary>full (size, syndrome weight): count census for S</summary><div class=wit>(1,3): 4
+(1,4): 6
+(2,2): 2
+(2,3): 8
+(2,4): 7
+(2,5): 12
+(2,6): 10
+(3,2): 4
+(3,3): 16
+(3,4): 30
+(3,5): 40
+(3,6): 16
+(3,7): 8
+(3,8): 2</div></details>
+</section>
+<section class=blk><h3>Construction &amp; provenance</h3>
+<div class=kv><b>authors</b> <a href="https://github.com/WillyNilsson">@WillyNilsson</a></div>
+<div class=kv><b>provenance</b> submitted through the challenge</div>
+<div class=kv><b>novelty</b> novelty not audited</div>
+<div class=kv><b>construction</b> Codimension-one graph-state stabilizer subspace with nine weight-four generators</div>
+<div class=kv><b>model</b> <span class=modelmark></span>GPT-6 Astra Pro <span class=claimed>(claimed, not verified)</span></div>
+<div class=kv><b>harness</b> ChatGPT agent workspace <span class=claimed>(claimed, not verified)</span></div>
+<div class=kv><b>date</b> 2026-12-01</div>
+<div class=kv><b>family</b> other <span class=claimed>(a tag, not a ranking)</span></div>
+<div class=kv><b>locality</b> unrestricted <span class=claimed>(computed from the layout)</span></div>
+<div class=kv><b>weight class</b> weight ≤ 4 <span class=claimed>(computed)</span></div>
+</section>
+<section class=blk><h3>How this code was found</h3><div class=kv style="color:var(--mut)">the research note submitted with this code &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/10-1-4.md">raw markdown</a> &middot; <a href="../research-log.html">all notes</a></div><div class=notebody><h3>[[10,1,4]] — nine weight-four generators from a graph-state hyperplane</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>The target is the unrestricted, weight-4 stabilizer cell. This contribution is an explicit low-weight realization of known [[10,1,4]] parameters. Wei et al., *Theory of low-weight quantum codes*, arXiv:2601.19848v2, Table 2, lists 4 &lt;= W_opt(n,1,4) &lt;= 6 at n = 10, 11, 12. The all-weight-four basis below attains the lower bound. Their Theorem 2(iii) supplies W &gt;= 4 for k &gt;= 1, d &gt;= 3, and adjoining fixed ancillas gives W_opt(n,1,4) = 4 for every n &gt;= 10. This is a finite code construction and a check-weight result, with no syndrome-extraction circuit or operational performance claim.</p>
+<p>The live board already contains an exact weight-four [[12,1,4]] construction, codes/12-1-4-e.json, submitted by @mathysrennela with model Beam 1.0 on 19 November 2026. This contribution newly reaches n = 10 and n = 11 within the checked sources; it lowers the start of the all-n construction from 12 to 10, rather than claiming the n = 12 case as new.</p>
+<p>Reference: https://arxiv.org/html/2601.19848v2</p>
+<p>Pinned public evidence (proof, independent checkers, source review, discovery recipe and native verification summaries): https://github.com/WillyNilsson/open-math-agents/tree/0d7730a020045ab79340690de1e64482fc51fb49/research/nonprize-2026-12-01/quantum-weight-four</p>
+<h4>What was searched</h4>
+<p>The search used the 3,990 length-ten self-dual additive-code representatives in Danielsen and Parker&#x27;s graph-state database. For each graph stabilizer, it examined its 1,023 nonzero linear functionals, hence its codimension-one subspaces. All weight-1, weight-2 and weight-3 Pauli errors were enumerated to reject a subspace with a lighter logical. There were 729 surviving parent/subspace pairs, counted with equivalences and repeated codes retained. Within each survivor, codewords were processed in increasing weight and Gaussian elimination selected a minimum-maximum-weight basis. The first weight-four basis occurred at one-based representative 3,879, functional 120, with the exact recipe below. Earlier improvements in this run were weight six at representative 860 and weight five at representative 3,874. This database search is discovery provenance; neither its completeness nor the classification theorem is needed to verify the submitted construction.</p>
+<p>Database: https://www.codetables.de/larsed/vncorbits/ Input: https://www.codetables.de/larsed/vncorbits/codes10.mag SHA-256: a2497e501aca71b19f470018ee46f5af15f54f1237d3be12f61f9de905441d64</p>
+<h4>Evidence trail</h4>
+<p>An independent exact enumeration of all 1,048,576 phase-free ten-qubit Pauli operators finds stabilizer rank 9, centralizer size 2,048, and minimum nontrivial logical weight 4. Literal signed Pauli multiplication confirms commutation, 512 signed stabilizer elements, and absence of minus identity. The stabilizer and centralizer weight enumerators, with z recording weight, are respectively</p>
+<p>A = 1 + 10 z^4 + 160 z^6 + 285 z^8 + 56 z^10 B = 1 + 50 z^4 + 72 z^5 + 440 z^6 + 240 z^7 + 885 z^8 + 200 z^9 + 160 z^10.</p>
+<p>Thus there are no centralizer elements of weights 1 through 3, and exactly 40 weight-four logical operators. One anticommuting logical pair is ZXIXIIXIII and YIXXIIIIIX. A separately implemented audit also obtained rank 9, the same stabilizer enumerator, and 40 weight-four logicals. The native submission&#x27;s distance field is a witness-backed upper bound. The accompanying certs/10-1-4.json supplies exact d = 4 at the solver tier, generated by research/certs/qedist_stabilizer_certify.py using QEDist commit aeb7006147b777c121fd3ab8c6841da99238a84e, cutoff 3, one worker and one shard. QEDist&#x27;s audit agreed. The native CLI used 20,000 RIS trials and 2,000,000 accelerator trials and found a weight-four logical. The exact enumeration above is additional mathematical evidence, separate from the native tier.</p>
+<h4>Dead ends</h4>
+<p>The same search found valid hyperplanes whose best basis needs weights five or six before the weight-four survivor. The 2014 cyclic [[10,1,4]] construction of Naghipour, Jafarizadeh and Shahmorad (arXiv:1407.6228v2, Table 4, C_10 row) does not provide this basis: reconstructing B_1 = A_4 and B_2 = A_0 + A_3 + A_5 gives the same stabilizer weight enumerator but only rank 8 in the span of weight-four elements. The submitted code&#x27;s weight-four span has rank 9. Therefore those two realizations are distinct under weight-preserving stabilizer equivalence. No matching earlier weight-four realization was found in the scoped source review; absolute historical priority is not asserted.</p>
+<h4>Tools</h4>
+<p>GPT-6 Astra Pro, using the ChatGPT agent workspace, generated the construction, search implementation, proof explanation and checks. Willy Nilsson directed the project and authorized submission; he is not being credited as the mathematical solver. Discovery used a small C++20 binary search and exact integer Gaussian elimination. The independent check uses Python&#x27;s standard library. Native submission uses this repository&#x27;s qldpc CLI and freshly built gf2_fast accelerator. The discovery and independent checks took seconds to minutes on a CPU; a precise total CPU-hour measurement was not retained.</p>
+<h4>Reproduction</h4>
+<p>Take all the following generators with positive sign. Positions are qubits 0 through 9, left to right; Y is a single-qubit Pauli and counts once.</p>
+<p>XIIIIIZIZZ IXZIZIIIIZ IZXIIZZIII IIXXXIIIZI YIIIIXYZII XIIZZIIXII IXIXIYIYII IIIIZYXIYI ZIXIIIIYIY</p>
+<p>For a binary symplectic matrix S = (X | Z), put X_ij = 1 for an X or Y letter and Z_ij = 1 for a Z or Y letter. This gives the nine rows submitted in checks.S. No random seed is needed to rebuild this code.</p>
+<p>An equivalent phase-free graph recipe uses adjacency-row bit masks</p>
+<p>832, 532, 98, 736, 898, 780, 141, 856, 689, 443</p>
+<p>with least significant bit corresponding to qubit 0. Graph generator i is X_i times Z on the neighbors of i. Form products with coefficient masks</p>
+<p>1, 2, 4, 28, 97, 129, 170, 352, 644.</p>
+<p>Their phase-free rows are exactly those above. Choosing the displayed positive phases defines the submitted stabilizer. The coefficient space is the kernel of x -&gt; parity(120 &amp; x). To independently recheck the finite claim, enumerate the 512 binary sums of the nine rows, then all pairs (x,z) in F_2^10 x F_2^10. Retain a pair iff x dot Z_j + z dot X_j = 0 for every generator j, remove the 512 stabilizers, and minimize popcount(x OR z). The result is 4.</p>
+<p>For n &gt; 10, append n-10 zero columns to both halves and add one single-qubit Z generator on each appended qubit. A centralizing error on such a qubit is I or Z, and its Z factor can be removed by a stabilizer. Consequently the logical distance remains 4, while the maximum generator weight remains 4.</p></div></section>
+<section class=blk><h3>Stabilizer generators</h3>
+<div class=kv><b>generators</b> 9 (max weight 4; 9 mixed X/Z) <span class=claimed>(one binary symplectic matrix S = (A | B); generator i is X on A_i and Z on B_i, Y where both)</span></div>
+<details><summary>generators (9, Pauli strings on 10 qubits)</summary><div class=wit>XIIIIIZIZZ
+IXZIZIIIIZ
+IZXIIZZIII
+IIXXXIIIZI
+YIIIIXYZII
+XIIZZIIXII
+IXIXIYIYII
+IIIIZYXIYI
+ZIXIIIIYIY</div></details>
+<details><summary>symplectic rows (A | B) (9, sparse supports)</summary><div class=wit>X: [0]  Z: [6, 8, 9]
+X: [1]  Z: [2, 4, 9]
+X: [2]  Z: [1, 5, 6]
+X: [2, 3, 4]  Z: [8]
+X: [0, 5, 6]  Z: [0, 6, 7]
+X: [0, 7]  Z: [3, 4]
+X: [1, 3, 5, 7]  Z: [5, 7]
+X: [5, 6, 8]  Z: [4, 5, 8]
+X: [2, 7, 9]  Z: [0, 7, 9]</div></details>
+<div class=kv style="margin-top:10px"><b>Code ID</b> <code>10-1-4</code> &middot; <a href="10-1-4.json" download title="the verified submission, served by this site">download JSON</a> &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/10-1-4.json">raw on GitHub</a></div>
+</section>
+<script>document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(b.dataset.copy);const o=b.innerHTML;plausible('Result Link Copied');b.innerHTML='\u2713';b.title='link copied';setTimeout(()=>{b.innerHTML=o;b.title='Copy link';},1400);}));document.querySelectorAll('.lofig').forEach(svg=>{const dots={};svg.querySelectorAll('[data-s]').forEach(d=>{(dots[d.dataset.s]=dots[d.dataset.s]||[]).push(d);});let pin=null;const clear=()=>{svg.classList.remove('lo-hover');svg.querySelectorAll('.lo-cur,.lo-mem').forEach(e=>e.classList.remove('lo-cur','lo-mem'));};const show=el=>{clear();svg.classList.add('lo-hover');el.classList.add('lo-cur');el.dataset.sites.split(' ').forEach(s=>(dots[s]||[]).forEach(d=>d.classList.add('lo-mem')));};svg.querySelectorAll('.lo-chk').forEach(el=>{el.addEventListener('mouseenter',()=>{if(!pin)show(el);});el.addEventListener('mouseleave',()=>{if(!pin)clear();});el.addEventListener('click',e=>{e.stopPropagation();const stack=document.elementsFromPoint(e.clientX,e.clientY).filter(x=>x.classList&&x.classList.contains('lo-chk')&&svg.contains(x));if(!stack.length)return;const i=pin?stack.indexOf(pin):-1;pin=stack[(i+1)%stack.length];show(pin);});});svg.addEventListener('click',()=>{if(pin){pin=null;clear();}});});</script>
+</div></body></html>
