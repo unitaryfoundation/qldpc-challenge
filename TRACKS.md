@@ -234,11 +234,21 @@ earn a higher circuit distance by measuring fewer rounds than the code
 distance. Nothing else changes: the entry stays in the same cells and keeps
 its place on the (n, k, d, w) frontier, the site marks it with a gear chip
 carrying the lower of its two `d_circ` values, and the circuit tab lists the
-entries that have one. The schedule's depth is not ranked either, but it is
-what a measured rate pays for: anyone may replace an entry's circuits with a
-schedule that reads a higher `d_circ`, or the same `d_circ` from strictly
-fewer layers per round on both bases (`CONTRIBUTING.md`, "Raising a circuit
-fault distance already on the board", issue #6834).
+entries that have one. Within that tab the committed schedules do compete
+(issue #7829): the site computes the Pareto frontier over (n, k, `d_circ`,
+w) among the entries that ship a circuit tier, the record star's four axes
+with the code distance replaced by the effective circuit-level distance, and
+marks its members with a `circuit record` chip, searchable as
+`circuit-record`. It is a record among committed schedules and nothing more:
+`d_circ` stays at most `d` per basis, the chip never moves an entry's cell,
+its place, or its star, and the frontier is recomputed on every build, so a
+replacement that raises an entry's `d_circ` (or, at equal `d_circ`, a
+shallower schedule) takes the chip the way it takes the gear. The schedule's
+depth is not ranked, but it is what a measured rate pays for: anyone may
+replace an entry's circuits with a schedule that reads a higher `d_circ`, or
+the same `d_circ` from strictly fewer layers per round on both bases
+(`CONTRIBUTING.md`, "Raising a circuit fault distance already on the board",
+issue #6834).
 
 The tier has caps: n at most 200, a cap on the error mechanisms per memory
 detector error model at `rounds = d`, and a cap on the size of each committed
