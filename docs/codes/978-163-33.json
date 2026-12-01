@@ -11419,57 +11419,68 @@
   ]
  },
  "distance": {
-  "d": 36,
+  "d": 33,
   "P": {
-   "value": 36,
+   "value": 33,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     17,
-     62,
-     146,
-     296,
-     299,
-     336,
-     364,
-     381,
-     450,
-     453,
-     531,
-     655,
-     665,
-     683,
-     767,
-     811,
-     837,
-     893,
-     896,
-     921
+     104,
+     149,
+     220,
+     223,
+     374,
+     377,
+     423,
+     451,
+     468,
+     608,
+     618,
+     735,
+     742,
+     752,
+     770,
+     817,
+     820,
+     924
     ],
     "Z": [
-     28,
-     31,
-     62,
-     90,
-     146,
-     283,
-     310,
-     353,
-     405,
-     464,
-     503,
-     520,
-     564,
-     694,
-     756,
-     766,
-     848,
-     920
+     3,
+     59,
+     104,
+     107,
+     196,
+     223,
+     377,
+     429,
+     481,
+     551,
+     579,
+     596,
+     640,
+     669,
+     679,
+     723,
+     770,
+     833,
+     924,
+     961
+    ]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-01",
+    "found_at_samples": 6003,
+    "tool": "sisyphus-qec 0.2.1 on the doubled CSS parent, island words Pauli-scored, 300 s",
+    "seeds": [
+     61003
     ]
    }
   }
  },
- "name": "[[978,163,36]] w=8 non-CSS C5+iso mirror-fold stabilizer over Z_163",
+ "name": "[[978,163,33]] w=8 non-CSS C5+iso mirror-fold stabilizer over Z_163",
  "provenance": {
   "authors": [
    "@metaspartan"
@@ -11483,6 +11494,6 @@
   ],
   "date": "2026-11-30",
   "novelty": "new_parameters",
-  "notes": "Exponent draw #5 selected from the 5-dimensional non-gauge space of the C5+iso mirror-fold system at prime P=163 (zero proper nontrivial cyclic orbit-fold subgroups). Verified directly on its doubled CSS parent [[1956,326]] with 1,500,000 sisyphus-qec 0.2.1 trials across 8 independent seeds (100k + 7x200k, scoring exact Pauli weight of every codeword: 105, 38, 86, 37, 36, 38, 46, 42; minimum Pauli weight 36, nothing below 36), plus orbit-fold check. Advances the Main Stabilizer w <= 8 frontier from 192.67 (codes/978-163-34.json) to 216.00 (+23.33)."
+  "notes": "Exponent draw #5 selected from the 5-dimensional non-gauge space of the C5+iso mirror-fold system at prime P=163 (zero proper nontrivial cyclic orbit-fold subgroups). Verified directly on its doubled CSS parent [[1956,326]] with 1,500,000 sisyphus-qec 0.2.1 trials across 8 independent seeds (100k + 7x200k, scoring exact Pauli weight of every codeword: 105, 38, 86, 37, 36, 38, 46, 42; minimum Pauli weight 36, nothing below 36), plus orbit-fold check. Advances the Main Stabilizer w <= 8 frontier from 192.67 (codes/978-163-34.json) to 216.00 (+23.33). Distance revision 2026-12-01 (@MicheldeMessieres): a weight-33 Pauli logical (13 X, 5 Y, 15 Z) found by a 300-s sisyphus-qec 0.2.1 read on the doubled CSS parent with every island codeword scored by Pauli weight (seed 61003, X side); [[978,163,36]] -> [[978,163,33]], generators unchanged."
  }
 }
