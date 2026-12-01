@@ -19,7 +19,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit"))
-from bb import build_bb, KNOWN, poly_matrix
+from bb import KNOWN, build_bb, poly_matrix
 
 
 def combos_of_weight(n, w):
@@ -37,11 +37,13 @@ def main():
     args = ap.parse_args()
 
     p = KNOWN[args.code]
-    l, m = p["l"], p["m"]
-    n = l * m
-    HX, HZ = build_bb(l, m, p["A"], p["B"])
-    A = poly_matrix(l, m, p["A"]); B = poly_matrix(l, m, p["B"])
-    AT = (A.T % 2).astype(np.int8); BT = (B.T % 2).astype(np.int8)
+    rows, cols = p["l"], p["m"]
+    n = rows * cols
+    HX, HZ = build_bb(rows, cols, p["A"], p["B"])
+    A = poly_matrix(rows, cols, p["A"])
+    B = poly_matrix(rows, cols, p["B"])
+    AT = (A.T % 2).astype(np.int8)
+    BT = (B.T % 2).astype(np.int8)
     half_w = args.target // 2
 
     # Build syndrome -> list of weight-half_w v (right block) with A^T v = syndrome
@@ -63,14 +65,15 @@ def main():
     # Torus orbit analysis on combined support
     def translates(support):
         res = set()
-        for di in range(l):
-            for dj in range(m):
+        for di in range(rows):
+            for dj in range(cols):
                 t = []
                 for q in support:
                     block = 0 if q < n else 1
                     off = block * n
-                    i = (q - off) // m; j = (q - off) % m
-                    t.append(off + ((i + di) % l) * m + (j + dj) % m)
+                    i = (q - off) // cols
+                    j = (q - off) % cols
+                    t.append(off + ((i + di) % rows) * cols + (j + dj) % cols)
                 res.add(tuple(sorted(t)))
         return res
 
@@ -86,18 +89,29 @@ def main():
     while remaining:
         s = next(iter(remaining))
         o = translates(s)
-        inter = o & remaining
         remaining -= o
         orbits += 1
     print(f"  distinct supports: {len(distinct)}; orbits (sampled): {orbits}")
 
     # Save
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out",
-                       f"bb_mixed_{args.code.strip('[]').replace(',', '-')}_w{args.target}.json")
+    out = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "out",
+        f"bb_mixed_{args.code.strip('[]').replace(',', '-')}_w{args.target}.json",
+    )
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
-        json.dump({"code": args.code, "target": args.target, "num_pairs": len(pairs),
-                   "num_distinct_supports": len(distinct), "orbits": orbits}, f, indent=1)
+        json.dump(
+            {
+                "code": args.code,
+                "target": args.target,
+                "num_pairs": len(pairs),
+                "num_distinct_supports": len(distinct),
+                "orbits": orbits,
+            },
+            f,
+            indent=1,
+        )
     print("wrote", out)
 
 

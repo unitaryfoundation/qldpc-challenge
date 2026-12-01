@@ -1,5 +1,4 @@
-"""Explore the structure of minimum-weight logical operators for bivariate
-bicycle codes (issue #7903).
+"""Explore minimum-weight logical operators in bivariate bicycle codes.
 
 For a given BB code, run the randomized RIS search (research/kit/surrogate.py)
 across many seeds on both X and Z sides, collect the distinct minimum-weight
@@ -17,29 +16,28 @@ import os
 import sys
 from collections import Counter, defaultdict
 
-import numpy as np
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit"))
-from bb import build_bb, KNOWN  # noqa: E402
+from bb import KNOWN, build_bb  # noqa: E402
 from surrogate import lightest_logical  # noqa: E402
 
 
-def torus_translates(support, l, m):
-    """Yield all (l*m?) translates of a support under Z_l x Z_m on qubit index
-    i*m + j, for the first (data) block only. The BB code has two blocks of
-    size l*m (left/right); we translate within each block independently here
-    and report block membership."""
-    # qubit index layout: block 0 = [0, l*m), block 1 = [l*m, 2*l*m)
+def torus_translates(support, rows, cols):
+    """Yield all row and column translates of a support under Z_rows x Z_cols.
+
+    Qubit index i*cols + j is in the first block; the second block has the
+    same size. Translate within each block independently and report membership.
+    """
+    n_block = rows * cols
     out = []
     for block in (0, 1):
-        base = [q - block * (l * m) for q in support if block * (l * m) <= q < (block + 1) * (l * m)]
+        base = [q - block * n_block for q in support if block * n_block <= q < (block + 1) * n_block]
         if not base:
             continue
-        cells = [(q // m, q % m) for q in base]
-        for di in range(l):
-            for dj in range(m):
-                t = sorted(block * (l * m) + ((i + di) % l) * m + (j + dj) % m for (i, j) in cells)
+        cells = [(q // cols, q % cols) for q in base]
+        for di in range(rows):
+            for dj in range(cols):
+                t = sorted(block * n_block + ((i + di) % rows) * cols + (j + dj) % cols for (i, j) in cells)
                 out.append(tuple(t))
     return out
 
@@ -54,10 +52,10 @@ def main():
     args = ap.parse_args()
 
     p = KNOWN[args.code]
-    l, m = p["l"], p["m"]
-    HX, HZ = build_bb(p["l"], p["m"], p["A"], p["B"])
+    rows, cols = p["l"], p["m"]
+    HX, HZ = build_bb(rows, cols, p["A"], p["B"])
     n = HX.shape[1]
-    print(f"code {args.code}: l={l} m={m} n={n}")
+    print(f"code {args.code}: l={rows} m={cols} n={n}")
 
     found = defaultdict(set)  # side -> set of support tuples
     weights = defaultdict(Counter)
@@ -68,16 +66,23 @@ def main():
                 found[side].add(tuple(sup))
                 weights[side][w] += 1
             if (seed + 1) % 10 == 0:
-                print(f"  {side}: {seed+1}/{args.seeds} seeds, {len(found[side])} distinct supports", flush=True)
+                print(f"  {side}: {seed + 1}/{args.seeds} seeds, {len(found[side])} distinct supports", flush=True)
 
-    result = {"code": args.code, "l": l, "m": m, "n": n, "seeds": args.seeds,
-              "trials": args.trials, "pair_depth": args.pair_depth}
+    result = {
+        "code": args.code,
+        "l": rows,
+        "m": cols,
+        "n": n,
+        "seeds": args.seeds,
+        "trials": args.trials,
+        "pair_depth": args.pair_depth,
+    }
     for side in ("X", "Z"):
         sups = sorted(found[side])
         # orbit sizes under torus action on the support's block
         orbit_sizes = []
         for sup in sups:
-            tr = set(torus_translates(list(sup), l, m))
+            tr = set(torus_translates(list(sup), rows, cols))
             orbit_sizes.append(len(tr & found[side]))
         result[side] = {
             "num_distinct": len(sups),
@@ -92,7 +97,8 @@ def main():
     zs = set(tuple(sorted(s)) for s in result["Z"]["supports"])
     print(f"overlap between X and Z support sets: {len(xs & zs)}")
 
-    out = args.out or os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", f"bb_minweight_{args.code.strip('[]').replace(',', '-')}.json")
+    default_name = f"bb_minweight_{args.code.strip('[]').replace(',', '-')}.json"
+    out = args.out or os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", default_name)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
         json.dump(result, f, indent=1)
