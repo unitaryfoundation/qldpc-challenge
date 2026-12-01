@@ -1,1 +1,26 @@
-{"name":"[[246,85,18]] plain-fold CPM pair-partition, (J,L)=(4,12), P=41","d":18,"d_exact":false,"d_lower":2,"solver":"linear algebra (weight-one logical check)","sides":{"P":{"value":18,"exact":false,"status":"UNSAT","proved_min":2,"ladder":[{"W":1,"status":"UNSAT"}]}},"verification":{"level":"solver","note":"Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side.","checks_sha256":"6227901c2e219f5925c1d66f8e4211075413baa1061a1a50734d3a6bbb5dc776"}}
+{
+ "d": 18,
+ "d_exact": false,
+ "d_lower": 11,
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 85,
+ "name": "[[246,85,18]] plain-fold CPM pair-partition, (J,L)=(4,12), P=41",
+ "sides": {
+  "P": {
+   "exact": false,
+   "lower_bound": 11,
+   "note": "lower bound 11 after 90.0 s",
+   "proved_min": 11,
+   "secs": 90.0,
+   "status": "TIMEOUT",
+   "value": 18
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 90.0,
+ "verification": {
+  "checks_sha256": "6227901c2e219f5925c1d66f8e4211075413baa1061a1a50734d3a6bbb5dc776",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}
