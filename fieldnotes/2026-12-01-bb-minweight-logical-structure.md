@@ -14,7 +14,7 @@ For the periodic bivariate bicycle code `[[72,12,6]]` (l = m = 6, A = x^3 + y + 
 
 - **Left-only** (6 qubits in the left block): 36 supports, 1 orbit. These are exactly the 36 minimum-weight codewords of the classical cyclic code ker B^T (min weight 6, kernel dimension 12).
 - **Right-only** (6 qubits in the right block): 36 supports, 1 orbit. Minimum-weight codewords of ker A^T.
-- **Mixed** (3 qubits in each block): 12 supports, 1 orbit. Pairs (u, v) with B^T u + A^T v = 0, |u| = |v| = 3, nontrivial.
+- **Mixed** (3 qubits in each block): 48 supports in 2 orbits (sizes 36 and 12). Pairs (u, v) with B^T u + A^T v = 0, |u| = |v| = 3, nontrivial.
 
 So d_X = d_Z = 6 is the minimum of three classical quantities, and the
 distance of this code is not a search problem over 2^72 logicals but over the
@@ -25,7 +25,8 @@ structural description the qLDPC literature says is missing (Dueñez §6.4).
 
 - RIS search (`research/kit/surrogate.py`, `lightest_logical`, 80 seeds × 1000 trials, pair_depth 10) on `[[72,12,6]]`: 80/80 X seeds and 80/80 Z seeds returned weight-6 supports; 51 distinct X supports and 46 distinct Z supports. All three block compositions (6+0, 0+6, 3+3) present.
 - Torus-translation orbit analysis (`research/bb_minweight_structure.py`): all-left 20 sampled supports collapse to 1 orbit of size 36; all-right 22 to 1 orbit of size 36; mixed 9 to 1 orbit of size 12.
-- Classical check: ker B^T has dimension 12 and exactly 36 minimum-weight (weight 6) codewords; each sampled all-left support lies in ker B^T and is nontrivial (not in rowspace H_X). Mixed supports satisfy B^T u + A^T v = 0 with |u| = |v| = 3.
+- Classical check: ker A^T and ker B^T each have dimension 12 and exactly 36 minimum-weight (weight 6) codewords. Each sampled all-left support lies in ker B^T and is nontrivial (not in rowspace H_X); each all-right support lies in ker A^T.
+- Mixed enumeration (research/bb_mixed_logical.py): exhaustive search over weight-3 u, v (C(36,3) = 7140 each) finds 48 distinct mixed supports in 2 torus orbits (sizes 36 and 12), all satisfying B^T u + A^T v = 0 with |u| = |v| = 3.
 
 ## What this implies for future searches
 
