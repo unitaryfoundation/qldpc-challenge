@@ -240,11 +240,12 @@ def make_submission(
         re-staged above it by a shorter NumPy search (issue #7740). Its
         ``witness_provenance`` records the screen's trials and tool when the
         dict carries them.
-    model : optional str
+    model : optional str or list of str
         The model that produced the code, written to ``provenance.model``
-        when given. AGENTS.md asks for it to be honest: ``"human"`` only for a
-        code a person produced, ``"unspecified"`` when the exact model is not
-        known, and omitted otherwise (issue #7740).
+        when given. A single name or a list (an ensemble of models). AGENTS.md
+        asks for it to be honest: ``"human"`` only for a code a person
+        produced, ``"unspecified"`` when the exact model is not known, and
+        omitted otherwise (issue #7740). Empty/whitespace values are dropped.
 
     Returns
     -------
@@ -336,8 +337,17 @@ def make_submission(
     if handles:
         doc["distance"]["X"]["witness_provenance"] = _provenance("X", seed)
         doc["distance"]["Z"]["witness_provenance"] = _provenance("Z", seed + 1)
-    if model:
-        doc["provenance"]["model"] = str(model)
+    if model is None:
+        pass
+    elif isinstance(model, (list, tuple)):
+        cleaned = [str(x).strip() for x in model]
+        cleaned = [x for x in cleaned if x]
+        if cleaned:
+            doc["provenance"]["model"] = cleaned
+    else:
+        s = str(model).strip()
+        if s:
+            doc["provenance"]["model"] = s
     if family is None or family == "other":
         inferred = infer_family(construction)
         if inferred is not None:
