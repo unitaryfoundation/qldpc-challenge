@@ -12475,5 +12475,6 @@
   "origin": "submission",
   "date": "2026-11-22",
   "notes": "Distance revision 2026-11-23 (witnesses by @FarLab): X side 106 -> 72 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 0), 1,410,872,277 trials on this side on an NVIDIA L40, seed 1331744493); Z side 120 -> 36 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 0), 1,411,275,997 trials on this side on an NVIDIA L40, seed 1331744494)."
- }
+ },
+ "family": "2bga-nonabelian"
 }

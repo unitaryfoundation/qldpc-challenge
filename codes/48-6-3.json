@@ -277,7 +277,7 @@
   "notes": "Derived from codes/50-6-3.json by r=1 lattice graft (2 stabilizer rows removed, 2 qubit columns deleted; k unchanged, n lower). Different check sets; checked, not equivalent.",
   "model": "Omen Alpha 1.0"
  },
- "family": "other",
+ "family": "topological",
  "locality": {
   "coordinates": [
    [

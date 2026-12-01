@@ -601,6 +601,7 @@
   "notes": "Displayed presentation: maximum check weight 11, maximum qubit degree 8, 46 checks and total incidence 464. Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 6.0828 (research/local2d/layout_sweep.py, fold stage).",
   "model": "GPT-6 Astra + GPT-6.1 Sol (recorded multi-agent configuration)"
  },
+ "family": "other",
  "circuit": {
   "d_circ": {
    "Z": {

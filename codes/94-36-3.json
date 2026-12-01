@@ -539,7 +539,7 @@
   "origin": "submission",
   "novelty": "unknown"
  },
- "family": "check-deletion",
+ "family": "topological",
  "locality": {
   "coordinates": [
    [

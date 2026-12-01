@@ -14737,5 +14737,5 @@
   "notes": "Derived code, honest provenance: 6 fewer checks than its source entry codes/700-206-28.json (k 206 -> 212 at equal n and weight class; different check sets, not equivalent to the source under any code symmetry). The source's circuit schedule does not transfer: the deleted checks were traded for logicals, a syndrome-information loss priced exactly by the deletion theorem. Distance is an upper bound: d <= 28 witnessed by the deleted checks on both sides; the claim survived a 300,000-trial RIS refutation (nothing below 28 found) and the trusted validation gate. Literature novelty unverified (novelty: unknown).",
   "novelty": "unknown"
  },
- "family": "check-deletion"
+ "family": "generalized-bicycle"
 }

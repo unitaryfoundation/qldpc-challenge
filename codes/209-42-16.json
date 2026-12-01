@@ -3770,5 +3770,6 @@
   "origin": "submission",
   "date": "2026-11-17",
   "model": "Beam 1.0"
- }
+ },
+ "family": "generalized-bicycle"
 }

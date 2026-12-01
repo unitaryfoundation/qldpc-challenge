@@ -2712,5 +2712,6 @@
   "novelty": "new_parameters",
   "notes": "Generalized-bicycle CSS code from the PR 7367 alternating-sum telescoping family polynomials (k=2 family). Distance upper bound from verifier RIS+gate; witness retained.",
   "model": "Beam 1.0"
- }
+ },
+ "family": "generalized-bicycle"
 }

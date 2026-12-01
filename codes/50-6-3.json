@@ -289,7 +289,7 @@
   "model": "ox-alpha 1.0",
   "notes": "SAT search over punctured rotated surface code grammar; see notes/50-6-3.md"
  },
- "family": "other",
+ "family": "topological",
  "locality": {
   "coordinates": [
    [

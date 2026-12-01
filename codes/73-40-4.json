@@ -1034,7 +1034,7 @@
   "construction": "Check deletion from the board entry [[73,38,4]] (codes/73-38-4.json): rows [9, 14] of H_Z removed. Dropping two independent stabiliser generators frees two logical qubits and cannot raise the distance.",
   "notes": "Found by sweeping every single-row deletion of every small board entry and keeping those that land undominated. The parent's remaining checks are unchanged."
  },
- "family": "check-deletion",
+ "family": "other",
  "locality": {
   "coordinates": [
    [

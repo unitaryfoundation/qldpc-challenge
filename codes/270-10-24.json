@@ -2804,5 +2804,6 @@
   "model": "Claude Fable 5.1 (Claude Code)",
   "construction": "Periodic bivariate-bicycle code on Z_27 x Z_5 (n = 2*l*m = 270): x = S_27 tensor I_5, y = I_27 tensor S_5 (cyclic shifts), qubit index i*m + j in each block; A = x^0y^0 + x^1y^3 + x^5y^2 + x^15y^3, B = x^0y^0 + x^2y^3 + x^10y^0 + x^16y^4; H_X = [A|B], H_Z = [B^T|A^T] (research/kit/bb.py build_bb(27, 5, [[0, 0], [1, 3], [5, 2], [15, 3]], [[0, 0], [2, 3], [10, 0], [16, 4]])). gcd(27, 5) = 1, so Z_27 x Z_5 is cyclic of order 135 and the code is the cyclic generalized-bicycle code over Z_135 with a(z) = z^0 + z^28 + z^32 + z^123, b(z) = z^0 + z^10 + z^83 + z^124 (CRT relabeling x^a y^b -> z^t, t = a mod 27, t = b mod 5).",
   "date": "2026-09-27"
- }
+ },
+ "family": "bivariate-bicycle"
 }

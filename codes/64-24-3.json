@@ -350,7 +350,7 @@
   "notes": "Phase 1 of the 2D-local SAT t=2+ campaign (issue #2024); instance s8_G20_w6_t2. Distance is an upper bound from the kit's RIS witness search at 20000 trials per side.",
   "model": "Claude Fable 5.1 (Claude Code)"
  },
- "family": "local-sat-css",
+ "family": "other",
  "locality": {
   "coordinates": [
    [

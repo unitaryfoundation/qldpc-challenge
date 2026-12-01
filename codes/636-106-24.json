@@ -5390,5 +5390,6 @@
   "date": "2026-11-26",
   "novelty": "new_parameters",
   "notes": "Irregular 5x12 c4=0 pair-partition CPM CSS code over prime P=53. Tightened across 8,000,000 RIS-fast trials to d=24 (kd^2/n=96.00); backed by explicit weight-24 logical witness."
- }
+ },
+ "family": "pair-partition-cpm"
 }

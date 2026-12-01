@@ -833,6 +833,7 @@
    "ris_trials_per_side": 10000000
   }
  },
+ "family": "other",
  "schema_version": "0.3",
  "locality": {
   "coordinates": [

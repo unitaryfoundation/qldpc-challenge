@@ -45,6 +45,7 @@
   "model": "Beam 1.0",
   "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 2.0 (research/local2d/layout_sweep.py, screen stage)."
  },
+ "family": "other",
  "locality": {
   "coordinates": [
    [

@@ -1707,7 +1707,7 @@
   "construction": "Check deletion from the board entry [[158,52,3]] (codes/158-52-3.json): row 4 of H_Z removed. Dropping one stabiliser generator frees one logical qubit and cannot raise the distance.",
   "notes": "Found by sweeping every single-row deletion of every small board entry and keeping those that land undominated. The parent's remaining checks are unchanged. Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 7.0 (research/local2d/layout_sweep.py, hinge stage)."
  },
- "family": "check-deletion",
+ "family": "hypergraph-product",
  "circuit": {
   "d_circ": {
    "Z": {

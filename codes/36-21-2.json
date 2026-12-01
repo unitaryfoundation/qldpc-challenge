@@ -189,6 +189,7 @@
   "model": "Beam 1.0",
   "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 5.3852 (research/local2d/layout_sweep.py, screen stage)."
  },
+ "family": "generalized-bicycle",
  "circuit": {
   "d_circ": {
    "Z": {

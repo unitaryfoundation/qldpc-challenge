@@ -3857,6 +3857,7 @@
   "model": "GLM 5.3 Flash (Zed agent)",
   "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 7.0 (research/local2d/layout_sweep.py, hinge stage)."
  },
+ "family": "other",
  "locality": {
   "coordinates": [
    [

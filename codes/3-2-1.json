@@ -45,6 +45,7 @@
   "origin": "submission",
   "model": "Beam 1.0"
  },
+ "family": "topological",
  "locality": {
   "coordinates": [
    [
