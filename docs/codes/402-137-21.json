@@ -4832,54 +4832,54 @@
   ]
  },
  "distance": {
-  "d": 22,
+  "d": 21,
   "P": {
-   "value": 22,
+   "value": 21,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     6,
-     30,
-     49,
-     50,
-     148,
-     185,
-     204,
-     228,
-     230,
-     254,
-     277,
-     284,
-     339,
-     386
+     24,
+     32,
+     47,
+     61,
+     86,
+     126,
+     144,
+     200,
+     238,
+     276,
+     318,
+     319,
+     376
     ],
     "Z": [
-     6,
-     18,
+     22,
      24,
-     50,
-     87,
-     134,
-     210,
-     362,
-     363,
-     398
+     32,
+     33,
+     47,
+     81,
+     125,
+     132,
+     168,
+     246,
+     375
     ]
    },
    "witness_provenance": {
     "found_by": [
      "@FarLab"
     ],
-    "date": "2026-11-25",
-    "found_at_samples": 24341359,
-    "tool": "verify/ris_gpu.py, pair depth 16, NVIDIA L40",
+    "date": "2026-11-30",
+    "found_at_samples": 1249224,
+    "tool": "verify/gf2_fast distance_rand_witness, pair depth 16",
     "seeds": [
-     149492741
+     2043228010
     ]
    }
   }
  },
- "name": "[[402,137,22]] reversing-fold CPM pair-partition, (J,L)=(4,12), P=67",
+ "name": "[[402,137,21]] reversing-fold CPM pair-partition, (J,L)=(4,12), P=67",
  "provenance": {
   "authors": [
    "@metaspartan"
@@ -4892,6 +4892,6 @@
   ],
   "date": "2026-11-24",
   "novelty": "new_parameters",
-  "notes": "Discovered by lifting the (J,L)=(4,12) reversing-fold CPM pair-partition linear system to prime P=67 (zero cyclic subcodes). Tightened via 785,000 C++ symplectic Stern ISD trials plus 8,000,000 RIS-fast trials (minimum found Pauli logical weight d=30, backed by an explicit weight-30 witness). Distance revision 2026-11-25 (witness by @FarLab): P side 30 -> 22 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 24,341,359 trials on this side on an NVIDIA L40, seed 149492741)."
+  "notes": "Discovered by lifting the (J,L)=(4,12) reversing-fold CPM pair-partition linear system to prime P=67 (zero cyclic subcodes). Tightened via 785,000 C++ symplectic Stern ISD trials plus 8,000,000 RIS-fast trials (minimum found Pauli logical weight d=30, backed by an explicit weight-30 witness). Distance revision 2026-11-25 (witness by @FarLab): P side 30 -> 22 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 24,341,359 trials on this side on an NVIDIA L40, seed 149492741). Distance revision 2026-11-30 (witness by @FarLab): P side 22 -> 21 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 16), 1,249,224 trials per side, seed 2043228010)."
  }
 }
