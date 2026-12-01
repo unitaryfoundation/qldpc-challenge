@@ -16,15 +16,18 @@ including formal certificates end-to-end.
 
 ## What ran
 
-- machine/experiments/split_derived.py (E-SPLIT): random CSS states, 500 trials
+- Experiment sources: `github.com/unitaryfoundation/code-calculus @ 474104a257f79019a61bb3e8d9c7ae25e43047a`.
+
+- `machine/experiments/split_derived.py` (E-SPLIT): random CSS states, 500 trials
   plus 250 glue trials.
-- machine/experiments/gate_realization_rows.py (frame-reading): random small
+- `machine/experiments/gate_realization_rows.py` (frame-reading): random small
   displays, max n = 6, 200 trials.
-- machine/experiments/layout_graft_survey.py (layout-aware radius): board entries
+- `machine/experiments/layout_graft_survey.py` (layout-aware radius): board entries
   with layouts, max n = 14.
-- machine/test_extend_distance_loss.py (conditional cells): 8 tests.
-- machine/experiments/formal_cert_from_challenge.py (formal certificates): full
-  pipeline on a 10-2-3-b entry, with Lean toolchain on PATH.
+- `machine/test_extend_distance_loss.py` (conditional cells): 8 tests.
+- `machine/experiments/formal_cert_from_challenge.py` (formal certificates): full
+  pipeline on the committed [`codes/10-2-3-b.json`](../codes/10-2-3-b.json) entry,
+  with Lean toolchain on PATH.
 
 ## Numbers
 
@@ -45,10 +48,13 @@ calibration only.
 
 ## Reproduction
 
-cd /home/mathys/github/code-calculus
-export PATH="$HOME/.elan/bin:$PATH"
+Clone `github.com/unitaryfoundation/code-calculus` at commit
+`474104a257f79019a61bb3e8d9c7ae25e43047a`. Run these from that checkout's root;
+set `Q_LDPC_CHECKOUT` to a checkout of this repository first. Ensure the Lean
+toolchain's `elan` bin directory is on PATH for the formal-certificate step.
+
 python3 machine/experiments/split_derived.py --trials 500
 python3 machine/experiments/gate_realization_rows.py --max-n 6 --trials 200
-python3 machine/experiments/layout_graft_survey.py /home/mathys/github/qldpc-challenge --max-n 14
+python3 machine/experiments/layout_graft_survey.py "$Q_LDPC_CHECKOUT" --max-n 14
 python3 -m pytest machine/test_extend_distance_loss.py
-LEAN_NUM_THREADS=1 python3 machine/experiments/formal_cert_from_challenge.py /home/mathys/github/qldpc-challenge/codes/10-2-3-b.json --name test_cert2
+LEAN_NUM_THREADS=1 python3 machine/experiments/formal_cert_from_challenge.py "$Q_LDPC_CHECKOUT/codes/10-2-3-b.json" --name test_cert2
