@@ -172,106 +172,98 @@
   "construction": "priced calculus E-PUNCTURE transform of codes/27-11-3.json",
   "references": [],
   "date": "2026-11-02",
-  "notes": "",
+  "notes": "Layout replaced 2026-12-01 by @MathysRennela: 1 layer at interaction radius 4.0 replaces the 2-layer, radius None layout contributed by @vprusso on 2026-11-04.",
   "model": "Beam 1.0"
  },
  "locality": {
   "coordinates": [
    [
-    1.0,
+    2.0,
+    0.0
+   ],
+   [
+    4.0,
     4.0
    ],
    [
     1.0,
+    2.0
+   ],
+   [
+    3.0,
+    5.0
+   ],
+   [
+    1.0,
     3.0
+   ],
+   [
+    1.0,
+    4.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    3.0,
+    4.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    4.0,
+    5.0
+   ],
+   [
+    1.0,
+    1.0
    ],
    [
     1.0,
     6.0
    ],
    [
-    1.0,
-    1.0
-   ],
-   [
-    1.0,
-    4.0
-   ],
-   [
-    0.0,
-    3.0
-   ],
-   [
-    1.0,
-    3.0
-   ],
-   [
-    0.0,
+    4.0,
     2.0
    ],
    [
-    0.0,
-    5.0
-   ],
-   [
-    0.0,
-    0.0
-   ],
-   [
-    1.0,
-    2.0
-   ],
-   [
-    1.0,
-    0.0
-   ],
-   [
-    1.0,
-    5.0
-   ],
-   [
-    1.0,
-    2.0
-   ],
-   [
-    0.0,
-    4.0
-   ],
-   [
-    0.0,
-    1.0
-   ],
-   [
-    1.0,
-    1.0
-   ],
-   [
-    0.0,
+    3.0,
     6.0
    ],
    [
-    0.0,
-    1.0
-   ],
-   [
-    0.0,
-    2.0
-   ],
-   [
-    0.0,
-    5.0
-   ],
-   [
-    0.0,
+    3.0,
     3.0
    ],
    [
-    0.0,
-    0.0
+    2.0,
+    4.0
    ],
    [
-    0.0,
+    2.0,
+    5.0
+   ],
+   [
+    4.0,
+    1.0
+   ],
+   [
+    5.0,
     4.0
+   ],
+   [
+    4.0,
+    3.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    2.0,
+    1.0
    ],
    [
     1.0,
@@ -279,16 +271,26 @@
    ],
    [
     0.0,
-    6.0
+    4.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0
    ]
   ],
-  "layers": 2,
+  "layers": 1,
+  "interaction_radius": 4.0,
   "contributed_by": {
    "by": [
-    "@vprusso"
+    "@vprusso",
+    "@MathysRennela"
    ],
-   "date": "2026-11-04",
-   "method": "Inherited from the laid-out parent codes/27-11-3.json: the parent's coordinates with the entry of the removed qubit (parent index 3) dropped, since this puncture child keeps the parent's qubit order. Radius, layer count, and class re-measured by the verifier."
+   "date": "2026-12-01",
+   "method": "single-layer hinge annealing at a 4.0 interaction-radius cap, integer sites, one qubit per site, 60000 iterations over up to six restarts (the hinge cost of research/local2d/hinge_anneal.py at capacity 1, on research/local2d/fold_layout.py machinery)"
   }
  },
  "circuit": {
