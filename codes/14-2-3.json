@@ -109,75 +109,77 @@
   ],
   "construction": "SAT-solver code discovery (arXiv:2608.23460 Sec. VI adapted to CSS): Minisat22 CNF over X/Z row-incidence variables; even-overlap commutation chains, weight<=2 detection clauses, Sinz row-weight bound w<=4; solution enumeration via blocking clauses.",
   "origin": "submission",
-  "date": "2026-08-25"
+  "date": "2026-08-25",
+  "notes": "Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 4.0 replaces the 1-layer, radius None layout contributed by @mathysrennela on 2026-09-19."
  },
  "family": "other",
  "locality": {
   "coordinates": [
    [
-    0,
-    1
+    0.0,
+    1.0
    ],
    [
-    0,
-    6
+    0.0,
+    6.0
    ],
    [
-    0,
-    5
+    0.0,
+    5.0
    ],
    [
-    1,
-    3
+    1.0,
+    3.0
    ],
    [
-    1,
-    2
+    0.0,
+    2.0
    ],
    [
-    0,
-    2
+    1.0,
+    2.0
    ],
    [
-    0,
-    0
+    0.0,
+    0.0
    ],
    [
-    1,
-    0
+    1.0,
+    0.0
    ],
    [
-    0,
-    4
+    0.0,
+    4.0
    ],
    [
-    1,
-    1
+    1.0,
+    1.0
    ],
    [
-    1,
-    4
+    1.0,
+    4.0
    ],
    [
-    0,
-    3
+    0.0,
+    3.0
    ],
    [
-    1,
-    5
+    1.0,
+    5.0
    ],
    [
-    1,
-    6
+    1.0,
+    6.0
    ]
   ],
   "layers": 1,
+  "interaction_radius": 4.0,
   "contributed_by": {
    "by": [
     "@mathysrennela"
    ],
-   "date": "2026-09-19",
-   "method": "simulated annealing over integer grid sites (research/local2d/fold_layout.py)"
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py), annealed against the 4.0 single-layer cap"
   }
  },
  "circuit": {
