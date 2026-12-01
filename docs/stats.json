@@ -21,8 +21,8 @@
   },
   "novelty_audited": 1087,
   "board_screen": {
-    "not_screened": 1252,
     "distinct": 2392,
+    "not_screened": 1252,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
