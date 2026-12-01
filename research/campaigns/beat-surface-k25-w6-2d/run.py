@@ -16,7 +16,11 @@ import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_HERE)))
-for _p in (os.path.join(_ROOT, "research", "kit"), os.path.join(_ROOT, "research", "local2d"), os.path.join(_ROOT, "verify")):
+for _p in (
+    os.path.join(_ROOT, "research", "kit"),
+    os.path.join(_ROOT, "research", "local2d"),
+    os.path.join(_ROOT, "verify"),
+):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -42,8 +46,6 @@ def main(out=None, refute=True, limit=None, trials=None, seed=0):
     print(f"campaign {camp.id}: {camp.name}")
     print(f"  {budget} candidates at {trials} trials")
 
-    n_range = tuple(camp.c["constraints"]["n"])
-    k_range = tuple(camp.c["constraints"]["k"])
     max_w = camp.c["constraints"]["max_check_weight"]
     min_d = camp.c["constraints"]["min_distance"]
 
@@ -85,7 +87,7 @@ def main(out=None, refute=True, limit=None, trials=None, seed=0):
             HX,
             HZ,
             name=f"[[{n},{k},{d}]] beat-surface k=25 planar code",
-            construction=f"Planar open-boundary code, L={L}, weight-6 flagship supports; sampled by the beat-surface-k25-w6-2d campaign.",
+            construction=f"Planar open-boundary code, L={L}, weight-6 supports (campaign #7812).",
             authors=["@your-handle"],
             family="topological",
             confidence="upper_bound",
