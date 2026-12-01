@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[401,12,18]]",
  "code_type": "CSS",
  "n": 401,
@@ -4157,29 +4157,39 @@
    ]
   },
   "Z": {
-   "value": 19,
+   "value": 18,
    "confidence": "upper_bound",
    "witness": [
-    30,
-    31,
-    33,
-    72,
-    73,
-    88,
-    93,
-    115,
-    139,
-    142,
+    5,
+    6,
+    8,
+    48,
+    63,
+    68,
+    90,
+    114,
+    117,
+    165,
+    194,
+    197,
+    198,
+    200,
+    201,
     218,
-    221,
-    222,
-    224,
-    225,
-    242,
-    243,
-    249,
-    351
-   ]
+    219,
+    225
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@brunosag"
+    ],
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "tropidist b03ec2d4077f exhaustive search (research/certs/tropidist_certify.py)",
+    "seeds": [
+     0
+    ]
+   }
   }
  },
  "provenance": {
@@ -4189,7 +4199,8 @@
   "construction": "Open-boundary planar bivariate-bicycle code (Liang-Eberhardt-Chen, arXiv:2504.08887) on a 10x24 bilayer grid: f=[(0,0),(1,0),(2,3),(2,-2)], g=[(0,0),(0,1),(-1,-1),(-1,3)] (w8 tile-code flagship family) via research/local2d/boundary_engine.build_planar; directional anyon condensation, corner topological-order completion, cleanup (79 qubits removed). Boundary-graft strategy: periodic high-kd^2/n BB supports -> open-boundary planar -> 2D bilayer layout (r<=7).",
   "origin": "submission",
   "date": "2026-08-13",
-  "model": "DeepSeek V4 Flash 0731"
+  "model": "DeepSeek V4 Flash 0731",
+  "notes": "Distance revision 2026-12-01 (witness by @brunosag): Z side 19 -> 18 (tropidist b03ec2d4077f, arXiv:2611.08247, exhaustive search via research/certs/tropidist_certify.py; d unchanged)."
  },
  "family": "bivariate-bicycle",
  "locality": {

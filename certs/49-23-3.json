@@ -1,1 +1,31 @@
-{"name":"[[49,23,3]] greedy 50-22-4 step2","d":3,"d_exact":false,"d_lower":2,"solver":"linear algebra (weight-one logical check)","sides":{"X":{"value":4,"exact":false,"status":"UNSAT","proved_min":2,"ladder":[{"W":1,"status":"UNSAT"}]},"Z":{"value":3,"exact":false,"status":"UNSAT","proved_min":2,"ladder":[{"W":1,"status":"UNSAT"}]}},"verification":{"level":"solver","note":"Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side.","checks_sha256":"ed6fef30a021af6469b978d5dff82642b73a093c094636f7be686ad07f89a577"}}
+{
+ "d": 3,
+ "d_exact": true,
+ "d_lower": 3,
+ "encoding": "css-sides",
+ "logical_classes": 23,
+ "name": "[[49,23,3]] greedy 50-22-4 step2",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 3 exists",
+   "secs": 0.2,
+   "status": "UNSAT",
+   "value": 3
+  },
+  "Z": {
+   "exact": true,
+   "note": "no logical < 3 exists",
+   "secs": 0.2,
+   "status": "UNSAT",
+   "value": 3
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 120.0,
+ "verification": {
+  "checks_sha256": "ed6fef30a021af6469b978d5dff82642b73a093c094636f7be686ad07f89a577",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}

@@ -48,9 +48,11 @@ nothing; **audit** re-prices or triages what already exists.
 | `graph_code_random.py` | audit | randomized search over small graph-code stabilizers |
 | `graph_code_search.py` | audit | exhaustive search over small graph-code stabilizers |
 | `graph_diag.py` | audit | diagnostic analysis for graph-code candidates |
-| `stabilizer_backtrack.py` | audit | backtracking search for small stabilizer codes |
+| `stabilizer_backtrack.py` | audit | randomized/backtracking search for small stabilizer codes |
 | `stabilizer_sat.py` | audit | SAT-based search for small stabilizer codes |
 | `stabilizer_search.py` | audit | randomized search for small stabilizer codes |
+| `bb_minweight_structure.py` | audit | samples minimum-weight BB logicals across seeds and reports their torus-orbit structure |
+| `bb_mixed_logical.py` | audit | enumerates equal-weight mixed X/Z logical candidates and their torus orbits for small BB codes |
 | `build_128_20_14.py` | rebuild | the [[128,20,14]] 2BGA entry from its group and supports |
 | `build_254_14_16.py` | rebuild | the [[254,14,16]] generalized-bicycle entry from its trinomial supports |
 | `build_96_8_12_2bga.py` | rebuild | the [[96,8,12]] 2BGA code on D_4 x Z_6 from the paper's supports |
