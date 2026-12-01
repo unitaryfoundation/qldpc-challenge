@@ -477,13 +477,13 @@
   },
   "rounds": 5,
   "stim_version": "1.16.0",
-  "notes": "Local-ASC depth-8 schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by exact d_circ (dist_m4ri). Per round: one layer of RX on X-check ancillas and R on Z-check ancillas, the 8 CX layers, then one layer of MX on X-check ancillas and M on Z-check ancillas; 10 layers per round, 104 qubits. Exact d_circ by dist_m4ri (connected-cluster lower bound = random-window upper bound) on both memories.",
+  "notes": "Local-ASC depth-8 schedule (no flags, one ancilla per check), solved with CP-SAT (Aut(T) is trivial for this code, so no symmetry reduction) and selected by exact d_circ (dist_m4ri). Per round: one layer of RX on X-check ancillas and R on Z-check ancillas, the 8 CX layers, then one layer of MX on X-check ancillas and M on Z-check ancillas; 10 layers per round, 104 qubits. Exact d_circ by dist_m4ri (connected-cluster lower bound = random-window upper bound) on both memories.",
   "contributed_by": {
    "by": [
     "@0hsuanyin"
    ],
    "date": "2026-12-01",
-   "method": "Local-ASC depth-8 schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by exact d_circ (dist_m4ri)"
+   "method": "Local-ASC depth-8 schedule (no flags, one ancilla per check), solved with CP-SAT (Aut(T) is trivial for this code, so no symmetry reduction) and selected by exact d_circ (dist_m4ri)"
   }
  },
  "locality": {
