@@ -9,7 +9,9 @@ P_REF), so one circuit artifact serves both claims.
 
 The measurement: sample the circuit's detector error model with stim's seeded
 sampler, decode each shot with a decoder from the registry below, and count
-shots where the predicted observable flips disagree with the actual ones. The
+shots where the predicted observable flips disagree with the actual ones on
+any observable (the failure event, named CONVENTION below with the per-round
+conversion that goes with it; issue #7904). The
 reference decoder is BP+OSD exactly as decode/distance.py pins it (minimum-sum
 BP, scaling 0.625, osd_cs at order 10, 30 iterations), with the DEM's own
 per-mechanism probabilities as the channel prior; it is the decoder every
@@ -390,6 +392,27 @@ def wilson_ci(failures, shots, z=Z95):
     return (max(0.0, center - half), min(1.0, center + half))
 
 
+# The failure event and the per-round conversion, named so that a point, a
+# report, and a receipt say which ones they used (issue #7904). A rate is
+# comparable with another only under the same two definitions, and both were
+# implicit in this file until now. CONVENTION is what this stack implements;
+# a point without the field was measured before the name existed and under
+# this same convention (the code did not change), so it reads as CONVENTION;
+# a point naming another one is refused by ler_verify. Changing either
+# definition means a new name here, a schema entry for it, and a decision
+# about the points on the board, not a silent edit of per_round or _failures.
+CONVENTION = "v1"
+CONVENTION_FAILURE_EVENT = (
+    "a shot fails when the decoder's predicted observable flips disagree with the sampled flips on any of "
+    "the memory circuit's logical observables (the k logical operators of the protected basis, read out "
+    "after `rounds` rounds of syndrome extraction): a block failure per shot, not a rate per logical qubit"
+)
+CONVENTION_PER_ROUND = (
+    "p_shot = (1 - (1 - 2 p_round)^rounds) / 2, inverted for p_round and clamped at p_shot = 1/2 (per_round); "
+    "ci95 is the Wilson 95% interval on failures/shots mapped through the same inversion"
+)
+
+
 def per_round(p_shot, rounds):
     """Per-round logical error rate from a per-shot rate.
 
@@ -422,4 +445,5 @@ def ler_block(dem, rounds, shots, seed, p_ref, decoder=DECODER_ID, circuit=None)
         "decoder": decoder,
         "ler_per_round": round(per_round(p_shot, rounds), 9),
         "ci95": [round(per_round(lo, rounds), 9), round(per_round(hi, rounds), 9)],
+        "convention": CONVENTION,
     }

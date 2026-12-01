@@ -63,6 +63,7 @@ def measure_point(circuit, n, rounds, p, seed, shots=None, log=print, decoder=lt
         "decoder": decoder,
         "ler_per_round": round(lt.per_round(p_shot, rounds), 9),
         "ci95": [round(lt.per_round(lo, rounds), 9), round(lt.per_round(hi, rounds), 9)],
+        "convention": lt.CONVENTION,
     }
 
 

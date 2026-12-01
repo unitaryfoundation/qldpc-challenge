@@ -226,6 +226,12 @@
                           "maximum": 0.5
                         },
                         "description": "Wilson 95% interval on ler_per_round, from the same conversion"
+                      },
+                      "convention": {
+                        "enum": [
+                          "v1"
+                        ],
+                        "description": "the failure event and the per-round conversion the point was measured under, verify/ler_tools.py CONVENTION (issue #7904): under \"v1\" a shot fails when the decoder's predicted observable flips disagree with the sampled ones on any of the memory circuit's logical observables, a block failure per shot, and the per-round rate inverts p_shot = (1 - (1 - 2 p_round)^rounds)/2, clamped at p_shot = 1/2. A point without the field was measured before the field existed, under the same v1, and is read as such; the verifier refuses any other value, since rates under different conventions are not comparable"
                       }
                     }
                   },
@@ -286,6 +292,12 @@
                         "maximum": 0.5
                       },
                       "description": "Wilson 95% interval on ler_per_round, from the same conversion"
+                    },
+                    "convention": {
+                      "enum": [
+                        "v1"
+                      ],
+                      "description": "the failure event and the per-round conversion the point was measured under, verify/ler_tools.py CONVENTION (issue #7904): under \"v1\" a shot fails when the decoder's predicted observable flips disagree with the sampled ones on any of the memory circuit's logical observables, a block failure per shot, and the per-round rate inverts p_shot = (1 - (1 - 2 p_round)^rounds)/2, clamped at p_shot = 1/2. A point without the field was measured before the field existed, under the same v1, and is read as such; the verifier refuses any other value, since rates under different conventions are not comparable"
                     }
                   }
                 }
@@ -360,6 +372,12 @@
                           "maximum": 0.5
                         },
                         "description": "Wilson 95% interval on ler_per_round, from the same conversion"
+                      },
+                      "convention": {
+                        "enum": [
+                          "v1"
+                        ],
+                        "description": "the failure event and the per-round conversion the point was measured under, verify/ler_tools.py CONVENTION (issue #7904): under \"v1\" a shot fails when the decoder's predicted observable flips disagree with the sampled ones on any of the memory circuit's logical observables, a block failure per shot, and the per-round rate inverts p_shot = (1 - (1 - 2 p_round)^rounds)/2, clamped at p_shot = 1/2. A point without the field was measured before the field existed, under the same v1, and is read as such; the verifier refuses any other value, since rates under different conventions are not comparable"
                       }
                     }
                   },
@@ -420,6 +438,12 @@
                         "maximum": 0.5
                       },
                       "description": "Wilson 95% interval on ler_per_round, from the same conversion"
+                    },
+                    "convention": {
+                      "enum": [
+                        "v1"
+                      ],
+                      "description": "the failure event and the per-round conversion the point was measured under, verify/ler_tools.py CONVENTION (issue #7904): under \"v1\" a shot fails when the decoder's predicted observable flips disagree with the sampled ones on any of the memory circuit's logical observables, a block failure per shot, and the per-round rate inverts p_shot = (1 - (1 - 2 p_round)^rounds)/2, clamped at p_shot = 1/2. A point without the field was measured before the field existed, under the same v1, and is read as such; the verifier refuses any other value, since rates under different conventions are not comparable"
                     }
                   }
                 }
