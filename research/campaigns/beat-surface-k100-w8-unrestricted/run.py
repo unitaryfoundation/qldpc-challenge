@@ -51,8 +51,9 @@ def main(out=None, refute=True, limit=None, trials=None, cyclic=False, seed=0):
     best = None
     trivial = 0
     screened = 0
-    sampled = sample_bb(10**9, l_range=(14, 24), m_range=(14, 24), weight=4, seed=seed,
-                        n_range=n_range, max_weight=max_w)
+    sampled = sample_bb(
+        10**9, l_range=(14, 24), m_range=(14, 24), weight=4, seed=seed, n_range=n_range, max_weight=max_w
+    )
     for i, (spec, HX, HZ) in enumerate(sampled):
         if screened >= budget:
             break
@@ -150,7 +151,7 @@ def main(out=None, refute=True, limit=None, trials=None, cyclic=False, seed=0):
                     HX,
                     HZ,
                     name=f"[[{n},{k},{d}]] beat-surface k=100 cyclic GB code",
-                    construction=f"Cyclic generalized bicycle on Z_{spec['m']}; sampled by the beat-surface-k100 campaign.",
+                    construction=f"Cyclic generalized bicycle on Z_{spec['m']}; beat-surface-k100 campaign.",
                     authors=["@your-handle"],
                     family="generalized-bicycle",
                     confidence="upper_bound",
@@ -172,7 +173,8 @@ def main(out=None, refute=True, limit=None, trials=None, cyclic=False, seed=0):
             "smoke run" if limit is not None else "bar not reached",
             f"{screened} candidates with k in {list(k_range)} at n in {list(n_range)}, {trials} RIS trials each "
             f"({trivial} further draws had k = 0 and were not charged): best screened kd^2/n was "
-            f"{eff} at [[{n},{k},{d}]] against the cell bar (slug {card['bar']['slug']}); " + card["what_a_negative_would_teach"],
+            f"{eff} at [[{n},{k},{d}]] against the cell bar (slug {card['bar']['slug']}); "
+            + card["what_a_negative_would_teach"],
         )
     fired = led.stop_reason()
     print(f"  stopped by: {fired[0]} ({fired[1]})" if fired else "  no stopping condition fired")
