@@ -118,77 +118,85 @@
   "origin": "submission",
   "date": "2026-09-18",
   "model": "DeepSeek V4 Flash 0731",
-  "notes": "Checked against the current board: the trusted gate's dedup found no exact duplicate and no WL-equivalent existing entry; this is a new SAT-found code, not equivalent to a prior submission."
+  "notes": "Checked against the current board: the trusted gate's dedup found no exact duplicate and no WL-equivalent existing entry; this is a new SAT-found code, not equivalent to a prior submission. Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 3.1623 replaces the 1-layer, radius None layout contributed by unknown."
  },
  "family": "other",
  "locality": {
   "coordinates": [
    [
-    0.0,
-    0.0
-   ],
-   [
-    1.0,
-    0.0
-   ],
-   [
-    2.0,
-    0.0
-   ],
-   [
     3.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0
-   ],
-   [
-    1.0,
-    1.0
-   ],
-   [
-    2.0,
-    1.0
+    2.0
    ],
    [
     3.0,
     1.0
    ],
    [
-    0.0,
-    2.0
-   ],
-   [
-    1.0,
-    2.0
-   ],
-   [
-    2.0,
-    2.0
-   ],
-   [
     3.0,
-    2.0
-   ],
-   [
-    0.0,
     3.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    3.0,
+    0.0
+   ],
+   [
+    2.0,
+    0.0
    ],
    [
     1.0,
     3.0
    ],
    [
+    0.0,
+    2.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
     2.0,
     3.0
    ],
    [
-    3.0,
+    2.0,
+    1.0
+   ],
+   [
+    0.0,
     3.0
    ]
   ],
-  "layers": 1
+  "layers": 1,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py), annealed against the 4.0 single-layer cap"
+  }
  },
  "circuit": {
   "d_circ": {

@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[672,18,30]] 2BGA on PGL(2,7)",
  "code_type": "CSS",
  "n": 672,
@@ -6769,44 +6769,51 @@
    ]
   },
   "Z": {
-   "value": 34,
+   "value": 30,
    "confidence": "upper_bound",
    "witness": [
-    0,
+    7,
     9,
-    42,
-    67,
-    106,
-    123,
-    148,
-    228,
-    229,
-    233,
-    234,
+    16,
+    56,
+    69,
+    70,
+    99,
+    180,
+    224,
     235,
-    249,
-    261,
-    310,
-    318,
+    258,
+    282,
+    288,
+    296,
+    297,
+    298,
+    322,
     325,
-    326,
     336,
-    362,
-    453,
-    460,
-    480,
-    486,
-    503,
-    512,
-    550,
-    553,
-    557,
-    569,
-    605,
-    629,
-    632,
-    659
-   ]
+    359,
+    409,
+    467,
+    545,
+    568,
+    593,
+    603,
+    610,
+    627,
+    640,
+    655
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@brunosag"
+    ],
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 3 workers, 30 s",
+    "seeds": [
+     12
+    ]
+   }
   }
  },
  "family": "generalized-bicycle",
@@ -6819,6 +6826,6 @@
   "construction": "non-abelian 2BGA (Lin-Pryadko) on PGL(2,7) (order 336), n=2|G|=672; supports a=[7, 16, 331, 275], b=[121, 293, 291, 46] (element indices in the kit's BFS/regular enumeration); H_X=[L(a)|R(b)], H_Z=[R(b)^T|L(a)^T]",
   "model": "Claude Opus 4.8",
   "date": "2026-07-24",
-  "notes": "Found by a continual non-abelian 2BGA sweep; distance confirmed at 80M x 3 pd20 RIS (min held) before packaging."
+  "notes": "Found by a continual non-abelian 2BGA sweep; distance confirmed at 80M x 3 pd20 RIS (min held) before packaging. Distance revision 2026-12-01 (witness by @brunosag): Z side 34 -> 30 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 3 workers, seed 12)."
  }
 }

@@ -186,98 +186,30 @@
   "origin": "submission",
   "date": "2026-09-25",
   "model": "MiMo-V2.6-Flash",
-  "notes": "Checked against the board: exact_duplicate_of null, wl_equivalent_of null, dominated_by [] in 2D-local single x weight-8, board_advancing true. Checked, not equivalent to any existing entry."
+  "notes": "Checked against the board: exact_duplicate_of null, wl_equivalent_of null, dominated_by [] in 2D-local single x weight-8, board_advancing true. Checked, not equivalent to any existing entry. Layout replaced 2026-12-01 by @MathysRennela: 1 layer at interaction radius 4.0 replaces the 1-layer, radius None layout contributed by unknown."
  },
  "family": "other",
  "locality": {
   "coordinates": [
    [
-    0.0,
-    0.0
-   ],
-   [
-    1.0,
-    0.0
-   ],
-   [
-    2.0,
-    0.0
-   ],
-   [
-    3.0,
-    0.0
-   ],
-   [
     4.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0
-   ],
-   [
-    1.0,
-    1.0
-   ],
-   [
-    2.0,
-    1.0
-   ],
-   [
-    3.0,
-    1.0
-   ],
-   [
-    4.0,
-    1.0
-   ],
-   [
-    0.0,
-    2.0
-   ],
-   [
-    1.0,
-    2.0
-   ],
-   [
-    2.0,
-    2.0
-   ],
-   [
-    3.0,
-    2.0
-   ],
-   [
-    4.0,
-    2.0
-   ],
-   [
-    0.0,
-    3.0
-   ],
-   [
-    1.0,
-    3.0
-   ],
-   [
-    2.0,
-    3.0
-   ],
-   [
-    3.0,
-    3.0
-   ],
-   [
-    4.0,
-    3.0
-   ],
-   [
-    0.0,
     4.0
    ],
    [
-    1.0,
-    4.0
+    4.0,
+    3.0
+   ],
+   [
+    4.0,
+    2.0
+   ],
+   [
+    4.0,
+    1.0
+   ],
+   [
+    4.0,
+    0.0
    ],
    [
     2.0,
@@ -288,11 +220,87 @@
     4.0
    ],
    [
-    4.0,
+    1.0,
+    1.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    3.0,
+    3.0
+   ],
+   [
+    1.0,
     4.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    3.0,
+    0.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    0.0,
+    4.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.0
    ]
   ],
-  "layers": 1
+  "layers": 1,
+  "interaction_radius": 4.0,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "single-layer hinge annealing at a 4.0 interaction-radius cap, integer sites, one qubit per site, 60000 iterations over up to six restarts (the hinge cost of research/local2d/hinge_anneal.py at capacity 1, on research/local2d/fold_layout.py machinery)"
+  }
  },
  "circuit": {
   "d_circ": {
