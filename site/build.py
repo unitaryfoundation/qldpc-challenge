@@ -339,6 +339,27 @@ CLAUDE_MARK = (
 )
 
 
+def _svg_inner(svg):
+    return svg[svg.index(">") + 1 : svg.rindex("</svg>")]
+
+
+MARK_SPRITE = (
+    '<svg style="display:none" aria-hidden="true">'
+    f'<symbol id="mark-hex" viewBox="0 0 64 64">{_svg_inner(HEX_MARK)}</symbol>'
+    '<symbol id="mark-human" viewBox="0 0 16 16" fill="none" stroke="currentColor" '
+    'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'
+    f"{_svg_inner(HUMAN_MARK)}</symbol>"
+    f'<symbol id="mark-claude" viewBox="0 0 24 24">{_svg_inner(CLAUDE_MARK)}</symbol>'
+    "</svg>"
+)
+HEX_MARK_USE = '<svg class=hexmark width="15" height="15" aria-hidden="true"><use href="#mark-hex"/></svg>'
+HUMAN_MARK_USE = '<svg width="14" height="14" aria-hidden="true"><use href="#mark-human"/></svg>'
+CLAUDE_MARK_USE = (
+    '<svg class=modelicon width="15" height="15" role="img" aria-label="Claude">'
+    '<title>Claude</title><use href="#mark-claude"/></svg>'
+)
+
+
 # GitHub mark (official octocat silhouette), inherits the link color.
 GH_ICON = (
     '<svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" '
@@ -1580,7 +1601,7 @@ def head(title, rel="", page_properties=None):
             '700&display=swap" rel=stylesheet>',
             f'<link rel=stylesheet href="{rel}style.css">',
             plausible_snippet(page_properties),
-            "</head><body>",
+            f"</head><body>{MARK_SPRITE}",
         ]
     )
 
@@ -3762,7 +3783,7 @@ def detail_page(e):
     P.append(f"<div class=kv><b>construction</b> {mathfmt(pr.get('construction', ''))}</div>")
     model = _model_str(pr.get("model", ""))
     if model:
-        mark = f"{CLAUDE_MARK} " if model.startswith("Claude") else ""
+        mark = f"{CLAUDE_MARK_USE} " if model.startswith("Claude") else ""
         P.append(
             "<div class=kv><b>model</b> "
             f"<span class=modelmark>{mark}</span>{html.escape(model)} "
@@ -6351,7 +6372,7 @@ def board_table(entries, records, lrec=frozenset()):
             f"{'&#9733;' if fr else ''}</td>"
             f"<td class=codecell><span class=mono>[[{e['n']},{e['k']},{e['d']}]]</span>"
             + (
-                f'<span class=hexwrap title="submitted through the challenge; not a novelty claim">{HEX_MARK}</span>'
+                f'<span class=hexwrap title="submitted through the challenge; not a novelty claim">{HEX_MARK_USE}</span>'
                 if e["origin"] != "baseline"
                 else ""
             )
@@ -6430,11 +6451,11 @@ def board_table(entries, records, lrec=frozenset()):
             '<td class=model data-label="model">'
             + (
                 f'<span class=modelmark title="{html.escape(e["model"])}">'
-                f"{CLAUDE_MARK if e['model'].startswith('Claude') else ''}"
+                f"{CLAUDE_MARK_USE if e['model'].startswith('Claude') else ''}"
                 f"<span class=modelname>{models_compact(e['model'])}</span>"
                 f"</span>"
                 if e["model"]
-                else f'<span class=nomodel title="classical construction, no AI model">{HUMAN_MARK}</span>'
+                else f'<span class=nomodel title="classical construction, no AI model">{HUMAN_MARK_USE}</span>'
             )
             + "</td>"
             f'<td class=date data-label="date">{html.escape(e["date"]) if e["date"] else "&middot;"}</td></tr>'
@@ -6551,7 +6572,7 @@ def board_legend(asym=True):
         "partial certificate in certs/ (an ascending ladder of UNSAT "
         "verdicts that did not reach d &minus; 1); the gap is what could "
         "still fall</span>"
-        f'<span><span class=hexwrap style="margin-left:0">{HEX_MARK}</span> '
+        f'<span><span class=hexwrap style="margin-left:0">{HEX_MARK_USE}</span> '
         "submitted through the challenge (not a novelty claim; "
         "unmarked = literature baseline)</span>"
         '<span><span class=novelty style="margin-left:0">known params</span> '
