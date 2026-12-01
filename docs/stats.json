@@ -1,6 +1,6 @@
 {
-  "verified_codes": 4150,
-  "css_codes": 3683,
+  "verified_codes": 4154,
+  "css_codes": 3687,
   "stabilizer_codes": 467,
   "certified_exact": 2911,
   "tracks": 12,
@@ -8,31 +8,31 @@
   "best_geometric_efficiency": 1.8411,
   "provenance": {
     "no_match": 2704,
-    "literature": 493,
     "parameters_only": 437,
-    "not_derived": 49,
+    "literature": 493,
+    "not_derived": 53,
     "method": "isomorphism against the literature index",
     "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs"
   },
   "novelty": {
-    "unknown": 3063,
-    "known_parameters": 981,
+    "unknown": 3065,
+    "known_parameters": 983,
     "new_parameters": 106
   },
-  "novelty_audited": 1087,
+  "novelty_audited": 1089,
   "board_screen": {
-    "not_screened": 1255,
-    "distinct": 2391,
     "review": 37,
+    "distinct": 2391,
+    "not_screened": 1259,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
     "caveat": "distinct means not permutation-equivalent to any seeded or literature entry on this board, not that the code is unpublished; review is a flag, not a verdict; nothing here is a novelty claim"
   },
   "family_concentration": {
     "global": {
-      "records": 1759,
+      "records": 1763,
       "families": 17,
-      "untagged": 478,
+      "untagged": 480,
       "untagged_share": 0.272,
       "top": [
         {
@@ -47,7 +47,7 @@
         }
       ],
       "top1_share": 0.293,
-      "top2_share": 0.4,
+      "top2_share": 0.399,
       "hhi": 0.116
     },
     "cells": {
@@ -415,9 +415,9 @@
         "moved": false
       },
       "unrestricted~weight-any": {
-        "records": 1759,
+        "records": 1763,
         "families": 17,
-        "untagged": 478,
+        "untagged": 480,
         "untagged_share": 0.272,
         "top": [
           {
@@ -432,9 +432,9 @@
           }
         ],
         "top1_share": 0.293,
-        "top2_share": 0.4,
+        "top2_share": 0.399,
         "hhi": 0.116,
-        "members": 3683,
+        "members": 3687,
         "leader": {
           "slug": "674-170-72",
           "family": "generalized-bicycle",
