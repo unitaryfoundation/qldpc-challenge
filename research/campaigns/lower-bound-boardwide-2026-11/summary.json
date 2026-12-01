@@ -1,4 +1,7 @@
 {
+ "summary_version": 1,
+ "status": "completed",
+ "experiments": [],
  "campaign_id": "lower-bound-boardwide-2026-11",
  "campaign_name": "Board-wide lower-bound (exact distance) campaign",
  "date": "2026-11-30",
