@@ -567,3 +567,117 @@ def test_orbit_fold_stage_ordering():
 
     print(f"\n{'ALL PASS' if not _fail else 'FAILURES: ' + ', '.join(_fail)}")
     assert not _fail, _fail
+
+
+def _deleted_qubit_fixture_doc(claim, q=5):
+    """The synthetic circulant GB code of _synthetic_gb_matrices with qubit q
+    deleted and every check through it dropped. Each dropped check, cut down
+    to the remaining qubits, is a logical of weight 5 (check weight 6, minus
+    the deleted qubit). Inline symbols, not a board file (see
+    _synthetic_gb_doc)."""
+    HX, HZ = _synthetic_gb_matrices()
+    keep = [c for c in range(HX.shape[1]) if c != q]
+    HX, HZ = HX[HX[:, q] == 0][:, keep], HZ[HZ[:, q] == 0][:, keep]
+    n = HX.shape[1]
+    k = n - gf2.rank(HX) - gf2.rank(HZ)
+    sup = lambda M: [sorted(int(j) for j in np.nonzero(r)[0]) for r in M]
+    one = lambda v: sorted(int(j) for j in np.nonzero(v)[0])
+    vx, _ = _heavy_logical(HX, HZ, n, target=max(claim, 4), seed=1)
+    vz, _ = _heavy_logical(HZ, HX, n, target=max(claim, 4), seed=2)
+    return {
+        "schema_version": "0.2",
+        "name": f"[[{n},{k},{claim}]] synthetic deleted-qubit GB test fixture",
+        "code_type": "CSS",
+        "n": n,
+        "k": k,
+        "checks": {"X": sup(HX), "Z": sup(HZ)},
+        "distance": {
+            "d": claim,
+            "X": {"value": claim, "confidence": "upper_bound", "witness": one(vx)},
+            "Z": {"value": claim, "confidence": "upper_bound", "witness": one(vz)},
+        },
+        "provenance": {"authors": ["@test"], "construction": "test fixture", "date": "2026-01-01"},
+        "family": "other",
+    }
+
+
+@pytest.mark.usefixtures("board_memo")
+def test_stabilizer_word_stage_ordering():
+    """Stage 0 (stabilizer words) runs first, needs no accelerator, and
+    short-circuits ONLY on a validated hit.
+
+      * deleted-qubit code claiming more than (check weight - 1) -> refuted at
+        stage 0 by a dropped check, and nothing else runs;
+      * deleted-qubit code with a claim nothing can beat -> stage 0 proposes
+        its words, none is lighter, and the FULL battery still runs, because
+        a miss proves nothing;
+      * intact circulant code, and a code with no shift at all -> stage 0
+        proposes nothing and is left out of the method list.
+    """
+    import shutil
+    import subprocess
+    import tempfile
+
+    def gate_receipt(doc=None, src=None):
+        dst = os.path.join(ROOT, "codes", "zz-stabword-probe.json")
+        if doc is not None:
+            with open(dst, "w") as f:
+                json.dump(doc, f)
+        else:
+            shutil.copy(os.path.join(ROOT, src), dst)
+        try:
+            with tempfile.TemporaryDirectory() as rd:
+                subprocess.run(
+                    [
+                        sys.executable,
+                        os.path.join(ROOT, "verify", "gate_changed.py"),
+                        "--seed",
+                        "0",
+                        "--receipt-dir",
+                        rd,
+                        dst,
+                    ],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                rp = os.path.join(rd, "zz-stabword-probe.json")
+                if not os.path.exists(rp):
+                    return None
+                return json.load(open(rp))["trusted_validation"]["distance_gate"]
+        finally:
+            if os.path.exists(dst):
+                os.remove(dst)
+
+    g = gate_receipt(doc=_deleted_qubit_fixture_doc(claim=8))
+    check("deleted-qubit fixture produced a receipt", g is not None)
+    if g is not None:
+        check("over-claimed deleted-qubit code is refuted", bool(g["refuted"]))
+        check("stage 0 hit short-circuits the battery", g.get("short_circuited_by") == "stabilizer-word")
+        check("only the stabilizer-word mechanism ran", list(g["methods"]) == ["stabilizer-word"])
+        check("candidate words were proposed", g["stabilizer_words"] > 0)
+        check("no general trials were spent", g["trials"] == 0 and not g["seeds"])
+        check("no structural or fold search was spent", g["structural_trials"] == 0 and g["fold_partitions"] == 0)
+
+    g = gate_receipt(doc=_deleted_qubit_fixture_doc(claim=1))
+    check("un-beatable deleted-qubit fixture produced a receipt", g is not None)
+    if g is not None:
+        check("un-beatable deleted-qubit code is not refuted", not g["refuted"])
+        check("stage 0 ran on it", "stabilizer-word" in g["methods"] and g["stabilizer_words"] > 0)
+        check("a stage 0 MISS still pays the full battery", any(m.startswith("RIS#") for m in g["methods"]))
+        check("no short circuit on a miss", g.get("short_circuited_by") is None)
+
+    g = gate_receipt(doc=_synthetic_gb_doc(claim=1))
+    if g is not None:
+        check("intact circulant code proposes no stabilizer word", "stabilizer-word" not in g["methods"])
+        check("stabilizer words are zero for it", g["stabilizer_words"] == 0)
+
+    g = gate_receipt(src=os.path.join("verify", "fixtures", "72-6-6.json"))
+    if g is not None:
+        check("code without a shift proposes no stabilizer word", "stabilizer-word" not in g["methods"])
+        check("stabilizer words are zero for it", g["stabilizer_words"] == 0)
+        check("its battery runs immediately", any(m.startswith("RIS#") for m in g["methods"]))
+
+    print(f"\n{'ALL PASS' if not _fail else 'FAILURES: ' + ', '.join(_fail)}")
+    assert not _fail, _fail

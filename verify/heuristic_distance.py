@@ -993,6 +993,202 @@ def orbit_fold_refute(doc, seed=0, trials=300, max_seconds=60.0):
     return False, None, None, res["partitions"]
 
 
+# Stabilizer words of a deleted-qubit code.
+#
+# The shape: take a code whose check matrices are closed under a block-cyclic
+# shift (qubit = block * L + position, the shift moves every position by one),
+# delete a qubit, and DROP every check that touched it instead of restricting
+# it. Each dropped check r, cut down to the remaining qubits, is then a
+# logical operator of weight |r| - 1 of its own type: it still commutes with
+# every surviving check of the other type (they are rows of the original
+# matrix that avoid the deleted qubit, so their overlap with r is unchanged),
+# and nothing forces it back into the surviving row space. A random search
+# has no reason to find it, because it is one word among astronomically many
+# of that weight: on three board entries of this shape 0.05 to 2 billion
+# trials per side had left the claim 6 to 10 above it.
+#
+# What is done here: propose, never decide. The original ("parent") rows are
+# rebuilt from the surviving ones by guessing where the deleted qubits sat
+# and closing the rows of the commonest weight under the shift; every rebuilt
+# row that is not a surviving row, cut down to the surviving qubits, is a
+# candidate. A candidate counts only if _valid_logical confirms it on the
+# submitted matrices, so a wrong guess about the shape costs time and can
+# never produce a refutation. The guesses are ranked by a set-hash of the
+# row supports (fixed weights, so the run is deterministic); a hash collision
+# can only mis-rank a guess.
+#
+# What it does not see: more than STABWORD_MAX_DELETED deleted qubits, a
+# parent whose shift is not the block shift in the submitted qubit order
+# (interleaved layouts, two-dimensional shifts), and any code that restricted
+# its checks instead of dropping them (there the dropped-row candidates are
+# surviving rows and nothing is proposed). A miss proves nothing.
+STABWORD_MAX_DELETED = 3  # deleted qubits tried
+STABWORD_BREAKS = 8  # columns considered as "just before a deleted qubit"
+STABWORD_MIN_SIGNAL = 0.3  # share of rows the plain shift maps onto rows, to look at all
+STABWORD_MIN_SCORE = 0.75  # share of rows a guessed parent shift maps onto rows, to rebuild
+STABWORD_BLOCKS = (1, 2, 3, 4, 6, 8)  # block counts tried
+STABWORD_CONFIGS = 4  # best guesses rebuilt
+STABWORD_MAX_CHECKED = 64  # candidates below the claim validated per side
+_STABWORD_HASH_SEED = 0x57AB
+
+
+def _padded_supports(M, n):
+    """Row supports of M as one (rows, max weight) array, padded with column n."""
+    sups = [np.flatnonzero(r) for r in M]
+    wmax = max((len(s) for s in sups), default=0)
+    S = np.full((len(sups), max(1, wmax)), n, dtype=np.int64)
+    for i, s in enumerate(sups):
+        S[i, : len(s)] = s
+    return S, sups
+
+
+def _set_keys(S, colweights):
+    """One 64-bit key per row: the wrapping sum of its columns' weights."""
+    return colweights[S].sum(axis=1, dtype=np.uint64)
+
+
+def _stabword_colmap(n, ins):
+    """Parent column of every surviving column when one deleted column is put
+    back right after each surviving column in ``ins``; also the parent indices
+    of the columns put back."""
+    ins = np.array(sorted(ins), dtype=np.int64)
+    cols = np.arange(n, dtype=np.int64) + np.searchsorted(ins, np.arange(n), side="left")
+    deleted = np.array([int(b) + 1 + i for i, b in enumerate(ins)], dtype=np.int64)
+    return cols, deleted
+
+
+def _block_shift(N, L):
+    idx = np.arange(N, dtype=np.int64)
+    return (idx // L) * L + (idx % L + 1) % L
+
+
+def _stabword_configs(pads, n):
+    """Guesses (score, deleted count, blocks, insertion columns), best first,
+    for where deleted qubits sat and how many blocks the parent has."""
+    rng = np.random.default_rng(_STABWORD_HASH_SEED)
+    weights = rng.integers(1, 2**62, size=n + STABWORD_MAX_DELETED + 1, dtype=np.uint64)
+    # the plain shift c -> c + 1 on the surviving columns: where does it fail?
+    cw = np.concatenate([weights[:n], np.zeros(1, dtype=np.uint64)])
+    cnt = np.zeros(n + 1, dtype=np.int64)
+    frac = 0.0
+    for S, _ in pads:
+        if not len(S):
+            continue
+        keys = _set_keys(S, cw)
+        shifted = np.where(S < n, (S + 1) % n, n)
+        hit = np.isin(_set_keys(shifted, cw), keys)
+        frac = max(frac, float(hit.mean()))
+        np.add.at(cnt, S[~hit].ravel(), 1)
+    if frac < STABWORD_MIN_SIGNAL:
+        return []
+    cnt = cnt[:n]
+    breaks = [int(c) for c in np.argsort(-cnt, kind="stable")[:STABWORD_BREAKS] if cnt[c] > 0]
+    total = sum(len(S) for S, _ in pads)
+    configs = []
+    for e in range(STABWORD_MAX_DELETED + 1):
+        for ins in itertools.combinations(sorted(breaks), e):
+            N = n + e
+            cols, _ = _stabword_colmap(n, ins)
+            cols_ext = np.concatenate([cols, [N]])
+            pw = np.concatenate([weights[:N], np.zeros(1, dtype=np.uint64)])
+            for b in STABWORD_BLOCKS:
+                if N % b or N // b < 3:
+                    continue
+                sh_ext = np.concatenate([_block_shift(N, N // b), [N]])
+                hit = 0
+                for S, _ in pads:
+                    if not len(S):
+                        continue
+                    P = cols_ext[S]
+                    hit += int(np.isin(_set_keys(sh_ext[P], pw), _set_keys(P, pw)).sum())
+                configs.append((hit / max(1, total), -e, b, ins))
+    configs.sort(reverse=True)
+    return [c for c in configs[:STABWORD_CONFIGS] if c[0] >= STABWORD_MIN_SCORE]
+
+
+def _stabword_candidates(sups, n, cols, N, L):
+    """Rebuilt parent rows that are not surviving rows, cut down to the
+    surviving columns, as sorted tuples of surviving column indices."""
+    weights = [len(s) for s in sups]
+    if not weights:
+        return set()
+    counts = {}
+    for w in weights:
+        counts[w] = counts.get(w, 0) + 1
+    modal = max(counts, key=lambda w: (counts[w], -w))
+    sh = _block_shift(N, L)
+    to_child = -np.ones(N, dtype=np.int64)
+    to_child[cols] = np.arange(n)
+    child_rows = {tuple(int(c) for c in s) for s in sups}
+    seen, out = set(), set()
+    for s in sups:
+        if len(s) != modal:
+            continue
+        p = np.sort(cols[s])
+        if tuple(p) in seen:
+            continue
+        if len(seen) + L > 2 * N:  # not a few shift orbits: this guess is wrong
+            return set()
+        for _ in range(L):
+            t = tuple(int(c) for c in p)
+            if t in seen:
+                break
+            seen.add(t)
+            y = to_child[p]
+            y = tuple(sorted(int(c) for c in y[y >= 0]))
+            if y and y not in child_rows:
+                out.add(y)
+            p = np.sort(sh[p])
+    return out
+
+
+def dropped_check_words(HX, HZ, n):
+    """Candidate stabilizer words per side, lightest first: {"X": [...], "Z": [...]},
+    each a sorted list of qubit indices. Proposals only; see the comment above."""
+    pads = [_padded_supports(HX, n), _padded_supports(HZ, n)]
+    words = {"X": set(), "Z": set()}
+    for _, neg_e, b, ins in _stabword_configs(pads, n):
+        N = n - neg_e
+        cols, _ = _stabword_colmap(n, ins)
+        for side, (_, sups) in zip(("X", "Z"), pads):
+            words[side] |= _stabword_candidates(sups, n, cols, N, N // b)
+    return {side: sorted(ws, key=lambda y: (len(y), y)) for side, ws in words.items()}
+
+
+def stabilizer_word_refute(doc):
+    """Gate mechanism in the refute_check tuple shape: (refuted, d_found,
+    witness, searched). ``searched`` is the number of candidate words the
+    rebuilt parent proposed; 0 means the code does not have the deleted-qubit
+    shape (or is a general stabilizer code) and nothing ran, so the caller
+    leaves the mechanism out of its method list. Deterministic: no seed.
+    """
+    n = doc["n"]
+    claimed = int(doc["distance"]["d"])
+    if _is_stabilizer(doc):
+        return False, None, None, 0
+    HX = _matrix(doc["checks"]["X"], n)
+    HZ = _matrix(doc["checks"]["Z"], n)
+    words = dropped_check_words(HX, HZ, n)
+    searched = len(words["X"]) + len(words["Z"])
+    best = None
+    for side, own, opp in (("X", HX, HZ), ("Z", HZ, HX)):
+        checked = 0
+        for sup in words[side]:
+            if len(sup) >= claimed or (best is not None and len(sup) >= best[0]):
+                break
+            if checked >= STABWORD_MAX_CHECKED:
+                break
+            checked += 1
+            v = np.zeros(n, dtype=np.int8)
+            v[list(sup)] = 1
+            if _valid_logical(v, opp, own):
+                best = (len(sup), list(sup))
+                break
+    if best is not None:
+        return True, best[0], best[1], searched
+    return False, None, None, searched
+
+
 def _merge_fold(sides, res, n):
     """Fold results into estimate()'s ``sides`` (min per side, witness recorded)."""
     for side in ("X", "Z", "P"):
