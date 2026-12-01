@@ -1,0 +1,69 @@
+{
+ "campaign_id": "lower-bound-boardwide-2026-11",
+ "campaign_name": "Board-wide lower-bound (exact distance) campaign",
+ "date": "2026-11-30",
+ "head": "27a05f6ec9c3e63d809b4bb238ea87cea79f7273",
+ "attempts": {
+  "total": 2051,
+  "by_outcome": {
+   "exact": 1533,
+   "timeout": 26,
+   "partial": 429,
+   "error": 63
+  },
+  "by_band": {
+   "A": {
+    "exact": 1316,
+    "timeout": 23,
+    "partial": 73
+   },
+   "B": {
+    "exact": 55,
+    "partial": 37,
+    "timeout": 1
+   },
+   "C": {
+    "exact": 51,
+    "partial": 45
+   },
+   "D": {
+    "partial": 209,
+    "exact": 7
+   },
+   "P": {
+    "exact": 71,
+    "partial": 58,
+    "timeout": 2,
+    "error": 57
+   },
+   "None": {
+    "exact": 33,
+    "error": 6,
+    "partial": 7
+   }
+  },
+  "by_backend": {
+   "null": 103,
+   "sat": 666,
+   "tropidist": 739,
+   "qedist": 543
+  },
+  "raised_bounds": 150
+ },
+ "certificates": {
+  "total": 4090,
+  "exact": 3134,
+  "partial": 956,
+  "solver": 3389,
+  "proof_log": 698,
+  "formal": 3
+ },
+ "queue": {
+  "upper_bound_entries": 988,
+  "records": 617,
+  "d1_placeholders_skipped": 32,
+  "certifiable_remaining": 0
+ },
+ "trivial_minted_this_round": 30,
+ "notes": "Weak bounds (d>=3 where possible, d>=2 trivial) are first-class outcomes. d=1 placeholders are skipped (no W=d-1 to certify). check_certs.py passes."
+}

@@ -1,0 +1,38 @@
+{
+ "d": 36,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[994,142,36]] 6x14 zero-accidental-c6 pair-partition CPM CSS, w=8, P=71",
+ "sides": {
+  "X": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 36
+  },
+  "Z": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 36
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "6d10441246fe90836243d616a2a8a76fcfaee1f40f97527a453a373e9a041b08",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+ }
+}
