@@ -76,17 +76,16 @@ on:
     - cron: "0 8 * * 1"
   workflow_dispatch: {}
 
-# Superseded pull-request runs are cancelled rather than queued (issue #7800).
-# A second push no longer waits behind a run that is about to be superseded,
-# which could take an hour for a large submission. Cancellation costs the
-# cancelled run's search, but a cancelled run stores no verdict, so the
-# replacement run re-runs everything the cancelled run would have attested
-# to; the verdict cache only skips a run when an earlier one already passed
-# on these exact bytes, so a failure is never skipped past. Push-to-main,
-# scheduled and dispatched runs are never cancelled.
-concurrency:
-  group: verify-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+# Superseded runs of the `verify` job queue rather than cancel (issue #2615).
+# Cancelling `verify` threw away a gate that was about to come back clean
+# whenever a push touched only a note or the PR body, and the replacement run
+# paid the whole search again from a fresh seed, which the search cache cannot
+# help with because a clean result is never stored. The `verify` job instead
+# exits early below when nothing the gate reads has changed since a run that
+# already passed on these bytes (a re-push of identical gated bytes after the
+# earlier run completed). Cheap / pure-delay jobs (`ris-compile`, `self-tests`,
+# `compat-sweep`) use job-level `cancel-in-progress: true` on pull_request
+# events so superseded runs do not queue behind stale shards (issue #7800).
 
 jobs:
   # Compile-only coverage for the optional CUDA accelerator.  This deliberately
@@ -102,6 +101,9 @@ jobs:
   # and whose default Python 3.14 has no pycryptosat wheel, so every run on
   # main and on PRs failed before any entry was checked.
   ris-compile:
+    concurrency:
+      group: verify-ris-compile-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -137,6 +139,9 @@ jobs:
         run: nvcc -O3 -arch=sm_75 -c verify/ris_gpu.cu -o /dev/null
 
   verify:
+    concurrency:
+      group: verify-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     # 90 min fast-pass cap (gate_changed.FAST_SECONDS) + ~30 min of fixed steps
     # + margin. Hitting this means a hang or a bug, not a large code.
@@ -199,6 +204,7 @@ jobs:
           } | sha256sum | cut -c1-32 )
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
           echo "gated-tree digest $digest"
+          echo "Concurrency policy: \`verify\` queues behind any in-flight run on this PR and exits early if the gated-tree digest already passed (#2615); \`ris-compile\`, \`self-tests\`, and \`compat-sweep\` cancel superseded PR runs (#7800)." >> "$GITHUB_STEP_SUMMARY"
       - name: look for a passing verdict on these bytes
         if: github.event_name == 'pull_request'
         id: verdict
@@ -892,6 +898,9 @@ jobs:
   # did; the trusted tree judges entries, not tests. verify/test_data_surface.py
   # and verify/test_workflow_paths.py read this job back.
   self-tests:
+    concurrency:
+      group: verify-self-tests-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -1014,6 +1023,9 @@ jobs:
   # conditions and this script back.
   compat-sweep:
     if: github.event_name == 'pull_request'
+    concurrency:
+      group: verify-compat-sweep-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
