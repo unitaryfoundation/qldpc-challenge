@@ -1,0 +1,231 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>[[150,30,8]] · QEC Challenge</title><link rel=icon type="image/svg+xml" href="../favicon.svg"><link rel=preconnect href="https://fonts.googleapis.com"><link rel=preconnect href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel=stylesheet><link rel=stylesheet href="../style.css"><!-- Privacy-friendly analytics by Plausible --><script async src="https://plausible.io/js/pa-BZqEmTRv5VBwv3HYwVpoB.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({"customProperties":{"code_family":"pair-partition-cpm","code_origin":"submission","code_tier":"ub","locality_class":"unrestricted","page_type":"code_detail","weight_class":"weight-6"},"fileDownloads":true,"outboundLinks":true})</script></head><body>
+<div class=wrap>
+<a class=back href="../">&larr; back to the board</a>
+<div class=codehead><span class="mono big">[[150,30,8]]</span> <span class="b ivl" title="proven lower bound: a solver showed no logical lighter than 2 exists on any side (a partial certificate in certs/), while the witness gives the upper bound">2 &le; d &le;</span></div>
+<div class=params>
+<div class=cell title="physical qubits"><div class=l>n</div><div class=v>150</div></div>
+<div class=cell title="logical qubits"><div class=l>k</div><div class=v>30</div></div>
+<div class=cell title="distance (smallest undetectable error)"><div class=l>d</div><div class=v>8</div></div>
+<div class=cell title="operational efficiency (BPT ratio), compared within a track at comparable n"><div class=l>kd&sup2;/n</div><div class=v>12.8</div></div>
+<div class=cell title="max check weight"><div class=l>w</div><div class=v>6</div></div>
+<div class=cell title="distance asymmetry max(d_X,d_Z)/min(d_X,d_Z): 1 = both Pauli types equally protected; larger = one side protected further, which biased-noise hardware and erasure decoding can exploit"><div class=l>X/Z</div><div class=v>1</div></div>
+</div>
+<section class=blk><h3>Share this result</h3><div class=share><button class=sharebtn type=button data-copy="https://unitaryfoundation.github.io/qldpc-challenge/codes/150-30-8.html" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg></button><a class=sharebtn href="https://twitter.com/intent/tweet?text=%5B%5B150%2C30%2C8%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge&amp;url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/150-30-8.html" target=_blank rel=noopener aria-label="Post on X" title="Post on X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class=sharebtn href="https://bsky.app/intent/compose?text=%5B%5B150%2C30%2C8%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge%20https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/150-30-8.html" target=_blank rel=noopener aria-label="Share on Bluesky" title="Bluesky"><svg viewBox="0 0 568 501" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M123.121 33.664C188.241 82.553 258.281 181.68 284 234.873c25.719-53.193 95.759-152.32 160.879-201.21C491.866-1.611 568-28.906 568 57.947c0 17.346-9.945 145.713-15.778 166.555-20.275 72.453-94.155 90.933-159.875 79.748C507.222 323.8 536.444 388.56 473.333 453.32c-119.86 122.992-172.272-30.859-185.702-70.281-2.462-7.227-3.614-10.608-3.631-7.733-.017-2.875-1.169.506-3.631 7.733-13.43 39.422-65.842 193.273-185.702 70.281-63.111-64.76-33.889-129.52 80.986-149.071-65.72 11.185-139.6-7.295-159.875-79.748C9.945 203.66 0 75.293 0 57.947 0-28.906 76.135-1.611 123.121 33.664Z"/></svg></a><a class=sharebtn href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/150-30-8.html" target=_blank rel=noopener aria-label="Share on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a></div></section>
+<section class=blk><h3>Distance</h3>
+<div class=kv><b>X/Z asymmetry</b> 1 &middot; 2 &le; d_X &le; 8, 2 &le; d_Z &le; 8 &middot; w_X = 6, w_Z = 6 <span class=claimed>(max(d_X,d_Z)/min(d_X,d_Z); each side carries its own earned tier: = certified exact, &le; witness upper bound)</span></div>
+<div class=kv><b>d_X</b> 8 &middot; witness weight 8 (claimed upper_bound)</div>
+<details><summary>witness operator (support, 8 qubits)</summary><div class=wit>[0, 21, 26, 62, 89, 92, 96, 136]</div></details>
+<div class=kv><b>d_Z</b> 8 &middot; witness weight 8 (claimed upper_bound)</div>
+<details><summary>witness operator (support, 8 qubits)</summary><div class=wit>[2, 19, 21, 76, 77, 120, 135, 136]</div></details>
+<div class=kv><b>certificate</b> <span class=cert-ok>partial, 2 &le; d &le; 8</span> &middot; linear algebra (weight-one logical check) &middot; level solver <span class=claimed>(a proven lower bound below the witnessed upper bound: no logical lighter than the bound exists on either side; the gap is what is still unproven)</span></div><div class=kv style="color:var(--mut)">X: W=1 UNSAT (d_X &ge; 2); Z: W=1 UNSAT (d_Z &ge; 2)</div>
+</section>
+
+<section class=blk><h3>Diagnostics</h3>
+<div class=kv style="color:var(--mut)">computed by the verifier from the parity checks, the layout, and the stored witnesses; shown as evidence, not used for ranking</div>
+<div class=kv title="Tanner-graph girth: the shortest cycle in the check/qubit graph a decoder runs on, per side (H_X detects Z errors, H_Z detects X errors). Longer is friendlier to belief propagation. A diagnostic computed by the verifier from H, never a ranking axis."><b>girth</b> H_X 6 &middot; H_Z 6 <span class=claimed>(shortest cycle of each side&rsquo;s Tanner graph; longer is friendlier to belief propagation)</span></div>
+<div class=kv title="row weights of each side, min to max with the mean"><b>check weights</b> H_X 6 &middot; H_Z 6</div>
+<div class=kv title="column weights of each side: how many checks of that type touch a qubit, min to max with the mean"><b>qubit degrees</b> H_X 2&ndash;3 (mean 2.4) &middot; H_Z 2&ndash;3 (mean 2.4)</div>
+<div class=kv title="(a,b) trapping sets: connected sets of a qubits whose error pattern has syndrome weight b; small b at small a is what stalls iterative decoders. Shown: the smallest b at each size and how many sets reach it, sizes up to 3 within the verifier&#x27;s cost cap."><b>trapping sets H_X</b> (1,2)×90 (2,2)×195 (3,1)×30 <span class=claimed>(smallest syndrome weight at each size, connected sets of up to 3 qubits)</span></div>
+<details><summary>full (size, syndrome weight): count census for H_X</summary><div class=wit>(1,2): 90
+(1,3): 60
+(2,2): 195
+(2,3): 510
+(2,4): 195
+(3,1): 30
+(3,2): 435
+(3,3): 2475
+(3,4): 2985
+(3,5): 1275
+(3,6): 510
+(3,7): 90</div></details>
+<div class=kv title="(a,b) trapping sets: connected sets of a qubits whose error pattern has syndrome weight b; small b at small a is what stalls iterative decoders. Shown: the smallest b at each size and how many sets reach it, sizes up to 3 within the verifier&#x27;s cost cap."><b>trapping sets H_Z</b> (1,2)×90 (2,2)×195 (3,1)×30 <span class=claimed>(smallest syndrome weight at each size, connected sets of up to 3 qubits)</span></div>
+<details><summary>full (size, syndrome weight): count census for H_Z</summary><div class=wit>(1,2): 90
+(1,3): 60
+(2,2): 195
+(2,3): 510
+(2,4): 195
+(3,1): 30
+(3,2): 435
+(3,3): 2475
+(3,4): 2985
+(3,5): 1275
+(3,6): 510
+(3,7): 90</div></details>
+</section>
+<section class=blk><h3>Circuit tier</h3>
+<div class=kv style="color:var(--mut)">syndrome-extraction memory circuits committed under <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/circuits/150-30-8">circuits/150-30-8/</a> &middot; canonical noise recipe, 8 rounds, stim 1.16.0</div>
+<div class=kv style="color:var(--mut)">circuit contributed by <a href="https://github.com/brunosag">@brunosag</a> &middot; Template-level SAT schedule (exact hook-cost clauses, XOR commutation parity, column conflicts), flags on the rows with no admissible bare order; d_circ certified exact on both bases with tropidist (arXiv:2611.08247) &middot; 2026-12-01</div>
+<div class=kv title="schedule of the committed memory circuits, computed at build time and never ranked: qubits is every qubit the circuit addresses (data, ancilla, and flag), layers is the number of TICK-delimited parallel gate layers in the whole memory experiment, layers per round divides the layers between the data preparation and the final readout by the rounds, 2q layers and 2q gates per round are the two-qubit-gate layers and gates of one extraction round, 2q gates per layer is their mean over the two-qubit layers (the parallelism), and qubit-layers is qubits times layers, a spacetime volume"><b>schedule</b> <span class=claimed>(computed from the committed circuits; displayed, never ranked)</span></div><table class="lerpts sched"><thead><tr><th>basis</th><th>qubits</th><th>layers</th><th>layers / round</th><th>2q layers / round</th><th>2q gates / round</th><th>2q gates / layer</th><th>qubit-layers</th></tr></thead><tbody><tr><td>X, Z</td><td class=num>300</td><td class=num>90</td><td class=num>11</td><td class=num>9</td><td class=num>780</td><td class=num>86.7</td><td class=num>27,000</td></tr></tbody></table>
+<div class=kv><b>d_circ</b> &le; 8 <span class=claimed>(min over bases; penalty-only, each basis clamped to the distance of the logical it protects, so the min is &le; d)</span> &middot; 11 layers per round <span class=claimed>(the deeper basis; computed, never ranked)</span></div>
+<div class=kv><b>d_circ^X</b> 8 &middot; fault-set witness of 8 mechanisms (claimed upper_bound)</div>
+<details><summary>witness fault set (mechanism indices in the DEM derived from the committed .stim, 8)</summary><div class=wit>[37956, 37960, 38029, 38030, 38034, 38035, 38040, 38098]</div></details>
+<div class=kv><b>d_circ^Z</b> 8 &middot; fault-set witness of 8 mechanisms (claimed upper_bound)</div>
+<details><summary>witness fault set (mechanism indices in the DEM derived from the committed .stim, 8)</summary><div class=wit>[37744, 37746, 37870, 37871, 37874, 37875, 37894, 37897]</div></details>
+<div class=kv style="color:var(--mut)">no measured logical error rate yet; d_circ is a floor, and the measured tier records the prefactor it cannot see</div>
+</section>
+<section class=blk><h3>Construction &amp; provenance</h3>
+<div class=kv><b>authors</b> <a href="https://github.com/brunosag">@brunosag</a></div>
+<div class=kv><b>provenance</b> submitted through the challenge</div>
+<div class=kv><b>novelty</b> novelty not audited</div>
+<div class=kv><b>construction</b> Pair-partition CPM lift (Okada-Kasai, arXiv:2607.14091) of a sparse 4x10 base template over Z_15; exact d=(8,8) certified by zero-symmetry connected-circuit search.</div>
+<div class=kv><b>model</b> <span class=modelmark></span>GPT-6.2 Astra / Claude Opus 5.5 <span class=claimed>(claimed, not verified)</span></div>
+<div class=kv><b>harness</b> T3 Code <span class=claimed>(claimed, not verified)</span></div>
+<div class=kv><b>date</b> 2026-11-30</div>
+<div class=kv><b>family</b> pair-partition CPM <span class=claimed>(a tag, not a ranking)</span></div>
+<div class=kv><b>locality</b> unrestricted <span class=claimed>(computed from the layout)</span></div>
+<div class=kv><b>weight class</b> weight ≤ 6 <span class=claimed>(computed)</span></div>
+</section>
+<section class=blk><h3>How this code was found</h3><div class=kv style="color:var(--mut)">the research note submitted with this code &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/150-30-8.md">raw markdown</a> &middot; <a href="../research-log.html">all notes</a></div><div class=notebody><h3>[[150,30,8]] weight-6 pair-partition CPM code with an exact circuit distance of 8</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Cell <code>unrestricted / weight &lt;= 6</code>, small $n$. At $n \le 200$ the nearest weight-6 entries with $d = 8$ were $[\![120,24,8]\!]$ (<code>codes/120-24-8-b.json</code>) and $[\![156,27,8]\!]$ (<code>codes/156-27-8.json</code>), which this code dominates. A $4 \times 10$ pair-partition template of design rate $1 - 8/10 = 1/5$ lifted over $\mathbb{Z}_{15}$ gives $n = 150$, $k = 30$; the question was whether a lift keeps $d = 8$. It does, so the code extends the frontier with $kd^2/n = 12.80$ and 30 logical qubits. The second aim was a memory circuit whose fault distance is provably $d$, not only witnessed.</p>
+<h4>What was searched</h4>
+<p>Random $4 \times 10$ templates and pair partitions, screened by lifting over $\mathbb{Z}_{101}$ and rejecting any with a light logical, then every voltage class over $\mathbb{Z}_{10}$ to $\mathbb{Z}_{15}$ evaluated exactly with the translation symmetry. The same $4 \times 10$ template class gave $[\![100,20,7]\!]$ over $\mathbb{Z}_{10}$ and $[\![120,24,8]\!]$ over $\mathbb{Z}_{12}$.</p>
+<h4>Evidence trail</h4>
+<ul>
+<li>Exact distance $(d_X, d_Z) = (8, 8)$ by two independent exhaustive searches: a symmetry-reduced C connected-support search, and a pure-Python one with no symmetry and no shared code (187753 and 126797 nodes per sector, under 1 s). A minimum-weight logical is a circuit of the check kernel, so growing a support through violated checks reaches every one.</li>
+<li><code>qldpc submit</code>: 20000 RIS trials and a 2,000,000-trial accelerator pass per side found nothing below 8.</li>
+<li>The <code>distance</code> block stays <code>upper_bound</code>, as the schema requires; <code>certs/150-30-8.json</code> carries the trivial bound $d \ge 2$.</li>
+</ul>
+<h4>Circuit tier</h4>
+<p><code>circuits/150-30-8/</code> is an interleaved memory experiment with $d_{\text{circ}} = 8$ on both bases, proved exact by tropidist (github.com/Fanerst/tropidist @ b03ec2d, arXiv:2611.08247): no undetected logical fault set of weight 7 or less exists in either committed detector error model (sector reduction and round collapse, under 5 s per basis; <code>research/audits/circuit_distance_bounds.py</code> reproduces it). Each of the 8 rounds is a reset layer, 9 CX layers and a measurement layer, on 300 qubits: 150 data, 120 check ancillas, 30 flags. X and Z checks share the CX layers, and every lifted check of a template row uses one CNOT order:</p>
+<p>| Row | L0 | L1 | L2 | L3 | L4 | L5 | L6 | L7 | L8 | |---|---|---|---|---|---|---|---|---|---| | X0 | c0 | c4 | c5 | c1 | c8 |  | c2 |  |  | | X1 |  |  | c0 | c4 | c9 |  | c8 | c6 | c3 | | X2 |  | c1 |  |  | c0 | c9 | c7 | c3 | c2 | | X3 | c2 | flag | c1 | c6 | c7 | c3 |  | flag | c5 | | Z0 | c4 |  | flag | c0 | c2 | c8 | c9 | flag | c7 | | Z1 | c1 | c6 | c4 | c8 | c3 |  | c5 |  |  | | Z2 | c9 | c0 | c6 |  |  | c7 | c3 | c5 |  | | Z3 | c7 |  |  |  | c1 | c5 | c4 | c2 | c9 |</p>
+<p>CNOT orders come from exact hook costs (meet in the middle over all errors of weight $\le 3$): every bare hook costs at least $d - 1$ further faults, every same-ancilla hook pair at least $d - 2$, and every pair of bare hooks on different ancillas, over all 15 lift shifts, at least $d - 2$. Rows X3 and Z0 admit no bare order, so their 30 checks get one flag each, coupled after the first and before the last data CNOT. The X-before-Z order is even on every qubit pair an X/Z check pair shares. A SAT model (pysat, CaDiCaL) holds all of it. The first schedule, without the cross-ancilla clauses, certified at 8 on the Z memory and 7 on the X memory, the witness being two bare Z hooks on different checks plus five data errors; the 96 cross-ancilla clauses removed it.</p>
+<p><b>Measured logical error rate.</b> Reference decoder <code>bposd-cs-10</code> (<code>verify/ler_tools.py</code>, ldpc 2.4.1), canonical noise recipe, $p = 0.002$, block error per round over all 30 logical qubits: X memory $1.67 \times 10^{-2}$ (190 fails in 1600 shots, two independent seeds), Z memory $1.96 \times 10^{-2}$ (205 in 1500). No <code>circuit.ler</code> block is filed: the reference decoder takes 4 to 6 s per shot on these 1200-detector models, beyond what the PR gate&#x27;s 120 s replica can check.</p>
+<p><b>Against rotated surface patches</b>, same recipe and decoder: 30 patches of $d = 5$ (1470 qubits) fail at $6.2 \times 10^{-2}$ per round at $p = 0.002$ (per-patch rate from <code>codes/25-1-5.json</code>&#x27;s measured points), and 30 patches of $d = 7$ (2910 qubits) at $2.2 \times 10^{-2}$ (worse basis, X memory of the board&#x27;s <code>circuits/49-1-7/</code> circuits, 211 failures in 40000 shots). This code is level with or slightly ahead of the $d = 7$ array (the gap is about 1.4 standard errors) on $9.7\times$ fewer qubits, and beats the $d = 5$ array by $3\times$ on $4.9\times$ fewer. BP+OSD is not the strongest surface-code decoder, so both comparisons favor this code somewhat.</p>
+<h4>Dead ends</h4>
+<ul>
+<li>Without flags, rows X3 and Z0 admit no CNOT order whose single hooks all cost $d - 1$ or more.</li>
+<li>8 CX layers per round is unsatisfiable under these constraints; 9 is the minimum for a uniform template schedule.</li>
+</ul>
+<h4>Tools</h4>
+<p>Code: an earlier session of this search; the producing model was not recorded with the bundle, so <code>provenance.model</code> is omitted. Circuit tier and this note: Claude Opus 5.5 in T3 Code. Tools: stim 1.16, ldpc 2.4.1, pysat, tropidist @ b03ec2d, the repository&#x27;s <code>verify/</code> stack and <code>gf2_fast</code>.</p>
+<h4>Reproduction</h4>
+<p>Check $(i, r)$ of template row $i$ acts on qubit $(u, r + e_{iu} \bmod 15)$ for each listed column $c_u$, qubit $(u, g)$ having index $15u + g$ before the relabeling. Voltages $e_{iu}$:</p>
+<p>| Row | Columns and voltages | |---|---| | X0 | c0: 0, c1: 0, c2: 0, c4: 0, c5: 0, c8: 0 | | X1 | c0: 0, c3: 0, c4: 1, c6: 0, c8: 2, c9: 0 | | X2 | c0: 0, c1: 11, c2: 14, c3: 6, c7: 0, c9: 10 | | X3 | c1: 0, c2: 6, c3: 12, c5: 11, c6: 0, c7: 12 | | Z0 | c0: 0, c2: 14, c4: 14, c7: 5, c8: 0, c9: 0 | | Z1 | c1: 0, c3: 10, c4: 11, c5: 11, c6: 13, c8: 0 | | Z2 | c0: 0, c3: 0, c5: 0, c6: 4, c7: 0, c9: 4 | | Z3 | c1: 0, c2: 6, c4: 0, c5: 6, c7: 7, c9: 14 |</p>
+<p>The committed matrices are a qubit relabeling of this lift (rows in the order X0 to X3, then Z0 to Z3, lifts $r = 0..14$ within each row), chosen so the nullspace basis the verifier computes contains a minimum-weight logical.</p></div></section>
+<section class=blk><h3>Parity checks</h3>
+<div class=kv><b>X-checks</b> 60 (max weight 6) &middot; <b style="min-width:auto">Z-checks</b> 60 (max weight 6)</div>
+<details><summary>H_X (60 checks, sparse supports)</summary><div class=wit>[0, 1, 35, 65, 78, 122]
+[2, 5, 7, 21, 36, 79]
+[8, 22, 37, 66, 80, 123]
+[9, 23, 38, 67, 81, 124]
+[10, 24, 39, 68, 82, 125]
+[11, 25, 40, 69, 83, 126]
+[12, 26, 41, 70, 84, 127]
+[13, 27, 42, 71, 85, 128]
+[14, 28, 43, 72, 86, 129]
+[15, 29, 44, 73, 87, 130]
+[16, 30, 45, 74, 88, 131]
+[3, 4, 17, 31, 46, 132]
+[18, 32, 47, 75, 89, 133]
+[19, 33, 48, 76, 90, 134]
+[20, 34, 49, 77, 91, 135]
+[0, 2, 50, 92, 123, 136]
+[7, 51, 66, 93, 124, 137]
+[8, 52, 67, 94, 125, 138]
+[9, 53, 68, 95, 126, 139]
+[10, 54, 69, 96, 127, 140]
+[11, 55, 70, 97, 128, 141]
+[12, 56, 71, 98, 129, 142]
+[13, 57, 72, 99, 130, 143]
+[14, 58, 73, 100, 131, 144]
+[15, 59, 74, 101, 132, 145]
+[3, 6, 16, 60, 102, 133]
+[17, 61, 75, 103, 134, 146]
+[18, 62, 76, 104, 135, 147]
+[19, 63, 77, 105, 122, 148]
+[5, 20, 64, 65, 106, 149]
+[0, 6, 31, 49, 56, 107]
+[7, 32, 35, 57, 108, 146]
+[8, 33, 36, 58, 109, 147]
+[9, 34, 37, 59, 110, 148]
+[1, 10, 38, 60, 111, 149]
+[11, 21, 39, 61, 112, 136]
+[12, 22, 40, 62, 113, 137]
+[13, 23, 41, 63, 114, 138]
+[14, 24, 42, 64, 115, 139]
+[15, 25, 43, 50, 116, 140]
+[16, 26, 44, 51, 117, 141]
+[17, 27, 45, 52, 118, 142]
+[18, 28, 46, 53, 119, 143]
+[19, 29, 47, 54, 120, 144]
+[20, 30, 48, 55, 121, 145]
+[1, 4, 41, 62, 92, 119]
+[21, 42, 63, 89, 93, 120]
+[22, 43, 64, 90, 94, 121]
+[23, 44, 50, 91, 95, 107]
+[24, 45, 51, 78, 96, 108]
+[25, 46, 52, 79, 97, 109]
+[26, 47, 53, 80, 98, 110]
+[27, 48, 54, 81, 99, 111]
+[28, 49, 55, 82, 100, 112]
+[29, 35, 56, 83, 101, 113]
+[30, 36, 57, 84, 102, 114]
+[31, 37, 58, 85, 103, 115]
+[32, 38, 59, 86, 104, 116]
+[33, 39, 60, 87, 105, 117]
+[34, 40, 61, 88, 106, 118]</div></details>
+<details><summary>H_Z (60 checks, sparse supports)</summary><div class=wit>[0, 49, 77, 112, 122, 136]
+[5, 7, 35, 65, 113, 137]
+[2, 8, 36, 114, 123, 138]
+[9, 37, 66, 115, 124, 139]
+[10, 38, 67, 116, 125, 140]
+[11, 39, 68, 117, 126, 141]
+[12, 40, 69, 118, 127, 142]
+[13, 41, 70, 119, 128, 143]
+[14, 42, 71, 120, 129, 144]
+[15, 43, 72, 121, 130, 145]
+[6, 16, 44, 73, 107, 131]
+[17, 45, 74, 108, 132, 146]
+[3, 18, 46, 109, 133, 147]
+[19, 47, 75, 110, 134, 148]
+[20, 48, 76, 111, 135, 149]
+[1, 3, 4, 60, 105, 122]
+[5, 21, 61, 75, 89, 106]
+[22, 62, 76, 90, 92, 123]
+[23, 63, 77, 91, 93, 124]
+[24, 64, 65, 78, 94, 125]
+[2, 25, 50, 79, 95, 126]
+[26, 51, 66, 80, 96, 127]
+[27, 52, 67, 81, 97, 128]
+[28, 53, 68, 82, 98, 129]
+[29, 54, 69, 83, 99, 130]
+[30, 55, 70, 84, 100, 131]
+[31, 56, 71, 85, 101, 132]
+[32, 57, 72, 86, 102, 133]
+[33, 58, 73, 87, 103, 134]
+[34, 59, 74, 88, 104, 135]
+[0, 50, 78, 96, 107, 140]
+[7, 51, 79, 97, 108, 141]
+[8, 52, 80, 98, 109, 142]
+[9, 53, 81, 99, 110, 143]
+[10, 54, 82, 100, 111, 144]
+[11, 55, 83, 101, 112, 145]
+[6, 12, 56, 84, 102, 113]
+[13, 57, 85, 103, 114, 146]
+[14, 58, 86, 104, 115, 147]
+[15, 59, 87, 105, 116, 148]
+[16, 60, 88, 106, 117, 149]
+[4, 17, 61, 92, 118, 136]
+[18, 62, 89, 93, 119, 137]
+[19, 63, 90, 94, 120, 138]
+[20, 64, 91, 95, 121, 139]
+[1, 41, 65, 84, 114, 149]
+[2, 21, 42, 85, 115, 136]
+[22, 43, 66, 86, 116, 137]
+[23, 44, 67, 87, 117, 138]
+[24, 45, 68, 88, 118, 139]
+[4, 25, 46, 69, 119, 140]
+[26, 47, 70, 89, 120, 141]
+[27, 48, 71, 90, 121, 142]
+[28, 49, 72, 91, 107, 143]
+[29, 35, 73, 78, 108, 144]
+[30, 36, 74, 79, 109, 145]
+[3, 6, 31, 37, 80, 110]
+[32, 38, 75, 81, 111, 146]
+[33, 39, 76, 82, 112, 147]
+[34, 40, 77, 83, 113, 148]</div></details>
+<div class=kv style="margin-top:10px"><b>Code ID</b> <code>150-30-8</code> &middot; <a href="150-30-8.json" download title="the verified submission, served by this site">download JSON</a> &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/150-30-8.json">raw on GitHub</a></div>
+</section>
+<script>document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(b.dataset.copy);const o=b.innerHTML;plausible('Result Link Copied');b.innerHTML='\u2713';b.title='link copied';setTimeout(()=>{b.innerHTML=o;b.title='Copy link';},1400);}));document.querySelectorAll('.lofig').forEach(svg=>{const dots={};svg.querySelectorAll('[data-s]').forEach(d=>{(dots[d.dataset.s]=dots[d.dataset.s]||[]).push(d);});let pin=null;const clear=()=>{svg.classList.remove('lo-hover');svg.querySelectorAll('.lo-cur,.lo-mem').forEach(e=>e.classList.remove('lo-cur','lo-mem'));};const show=el=>{clear();svg.classList.add('lo-hover');el.classList.add('lo-cur');el.dataset.sites.split(' ').forEach(s=>(dots[s]||[]).forEach(d=>d.classList.add('lo-mem')));};svg.querySelectorAll('.lo-chk').forEach(el=>{el.addEventListener('mouseenter',()=>{if(!pin)show(el);});el.addEventListener('mouseleave',()=>{if(!pin)clear();});el.addEventListener('click',e=>{e.stopPropagation();const stack=document.elementsFromPoint(e.clientX,e.clientY).filter(x=>x.classList&&x.classList.contains('lo-chk')&&svg.contains(x));if(!stack.length)return;const i=pin?stack.indexOf(pin):-1;pin=stack[(i+1)%stack.length];show(pin);});});svg.addEventListener('click',()=>{if(pin){pin=null;clear();}});});</script>
+</div></body></html>
