@@ -21,8 +21,8 @@
   },
   "novelty_audited": 1087,
   "board_screen": {
-    "distinct": 2392,
     "not_screened": 1247,
+    "distinct": 2392,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
@@ -52,26 +52,26 @@
     },
     "cells": {
       "local-2d-bilayer~weight-4": {
-        "records": 251,
+        "records": 250,
         "families": 7,
-        "untagged": 69,
-        "untagged_share": 0.275,
+        "untagged": 68,
+        "untagged_share": 0.272,
         "top": [
           {
             "family": "local-2d-single",
             "records": 83,
-            "share": 0.331
+            "share": 0.332
           },
           {
             "family": "topological",
             "records": 82,
-            "share": 0.327
+            "share": 0.328
           }
         ],
-        "top1_share": 0.331,
-        "top2_share": 0.657,
-        "hhi": 0.218,
-        "members": 427,
+        "top1_share": 0.332,
+        "top2_share": 0.66,
+        "hhi": 0.22,
+        "members": 429,
         "leader": {
           "slug": "100-2-10-c",
           "family": "topological",
@@ -87,13 +87,13 @@
       "local-2d-bilayer~weight-6": {
         "records": 588,
         "families": 14,
-        "untagged": 155,
-        "untagged_share": 0.264,
+        "untagged": 156,
+        "untagged_share": 0.265,
         "top": [
           {
             "family": "generalized-bicycle",
-            "records": 135,
-            "share": 0.23
+            "records": 134,
+            "share": 0.228
           },
           {
             "family": "topological",
@@ -101,10 +101,10 @@
             "share": 0.168
           }
         ],
-        "top1_share": 0.23,
-        "top2_share": 0.398,
-        "hhi": 0.11,
-        "members": 1192,
+        "top1_share": 0.228,
+        "top2_share": 0.396,
+        "hhi": 0.109,
+        "members": 1196,
         "leader": {
           "slug": "518-74-14",
           "family": "pair-partition-cpm",
@@ -120,13 +120,13 @@
       "local-2d-bilayer~weight-8": {
         "records": 912,
         "families": 15,
-        "untagged": 236,
-        "untagged_share": 0.259,
+        "untagged": 237,
+        "untagged_share": 0.26,
         "top": [
           {
             "family": "generalized-bicycle",
-            "records": 258,
-            "share": 0.283
+            "records": 257,
+            "share": 0.282
           },
           {
             "family": "bivariate-bicycle",
@@ -134,10 +134,10 @@
             "share": 0.114
           }
         ],
-        "top1_share": 0.283,
-        "top2_share": 0.397,
-        "hhi": 0.117,
-        "members": 1952,
+        "top1_share": 0.282,
+        "top2_share": 0.396,
+        "hhi": 0.116,
+        "members": 1956,
         "leader": {
           "slug": "240-20-19",
           "family": "bivariate-bicycle",
@@ -153,13 +153,13 @@
       "local-2d-bilayer~weight-any": {
         "records": 1136,
         "families": 16,
-        "untagged": 352,
-        "untagged_share": 0.31,
+        "untagged": 353,
+        "untagged_share": 0.311,
         "top": [
           {
             "family": "generalized-bicycle",
-            "records": 313,
-            "share": 0.276
+            "records": 312,
+            "share": 0.275
           },
           {
             "family": "bivariate-bicycle",
@@ -167,10 +167,10 @@
             "share": 0.124
           }
         ],
-        "top1_share": 0.276,
-        "top2_share": 0.4,
+        "top1_share": 0.275,
+        "top2_share": 0.399,
         "hhi": 0.107,
-        "members": 2417,
+        "members": 2421,
         "leader": {
           "slug": "136-34-12",
           "family": "other",
@@ -184,26 +184,26 @@
         "moved": true
       },
       "local-2d-single~weight-4": {
-        "records": 217,
+        "records": 216,
         "families": 3,
-        "untagged": 55,
-        "untagged_share": 0.253,
+        "untagged": 54,
+        "untagged_share": 0.25,
         "top": [
           {
             "family": "local-2d-single",
             "records": 83,
-            "share": 0.382
+            "share": 0.384
           },
           {
             "family": "topological",
             "records": 78,
-            "share": 0.359
+            "share": 0.361
           }
         ],
-        "top1_share": 0.382,
-        "top2_share": 0.742,
-        "hhi": 0.276,
-        "members": 355,
+        "top1_share": 0.384,
+        "top2_share": 0.745,
+        "hhi": 0.278,
+        "members": 357,
         "leader": {
           "slug": "16-2-4",
           "family": "topological",
@@ -217,15 +217,15 @@
         "moved": false
       },
       "local-2d-single~weight-6": {
-        "records": 299,
+        "records": 298,
         "families": 7,
         "untagged": 86,
-        "untagged_share": 0.288,
+        "untagged_share": 0.289,
         "top": [
           {
             "family": "local-2d-single",
             "records": 83,
-            "share": 0.278
+            "share": 0.279
           },
           {
             "family": "topological",
@@ -233,10 +233,10 @@
             "share": 0.268
           }
         ],
-        "top1_share": 0.278,
-        "top2_share": 0.545,
-        "hhi": 0.158,
-        "members": 528,
+        "top1_share": 0.279,
+        "top2_share": 0.547,
+        "hhi": 0.159,
+        "members": 532,
         "leader": {
           "slug": "454-8-17",
           "family": "bivariate-bicycle",
@@ -250,26 +250,26 @@
         "moved": false
       },
       "local-2d-single~weight-8": {
-        "records": 346,
+        "records": 345,
         "families": 8,
         "untagged": 113,
-        "untagged_share": 0.327,
+        "untagged_share": 0.328,
         "top": [
           {
             "family": "topological",
             "records": 83,
-            "share": 0.24
+            "share": 0.241
           },
           {
             "family": "local-2d-single",
             "records": 83,
-            "share": 0.24
+            "share": 0.241
           }
         ],
-        "top1_share": 0.24,
-        "top2_share": 0.48,
+        "top1_share": 0.241,
+        "top2_share": 0.481,
         "hhi": 0.125,
-        "members": 621,
+        "members": 625,
         "leader": {
           "slug": "784-8-27",
           "family": "tile",
@@ -283,26 +283,26 @@
         "moved": true
       },
       "local-2d-single~weight-any": {
-        "records": 353,
+        "records": 352,
         "families": 8,
         "untagged": 116,
-        "untagged_share": 0.329,
+        "untagged_share": 0.33,
         "top": [
           {
             "family": "topological",
             "records": 83,
-            "share": 0.235
+            "share": 0.236
           },
           {
             "family": "local-2d-single",
             "records": 83,
-            "share": 0.235
+            "share": 0.236
           }
         ],
-        "top1_share": 0.235,
-        "top2_share": 0.47,
+        "top1_share": 0.236,
+        "top2_share": 0.472,
         "hhi": 0.122,
-        "members": 636,
+        "members": 640,
         "leader": {
           "slug": "784-8-27",
           "family": "tile",
