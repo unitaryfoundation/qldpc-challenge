@@ -1,38 +1,35 @@
 {
- "name": "[[502,2,42]] code",
  "d": 42,
  "d_exact": false,
- "d_lower": 2,
- "solver": "linear algebra (weight-one logical check)",
+ "d_lower": 18,
+ "encoding": "css-sides",
+ "logical_classes": 2,
+ "name": "[[502,2,42]] code",
  "sides": {
   "X": {
-   "value": 42,
    "exact": false,
-   "status": "UNSAT",
-   "proved_min": 2,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ]
+   "lower_bound": 18,
+   "note": "lower bound 18 after 90.0 s",
+   "proved_min": 18,
+   "secs": 90.0,
+   "status": "TIMEOUT",
+   "value": 42
   },
   "Z": {
-   "value": 42,
    "exact": false,
-   "status": "UNSAT",
-   "proved_min": 2,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ]
+   "lower_bound": 18,
+   "note": "lower bound 18 after 90.0 s",
+   "proved_min": 18,
+   "secs": 90.0,
+   "status": "TIMEOUT",
+   "value": 42
   }
  },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 90.0,
  "verification": {
+  "checks_sha256": "aca4fff48f66b948d6efe6b22e129c5906a1b74a68cd75fdbbd6f801860625df",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side.",
-  "checks_sha256": "aca4fff48f66b948d6efe6b22e129c5906a1b74a68cd75fdbbd6f801860625df"
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
  }
 }

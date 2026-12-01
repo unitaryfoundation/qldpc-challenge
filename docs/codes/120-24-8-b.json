@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.6",
  "name": "[[120,24,8]]",
  "code_type": "CSS",
  "n": 120,
@@ -819,5 +819,91 @@
   "model": "Gemini 4 Neon",
   "harness": "T3 Code"
  },
- "family": "pair-partition-cpm"
+ "family": "pair-partition-cpm",
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 8,
+    "confidence": "upper_bound",
+    "witness": [
+     31356,
+     31358,
+     31380,
+     31382,
+     31392,
+     31394,
+     31416,
+     31418
+    ]
+   },
+   "Z": {
+    "value": 8,
+    "confidence": "upper_bound",
+    "witness": [
+     31382,
+     31385,
+     31418,
+     31421,
+     31452,
+     31455,
+     31477,
+     31479
+    ]
+   }
+  },
+  "rounds": 8,
+  "stim_version": "1.16.0",
+  "notes": "Interleaved X/Z extraction with one flag per check on four of the eight template rows: each round is one ancilla reset layer, 9 CX layers in which X and Z checks run together (every lifted check of a template row shares one CNOT order and layer set), and one measurement layer, 11 layers per round, 264 qubits (120 data, 96 check ancillas, 48 flags). CNOT orders are chosen by exact hook costs: every bare-ancilla hook and same-ancilla hook pair costs at least d faults, and the four rows where no bare order exists (X rows 2 and 3, Z rows 0 and 1) carry one flag coupled after the first and before the last data CNOT. X-before-Z parity is even on every shared pair of each X/Z check pair, so all detectors are deterministic. d_circ = 8 on both bases is exact: tropidist (arXiv:2611.08247, sector reduction, round collapse and lifting) proves no undetected logical fault set of weight 7 or less exists in either committed detector error model; the witnesses are the final-readout flips along the code's weight-8 logicals.",
+  "contributed_by": {
+   "by": [
+    "@brunosag"
+   ],
+   "date": "2026-11-30",
+   "method": "Template-level SAT schedule (exact hook-cost clauses, XOR commutation parity, column conflicts), flags on the rows with no admissible bare order; d_circ certified exact on both bases with tropidist (arXiv:2611.08247)"
+  }
+ },
+ "benchmark": {
+  "hardware_track": "bounded-degree",
+  "noise_model": {
+   "kind": "circuit-level-depolarizing",
+   "p": 0.002,
+   "description": "the board's canonical recipe (verify/circuit_tools.apply_noise): DEPOLARIZE2 after every CX, flips after every reset and measurement, DEPOLARIZE1 on every idle data qubit in every layer, all at p"
+  },
+  "surface_baseline": {
+   "patches": {
+    "d": 5
+   }
+  },
+  "decoder": {
+   "name": "bposd-cs-10",
+   "implementation": "ldpc 2.4.1 BpOsdDecoder via verify/ler_tools.py",
+   "parameters": "min-sum BP, 30 iterations, scaling 0.625, OSD-CS order 10, undecomposed DEM"
+  },
+  "resources": {
+   "candidate": {
+    "data_qubits": 120,
+    "ancilla_qubits": 144,
+    "total_qubits": 264,
+    "rounds": 8,
+    "spacetime_volume": 2112
+   },
+   "baseline": {
+    "data_qubits": 600,
+    "ancilla_qubits": 576,
+    "total_qubits": 1176,
+    "rounds": 5,
+    "spacetime_volume": 5880
+   }
+  },
+  "logical_error_rate": {
+   "target": 0.04961,
+   "candidate": 0.014569,
+   "baseline": 0.04961,
+   "per": "round",
+   "shots": 1500
+  },
+  "status": "documented",
+  "method": "Candidate: the committed circuits/120-24-8-b/ memory circuits at p=0.002, sampled with stim 1.16 and decoded with the reference decoder; the rate is the worse basis, block error over all 24 logical qubits per round. Baseline: 24 independent rotated d=5 patches, per-patch rate 2.118e-03 per round taken from the measured points of codes/25-1-5.json (worse basis, same recipe and decoder), combined as 1-(1-r)^24. BP+OSD is weaker than matching on surface codes, which favors the candidate; the note compares d=7 patches as well.",
+  "date": "2026-12-01"
+ }
 }

@@ -30,7 +30,7 @@ PS = (0.05, 0.1, 0.2)
 
 
 def profile_one(args):
-    path, ps, trials, seed = args
+    path, ps, trials, seed, sides = args
     import erasure
 
     with open(path, encoding="utf-8") as f:
@@ -42,7 +42,13 @@ def profile_one(args):
         w = max((len(r) for r in rows), default=None)
         if kind == "stabilizer":
             w = max((len(set(g.get("X", [])) | set(g.get("Z", []))) for g in doc["checks"]["S"]), default=None)
-        sides = ("both", "Z", "X") if kind == "CSS" else ("both",)
+        if sides is None:
+            sides = ("both", "Z", "X") if kind == "CSS" else ("both",)
+        else:
+            if "all" in sides:
+                sides = ("both", "Z", "X") if kind == "CSS" else ("both",)
+            else:
+                sides = tuple(s for s in sides if s in (("both", "Z", "X") if kind == "CSS" else ("both",)))
         prof = erasure.erasure_profile(doc, ps=ps, trials=trials, seed=seed, sides=sides)
     except Exception as e:  # noqa: BLE001 - one bad entry is one row
         return {
@@ -71,11 +77,15 @@ def profile_one(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--codes", default=os.path.join(_ROOT, "codes"))
+    ap.add_argument("--min-n", type=int, default=0)
     ap.add_argument("--max-n", type=int, default=100)
     ap.add_argument("--trials", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--p", type=float, nargs="+", default=list(PS))
+    ap.add_argument("--sides", nargs="+", default=None,
+                    choices=["both", "X", "Z", "all"],
+                    help="which erasure sides to profile (default: all applicable per code type)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     paths = []
@@ -85,10 +95,10 @@ def main(argv=None):
                 n = json.load(f).get("n", 10**9)
         except (OSError, ValueError):
             continue
-        if n <= a.max_n:
+        if a.min_n <= n <= a.max_n:
             paths.append(p)
     t0 = time.time()
-    jobs = [(p, tuple(a.p), a.trials, a.seed) for p in paths]
+    jobs = [(p, tuple(a.p), a.trials, a.seed, tuple(a.sides) if a.sides else None) for p in paths]
     with ProcessPoolExecutor(max_workers=a.workers) as pool:
         rows = list(pool.map(profile_one, jobs, chunksize=4))
     keys = []

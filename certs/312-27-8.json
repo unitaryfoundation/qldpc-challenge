@@ -1,0 +1,25 @@
+{
+  "d": 8,
+  "d_exact": true,
+  "d_lower": 8,
+  "encoding": "pauli-mechanisms",
+  "logical_classes": 27,
+  "name": "[[312,27,8]] weight-5 fold of the CSS code [[624,54,8]]",
+  "sides": {
+    "P": {
+      "exact": true,
+      "note": "no logical < 8 exists",
+      "proved_min": 8,
+      "secs": 4.1,
+      "status": "UNSAT",
+      "value": 8
+    }
+  },
+  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+  "tlim_per_solve": 1200.0,
+  "verification": {
+    "checks_sha256": "b1b91267a5eef9a292b3dfbccbec67ecfb01dd5624c97eab9762c813a068da6f",
+    "level": "solver",
+    "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+  }
+}

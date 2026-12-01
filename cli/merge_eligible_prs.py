@@ -14,6 +14,11 @@ skipped.
 Exception: a PR whose every changed code record is a first-layout addition
 (`locality` block added to an existing entry, with nothing else changed) is a
 layout sweep and is merged as one unit.
+
+Order matters: the queue is worked oldest PR first, so the PR that has waited
+longest is evaluated and merged before a newer one. GitHub returns this list
+newest first by default, so list_open_prs asks for created/ascending and the
+evaluation and merge loops keep that order.
 """
 
 import argparse
@@ -91,8 +96,14 @@ def _api_pages(endpoint: str, collection: str | None = None) -> list[dict[str, A
 
 
 def list_open_prs(repo: str, base: str) -> list[dict[str, Any]]:
-    endpoint = f"repos/{repo}/pulls?{urlencode({'state': 'open', 'base': base})}"
-    return _api_pages(endpoint)
+    """Open PRs against base, oldest first, so the merge loop reaches the longest-waiting PR first.
+
+    GitHub's default order for this endpoint is created descending (newest
+    first), which would work the queue backwards: a PR opened an hour ago
+    would be evaluated and merged ahead of one that has sat for days.
+    """
+    params = {"state": "open", "base": base, "sort": "created", "direction": "asc"}
+    return _api_pages(f"repos/{repo}/pulls?{urlencode(params)}")
 
 
 def list_pr_files(repo: str, number: int) -> list[dict[str, Any]]:

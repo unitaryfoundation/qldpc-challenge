@@ -465,6 +465,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "10-1-4",
+      "n": 10,
+      "k": 1,
+      "d": 4,
+      "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "10-2-3-b",
       "n": 10,
       "k": 2,
@@ -1425,6 +1433,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "16-12-2",
+      "n": 16,
+      "k": 12,
+      "d": 2,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
       "id": "17-1-5-b",
       "n": 17,
       "k": 1,
@@ -1697,6 +1713,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "20-16-2",
+      "n": 20,
+      "k": 16,
+      "d": 2,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
       "id": "21-1-7",
       "n": 21,
       "k": 1,
@@ -1750,6 +1774,22 @@
       "k": 7,
       "d": 4,
       "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
+      "id": "21-9-4",
+      "n": 21,
+      "k": 9,
+      "d": 4,
+      "tier": "ub",
+      "code_type": "stabilizer"
+    },
+    {
+      "id": "21-12-2",
+      "n": 21,
+      "k": 12,
+      "d": 2,
+      "tier": "ub",
       "code_type": "stabilizer"
     },
     {
@@ -1853,7 +1893,7 @@
       "n": 23,
       "k": 5,
       "d": 5,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -3081,12 +3121,28 @@
       "code_type": "stabilizer"
     },
     {
+      "id": "31-5-6",
+      "n": 31,
+      "k": 5,
+      "d": 6,
+      "tier": "ub",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "31-10-1",
       "n": 31,
       "k": 10,
       "d": 1,
       "tier": "exact",
       "code_type": "CSS"
+    },
+    {
+      "id": "31-10-6",
+      "n": 31,
+      "k": 10,
+      "d": 6,
+      "tier": "ub",
+      "code_type": "stabilizer"
     },
     {
       "id": "31-15-3",
@@ -3101,7 +3157,7 @@
       "n": 31,
       "k": 15,
       "d": 3,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -3110,6 +3166,14 @@
       "k": 16,
       "d": 5,
       "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
+      "id": "31-20-4",
+      "n": 31,
+      "k": 20,
+      "d": 4,
+      "tier": "ub",
       "code_type": "stabilizer"
     },
     {
@@ -3837,7 +3901,7 @@
       "n": 35,
       "k": 13,
       "d": 3,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -6109,7 +6173,7 @@
       "n": 49,
       "k": 23,
       "d": 3,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -6397,7 +6461,7 @@
       "n": 53,
       "k": 1,
       "d": 13,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -6781,7 +6845,7 @@
       "n": 55,
       "k": 33,
       "d": 6,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -9045,7 +9109,7 @@
       "n": 75,
       "k": 39,
       "d": 8,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -10045,7 +10109,7 @@
       "n": 87,
       "k": 3,
       "d": 14,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -10381,7 +10445,7 @@
       "n": 90,
       "k": 21,
       "d": 11,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -10565,7 +10629,7 @@
       "n": 93,
       "k": 6,
       "d": 14,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -10669,7 +10733,7 @@
       "n": 95,
       "k": 22,
       "d": 11,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -11081,6 +11145,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "98-14-9",
+      "n": 98,
+      "k": 14,
+      "d": 9,
+      "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "98-18-10",
       "n": 98,
       "k": 18,
@@ -11205,7 +11277,7 @@
       "n": 100,
       "k": 20,
       "d": 7,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -11229,7 +11301,7 @@
       "n": 100,
       "k": 23,
       "d": 12,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -11245,7 +11317,7 @@
       "n": 100,
       "k": 26,
       "d": 10,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -12605,7 +12677,7 @@
       "n": 120,
       "k": 20,
       "d": 7,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -12637,7 +12709,7 @@
       "n": 120,
       "k": 24,
       "d": 8,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -13005,7 +13077,7 @@
       "n": 124,
       "k": 33,
       "d": 11,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -13565,7 +13637,7 @@
       "n": 130,
       "k": 29,
       "d": 13,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -13669,7 +13741,7 @@
       "n": 132,
       "k": 24,
       "d": 7,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -13717,7 +13789,7 @@
       "n": 132,
       "k": 47,
       "d": 10,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -13973,7 +14045,7 @@
       "n": 137,
       "k": 7,
       "d": 4,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -14269,7 +14341,7 @@
       "n": 144,
       "k": 6,
       "d": 15,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -14605,7 +14677,7 @@
       "n": 148,
       "k": 39,
       "d": 12,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -14661,6 +14733,14 @@
       "n": 150,
       "k": 24,
       "d": 13,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
+      "id": "150-30-8",
+      "n": 150,
+      "k": 30,
+      "d": 8,
       "tier": "exact",
       "code_type": "CSS"
     },
@@ -15369,6 +15449,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "165-34-6",
+      "n": 165,
+      "k": 34,
+      "d": 6,
+      "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "165-36-17",
       "n": 165,
       "k": 36,
@@ -15653,7 +15741,7 @@
       "n": 168,
       "k": 59,
       "d": 12,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -15897,6 +15985,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "174-29-9",
+      "n": 174,
+      "k": 29,
+      "d": 9,
+      "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "175-8-9",
       "n": 175,
       "k": 8,
@@ -16029,7 +16125,7 @@
       "n": 177,
       "k": 3,
       "d": 16,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -16405,7 +16501,7 @@
       "n": 182,
       "k": 81,
       "d": 10,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -16661,7 +16757,7 @@
       "n": 188,
       "k": 49,
       "d": 12,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -16693,7 +16789,7 @@
       "n": 189,
       "k": 8,
       "d": 16,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "stabilizer"
     },
     {
@@ -17829,7 +17925,7 @@
       "n": 216,
       "k": 8,
       "d": 18,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -17897,6 +17993,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "217-31-11",
+      "n": 217,
+      "k": 31,
+      "d": 11,
+      "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "217-35-1",
       "n": 217,
       "k": 35,
@@ -17949,7 +18053,7 @@
       "n": 220,
       "k": 50,
       "d": 16,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -18189,7 +18293,7 @@
       "n": 228,
       "k": 38,
       "d": 10,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -18389,7 +18493,7 @@
       "n": 234,
       "k": 28,
       "d": 18,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -18569,6 +18673,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "240-8-23",
+      "n": 240,
+      "k": 8,
+      "d": 23,
+      "tier": "ub",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "240-10-7",
       "n": 240,
       "k": 10,
@@ -18725,7 +18837,7 @@
       "n": 240,
       "k": 40,
       "d": 9,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -18733,7 +18845,7 @@
       "n": 240,
       "k": 40,
       "d": 10,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -18741,7 +18853,7 @@
       "n": 240,
       "k": 48,
       "d": 9,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -18773,7 +18885,7 @@
       "n": 240,
       "k": 54,
       "d": 16,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -19045,7 +19157,7 @@
       "n": 250,
       "k": 56,
       "d": 16,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -19621,7 +19733,7 @@
       "n": 260,
       "k": 58,
       "d": 16,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -19941,7 +20053,7 @@
       "n": 270,
       "k": 60,
       "d": 16,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -20069,7 +20181,7 @@
       "n": 276,
       "k": 46,
       "d": 10,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -20301,7 +20413,7 @@
       "n": 280,
       "k": 62,
       "d": 16,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -20661,7 +20773,7 @@
       "n": 288,
       "k": 48,
       "d": 9,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -20669,7 +20781,7 @@
       "n": 288,
       "k": 48,
       "d": 10,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -21065,6 +21177,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "300-12-23",
+      "n": 300,
+      "k": 12,
+      "d": 23,
+      "tier": "ub",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "300-12-25",
       "n": 300,
       "k": 12,
@@ -21133,7 +21253,7 @@
       "n": 300,
       "k": 50,
       "d": 10,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -21497,6 +21617,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "312-27-8",
+      "n": 312,
+      "k": 27,
+      "d": 8,
+      "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "312-96-4",
       "n": 312,
       "k": 96,
@@ -21833,6 +21961,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "322-46-12-b",
+      "n": 322,
+      "k": 46,
+      "d": 12,
+      "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "322-144-12",
       "n": 322,
       "k": 144,
@@ -21877,7 +22013,7 @@
       "n": 324,
       "k": 55,
       "d": 10,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -22677,7 +22813,7 @@
       "n": 348,
       "k": 58,
       "d": 11,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -22727,6 +22863,14 @@
       "d": 40,
       "tier": "ub",
       "code_type": "CSS"
+    },
+    {
+      "id": "350-50-13",
+      "n": 350,
+      "k": 50,
+      "d": 13,
+      "tier": "exact",
+      "code_type": "stabilizer"
     },
     {
       "id": "350-70-9",
@@ -23173,7 +23317,7 @@
       "n": 360,
       "k": 60,
       "d": 10,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -23453,7 +23597,7 @@
       "n": 371,
       "k": 137,
       "d": 9,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -23525,7 +23669,7 @@
       "n": 372,
       "k": 62,
       "d": 11,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -24473,10 +24617,10 @@
       "code_type": "CSS"
     },
     {
-      "id": "402-137-22",
+      "id": "402-137-21",
       "n": 402,
       "k": 137,
-      "d": 22,
+      "d": 21,
       "tier": "ub",
       "code_type": "stabilizer"
     },
@@ -24501,7 +24645,7 @@
       "n": 404,
       "k": 8,
       "d": 18,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -24549,7 +24693,7 @@
       "n": 406,
       "k": 180,
       "d": 14,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -24737,6 +24881,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "416-8-46",
+      "n": 416,
+      "k": 8,
+      "d": 46,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
       "id": "416-36-8",
       "n": 416,
       "k": 36,
@@ -24893,7 +25045,7 @@
       "n": 420,
       "k": 70,
       "d": 11,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -25513,6 +25665,22 @@
       "code_type": "CSS"
     },
     {
+      "id": "448-8-38",
+      "n": 448,
+      "k": 8,
+      "d": 38,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
+      "id": "448-8-52",
+      "n": 448,
+      "k": 8,
+      "d": 52,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
       "id": "448-64-14",
       "n": 448,
       "k": 64,
@@ -25569,6 +25737,22 @@
       "code_type": "CSS"
     },
     {
+      "id": "450-10-33",
+      "n": 450,
+      "k": 10,
+      "d": 33,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
+      "id": "450-10-51",
+      "n": 450,
+      "k": 10,
+      "d": 51,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
       "id": "450-12-6",
       "n": 450,
       "k": 12,
@@ -25581,6 +25765,14 @@
       "n": 450,
       "k": 12,
       "d": 26,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
+      "id": "450-14-45",
+      "n": 450,
+      "k": 14,
+      "d": 45,
       "tier": "ub",
       "code_type": "CSS"
     },
@@ -26017,6 +26209,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "472-60-15",
+      "n": 472,
+      "k": 60,
+      "d": 15,
+      "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "472-119-20",
       "n": 472,
       "k": 119,
@@ -26055,6 +26255,14 @@
       "d": 24,
       "tier": "ub",
       "code_type": "stabilizer"
+    },
+    {
+      "id": "475-75-12",
+      "n": 475,
+      "k": 75,
+      "d": 12,
+      "tier": "exact",
+      "code_type": "CSS"
     },
     {
       "id": "476-6-17",
@@ -26119,6 +26327,14 @@
       "d": 34,
       "tier": "ub",
       "code_type": "stabilizer"
+    },
+    {
+      "id": "480-14-35",
+      "n": 480,
+      "k": 14,
+      "d": 35,
+      "tier": "ub",
+      "code_type": "CSS"
     },
     {
       "id": "480-16-26",
@@ -26381,7 +26597,7 @@
       "n": 492,
       "k": 82,
       "d": 12,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -26977,7 +27193,7 @@
       "code_type": "CSS"
     },
     {
-      "id": "514-64-60-b",
+      "id": "514-64-60",
       "n": 514,
       "k": 64,
       "d": 60,
@@ -26985,10 +27201,10 @@
       "code_type": "CSS"
     },
     {
-      "id": "514-64-62",
+      "id": "514-64-60-b",
       "n": 514,
       "k": 64,
-      "d": 62,
+      "d": 60,
       "tier": "ub",
       "code_type": "CSS"
     },
@@ -27009,10 +27225,10 @@
       "code_type": "CSS"
     },
     {
-      "id": "514-96-56",
+      "id": "514-96-54",
       "n": 514,
       "k": 96,
-      "d": 56,
+      "d": 54,
       "tier": "ub",
       "code_type": "CSS"
     },
@@ -28141,7 +28357,7 @@
       "n": 580,
       "k": 116,
       "d": 10,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -28225,6 +28441,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "589-93-12",
+      "n": 589,
+      "k": 93,
+      "d": 12,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
       "id": "590-8-19",
       "n": 590,
       "k": 8,
@@ -28245,7 +28469,7 @@
       "n": 591,
       "k": 309,
       "d": 7,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -28665,10 +28889,10 @@
       "code_type": "CSS"
     },
     {
-      "id": "620-20-70",
+      "id": "620-20-64",
       "n": 620,
       "k": 20,
-      "d": 70,
+      "d": 64,
       "tier": "ub",
       "code_type": "CSS"
     },
@@ -29209,6 +29433,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "636-106-28",
+      "n": 636,
+      "k": 106,
+      "d": 28,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
       "id": "636-218-20",
       "n": 636,
       "k": 218,
@@ -29321,10 +29553,10 @@
       "code_type": "CSS"
     },
     {
-      "id": "646-2-97",
+      "id": "646-2-96",
       "n": 646,
       "k": 2,
-      "d": 97,
+      "d": 96,
       "tier": "ub",
       "code_type": "CSS"
     },
@@ -29477,7 +29709,7 @@
       "n": 658,
       "k": 8,
       "d": 20,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -29561,10 +29793,10 @@
       "code_type": "CSS"
     },
     {
-      "id": "662-60-92",
+      "id": "662-60-88",
       "n": 662,
       "k": 60,
-      "d": 92,
+      "d": 88,
       "tier": "ub",
       "code_type": "CSS"
     },
@@ -29713,10 +29945,10 @@
       "code_type": "stabilizer"
     },
     {
-      "id": "668-336-98",
+      "id": "668-336-87",
       "n": 668,
       "k": 336,
-      "d": 98,
+      "d": 87,
       "tier": "ub",
       "code_type": "stabilizer"
     },
@@ -29853,6 +30085,14 @@
       "n": 672,
       "k": 85,
       "d": 3,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
+      "id": "672-96-16",
+      "n": 672,
+      "k": 96,
+      "d": 16,
       "tier": "exact",
       "code_type": "CSS"
     },
@@ -30281,10 +30521,10 @@
       "code_type": "CSS"
     },
     {
-      "id": "682-92-64",
+      "id": "682-92-62",
       "n": 682,
       "k": 92,
-      "d": 64,
+      "d": 62,
       "tier": "ub",
       "code_type": "CSS"
     },
@@ -30305,10 +30545,10 @@
       "code_type": "CSS"
     },
     {
-      "id": "682-102-88",
+      "id": "682-102-86",
       "n": 682,
       "k": 102,
-      "d": 88,
+      "d": 86,
       "tier": "ub",
       "code_type": "CSS"
     },
@@ -30361,10 +30601,10 @@
       "code_type": "CSS"
     },
     {
-      "id": "682-140-82",
+      "id": "682-140-78",
       "n": 682,
       "k": 140,
-      "d": 82,
+      "d": 78,
       "tier": "ub",
       "code_type": "CSS"
     },
@@ -30473,10 +30713,10 @@
       "code_type": "CSS"
     },
     {
-      "id": "684-8-50",
+      "id": "684-8-49",
       "n": 684,
       "k": 8,
-      "d": 50,
+      "d": 49,
       "tier": "ub",
       "code_type": "CSS"
     },
@@ -30601,6 +30841,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "686-98-16",
+      "n": 686,
+      "k": 98,
+      "d": 16,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
       "id": "686-98-24",
       "n": 686,
       "k": 98,
@@ -30649,26 +30897,26 @@
       "code_type": "CSS"
     },
     {
-      "id": "692-347-97",
+      "id": "692-347-90",
       "n": 692,
       "k": 347,
-      "d": 97,
+      "d": 90,
       "tier": "ub",
       "code_type": "stabilizer"
     },
     {
-      "id": "692-348-96",
+      "id": "692-348-89",
       "n": 692,
       "k": 348,
-      "d": 96,
+      "d": 89,
       "tier": "ub",
       "code_type": "stabilizer"
     },
     {
-      "id": "692-348-106",
+      "id": "692-348-92",
       "n": 692,
       "k": 348,
-      "d": 106,
+      "d": 92,
       "tier": "ub",
       "code_type": "stabilizer"
     },
@@ -30865,6 +31113,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "700-100-16",
+      "n": 700,
+      "k": 100,
+      "d": 16,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
       "id": "700-140-22",
       "n": 700,
       "k": 140,
@@ -30981,6 +31237,14 @@
       "n": 714,
       "k": 22,
       "d": 1,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
+      "id": "714-102-16",
+      "n": 714,
+      "k": 102,
+      "d": 16,
       "tier": "exact",
       "code_type": "CSS"
     },
@@ -31137,6 +31401,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "728-104-16",
+      "n": 728,
+      "k": 104,
+      "d": 16,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
       "id": "729-1-27",
       "n": 729,
       "k": 1,
@@ -31157,7 +31429,7 @@
       "n": 731,
       "k": 129,
       "d": 12,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -31181,6 +31453,14 @@
       "n": 742,
       "k": 106,
       "d": 15,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
+      "id": "742-106-16",
+      "n": 742,
+      "k": 106,
+      "d": 16,
       "tier": "exact",
       "code_type": "CSS"
     },
@@ -31233,6 +31513,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "756-108-16",
+      "n": 756,
+      "k": 108,
+      "d": 16,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
       "id": "760-18-25",
       "n": 760,
       "k": 18,
@@ -31281,6 +31569,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "768-98-18",
+      "n": 768,
+      "k": 98,
+      "d": 18,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
       "id": "768-192-13",
       "n": 768,
       "k": 192,
@@ -31325,6 +31621,14 @@
       "n": 769,
       "k": 170,
       "d": 1,
+      "tier": "exact",
+      "code_type": "CSS"
+    },
+    {
+      "id": "770-110-16",
+      "n": 770,
+      "k": 110,
+      "d": 16,
       "tier": "exact",
       "code_type": "CSS"
     },
@@ -31414,6 +31718,14 @@
       "k": 8,
       "d": 27,
       "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
+      "id": "784-112-17",
+      "n": 784,
+      "k": 112,
+      "d": 17,
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -31661,7 +31973,7 @@
       "n": 817,
       "k": 129,
       "d": 13,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -32517,7 +32829,7 @@
       "n": 944,
       "k": 120,
       "d": 18,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -32581,6 +32893,14 @@
       "n": 960,
       "k": 24,
       "d": 38,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
+      "id": "960-32-32",
+      "n": 960,
+      "k": 32,
+      "d": 32,
       "tier": "ub",
       "code_type": "CSS"
     },
@@ -32689,18 +33009,18 @@
       "code_type": "CSS"
     },
     {
-      "id": "978-163-34",
+      "id": "978-163-33",
       "n": 978,
       "k": 163,
-      "d": 34,
+      "d": 33,
       "tier": "ub",
       "code_type": "stabilizer"
     },
     {
-      "id": "978-163-36",
+      "id": "978-163-34",
       "n": 978,
       "k": 163,
-      "d": 36,
+      "d": 34,
       "tier": "ub",
       "code_type": "stabilizer"
     },
@@ -32733,7 +33053,7 @@
       "n": 982,
       "k": 113,
       "d": 4,
-      "tier": "ub",
+      "tier": "exact",
       "code_type": "CSS"
     },
     {
@@ -32794,6 +33114,14 @@
     },
     {
       "id": "996-166-36",
+      "n": 996,
+      "k": 166,
+      "d": 36,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
+      "id": "996-166-36-b",
       "n": 996,
       "k": 166,
       "d": 36,

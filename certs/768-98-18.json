@@ -1,0 +1,31 @@
+{
+ "d": 18,
+ "d_exact": true,
+ "d_lower": 18,
+ "encoding": "css-sides",
+ "logical_classes": 98,
+ "name": "[[768,98,18]] pair-partition CPM CSS code (P=48)",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 18 exists: a 90 s run proved d >= 17 on this side, then a 900 s run resumed at weight 17 (--kmin 17) and closed it",
+   "secs": 659.1,
+   "status": "UNSAT",
+   "value": 18
+  },
+  "Z": {
+   "exact": true,
+   "note": "no logical < 18 exists: a 90 s run proved d >= 17 on this side, then a 900 s run resumed at weight 17 (--kmin 17) and closed it",
+   "secs": 678.2,
+   "status": "UNSAT",
+   "value": 18
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 900.0,
+ "verification": {
+  "checks_sha256": "79efe5bb402f6edb4d6db3eb0bc86fd8286bd42da42d3d3853b9b55427017e16",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}

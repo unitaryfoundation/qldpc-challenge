@@ -1,0 +1,138 @@
+{
+ "schema_version": "0.4",
+ "name": "Ten-qubit weight-four stabilizer",
+ "code_type": "stabilizer",
+ "n": 10,
+ "k": 1,
+ "checks": {
+  "S": [
+   {
+    "X": [
+     0
+    ],
+    "Z": [
+     6,
+     8,
+     9
+    ]
+   },
+   {
+    "X": [
+     1
+    ],
+    "Z": [
+     2,
+     4,
+     9
+    ]
+   },
+   {
+    "X": [
+     2
+    ],
+    "Z": [
+     1,
+     5,
+     6
+    ]
+   },
+   {
+    "X": [
+     2,
+     3,
+     4
+    ],
+    "Z": [
+     8
+    ]
+   },
+   {
+    "X": [
+     0,
+     5,
+     6
+    ],
+    "Z": [
+     0,
+     6,
+     7
+    ]
+   },
+   {
+    "X": [
+     0,
+     7
+    ],
+    "Z": [
+     3,
+     4
+    ]
+   },
+   {
+    "X": [
+     1,
+     3,
+     5,
+     7
+    ],
+    "Z": [
+     5,
+     7
+    ]
+   },
+   {
+    "X": [
+     5,
+     6,
+     8
+    ],
+    "Z": [
+     4,
+     5,
+     8
+    ]
+   },
+   {
+    "X": [
+     2,
+     7,
+     9
+    ],
+    "Z": [
+     0,
+     7,
+     9
+    ]
+   }
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "P": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [
+     0,
+     1,
+     5
+    ],
+    "Z": [
+     5,
+     9
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@WillyNilsson"
+  ],
+  "construction": "Codimension-one graph-state stabilizer subspace with nine weight-four generators",
+  "origin": "submission",
+  "date": "2026-12-01",
+  "model": "GPT-6 Astra Pro",
+  "harness": "ChatGPT agent workspace"
+ },
+ "family": "other"
+}

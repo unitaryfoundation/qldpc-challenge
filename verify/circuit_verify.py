@@ -77,10 +77,18 @@ MAX_CIRCUIT_FILE_BYTES = 12_000_000
 # circuit_tools.ris_dem), which yields the same candidates at ~5e-13 r^2 m s
 # per trial on 4 threads: 4.9 ms at m = 23,940, r = 810 ([[90,4,9]]); 277 ms
 # at m = 130,972, r = 2,304 ([[144,10,16]] at rounds = 16, the largest
-# efficiency-frontier memory the generator builds). At this cap the 120 s
-# target still buys a few hundred trials per basis, more than the old cap
-# bought at 25,000. Raise-only, as the search stack improves.
-MAX_DEM_MECHANISMS = 135_000
+# efficiency-frontier memory the generator built at the 135,000 cap). At
+# that cap the 120 s target bought a few hundred trials per basis, more than
+# the old cap bought at 25,000. Raised from 135,000 to 300,000 on issue #7820
+# (2026-12-01): the backfill of issue #4715 measured 64 memories at 137,000
+# to 283,000 mechanisms at rounds = d, generalized-bicycle codes with d from
+# 7 to 22 near n = 200, whose detector counts run 1,400 to 2,300, so a trial
+# costs 0.4 to 1.2 s there and the 120 s target still buys 100 to 270 trials
+# per basis, as it does for the n = 144 memories; the committed artifact no
+# longer grows with it, since the .dem is derived rather than committed
+# (#6923) and the .stim is a tenth of its size. Raise-only, as the search
+# stack improves.
+MAX_DEM_MECHANISMS = 300_000
 
 # The tier's reach in qubits. Decided on #2797 and #2811 (MathysRennela,
 # FarLab, vprusso, 2026-10-06): the circuit tier is for instances that can be

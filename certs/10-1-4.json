@@ -1,0 +1,27 @@
+{
+  "name": "Ten-qubit weight-four stabilizer",
+  "d": 4,
+  "sides": {
+    "P": {
+      "value": 4,
+      "secs": 0.1,
+      "exact": true,
+      "status": "UNSAT",
+      "witness": [
+        0,
+        1,
+        5,
+        9
+      ],
+      "lower_bound": 4,
+      "upper_bound": 4
+    }
+  },
+  "d_exact": true,
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 60.0,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

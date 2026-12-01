@@ -49,7 +49,7 @@ arrays or scipy sparse). The tool:
   patches, a generic sequential schedule otherwise), searches their detector
   error models for `d_circ` witnesses, and runs `verify/circuit_verify.py`
   on them; a code the generator cannot schedule within the tier's caps
-  (n <= 200, 135,000 error mechanisms per memory DEM at `rounds >= d`, 12 MB
+  (n <= 200, 300,000 error mechanisms per memory DEM at `rounds >= d`, 12 MB
   per circuit file; the caps and the decision behind them are explained at
   `MAX_CIRCUIT_N` and `MAX_DEM_MECHANISMS` in `verify/circuit_verify.py`) is
   submitted without circuits and the reason is printed (for an entry already
@@ -728,15 +728,18 @@ stages the verified document and prints the `pair` command to run.
 ## Tips
 
 The board memo. Every `./qldpc` command that compares a code with the board
-runs the verifier's structural pass over `codes/`, about 44 s on 3,900
+runs the verifier's structural pass over `codes/`, about 350 s on 4,100
 entries when nothing is memoized and about 2 s when it is. The verifier
 memoizes per entry on disk, keyed on the entry's bytes and the validator
 closure, and the CLI points that memo at one per-user directory,
 `$XDG_CACHE_HOME/qldpc/boardcache` or `~/.cache/qldpc/boardcache`, shared by
 every checkout and worktree on the machine, so only the first run on a
-machine is cold (issue #7381). `QLDPC_BOARD_CACHE=<dir>` overrides the
-location and an empty value turns the memo off; CI never uses it unless the
-job names a directory of its own.
+machine is cold (issue #7381); a change to the validator closure makes it
+cold once more. The kit's own board readers, `prescreen.board_index` and the
+gate behind `research/kit/coordination.py gate`, apply the same default
+(`research/kit/board_memo.py`, issue #7740). `QLDPC_BOARD_CACHE=<dir>`
+overrides the location and an empty value turns the memo off; CI never uses
+it unless the job names a directory of its own.
 
 
 - Pre-submission: `./qldpc preflight` runs the scope, ruff, family-tag,
