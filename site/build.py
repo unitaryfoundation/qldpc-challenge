@@ -2202,10 +2202,10 @@ def write_code_artifacts(entries):
         with open(os.path.join(DOCS, "codes", e["slug"] + ".html"), "w", encoding="utf-8") as f:
             f.write(detail_page(e))
         with open(os.path.join(DOCS, "codes", e["slug"] + ".json"), "w", encoding="utf-8") as f:
-            json.dump(e["doc"], f, indent=1)
+            json.dump(e["doc"], f, separators=(",", ":"))
             f.write("\n")
     with open(os.path.join(DOCS, "codes", INDEX_MANIFEST), "w", encoding="utf-8") as f:
-        json.dump(codes_index(entries), f, indent=2)
+        json.dump(codes_index(entries), f, separators=(",", ":"))
     for f in glob.glob(os.path.join(DOCS, "codes", "*")):
         stem, ext = os.path.splitext(os.path.basename(f))
         if ext not in (".html", ".json") or stem == INDEX_MANIFEST[: -len(".json")]:
