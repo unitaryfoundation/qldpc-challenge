@@ -3081,12 +3081,28 @@
       "code_type": "stabilizer"
     },
     {
+      "id": "31-5-6",
+      "n": 31,
+      "k": 5,
+      "d": 6,
+      "tier": "ub",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "31-10-1",
       "n": 31,
       "k": 10,
       "d": 1,
       "tier": "exact",
       "code_type": "CSS"
+    },
+    {
+      "id": "31-10-6",
+      "n": 31,
+      "k": 10,
+      "d": 6,
+      "tier": "ub",
+      "code_type": "stabilizer"
     },
     {
       "id": "31-15-3",
@@ -3110,6 +3126,14 @@
       "k": 16,
       "d": 5,
       "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
+      "id": "31-20-4",
+      "n": 31,
+      "k": 20,
+      "d": 4,
+      "tier": "ub",
       "code_type": "stabilizer"
     },
     {
@@ -32765,6 +32789,14 @@
       "n": 960,
       "k": 24,
       "d": 38,
+      "tier": "ub",
+      "code_type": "CSS"
+    },
+    {
+      "id": "960-32-32",
+      "n": 960,
+      "k": 32,
+      "d": 32,
       "tier": "ub",
       "code_type": "CSS"
     },
