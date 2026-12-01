@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[968,8,23]] planar BB L=22",
  "code_type": "CSS",
  "n": 968,
@@ -7213,37 +7213,47 @@
  "distance": {
   "d": 23,
   "X": {
-   "value": 27,
+   "value": 26,
    "confidence": "upper_bound",
    "witness": [
-    48,
-    93,
-    94,
-    198,
-    242,
-    243,
-    286,
-    287,
-    308,
-    309,
-    397,
-    442,
-    463,
-    488,
-    620,
-    622,
-    640,
-    642,
-    660,
-    664,
-    682,
-    706,
-    748,
-    771,
-    815,
-    837,
-    925
-   ]
+    98,
+    142,
+    143,
+    144,
+    187,
+    230,
+    252,
+    253,
+    276,
+    277,
+    407,
+    452,
+    453,
+    498,
+    540,
+    560,
+    582,
+    672,
+    692,
+    715,
+    759,
+    781,
+    803,
+    805,
+    825,
+    847
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@brunosag"
+    ],
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 4 workers, 30 s",
+    "seeds": [
+     12
+    ]
+   }
   },
   "Z": {
    "value": 23,
@@ -7283,7 +7293,7 @@
   "origin": "submission",
   "date": "2026-09-27",
   "model": "MiMo-V2.6-Flash",
-  "notes": "Checked against the board: no same-parameter or WL-equivalent entry; see notes/968-8-23.md."
+  "notes": "Checked against the board: no same-parameter or WL-equivalent entry; see notes/968-8-23.md. Distance revision 2026-12-01 (witness by @brunosag): X side 27 -> 26 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 4 workers, seed 12)."
  },
  "family": "bivariate-bicycle",
  "locality": {

@@ -21,7 +21,7 @@
       "proved_min": 24,
       "secs": 13.8,
       "status": "TIMEOUT",
-      "value": 30
+      "value": 26
     }
   },
   "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search",
