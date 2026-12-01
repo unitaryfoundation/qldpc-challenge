@@ -1800,43 +1800,51 @@
  "circuit": {
   "d_circ": {
    "Z": {
-    "value": 8,
+    "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     14803,
-     14904,
-     15792,
-     15879,
-     16009,
-     16957,
-     16962,
-     17104
+     129334,
+     129335,
+     129417,
+     129425,
+     129442,
+     129449,
+     129493,
+     129497,
+     129513,
+     129514,
+     129539,
+     129545
     ]
    },
    "X": {
-    "value": 8,
+    "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     26910,
-     26934,
-     27688,
-     27777,
-     28309,
-     28572,
-     29555,
-     29573
+     129343,
+     129344,
+     129352,
+     129355,
+     129452,
+     129455,
+     129464,
+     129467,
+     129476,
+     129477,
+     129483,
+     129485
     ]
    }
   },
   "rounds": 12,
   "stim_version": "1.16.0",
-  "notes": "Sequential two-block edge-coloring CSS memory extraction (one ancilla per check, X checks then Z checks each round, sched_seed=0, 314 TICK layers across 12 rounds, 324 total qubits). Achieves full circuit-level distance d_circ_X = d_circ_Z = 12 (kd_circ^2/n = 33.60). Verified via verify/circuit_verify.py.",
+  "notes": "Interleaved CSS memory extraction with no flag qubits: every lift of a template row runs the same CNOT order, and X and Z checks share 11 CX layers per round (reset, 11 CX layers, measurement: 13 layers per round), 324 qubits (180 data, 144 check ancillas). A pysat model keeps every single hook of a weight-10 check's order at cost >= d-1, every contiguous segment (two faults on one ancilla) at >= d-2, and every pair of hooks on different ancillas at >= d-2. The costs come from every nontrivial logical of weight <= 14, enumerated by connected-support search (183 of weight 12 per sector, none lighter, so d_X = d_Z = 12 is exact); the all-ones vector lies in both check row spaces, so every logical has even weight and every single-check cost is exact. The claimed d_circ = 12 is witnessed by final-readout flips along the code's weight-12 logicals. tropidist (github.com/Fanerst/tropidist @ b03ec2d, arXiv:2611.08247) proves d_circ >= 9 on both memories (no undetected logical fault set of weight 8 or less); exactness at 12 is open. Replaces a sequential schedule of 314 layers across 12 rounds on 324 qubits that read d_circ = 8.",
   "contributed_by": {
    "by": [
-    "@metaspartan"
+    "@brunosag"
    ],
-   "date": "2026-11-24",
-   "method": "Sequential two-block edge_coloring schedule (sched_seed=0) verified by verify/circuit_verify.py (Gemini 4 Neon / Cybara)"
+   "date": "2026-12-01",
+   "method": "Template-level interleaved unflagged schedule from a pysat model with exact hook-cost clauses (exhaustive enumeration of the weight <= 14 logicals), lower bound d_circ >= 9 proved by tropidist; verified by verify/circuit_verify.py and verify/gate_changed.py"
   }
  }
 }
