@@ -1028,6 +1028,12 @@ STABWORD_MIN_SIGNAL = 0.3  # share of rows the plain shift maps onto rows, to lo
 STABWORD_MIN_SCORE = 0.75  # share of rows a guessed parent shift maps onto rows, to rebuild
 STABWORD_BLOCKS = (1, 2, 3, 4, 6, 8)  # block counts tried
 STABWORD_CONFIGS = 4  # best guesses rebuilt
+# Validation stops after this many proposals below the claim on a side, taken
+# lightest first. A guess that is only nearly right can propose thousands of
+# words that are not logicals (5,648 on one board entry, [[800,29,24]],
+# measured 2026-12-01), so a true word that sorts behind 64 lighter proposals
+# that fail validation is never checked and is missed. That is inside "a miss
+# proves nothing", not an exception to it.
 STABWORD_MAX_CHECKED = 64  # candidates below the claim validated per side
 _STABWORD_HASH_SEED = 0x57AB
 
