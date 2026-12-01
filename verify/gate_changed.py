@@ -3,7 +3,7 @@
 Runs independent bounded, fixed-seed refutation searches -- python RIS
 (heuristic_distance) and,
 for frontier-advancing claims, a ~150x-deeper accelerated RIS pass (gf2_fast,
-built via `make fast`; capped at FAST_SECONDS wall-clock or its trial target,
+built via `make fast`; capped at fast_seconds_for(n) wall-clock or its trial target,
 whichever binds first, with the completed count in the receipt) whose finds
 only count after the pinned python stack
 validates the witness -- only on the code/example submissions changed in this
@@ -106,6 +106,23 @@ FAST_THREADS = 4
 # outgrows the CI job at n~900+. 90 min matches the blocklength cap: the hosted
 # runner reaches ~8M trials at n=1000 in about that long (CONTRIBUTING.md).
 FAST_SECONDS = 90 * 60.0
+# Above FAST_LARGE_N the 8M-trial target never completes inside FAST_SECONDS
+# on the runner (measured: 2.51M trials in the 90 minutes at n = 978, k = 163
+# on #7776; 3.1M at n = 996 on #7626; 3.5M at n = 668, k = 335 on #7436), so
+# the pass's depth there is a time budget whatever the constant says, and the
+# constant decides how long a large-n pull request waits. The pull-request
+# gate bounds it at FAST_SECONDS_LARGE; the depth those entries get comes from
+# refute-weekly.yml, which re-refutes every record with a fresh seed in
+# 300-minute shards once they land (issue #7799).
+FAST_LARGE_N = 600
+FAST_SECONDS_LARGE = 30 * 60.0
+
+
+def fast_seconds_for(n):
+    """Return the accelerated pass's wall cap for a code of blocklength ``n``."""
+    return FAST_SECONDS_LARGE if int(n) >= FAST_LARGE_N else FAST_SECONDS
+
+
 # Slices let the deadline be checked between accelerator calls. Sizes depend on
 # the target only (10k doubling to 200k, then flat), so the same seed replays
 # the same slices on any machine and a trimmed run is a prefix of the full one.
@@ -1278,7 +1295,7 @@ def main(argv):
             # fast pass missed.
             if GF is not None and deep:
                 ftarget = min(8_000_000, 150 * trials)
-                results["RIS-fast"] = _fast_refute(doc, seed + 7, ftarget, max_seconds=FAST_SECONDS)
+                results["RIS-fast"] = _fast_refute(doc, seed + 7, ftarget, max_seconds=fast_seconds_for(doc["n"]))
                 ftrials = results["RIS-fast"][3]  # trials actually searched
         hits = {m: (dh, wit) for m, (ref, dh, wit, _) in results.items() if ref}
         # Circuit tier (RFC 0001 step 6): entries shipping syndrome circuits
@@ -1307,7 +1324,7 @@ def main(argv):
             if ftrials:
                 fast_tag = f" + fast x {ftrials}"
                 if ftrials < ftarget:
-                    fast_tag += f" of {ftarget} (wall-clock cap {FAST_SECONDS / 60:g} min reached)"
+                    fast_tag += f" of {ftarget} (wall-clock cap {fast_seconds_for(doc['n']) / 60:g} min reached)"
             tag = (
                 f"deep, {len(seeds)} RIS seeds x {trials} trials (<={budget:.0f}s each){fast_tag}"
                 if deep
@@ -1332,7 +1349,7 @@ def main(argv):
             # unless the wall-clock cap (fast_seconds) ended it first.
             "fast_trials": ftrials,
             "fast_target": ftarget,
-            "fast_seconds": FAST_SECONDS if ftrials else 0.0,
+            "fast_seconds": fast_seconds_for(doc["n"]) if ftrials else 0.0,
             "structural_trials": struct_trials,
             # Orbit partitions the fold pass searched (0: no symmetry found,
             # nothing ran) and its per-fold trial budget.
