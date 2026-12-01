@@ -99,6 +99,11 @@ def novelty(candidate, board):
     * ``d_only_peers``: the beaten entries tied on n, k, and w, excluding d = 1
       placeholders; ``d_only_gain`` says the board yielded on nothing but d
       over such a peer (TRACKS.md keeps the two questions apart).
+    * ``ties``: the entries in the candidate's cell at exactly its (n, k, d, w).
+      A tie on all four is not dominance, so those entries share the frontier
+      rather than block it, but filing a second code at that point is a second
+      PR for one point (AGENTS.md's dedup rule). They are reported beside
+      ``dominated_by`` so a tie is never mistaken for a strict gain.
 
     A row with no recorded weight cannot be compared and is skipped, as the
     peer-audit rule skips it. The candidate row carries ``n``, ``k``, ``d``,
@@ -128,6 +133,7 @@ def novelty(candidate, board):
     board_advancing = not dominated_by
     advances_by = sorted({ax for _, gains in beaten for ax in gains})
     d_only_peers = [describe(b) for b, gains in beaten if gains == ["d"] and b.get("d", 0) > 1]
+    ties_list = ties(candidate, board)
     return {
         "cell": [candidate.get("weight_class"), candidate.get("locality_class")],
         "board": candidate.get("code_type", "CSS"),
@@ -137,7 +143,30 @@ def novelty(candidate, board):
         "d_only_gain": bool(board_advancing and advances_by == ["d"] and d_only_peers),
         "d_only_peers": d_only_peers,
         "beaten": [[describe(b), gains] for b, gains in beaten],
+        "ties": ties_list,
     }
+
+
+def ties(candidate, board):
+    """Return the entries in the candidate's cell at exactly its (n, k, d, w).
+
+    A tie on all four axes is not dominance, so those entries share the
+    frontier rather than block it, but they are a second PR for one point
+    (AGENTS.md's dedup rule). Reported beside ``dominated_by`` so a tie is
+    never mistaken for a strict gain. ``candidate`` is a row carrying n, k, d,
+    w, code_type, weight_class, and locality_class; ``board`` is a list of
+    such rows.
+    """
+    n, k, d, w = candidate["n"], candidate["k"], candidate["d"], candidate.get("w")
+    if w is None:
+        return []
+    out = []
+    for b in board:
+        if not in_cell(candidate, b) or b.get("w") is None:
+            continue
+        if (b["n"], b["k"], b["d"], b.get("w")) == (n, k, d, w):
+            out.append(describe(b))
+    return out
 
 
 def dominators(candidate, board):

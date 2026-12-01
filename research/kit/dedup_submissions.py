@@ -69,6 +69,11 @@ def main():
     if not files:
         print("no candidate files given", file=sys.stderr)
         sys.exit(2)
+    print(
+        "dedup_submissions: groups candidates by (n, k, d, w) within this batch "
+        "only -- one PR per point in a batch, not a check against the board. "
+        "Canonical-form dedup is stabilizer-only."
+    )
 
     groups = {}
     for f in files:

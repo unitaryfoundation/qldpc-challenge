@@ -86,6 +86,7 @@ import equivalence  # noqa: E402
 import escalation  # noqa: E402
 import frontier  # noqa: E402
 import peer_audit  # noqa: E402
+import prescreen  # noqa: E402
 import qldpc as cli  # noqa: E402
 import qldpc_verify  # noqa: E402
 import rebuild  # noqa: E402
@@ -1049,11 +1050,14 @@ def promote(
     # shared with ./qldpc submit.
     advancing = novelty.get("board_advancing")
     dominated_by = list(novelty.get("dominated_by") or [])
+    _cand_row = prescreen.candidate_row(doc, verdict)
+    _ties = frontier.ties(_cand_row, prescreen._board_rows()) if _cand_row.get("w") is not None else []
     report["frontier"] = {
         "board_advancing": advancing,
         "dominated_by": dominated_by,
         "advances_by": list(novelty.get("advances_by") or []),
         "filed_as_non_frontier": bool(allow_non_frontier) and advancing is False,
+        "ties": list(_ties),
     }
     blocked.extend(
         frontier.blockers(
