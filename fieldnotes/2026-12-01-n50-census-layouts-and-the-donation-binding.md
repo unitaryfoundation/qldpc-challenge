@@ -35,7 +35,11 @@ Budget: `fold_layout.search_layout` on integer-grid boxes, one layer against the
 
 317 candidates were tried (370 bilayer plus the 79 measured-bilayer, minus the ones already inside the cap). **88 reach a one-layer layout at radius <= 4.0**, and all 88 are board-advancing in the tighter cell. **229 did not move at this budget.**
 
-Where the 229 sit matters: the modal value among them is **sqrt(17) = 4.1231**, exactly one lattice step outside the cap. That is the stall `research/local2d/hinge_anneal.py` describes in its own docstring — plain radius annealing condenses into a minsep-respecting blob and jams one step above the cap, while pricing the cap as a hinge escapes it. This pass used `fold_layout` only, so the 229 are the natural target for a `hinge_anneal --target 4.0` follow-up, not evidence that they are unembeddable.
+Where the 229 sit matters: the modal value among them is **sqrt(17) = 4.1231**, exactly one lattice step outside the cap. That is the stall `research/local2d/hinge_anneal.py` describes in its own docstring — plain radius annealing condenses into a minsep-respecting blob and jams one step above the cap, while pricing the cap as a hinge can escape it.
+
+**That was then tested, and it is a partial fix.** `hinge_anneal.py` as committed searches two qubits per site only (its `LATTICES` and its `honesty(..., layers=2)`), so it cannot reach the single-layer class at all; the hinge cost was reimplemented at capacity 1 on `fold_layout`'s machinery and run over all 229 (`cost = 1e6 * sum max(0, diam - 4.0)^2 + sum diam^2`, integer sites, 60000 iterations, up to six restarts). **17 of 229 broke through (7.4%)**, and the 16 on entries whose authors include the handling account ship as #7962. The same annealer reproduces the plain-annealing wins exactly where they exist (`20-2-6` at 3.1623, `20-4-4` at 3.6056), so this is not a weaker search being compared against a stronger one.
+
+The remaining 212 are probably not all budget failures. Four heavy runs on `20-2-5` (400000 iterations each, different seeds) and nine more across three search-box sizes all bottomed out at exactly 4.1231 and never once below — the signature of a floor rather than a stall. **A 7.4% yield is worth knowing before anyone points a better annealer at the same 212 and expects the rest.**
 
 ## Two traps
 
