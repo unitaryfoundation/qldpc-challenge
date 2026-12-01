@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[276,98,14]]",
  "code_type": "CSS",
  "n": 276,
@@ -2609,42 +2609,35 @@
    ]
   },
   "Z": {
-   "value": 32,
+   "value": 14,
    "confidence": "upper_bound",
    "witness": [
-    100,
-    187,
-    188,
-    190,
-    194,
-    199,
-    200,
-    202,
+    4,
+    120,
+    123,
+    124,
+    129,
+    141,
+    146,
+    198,
     205,
-    206,
-    208,
-    212,
-    213,
-    216,
-    217,
-    223,
-    228,
-    233,
-    234,
-    236,
-    237,
-    240,
-    245,
-    249,
-    252,
-    254,
-    258,
-    261,
-    263,
-    267,
-    269,
-    272
-   ]
+    220,
+    239,
+    259,
+    265,
+    266
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@brunosag"
+    ],
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 4 workers, 30 s",
+    "seeds": [
+     12
+    ]
+   }
   }
  },
  "provenance": {
@@ -2656,7 +2649,7 @@
   "date": "2026-11-24",
   "model": "Beam 1.0",
   "harness": "opencode",
-  "notes": "WL-equivalent in signature to 276-98-14.json but a different code: same (n,k,d) with check weight 12; filed under suffixed slug as a distinct entry."
+  "notes": "WL-equivalent in signature to 276-98-14.json but a different code: same (n,k,d) with check weight 12; filed under suffixed slug as a distinct entry. Distance revision 2026-12-01 (witness by @brunosag): Z side 32 -> 14 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 4 workers, seed 12)."
  },
  "family": "pair-partition-cpm"
 }

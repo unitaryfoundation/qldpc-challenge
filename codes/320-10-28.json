@@ -3259,52 +3259,47 @@
    }
   },
   "Z": {
-   "value": 32,
+   "value": 28,
    "confidence": "upper_bound",
    "witness": [
-    12,
-    14,
-    15,
+    9,
+    26,
     31,
-    58,
-    60,
-    75,
-    80,
-    108,
-    134,
-    136,
+    33,
+    34,
+    38,
+    50,
+    111,
+    116,
+    122,
     137,
-    144,
-    151,
-    173,
+    148,
+    160,
+    170,
     180,
-    201,
-    219,
-    220,
-    229,
-    230,
-    233,
+    182,
+    199,
+    200,
+    205,
+    215,
     235,
-    239,
-    240,
     242,
-    271,
-    284,
-    285,
-    291,
-    292,
-    295
+    282,
+    283,
+    287,
+    288,
+    304,
+    309
    ],
    "witness_provenance": {
     "found_by": [
-     "@mathys"
+     "@brunosag"
     ],
-    "date": "2026-11-11",
-    "found_at_samples": 1000,
-    "survived_samples": 1000,
-    "tool": "research/kit/surrogate.lightest_logical",
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 4 workers, 30 s",
     "seeds": [
-     78
+     12
     ]
    }
   }
@@ -3316,7 +3311,8 @@
   "construction": "Bivariate bicycle Z_16xZ_10.",
   "origin": "submission",
   "date": "2026-11-11",
-  "model": "Beam 1.0"
+  "model": "Beam 1.0",
+  "notes": "Distance revision 2026-12-01 (witness by @brunosag): Z side 32 -> 28 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 4 workers, seed 12)."
  },
  "family": "bivariate-bicycle"
 }

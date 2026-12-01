@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[287,34,30]]",
+ "name": "[[287,34,26]]",
  "code_type": "CSS",
  "n": 287,
  "k": 34,
@@ -7394,50 +7394,46 @@
    }
   },
   "Z": {
-   "value": 30,
+   "value": 27,
    "confidence": "upper_bound",
    "witness": [
-    27,
-    34,
-    37,
-    38,
-    55,
-    68,
-    69,
-    72,
-    74,
-    78,
-    102,
-    104,
+    10,
+    39,
+    48,
+    60,
+    84,
+    107,
     111,
-    128,
+    115,
+    129,
     136,
-    142,
+    138,
+    151,
+    156,
+    157,
+    161,
     163,
-    166,
-    181,
-    190,
-    191,
-    200,
-    210,
-    227,
-    231,
-    241,
-    245,
-    253,
-    256,
-    264
+    182,
+    192,
+    203,
+    218,
+    219,
+    222,
+    233,
+    264,
+    273,
+    275,
+    284
    ],
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@brunosag"
     ],
-    "date": "2026-11-16",
-    "found_at_samples": 2000000,
-    "survived_samples": 20000,
-    "tool": "verify/gf2_fast.distance_rand_witness",
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 8 workers, 120 s",
     "seeds": [
-     0
+     5
     ]
    }
   }
@@ -7450,6 +7446,7 @@
   "origin": "submission",
   "date": "2026-11-16",
   "model": "Beam 1.0",
-  "novelty": "unknown"
+  "novelty": "unknown",
+  "notes": "Distance revision 2026-12-01 (witness by @brunosag): Z side 30 -> 27 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 120 s, 8 workers, seed 5)."
  }
 }
