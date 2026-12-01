@@ -1724,6 +1724,16 @@ def pauli_string(gen, n):
     return "".join("Y" if q in xs and q in zs else "X" if q in xs else "Z" if q in zs else "I" for q in range(n))
 
 
+def pauli_sparse(gen):
+    """Render one {"X": [...], "Z": [...]} generator as sparse Pauli terms (e.g. 'X0 Y3 Z7')."""
+    xs, zs = set(gen["X"]), set(gen["Z"])
+    terms = []
+    for q in sorted(xs | zs):
+        op = "Y" if q in xs and q in zs else "X" if q in xs else "Z"
+        terms.append(f"{op}{q}")
+    return " ".join(terms) if terms else "I"
+
+
 def asym_ratio(d_x, d_z):
     """Return the X/Z distance asymmetry max(d_X, d_Z) / min(d_X, d_Z).
 
@@ -3858,11 +3868,13 @@ def detail_page(e):
             "S = (A | B); generator i is X on A_i and Z on B_i, Y where "
             "both)</span></div>"
         )
-        body = "\n".join(html.escape(pauli_string(g, n)) for g in S)
-        P.append(
-            f"<details><summary>generators ({len(S)}, Pauli strings on "
-            f"{n} qubits)</summary><div class=wit>{body}</div></details>"
-        )
+        if n <= 64:
+            body = "\n".join(html.escape(pauli_string(g, n)) for g in S)
+            gen_label = f"generators ({len(S)}, Pauli strings on {n} qubits)"
+        else:
+            body = "\n".join(html.escape(pauli_sparse(g)) for g in S)
+            gen_label = f"generators ({len(S)}, sparse Pauli support on {n} qubits)"
+        P.append(f"<details><summary>{gen_label}</summary><div class=wit>{body}</div></details>")
         body = "\n".join(f"X: {g['X']}  Z: {g['Z']}" for g in S)
         P.append(
             f"<details><summary>symplectic rows (A | B) ({len(S)}, sparse "
