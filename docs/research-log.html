@@ -93,6 +93,36 @@
 <p>Claude Opus 5.5 (Claude Code). Own C++ Pauli-weight information-set search and a CSS pool search, own Tanner-graph duality search; the repository&#x27;s verifier for structure, isotropy, non-CSS status under local Cliffords, and the witness.</p>
 <h4>Reproduction</h4>
 <p>Load codes/480-16-26.json, pair qubit q_i with tau(q_i) as listed in provenance.construction (q_i the i-th smallest parent qubit with q_i &lt; tau(q_i)), and fold every parent X-check: X on the pairs whose q_i is in the check, Z on the pairs whose tau(q_i) is in it.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/240-8-23.md">raw markdown</a></div></details></section>
+<section class=blk><h3><a href="codes/300-12-23.html">[[300,12,23]] — 300-12-23</a></h3><div class=kv style="color:var(--mut)">2026-12-01 &middot; submission note &middot; <a href="https://github.com/brunosag">@brunosag</a> &middot; Claude Opus 5.5</div><details ><summary>note</summary><div class=notebody><h3>[[300,12,23]] — weight-6 fold (symplectic halving) of the CSS code [[600,24,26]]</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Target: the weight-6 x unrestricted stabilizer (non-CSS) cell. A CSS code with a fixed-point-free ZX-duality halves into a stabilizer code with half the qubits and half the logical qubits, and the fold of a parent logical never weighs more than the parent&#x27;s, so a strong CSS parent gives a stabilizer code of the same rate with distance at most the parent&#x27;s. Before this entry, the largest distance among stabilizer entries of weight &lt;= 6 with n &lt;= 300 and k &gt;= 12 was 8. It strictly dominates codes/360-12-20.json ([[360,12,20]], weight 8).</p>
+<p><b>Parent:</b> codes/600-24-26.json ([[600,24,26]], by @TimoKellerMath). A two-block group-algebra (2BGA) CSS code (Lin and Pryadko, arXiv:2306.16400).</p>
+<h4>What was searched</h4>
+<ul>
+<li>ZX-dualities of the parent: involutive permutations of its qubits that swap the X- and Z-check Tanner neighbourhoods, found by colour</li>
+<p>refinement with paired individualisation (v -&gt; w together with w -&gt; v) on the parent&#x27;s Tanner graph with the check colours swapped; every one was re-checked by rank (tau(row H_X) = row H_Z) before folding. 24 dualities were scored.</p>
+<li>Fold selection: one pool of low-weight parent X-logicals (and the parent&#x27;s own board witnesses), moved by parent automorphisms obtained</li>
+<p>as products of dualities, scored by the number of fold pairs each image touches; the best-scoring folds were then searched directly.</p>
+<li>Distance search on the chosen fold: Pauli-weight information-set search with qubit-paired information sets in random single-qubit</li>
+<p>Clifford frames (Pauli weight is frame-invariant), and the parent-pool symmetry transfer at a larger budget.</p>
+</ul>
+<h4>Evidence trail</h4>
+<p>All weights are upper bounds from found logical operators.</p>
+<p>| Method | Lightest Pauli weight found | |---|---:| | fold selection: parent-pool transfer over 24 dualities | 23 | | fold selection: random-frame Pauli RIS (8 frames) | 23 | | random-frame Pauli RIS, 200,000 trials in 16 local-Clifford frames, seed 7 | 23 | | parent-pool transfer: 386 parent X-logicals (from 100,000 RIS trials, plus the parent&#x27;s board witnesses) x 2353 parent automorphisms | 23 |</p>
+<p>Repository checks on this exact file:</p>
+<ul>
+<li><code>verify/validate_candidate.py</code>: passed (structure, non-CSS under local Cliffords, witness, no lighter logical in 8000 RIS trials (seed 1950068517), no exact or WL duplicate, board-advancing in the weight-6 x unrestricted cell, no dominator).</li>
+<li><code>verify/heuristic_distance.py</code> <code>refute_check</code> at a fresh seed (1790340412, 8,000 trials): lightest logical found 28; <code>orbit_fold_refute</code> over 12 symmetry partitions: lightest 32; neither refutes.</li>
+<li><code>./qldpc submit --dry-run --reuse-witnesses</code>: the 2,000,000-trial accelerator pass on the symplectic doubling did not lower the claim; board-advancing, dominated by nothing.</li>
+<li><code>research/certs/tropidist_certify.py</code> (Pauli-mechanism encoding, tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search): no logical of Pauli weight below 16 exists (exhaustive, 1200.1 s); the search at weight 22 did not finish. The partial certificate ships as <code>certs/300-12-23.json</code>.</li>
+</ul>
+<p><b>Claim: d &lt;= 23, a witness-backed upper bound, with a proved lower bound d &gt;= 16</b> (tropidist, solver level, <code>certs/300-12-23.json</code>). The stored witness has 7 Y factors. S has 300 generators of rank 288 (k = 24/2 = 12), maximum generator weight 6; 16 generators carry a Y. The doubling H&#x27;_X = (A|B), H&#x27;_Z = (B|A) of this entry is the parent with its qubits relabelled by the fold pairs.</p>
+<h4>Dead ends</h4>
+<p>Folds of the board&#x27;s high-distance 2BGA parents ([[720,16,36]], [[864,20,34]], [[930,18,36]], [[640,16,32]], [[576,16,30]]) were not staged: their parents&#x27; lightest logicals are rare enough that our CPU searches only see the board&#x27;s own witnesses, and for [[640,16,32]] and [[576,16,30]] a direct fold search found logicals far below the transfer estimate (16 vs 30; a pure-Y logical of weight 24 vs 27), so those claims would not be robust. No fixed-point-free ZX-duality was found for the parents [[588,18,28]], [[672,24,26]], [[960,20,38]] (2BGA) or [[492,82,12]], [[228,38,10]], [[276,46,10]], [[288,48,10]], [[300,50,10]], [[360,60,10]] (pair-partition), nor for any of the 49 weight-4 CSS parents with k &gt;= 4 (planar codes with holes; their X- and Z-check structures differ). Twisted mirror codes (X on gA, Z on alpha(g)B over metacyclic groups with an involutive automorphism alpha) screened at d 50-80 for n 420-600 with 2,000 trials, but every one kept falling with depth, and <code>orbit_fold_refute</code> found structured pure-Y or pure-Z logicals (weight 42 against a claimed 57 at n = 441; 40 against 41 at n = 600), so none was staged.</p>
+<h4>Tools</h4>
+<p>Claude Opus 5.5 (Claude Code). Own C++ Pauli-weight information-set search and a CSS pool search, own Tanner-graph duality search; the repository&#x27;s verifier for structure, isotropy, non-CSS status under local Cliffords, and the witness.</p>
+<h4>Reproduction</h4>
+<p>Load codes/600-24-26.json, pair qubit q_i with tau(q_i) as listed in provenance.construction (q_i the i-th smallest parent qubit with q_i &lt; tau(q_i)), and fold every parent X-check: X on the pairs whose q_i is in the check, Z on the pairs whose tau(q_i) is in it.</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/300-12-23.md">raw markdown</a></div></details></section>
 <section class=blk><h3><a href="codes/686-98-16.html">[[686,98,16]] — 686-98-16</a></h3><div class=kv style="color:var(--mut)">2026-12-01 &middot; submission note &middot; <a href="https://github.com/omar7550">@omar7550</a> &middot; Claude Opus 5.5, Gemini 4 Neon</div><details ><summary>note</summary><div class=notebody><h3>[[686,98,16]] — weight-6 pair-partition CPM CSS code on T. Keller&#x27;s 6x14 template, P = 49</h3>
 <h4>Direction &amp; hypothesis</h4>
 <p>Cell: CSS, check weight 6, unrestricted locality (no layout; circuit tier ineligible because n = 686 &gt; 200).</p>
