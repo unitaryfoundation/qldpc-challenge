@@ -4,13 +4,13 @@
   "stabilizer_codes": 467,
   "certified_exact": 2911,
   "tracks": 12,
-  "best_kd2_over_n": 1380.29,
+  "best_kd2_over_n": 1307.54,
   "best_geometric_efficiency": 1.8411,
   "provenance": {
-    "no_match": 2705,
     "literature": 493,
     "parameters_only": 437,
-    "not_derived": 46,
+    "no_match": 2704,
+    "not_derived": 47,
     "method": "isomorphism against the literature index",
     "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs"
   },
@@ -21,8 +21,8 @@
   },
   "novelty_audited": 1087,
   "board_screen": {
-    "distinct": 2392,
-    "not_screened": 1252,
+    "distinct": 2391,
+    "not_screened": 1253,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
@@ -436,9 +436,9 @@
         "hhi": 0.116,
         "members": 3681,
         "leader": {
-          "slug": "682-140-82",
+          "slug": "674-170-72",
           "family": "generalized-bicycle",
-          "eff": 1380.29
+          "eff": 1307.54
         },
         "incumbent": {
           "slug": "610-128-28",
