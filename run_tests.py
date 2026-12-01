@@ -62,13 +62,11 @@ SLOW = [
 # which the rest then read from the in-process snapshot and the session's
 # board memo (conftest.py's `board_memo`). The plan charges a shard the pass
 # once when it holds any of them and packs them into as few shards as the
-# balance allows (two, today, since their own time is more than a pass); a
-# reader left off the list would cost its shard a second pass unannounced,
-# and a file listed that reads the board only through a fixture costs
-# nothing, so when in doubt list it. A new test that reads the whole board
-# belongs here; to find the readers again, wrap qldpc_verify.board_reports
-# in an autouse fixture and record the test file when its argument is the
-# committed codes/.
+# balance allows; a reader left off the list would cost its shard a second
+# pass unannounced, and a file listed that reads the board only through a
+# fixture costs nothing, so when in doubt list it. A new test that reads the
+# whole board belongs here; to find the readers again, run every test file
+# alone in its own process and list the ones that take minutes.
 SECONDS_PER_TEST = 0.15  # the 119 files under 10 s took 193 s between them
 COLD_PASS = 360.0
 MIN_GAIN = 60.0  # a further shard paying the pass must take at least this off the heaviest shard
@@ -87,6 +85,7 @@ WEIGHTS = {
     "verify/test_circuit_verify.py": 31.0,
     "cli/test_cli_batch.py": 28.0,
     "verify/test_verify_all.py": 26.0,
+    "cli/test_reproduce.py": 25.0,
     "verify/test_heuristic_distance.py": 22.0,
     "verify/test_validate_candidate.py": 20.0,
     "verify/test_circuit_gate.py": 20.0,
@@ -98,22 +97,34 @@ WEIGHTS = {
     "research/test_screen_adaptive.py": 13.0,
     "research/test_dedup_oracle.py": 12.0,
     "verify/test_recapture.py": 10.0,
+    "verify/test_verifier.py": 8.0,
+    "verify/test_cli_dry_run.py": 5.0,
+    "verify/test_cli_reuse_witnesses.py": 5.0,
+    "verify/test_frontier_summary.py": 5.0,
+    "research/test_smoke.py": 5.0,
     "verify/test_board_pass_contract.py": 2.0,
+    "verify/test_receipt.py": 2.0,
     "cli/test_cli_budget.py": 2.0,
 }
 BOARD_READERS = [
-    # pay the pass when first in their process, measured: 393 s, 380 s, 393 s, 352 s, and
-    # test_cli_targets's module fixture
-    "verify/test_board_pass_contract.py",
-    "research/test_documented_examples.py",
+    # Each of these, run alone in a process with the memo off, took 500 s or
+    # more on 2026-11-30 where the rest of the suite took seconds: it loads
+    # the committed board, through the site loader, the gate, the prescreen
+    # index, or a CLI command, and pays the pass when nothing in its process
+    # has. test_cli_targets loads it in a module fixture.
     "cli/test_cli_budget.py",
-    "research/test_prescreen.py",
-    "verify/test_cli_targets.py",
-    # seen calling board_reports on the committed codes/ (the gate, a dry-run
-    # submit, a reproduction, a receipt) by a run that wrapped the function
     "cli/test_reproduce.py",
+    "research/test_documented_examples.py",
+    "research/test_prescreen.py",
+    "research/test_screen_adaptive.py",
+    "research/test_smoke.py",
+    "verify/test_board_pass_contract.py",
     "verify/test_cli_dry_run.py",
+    "verify/test_cli_reuse_witnesses.py",
+    "verify/test_cli_targets.py",
+    "verify/test_frontier_summary.py",
     "verify/test_receipt.py",
+    "verify/test_refute_gate.py",
     "verify/test_validate_candidate.py",
     "verify/test_verifier.py",
 ]

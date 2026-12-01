@@ -19,6 +19,8 @@ sys.path.insert(0, os.path.join(_ROOT, "cli"))
 import coordination  # noqa: E402
 import qldpc  # noqa: E402
 
+_REAL_IS_PARTIAL = qldpc._history_is_partial
+
 W6 = {
     "slug": "100-2-6",
     "n": 100,
@@ -88,6 +90,7 @@ def _board(monkeypatch, tmp_path):
 
     monkeypatch.setattr(qldpc.frontier_history, "cell_moves", fake_moves)
     monkeypatch.setattr(qldpc, "_history_is_shallow", lambda root: False)
+    monkeypatch.setattr(qldpc, "_history_is_partial", lambda root: False)  # CI's clone is blobless (issue #7801)
     original = qldpc._cell_staleness
     monkeypatch.setattr(qldpc, "_cell_staleness", lambda entries: original(entries, today=TODAY))
     return seen
@@ -112,6 +115,50 @@ def test_a_shallow_clone_is_not_dated(_board, monkeypatch, capsys):
     assert rc == 0 and "last moved" not in out and "never moved" not in out
     assert "history is shallow" in capsys.readouterr().err
     assert "classes" not in _board
+
+
+def test_a_blobless_clone_is_not_dated_and_is_told_how_to_fetch_the_blobs(_board, monkeypatch, capsys):
+    """A promisor clone without the blobs of codes/ would fetch 4,580 of them one at a time (issue #7801)."""
+    monkeypatch.setattr(qldpc, "_history_is_partial", lambda root: True)
+    rc, out = _run(["targets"])
+    assert rc == 0 and "last moved" not in out and "never moved" not in out
+    err = capsys.readouterr().err
+    assert "history is partial" in err and "git backfill --sparse" in err
+    assert "classes" not in _board
+
+
+def test_the_partial_check_reads_the_objects_not_only_the_configuration(tmp_path, monkeypatch):
+    """A clone that is not a promisor clone is never partial, whatever git says about missing objects."""
+    import subprocess
+
+    is_partial = _REAL_IS_PARTIAL  # the autouse fixture above stubs the attribute
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd[:3])
+        if cmd[1] == "config":
+            return subprocess.CompletedProcess(cmd, 1, "", "")
+        raise AssertionError("rev-list must not run when the clone has no promisor remote")
+
+    monkeypatch.setattr(qldpc.subprocess, "run", fake_run)
+    assert is_partial(str(tmp_path)) is False
+    assert calls == [["git", "config", "--get-regexp"]]
+
+    def fake_run_promisor(cmd, **kwargs):
+        if cmd[1] == "config":
+            return subprocess.CompletedProcess(cmd, 0, "remote.origin.promisor true\n", "")
+        return subprocess.CompletedProcess(cmd, 0, "abc123 codes/a.json\n?def456\n", "")
+
+    monkeypatch.setattr(qldpc.subprocess, "run", fake_run_promisor)
+    assert is_partial(str(tmp_path)) is True
+
+    def fake_run_backfilled(cmd, **kwargs):
+        if cmd[1] == "config":
+            return subprocess.CompletedProcess(cmd, 0, "remote.origin.promisor true\n", "")
+        return subprocess.CompletedProcess(cmd, 0, "abc123 codes/a.json\n", "")
+
+    monkeypatch.setattr(qldpc.subprocess, "run", fake_run_backfilled)
+    assert is_partial(str(tmp_path)) is False
 
 
 def test_the_column_dates_each_cells_frontier_and_record_by_default(_board):

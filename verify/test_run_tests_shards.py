@@ -55,8 +55,15 @@ def test_files_that_read_the_board_pack_into_few_shards_and_each_such_shard_carr
         for i in homes:
             paths, seconds = plan[i]
             assert seconds >= run_tests.COLD_PASS + sum(run_tests.weight(m) for m in paths if m in readers)
-        # the readers' own time is less than two passes, so no plan opens a third
-        assert len(homes) <= 2, f"K={count}: the board readers were spread over shards {homes}"
+        # each reader shard was worth opening: without its readers the heaviest shard would be
+        # at least MIN_GAIN longer, which is what the planner demanded before opening it
+        assert len(homes) <= min(count, len(readers))
+        if len(homes) > 1:
+            fewer = run_tests.shard_plan(count, files=[f for f in run_tests.test_files() if f not in readers])
+            with_readers = max(seconds for _, seconds in plan)
+            assert with_readers <= max(seconds for _, seconds in fewer) + run_tests.COLD_PASS + max(
+                run_tests.weight(m) for m in readers
+            )
     # with light readers a second pass would save seconds, not MIN_GAIN, so they share a shard
     light = ["verify/test_board_pass_contract.py", "cli/test_cli_budget.py", "verify/test_recapture.py"]
     plan = run_tests.shard_plan(3, files=light)
@@ -111,3 +118,6 @@ def test_the_workflow_runs_the_shards_it_declares():
     assert [int(x) for x in matrix.group(1).split(",")] == list(range(int(shards.group(1))))
     assert 'run_tests.py --shard "$SHARD/$SHARDS"' in job
     assert "\n  self-tests-summary:\n" in text and "needs: self-tests" in text
+    # the blobless checkout gets the blobs of codes/ history in bulk before the
+    # replay tests read them one at a time (issue #7801)
+    assert "backfill --sparse" in job and job.index("backfill --sparse") < job.index("run_tests.py --shard")

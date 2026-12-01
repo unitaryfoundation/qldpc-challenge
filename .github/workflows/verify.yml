@@ -893,6 +893,24 @@ jobs:
           if [ "$data_only" = true ]; then
             echo "data-only pull request: the suite is skipped; verify runs the board-marked tests and the tests naming a changed entry" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+      - name: fetch the blobs of codes/ history (the replay tests read every landing)
+        if: steps.changes.outputs.data_only != 'true'
+        working-directory: submitted
+        # The checkout is blobless, so a blob is fetched from GitHub the first
+        # time something reads it. research/audits/test_frontier_history.py
+        # replays the first-parent history of codes/ and reads one blob per
+        # landing through `git cat-file --batch`, one round trip each: 31
+        # minutes in the first sharded run, and before that 1,243 s inside
+        # `verify`, where test_cli_targets's staleness replay paid the same
+        # fetches first. `git backfill --sparse` fetches the missing blobs
+        # under the sparse pattern in bulk: 8,747 blobs of codes/ history,
+        # 39 MB, 8 s against GitHub. The pattern file is written by hand so
+        # that the working tree is not checked out sparse, and removed after.
+        run: |
+          printf '/codes/\n' > .git/info/sparse-checkout
+          git -c core.sparseCheckout=true -c core.sparseCheckoutCone=true backfill --sparse --min-batch-size=100000
+          rm -f .git/info/sparse-checkout
+          echo "missing blobs of codes/ history after the backfill: $(git rev-list --objects --missing=print --first-parent HEAD -- codes/ | grep -c '^?' || true)"
       # The optional RIS accelerator, best effort as in `verify`: the python
       # passes are the baseline and the tests that need the extension skip
       # or shorten without it.

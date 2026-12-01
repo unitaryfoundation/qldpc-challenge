@@ -3709,17 +3709,30 @@ def _history_is_shallow(root):
 
 
 def _history_is_partial(root):
-    """Return True when the clone has its history but not its blobs (a promisor remote).
+    """Return True when the clone lacks the blobs of codes/ history (a blobless promisor clone).
 
     A `--filter=blob:none` clone, which is what the hosted CI checks out,
     fetches each missing blob from the remote on first read. The staleness
     replay reads one blob per landing of codes/, 4,580 of them, through one
     `git cat-file --batch`, so there it is one round trip per landing: 1,243 s
-    on the runner for what a full clone replays in 5 s (issue #7801).
+    on the runner for what a full clone replays in 5 s (issue #7801). A
+    promisor clone whose codes/ history has been backfilled (``git backfill
+    --sparse`` with ``/codes/`` as the sparse pattern, which is what the
+    self-tests job does) has the blobs and replays at full speed, so the
+    answer is read from the objects, not from the clone's configuration.
     """
     try:
-        out = subprocess.run(
+        cfg = subprocess.run(
             ["git", "config", "--get-regexp", r"^remote\..*\.promisor$"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if cfg.returncode != 0 or "true" not in cfg.stdout.lower():
+            return False
+        missing = subprocess.run(
+            ["git", "rev-list", "--objects", "--missing=print", "--first-parent", "HEAD", "--", "codes/"],
             cwd=root,
             capture_output=True,
             text=True,
@@ -3727,7 +3740,7 @@ def _history_is_partial(root):
         )
     except OSError:
         return True
-    return out.returncode == 0 and "true" in out.stdout.lower()
+    return missing.returncode != 0 or any(line.startswith("?") for line in missing.stdout.splitlines())
 
 
 def _cell_staleness(entries, today=None):
@@ -3750,7 +3763,9 @@ def _cell_staleness(entries, today=None):
         return None, 0
     if _history_is_partial(_ROOT):
         print(
-            "  history is partial (a blobless clone, each landing a fetch); cell staleness not computed",
+            "  history is partial (a blobless clone would fetch each landing of codes/ one at a time); "
+            "cell staleness not computed. `git backfill --sparse` with /codes/ in .git/info/sparse-checkout "
+            "fetches them in bulk",
             file=sys.stderr,
         )
         return None, 0
