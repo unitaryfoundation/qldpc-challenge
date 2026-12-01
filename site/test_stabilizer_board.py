@@ -104,6 +104,13 @@ def test_stabilizer_code_page_shows_pauli_weight_and_generators(tmp_path):
     assert json.loads(_read(build, "codes", "5-1-3.json")) == doc
 
 
+def test_large_stabilizer_page_renders_sparse_generators(tmp_path):
+    """Large stabilizer codes (n > 64) render sparse Pauli terms instead of dense I... strings."""
+    build = load_site_build()
+    assert build.pauli_sparse({"X": [0, 3], "Z": [3, 7]}) == "X0 Y3 Z7"
+    assert build.pauli_sparse({"X": [], "Z": []}) == "I"
+
+
 def test_stabilizer_board_has_its_own_headline_cards_and_leaderboard(tmp_path):
     """The stabilizer page carries the stats bar and the contributor
     leaderboard the CSS board has, over its own entries: a handle that only
