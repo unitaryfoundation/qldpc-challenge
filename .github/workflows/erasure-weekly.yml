@@ -1,0 +1,45 @@
+name: erasure-weekly
+
+permissions:
+  contents: write
+
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: erasure-weekly
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      - name: regenerate the erasure audit
+        run: |
+          uv run --frozen --extra research python research/audits/erasure_board.py \
+            --trials 1000 --workers 8 --max-n 200 --p 0.1 --sides both \
+            --out research/audits/erasure.csv
+      - name: commit the audit (site rebuilds via site.yml on the next push)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/audits/erasure.csv
+          if git diff --cached --quiet; then
+            echo "no audit changed"; exit 0
+          fi
+          git commit -m "Weekly erasure audit [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo "pushed on attempt $attempt"; exit 0
+            fi
+            echo "push raced; rebasing and retrying ($attempt)"
+            git fetch origin main && git rebase origin/main || exit 1
+          done
+          echo "failed to push the audit after 5 attempts"; exit 1
