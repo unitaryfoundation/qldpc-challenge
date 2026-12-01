@@ -70,7 +70,12 @@ def test_a_dominated_code_is_refused_before_anything_is_written(npz, capsys, tmp
     assert "AGENTS.md" in msg and msg.endswith(
         "re-run submit with --allow-non-frontier to file it as a non-frontier record"
     )
-    assert record["novelty"] == {"board_advancing": False, "dominated_by": [DOM], "filed_as_non_frontier": False}
+    assert record["novelty"] == {
+        "board_advancing": False,
+        "dominated_by": [DOM],
+        "filed_as_non_frontier": False,
+        "ties": ["[[12,4,2]] w=6 12-4-2-b.json"],
+    }
     assert "submission refused; nothing written to the board" in err
     assert not os.path.exists(out)
 
@@ -100,7 +105,12 @@ def test_the_opt_in_files_the_code_as_a_non_frontier_record(npz, capsys, tmp_pat
     rc = qldpc.main(["submit", npz, "--authors", "@me", "--json", "--out", out, "--allow-non-frontier", *FAST])
     record, err = _record(capsys)
     assert rc == 0 and record["ok"], record.get("error")
-    assert record["novelty"] == {"board_advancing": False, "dominated_by": [DOM], "filed_as_non_frontier": True}
+    assert record["novelty"] == {
+        "board_advancing": False,
+        "dominated_by": [DOM],
+        "filed_as_non_frontier": True,
+        "ties": ["[[12,4,2]] w=6 12-4-2-b.json"],
+    }
     assert "filed as a non-frontier record" in err
     assert os.path.exists(record["code_path"])
     body = open(record["body_file"], encoding="utf-8").read()
@@ -120,6 +130,7 @@ def test_a_board_that_does_not_dominate_it_lets_it_through(npz, capsys, tmp_path
         "board_advancing": True,
         "dominated_by": [],
         "filed_as_non_frontier": False,
+        "ties": ["[[12,4,2]] w=6 12-4-2-b.json"],
     }
     body = open(record["body_file"], encoding="utf-8").read()
     assert "Non-frontier result" not in body

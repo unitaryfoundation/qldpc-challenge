@@ -1597,6 +1597,12 @@ def frontier_summary(doc, report):
             names = ", ".join(f"[[{e['n']},{e['k']},{e['d']}]]" for e in dominated)
             head += f" — dominates {names}"
         lines.append(head)
+    ties = frontier.ties(cand, entries)
+    if ties:
+        names = ", ".join(f"`{t.split()[-1]}`" for t in ties)
+        lines.append(
+            f"- Shares the point [[{cand['n']},{cand['k']},{cand['d']}]] w={cand['w']} with {names}."
+        )
     return lines
 
 
@@ -2085,13 +2091,17 @@ def _frontier_check(doc, report, args, res):
     """
     entry = _entry_for(doc, report)
     res["entry"] = entry  # the row the rule read: n, k, d, w, and the cell (submit-batch reads it back)
-    doms = frontier.dominators(entry, _load_board_entries())
+    board = _load_board_entries()
+    doms = frontier.dominators(entry, board)
+    ties_list = frontier.ties(entry, board)
     allowed = bool(getattr(args, "allow_non_frontier", False))
     args._non_frontier = list(doms) if (doms and allowed) else []
+    args._ties = list(ties_list)
     res["novelty"] = {
         "board_advancing": not doms,
         "dominated_by": list(doms),
         "filed_as_non_frontier": bool(doms and allowed),
+        "ties": list(ties_list),
     }
     if not doms:
         if allowed:
@@ -2324,8 +2334,11 @@ def cmd_submit(args):
     res = _result(args)
     res["stage"] = "build"
     args.authors = validate_authors(args.authors, args.anonymous)
-    if args.no_circuit and args.circuits:
-        raise SystemExit("--no-circuit and --circuits contradict each other")
+    if args.no_circuit and (args.circuits or getattr(args, "circuit", False)):
+        raise SystemExit(f"--no-circuit and {'--circuits' if args.circuits else '--circuit'} contradict each other")
+    # Code tier only unless asked: the circuit search runs to its cap on each basis, about six
+    # minutes a code whatever the code, and most of a default run's wall clock went to it
+    args.no_circuit = not (getattr(args, "circuit", False) or args.circuits)
     HX, HZ, coords, _draft = load_checks(args.code)
     if getattr(args, "reuse_witnesses", False) and not (isinstance(_draft, dict) and "checks" in _draft):
         raise SystemExit(
@@ -2430,6 +2443,41 @@ def cmd_submit(args):
 
     circuit_files = None if args.no_circuit else attach_circuit_tier(doc, args)
 
+    if not getattr(args, "keep_wl_matches", False):
+        _dedup_now = audit_wl_match(doc, board_dedup(report, exclude=_self_entry_name(args.out, out)))
+        args._dedup = _dedup_now
+        if _dedup_now.get("kind") == "WL signature" and _dedup_now.get("match"):
+            _audit = _dedup_now.get("audit")
+            _verdict = (_audit or {}).get("verdict")
+            if _verdict not in ("inequivalent",):
+                _entry = res.get("entry") or _entry_for(doc, report)
+                _ties = frontier.ties(_entry, _load_board_entries())
+                if _ties and any(_dedup_now["match"] in t for t in _ties):
+                    _pt = f"[[{_entry['n']},{_entry['k']},{_entry['d']}]] w={_entry['w']}"
+                    if _verdict == "equivalent":
+                        _reason = (
+                            f"the permutation audit exhibited an equivalence with {_dedup_now['match']} "
+                            "(this is a duplicate to withdraw; re-run with --keep-wl-matches only if overriding)"
+                        )
+                    elif _verdict == "undecided":
+                        _reason = (
+                            f"WL match {_dedup_now['match']} could not be separated by the permutation audit "
+                            "(explain why it is a different code in provenance.notes, then re-run with --keep-wl-matches)"
+                        )
+                    else:
+                        _reason = (
+                            f"the permutation audit against WL match {_dedup_now['match']} did not run "
+                            "(re-run with --keep-wl-matches to file it anyway)"
+                        )
+                    _msg = f"occupied point with a probable equivalent: ties {_pt}; {_reason}"
+                    if args.dry_run:
+                        res.setdefault("would_refuse", []).append(_msg)
+                        print(f"\n--dry-run: would be refused: {_msg}")
+                    else:
+                        print(f"\nsubmission refused; nothing written to the board:\n  {_msg}")
+                        res["error"] = {"stage": "wl-tie", "message": _msg}
+                        return 1
+
     if args.dry_run:
         print(f"\n--dry-run: would write {out}" + (f" and {circuits_dir}/" if circuit_files else ""))
         res.update(
@@ -2524,7 +2572,8 @@ def cmd_submit(args):
     # run is writing into the board's own directory the dedup is told to skip it:
     # the question the equivalence box asks is whether some OTHER entry already
     # carries this code, and the file this run just added is not an answer to it.
-    args._dedup = audit_wl_match(doc, board_dedup(report, exclude=_self_entry_name(args.out, out)))
+    if getattr(args, "_dedup", None) is None:
+        args._dedup = audit_wl_match(doc, board_dedup(report, exclude=_self_entry_name(args.out, out)))
     title = pr_title(n, k, d, _descriptor(args))
     body_file = write_pr_body(slug, pr_body(doc, report, args, out, note_out))
     branch = f"submit-{slug}"
@@ -3139,8 +3188,7 @@ def _batch_submit_argv(args, path):
         str(args.seed),
         "--json",
     ]
-    if not args.circuit:
-        argv.append("--no-circuit")
+    argv.append("--circuit" if args.circuit else "--no-circuit")
     if args.dry_run:
         argv.append("--dry-run")
     if args.base_ref:
@@ -5448,14 +5496,26 @@ def build_parser():
     b.add_argument("--budget-notes", default="", help="what the numbers cover and what they leave out")
     c = s.add_argument_group(
         "circuit tier",
-        "memory_x and memory_z syndrome-extraction circuits (RFC 0001) are "
-        "generated, searched for d_circ witnesses, verified, and written under "
-        "circuits/<slug>/ by default: an interleaved two-block schedule for "
+        "with --circuit (or --circuits DIR), memory_x and memory_z syndrome-extraction "
+        "circuits (RFC 0001) are generated, searched for d_circ witnesses, verified, and "
+        "written under circuits/<slug>/: an interleaved two-block schedule for "
         "bicycle-type codes, a layout zigzag for surface patches, and a "
         "generic sequential schedule otherwise. d_circ is penalty-only, so a "
-        "circuit can discount an entry but never inflate it.",
+        "circuit can discount an entry but never inflate it. The default is the "
+        "code tier only, as for submit-batch: the circuit search runs to its "
+        "wall-clock cap on each basis (about six minutes a code), and circuits "
+        "can be added to an entry later.",
     )
-    c.add_argument("--no-circuit", action="store_true", help="submit the code tier only, no circuits")
+    c.add_argument(
+        "--circuit",
+        action="store_true",
+        help="also generate, search, and verify the circuit tier (about six minutes more per code)",
+    )
+    c.add_argument(
+        "--no-circuit",
+        action="store_true",
+        help="code tier only; the default, kept so existing commands keep working",
+    )
     c.add_argument(
         "--circuits",
         default="",
@@ -5548,6 +5608,13 @@ def build_parser():
         "issue #5700 filed dozens of them as frontier advances. "
         "With it the PR body names the dominators and calls the "
         "entry a record, not an advance",
+    )
+    s.add_argument(
+        "--keep-wl-matches",
+        action="store_true",
+        help="file a candidate whose point is occupied by a board entry "
+        "whose WL signature matches it but that the permutation audit "
+        "could not separate (issue #7689), instead of refusing it",
     )
     s.add_argument(
         "--fast-trials",

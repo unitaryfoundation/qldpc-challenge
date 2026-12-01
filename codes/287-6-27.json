@@ -2835,50 +2835,47 @@
  "distance": {
   "d": 27,
   "X": {
-   "value": 30,
+   "value": 28,
    "confidence": "upper_bound",
    "witness": [
-    13,
-    16,
-    21,
-    31,
-    42,
-    48,
+    1,
+    5,
+    14,
+    17,
+    19,
+    28,
+    36,
+    45,
+    51,
+    54,
+    56,
+    60,
     76,
-    79,
-    90,
-    100,
-    103,
-    114,
-    116,
-    139,
-    147,
-    163,
-    180,
-    183,
-    193,
-    210,
-    232,
-    238,
-    245,
-    248,
-    251,
-    252,
-    260,
+    122,
+    134,
+    140,
+    146,
+    167,
+    182,
+    204,
+    205,
+    234,
+    250,
+    254,
     266,
-    268,
-    278
+    270,
+    273,
+    277
    ],
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@brunosag"
     ],
-    "date": "2026-11-16",
-    "found_at_samples": 2000,
-    "survived_samples": 2000,
-    "tool": "research/kit/surrogate.lightest_logical",
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 3 workers, 30 s",
     "seeds": [
-     0
+     12
     ]
    }
   },
@@ -2935,6 +2932,7 @@
   "construction": "Generalized bicycle",
   "origin": "submission",
   "date": "2026-11-17",
-  "model": "Beam 1.0"
+  "model": "Beam 1.0",
+  "notes": "Distance revision 2026-12-01 (witness by @brunosag): X side 30 -> 28 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 3 workers, seed 12)."
  }
 }

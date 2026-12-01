@@ -124,6 +124,52 @@
   ],
   "construction": "Mirror code on Z_8, A=[3, 7], B=[5, 4, 2, 7]",
   "date": "2026-10-30",
-  "model": "Beam 1.0"
+  "model": "Beam 1.0",
+  "notes": "Layout added 2026-12-01 by @MathysRennela: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage)."
+ },
+ "locality": {
+  "coordinates": [
+   [
+    3.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    2.0,
+    0.0
+   ]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py)"
+  }
  }
 }

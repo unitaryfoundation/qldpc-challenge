@@ -7731,46 +7731,53 @@
    ]
   },
   "Z": {
-   "value": 36,
+   "value": 32,
    "confidence": "upper_bound",
    "witness": [
-    3,
-    7,
-    26,
-    46,
-    86,
-    122,
-    167,
-    253,
-    262,
-    292,
-    315,
-    341,
-    368,
-    397,
-    428,
-    437,
-    449,
-    460,
-    475,
-    502,
-    532,
-    555,
-    602,
-    646,
-    647,
-    663,
-    695,
-    723,
-    742,
-    765,
-    766,
-    772,
-    791,
-    813,
-    824,
-    859
-   ]
+    251,
+    258,
+    275,
+    277,
+    285,
+    287,
+    288,
+    299,
+    310,
+    312,
+    313,
+    314,
+    316,
+    325,
+    327,
+    345,
+    356,
+    361,
+    364,
+    373,
+    389,
+    390,
+    393,
+    394,
+    402,
+    403,
+    410,
+    420,
+    445,
+    463,
+    468,
+    476
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@brunosag"
+    ],
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 3 workers, 30 s",
+    "seeds": [
+     12
+    ]
+   }
   }
  },
  "provenance": {
@@ -7787,7 +7794,7 @@
    "R. Rajpurohit, V. Lalitha, S. G. Srinivasa, Coset Lifted Product Codes, arXiv:2610.12782"
   ],
   "novelty": "new_parameters",
-  "notes": "Coset lifted product code of arXiv:2610.12782 (R. Rajpurohit, V. Lalitha, S. G. Srinivasa); this parameter set appears in a later version of that paper. Found by the paper's search procedure extended to 120 <= m <= 250, followed by single-element resampling of a near miss. RIS-fast: X side 8,000,000 trials (lightest 32, seed 6980315), Z side 2,000,000 trials (lightest 36). The distance 32 is exact: QEDist exhaustive search (cssdist certify, cutoff 31, EXACT_DISTANCE); campaign and audit in the folder named in the construction field. Classical construction, no AI model.",
+  "notes": "Coset lifted product code of arXiv:2610.12782 (R. Rajpurohit, V. Lalitha, S. G. Srinivasa); this parameter set appears in a later version of that paper. Found by the paper's search procedure extended to 120 <= m <= 250, followed by single-element resampling of a near miss. RIS-fast: X side 8,000,000 trials (lightest 32, seed 6980315), Z side 2,000,000 trials (lightest 36). The distance 32 is exact: QEDist exhaustive search (cssdist certify, cutoff 31, EXACT_DISTANCE); campaign and audit in the folder named in the construction field. Classical construction, no AI model. Distance revision 2026-12-01 (witness by @brunosag): Z side 36 -> 32 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 3 workers, seed 12).",
   "model": "human"
  },
  "family": "2bga-coset"

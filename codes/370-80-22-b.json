@@ -3593,44 +3593,43 @@
    ]
   },
   "Z": {
-   "value": 34,
+   "value": 22,
    "confidence": "upper_bound",
    "witness": [
-    19,
-    22,
-    29,
-    59,
-    69,
-    95,
-    96,
+    4,
+    49,
+    67,
     103,
-    112,
-    121,
-    130,
-    134,
-    141,
+    119,
+    146,
+    148,
     163,
-    170,
-    180,
-    195,
-    196,
+    167,
+    185,
+    189,
+    193,
     199,
-    206,
-    210,
-    218,
-    237,
-    247,
-    277,
-    288,
-    307,
-    310,
-    314,
-    325,
+    200,
+    204,
+    214,
+    273,
+    289,
+    292,
     329,
-    334,
-    356,
-    363
-   ]
+    345,
+    368
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@brunosag"
+    ],
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 4 workers, 30 s",
+    "seeds": [
+     12
+    ]
+   }
   }
  },
  "provenance": {
@@ -3644,7 +3643,7 @@
    "arXiv:2611.28847v1"
   ],
   "date": "2026-11-24",
-  "notes": "Reconstructed from public construction data; Z side witness weight 34.",
+  "notes": "Reconstructed from public construction data; Z side witness weight 34. Distance revision 2026-12-01 (witness by @brunosag): Z side 34 -> 22 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 4 workers, seed 12).",
   "model": "Beam 1.0"
  },
  "family": "pair-partition-cpm"

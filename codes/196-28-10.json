@@ -1405,44 +1405,44 @@
     "value": 10,
     "confidence": "upper_bound",
     "witness": [
-     84254,
-     84256,
-     84267,
-     84269,
-     84284,
-     84287,
-     84340,
-     84342,
-     84382,
-     84391
+     64949,
+     64951,
+     64964,
+     64966,
+     64984,
+     64987,
+     65044,
+     65046,
+     65096,
+     65108
     ]
    },
    "X": {
     "value": 10,
     "confidence": "upper_bound",
     "witness": [
-     84262,
-     84267,
-     84296,
-     84297,
-     84348,
-     84391,
-     84396,
-     84416,
-     84419,
-     84438
+     64998,
+     65005,
+     65044,
+     65045,
+     65114,
+     65163,
+     65168,
+     65188,
+     65191,
+     65210
     ]
    }
   },
   "rounds": 10,
   "stim_version": "1.16.0",
-  "notes": "2-flag Johnson-coil CSS memory extraction (2 flag qubits per weight-6 check, bracketing slots [1..3] and [2..4], sched_seed=0, 312 TICK layers across 10 rounds, 700 total qubits). Eliminates all weight-2/3 single-fault hook errors; achieves full circuit-level distance d_circ_X = d_circ_Z = 10 (kd_circ^2/n = 14.29). Verified via verify/circuit_verify.py and verify/gate_changed.py.",
+  "notes": "Interleaved, unflagged CSS memory extraction: every lift of a template row runs the same CNOT order, X and Z checks share 8 CX layers per round (reset, 8 CX layers, measurement: 10 layers per round), 364 qubits (196 data, 168 check ancillas, no flags). The orders come from a SAT model whose hook clauses use exact hook costs: the weight-10 and weight-11 logicals were enumerated exhaustively (182 and 658 per sector), which decides cost(S) <= d-2 for every pair and triple a single ancilla fault can spread, plus clauses for every cross-ancilla pair of bare hooks with 2 + cost(S xor S') < d over all 14 lift shifts. tropidist (github.com/Fanerst/tropidist @ b03ec2d, arXiv:2611.08247) proves d_circ = 10 exact on both memories (no undetected logical fault set of weight 9 or less); the witnesses are final-readout flips along the code's weight-10 logicals. Replaces a 2-flag schedule of 31 layers per round on 700 qubits that reads the same d_circ.",
   "contributed_by": {
    "by": [
-    "@metaspartan"
+    "@brunosag"
    ],
-   "date": "2026-11-22",
-   "method": "2-flag Johnson-coil edge_coloring schedule (sched_seed=0) verified by verify/circuit_verify.py + gate_changed.py (Gemini 4 Neon / Cybara)"
+   "date": "2026-12-01",
+   "method": "Template-level interleaved schedule from a pysat model with exact hook-cost clauses (exhaustive enumeration of the weight <= 13 logicals), certified exact by tropidist; verified by verify/circuit_verify.py and verify/gate_changed.py"
   }
  },
  "locality": {

@@ -190,12 +190,7 @@ def collisions(board, cand, codes_dir=None):
     taken = os.path.join(codes_dir, f"{slug}.json")
     taken_by = os.path.relpath(taken, ROOT) if os.path.exists(taken) else None
     same = [frontier.describe(b) for b in board if (b["n"], b["k"], b["d"]) == (cand["n"], cand["k"], cand["d"])]
-    ties = [
-        frontier.describe(b)
-        for b in board
-        if frontier.in_cell(cand, b)
-        and (b["n"], b["k"], b["d"], b.get("w")) == (cand["n"], cand["k"], cand["d"], cand["w"])
-    ]
+    ties = frontier.ties(cand, board)
     return {
         "slug": slug,
         "slug_taken_by": taken_by,

@@ -279,6 +279,14 @@ different decoders, and the measured-rate frontier (over n, k, and the rate,
 with d and w not entering) is computed per p and per decoder over verified
 points only.
 
+The failure event and the conversion are one convention for every point on
+the board, named `v1` on each point and in each receipt (`CONVENTION` in
+`verify/ler_tools.py`, issue #7904): a shot fails when the decoder's predicted
+flips disagree with the sampled ones on any of the memory's logical
+observables, a block failure over the protected basis's k logicals, and the
+per-round rate inverts the parity relation `p_shot = (1 - (1 - 2 p_round)^rounds) / 2`.
+A rate defined otherwise, per logical qubit or per shot, is not comparable
+with these, and the verifier refuses a point that names another convention.
 A point whose per-shot failure fraction exceeds one half is saturated, since
 the per-round conversion reads it as one half whatever the circuit does, and
 is rejected. Which rates are informative depends on the code, which is what

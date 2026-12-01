@@ -369,6 +369,29 @@ def result_path(checkout, given):
     )
 
 
+def _reusable_verdict(checkout, path, verdict_file):
+    """Return a persisted verdict record only if its content, validator, and deep_verify match."""
+    record = read_json(verdict_file)
+    if not isinstance(record, dict):
+        return None
+    if (record.get("deep_verify") or {}).get("status") != "ran":
+        return None
+    kit_dir = os.path.join(checkout, "research", "kit")
+    try:
+        if kit_dir not in sys.path:
+            sys.path.insert(0, kit_dir)
+        import coordination
+        with open(path) as f:
+            doc = json.load(f)
+        if (record.get("recorded") or {}).get("content_digest") != coordination.content_digest(doc):
+            return None
+        if (record.get("validator") or {}).get("source_sha256") != coordination.validator_sha256():
+            return None
+    except Exception:
+        return None
+    return record
+
+
 def check(args):
     run, meta = load_run(args.run)
     checkout = os.path.join(run, "checkout")
@@ -418,17 +441,27 @@ def check(args):
         # staged [[684,12,118]] as 114 (issue #7740). The gate writes its
         # record beside the candidate as <stem>.verdict.json (the verdict plus
         # `deep_verify` and `submittable`); a copy goes in the run directory.
-        event, output = logged(uv("run", "--extra", "research", "python", "research/kit/coordination.py", "gate", path))
-        verdict = last_json(output) or {}
         stem = path[:-5] if path.endswith(".json") else path
-        record = read_json(stem + ".verdict.json") or verdict
+        verdict_file = stem + ".verdict.json"
+        record = _reusable_verdict(checkout, path, verdict_file)
+        reused_verdict = record is not None
+        if not reused_verdict:
+            event, output = logged(uv("run", "--extra", "research", "python", "research/kit/coordination.py", "gate", path))
+            verdict = last_json(output) or {}
+            record = read_json(verdict_file) or verdict
+            exit_code = event["exit"]
+        else:
+            verdict = record
+            exit_code = 0 if record.get("submittable", record.get("passed")) else 1
         if record:
             write_json(os.path.join(run, "verdict.json"), record)
         passed = verdict.get("passed") is True
         advancing = verdict.get("gates", {}).get("novelty", {}).get("board_advancing") is True
-        held = event["exit"] == 0 and record.get("submittable", passed) is True
+        held = exit_code == 0 and record.get("submittable", passed) is True
         ladder = record.get("deep_verify") or {}
         detail = f"gate passed={passed}, board_advancing={advancing}, ladder held={held}"
+        if reused_verdict:
+            detail += ", verdict reused"
         if ladder.get("status") == "ran":
             detail += f" (claimed d = {ladder.get('screened_d')}, corrected d = {ladder.get('corrected_d')})"
         elif ladder.get("status") == "skipped":

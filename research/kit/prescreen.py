@@ -173,6 +173,14 @@ def board_index(*, refresh=False):
     """
     if "index" not in _CACHE or refresh:
         board_memo.apply_default()
+        import time as _time
+
+        _t0 = _time.monotonic()
+        print(
+            "loading the board (structural verification pass over codes/)...",
+            file=sys.stderr,
+            flush=True,
+        )
         out = []
         for b in validate_candidate._board_entries():
             fps = {b.get("fingerprint")} | set(b.get("css_fingerprints") or [])
@@ -187,6 +195,11 @@ def board_index(*, refresh=False):
                     "signatures": sigs - {None},
                 }
             )
+        print(
+            f"loaded {len(out)} entries in {_time.monotonic() - _t0:.1f}s",
+            file=sys.stderr,
+            flush=True,
+        )
         _CACHE["index"] = out
     return _CACHE["index"]
 
@@ -509,13 +522,7 @@ def collisions_of(doc, *, report=None, rows=None, codes_dir=None):
             None,
         )
     same = [frontier.describe(b) for b in rows if (b["n"], b["k"], b["d"]) == (cand["n"], cand["k"], cand["d"])]
-    ties = [
-        frontier.describe(b)
-        for b in rows
-        if cand["w"] is not None
-        and frontier.in_cell(cand, b)
-        and (b["n"], b["k"], b["d"], b.get("w")) == (cand["n"], cand["k"], cand["d"], cand["w"])
-    ]
+    ties = frontier.ties(cand, rows) if cand.get("w") is not None else []
     return {"slug": slug, "slug_taken_by": taken_by, "suggested_slug": suggested, "same_parameters": same, "ties": ties}
 
 

@@ -6397,52 +6397,44 @@
  "distance": {
   "d": 22,
   "X": {
-   "value": 27,
+   "value": 25,
    "confidence": "upper_bound",
    "witness": [
-    66,
-    109,
-    110,
-    169,
-    249,
-    271,
-    309,
-    351,
-    394,
-    434,
-    455,
-    579,
-    581,
-    600,
-    620,
-    639,
-    640,
-    658,
-    679,
-    680,
-    718,
-    720,
-    739,
-    741,
-    742,
-    761,
-    781
+    38,
+    80,
+    81,
+    160,
+    199,
+    220,
+    221,
+    261,
+    262,
+    282,
+    283,
+    366,
+    408,
+    409,
+    550,
+    552,
+    569,
+    571,
+    592,
+    609,
+    630,
+    670,
+    692,
+    733,
+    754
    ],
    "witness_provenance": {
     "found_by": [
-     "@dorakingx"
+     "@brunosag"
     ],
-    "date": "2026-10-10",
-    "found_at_samples": 4000,
-    "survived_samples": 20000000,
-    "tool": "gf2_fast RIS in the packaging search; the ladder searched both sides jointly",
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 3 workers, 30 s",
     "seeds": [
-     7,
-     777001,
-     777138,
-     777275,
-     777412,
-     777549
+     12
     ]
    }
   },
@@ -6500,7 +6492,7 @@
    "arXiv:2504.08887"
   ],
   "date": "2026-10-10",
-  "notes": "Derived from codes/874-8-22.json, not an independent construction; that entry is my own earlier reduction, and this one goes further with a larger move set. The gate reports no exact duplicate and no WL-equivalent entry. It dominates [[874,8,22]], [[875,8,22]], [[882,8,22]] on (n, k, d, w), which therefore leave the frontier of every cell they share with it. The measured interaction radius is unchanged at 4, so the reduced code is no less local than the source. Distance is a witness-backed upper bound: the deepest null result is 20000000 fresh-seed RIS trials. Literature novelty is unverified.",
+  "notes": "Derived from codes/874-8-22.json, not an independent construction; that entry is my own earlier reduction, and this one goes further with a larger move set. The gate reports no exact duplicate and no WL-equivalent entry. It dominates [[874,8,22]], [[875,8,22]], [[882,8,22]] on (n, k, d, w), which therefore leave the frontier of every cell they share with it. The measured interaction radius is unchanged at 4, so the reduced code is no less local than the source. Distance is a witness-backed upper bound: the deepest null result is 20000000 fresh-seed RIS trials. Literature novelty is unverified. Distance revision 2026-12-01 (witness by @brunosag): X side 27 -> 25 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 3 workers, seed 12).",
   "model": "Claude Opus 5 (Claude Code)",
   "origin": "submission",
   "novelty": "unknown"
