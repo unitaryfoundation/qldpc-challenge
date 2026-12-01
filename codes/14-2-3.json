@@ -176,7 +176,7 @@
   "interaction_radius": 4.0,
   "contributed_by": {
    "by": [
-    "@MathysRennela"
+    "@mathysrennela"
    ],
    "date": "2026-12-01",
    "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py), annealed against the 4.0 single-layer cap"
