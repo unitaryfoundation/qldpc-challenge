@@ -1,1 +1,24 @@
-{"name":"[[23,5,5]] weight-6 Z6-invariant mixed-orbit non-CSS stabilizer code","d":5,"d_exact":false,"d_lower":2,"solver":"linear algebra (weight-one logical check)","sides":{"P":{"value":5,"exact":false,"status":"UNSAT","proved_min":2,"ladder":[{"W":1,"status":"UNSAT"}]}},"verification":{"level":"solver","note":"Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side.","checks_sha256":"e9a2053fcc9d187d4fafec79842d5f5c87359974a4f70495463d6043dbd75366"}}
+{
+ "d": 5,
+ "d_exact": true,
+ "d_lower": 5,
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 5,
+ "name": "[[23,5,5]] weight-6 Z6-invariant mixed-orbit non-CSS stabilizer code",
+ "sides": {
+  "P": {
+   "exact": true,
+   "note": "no logical < 5 exists",
+   "secs": 0.1,
+   "status": "UNSAT",
+   "value": 5
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 90.0,
+ "verification": {
+  "checks_sha256": "e9a2053fcc9d187d4fafec79842d5f5c87359974a4f70495463d6043dbd75366",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}

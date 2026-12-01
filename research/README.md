@@ -45,6 +45,8 @@ nothing; **audit** re-prices or triages what already exists.
 | `multi_yoke_light_basis.py` | canonical | decides whether a multi-yoked chain-code check matrix has a basis under the board's weight cap |
 | `oneshot_count.py` | canonical | size and rank of the one-shot level map of arXiv:2610.02137 on real bases |
 | `bb_table1.py` | base | transcription of the ten BB codes of arXiv:2407.03973 Table 1, which pins the BB convention; build BB codes with `kit/bb.py` |
+| `bb_minweight_structure.py` | audit | samples minimum-weight BB logicals across seeds and reports their torus-orbit structure |
+| `bb_mixed_logical.py` | audit | enumerates equal-weight mixed X/Z logical candidates and their torus orbits for small BB codes |
 | `build_128_20_14.py` | rebuild | the [[128,20,14]] 2BGA entry from its group and supports |
 | `build_254_14_16.py` | rebuild | the [[254,14,16]] generalized-bicycle entry from its trinomial supports |
 | `build_96_8_12_2bga.py` | rebuild | the [[96,8,12]] 2BGA code on D_4 x Z_6 from the paper's supports |
