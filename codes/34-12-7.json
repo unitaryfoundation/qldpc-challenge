@@ -581,7 +581,157 @@
   "references": [
    "https://doi.org/10.5281/zenodo.24518038",
    "https://github.com/ramuza0113-sketch/qecc-codetables-2026"
-  ]
+  ],
+  "notes": "Layout added 2026-12-01 by @MathysRennela: bilayer coordinates with interaction radius 5.0 (research/local2d/layout_sweep.py, fold stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [
+    2.0,
+    4.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    5.0
+   ],
+   [
+    0.0,
+    4.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    2.0,
+    5.0
+   ],
+   [
+    1.0,
+    5.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    2.0,
+    5.0
+   ],
+   [
+    2.0,
+    4.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    4.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    1.0,
+    4.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    0.0,
+    4.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    2.0,
+    2.0
+   ]
+  ],
+  "layers": 2,
+  "interaction_radius": 5.0,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 2 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py)"
+  }
+ }
 }
