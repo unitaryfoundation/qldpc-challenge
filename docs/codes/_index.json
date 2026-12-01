@@ -15385,6 +15385,14 @@
       "code_type": "CSS"
     },
     {
+      "id": "165-34-6",
+      "n": 165,
+      "k": 34,
+      "d": 6,
+      "tier": "exact",
+      "code_type": "stabilizer"
+    },
+    {
       "id": "165-36-17",
       "n": 165,
       "k": 36,
@@ -21879,6 +21887,14 @@
       "d": 12,
       "tier": "exact",
       "code_type": "CSS"
+    },
+    {
+      "id": "322-46-12-b",
+      "n": 322,
+      "k": 46,
+      "d": 12,
+      "tier": "exact",
+      "code_type": "stabilizer"
     },
     {
       "id": "322-144-12",
