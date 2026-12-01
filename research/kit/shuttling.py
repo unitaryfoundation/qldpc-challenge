@@ -1,5 +1,6 @@
-"""Tier 0 prototype for issue #5805: neutral-atom / reconfigurable (shuttling)
-connectivity as a hardware track.
+"""Tier 0 prototype for a neutral-atom shuttling connectivity track.
+
+Issue #5805 proposes a neutral-atom / reconfigurable shuttling hardware track.
 
 This module is a *diagnostic* prototype only. It does two things:
 
@@ -142,23 +143,24 @@ def score_schedule(coords, checks, schedule, tol=1e-9):
             moved_atoms.add(q)
         total_atom_disp += len(atoms) * dnorm
         total_transport_disp += dnorm
-        if dnorm > max_disp:
-            max_disp = dnorm
+        max_disp = max(max_disp, dnorm)
         measured.extend(schks)
 
-    initial_fit = [_diam(coords, sup) <= R + tol for sup in checks] if (isinstance(R,(int,float))) else [False]*len(checks)
+    if isinstance(R, (int, float)):
+        initial_fit = [_diam(coords, sup) <= R + tol for sup in checks]
+    else:
+        initial_fit = [False] * len(checks)
     c = Counter(measured)
     for ci in range(len(checks)):
         in_stages = c.get(ci, 0)
         if initial_fit[ci]:
             if in_stages != 0:
                 errors.append("check %d: fits initially but also listed in %d stage(s)" % (ci, in_stages))
-        else:
-            if in_stages != 1:
-                if in_stages == 0:
-                    errors.append("check %d: not measured (does not fit initially, not in any stage)" % ci)
-                else:
-                    errors.append("check %d: measured %d times, expected 1" % (ci, in_stages))
+        elif in_stages != 1:
+            if in_stages == 0:
+                errors.append("check %d: not measured (does not fit initially, not in any stage)" % ci)
+            else:
+                errors.append("check %d: measured %d times, expected 1" % (ci, in_stages))
 
     for q in range(n):
         for i in range(dim):
@@ -172,7 +174,7 @@ def score_schedule(coords, checks, schedule, tol=1e-9):
         "transport_displacement": round(total_transport_disp, 4),
         "max_displacement": round(max_disp, 4),
         "fraction_atoms_moved": round(len(moved_atoms) / n, 4) if n else 0.0,
-        "checks_measured": len(set(measured) | set(i for i,f in enumerate(initial_fit) if f)),
+        "checks_measured": len(set(measured) | set(i for i, f in enumerate(initial_fit) if f)),
         "n_checks": len(checks),
     }
     return {"ok": len(errors) == 0, "errors": errors, "metrics": metrics}
@@ -223,11 +225,8 @@ def greedy_schedule(coords, checks, R, tol=1e-9, max_iters=100000):
     while unmeasured and iters < max_iters:
         iters += 1
         progressed = False
-        # work on a copy list
-        remaining = []
         for ci in unmeasured:
             sup = checks[ci]
-            sup_pos = [positions0[q] for q in sup]
             # candidate subsets: singletons, and heuristic 2-groups where comp compact
             subsets_to_try = []
             for q in sup:
@@ -267,13 +266,17 @@ def greedy_schedule(coords, checks, R, tol=1e-9, max_iters=100000):
                     for dy in (-1, 0, 1):
                         if dx == 0 and dy == 0:
                             continue
-                        cand_disps.append([base[0] + dx, base[1] + dy] if dim == 2 else [base[0]+dx, base[1]+dy, base[2]])
+                        if dim == 2:
+                            candidate = [base[0] + dx, base[1] + dy]
+                        else:
+                            candidate = [base[0] + dx, base[1] + dy, base[2]]
+                        cand_disps.append(candidate)
                 # also try moving sub to each comp atom neighborhood
                 for c in comp:
                     for dx in (-1, 0, 1):
                         for dy in (-1, 0, 1):
                             disp = _sub(positions0[c], _centroid([positions0[x] for x in sub]))
-                            disp = [disp[0]+dx, disp[1]+dy] + ([0.0] if dim==3 else [])
+                            disp = [disp[0] + dx, disp[1] + dy] + ([0.0] if dim == 3 else [])
                             cand_disps.append(disp)
                 for disp in cand_disps:
                     if _norm(disp) <= tol:
@@ -297,10 +300,10 @@ def greedy_schedule(coords, checks, R, tol=1e-9, max_iters=100000):
                         best_subset = list(sub)
             if best_subset is not None:
                 # apply excursion
-                stages.append({"atoms": best_subset, "displacement": [float(x) for x in best_disp],
-                               "checks": sorted(best_newly)})
-                stages.append({"atoms": best_subset, "displacement": [float(-x) for x in best_disp],
-                               "checks": []})
+                stages.append(
+                    {"atoms": best_subset, "displacement": [float(x) for x in best_disp], "checks": sorted(best_newly)}
+                )
+                stages.append({"atoms": best_subset, "displacement": [float(-x) for x in best_disp], "checks": []})
                 measured |= best_newly
                 progressed = True
 
@@ -322,6 +325,8 @@ def greedy_schedule(coords, checks, R, tol=1e-9, max_iters=100000):
     report["score_errors"] = scored["errors"]
     report["metrics"] = scored["metrics"]
     return schedule, report
+
+
 def entry_family(name):
     nm = name or ""
     if "bivariate-bicycle" in nm or "bivariate bicycle" in nm:

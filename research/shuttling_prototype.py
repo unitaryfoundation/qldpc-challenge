@@ -1,10 +1,11 @@
 """Run the Tier 0 shuttling prototype over the board's BB/GB/local-SAT entries."""
+
 import argparse
-import json
 import glob
+import json
 import os
-import sys
 import statistics
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "kit"))
 import shuttling
