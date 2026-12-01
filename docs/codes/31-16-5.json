@@ -436,11 +436,148 @@
    "https://arxiv.org/abs/2611.30654v1"
   ],
   "date": "2026-11-24",
-  "notes": "Generated via construction in paper; distance witness from search. Submitted by @MathysRennela; model Beam 1.0, harness opencode.",
+  "notes": "Generated via construction in paper; distance witness from search. Submitted by @MathysRennela; model Beam 1.0, harness opencode. Layout added 2026-12-01 by @MathysRennela: bilayer coordinates with interaction radius 3.6056 (research/local2d/layout_sweep.py, fold stage).",
   "model": "Beam 1.0",
   "harness": "opencode",
   "origin": "submission",
   "novelty": "known_parameters"
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [
+    1.0,
+    3.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    3.0,
+    3.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    3.0,
+    0.0
+   ],
+   [
+    3.0,
+    0.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    3.0,
+    3.0
+   ]
+  ],
+  "layers": 2,
+  "interaction_radius": 3.6056,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 2 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py)"
+  }
+ }
 }

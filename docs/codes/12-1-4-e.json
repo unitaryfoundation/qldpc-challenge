@@ -161,8 +161,69 @@
   "origin": "submission",
   "date": "2026-11-19",
   "construction": "Symplectic multi-step move sequence on the stabilizer board entry codes/13-1-5.json ([[13,1,5]]): C-DELETE-CHECK -> E-PEEL; delete generator 0; peel qubit 5 with generator 7. Parent construction: twisted XZZX toric code (13 cyclic shifts of XIZZIXIIIIIII; reproduced from the Error Correction Zoo entry stab_13_1_5, https://errorcorrectionzoo.org/c/stab_13_1_5)",
-  "notes": "Pauli-weight witness from a 1000-trial RIS screen; distance is an upper bound.",
+  "notes": "Pauli-weight witness from a 1000-trial RIS screen; distance is an upper bound. Layout added 2026-12-01 by @MathysRennela: single-layer coordinates with interaction radius 3.0 (research/local2d/layout_sweep.py, fold stage).",
   "model": "Beam 1.0"
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [
+    2.0,
+    2.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    1.0,
+    2.0
+   ]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.0,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py)"
+  }
+ }
 }
