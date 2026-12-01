@@ -29,7 +29,7 @@ from urllib.parse import quote, urlencode
 DEFAULT_REPO = "unitaryfoundation/qldpc-challenge"
 DEFAULT_BASE = "main"
 PAGE_SIZE = 100
-REQUIRED_CHECKS = ("verify", "prose", "codes-format", "ruff")
+REQUIRED_CHECKS = ("verify", "self-tests-summary", "prose", "codes-format", "ruff")
 # One entry per PR. Everything the board files for an entry hangs off its slug
 # (`notes/<slug>.md`, `circuits/<slug>/`, `certs/<slug>.json`), so a PR touching
 # two records is a batch whose provenance has to be read one entry at a time.
