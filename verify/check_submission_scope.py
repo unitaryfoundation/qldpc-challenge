@@ -28,6 +28,7 @@ Usage:
   python verify/check_submission_scope.py --classify [--root PATH] [--base origin/main]
 """
 
+import json
 import os
 import re
 import subprocess
@@ -96,48 +97,119 @@ def deleted_files(base, root):
     """Return the paths the PR removes; a removal under repro/ is never refused."""
     return _diff_names("D", base, root)
 
+_CODE_JSON_PATH = re.compile(r"^codes/([^/]+)\.json$")
+
+
 def deleted_code_slugs(base, root):
-    """Slugs of the board entries (codes/<slug>.json) the PR removes."""
+    """Slugs of the board entries (codes/<slug>.json) the PR removes, or None on git error."""
+    deleted = deleted_files(base, root)
+    if deleted is None:
+        return None
     out = []
-    for f in (deleted_files(base, root) or []):
-        m = __import__("re").match(r"^codes/([^/]+)\.json$", f)
+    for f in deleted:
+        m = _CODE_JSON_PATH.match(f)
         if m:
             out.append(m.group(1))
     return out
 
 
-def _committed_files_containing(root, slug):
-    import subprocess, re
+def _git_grep_files(root, slug, pathspecs):
+    existing = [p for p in pathspecs if os.path.isdir(os.path.join(root, p.rstrip("/")))]
+    if not existing:
+        return []
     try:
         out = subprocess.check_output(
-            ["git", "grep", "-l", "-F", "--", slug], cwd=root, text=True, stderr=subprocess.DEVNULL
+            ["git", "grep", "-l", "-F", "--", slug, "--", *existing],
+            cwd=root,
+            text=True,
+            stderr=subprocess.DEVNULL,
         )
-    except subprocess.CalledProcessError:
+    except subprocess.CalledProcessError as e:
+        if e.returncode == 1:
+            return []
         return []
-    except Exception:
-        return []
-    pat = re.compile(r"(?<![\w-])" + re.escape(slug) + r"(?![\w-])")
-    result = []
-    for f in out.splitlines():
-        if not f:
-            continue
-        try:
-            with open(__import__("os").path.join(root, f), encoding="utf-8", errors="ignore") as fh:
-                if pat.search(fh.read()):
-                    result.append(f)
-        except OSError:
-            continue
-    return result
+    return [f for f in out.splitlines() if f]
 
 
-def code_deletion_references(slugs, root, deleted=()):
-    import os
+def _code_cross_reference_slugs(doc):
+    """Slugs of other board entries named by a code entry's cross-reference fields."""
+    if not isinstance(doc, dict):
+        return set()
+    refs = set()
+    bench = doc.get("benchmark")
+    if isinstance(bench, dict):
+        sb = bench.get("surface_baseline")
+        if isinstance(sb, dict) and isinstance(sb.get("slug"), str):
+            refs.add(sb["slug"])
+    arch = doc.get("architecture")
+    if isinstance(arch, dict):
+        for g in arch.get("gadgets") or []:
+            if isinstance(g, dict) and isinstance(g.get("partner"), str):
+                refs.add(g["partner"])
+    prov = doc.get("provenance")
+    if isinstance(prov, dict) and isinstance(prov.get("clifford_relabel_of"), str):
+        refs.add(prov["clifford_relabel_of"])
+    return refs
+
+
+def code_deletion_references(slugs, root, deleted=(), scopes=("notes", "fieldnotes", "codes", "certs")):
+    """Return [(slug, [citing_paths])] for deleted board entries still cited in scopes.
+
+    Searches only notes/ and fieldnotes/ (word-boundary slug citations) and
+    cross-reference fields under codes/ and certs/, never generated docs/ or
+    research/ ledgers.
+    """
+    if not slugs:
+        return []
     out = []
     deleted_set = set(deleted or ())
+    note_dirs = [d + "/" for d in ("notes", "fieldnotes") if d in scopes]
+    check_codes = "codes" in scopes
+    check_certs = "certs" in scopes
+
     for slug in slugs:
-        refs = [f for f in _committed_files_containing(root, slug) if f not in deleted_set]
+        pat = re.compile(r"(?<![\w-])" + re.escape(slug) + r"(?![\w-])")
+        refs = set()
+
+        if note_dirs:
+            for rel in _git_grep_files(root, slug, note_dirs):
+                if rel in deleted_set or not rel.endswith(".md"):
+                    continue
+                try:
+                    with open(os.path.join(root, rel), encoding="utf-8", errors="ignore") as fh:
+                        if pat.search(fh.read()):
+                            refs.add(rel)
+                except OSError:
+                    continue
+
+        if check_codes:
+            for rel in _git_grep_files(root, slug, ["codes/"]):
+                if rel in deleted_set or not rel.endswith(".json"):
+                    continue
+                try:
+                    with open(os.path.join(root, rel), encoding="utf-8") as fh:
+                        doc = json.load(fh)
+                except (OSError, json.JSONDecodeError):
+                    continue
+                if slug in _code_cross_reference_slugs(doc):
+                    refs.add(rel)
+
+        if check_certs:
+            own_cert = f"certs/{slug}.json"
+            if own_cert not in deleted_set and os.path.isfile(os.path.join(root, own_cert)):
+                refs.add(own_cert)
+            for rel in _git_grep_files(root, slug, ["certs/"]):
+                if rel in deleted_set or not rel.endswith(".json"):
+                    continue
+                try:
+                    with open(os.path.join(root, rel), encoding="utf-8", errors="ignore") as fh:
+                        if pat.search(fh.read()):
+                            refs.add(rel)
+                except OSError:
+                    continue
+
         if refs:
-            out.append((slug, sorted(set(refs))))
+            out.append((slug, sorted(refs)))
     return out
 
 
@@ -333,7 +405,10 @@ def main(argv):
         for f in misplaced:
             print(f"  {f}")
         return 1
-    dangling = code_deletion_references(deleted_code_slugs(base, root), root, set(deleted))
+    deleted_slugs = deleted_code_slugs(base, root)
+    if deleted_slugs is None:
+        return 1
+    dangling = code_deletion_references(deleted_slugs, root, set(deleted))
     if dangling:
         print("Submission PR deletes an existing board code that is still referenced.")
         print("Code deletion must be an explicit, maintainer-reviewed action; a")

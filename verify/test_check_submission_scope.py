@@ -339,3 +339,66 @@ def test_a_nested_code_path_is_refused(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "single file, codes/<slug>.json" in out
     assert "codes/x-1-1.json/x-1-1.json" in out
+
+
+# -- code deletions leaving dangling citations (issue #7727) ----------------
+def test_a_deletion_cited_by_another_note_is_refused(tmp_path, capsys):
+    root, base = _repo(
+        tmp_path,
+        {
+            "codes/x-1-1.json": '{"n": 1}',
+            "notes/y-2-2.md": "# [[y,2,2]]\n\nSee codes/x-1-1.json (x-1-1).\n",
+        },
+        {"codes/x-1-1.json": None},
+    )
+    assert S.main(["--root", root, "--base", base]) == 1
+    out = capsys.readouterr().out
+    assert "Dangling references to deleted board entries:" in out
+    assert "notes/y-2-2.md" in out
+
+
+def test_a_deletion_whose_citations_are_removed_in_same_pr_passes(tmp_path):
+    root, base = _repo(
+        tmp_path,
+        {
+            "codes/x-1-1.json": '{"n": 1}',
+            "notes/x-1-1.md": "# [[x,1,1]]\n\nSlug x-1-1.\n",
+            "certs/x-1-1.json": '{"d": 1}',
+            "notes/y-2-2.md": "# [[y,2,2]]\n\nCompared against x-1-1.\n",
+        },
+        {
+            "codes/x-1-1.json": None,
+            "notes/x-1-1.md": None,
+            "certs/x-1-1.json": None,
+            "notes/y-2-2.md": "# [[y,2,2]]\n\nStandalone.\n",
+        },
+    )
+    assert S.main(["--root", root, "--base", base]) == 0
+
+
+def test_a_slug_only_in_generated_or_derived_files_does_not_block_deletion(tmp_path):
+    root, base = _repo(
+        tmp_path,
+        {
+            "codes/x-1-1.json": '{"n": 1}',
+            "codes/y-2-2.json": '{"n": 2, "provenance": {"construction": "derived from x-1-1"}}',
+            "docs/codes/x-1-1.html": "<p>x-1-1</p>\n",
+            "research/provenance/derived.json": '{"x-1-1": {}}\n',
+        },
+        {"codes/x-1-1.json": None},
+    )
+    assert S.main(["--root", root, "--base", base]) == 0
+
+
+def test_a_deletion_named_in_code_cross_reference_is_refused(tmp_path, capsys):
+    root, base = _repo(
+        tmp_path,
+        {
+            "codes/x-1-1.json": '{"n": 1}',
+            "codes/y-2-2.json": '{"n": 2, "provenance": {"clifford_relabel_of": "x-1-1"}}',
+        },
+        {"codes/x-1-1.json": None},
+    )
+    assert S.main(["--root", root, "--base", base]) == 1
+    assert "codes/y-2-2.json" in capsys.readouterr().out
+

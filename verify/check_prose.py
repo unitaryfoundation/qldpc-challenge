@@ -715,58 +715,27 @@ def main(argv):
                 check_fieldnote_author(rel, f.read(), args.pr_author, problems)
 
     # Promote the dangling-reference check to PR time when a deletion removes a
-    # cited code (issue #7727).
+    # cited code (issue #7727). Under --files on a bare directory with no git
+    # history (the self-tests), deleted_code_slugs returns None and is skipped.
     if not args.all:
-        deleted_slugs = []
-        deleted_set = set()
-        try:
-            out = subprocess.check_output(
-                ["git", "diff", "--name-only", "--diff-filter=D", f"{args.base}...HEAD", "--", "codes/"],
-                cwd=root, text=True, stderr=subprocess.DEVNULL,
-            )
-            for f in out.splitlines():
-                m = re.match(r"^codes/(.+)\.json$", f)
-                if m:
-                    deleted_slugs.append(m.group(1))
-            out2 = subprocess.check_output(
-                ["git", "diff", "--name-only", "--diff-filter=D", f"{args.base}...HEAD"],
-                cwd=root, text=True, stderr=subprocess.DEVNULL,
-            )
-            deleted_set = set(out2.splitlines())
-        except Exception:
-            deleted_slugs = []
-            deleted_set = set()
-        for slug in deleted_slugs:
-            pat = re.compile(r"(?<![\w-])" + re.escape(slug) + r"(?![\w-])")
-            pathspecs = []
-            for d in ("notes", "fieldnotes"):
-                if os.path.isdir(os.path.join(root, d)):
-                    pathspecs.append(d + "/")
-            if not pathspecs:
-                out = ""
-            else:
-                try:
-                    out = subprocess.check_output(
-                        ["git", "grep", "-l", "-F", "--", slug] + pathspecs,
-                        cwd=root, text=True, stderr=subprocess.DEVNULL,
-                    )
-                except subprocess.CalledProcessError:
-                    out = ""
-                except Exception:
-                    out = ""
-            for rel in (out.splitlines() if isinstance(out, str) else []):
-                if rel in deleted_set or not rel.endswith(".md"):
-                    continue
-                path = os.path.join(root, rel)
-                if not os.path.exists(path):
-                    continue
-                try:
-                    with open(path, encoding="utf-8", errors="ignore") as fh:
-                        if not pat.search(fh.read()):
-                            continue
-                except OSError:
-                    continue
-                problems.append((rel, "path does not exist in this tree", f"codes/{slug}.json"))
+        verify_dir = os.path.dirname(os.path.abspath(__file__))
+        if verify_dir not in sys.path:
+            sys.path.insert(0, verify_dir)
+        import check_submission_scope
+
+        deleted_slugs = check_submission_scope.deleted_code_slugs(args.base, root)
+        if deleted_slugs is None:
+            if files is not args.files:
+                print("failing closed")
+                return 1
+            print("skipping the code-deletion check")
+        elif deleted_slugs:
+            deleted = check_submission_scope.deleted_files(args.base, root) or []
+            for slug, refs in check_submission_scope.code_deletion_references(
+                deleted_slugs, root, deleted, scopes=("notes", "fieldnotes")
+            ):
+                for rel in refs:
+                    problems.append((rel, "cites a removed board entry", f"codes/{slug}.json"))
 
     # Not under --all: a sweep has no diff to read revisions from. Under
     # --files the diff is still the source of truth for these checks, but the
