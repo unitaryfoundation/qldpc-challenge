@@ -167,7 +167,7 @@
   "origin": "submission",
   "date": "2026-10-19",
   "model": "Beam 1.0",
-  "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 4.2427 (research/local2d/layout_sweep.py, screen stage)."
+  "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 4.2427 (research/local2d/layout_sweep.py, screen stage). Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 3.6056 replaces the 2-layer, radius 4.2427 layout contributed by @vprusso on 2026-11-17."
  },
  "circuit": {
   "d_circ": {
@@ -202,60 +202,56 @@
  "locality": {
   "coordinates": [
    [
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0
-   ],
-   [
-    0.0,
-    2.0
-   ],
-   [
-    0.0,
-    3.0
+    3.0,
+    6.0
    ],
    [
     1.0,
-    0.0
-   ],
-   [
-    1.0,
-    1.0
-   ],
-   [
-    1.0,
-    2.0
+    5.0
    ],
    [
     1.0,
     3.0
    ],
    [
-    2.0,
-    0.0
+    1.0,
+    1.0
    ],
    [
-    2.0,
+    0.0,
+    7.0
+   ],
+   [
+    0.0,
     1.0
    ],
    [
     2.0,
-    2.0
+    3.0
+   ],
+   [
+    1.0,
+    4.0
    ],
    [
     2.0,
-    3.0
+    5.0
+   ],
+   [
+    2.0,
+    2.0
    ],
    [
     3.0,
     0.0
    ],
    [
-    3.0,
-    1.0
+    1.0,
+    7.0
+   ],
+   [
+    1.0,
+    0.0
    ],
    [
     3.0,
@@ -263,39 +259,51 @@
    ],
    [
     3.0,
+    4.0
+   ],
+   [
+    1.0,
+    6.0
+   ],
+   [
+    3.0,
+    7.0
+   ],
+   [
+    3.0,
+    5.0
+   ],
+   [
+    0.0,
     3.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    2.0,
+    7.0
    ],
    [
     0.0,
     0.0
    ],
    [
-    0.0,
-    1.0
-   ],
-   [
-    0.0,
-    2.0
-   ],
-   [
-    0.0,
+    3.0,
     3.0
    ],
    [
-    1.0,
-    0.0
+    0.0,
+    5.0
    ],
    [
-    1.0,
-    1.0
+    0.0,
+    4.0
    ],
    [
     1.0,
     2.0
-   ],
-   [
-    1.0,
-    3.0
    ],
    [
     2.0,
@@ -303,41 +311,33 @@
    ],
    [
     2.0,
-    1.0
+    6.0
    ],
    [
     2.0,
+    1.0
+   ],
+   [
+    0.0,
     2.0
    ],
    [
     2.0,
-    3.0
+    4.0
    ],
    [
-    3.0,
-    0.0
-   ],
-   [
-    3.0,
-    1.0
-   ],
-   [
-    3.0,
-    2.0
-   ],
-   [
-    3.0,
-    3.0
+    0.0,
+    6.0
    ]
   ],
-  "layers": 2,
-  "interaction_radius": 4.2427,
+  "layers": 1,
+  "interaction_radius": 3.6056,
   "contributed_by": {
    "by": [
-    "@vprusso"
+    "@MathysRennela"
    ],
-   "date": "2026-11-17",
-   "method": "torus_grid.py: the two-block index convention read off as a Z_4 x Z_4 grid, one qubit of each block per site, no search; radius measured with the verifier's rule (research/local2d/layout_sweep.py)"
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py), annealed against the 4.0 single-layer cap"
   }
  }
 }
