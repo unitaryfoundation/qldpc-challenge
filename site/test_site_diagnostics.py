@@ -137,3 +137,62 @@ def test_historical_portal_control_present(tmp_path):
     assert rows
     for row in rows:
         assert "data-date=" in row
+
+
+def test_erasure_column_absent_renders_dot(tmp_path):
+    build = load_site_build()
+    with open(os.path.join(ROOT, "verify", "fixtures", "72-6-6.json")) as f:
+        doc = json.load(f)
+    codes = tmp_path / "codes"
+    codes.mkdir()
+    with open(codes / "72-6-6.json", "w") as f:
+        json.dump(doc, f)
+    audit_dir = tmp_path / "research" / "audits"
+    audit_dir.mkdir(parents=True)
+    with open(audit_dir / "erasure.csv", "w") as f:
+        f.write("slug,n,k,d,w,code_type,witnesses_consistent,erasure_distance,both_p0.1\n")
+        f.write("not-on-board,10,2,3,4,CSS,True,3,0.02\n")
+    build.ROOT = str(tmp_path)
+    build.DOCS = str(tmp_path / "docs")
+    build.CERTS = str(tmp_path / "certs")
+    build.build()
+
+    entries = build.load_entries()
+    assert len(entries) == 1
+    assert entries[0]["erasure_fail"] is None
+
+    index = (tmp_path / "docs" / "index.html").read_text()
+    assert "data-c=erasure" in index
+    row = re.search(r'<tr class="[^"]*" data-href="codes/72-6-6.html"[^>]*>', index).group(0)
+    assert 'data-erasure="1.0"' in row
+
+
+def test_erasure_column_present_renders_value(tmp_path):
+    build = load_site_build()
+    with open(os.path.join(ROOT, "verify", "fixtures", "72-6-6.json")) as f:
+        doc = json.load(f)
+    codes = tmp_path / "codes"
+    codes.mkdir()
+    with open(codes / "72-6-6.json", "w") as f:
+        json.dump(doc, f)
+    audit_dir = tmp_path / "research" / "audits"
+    audit_dir.mkdir(parents=True)
+    with open(audit_dir / "erasure.csv", "w") as f:
+        f.write("slug,n,k,d,w,code_type,witnesses_consistent,erasure_distance,both_p0.1\n")
+        f.write("72-6-6,72,6,6,6,CSS,True,6,0.02\n")
+    build.ROOT = str(tmp_path)
+    build.DOCS = str(tmp_path / "docs")
+    build.CERTS = str(tmp_path / "certs")
+    build.build()
+
+    entries = build.load_entries()
+    assert len(entries) == 1
+    assert entries[0]["erasure_fail"] == 0.02
+
+    index = (tmp_path / "docs" / "index.html").read_text()
+    assert "data-c=erasure" in index
+    row = re.search(r'<tr class="[^"]*" data-href="codes/72-6-6.html"[^>]*>', index).group(0)
+    assert 'data-erasure="0.02"' in row
+
+    page = (tmp_path / "docs" / "codes" / "72-6-6.html").read_text()
+    assert "eras" in page

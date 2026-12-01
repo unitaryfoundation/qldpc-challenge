@@ -12,6 +12,7 @@ parity checks so the verification is transparent.
 """
 
 import collections
+import csv
 import glob
 import html
 import json
@@ -3139,6 +3140,12 @@ LDIAM_TIP = (
     "tighter logical may exist."
 )
 
+ERASURE_TIP = (
+    "independent-erasure failure rate at p = 0.1 (Monte Carlo, exact rank "
+    "test per sample); lower is better; · = not audited. "
+    "Non-scoring diagnostic (issue #5808)."
+)
+
 
 def girth_cell_title(e):
     d = e["diag"]
@@ -3306,7 +3313,7 @@ def detail_page(e):
             (
                 "eras",
                 f"{e['erasure_fail']:.3g}",
-                "independent-erasure failure rate at p = 0.1 (Monte Carlo, exact rank test per sample); lower is better. Non-scoring diagnostic (issue #5808).",
+                ERASURE_TIP,
             )
         )
     for lab, val, tip in params:
@@ -6262,11 +6269,7 @@ def board_table(entries, records, lrec=frozenset()):
         )
         + '">diam</th>'
         + '<th data-c=erasure class="num col-diag" title="'
-        + html.escape(
-            "independent-erasure failure rate at p = 0.1 (Monte Carlo, exact "
-            "rank test per sample); lower is better; · = not audited. "
-            "Non-scoring diagnostic (issue #5808)."
-        )
+        + html.escape(ERASURE_TIP)
         + '">eras</th>'
         '<th data-c=auth class=col-auth title="who submitted it">authors</th>'
         '<th class=model data-c=model title="claimed model that produced '
@@ -6416,7 +6419,7 @@ def board_table(entries, records, lrec=frozenset()):
             f"{ldiam_text}</td>"
             + (
                 f'<td class="num col-diag" data-label="eras" '
-                f'title="independent-erasure failure rate at p=0.1 (Monte Carlo, exact rank test); lower is better">'
+                f'title="{html.escape(ERASURE_TIP)}">'
                 f"{e['erasure_fail']:.3g}</td>"
                 if e["erasure_fail"] is not None
                 else '<td class="num col-diag" data-label="eras" title="not audited">&middot;</td>'

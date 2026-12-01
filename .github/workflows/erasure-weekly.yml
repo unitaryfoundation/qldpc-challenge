@@ -26,7 +26,7 @@ jobs:
           uv run --frozen --extra research python research/audits/erasure_board.py \
             --trials 1000 --workers 8 --max-n 200 --p 0.1 --sides both \
             --out research/audits/erasure.csv
-      - name: commit the audit and rebuild the site
+      - name: commit the audit (site rebuilds via site.yml on the next push)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -37,23 +37,9 @@ jobs:
           git commit -m "Weekly erasure audit [skip ci]"
           for attempt in 1 2 3 4 5; do
             if git push origin HEAD:main; then
-              echo "pushed on attempt $attempt"; break
+              echo "pushed on attempt $attempt"; exit 0
             fi
             echo "push raced; rebasing and retrying ($attempt)"
             git fetch origin main && git rebase origin/main || exit 1
           done
-          for attempt in 1 2 3 4 5; do
-            git fetch origin main
-            git reset --hard origin/main
-            make build
-            git add docs
-            if git diff --cached --quiet; then
-              echo "site already up to date"; exit 0
-            fi
-            git commit -m "Rebuild leaderboard site [skip ci]"
-            if git push origin main; then
-              echo "site pushed on attempt $attempt"; exit 0
-            fi
-            echo "push raced; retrying ($attempt)"
-          done
-          echo "failed to push the site after 5 attempts"; exit 1
+          echo "failed to push the audit after 5 attempts"; exit 1
