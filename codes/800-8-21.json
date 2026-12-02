@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[800,8,21]] planar BB L=20",
  "code_type": "CSS",
  "n": 800,
@@ -5917,35 +5917,45 @@
  "distance": {
   "d": 21,
   "X": {
-   "value": 25,
+   "value": 24,
    "confidence": "upper_bound",
    "witness": [
-    85,
+    84,
+    124,
     125,
     126,
-    127,
-    166,
-    187,
-    226,
-    247,
-    248,
-    384,
-    409,
-    447,
-    465,
-    485,
-    567,
-    606,
-    626,
-    627,
-    646,
-    666,
-    686,
-    688,
-    706,
-    726,
-    764
-   ]
+    165,
+    204,
+    224,
+    225,
+    264,
+    265,
+    284,
+    285,
+    365,
+    408,
+    446,
+    464,
+    484,
+    566,
+    584,
+    605,
+    644,
+    665,
+    705,
+    725
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@brunosag"
+    ],
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 4 workers, 30 s",
+    "seeds": [
+     12
+    ]
+   }
   },
   "Z": {
    "value": 21,
@@ -5983,7 +5993,7 @@
   "origin": "submission",
   "date": "2026-09-26",
   "model": "MiMo-V2.6-Flash",
-  "notes": "Checked against the board: no same-parameter or WL-equivalent entry; see notes/800-8-21.md."
+  "notes": "Checked against the board: no same-parameter or WL-equivalent entry; see notes/800-8-21.md. Distance revision 2026-12-01 (witness by @brunosag): X side 25 -> 24 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 4 workers, seed 12)."
  },
  "family": "bivariate-bicycle",
  "locality": {

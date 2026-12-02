@@ -300,9 +300,118 @@
   "construction": "BBGA audit candidate on A4.",
   "references": [],
   "date": "2026-11-29",
-  "notes": "",
+  "notes": "Layout added 2026-12-01 by @MathysRennela: bilayer coordinates with interaction radius 2.8285 (research/local2d/layout_sweep.py, fold stage).",
   "model": "Beam 1.0",
   "harness": "opencode"
  },
- "family": "bbga"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [
+    3.0,
+    2.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    1.0,
+    2.0
+   ]
+  ],
+  "layers": 2,
+  "interaction_radius": 2.8285,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.anneal on a 4 x 4 integer grid, 2 per site, seed 4, 250000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }

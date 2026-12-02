@@ -199,7 +199,7 @@
    "cpu_hours": 4.4
   }
  },
- "family": "other",
+ "family": "cyclic-stabilizer",
  "locality": {
   "coordinates": [
    [

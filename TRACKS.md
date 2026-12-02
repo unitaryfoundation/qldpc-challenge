@@ -90,10 +90,16 @@ re-measured at matched depth.
 
 The construction family cannot be recovered from `H`, which is exactly why it is a
 filterable tag and not a board: a tag confers no ranking advantage, so there is
-nothing to game by relabeling. Vocabulary: `bivariate-bicycle`,
-`generalized-bicycle`, `2bga-coset`, `hypergraph-product`, `lifted-product`,
-`balanced-product`, `quantum-tanner`, `tile`, `topological` (surface / toric /
-color), `other`. On the board it is a filter, not a leaderboard.
+nothing to game by relabeling. Vocabulary (`verify/family_rules.py`):
+`bivariate-bicycle`, `generalized-bicycle`, `multivariate-bicycle`, `2bga-coset`,
+`2bga-nonabelian`, `cyclic-stabilizer`, `hypergraph-product`, `lifted-product`,
+`balanced-product`, `quantum-tanner`, `tile`, `pair-partition-cpm`, `topological`
+(surface / toric / color), `other`. A tag names the construction a code comes
+from: a locality class is a track, a search method is provenance, and a code
+derived from another family's code by removing checks or qubits carries that
+family, while a product, amplification, or quotient of it is `other` with the
+base named in `provenance.construction`. On the board it is a filter, not a
+leaderboard.
 
 ## Layer 3: verified flags (earned badges)
 
@@ -234,11 +240,21 @@ earn a higher circuit distance by measuring fewer rounds than the code
 distance. Nothing else changes: the entry stays in the same cells and keeps
 its place on the (n, k, d, w) frontier, the site marks it with a gear chip
 carrying the lower of its two `d_circ` values, and the circuit tab lists the
-entries that have one. The schedule's depth is not ranked either, but it is
-what a measured rate pays for: anyone may replace an entry's circuits with a
-schedule that reads a higher `d_circ`, or the same `d_circ` from strictly
-fewer layers per round on both bases (`CONTRIBUTING.md`, "Raising a circuit
-fault distance already on the board", issue #6834).
+entries that have one. Within that tab the committed schedules do compete
+(issue #7829): the site computes the Pareto frontier over (n, k, `d_circ`,
+w) among the entries that ship a circuit tier, the record star's four axes
+with the code distance replaced by the effective circuit-level distance, and
+marks its members with a `circuit record` chip, searchable as
+`circuit-record`. It is a record among committed schedules and nothing more:
+`d_circ` stays at most `d` per basis, the chip never moves an entry's cell,
+its place, or its star, and the frontier is recomputed on every build, so a
+replacement that raises an entry's `d_circ` (or, at equal `d_circ`, a
+shallower schedule) takes the chip the way it takes the gear. The schedule's
+depth is not ranked, but it is what a measured rate pays for: anyone may
+replace an entry's circuits with a schedule that reads a higher `d_circ`, or
+the same `d_circ` from strictly fewer layers per round on both bases
+(`CONTRIBUTING.md`, "Raising a circuit fault distance already on the board",
+issue #6834).
 
 The tier has caps: n at most 200, a cap on the error mechanisms per memory
 detector error model at `rounds = d`, and a cap on the size of each committed
@@ -279,6 +295,14 @@ different decoders, and the measured-rate frontier (over n, k, and the rate,
 with d and w not entering) is computed per p and per decoder over verified
 points only.
 
+The failure event and the conversion are one convention for every point on
+the board, named `v1` on each point and in each receipt (`CONVENTION` in
+`verify/ler_tools.py`, issue #7904): a shot fails when the decoder's predicted
+flips disagree with the sampled ones on any of the memory's logical
+observables, a block failure over the protected basis's k logicals, and the
+per-round rate inverts the parity relation `p_shot = (1 - (1 - 2 p_round)^rounds) / 2`.
+A rate defined otherwise, per logical qubit or per shot, is not comparable
+with these, and the verifier refuses a point that names another convention.
 A point whose per-shot failure fraction exceeds one half is saturated, since
 the per-round conversion reads it as one half whatever the circuit does, and
 is rejected. Which rates are informative depends on the code, which is what

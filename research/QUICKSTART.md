@@ -60,11 +60,28 @@ byte-identical copies and empty shelves, dry run unless `--apply` is given.
 ./qldpc targets --stale --compact        # which track cells are open, stalest first, three lines per cell
 ```
 
-`uv run --extra research` needs CPython 3.13 or older until `pycryptosat`
-ships wheels for 3.14: the repository pins no interpreter, so on a machine
-whose newest Python is 3.14 every such command exits 2 before any Python runs.
-Pass `--python 3.13` (`uv run --python 3.13 --extra research ...`) there
-(issue #7740).
+`uv run --extra research` needs CPython 3.13 until `pycryptosat` ships wheels
+for 3.14. The repository pins 3.13 in `.python-version`, so a plain `uv run`
+picks it and no `--python` flag is needed; a machine without 3.13 installed
+gets it with `uv python install 3.13` (issue #7918).
+
+The first board load on a machine takes about five minutes at the current
+board size and prints progress on stderr; later loads take seconds, because
+the structural pass is memoized per user (issue #7691). If a `screen` or
+`gate` looks silent, it is that pass, not a hang.
+
+Reading the board from your own script: the structural pass is memoized per
+entry on disk, keyed by the entry's bytes and the validator closure, and the
+CLI, the kit's sweeps, and the gate share one per-user directory
+(`~/.cache/qldpc/boardcache`, or `$XDG_CACHE_HOME/qldpc/boardcache`) unless
+`QLDPC_BOARD_CACHE` names another; an empty value turns the memo off, which is
+the test suite's mode. A bare script that imports `verify/qldpc_verify.py` or
+`cli/qldpc.py` now gets the same default, so `import qldpc;
+qldpc._load_board_entries()` answers from the warm memo in seconds rather than
+paying a cold serial pass at about 0.1 s per entry into a directory inside the
+checkout (issue #7918). Setting the variable yourself, or calling
+`research/kit/board_memo.apply_default()` first, does the same for a script
+that reads the verifier directly.
 
 Run those four before the first sweep, not after it, and then read the
 `fieldnotes/` entries that touch your family: blocked routes and calibration
@@ -207,6 +224,17 @@ at all. Raise `weight=` or widen the ranges, prefer `sample_kasai_affine` for
 the frontier's band, and read [`AUTORESEARCH.md` section 3](AUTORESEARCH.md)
 ("Check a sampler's reach before you sweep it") for the table and the
 fieldnotes it points to.
+
+Size `--num` by the keep rate, not the draw count. The prepass drops a draw
+with `k` below `--min-k` before any distance is spent, and the samplers
+differ by an order of magnitude in how often a draw survives: at their
+defaults (seed 0, 120 draws) `sample_bb` keeps 10 at `k >= 2` and 4 at
+`k >= 8`, `sample_bbga` 46 and 12, `sample_dihedral` 120 and 12,
+`sample_metacyclic` 120 and 19, `sample_kasai_affine` 120 and 18, while
+`sample_cyclic_gb` chooses `k` and keeps every draw. So `sample_bb --num 400
+--min-k 2` screens about 30 codes, not 400; ask for
+`screened_wanted / keep_rate` draws, and read the sweep's `rejected_k` tally
+afterwards for the rate the run saw (issue #7918).
 
 ## Record what you screened
 

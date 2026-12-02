@@ -95,6 +95,7 @@
   "model": "Beam 1.0",
   "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 6.0 (research/local2d/layout_sweep.py, screen stage)."
  },
+ "family": "bivariate-bicycle",
  "circuit": {
   "d_circ": {
    "Z": {

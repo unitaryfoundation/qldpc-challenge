@@ -435,6 +435,7 @@
   "model": "Beam 1.0",
   "notes": "WL-equivalent representative from a different space-group construction (arXiv:2606.20548); submitted as a distinct construction. Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 5.831 (research/local2d/layout_sweep.py, screen stage)."
  },
+ "family": "other",
  "circuit": {
   "d_circ": {
    "Z": {

@@ -390,6 +390,11 @@ font-variant-numeric:tabular-nums}
 .lerchip{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
 padding:3px 6px;border-radius:5px;background:#ecfdf5;color:#065f46;
 border:1px solid #a7f3d0;vertical-align:2px;white-space:nowrap}
+/* circuit-tier frontier chip (issue #7829): rows Pareto-best on
+   (n, k, d_circ, w) among the entries that ship circuits */
+.circrec{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
+padding:3px 6px;border-radius:5px;background:#eef2ff;color:#3730a3;
+border:1px solid #c7d2fe;vertical-align:2px;white-space:nowrap}
 .lerv{font-variant-numeric:tabular-nums;font-weight:600;min-width:5.5em}
 .lercurve{display:block;max-width:100%;height:auto;margin:6px 0 2px}
 .lercurve .grid{stroke:var(--line,#ddd);stroke-width:1}

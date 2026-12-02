@@ -714,6 +714,29 @@ def main(argv):
             with open(path, encoding="utf-8") as f:
                 check_fieldnote_author(rel, f.read(), args.pr_author, problems)
 
+    # Promote the dangling-reference check to PR time when a deletion removes a
+    # cited code (issue #7727). Under --files on a bare directory with no git
+    # history (the self-tests), deleted_code_slugs returns None and is skipped.
+    if not args.all:
+        verify_dir = os.path.dirname(os.path.abspath(__file__))
+        if verify_dir not in sys.path:
+            sys.path.insert(0, verify_dir)
+        import check_submission_scope
+
+        deleted_slugs = check_submission_scope.deleted_code_slugs(args.base, root)
+        if deleted_slugs is None:
+            if files is not args.files:
+                print("failing closed")
+                return 1
+            print("skipping the code-deletion check")
+        elif deleted_slugs:
+            deleted = check_submission_scope.deleted_files(args.base, root) or []
+            for slug, refs in check_submission_scope.code_deletion_references(
+                deleted_slugs, root, deleted, scopes=("notes", "fieldnotes")
+            ):
+                for rel in refs:
+                    problems.append((rel, "cites a removed board entry", f"codes/{slug}.json"))
+
     # Not under --all: a sweep has no diff to read revisions from. Under
     # --files the diff is still the source of truth for these checks, but the
     # root may be a bare directory with no git history (the self-tests), so

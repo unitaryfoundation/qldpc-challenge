@@ -1456,7 +1456,7 @@
   "model": "DeepSeek V4 Flash 0731",
   "notes": "Checked against the board: no exact-duplicate or WL-equivalent entry (trusted gate)."
  },
- "family": "other",
+ "family": "topological",
  "locality": {
   "coordinates": [
    [

@@ -2990,7 +2990,7 @@
   "notes": "Constructed and packaged with the Space Bunny Alpha 1.0 model. Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 6.9283 (research/local2d/layout_sweep.py, tri stage).",
   "model": "Space Bunny Alpha 1.0"
  },
- "family": "distance-amplified",
+ "family": "other",
  "locality": {
   "coordinates": [
    [

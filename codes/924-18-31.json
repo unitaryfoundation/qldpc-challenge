@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[924,18,31]] weight-8 open-boundary planar tile code on a 21x22 lattice",
  "code_type": "CSS",
  "n": 924,
@@ -8412,55 +8412,53 @@
    ]
   },
   "Z": {
-   "value": 45,
+   "value": 32,
    "confidence": "upper_bound",
    "witness": [
-    260,
-    304,
-    307,
-    323,
-    326,
-    329,
-    343,
-    347,
-    363,
-    373,
-    379,
-    382,
+    372,
+    378,
+    381,
     385,
-    386,
-    390,
-    404,
-    409,
-    420,
+    392,
+    398,
+    405,
+    408,
     430,
-    433,
-    436,
-    439,
-    440,
-    443,
-    725,
-    745,
-    750,
-    772,
-    775,
-    794,
-    797,
-    800,
-    811,
-    814,
-    817,
-    822,
-    825,
-    841,
-    848,
-    859,
-    870,
+    434,
+    438,
+    458,
+    461,
+    837,
+    843,
+    846,
+    850,
+    858,
+    862,
+    866,
+    868,
+    871,
     873,
+    875,
+    877,
     891,
-    903,
-    907
-   ]
+    894,
+    895,
+    896,
+    898,
+    899,
+    919
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@brunosag"
+    ],
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 3 workers, 30 s",
+    "seeds": [
+     12
+    ]
+   }
   }
  },
  "provenance": {
@@ -8476,7 +8474,7 @@
    "arXiv:2410.11942"
   ],
   "date": "2026-09-15",
-  "notes": "Novelty audit: checked, not equivalent to any board entry -- the trusted gate reports no exact duplicate and no WL-equivalent entry, and the code is not dominated by any entry in any cell it occupies (novelty label: board_advancing, dominated_by empty). It is a new point of the same open-boundary weight-8 tile family as codes/578-18-20.json, codes/566-18-20.json, codes/572-18-20.json and codes/563-18-20.json: same k = 18 and same check weight, but built on a 21x22 lattice instead of a 17x17 one, so it trades n for d rather than dominating them. Relative to the published weight-8 tile bar [[512,18,19]] (arXiv:2504.09171, kd^2/n ~ 12.7, ILP-exact) it raises kd^2/n from 12.79 to 18.721 while remaining inside the admissible() blocklength rule (n = 924 <= 1000 with weight <= 8 and claimed d <= 40). Distance is a witness-backed upper bound (d_X <= 31, d_Z <= 45), not certified exact: the deepest null result is 48 fresh-seed RIS runs at 2M trials each on this lattice, plus 32M-trial runs on the same supports. Literature novelty is unverified."
+  "notes": "Novelty audit: checked, not equivalent to any board entry -- the trusted gate reports no exact duplicate and no WL-equivalent entry, and the code is not dominated by any entry in any cell it occupies (novelty label: board_advancing, dominated_by empty). It is a new point of the same open-boundary weight-8 tile family as codes/578-18-20.json, codes/566-18-20.json, codes/572-18-20.json and codes/563-18-20.json: same k = 18 and same check weight, but built on a 21x22 lattice instead of a 17x17 one, so it trades n for d rather than dominating them. Relative to the published weight-8 tile bar [[512,18,19]] (arXiv:2504.09171, kd^2/n ~ 12.7, ILP-exact) it raises kd^2/n from 12.79 to 18.721 while remaining inside the admissible() blocklength rule (n = 924 <= 1000 with weight <= 8 and claimed d <= 40). Distance is a witness-backed upper bound (d_X <= 31, d_Z <= 45), not certified exact: the deepest null result is 48 fresh-seed RIS runs at 2M trials each on this lattice, plus 32M-trial runs on the same supports. Literature novelty is unverified. Distance revision 2026-12-01 (witness by @brunosag): Z side 45 -> 32 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 3 workers, seed 12)."
  },
  "family": "tile",
  "locality": {

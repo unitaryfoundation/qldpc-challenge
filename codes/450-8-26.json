@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[450,8,26]]",
  "code_type": "CSS",
  "n": 450,
@@ -3645,40 +3645,47 @@
    ]
   },
   "Z": {
-   "value": 30,
+   "value": 26,
    "confidence": "upper_bound",
    "witness": [
-    0,
-    48,
-    91,
-    128,
-    137,
-    157,
-    170,
-    171,
-    217,
-    238,
-    256,
-    258,
-    264,
-    267,
-    270,
-    277,
-    290,
-    303,
-    327,
-    332,
-    335,
-    348,
+    42,
+    64,
+    88,
+    107,
+    153,
+    224,
+    226,
+    229,
+    254,
+    271,
+    283,
+    299,
+    309,
+    345,
+    351,
+    354,
+    364,
+    366,
     373,
-    409,
-    415,
-    418,
-    422,
+    386,
+    399,
+    425,
     428,
-    430,
-    435
-   ]
+    434,
+    438,
+    446
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@brunosag"
+    ],
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 3 workers, 30 s",
+    "seeds": [
+     12
+    ]
+   }
   }
  },
  "provenance": {
@@ -3691,7 +3698,8 @@
   "model": "GLM 5.3 Flash",
   "references": [
    "arXiv:2608.27565"
-  ]
+  ],
+  "notes": "Distance revision 2026-12-01 (witness by @brunosag): Z side 30 -> 26 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 3 workers, seed 12)."
  },
  "family": "bivariate-bicycle"
 }

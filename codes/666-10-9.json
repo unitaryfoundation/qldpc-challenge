@@ -3825,6 +3825,7 @@
   "model": "Claude Opus 5",
   "notes": "Same construction as the board's [[418,10,7]] and the open [[615,15,7]], lifted to d=9 at the measured threshold pitch 12 (not d+1; an earlier staged draft asserted that false relation and was corrected before submission). k = 4*3-2 = 10. Not equivalent to any board entry. Mutually non-dominated with those, the d=9 ladder rungs [[447,7,9]], [[569,9,9]], and the d=5 multi-band entries. Distance is a witness-backed upper bound from 20000 RIS trials per side, not a certified exact distance."
  },
+ "family": "topological",
  "locality": {
   "coordinates": [
    [

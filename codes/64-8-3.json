@@ -1,714 +1,714 @@
 {
-  "schema_version": "0.5",
-  "name": "[[64,8,3]] multi-band dense-packed code",
-  "code_type": "CSS",
-  "n": 64,
-  "k": 8,
-  "checks": {
-    "X": [
-      [
-        0,
-        6
-      ],
-      [
-        1,
-        2,
-        7,
-        8
-      ],
-      [
-        3,
-        9
-      ],
-      [
-        4,
-        5,
-        10,
-        11
-      ],
-      [
-        6,
-        7,
-        12,
-        13
-      ],
-      [
-        8,
-        14,
-        15
-      ],
-      [
-        9,
-        10,
-        16,
-        17
-      ],
-      [
-        11,
-        18
-      ],
-      [
-        15,
-        16,
-        20,
-        21
-      ],
-      [
-        19,
-        20,
-        24,
-        25
-      ],
-      [
-        22,
-        29
-      ],
-      [
-        23,
-        24,
-        30,
-        31
-      ],
-      [
-        25,
-        26,
-        32
-      ],
-      [
-        27,
-        28,
-        33,
-        34
-      ],
-      [
-        29,
-        30,
-        35,
-        36
-      ],
-      [
-        31,
-        37,
-        38
-      ],
-      [
-        32,
-        33,
-        39,
-        40
-      ],
-      [
-        34,
-        41
-      ],
-      [
-        38,
-        39,
-        43,
-        44
-      ],
-      [
-        42,
-        43,
-        47,
-        48
-      ],
-      [
-        45,
-        52
-      ],
-      [
-        46,
-        47,
-        53,
-        54
-      ],
-      [
-        48,
-        49,
-        55
-      ],
-      [
-        50,
-        51,
-        56,
-        57
-      ],
-      [
-        52,
-        53,
-        58,
-        59
-      ],
-      [
-        54,
-        60
-      ],
-      [
-        55,
-        56,
-        61,
-        62
-      ],
-      [
-        57,
-        63
-      ]
-    ],
-    "Z": [
-      [
-        1,
-        2
-      ],
-      [
-        4,
-        5
-      ],
-      [
-        0,
-        1,
-        6,
-        7
-      ],
-      [
-        3,
-        4,
-        9,
-        10
-      ],
-      [
-        7,
-        8,
-        13,
-        14
-      ],
-      [
-        10,
-        11,
-        17,
-        18
-      ],
-      [
-        12,
-        13
-      ],
-      [
-        14,
-        15,
-        19,
-        20
-      ],
-      [
-        16,
-        17,
-        21
-      ],
-      [
-        19,
-        23,
-        24
-      ],
-      [
-        20,
-        21,
-        25,
-        26
-      ],
-      [
-        27,
-        28
-      ],
-      [
-        22,
-        23,
-        29,
-        30
-      ],
-      [
-        26,
-        27,
-        32,
-        33
-      ],
-      [
-        30,
-        31,
-        36,
-        37
-      ],
-      [
-        33,
-        34,
-        40,
-        41
-      ],
-      [
-        35,
-        36
-      ],
-      [
-        37,
-        38,
-        42,
-        43
-      ],
-      [
-        39,
-        40,
-        44
-      ],
-      [
-        42,
-        46,
-        47
-      ],
-      [
-        43,
-        44,
-        48,
-        49
-      ],
-      [
-        50,
-        51
-      ],
-      [
-        45,
-        46,
-        52,
-        53
-      ],
-      [
-        49,
-        50,
-        55,
-        56
-      ],
-      [
-        53,
-        54,
-        59,
-        60
-      ],
-      [
-        56,
-        57,
-        62,
-        63
-      ],
-      [
-        58,
-        59
-      ],
-      [
-        61,
-        62
-      ]
-    ]
+ "schema_version": "0.5",
+ "name": "[[64,8,3]] multi-band dense-packed code",
+ "code_type": "CSS",
+ "n": 64,
+ "k": 8,
+ "checks": {
+  "X": [
+   [
+    0,
+    6
+   ],
+   [
+    1,
+    2,
+    7,
+    8
+   ],
+   [
+    3,
+    9
+   ],
+   [
+    4,
+    5,
+    10,
+    11
+   ],
+   [
+    6,
+    7,
+    12,
+    13
+   ],
+   [
+    8,
+    14,
+    15
+   ],
+   [
+    9,
+    10,
+    16,
+    17
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    15,
+    16,
+    20,
+    21
+   ],
+   [
+    19,
+    20,
+    24,
+    25
+   ],
+   [
+    22,
+    29
+   ],
+   [
+    23,
+    24,
+    30,
+    31
+   ],
+   [
+    25,
+    26,
+    32
+   ],
+   [
+    27,
+    28,
+    33,
+    34
+   ],
+   [
+    29,
+    30,
+    35,
+    36
+   ],
+   [
+    31,
+    37,
+    38
+   ],
+   [
+    32,
+    33,
+    39,
+    40
+   ],
+   [
+    34,
+    41
+   ],
+   [
+    38,
+    39,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    47,
+    48
+   ],
+   [
+    45,
+    52
+   ],
+   [
+    46,
+    47,
+    53,
+    54
+   ],
+   [
+    48,
+    49,
+    55
+   ],
+   [
+    50,
+    51,
+    56,
+    57
+   ],
+   [
+    52,
+    53,
+    58,
+    59
+   ],
+   [
+    54,
+    60
+   ],
+   [
+    55,
+    56,
+    61,
+    62
+   ],
+   [
+    57,
+    63
+   ]
+  ],
+  "Z": [
+   [
+    1,
+    2
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    0,
+    1,
+    6,
+    7
+   ],
+   [
+    3,
+    4,
+    9,
+    10
+   ],
+   [
+    7,
+    8,
+    13,
+    14
+   ],
+   [
+    10,
+    11,
+    17,
+    18
+   ],
+   [
+    12,
+    13
+   ],
+   [
+    14,
+    15,
+    19,
+    20
+   ],
+   [
+    16,
+    17,
+    21
+   ],
+   [
+    19,
+    23,
+    24
+   ],
+   [
+    20,
+    21,
+    25,
+    26
+   ],
+   [
+    27,
+    28
+   ],
+   [
+    22,
+    23,
+    29,
+    30
+   ],
+   [
+    26,
+    27,
+    32,
+    33
+   ],
+   [
+    30,
+    31,
+    36,
+    37
+   ],
+   [
+    33,
+    34,
+    40,
+    41
+   ],
+   [
+    35,
+    36
+   ],
+   [
+    37,
+    38,
+    42,
+    43
+   ],
+   [
+    39,
+    40,
+    44
+   ],
+   [
+    42,
+    46,
+    47
+   ],
+   [
+    43,
+    44,
+    48,
+    49
+   ],
+   [
+    50,
+    51
+   ],
+   [
+    45,
+    46,
+    52,
+    53
+   ],
+   [
+    49,
+    50,
+    55,
+    56
+   ],
+   [
+    53,
+    54,
+    59,
+    60
+   ],
+   [
+    56,
+    57,
+    62,
+    63
+   ],
+   [
+    58,
+    59
+   ],
+   [
+    61,
+    62
+   ]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [
+    39,
+    40,
+    41
+   ]
   },
-  "distance": {
-    "d": 3,
-    "X": {
-      "value": 3,
-      "confidence": "upper_bound",
-      "witness": [
-        39,
-        40,
-        41
-      ]
-    },
-    "Z": {
-      "value": 3,
-      "confidence": "upper_bound",
-      "witness": [
-        27,
-        34,
-        41
-      ]
-    }
-  },
-  "provenance": {
-    "authors": [
-      "@mathysrennela"
-    ],
-    "construction": "multi-band dense-packed surface code, rows=3 m=3 pitch=4 (raised-pitch generalization of arXiv:2511.06758)",
-    "references": [],
-    "date": "2026-09-01",
-    "notes": "",
-    "model": "GLM 5.3 Flash",
-    "origin": "submission"
-  },
-  "family": "local-2d-single",
-  "locality": {
-    "coordinates": [
-      [
-        0.5,
-        0.5
-      ],
-      [
-        0.5,
-        1.5
-      ],
-      [
-        0.5,
-        2.5
-      ],
-      [
-        0.5,
-        4.5
-      ],
-      [
-        0.5,
-        5.5
-      ],
-      [
-        0.5,
-        6.5
-      ],
-      [
-        1.5,
-        0.5
-      ],
-      [
-        1.5,
-        1.5
-      ],
-      [
-        1.5,
-        2.5
-      ],
-      [
-        1.5,
-        4.5
-      ],
-      [
-        1.5,
-        5.5
-      ],
-      [
-        1.5,
-        6.5
-      ],
-      [
-        2.5,
-        0.5
-      ],
-      [
-        2.5,
-        1.5
-      ],
-      [
-        2.5,
-        2.5
-      ],
-      [
-        2.5,
-        3.5
-      ],
-      [
-        2.5,
-        4.5
-      ],
-      [
-        2.5,
-        5.5
-      ],
-      [
-        2.5,
-        6.5
-      ],
-      [
-        3.5,
-        2.5
-      ],
-      [
-        3.5,
-        3.5
-      ],
-      [
-        3.5,
-        4.5
-      ],
-      [
-        4.5,
-        0.5
-      ],
-      [
-        4.5,
-        1.5
-      ],
-      [
-        4.5,
-        2.5
-      ],
-      [
-        4.5,
-        3.5
-      ],
-      [
-        4.5,
-        4.5
-      ],
-      [
-        4.5,
-        5.5
-      ],
-      [
-        4.5,
-        6.5
-      ],
-      [
-        5.5,
-        0.5
-      ],
-      [
-        5.5,
-        1.5
-      ],
-      [
-        5.5,
-        2.5
-      ],
-      [
-        5.5,
-        4.5
-      ],
-      [
-        5.5,
-        5.5
-      ],
-      [
-        5.5,
-        6.5
-      ],
-      [
-        6.5,
-        0.5
-      ],
-      [
-        6.5,
-        1.5
-      ],
-      [
-        6.5,
-        2.5
-      ],
-      [
-        6.5,
-        3.5
-      ],
-      [
-        6.5,
-        4.5
-      ],
-      [
-        6.5,
-        5.5
-      ],
-      [
-        6.5,
-        6.5
-      ],
-      [
-        7.5,
-        2.5
-      ],
-      [
-        7.5,
-        3.5
-      ],
-      [
-        7.5,
-        4.5
-      ],
-      [
-        8.5,
-        0.5
-      ],
-      [
-        8.5,
-        1.5
-      ],
-      [
-        8.5,
-        2.5
-      ],
-      [
-        8.5,
-        3.5
-      ],
-      [
-        8.5,
-        4.5
-      ],
-      [
-        8.5,
-        5.5
-      ],
-      [
-        8.5,
-        6.5
-      ],
-      [
-        9.5,
-        0.5
-      ],
-      [
-        9.5,
-        1.5
-      ],
-      [
-        9.5,
-        2.5
-      ],
-      [
-        9.5,
-        4.5
-      ],
-      [
-        9.5,
-        5.5
-      ],
-      [
-        9.5,
-        6.5
-      ],
-      [
-        10.5,
-        0.5
-      ],
-      [
-        10.5,
-        1.5
-      ],
-      [
-        10.5,
-        2.5
-      ],
-      [
-        10.5,
-        4.5
-      ],
-      [
-        10.5,
-        5.5
-      ],
-      [
-        10.5,
-        6.5
-      ]
-    ],
-    "interaction_radius": 1.4142135623730951,
-    "layers": 1
-  },
-  "circuit": {
-    "d_circ": {
-      "X": {
-        "value": 3,
-        "confidence": "upper_bound",
-        "witness": [
-          54,
-          56,
-          72
-        ]
-      },
-      "Z": {
-        "value": 3,
-        "confidence": "upper_bound",
-        "witness": [
-          304,
-          322,
-          355
-        ]
-      }
-    },
-    "rounds": 3,
-    "stim_version": "1.16.0",
-    "notes": "Generic sequential two-block extraction: one ancilla per check, X checks then Z checks each round with joint reset/measure layers; CX layers are a proper edge coloring of each Tanner graph (4 X + 4 Z CX layers per round, schedule seed 0; hook-aware orders: every CNOT order suffix needs >= d-1 further data errors to complete a logical, layered by min-conflicts search). Screened by RIS on ker(H_dem) and an observable-constrained seeded BP+OSD search; witnesses validated in GF(2).",
-    "contributed_by": {
-      "by": [
-        "@vprusso"
-      ],
-      "date": "2026-09-16",
-      "method": "generic CSS memory schedule: one ancilla per check, CX layers from a bipartite edge coloring, CNOT orders filtered by a hook-error criterion; screened by RIS on ker(H_dem) and an observable-constrained seeded BP+OSD search"
-    },
-    "ler": {
-      "X": [
-        {
-          "p": 0.005,
-          "shots": 10000,
-          "failures": 4123,
-          "seed": 20261006,
-          "decoder": "bposd-cs-10",
-          "ler_per_round": 0.220114843,
-          "ci95": [
-            0.210241555,
-            0.230816112
-          ]
-        },
-        {
-          "p": 0.002,
-          "shots": 10000,
-          "failures": 897,
-          "seed": 20261006,
-          "decoder": "bposd-cs-10",
-          "ler_per_round": 0.031890802,
-          "ci95": [
-            0.029829467,
-            0.034091391
-          ]
-        },
-        {
-          "p": 0.001,
-          "shots": 10000,
-          "failures": 248,
-          "seed": 7,
-          "decoder": "bposd-cs-10",
-          "ler_per_round": 0.008407238,
-          "ci95": [
-            0.007419405,
-            0.009525446
-          ]
-        }
-      ],
-      "Z": [
-        {
-          "p": 0.005,
-          "shots": 10000,
-          "failures": 4087,
-          "seed": 20261006,
-          "decoder": "bposd-cs-10",
-          "ler_per_round": 0.21633641,
-          "ci95": [
-            0.206725371,
-            0.226725215
-          ]
-        },
-        {
-          "p": 0.002,
-          "shots": 10000,
-          "failures": 867,
-          "seed": 20261006,
-          "decoder": "bposd-cs-10",
-          "ler_per_round": 0.030752676,
-          "ci95": [
-            0.028733701,
-            0.032910383
-          ]
-        },
-        {
-          "p": 0.001,
-          "shots": 10000,
-          "failures": 210,
-          "seed": 7,
-          "decoder": "bposd-cs-10",
-          "ler_per_round": 0.007100353,
-          "ci95": [
-            0.006199272,
-            0.008131419
-          ]
-        }
-      ]
-    }
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [
+    27,
+    34,
+    41
+   ]
   }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "multi-band dense-packed surface code, rows=3 m=3 pitch=4 (raised-pitch generalization of arXiv:2511.06758)",
+  "references": [],
+  "date": "2026-09-01",
+  "notes": "",
+  "model": "GLM 5.3 Flash",
+  "origin": "submission"
+ },
+ "family": "topological",
+ "locality": {
+  "coordinates": [
+   [
+    0.5,
+    0.5
+   ],
+   [
+    0.5,
+    1.5
+   ],
+   [
+    0.5,
+    2.5
+   ],
+   [
+    0.5,
+    4.5
+   ],
+   [
+    0.5,
+    5.5
+   ],
+   [
+    0.5,
+    6.5
+   ],
+   [
+    1.5,
+    0.5
+   ],
+   [
+    1.5,
+    1.5
+   ],
+   [
+    1.5,
+    2.5
+   ],
+   [
+    1.5,
+    4.5
+   ],
+   [
+    1.5,
+    5.5
+   ],
+   [
+    1.5,
+    6.5
+   ],
+   [
+    2.5,
+    0.5
+   ],
+   [
+    2.5,
+    1.5
+   ],
+   [
+    2.5,
+    2.5
+   ],
+   [
+    2.5,
+    3.5
+   ],
+   [
+    2.5,
+    4.5
+   ],
+   [
+    2.5,
+    5.5
+   ],
+   [
+    2.5,
+    6.5
+   ],
+   [
+    3.5,
+    2.5
+   ],
+   [
+    3.5,
+    3.5
+   ],
+   [
+    3.5,
+    4.5
+   ],
+   [
+    4.5,
+    0.5
+   ],
+   [
+    4.5,
+    1.5
+   ],
+   [
+    4.5,
+    2.5
+   ],
+   [
+    4.5,
+    3.5
+   ],
+   [
+    4.5,
+    4.5
+   ],
+   [
+    4.5,
+    5.5
+   ],
+   [
+    4.5,
+    6.5
+   ],
+   [
+    5.5,
+    0.5
+   ],
+   [
+    5.5,
+    1.5
+   ],
+   [
+    5.5,
+    2.5
+   ],
+   [
+    5.5,
+    4.5
+   ],
+   [
+    5.5,
+    5.5
+   ],
+   [
+    5.5,
+    6.5
+   ],
+   [
+    6.5,
+    0.5
+   ],
+   [
+    6.5,
+    1.5
+   ],
+   [
+    6.5,
+    2.5
+   ],
+   [
+    6.5,
+    3.5
+   ],
+   [
+    6.5,
+    4.5
+   ],
+   [
+    6.5,
+    5.5
+   ],
+   [
+    6.5,
+    6.5
+   ],
+   [
+    7.5,
+    2.5
+   ],
+   [
+    7.5,
+    3.5
+   ],
+   [
+    7.5,
+    4.5
+   ],
+   [
+    8.5,
+    0.5
+   ],
+   [
+    8.5,
+    1.5
+   ],
+   [
+    8.5,
+    2.5
+   ],
+   [
+    8.5,
+    3.5
+   ],
+   [
+    8.5,
+    4.5
+   ],
+   [
+    8.5,
+    5.5
+   ],
+   [
+    8.5,
+    6.5
+   ],
+   [
+    9.5,
+    0.5
+   ],
+   [
+    9.5,
+    1.5
+   ],
+   [
+    9.5,
+    2.5
+   ],
+   [
+    9.5,
+    4.5
+   ],
+   [
+    9.5,
+    5.5
+   ],
+   [
+    9.5,
+    6.5
+   ],
+   [
+    10.5,
+    0.5
+   ],
+   [
+    10.5,
+    1.5
+   ],
+   [
+    10.5,
+    2.5
+   ],
+   [
+    10.5,
+    4.5
+   ],
+   [
+    10.5,
+    5.5
+   ],
+   [
+    10.5,
+    6.5
+   ]
+  ],
+  "interaction_radius": 1.4142135623730951,
+  "layers": 1
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 3,
+    "confidence": "upper_bound",
+    "witness": [
+     54,
+     56,
+     72
+    ]
+   },
+   "Z": {
+    "value": 3,
+    "confidence": "upper_bound",
+    "witness": [
+     304,
+     322,
+     355
+    ]
+   }
+  },
+  "rounds": 3,
+  "stim_version": "1.16.0",
+  "notes": "Generic sequential two-block extraction: one ancilla per check, X checks then Z checks each round with joint reset/measure layers; CX layers are a proper edge coloring of each Tanner graph (4 X + 4 Z CX layers per round, schedule seed 0; hook-aware orders: every CNOT order suffix needs >= d-1 further data errors to complete a logical, layered by min-conflicts search). Screened by RIS on ker(H_dem) and an observable-constrained seeded BP+OSD search; witnesses validated in GF(2).",
+  "contributed_by": {
+   "by": [
+    "@vprusso"
+   ],
+   "date": "2026-09-16",
+   "method": "generic CSS memory schedule: one ancilla per check, CX layers from a bipartite edge coloring, CNOT orders filtered by a hook-error criterion; screened by RIS on ker(H_dem) and an observable-constrained seeded BP+OSD search"
+  },
+  "ler": {
+   "X": [
+    {
+     "p": 0.005,
+     "shots": 10000,
+     "failures": 4123,
+     "seed": 20261006,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.220114843,
+     "ci95": [
+      0.210241555,
+      0.230816112
+     ]
+    },
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 897,
+     "seed": 20261006,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.031890802,
+     "ci95": [
+      0.029829467,
+      0.034091391
+     ]
+    },
+    {
+     "p": 0.001,
+     "shots": 10000,
+     "failures": 248,
+     "seed": 7,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.008407238,
+     "ci95": [
+      0.007419405,
+      0.009525446
+     ]
+    }
+   ],
+   "Z": [
+    {
+     "p": 0.005,
+     "shots": 10000,
+     "failures": 4087,
+     "seed": 20261006,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.21633641,
+     "ci95": [
+      0.206725371,
+      0.226725215
+     ]
+    },
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 867,
+     "seed": 20261006,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.030752676,
+     "ci95": [
+      0.028733701,
+      0.032910383
+     ]
+    },
+    {
+     "p": 0.001,
+     "shots": 10000,
+     "failures": 210,
+     "seed": 7,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.007100353,
+     "ci95": [
+      0.006199272,
+      0.008131419
+     ]
+    }
+   ]
+  }
+ }
 }

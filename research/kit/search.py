@@ -749,6 +749,11 @@ def sample_bb(num, *, l_range=(4, 12), m_range=(3, 10), weight=3, seed=0, n_rang
     this sampler at its defaults explores the low-weight cells rather than
     competing at the efficiency frontier.
 
+    Keep rate: at these defaults with seed 0, 10 of 120 draws have k >= 2 and
+    4 have k >= 8, so a sweep at ``--min-k 2`` screens about a twelfth of what
+    it draws; size ``num`` by that, and read the sweep's ``rejected_k`` tally
+    afterwards (issue #7918).
+
     Deliberately absent: a k prefilter via ``surrogate.mixed_volume``. That is
     a heuristic here, not a bound. Measured against recomputed k on random
     candidates whose supports contain (0,0), true k exceeds it in about 2.6% of

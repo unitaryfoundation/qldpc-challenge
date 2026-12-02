@@ -5871,5 +5871,6 @@
    "https://arxiv.org/abs/2607.28795"
   ],
   "novelty": "known_parameters"
- }
+ },
+ "family": "lifted-product"
 }

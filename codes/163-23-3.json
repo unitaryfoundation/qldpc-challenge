@@ -808,7 +808,7 @@
   "model": "GLM 5.3 Flash",
   "origin": "submission"
  },
- "family": "local-2d-single",
+ "family": "topological",
  "locality": {
   "coordinates": [
    [

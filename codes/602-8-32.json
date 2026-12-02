@@ -6082,15 +6082,14 @@
    }
   },
   "Z": {
-   "value": 36,
+   "value": 34,
    "confidence": "upper_bound",
    "witness": [
     52,
-    60,
     117,
     137,
+    172,
     212,
-    213,
     278,
     291,
     303,
@@ -6098,13 +6097,11 @@
     312,
     317,
     339,
-    361,
+    362,
     373,
     383,
     392,
-    409,
     423,
-    429,
     430,
     447,
     472,
@@ -6113,6 +6110,7 @@
     498,
     515,
     522,
+    529,
     539,
     554,
     570,
@@ -6124,13 +6122,13 @@
    ],
    "witness_provenance": {
     "found_by": [
-     "@vprusso"
+     "@brunosag"
     ],
-    "date": "2026-10-10",
-    "found_at_samples": 300000000,
-    "tool": "ris_gpu 300M trials/side, pair depth 8, Perlmutter A100",
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 3 workers, 30 s",
     "seeds": [
-     1
+     12
     ]
    }
   }
@@ -6143,7 +6141,7 @@
   "origin": "submission",
   "date": "2026-09-14",
   "model": "DeepSeek V4 Flash 0731",
-  "notes": "Tightened 2026-09-23 by @vprusso: a GPU random-information-set audit (verify/ris_gpu.cu deep kernel: full kernel basis plus pair sums, pair depth 8, recover mode; 80,000,000 X and 64,019,768 Z trials in chunks with fresh seeds 5800 to 5805) exhibits a weight-34 X-type logical, so d <= 34 (X 46 -> 34, Z 40 -> 38). Per chunk: X 72 at 1,000,000 trials (seed 5800); Z 66 at 1,000,000 trials (seed 5801); X 36 at 50,395,839 trials (seed 5802); Z 38 at 50,881,607 trials (seed 5803); X 34 at 28,604,161 trials (seed 5804); Z 50 at 12,138,161 trials (seed 5805). Every GPU operator was re-verified on the CPU with verify/gf2.py. Distance remains a witness-backed upper bound. Distance revision 2026-10-15 from the weekly Perlmutter re-verification sweep of 2026-10-10 (witnesses by @vprusso): X side 34 -> 32 (GPU randomized information-set search (verify/ris_gpu.py, pair depth 8), 300,000,000 trials per side on an NVIDIA A100, seed 1); Z side 38 -> 36 (GPU randomized information-set search (verify/ris_gpu.py, pair depth 8), 300,000,000 trials per side on an NVIDIA A100, seed 1)."
+  "notes": "Tightened 2026-09-23 by @vprusso: a GPU random-information-set audit (verify/ris_gpu.cu deep kernel: full kernel basis plus pair sums, pair depth 8, recover mode; 80,000,000 X and 64,019,768 Z trials in chunks with fresh seeds 5800 to 5805) exhibits a weight-34 X-type logical, so d <= 34 (X 46 -> 34, Z 40 -> 38). Per chunk: X 72 at 1,000,000 trials (seed 5800); Z 66 at 1,000,000 trials (seed 5801); X 36 at 50,395,839 trials (seed 5802); Z 38 at 50,881,607 trials (seed 5803); X 34 at 28,604,161 trials (seed 5804); Z 50 at 12,138,161 trials (seed 5805). Every GPU operator was re-verified on the CPU with verify/gf2.py. Distance remains a witness-backed upper bound. Distance revision 2026-10-15 from the weekly Perlmutter re-verification sweep of 2026-10-10 (witnesses by @vprusso): X side 34 -> 32 (GPU randomized information-set search (verify/ris_gpu.py, pair depth 8), 300,000,000 trials per side on an NVIDIA A100, seed 1); Z side 38 -> 36 (GPU randomized information-set search (verify/ris_gpu.py, pair depth 8), 300,000,000 trials per side on an NVIDIA A100, seed 1). Distance revision 2026-12-01 (witness by @brunosag): Z side 36 -> 34 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 3 workers, seed 12)."
  },
  "family": "generalized-bicycle"
 }

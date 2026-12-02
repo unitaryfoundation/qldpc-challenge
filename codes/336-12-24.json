@@ -3128,5 +3128,6 @@
   "model": "Claude Fable 5.1 (Claude Code)",
   "construction": "Cyclic generalized-bicycle code over Z_168 (n = 2m = 336): a(x) = 1 + x^3 + x^135, b(x) = 1 + x^32 + x^146 + x^154; H_X = [circ(a)|circ(b)], H_Z = [circ(b)^T|circ(a)^T], where circ(v) has first row v and row i = v rolled by i (research/cyclic_gb.py build_cyclic_gb(168, a, b) with a, b the 0/1 first rows). k = 2 deg gcd(a, b, x^168 + 1).",
   "date": "2026-09-27"
- }
+ },
+ "family": "generalized-bicycle"
 }

@@ -11494,5 +11494,6 @@
   "date": "2026-11-27",
   "novelty": "new_parameters",
   "notes": "Verified across all 20 3-block subcodes, all 15 4-block subcodes, 50,000 block-aligned Stern ISD trials, and 30,000 uniform Stern ISD trials. Prime P=163 guarantees no proper nontrivial cyclic orbit-fold subgroups. Distance revision 2026-11-29 (@MicheldeMessieres): a weight-34 Pauli logical (16 X, 4 Y, 14 Z) found with sisyphus-qec 0.2.1 on the code's doubled CSS parent (seed 11017); [[978,163,40]] -> [[978,163,34]], generators unchanged."
- }
+ },
+ "family": "pair-partition-cpm"
 }

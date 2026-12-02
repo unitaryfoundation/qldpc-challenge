@@ -510,6 +510,72 @@ def test_conversion_sanity():
     assert lo < 0.05 < hi
 
 
+# issue #7904: the failure event and the conversion are named, written, and checked
+
+
+def test_the_conversion_is_the_parity_relation_the_convention_names():
+    """per_round inverts p_shot = (1 - (1 - 2 q)^T) / 2 exactly; a silent change of the arithmetic fails here."""
+    for q, rounds in ((0.01, 3), (0.004, 16), (0.2, 7)):
+        p_shot = (1 - (1 - 2 * q) ** rounds) / 2
+        assert lt.per_round(p_shot, rounds) == pytest.approx(q, rel=1e-9)
+    assert lt.per_round(0.9, 5) == lt.per_round(0.5, 5) == pytest.approx(0.5)  # clamped at saturation
+    assert (
+        lt.CONVENTION == "v1"
+        and "any of" in lt.CONVENTION_FAILURE_EVENT
+        and "(1 - 2 p_round)" in lt.CONVENTION_PER_ROUND
+    )
+
+
+def test_the_failure_event_is_any_observable():
+    pred = np.array([[0, 0], [1, 0], [0, 1], [1, 1]], dtype=np.uint8)
+    obs = np.array([[0, 0], [0, 0], [0, 1], [0, 1]], dtype=np.uint8)
+    assert (
+        lt._failures(pred, obs) == 2
+    )  # rows 2 and 4 agree on every observable; a single flipped observable fails a shot
+
+
+def test_points_and_receipts_carry_the_convention_and_a_foreign_one_is_refused(artifact, tmp_path):
+    doc, cdir = artifact
+    for side in ("X", "Z"):
+        assert all(q["convention"] == lt.CONVENTION for q in doc["circuit"]["ler"][side])  # ler_block and measure_point
+    rep = lv.verify_ler(doc, cdir, budget=60)
+    assert rep["ok"] and rep["convention"]["id"] == lt.CONVENTION
+    conv = next(c for c in rep["checks"] if c["check"] == "ler_convention")
+    assert conv["ok"] and "any of" in conv["detail"] and "(1 - 2 p_round)" in conv["detail"]
+    receipt = lr.make_receipt("7-1-3", lr.claim_digest(doc, cdir), rep, head_sha="deadbeef")
+    assert receipt["convention"] == lt.CONVENTION
+    # the 114 entries measured before the field existed name none and are read as v1
+    unnamed = copy.deepcopy(doc)
+    for side in ("X", "Z"):
+        for q in unnamed["circuit"]["ler"][side]:
+            q.pop("convention")
+    rep = lv.verify_ler(unnamed, cdir, budget=60)
+    assert rep["ok"]
+    conv = next(c for c in rep["checks"] if c["check"] == "ler_convention")
+    assert conv["ok"] and "predate the field" in conv["detail"]
+    # a point under another definition is refused before any arithmetic or replication is spent
+    foreign = copy.deepcopy(doc)
+    foreign["circuit"]["ler"]["X"][0]["convention"] = "per-logical-qubit"
+    rep = lv.verify_ler(foreign, cdir, budget=60)
+    assert not rep["ok"]
+    conv = next(c for c in rep["checks"] if c["check"] == "ler_convention")
+    assert not conv["ok"] and "per-logical-qubit" in conv["detail"] and "not comparable" in conv["detail"]
+    assert all(c["check"] != "X_ler_arithmetic" for c in rep["checks"])
+
+
+def test_the_schema_admits_the_convention_and_nothing_else(artifact):
+    import jsonschema
+
+    doc, _ = artifact
+    schema = json.load(open(os.path.join(ROOT, "schema", "code.schema.json")))
+    point = schema["properties"]["circuit"]["properties"]["ler"]["properties"]["X"]["oneOf"][0]["items"]
+    good = dict(doc["circuit"]["ler"]["X"][0])
+    jsonschema.validate(good, point)
+    jsonschema.validate({k: v for k, v in good.items() if k != "convention"}, point)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(dict(good, convention="v2"), point)
+
+
 def test_main():
     """Pytest entry point kept for run_tests.py parity; the suite body is the
     granular tests above.

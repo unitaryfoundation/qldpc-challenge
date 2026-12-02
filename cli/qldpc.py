@@ -444,22 +444,36 @@ def _structural_witness_provenance(args, tool, samples):
 
 
 def _structural_refuters(doc, seed):
-    """Run the gate's stage 1 at CI's budget for a new claim.
+    """Run the gate's structural stages (0, 1 and 1b) at CI's budget for a new claim.
 
-    Returns ``[(tool, d, witness, trials)]``.
+    Returns ``[(tool, d, witness, trials)]``, in the gate's order.
 
-    The two mechanisms are the ones CI runs before any RIS seed (issue
-    #7688): the circulant-GB pre-pass, which hunts the single-block logicals
-    of a generalized bicycle code and needs the accelerator, and the orbit
-    fold, which searches the code's own symmetry classes in pure Python.
-    Both are deterministic for a seed and cheap next to the trial budgets
-    they sit beside; one audited refutation (#7291) was a circulant-GB find
-    that a submitter's own million-trial search had missed. A mechanism that
-    does not apply reports zero trials and is left out.
+    The mechanisms are the ones CI runs before any RIS seed (issue #7688).
+    The stabilizer-word check (stage 0) rebuilds the checks a deleted-qubit
+    code dropped and proposes each, cut down to the remaining qubits, as a
+    word; it has no seed and no trial budget, and its count is the number of
+    words proposed. The circulant-GB pre-pass (stage 1) hunts the
+    single-block logicals of a generalized bicycle code and needs the
+    accelerator, and the orbit fold (stage 1b) searches the code's own
+    symmetry classes in pure Python. All are deterministic for a seed and
+    cheap next to the trial budgets they sit beside; one audited refutation
+    (#7291) was a circulant-GB find that a submitter's own million-trial
+    search had missed. A mechanism that does not apply reports zero trials
+    and is left out.
+
+    Each mechanism returns one word, its lightest below the claim, so a find
+    lowers one side here even when the other side has a word of the same
+    weight. That is enough for the gate, which reads d.
     """
     import gate_changed as GC
 
     out = []
+    try:
+        wres = hd.stabilizer_word_refute(doc)
+        if wres[3]:
+            out.append(("stabilizer-word", wres[1], wres[2], wres[3]))
+    except Exception as e:  # noqa: BLE001 - an extra, like the two below; its failure is reported, not fatal
+        print(f"  stabilizer-word check skipped: {type(e).__name__}: {e}", flush=True)
     try:
         sres = GC._structural_refute(doc, seed + 11, GC.STRUCT_TRIALS_DEEP)
         if sres[3]:
@@ -507,7 +521,8 @@ def _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z):
             dZ, witZ = w, v
             wp_z = _structural_witness_provenance(args, tool, trials)
             print(f"    {tool} tightened d_Z to {w}", flush=True)
-    args._structural_note = ("gate stage 1: " + ", ".join(notes)) if notes else "gate stage 1: no applicable structure"
+    head = "gate structural stages: "
+    args._structural_note = head + (", ".join(notes) if notes else "no applicable structure")
     print(f"  {args._structural_note}", flush=True)
     return dX, witX, dZ, witZ, wp_x, wp_z
 
@@ -902,7 +917,7 @@ def build_submission(HX, HZ, args):
                     dZ, witZ = int(v.sum()), v
                     wp_z = _accelerator_witness_provenance(args)
                 print(f"    accelerator tightened d_{side} to {int(v.sum())}", flush=True)
-    # The stage-1 refuters belong to the search: a run that reuses a draft's
+    # The structural refuters belong to the search: a run that reuses a draft's
     # witnesses (--reuse-witnesses, and submit-batch's write phase after its
     # gating pass) keeps them as they are, since the run that produced the
     # draft already searched.
@@ -1494,8 +1509,21 @@ def _load_board_entries(quiet=False):
             f"comparison ({e}); leaving the frontier section as a TODO"
         )
         return []
+    # A library caller (`import qldpc; qldpc._load_board_entries()`) never went
+    # through main(), so until issue #7918 it read the memo from the
+    # checkout-local fallback and paid the cold serial pass, in silence under
+    # quiet=True. The default is the same rule main() applies: a caller's own
+    # value, including the empty one that turns the memo off, is kept.
+    _default_board_memo()
     memo = os.environ.get(BOARD_MEMO_ENV)
     cold = _board_memo_misses()
+    if quiet and cold:
+        # a quiet caller still hears about a pass that will take minutes
+        print(
+            f"  loading the board: {cold} entries are not in the memo yet "
+            f"(at least {_COLD_SECONDS_PER_ENTRY * cold:.0f} s)...",
+            file=sys.stderr,
+        )
     if not quiet:
         if cold is None:
             print("  loading the board (structural verification pass over codes/)...", file=sys.stderr)
@@ -1597,6 +1625,12 @@ def frontier_summary(doc, report):
             names = ", ".join(f"[[{e['n']},{e['k']},{e['d']}]]" for e in dominated)
             head += f" — dominates {names}"
         lines.append(head)
+    ties = frontier.ties(cand, entries)
+    if ties:
+        names = ", ".join(f"`{t.split()[-1]}`" for t in ties)
+        lines.append(
+            f"- Shares the point [[{cand['n']},{cand['k']},{cand['d']}]] w={cand['w']} with {names}."
+        )
     return lines
 
 
@@ -2085,13 +2119,17 @@ def _frontier_check(doc, report, args, res):
     """
     entry = _entry_for(doc, report)
     res["entry"] = entry  # the row the rule read: n, k, d, w, and the cell (submit-batch reads it back)
-    doms = frontier.dominators(entry, _load_board_entries())
+    board = _load_board_entries()
+    doms = frontier.dominators(entry, board)
+    ties_list = frontier.ties(entry, board)
     allowed = bool(getattr(args, "allow_non_frontier", False))
     args._non_frontier = list(doms) if (doms and allowed) else []
+    args._ties = list(ties_list)
     res["novelty"] = {
         "board_advancing": not doms,
         "dominated_by": list(doms),
         "filed_as_non_frontier": bool(doms and allowed),
+        "ties": list(ties_list),
     }
     if not doms:
         if allowed:
@@ -2324,8 +2362,11 @@ def cmd_submit(args):
     res = _result(args)
     res["stage"] = "build"
     args.authors = validate_authors(args.authors, args.anonymous)
-    if args.no_circuit and args.circuits:
-        raise SystemExit("--no-circuit and --circuits contradict each other")
+    if args.no_circuit and (args.circuits or getattr(args, "circuit", False)):
+        raise SystemExit(f"--no-circuit and {'--circuits' if args.circuits else '--circuit'} contradict each other")
+    # Code tier only unless asked: the circuit search runs to its cap on each basis, about six
+    # minutes a code whatever the code, and most of a default run's wall clock went to it
+    args.no_circuit = not (getattr(args, "circuit", False) or args.circuits)
     HX, HZ, coords, _draft = load_checks(args.code)
     if getattr(args, "reuse_witnesses", False) and not (isinstance(_draft, dict) and "checks" in _draft):
         raise SystemExit(
@@ -2430,6 +2471,41 @@ def cmd_submit(args):
 
     circuit_files = None if args.no_circuit else attach_circuit_tier(doc, args)
 
+    if not getattr(args, "keep_wl_matches", False):
+        _dedup_now = audit_wl_match(doc, board_dedup(report, exclude=_self_entry_name(args.out, out)))
+        args._dedup = _dedup_now
+        if _dedup_now.get("kind") == "WL signature" and _dedup_now.get("match"):
+            _audit = _dedup_now.get("audit")
+            _verdict = (_audit or {}).get("verdict")
+            if _verdict not in ("inequivalent",):
+                _entry = res.get("entry") or _entry_for(doc, report)
+                _ties = frontier.ties(_entry, _load_board_entries())
+                if _ties and any(_dedup_now["match"] in t for t in _ties):
+                    _pt = f"[[{_entry['n']},{_entry['k']},{_entry['d']}]] w={_entry['w']}"
+                    if _verdict == "equivalent":
+                        _reason = (
+                            f"the permutation audit exhibited an equivalence with {_dedup_now['match']} "
+                            "(this is a duplicate to withdraw; re-run with --keep-wl-matches only if overriding)"
+                        )
+                    elif _verdict == "undecided":
+                        _reason = (
+                            f"WL match {_dedup_now['match']} could not be separated by the permutation audit "
+                            "(explain why it is a different code in provenance.notes, then re-run with --keep-wl-matches)"
+                        )
+                    else:
+                        _reason = (
+                            f"the permutation audit against WL match {_dedup_now['match']} did not run "
+                            "(re-run with --keep-wl-matches to file it anyway)"
+                        )
+                    _msg = f"occupied point with a probable equivalent: ties {_pt}; {_reason}"
+                    if args.dry_run:
+                        res.setdefault("would_refuse", []).append(_msg)
+                        print(f"\n--dry-run: would be refused: {_msg}")
+                    else:
+                        print(f"\nsubmission refused; nothing written to the board:\n  {_msg}")
+                        res["error"] = {"stage": "wl-tie", "message": _msg}
+                        return 1
+
     if args.dry_run:
         print(f"\n--dry-run: would write {out}" + (f" and {circuits_dir}/" if circuit_files else ""))
         res.update(
@@ -2524,7 +2600,8 @@ def cmd_submit(args):
     # run is writing into the board's own directory the dedup is told to skip it:
     # the question the equivalence box asks is whether some OTHER entry already
     # carries this code, and the file this run just added is not an answer to it.
-    args._dedup = audit_wl_match(doc, board_dedup(report, exclude=_self_entry_name(args.out, out)))
+    if getattr(args, "_dedup", None) is None:
+        args._dedup = audit_wl_match(doc, board_dedup(report, exclude=_self_entry_name(args.out, out)))
     title = pr_title(n, k, d, _descriptor(args))
     body_file = write_pr_body(slug, pr_body(doc, report, args, out, note_out))
     branch = f"submit-{slug}"
@@ -3139,8 +3216,7 @@ def _batch_submit_argv(args, path):
         str(args.seed),
         "--json",
     ]
-    if not args.circuit:
-        argv.append("--no-circuit")
+    argv.append("--circuit" if args.circuit else "--no-circuit")
     if args.dry_run:
         argv.append("--dry-run")
     if args.base_ref:
@@ -3816,6 +3892,25 @@ def _staleness_lines(cell):
     return lines
 
 
+def _cell_matches(query, L, W):
+    """Report whether a ``--cell`` query names the cell (L, W).
+
+    The query is split on slashes, commas, and spaces, and every token must
+    occur in the cell's names: the keys (``local-2d-bilayer``, ``weight-6``)
+    and the site's labels ("2D-local bilayer", "weight <= 6"), each taken
+    both as printed and with its spaces joined by hyphens, so
+    ``weight-6/local-2d-bilayer``, ``weight-6/2d-local-bilayer``, and
+    ``2d-local bilayer`` name one cell (issue #7918). An empty query matches
+    every cell.
+    """
+    if not query:
+        return True
+    toks = [x for x in re.split(r"[/, ]+", query.lower()) if x]
+    names = (L, W, LOCALITY_LABEL.get(L, L), WEIGHT_LABEL.get(W, W))
+    hay = " ".join(str(x).lower() for x in names) + " " + " ".join(str(x).lower().replace(" ", "-") for x in names)
+    return all(tok in hay for tok in toks)
+
+
 def cmd_targets(args):
     """Print per-cell occupancy and frontier, so a newcomer can see what to aim at.
 
@@ -3850,11 +3945,7 @@ def cmd_targets(args):
             by_cell.setdefault(cell, []).append(e)
 
     def matches(L, W):
-        if not args.cell:
-            return True
-        toks = [x for x in re.split(r"[/, ]+", args.cell.lower()) if x]
-        hay = f"{L} {W} {LOCALITY_LABEL.get(L, L)} {WEIGHT_LABEL.get(W, W)}".lower()
-        return all(tok in hay for tok in toks)
+        return _cell_matches(args.cell, L, W)
 
     def eff(e):
         return e["k"] * e["d"] ** 2 / e["n"]
@@ -3866,7 +3957,8 @@ def cmd_targets(args):
     rows = [(c, v) for c, v in sorted(by_cell.items()) if matches(*c)]
     if not rows:
         raise SystemExit(
-            f"no cell matched {args.cell!r}. Weight classes: "
+            f"no cell matched {args.cell!r}. A cell is named weight/locality, e.g. "
+            f"weight-6/local-2d-bilayer. Weight classes: "
             f"{sorted({c[1] for c in by_cell})}; locality classes: "
             f"{sorted({c[0] for c in by_cell})}"
         )
@@ -3890,10 +3982,24 @@ def cmd_targets(args):
 
                 rows.sort(key=age)
 
+    res["cells"] = []
     for (L, W), peers in rows:
         front = [peers[i] for i in sorted(pareto(peers))]
+        res["cells"].append(
+            {
+                "cell": f"{W}/{L}",  # the --cell key, as brief and claim take it
+                "weight_class": W,
+                "locality_class": L,
+                "codes": len(peers),
+                "nondominated": len(front),
+                "best_kd2_over_n": round(max(eff(e) for e in peers), 3),
+            }
+        )
         print(f"\n{LOCALITY_LABEL.get(L, L)} / {WEIGHT_LABEL.get(W, W)}")
-        print(f"  {len(peers)} codes, {len(front)} nondominated, best kd2/n {max(eff(e) for e in peers):.2f}")
+        print(
+            f"  {len(peers)} codes, {len(front)} nondominated, best kd2/n {max(eff(e) for e in peers):.2f}"
+            f"; --cell {W}/{L}"
+        )
         if stale is not None:
             for line in _staleness_lines(stale.get((L, W))):
                 print(f"  {line}")
@@ -4003,11 +4109,8 @@ def cmd_brief(args):
     for e in entries:
         for cell in cells(e):
             by_cell.setdefault(cell, []).append(e)
-    toks = [x for x in re.split(r"[/, ]+", args.cell.lower()) if x]
-
     def matches(L, W):
-        hay = f"{L} {W} {LOCALITY_LABEL.get(L, L)} {WEIGHT_LABEL.get(W, W)}".lower()
-        return all(tok in hay for tok in toks)
+        return _cell_matches(args.cell, L, W)
 
     def eff(e):
         return e["k"] * e["d"] ** 2 / e["n"]
@@ -4020,6 +4123,7 @@ def cmd_brief(args):
             f"{sorted({c[0] for c in by_cell})}"
         )
     fam = args.family.lower()
+    toks = [x for x in re.split(r"[/, ]+", args.cell.lower()) if x]  # the fieldnote match below reads them
     cells_out = []
     for (L, W), peers in picked:
         front = sorted((peers[i] for i in pareto(peers)), key=eff, reverse=True)
@@ -4734,12 +4838,10 @@ def _cell_bar(cell_query):
     entries = _load_board_entries()
     if not entries:
         return None, None
-    toks = [t for t in re.split(r"[/, ]+", cell_query.lower()) if t]
     best, label = None, None
     for e in entries:
         for L, W in cells(e):
-            hay = (f"{L} {W} {LOCALITY_LABEL.get(L, L)} {WEIGHT_LABEL.get(W, W)}").lower()
-            if not all(t in hay for t in toks):
+            if not _cell_matches(cell_query, L, W):
                 continue
             if best is None or (e.get("eff") or 0) > best:
                 best, label = e.get("eff") or 0, f"{L}/{W}"
@@ -5448,14 +5550,26 @@ def build_parser():
     b.add_argument("--budget-notes", default="", help="what the numbers cover and what they leave out")
     c = s.add_argument_group(
         "circuit tier",
-        "memory_x and memory_z syndrome-extraction circuits (RFC 0001) are "
-        "generated, searched for d_circ witnesses, verified, and written under "
-        "circuits/<slug>/ by default: an interleaved two-block schedule for "
+        "with --circuit (or --circuits DIR), memory_x and memory_z syndrome-extraction "
+        "circuits (RFC 0001) are generated, searched for d_circ witnesses, verified, and "
+        "written under circuits/<slug>/: an interleaved two-block schedule for "
         "bicycle-type codes, a layout zigzag for surface patches, and a "
         "generic sequential schedule otherwise. d_circ is penalty-only, so a "
-        "circuit can discount an entry but never inflate it.",
+        "circuit can discount an entry but never inflate it. The default is the "
+        "code tier only, as for submit-batch: the circuit search runs to its "
+        "wall-clock cap on each basis (about six minutes a code), and circuits "
+        "can be added to an entry later.",
     )
-    c.add_argument("--no-circuit", action="store_true", help="submit the code tier only, no circuits")
+    c.add_argument(
+        "--circuit",
+        action="store_true",
+        help="also generate, search, and verify the circuit tier (about six minutes more per code)",
+    )
+    c.add_argument(
+        "--no-circuit",
+        action="store_true",
+        help="code tier only; the default, kept so existing commands keep working",
+    )
     c.add_argument(
         "--circuits",
         default="",
@@ -5505,8 +5619,9 @@ def build_parser():
     s.add_argument(
         "--no-structural",
         action="store_true",
-        help="skip the gate's stage-1 refuters (the circulant-GB pre-pass and the orbit fold) that submit runs "
-        "at CI's budget after its own witness search; they are deterministic and cheap, and a find lowers the "
+        help="skip the gate's structural refuters (the stabilizer-word check, the circulant-GB pre-pass and the "
+        "orbit fold) that submit runs at CI's budget after its own witness search; they are deterministic and "
+        "cheap, and a find lowers the "
         "claim. A run that reuses a draft's witnesses does not run them",
     )
     # internal: submit-batch --jobs writes a gated candidate with --reuse-witnesses and names the RIS
@@ -5548,6 +5663,13 @@ def build_parser():
         "issue #5700 filed dozens of them as frontier advances. "
         "With it the PR body names the dominators and calls the "
         "entry a record, not an advance",
+    )
+    s.add_argument(
+        "--keep-wl-matches",
+        action="store_true",
+        help="file a candidate whose point is occupied by a board entry "
+        "whose WL signature matches it but that the permutation audit "
+        "could not separate (issue #7689), instead of refusing it",
     )
     s.add_argument(
         "--fast-trials",

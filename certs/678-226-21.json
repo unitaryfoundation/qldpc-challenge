@@ -1,0 +1,26 @@
+{
+ "d": 21,
+ "d_exact": false,
+ "d_lower": 12,
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 226,
+ "name": "[[678,226,21]] 4x6 mirror-fold CPM pair-partition, w=10, P=113",
+ "sides": {
+  "P": {
+   "exact": false,
+   "lower_bound": 12,
+   "note": "lower bound 12 after 90.0 s",
+   "proved_min": 12,
+   "secs": 90.0,
+   "status": "TIMEOUT",
+   "value": 21
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 90.0,
+ "verification": {
+  "checks_sha256": "db39e19fb39156a0832e98f0035f31cdcb34c29d390337f63d5cb1dd89871fc7",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}

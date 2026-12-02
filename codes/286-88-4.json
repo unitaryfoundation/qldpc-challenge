@@ -2067,7 +2067,7 @@
   "model": "Space Bunny Alpha 1.0",
   "notes": "Constructed and packaged with the Space Bunny Alpha 1.0 model. Equivalence check, deliberate: qldpc submit's board dedup reported an exact fingerprint match against this entry's own slug, which is this document matching itself inside codes/ -- it is not present on the base branch. Checked, not equivalent: re-running verify/validate_candidate.py with the document held outside codes/, so the board is the base branch and excludes the candidate, returns exact_duplicate_of null and wl_equivalent_of null."
  },
- "family": "distance-amplified",
+ "family": "other",
  "locality": {
   "coordinates": [
    [

@@ -5342,38 +5342,45 @@
    ]
   },
   "Z": {
-   "value": 28,
+   "value": 24,
    "confidence": "upper_bound",
    "witness": [
-    30,
-    68,
-    86,
-    95,
-    105,
-    120,
-    124,
-    128,
+    34,
+    56,
+    65,
+    91,
+    103,
+    117,
     147,
-    179,
-    199,
-    201,
-    205,
-    211,
-    221,
+    151,
+    169,
+    171,
+    175,
+    202,
+    216,
+    228,
     234,
-    246,
-    258,
-    296,
-    336,
-    360,
-    384,
-    440,
-    442,
-    454,
-    498,
-    514,
-    576
-   ]
+    244,
+    257,
+    330,
+    424,
+    463,
+    484,
+    546,
+    619,
+    625
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@brunosag"
+    ],
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 3 workers, 30 s",
+    "seeds": [
+     12
+    ]
+   }
   }
  },
  "name": "[[636,106,24]] irregular 5x12 weight-8 pair-partition CPM CSS code over Z_53",
@@ -5389,6 +5396,7 @@
   ],
   "date": "2026-11-26",
   "novelty": "new_parameters",
-  "notes": "Irregular 5x12 c4=0 pair-partition CPM CSS code over prime P=53. Tightened across 8,000,000 RIS-fast trials to d=24 (kd^2/n=96.00); backed by explicit weight-24 logical witness."
- }
+  "notes": "Irregular 5x12 c4=0 pair-partition CPM CSS code over prime P=53. Tightened across 8,000,000 RIS-fast trials to d=24 (kd^2/n=96.00); backed by explicit weight-24 logical witness. Distance revision 2026-12-01 (witness by @brunosag): Z side 28 -> 24 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 3 workers, seed 12)."
+ },
+ "family": "pair-partition-cpm"
 }
