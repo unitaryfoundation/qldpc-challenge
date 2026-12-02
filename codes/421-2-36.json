@@ -4324,5 +4324,6 @@
   "date": "2026-11-17",
   "model": "Beam 1.0",
   "notes": "Distance revision 2026-11-26 (witness by @FarLab): Z side 57 -> 36 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 32), 2,547,617 trials per side, seed 1279821472)."
- }
+ },
+ "family": "generalized-bicycle"
 }

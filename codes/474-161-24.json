@@ -5757,5 +5757,6 @@
   "date": "2026-11-24",
   "novelty": "new_parameters",
   "notes": "Discovered by lifting the (J,L)=(4,12) reversing-fold CPM pair-partition linear system to prime P=79 (zero cyclic subcodes). Tightened via 450,000 C++ symplectic Stern ISD trials (200,000 block-biased + 100,000 uniform + 15x10,000 4-block subcode). Distance revision 2026-11-25 (witness by @FarLab): P side 49 -> 24 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 18,581,776 trials on this side on an NVIDIA L40, seed 318600084)."
- }
+ },
+ "family": "pair-partition-cpm"
 }

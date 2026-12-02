@@ -2365,6 +2365,7 @@
   "model": "Claude Opus 5",
   "notes": "Same multi-band construction as the board's d=5 entries [[126,6,5]], [[202,10,5]], [[278,14,5]], lifted to d=7 at the measured threshold pitch 10 (not d+1; an earlier staged draft asserted that false relation and was corrected before submission). k = 4*3-2 = 10. Not equivalent to any board entry: n and k both differ at this d. Mutually non-dominated with the multi-band d=5 entries and the d=7 ladder rungs [[271,7,7]], [[345,9,7]]. Distance is a witness-backed upper bound from 20000 RIS trials per side, not a certified exact distance."
  },
+ "family": "topological",
  "locality": {
   "coordinates": [
    [

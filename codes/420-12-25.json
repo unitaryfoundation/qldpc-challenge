@@ -3890,5 +3890,6 @@
   "notes": "Found by the third LER-objective search (weight-6 and weight-7 two-block codes at 300 < n <= 420 with k >= 12): circuit-level logical error rate at 3 rounds under the board's depolarizing recipe, interleaved schedule, decoded with CUDA-Q QEC nv-qldpc-decoder (BP+OSD-CS order 10). At p = 0.002, 10,000 shots per basis: Z memory 2 failures, X memory 0 failures, against 12 copies of the distance-7 rotated surface code (1164 physical qubits, same builder and decoder) with 22 and 21 failures. Decoder-based d_circ estimate at 3 rounds: 44. Distance: RIS at 20,000 trials (gf2_fast) read 30 and a 300,000,000-trial verify/ris_gpu.py pass per side read 27 on both sides; the board's CI gate (verify/gate_changed.py RIS-fast, 8,000,000 trials, seed 1861579569) then found a weight-25 Z logical, which is the submitted Z witness. Upper bounds. Details in the accompanying note.",
   "origin": "submission",
   "novelty": "unknown"
- }
+ },
+ "family": "2bga-nonabelian"
 }

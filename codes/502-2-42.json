@@ -5162,5 +5162,6 @@
   "novelty": "new_parameters",
   "notes": "Generalized-bicycle CSS code from the PR 7367 alternating-sum telescoping family polynomials (k=2 family). Distance upper bound from verifier RIS+gate; witness retained. Distance revision 2026-11-28 (witnesses by @FarLab): X side 48 -> 42 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 64), 4,978,013 trials per side, seed 747885266); Z side 73 -> 42 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 43,382,910 trials on this side on an NVIDIA L40, seed 1284134313).",
   "model": "Beam 1.0"
- }
+ },
+ "family": "generalized-bicycle"
 }

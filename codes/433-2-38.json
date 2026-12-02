@@ -4457,5 +4457,6 @@
   "date": "2026-11-17",
   "model": "Beam 1.0",
   "notes": "Distance lowered from 41 to 40 by @vprusso on 2026-11-20: a 2,000,000-trial RIS ladder (research/audits/leader_audit.py, pair depth 64, seed 14) exhibited a weight-40 Z-logical; the file had been named 433-2-59 for its predicted distance (issue #7108). Distance revision 2026-11-21 (witnesses by @FarLab): X side 41 -> 39 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 32), 2,128,095 trials per side, seed 1137214609); Z side 40 -> 38 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 301,281,752 trials on this side on an NVIDIA L40, seed 1783145107)."
- }
+ },
+ "family": "generalized-bicycle"
 }
