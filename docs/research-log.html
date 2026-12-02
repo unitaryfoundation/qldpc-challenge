@@ -2714,6 +2714,27 @@ IIIZXYXZYI
 <li><code>TRACKS.md</code> (locality, modular layouts), <code>verify/qldpc_verify.py</code></li>
 <p>(<code>routing_cost</code>, locality/module checks), <code>site/build.py</code>.</p>
 </ul></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/fieldnotes/2026-11-30-issue-5805-shuttling-prototype.md">raw markdown</a></div></details></section>
+<section class=blk><h3>Lower-bound campaign: certifiable queue cleared, d = 1 placeholders remain</h3><div class=kv style="color:var(--mut)">2026-11-30 &middot; fieldnote &middot; <a href="https://github.com/MathysRennela">@MathysRennela</a> &middot; unspecified</div><details ><summary>note</summary><div class=notebody><h4>Summary</h4>
+<p>The certifiable part of the lower-bound campaign (issue #7429) is closed. At the 2026-11-30 board snapshot (<code>research/campaigns/lower-bound-boardwide-2026-11/summary.json</code>, <code>head</code>), every upper-bound entry with <code>d &gt;= 2</code> carried an honored certificate (exact or partial, with <code>d_lower</code> set); the only entries left without a certificate were the 32 <code>d = 1</code> placeholders, which have no <code>W = d - 1</code> to certify and are skipped by <code>research/certs/certify_sweep.py</code> (issue #7393). Entries that landed on the board after that snapshot are outside this campaign and start out uncertified again.</p>
+<h4>What was run</h4>
+<ul>
+<li>Perlmutter certification run of 2026-11-27 (jobs 62100727/62100729/62100730):</li>
+<p>filed as PRs #7501 (147 certificates: 93 exact, 54 partial) and #7502 (311 attempt rows).</p>
+<li>Tooling fix #7503 landed, so the QEDist stabilizer path now reads partial</li>
+<p>output instead of recording a lone brace as an error; the 57 historical stabilizer errors are re-runnable.</p>
+<li><code>research/certs/trivial_bound.py --only-missing --write</code> minted 30</li>
+<p>certificates proving <code>d &gt;= 2</code> by exact linear algebra (229 <code>d = 1</code> placeholders skipped), closing the last certifiable entries without a bound.</p>
+</ul>
+<h4>Counts</h4>
+<ul>
+<li>Attempts ledger: 2,051 rows (1,533 exact / 429 partial / 63 error / 26 timeout).</li>
+<li>Certificates: 4,090 valid (3,389 solver / 698 proof_log / 3 formal), 956 partial.</li>
+<li>Upper-bound entries: 988, of which 32 were left without any certificate</li>
+<p>(<code>d = 1</code> placeholders).</p>
+<li><code>verify/check_certs.py</code>: passes.</li>
+</ul>
+<h4>Campaign record</h4>
+<p><code>research/campaigns/lower-bound-boardwide-2026-11/summary.json</code> records the counts above. Formal binding for <code>codes/144-12-12.json</code> (Gross) remains tracked separately (issue #7254, tooling landed via PR #7476).</p></div><div class=kv><a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/fieldnotes/2026-11-30-lower-bound-campaign-completion.md">raw markdown</a></div></details></section>
 <section class=blk><h3>pitch_min(d) = 2 floor(3d/4): a geometric hypothesis for the 3/4 factor</h3><div class=kv style="color:var(--mut)">2026-11-30 &middot; fieldnote &middot; <a href="https://github.com/mathysrennela">@mathysrennela</a> &middot; Beam Free</div><details ><summary>note</summary><div class=notebody><h4>Summary</h4>
 <p>This note proposes a geometric explanation for the measured law <code>pitch_min(d) = 2 floor(3d/4)</code> (issue #5842). It is a hypothesis, not a proof: it accounts for the 3/4 factor and the d = 1 vs 3 mod 4 oscillation, and it is consistent with the deficient-region witnesses, but it has not been verified by an independent construction or a lower-bound argument. The proof remains open.</p>
 <h4>The measured facts (recap)</h4>
