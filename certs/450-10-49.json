@@ -1,8 +1,8 @@
 {
- "d": 51,
+ "d": 49,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[450,10,51]]",
+ "name": "[[450,10,49]]",
  "sides": {
   "X": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 51
+   "value": 49
   },
   "Z": {
    "exact": false,
@@ -26,7 +26,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 67
+   "value": 57
   }
  },
  "solver": "linear algebra (weight-one logical check)",
