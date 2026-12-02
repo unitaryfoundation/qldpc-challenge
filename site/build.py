@@ -25,6 +25,7 @@ import urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "verify"))
 import circuit_tools as ctools  # noqa: E402
+import family_rules  # noqa: E402
 import ler_receipts as lr  # noqa: E402
 import ler_tools as lt  # noqa: E402
 import stim  # noqa: E402
@@ -336,6 +337,27 @@ CLAUDE_MARK = (
     "-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357"
     " 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457"
     '-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>'
+)
+
+
+def _svg_inner(svg):
+    return svg[svg.index(">") + 1 : svg.rindex("</svg>")]
+
+
+MARK_SPRITE = (
+    '<svg style="display:none" aria-hidden="true">'
+    f'<symbol id="mark-hex" viewBox="0 0 64 64">{_svg_inner(HEX_MARK)}</symbol>'
+    '<symbol id="mark-human" viewBox="0 0 16 16" fill="none" stroke="currentColor" '
+    'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'
+    f"{_svg_inner(HUMAN_MARK)}</symbol>"
+    f'<symbol id="mark-claude" viewBox="0 0 24 24">{_svg_inner(CLAUDE_MARK)}</symbol>'
+    "</svg>"
+)
+HEX_MARK_USE = '<svg class=hexmark width="15" height="15" aria-hidden="true"><use href="#mark-hex"/></svg>'
+HUMAN_MARK_USE = '<svg width="14" height="14" aria-hidden="true"><use href="#mark-human"/></svg>'
+CLAUDE_MARK_USE = (
+    '<svg class=modelicon width="15" height="15" role="img" aria-label="Claude">'
+    '<title>Claude</title><use href="#mark-claude"/></svg>'
 )
 
 
@@ -788,6 +810,11 @@ font-variant-numeric:tabular-nums}}
 .lerchip{{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
 padding:3px 6px;border-radius:5px;background:#ecfdf5;color:#065f46;
 border:1px solid #a7f3d0;vertical-align:2px;white-space:nowrap}}
+/* circuit-tier frontier chip (issue #7829): rows Pareto-best on
+   (n, k, d_circ, w) among the entries that ship circuits */
+.circrec{{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
+padding:3px 6px;border-radius:5px;background:#eef2ff;color:#3730a3;
+border:1px solid #c7d2fe;vertical-align:2px;white-space:nowrap}}
 .lerv{{font-variant-numeric:tabular-nums;font-weight:600;min-width:5.5em}}
 .lercurve{{display:block;max-width:100%;height:auto;margin:6px 0 2px}}
 .lercurve .grid{{stroke:var(--line,#ddd);stroke-width:1}}
@@ -1315,6 +1342,8 @@ document.addEventListener('click',e=>{
   if(t==='record'||t==='frontier')return r.dataset.record==='1';
   // the (n, k, LER) frontier, separate from the record star
   if(t==='ler-record')return r.dataset.lrec==='1';
+  // the circuit tier's (n, k, d_circ, w) frontier (issue #7829), separate again
+  if(t==='circuit-record')return r.dataset.crec==='1';
   // Distance provenance. 'exact' keeps only entries whose distance is proved
   // by a committed certificate; 'upper-bound' keeps the rest, which are the
   // ones a refutation could still move.
@@ -1580,7 +1609,7 @@ def head(title, rel="", page_properties=None):
             '700&display=swap" rel=stylesheet>',
             f'<link rel=stylesheet href="{rel}style.css">',
             plausible_snippet(page_properties),
-            "</head><body>",
+            f"</head><body>{MARK_SPRITE}",
         ]
     )
 
@@ -1701,6 +1730,16 @@ def pauli_string(gen, n):
     """
     xs, zs = set(gen["X"]), set(gen["Z"])
     return "".join("Y" if q in xs and q in zs else "X" if q in xs else "Z" if q in zs else "I" for q in range(n))
+
+
+def pauli_sparse(gen):
+    """Render one {"X": [...], "Z": [...]} generator as sparse Pauli terms (e.g. 'X0 Y3 Z7')."""
+    xs, zs = set(gen["X"]), set(gen["Z"])
+    terms = []
+    for q in sorted(xs | zs):
+        op = "Y" if q in xs and q in zs else "X" if q in xs else "Z"
+        terms.append(f"{op}{q}")
+    return " ".join(terms) if terms else "I"
 
 
 def asym_ratio(d_x, d_z):
@@ -2202,10 +2241,10 @@ def write_code_artifacts(entries):
         with open(os.path.join(DOCS, "codes", e["slug"] + ".html"), "w", encoding="utf-8") as f:
             f.write(detail_page(e))
         with open(os.path.join(DOCS, "codes", e["slug"] + ".json"), "w", encoding="utf-8") as f:
-            json.dump(e["doc"], f, indent=1)
+            json.dump(e["doc"], f, separators=(",", ":"))
             f.write("\n")
     with open(os.path.join(DOCS, "codes", INDEX_MANIFEST), "w", encoding="utf-8") as f:
-        json.dump(codes_index(entries), f, indent=2)
+        json.dump(codes_index(entries), f, separators=(",", ":"))
     for f in glob.glob(os.path.join(DOCS, "codes", "*")):
         stem, ext = os.path.splitext(os.path.basename(f))
         if ext not in (".html", ".json") or stem == INDEX_MANIFEST[: -len(".json")]:
@@ -2600,6 +2639,33 @@ def ler_frontiers(entries):
             if not any(j != i and beats(entries[j], entries[i], p, dec) for j in idxs):
                 fronts.setdefault(dec, set()).add(i)
     return fronts
+
+
+def circuit_frontier(entries):
+    """Return the indices on the circuit tier's Pareto frontier (issue #7829).
+
+    The frontier is over (n, k, d_circ, w) among the codes
+    that ship a verified circuit tier: n and w lower-is-better,
+    k and d_circ higher-is-better, at least one strict. The same four axes
+    as the record star with the code distance replaced by the effective
+    circuit-level distance, the minimum over the two bases, which is the
+    number the gear chip shows. Decoupled from the (n, k, d, w) frontier and
+    from the LER frontier: the tier stays penalty-only (d_circ <= d per
+    basis), the entry keeps its cell and its place, and this set only says
+    which committed schedules are not beaten by another committed schedule.
+    """
+    idx = [i for i, e in enumerate(entries) if e.get("d_circ") is not None and e.get("w") is not None]
+
+    def beats(b, a):
+        return (
+            b["n"] <= a["n"]
+            and b["k"] >= a["k"]
+            and b["d_circ"] >= a["d_circ"]
+            and b["w"] <= a["w"]
+            and (b["n"] < a["n"] or b["k"] > a["k"] or b["d_circ"] > a["d_circ"] or b["w"] < a["w"])
+        )
+
+    return {i for i in idx if not any(j != i and beats(entries[j], entries[i]) for j in idx)}
 
 
 def badge(tier, lb=None):
@@ -3762,7 +3828,7 @@ def detail_page(e):
     P.append(f"<div class=kv><b>construction</b> {mathfmt(pr.get('construction', ''))}</div>")
     model = _model_str(pr.get("model", ""))
     if model:
-        mark = f"{CLAUDE_MARK} " if model.startswith("Claude") else ""
+        mark = f"{CLAUDE_MARK_USE} " if model.startswith("Claude") else ""
         P.append(
             "<div class=kv><b>model</b> "
             f"<span class=modelmark>{mark}</span>{html.escape(model)} "
@@ -3837,11 +3903,13 @@ def detail_page(e):
             "S = (A | B); generator i is X on A_i and Z on B_i, Y where "
             "both)</span></div>"
         )
-        body = "\n".join(html.escape(pauli_string(g, n)) for g in S)
-        P.append(
-            f"<details><summary>generators ({len(S)}, Pauli strings on "
-            f"{n} qubits)</summary><div class=wit>{body}</div></details>"
-        )
+        if n <= 64:
+            body = "\n".join(html.escape(pauli_string(g, n)) for g in S)
+            gen_label = f"generators ({len(S)}, Pauli strings on {n} qubits)"
+        else:
+            body = "\n".join(html.escape(pauli_sparse(g)) for g in S)
+            gen_label = f"generators ({len(S)}, sparse Pauli support on {n} qubits)"
+        P.append(f"<details><summary>{gen_label}</summary><div class=wit>{body}</div></details>")
         body = "\n".join(f"X: {g['X']}  Z: {g['Z']}" for g in S)
         P.append(
             f"<details><summary>symplectic rows (A | B) ({len(S)}, sparse "
@@ -4852,35 +4920,11 @@ WEIGHT_LABEL = {
 
 
 # Layer-2 family tags (filterable, never ranked).
-FAMILY_LABEL = {
-    "bivariate-bicycle": "bivariate bicycle",
-    "generalized-bicycle": "generalized bicycle",
-    "2bga-coset": "2BGA coset",
-    "hypergraph-product": "hypergraph product",
-    "lifted-product": "lifted product",
-    "balanced-product": "balanced product",
-    "quantum-tanner": "quantum Tanner",
-    "tile": "tile",
-    "pair-partition-cpm": "pair-partition CPM",
-    "topological": "topological",
-    "other": "other",
-}
+FAMILY_LABEL = dict(family_rules.LABEL)
 
 
 # A short, distinctive search token per family, used by the filter pills.
-FAMILY_TERM = {
-    "bivariate-bicycle": "bivariate",
-    "generalized-bicycle": "generalized",
-    "2bga-coset": "2bga",
-    "hypergraph-product": "hypergraph",
-    "lifted-product": "lifted",
-    "balanced-product": "balanced",
-    "quantum-tanner": "tanner",
-    "tile": "tile",
-    "pair-partition-cpm": "pair-partition",
-    "topological": "topological",
-    "other": "other",
-}
+FAMILY_TERM = dict(family_rules.TERM)
 
 
 def family_label(f):
@@ -6148,8 +6192,9 @@ def board_controls(entries, records):
         "<code>ler&lt;=0.005</code>"
         + (" <code>asym&gt;=1.5</code> (X/Z distance asymmetry)" if any(e["asym"] is not None for e in entries) else "")
         + "; <code>record</code> "
-        "keeps only frontier rows and <code>ler-record</code> only the "
-        "(n, k, LER) frontier; <code>literature</code> / "
+        "keeps only frontier rows, <code>ler-record</code> only the "
+        "(n, k, LER) frontier, and <code>circuit-record</code> only the "
+        "circuit tier's (n, k, d_circ, w) frontier; <code>literature</code> / "
         "<code>submitted</code> filter by origin; <code>with-layout</code> "
         "/ <code>no-layout</code> filter by layout status; "
         "<code>exact</code> / <code>upper-bound</code> filter by whether "
@@ -6162,11 +6207,13 @@ def board_controls(entries, records):
     )
 
 
-def board_table(entries, records, lrec=frozenset()):
+def board_table(entries, records, lrec=frozenset(), crec=frozenset()):
     """The searchable, sortable table of every code, with the track type as a
     column of chips. Search and charts are rendered separately, above; this is
     the table itself. lrec is the (n, k, LER) frontier, marked
-    with its own chip and searchable as ler-record.
+    with its own chip and searchable as ler-record; crec is the
+    (n, k, d_circ, w) frontier of the circuit tier (issue #7829), marked with
+    its own chip and searchable as circuit-record.
     """
 
     def chips(e):
@@ -6340,6 +6387,7 @@ def board_table(entries, records, lrec=frozenset()):
             f'data-record="{1 if fr else 0}" '
             f'data-ler="{e["ler"] if e["ler"] is not None else -1}" '
             f'data-lrec="{1 if i in lrec else 0}" '
+            f'data-crec="{1 if i in crec else 0}" '
             f'data-tier="{e["tier"]}" '
             f'data-dlb="{e["d_lb"] or 1}" '
             f'data-circ="{1 if e["d_circ"] is not None else 0}" '
@@ -6351,7 +6399,7 @@ def board_table(entries, records, lrec=frozenset()):
             f"{'&#9733;' if fr else ''}</td>"
             f"<td class=codecell><span class=mono>[[{e['n']},{e['k']},{e['d']}]]</span>"
             + (
-                f'<span class=hexwrap title="submitted through the challenge; not a novelty claim">{HEX_MARK}</span>'
+                f'<span class=hexwrap title="submitted through the challenge; not a novelty claim">{HEX_MARK_USE}</span>'
                 if e["origin"] != "baseline"
                 else ""
             )
@@ -6373,6 +6421,15 @@ def board_table(entries, records, lrec=frozenset()):
                     + "</span>"
                 )
                 if e["d_circ"] is not None
+                else ""
+            )
+            + (
+                f'<span class=circrec title="circuit record: Pareto-best on (n, k, '
+                f"d_circ, w) among the entries that ship a verified circuit tier "
+                f"(d_circ&le;{e['d_circ']}); the tier is penalty-only, so this is a "
+                "record among committed schedules, independent of the (n, k, d, w) "
+                'record star">circuit record</span>'
+                if i in crec
                 else ""
             )
             + (
@@ -6430,11 +6487,11 @@ def board_table(entries, records, lrec=frozenset()):
             '<td class=model data-label="model">'
             + (
                 f'<span class=modelmark title="{html.escape(e["model"])}">'
-                f"{CLAUDE_MARK if e['model'].startswith('Claude') else ''}"
+                f"{CLAUDE_MARK_USE if e['model'].startswith('Claude') else ''}"
                 f"<span class=modelname>{models_compact(e['model'])}</span>"
                 f"</span>"
                 if e["model"]
-                else f'<span class=nomodel title="classical construction, no AI model">{HUMAN_MARK}</span>'
+                else f'<span class=nomodel title="classical construction, no AI model">{HUMAN_MARK_USE}</span>'
             )
             + "</td>"
             f'<td class=date data-label="date">{html.escape(e["date"]) if e["date"] else "&middot;"}</td></tr>'
@@ -6551,7 +6608,7 @@ def board_legend(asym=True):
         "partial certificate in certs/ (an ascending ladder of UNSAT "
         "verdicts that did not reach d &minus; 1); the gap is what could "
         "still fall</span>"
-        f'<span><span class=hexwrap style="margin-left:0">{HEX_MARK}</span> '
+        f'<span><span class=hexwrap style="margin-left:0">{HEX_MARK_USE}</span> '
         "submitted through the challenge (not a novelty claim; "
         "unmarked = literature baseline)</span>"
         '<span><span class=novelty style="margin-left:0">known params</span> '
@@ -6560,6 +6617,11 @@ def board_legend(asym=True):
         "Pareto-best on (n, k, measured logical error rate) among the "
         "codes verified at the same physical rate; independent of the "
         "(n, k, d, w) record star</span>"
+        '<span><span class=circrec style="margin-left:0">circuit record</span> '
+        "Pareto-best on (n, k, d_circ, w) among the codes that ship "
+        "verified syndrome-extraction circuits (d_circ the lower of the two "
+        "bases, at most d); a record among committed schedules, independent "
+        "of the record star</span>"
         "<span class=collegend><b>columns:</b> "
         "<b>n</b> physical qubits &middot; <b>k</b> logical qubits "
         "&middot; <b>d</b> distance (smallest undetectable error"
@@ -6598,6 +6660,7 @@ def stabilizer_page(entries):
     """
     records = compute_records(entries)
     lrec = ler_frontier(entries)
+    crec = circuit_frontier(entries)
     n_exact = sum(1 for e in entries if e["tier"] == "exact")
     # g needs a verified layout; the formula and GEO_MIN_D are the CSS
     # board's, computed over the generator supports (geo_score)
@@ -6673,7 +6736,7 @@ def stabilizer_page(entries):
         P.append(board_controls(entries, records))
         P.append("<div class=explorer>")
         P.append(board_legend(asym=False))
-        P.append(board_table(entries, records, lrec))
+        P.append(board_table(entries, records, lrec, crec))
         P.append("</div>")
         P.append(latest_codes_panel(entries, records))
     P.append("</div>")
@@ -6699,6 +6762,7 @@ def build():
     best_geo_e = max(geo_pool, key=lambda e: (e["geo"], -e["n"]), default=None)
     records = compute_records(entries)
     lrec = ler_frontier(entries)
+    crec = circuit_frontier(entries)
 
     P = [head("QEC Challenge", page_properties={"page_type": "leaderboard"})]
     P.append(page_hero("QEC Challenge", "Find better quantum LDPC codes.", ("stabilizer.html", "Stabilizer board")))
@@ -6761,7 +6825,7 @@ def build():
     P.append(board_controls(entries, records))
     P.append("<div class=explorer>")
     P.append(board_legend(asym=True))
-    P.append(board_table(entries, records, lrec))
+    P.append(board_table(entries, records, lrec, crec))
     P.append("</div>")  # close explorer (the legend+table column)
     # the three steps follow the board: 'climb the board' should be read after
     # the board has been seen, not before

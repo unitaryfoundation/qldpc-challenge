@@ -3665,42 +3665,37 @@
  "distance": {
   "d": 15,
   "X": {
-   "value": 22,
+   "value": 18,
    "confidence": "upper_bound",
    "witness": [
-    10,
-    20,
-    23,
     24,
-    29,
-    33,
+    37,
+    40,
     44,
-    67,
-    82,
-    97,
-    101,
-    103,
-    107,
-    121,
-    128,
-    133,
-    142,
-    150,
-    160,
-    170,
-    190,
+    47,
+    51,
+    74,
+    78,
+    86,
+    102,
+    110,
+    129,
+    144,
+    181,
+    199,
+    201,
+    202,
     205
    ],
    "witness_provenance": {
     "found_by": [
-     "@mathys"
+     "@brunosag"
     ],
-    "date": "2026-11-15",
-    "found_at_samples": 2000,
-    "survived_samples": 2000,
-    "tool": "research/kit/surrogate.lightest_logical",
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 3 workers, 30 s",
     "seeds": [
-     0
+     12
     ]
    }
   },
@@ -3746,6 +3741,8 @@
   "origin": "submission",
   "date": "2026-11-16",
   "model": "Beam 1.0",
-  "novelty": "unknown"
- }
+  "novelty": "unknown",
+  "notes": "Distance revision 2026-12-01 (witness by @brunosag): X side 22 -> 18 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 3 workers, seed 12)."
+ },
+ "family": "other"
 }

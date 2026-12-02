@@ -1,1 +1,26 @@
-{"name":"[[625,4,32]] weight-8 mirror-folded single-layer planar non-CSS stabilizer code","d":32,"d_exact":false,"d_lower":2,"solver":"linear algebra (weight-one logical check)","sides":{"P":{"value":32,"exact":false,"status":"UNSAT","proved_min":2,"ladder":[{"W":1,"status":"UNSAT"}]}},"verification":{"level":"solver","note":"Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side.","checks_sha256":"aa71a5cb72c8105528f53bdd4ef7a9be03cc5b1536f85a61b373099404b57f82"}}
+{
+ "d": 32,
+ "d_exact": false,
+ "d_lower": 12,
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 4,
+ "name": "[[625,4,32]] weight-8 mirror-folded single-layer planar non-CSS stabilizer code",
+ "sides": {
+  "P": {
+   "exact": false,
+   "lower_bound": 12,
+   "note": "lower bound 12 after 90.0 s",
+   "proved_min": 12,
+   "secs": 90.0,
+   "status": "TIMEOUT",
+   "value": 32
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 90.0,
+ "verification": {
+  "checks_sha256": "aa71a5cb72c8105528f53bdd4ef7a9be03cc5b1536f85a61b373099404b57f82",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}

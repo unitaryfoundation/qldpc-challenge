@@ -131,7 +131,7 @@
   "notes": "Distinct code from [[16,6,2]] (PR #5838): lower k but different incidence; board-advancing as of current main. Note: if PR #5838 merges first, this entry becomes dominated by [[16,6,2]] on k.",
   "model": "Beam 1.0"
  },
- "family": "local-sat-css",
+ "family": "other",
  "locality": {
   "coordinates": [
    [

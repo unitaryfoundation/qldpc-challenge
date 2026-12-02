@@ -18,6 +18,22 @@ group-algebra qubits (index = i*m + j for cell (i mod l, j mod m)).
 
 Targets the ``bivariate bicycle (periodic)`` track; checks have weight
 |A_terms| + |B_terms| (filtered by the w slider on the board, not a track).
+
+The 2D-local tracks (issue #7918). A torus code enters them only through a
+layout the verifier measures, never from the monomials alone. The canonical
+layout puts qubit (i, j) of block 0 and qubit (i, j) of block 1 on the same
+grid site (i, j), one per layer, so ``layers = 2`` and the best class a BB
+code can earn is ``local-2d-bilayer``, never ``local-2d-single``. The class is
+set by the largest check diameter in those coordinates (caps 4.0 single, 7.0
+bilayer; TRACKS.md), and a check ``H_X = [A | B]`` spans both blocks, so its
+diameter is that of the union of A's and B's monomial offsets on the open
+grid, not the larger of the two and not a torus distance: A = {x^0, x^1, x^2}
+with B = {y^0, y^3} spans offsets (0..2, 0..3), diameter sqrt(13) = 3.61,
+under both caps; move B to y^5 and the diameter is sqrt(29) = 5.39, bilayer
+only. ``research/local2d/torus_grid.py`` reads this layout off the index
+convention and measures the radius exactly (``scan``), and
+``research/local2d/layout_sweep.py`` anneals one when the canonical grid
+misses.
 """
 
 import numpy as np

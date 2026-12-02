@@ -137,12 +137,16 @@
                 "enum": [
                   "bivariate-bicycle",
                   "generalized-bicycle",
+                  "multivariate-bicycle",
                   "2bga-coset",
+                  "2bga-nonabelian",
+                  "cyclic-stabilizer",
                   "hypergraph-product",
                   "lifted-product",
                   "balanced-product",
                   "quantum-tanner",
                   "tile",
+                  "pair-partition-cpm",
                   "topological",
                   "other"
                 ],
@@ -341,12 +345,16 @@
                   "enum": [
                     "bivariate-bicycle",
                     "generalized-bicycle",
+                    "multivariate-bicycle",
                     "2bga-coset",
+                    "2bga-nonabelian",
+                    "cyclic-stabilizer",
                     "hypergraph-product",
                     "lifted-product",
                     "balanced-product",
                     "quantum-tanner",
                     "tile",
+                    "pair-partition-cpm",
                     "topological",
                     "other"
                   ],

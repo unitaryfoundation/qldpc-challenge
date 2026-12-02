@@ -9740,5 +9740,6 @@
   "date": "2026-11-17",
   "model": "Beam 1.0",
   "notes": "Distance revision 2026-11-18 (witnesses by @FarLab): X side 34 -> 32 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 14,102,190 trials on this side on an NVIDIA L40, seed 1489336716); Z side 44 -> 33 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 39,257,572 trials on this side on an NVIDIA L40, seed 1220158281). Distance revision 2026-11-22 (witnesses by @FarLab): X side 32 -> 30 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 64), 1,855,994 trials per side, seed 583574844); Z side 33 -> 32 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 0), 2,195,936,956 trials on this side on an NVIDIA L40, seed 600944020)."
- }
+ },
+ "family": "generalized-bicycle"
 }

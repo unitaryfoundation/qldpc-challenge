@@ -6444,71 +6444,36 @@
    }
   },
   "Z": {
-   "value": 51,
+   "value": 17,
    "confidence": "upper_bound",
    "witness": [
-    0,
-    7,
-    11,
-    13,
-    22,
-    26,
-    37,
-    38,
-    39,
-    49,
-    57,
-    59,
-    66,
-    69,
-    80,
-    87,
-    90,
-    98,
-    103,
-    108,
-    122,
-    129,
-    135,
-    139,
-    141,
-    142,
-    150,
+    10,
+    30,
+    35,
+    121,
+    146,
+    155,
     156,
-    170,
-    179,
-    180,
-    181,
-    183,
-    197,
-    200,
-    207,
-    213,
-    224,
-    252,
-    254,
+    209,
+    238,
     259,
-    262,
-    287,
-    293,
-    297,
-    338,
-    345,
-    346,
-    357,
-    365,
-    369
+    271,
+    301,
+    315,
+    324,
+    350,
+    368,
+    377
    ],
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@brunosag"
     ],
-    "date": "2026-11-17",
-    "found_at_samples": 2000,
-    "survived_samples": 2000,
-    "tool": "research/kit/surrogate.lightest_logical",
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 4 workers, 30 s",
     "seeds": [
-     1
+     12
     ]
    }
   }
@@ -6520,6 +6485,8 @@
   "construction": "Generalized bicycle",
   "origin": "submission",
   "date": "2026-11-17",
-  "model": "Beam 1.0"
- }
+  "model": "Beam 1.0",
+  "notes": "Distance revision 2026-12-01 (witness by @brunosag): Z side 51 -> 17 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 4 workers, seed 12)."
+ },
+ "family": "generalized-bicycle"
 }

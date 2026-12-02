@@ -12558,5 +12558,6 @@
   "date": "2026-11-28",
   "model": "GLM-5.3-Flash",
   "origin": "submission"
- }
+ },
+ "family": "2bga-nonabelian"
 }

@@ -1,0 +1,1394 @@
+{
+ "tool": {
+  "name": "generic_exact",
+  "sha256_12": "ef1c81ca122f",
+  "source": "arXiv:2604.20838v5 ancillary distance_certificate; qldpc-p32-distance @ e81e7c1e7beab9e7eeb4afedc82e92b434706d7a (Apache-2.0)"
+ },
+ "date": "2026-12-02",
+ "machine": {
+  "os": "Linux",
+  "cpus": 8,
+  "ram_gb": 14,
+  "workers": 6,
+  "compiler": "g++ -O3 -std=c++17",
+  "python": "3.14"
+ },
+ "budget": {
+  "certified_set_s_per_side": {
+   "d<=8": 5,
+   "d<=12": 15,
+   "d<=16": 30
+  },
+  "open_set_s_per_side": 45,
+  "note": "the wrapper kills one side at tlim + max(5, tlim/10); the tool's own clock is advisory"
+ },
+ "counts": {
+  "attempted": 222,
+  "exact": 122,
+  "partial": 69,
+  "unsupported": 31,
+  "refuted": 0,
+  "error": 0
+ },
+ "agreement_with_exact_certs": {
+  "attempted": 184,
+  "confirmed_exact": 122,
+  "inconclusive_at_budget": 31,
+  "out_of_domain": 31,
+  "refuted": 0
+ },
+ "open_sweep": {
+  "attempted": 40,
+  "exact": 0,
+  "partial": 38,
+  "out_of_domain": 2,
+  "raised_already_filed_bound": 0,
+  "stale_queue_entries_with_an_exact_cert": [
+   "8-4-2-cc",
+   "14-8-2-c"
+  ]
+ },
+ "cost": {
+  "certified_median_s": 0.1,
+  "certified_p90_s": 60.07,
+  "certified_max_s": 60.38,
+  "open_median_s": 90.28,
+  "open_max_s": 91.14,
+  "max_child_rss_kb": 37328,
+  "total_wall_min": 91.6
+ },
+ "entries": [
+  {
+   "slug": "10-5-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "102-68-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "104-30-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.02
+  },
+  {
+   "slug": "108-58-4",
+   "status": "exact",
+   "d_lower": 4,
+   "wall": 0.01
+  },
+  {
+   "slug": "108-8-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.04
+  },
+  {
+   "slug": "112-12-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.02
+  },
+  {
+   "slug": "114-4-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 3.57
+  },
+  {
+   "slug": "114-76-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "116-58-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "12-4-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "12-8-2-c",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "120-8-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.43
+  },
+  {
+   "slug": "124-10-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.05
+  },
+  {
+   "slug": "124-62-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "126-12-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.05
+  },
+  {
+   "slug": "126-6-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 4.73
+  },
+  {
+   "slug": "128-36-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.01
+  },
+  {
+   "slug": "136-38-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.03
+  },
+  {
+   "slug": "136-38-8-b",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.04
+  },
+  {
+   "slug": "138-92-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "14-6-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "14-8-2-c",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "140-6-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 3.2
+  },
+  {
+   "slug": "144-12-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.3
+  },
+  {
+   "slug": "144-76-4",
+   "status": "exact",
+   "d_lower": 4,
+   "wall": 0.02
+  },
+  {
+   "slug": "144-8-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.37
+  },
+  {
+   "slug": "146-18-4",
+   "status": "exact",
+   "d_lower": 4,
+   "wall": 0.02
+  },
+  {
+   "slug": "148-74-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "150-16-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.02
+  },
+  {
+   "slug": "152-42-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.03
+  },
+  {
+   "slug": "152-42-8-b",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.04
+  },
+  {
+   "slug": "154-6-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 4.44
+  },
+  {
+   "slug": "154-6-16",
+   "status": "exact",
+   "d_lower": 16,
+   "wall": 46.98
+  },
+  {
+   "slug": "16-10-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "162-8-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 3.71
+  },
+  {
+   "slug": "164-82-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "168-10-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 4.67
+  },
+  {
+   "slug": "168-10-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.03
+  },
+  {
+   "slug": "168-12-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.07
+  },
+  {
+   "slug": "168-14-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.07
+  },
+  {
+   "slug": "168-16-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.05
+  },
+  {
+   "slug": "168-6-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.04
+  },
+  {
+   "slug": "170-16-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.06
+  },
+  {
+   "slug": "176-48-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.28
+  },
+  {
+   "slug": "18-4-4",
+   "status": "exact",
+   "d_lower": 4,
+   "wall": 0.01
+  },
+  {
+   "slug": "180-8-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.05
+  },
+  {
+   "slug": "180-94-4",
+   "status": "exact",
+   "d_lower": 4,
+   "wall": 0.02
+  },
+  {
+   "slug": "180-94-4-b",
+   "status": "exact",
+   "d_lower": 4,
+   "wall": 0.02
+  },
+  {
+   "slug": "184-50-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.22
+  },
+  {
+   "slug": "186-10-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 4.15
+  },
+  {
+   "slug": "186-124-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "192-12-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.51
+  },
+  {
+   "slug": "192-12-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 5.16
+  },
+  {
+   "slug": "192-16-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.5
+  },
+  {
+   "slug": "192-16-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.03
+  },
+  {
+   "slug": "192-20-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.03
+  },
+  {
+   "slug": "192-24-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.02
+  },
+  {
+   "slug": "192-8-16",
+   "status": "exact",
+   "d_lower": 16,
+   "wall": 50.11
+  },
+  {
+   "slug": "200-8-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 5.86
+  },
+  {
+   "slug": "210-10-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.06
+  },
+  {
+   "slug": "210-12-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.07
+  },
+  {
+   "slug": "210-8-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.06
+  },
+  {
+   "slug": "216-112-4",
+   "status": "exact",
+   "d_lower": 4,
+   "wall": 0.02
+  },
+  {
+   "slug": "216-8-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 6.19
+  },
+  {
+   "slug": "216-8-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.08
+  },
+  {
+   "slug": "222-148-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "224-12-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.06
+  },
+  {
+   "slug": "224-12-16-b",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.09
+  },
+  {
+   "slug": "224-18-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.53
+  },
+  {
+   "slug": "232-62-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 7.14
+  },
+  {
+   "slug": "240-16-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 6.24
+  },
+  {
+   "slug": "240-16-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.04
+  },
+  {
+   "slug": "240-24-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.04
+  },
+  {
+   "slug": "240-8-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.08
+  },
+  {
+   "slug": "246-164-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "248-186-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "248-66-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 6.94
+  },
+  {
+   "slug": "252-10-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.69
+  },
+  {
+   "slug": "252-12-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 6.36
+  },
+  {
+   "slug": "252-12-16",
+   "status": "exact",
+   "d_lower": 16,
+   "wall": 57.46
+  },
+  {
+   "slug": "252-130-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.02
+  },
+  {
+   "slug": "252-130-6-b",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.02
+  },
+  {
+   "slug": "252-20-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.09
+  },
+  {
+   "slug": "254-14-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.07
+  },
+  {
+   "slug": "256-68-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 6.73
+  },
+  {
+   "slug": "256-68-12-b",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 5.77
+  },
+  {
+   "slug": "264-70-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 7.95
+  },
+  {
+   "slug": "28-14-2-b",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "280-12-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.67
+  },
+  {
+   "slug": "280-74-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 8.68
+  },
+  {
+   "slug": "288-12-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.1
+  },
+  {
+   "slug": "288-148-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.03
+  },
+  {
+   "slug": "288-16-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.09
+  },
+  {
+   "slug": "288-76-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 8.69
+  },
+  {
+   "slug": "292-18-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.05
+  },
+  {
+   "slug": "294-10-14",
+   "status": "exact",
+   "d_lower": 14,
+   "wall": 8.03
+  },
+  {
+   "slug": "296-222-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "296-78-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 8.47
+  },
+  {
+   "slug": "30-4-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.01
+  },
+  {
+   "slug": "30-8-4",
+   "status": "exact",
+   "d_lower": 4,
+   "wall": 0.01
+  },
+  {
+   "slug": "300-16-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.1
+  },
+  {
+   "slug": "310-20-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.69
+  },
+  {
+   "slug": "318-4-26",
+   "status": "partial",
+   "d_lower": 16,
+   "wall": 90.1
+  },
+  {
+   "slug": "324-166-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.03
+  },
+  {
+   "slug": "324-166-6-b",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.03
+  },
+  {
+   "slug": "330-8-24",
+   "status": "partial",
+   "d_lower": 16,
+   "wall": 90.11
+  },
+  {
+   "slug": "336-20-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.11
+  },
+  {
+   "slug": "336-24-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.73
+  },
+  {
+   "slug": "336-88-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 8.86
+  },
+  {
+   "slug": "350-6-26",
+   "status": "partial",
+   "d_lower": 16,
+   "wall": 90.13
+  },
+  {
+   "slug": "354-4-28",
+   "status": "partial",
+   "d_lower": 16,
+   "wall": 90.13
+  },
+  {
+   "slug": "36-18-2-b",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "360-184-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.03
+  },
+  {
+   "slug": "360-94-14",
+   "status": "partial",
+   "d_lower": 12,
+   "wall": 60.07
+  },
+  {
+   "slug": "376-98-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.1
+  },
+  {
+   "slug": "378-24-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.09
+  },
+  {
+   "slug": "378-26-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.13
+  },
+  {
+   "slug": "384-196-4",
+   "status": "exact",
+   "d_lower": 4,
+   "wall": 0.03
+  },
+  {
+   "slug": "392-102-14",
+   "status": "partial",
+   "d_lower": 12,
+   "wall": 60.06
+  },
+  {
+   "slug": "396-202-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.04
+  },
+  {
+   "slug": "396-202-6-b",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.04
+  },
+  {
+   "slug": "406-6-28",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.14
+  },
+  {
+   "slug": "42-6-6-c",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.01
+  },
+  {
+   "slug": "42-6-6b",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.01
+  },
+  {
+   "slug": "420-8-26",
+   "status": "partial",
+   "d_lower": 16,
+   "wall": 90.11
+  },
+  {
+   "slug": "424-110-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 7.59
+  },
+  {
+   "slug": "432-112-14",
+   "status": "partial",
+   "d_lower": 12,
+   "wall": 60.1
+  },
+  {
+   "slug": "432-220-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.04
+  },
+  {
+   "slug": "438-18-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.8
+  },
+  {
+   "slug": "438-22-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.13
+  },
+  {
+   "slug": "44-22-2-b",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "450-12-26",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.12
+  },
+  {
+   "slug": "450-8-26",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.14
+  },
+  {
+   "slug": "468-238-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.35
+  },
+  {
+   "slug": "470-192-12",
+   "status": "partial",
+   "d_lower": 10,
+   "wall": 30.06
+  },
+  {
+   "slug": "472-122-14",
+   "status": "partial",
+   "d_lower": 12,
+   "wall": 60.09
+  },
+  {
+   "slug": "472-122-16",
+   "status": "partial",
+   "d_lower": 12,
+   "wall": 60.15
+  },
+  {
+   "slug": "476-6-30",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.14
+  },
+  {
+   "slug": "48-4-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.01
+  },
+  {
+   "slug": "48-4-8-b",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.01
+  },
+  {
+   "slug": "48-8-6-b",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.01
+  },
+  {
+   "slug": "480-8-30",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.22
+  },
+  {
+   "slug": "488-126-14",
+   "status": "partial",
+   "d_lower": 12,
+   "wall": 60.09
+  },
+  {
+   "slug": "488-126-16",
+   "status": "partial",
+   "d_lower": 12,
+   "wall": 60.17
+  },
+  {
+   "slug": "504-16-26",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.21
+  },
+  {
+   "slug": "504-256-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.39
+  },
+  {
+   "slug": "504-26-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.23
+  },
+  {
+   "slug": "510-32-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.2
+  },
+  {
+   "slug": "510-4-30",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.31
+  },
+  {
+   "slug": "512-132-14",
+   "status": "partial",
+   "d_lower": 12,
+   "wall": 60.11
+  },
+  {
+   "slug": "512-132-16",
+   "status": "partial",
+   "d_lower": 12,
+   "wall": 60.14
+  },
+  {
+   "slug": "512-174-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.09
+  },
+  {
+   "slug": "52-26-2-b",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "528-4-34",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.16
+  },
+  {
+   "slug": "530-216-12",
+   "status": "partial",
+   "d_lower": 10,
+   "wall": 30.08
+  },
+  {
+   "slug": "54-36-2-b",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "540-12-28",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.31
+  },
+  {
+   "slug": "540-274-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.41
+  },
+  {
+   "slug": "540-274-8-b",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.35
+  },
+  {
+   "slug": "540-8-32",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.2
+  },
+  {
+   "slug": "546-34-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.21
+  },
+  {
+   "slug": "558-10-32",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.24
+  },
+  {
+   "slug": "56-6-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.01
+  },
+  {
+   "slug": "564-286-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.38
+  },
+  {
+   "slug": "564-4-36",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.34
+  },
+  {
+   "slug": "568-146-14",
+   "status": "partial",
+   "d_lower": 12,
+   "wall": 60.18
+  },
+  {
+   "slug": "576-12-30",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.36
+  },
+  {
+   "slug": "576-16-30",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.35
+  },
+  {
+   "slug": "576-292-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.42
+  },
+  {
+   "slug": "584-18-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.26
+  },
+  {
+   "slug": "588-18-28",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.26
+  },
+  {
+   "slug": "590-240-12",
+   "status": "partial",
+   "d_lower": 10,
+   "wall": 30.16
+  },
+  {
+   "slug": "6-4-2",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "60-8-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.01
+  },
+  {
+   "slug": "600-16-30",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.25
+  },
+  {
+   "slug": "612-310-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.45
+  },
+  {
+   "slug": "612-310-8-b",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.41
+  },
+  {
+   "slug": "616-6-34",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.37
+  },
+  {
+   "slug": "618-4-38",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.29
+  },
+  {
+   "slug": "62-10-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.01
+  },
+  {
+   "slug": "620-18-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.32
+  },
+  {
+   "slug": "630-12-34",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.23
+  },
+  {
+   "slug": "630-14-30",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.28
+  },
+  {
+   "slug": "630-6-36",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.27
+  },
+  {
+   "slug": "630-8-36",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.43
+  },
+  {
+   "slug": "640-16-32",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.3
+  },
+  {
+   "slug": "648-328-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.45
+  },
+  {
+   "slug": "658-380-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.66
+  },
+  {
+   "slug": "66-4-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.03
+  },
+  {
+   "slug": "66-44-2-b",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "660-24-16",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 60.38
+  },
+  {
+   "slug": "672-20-32",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.4
+  },
+  {
+   "slug": "672-24-26",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.34
+  },
+  {
+   "slug": "672-336-12",
+   "status": "partial",
+   "d_lower": 10,
+   "wall": 30.1
+  },
+  {
+   "slug": "672-8-34",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.42
+  },
+  {
+   "slug": "68-34-2-b",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "684-346-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.47
+  },
+  {
+   "slug": "684-346-8-b",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.51
+  },
+  {
+   "slug": "696-352-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 7.1
+  },
+  {
+   "slug": "70-6-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.01
+  },
+  {
+   "slug": "700-6-32",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.46
+  },
+  {
+   "slug": "72-12-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.01
+  },
+  {
+   "slug": "72-8-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.01
+  },
+  {
+   "slug": "720-16-36",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.46
+  },
+  {
+   "slug": "720-184-8",
+   "status": "exact",
+   "d_lower": 8,
+   "wall": 0.23
+  },
+  {
+   "slug": "76-38-2-b",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "78-4-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.03
+  },
+  {
+   "slug": "8-4-2-b",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "8-4-2-c",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "8-4-2-cc",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "824-210-20",
+   "status": "partial",
+   "d_lower": 12,
+   "wall": 90.29
+  },
+  {
+   "slug": "84-6-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.03
+  },
+  {
+   "slug": "864-20-34",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.56
+  },
+  {
+   "slug": "90-4-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.36
+  },
+  {
+   "slug": "90-8-10",
+   "status": "exact",
+   "d_lower": 10,
+   "wall": 0.04
+  },
+  {
+   "slug": "92-46-2-b",
+   "status": "unsupported",
+   "d_lower": null,
+   "wall": 0.0
+  },
+  {
+   "slug": "930-18-36",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.85
+  },
+  {
+   "slug": "96-16-6",
+   "status": "exact",
+   "d_lower": 6,
+   "wall": 0.01
+  },
+  {
+   "slug": "96-4-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.3
+  },
+  {
+   "slug": "960-20-38",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 90.92
+  },
+  {
+   "slug": "960-24-38",
+   "status": "partial",
+   "d_lower": 14,
+   "wall": 91.14
+  },
+  {
+   "slug": "98-6-12",
+   "status": "exact",
+   "d_lower": 12,
+   "wall": 0.26
+  }
+ ]
+}

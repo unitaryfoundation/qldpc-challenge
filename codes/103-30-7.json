@@ -833,7 +833,7 @@
   "origin": "submission",
   "novelty": "unknown"
  },
- "family": "other",
+ "family": "pair-partition-cpm",
  "locality": {
   "coordinates": [
    [

@@ -217,3 +217,18 @@ def test_a_failed_memo_count_claims_neither_warm_nor_cold(tmp_path, monkeypatch,
     err = capsys.readouterr().err
     assert "structural verification pass over codes/" in err
     assert "memo warm" not in err and "not in the memo yet" not in err and "cold memo" not in err
+
+
+def test_a_library_caller_gets_the_shared_memo_by_default(tmp_path, monkeypatch):
+    """`import qldpc; qldpc._load_board_entries()` never ran main(), so it used
+    to read the checkout-local fallback and pay the cold pass (issue #7918)."""
+    _fake_board(tmp_path, monkeypatch)
+    monkeypatch.delenv(qldpc.BOARD_MEMO_ENV, raising=False)
+    monkeypatch.delenv("CI", raising=False)
+    qldpc._load_board_entries(quiet=True)
+    assert os.environ[qldpc.BOARD_MEMO_ENV] == qldpc._shared_board_memo_dir()
+    # a caller's own choice, the empty value included, is kept
+    qldpc.forget_board()
+    monkeypatch.setenv(qldpc.BOARD_MEMO_ENV, "")
+    qldpc._load_board_entries(quiet=True)
+    assert os.environ[qldpc.BOARD_MEMO_ENV] == ""

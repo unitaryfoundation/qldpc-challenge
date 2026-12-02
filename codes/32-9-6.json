@@ -497,7 +497,148 @@
   ],
   "date": "2026-11-10",
   "model": "Claude Opus 5.5",
-  "notes": "Distance 6 is exact: no nontrivial logical of Pauli weight <= 5 by three independent exhaustive computations (tropidist b03ec2d4077f in the board's Pauli encoding, certs/32-9-6.json in the same pull request; a meet-in-the-middle search of ours; Magma V2.30-1 MinimumDistance), and the witness has weight 6. Programs, data and logs: github.com/TimoKellerMath/quantum-error-correction @ 207d1130035a, folded-stabilizer-codes/. Not locally Clifford equivalent to a CSS code: the generator-level parity system for single-qubit Cliffords has no solution (an odd cycle closes at qubit 2 with generators 2 and 22), and every generator is the only nontrivial stabilizer supported in its support, so no single-qubit Clifford makes the group CSS. At board commit 8042f9da no stabilizer entry dominates or equals it; it dominates the stabilizer entries 36-7-6 (on n and k) and 40-9-6 (on n). It is a mirror code of Khesin and Lu (arXiv:2603.05496) on Z/2 x Z/4 x Z/4 with |A| = |B| = 4; their code table has no codes of check weight 8, and in the sources of our literature check (summarized in the README of folded-stabilizer-codes/) we found no published code with the parameters [[32,9,6]]. The tables of codetables.de list a [[32,9,7]] code, a dense code without weight restriction. No CSS entry dominates or equals it either. Checked, not equivalent to an existing entry."
+  "notes": "Distance 6 is exact: no nontrivial logical of Pauli weight <= 5 by three independent exhaustive computations (tropidist b03ec2d4077f in the board's Pauli encoding, certs/32-9-6.json in the same pull request; a meet-in-the-middle search of ours; Magma V2.30-1 MinimumDistance), and the witness has weight 6. Programs, data and logs: github.com/TimoKellerMath/quantum-error-correction @ 207d1130035a, folded-stabilizer-codes/. Not locally Clifford equivalent to a CSS code: the generator-level parity system for single-qubit Cliffords has no solution (an odd cycle closes at qubit 2 with generators 2 and 22), and every generator is the only nontrivial stabilizer supported in its support, so no single-qubit Clifford makes the group CSS. At board commit 8042f9da no stabilizer entry dominates or equals it; it dominates the stabilizer entries 36-7-6 (on n and k) and 40-9-6 (on n). It is a mirror code of Khesin and Lu (arXiv:2603.05496) on Z/2 x Z/4 x Z/4 with |A| = |B| = 4; their code table has no codes of check weight 8, and in the sources of our literature check (summarized in the README of folded-stabilizer-codes/) we found no published code with the parameters [[32,9,6]]. The tables of codetables.de list a [[32,9,7]] code, a dense code without weight restriction. No CSS entry dominates or equals it either. Checked, not equivalent to an existing entry. Layout added 2026-12-01 by @MathysRennela: bilayer coordinates with interaction radius 4.2427 (research/local2d/layout_sweep.py, fold stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [
+    0.0,
+    2.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    3.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    3.0,
+    3.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    3.0,
+    3.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    3.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    2.0,
+    0.0
+   ]
+  ],
+  "layers": 2,
+  "interaction_radius": 4.2427,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 2 per site, 100000 iterations, 4 restarts per box (research/local2d/fold_layout.py)"
+  }
+ }
 }

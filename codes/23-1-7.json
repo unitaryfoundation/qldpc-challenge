@@ -266,8 +266,10 @@
   "construction": "contributed via qldpc submit",
   "origin": "submission",
   "date": "2026-11-09",
-  "model": "Beam 1.0"
+  "model": "Beam 1.0",
+  "notes": "Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 4.0 replaces the 1-layer, radius None layout contributed by @QuantumParadox on 2026-11-25."
  },
+ "family": "other",
  "circuit": {
   "d_circ": {
    "Z": {
@@ -365,105 +367,107 @@
  "locality": {
   "coordinates": [
    [
-    -2.5,
-    0.8660254037844386
+    1.0,
+    1.0
    ],
    [
-    1.5,
-    0.8660254037844386
+    3.0,
+    0.0
    ],
    [
-    0.5,
-    -2.598076211353316
+    2.0,
+    5.0
    ],
    [
-    0.5,
-    2.598076211353316
-   ],
-   [
-    -2.0,
-    -1.7320508075688772
+    1.0,
+    0.0
    ],
    [
     2.0,
     0.0
    ],
    [
-    1.0,
-    -1.7320508075688772
+    0.0,
+    4.0
    ],
    [
-    -1.0,
-    -1.7320508075688772
-   ],
-   [
-    1.0,
-    1.7320508075688772
+    3.0,
+    5.0
    ],
    [
     0.0,
-    1.7320508075688772
-   ],
-   [
-    -0.5,
-    -0.8660254037844386
-   ],
-   [
-    -1.0,
-    1.7320508075688772
-   ],
-   [
-    -0.5,
-    0.8660254037844386
-   ],
-   [
-    1.0,
-    0.0
-   ],
-   [
-    -2.0,
-    0.0
-   ],
-   [
-    -1.5,
-    -0.8660254037844386
-   ],
-   [
-    0.0,
-    -1.7320508075688772
+    5.0
    ],
    [
     0.0,
     0.0
    ],
    [
-    0.5,
-    0.8660254037844386
+    0.0,
+    2.0
    ],
    [
-    -1.0,
-    0.0
+    1.0,
+    2.0
    ],
    [
-    1.5,
-    -0.8660254037844386
+    1.0,
+    5.0
    ],
    [
-    0.5,
-    -0.8660254037844386
+    0.0,
+    3.0
    ],
    [
-    -1.5,
-    0.8660254037844386
+    3.0,
+    2.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    2.0,
+    4.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    3.0,
+    3.0
+   ],
+   [
+    1.0,
+    4.0
+   ],
+   [
+    3.0,
+    4.0
+   ],
+   [
+    2.0,
+    2.0
    ]
   ],
   "layers": 1,
+  "interaction_radius": 4.0,
   "contributed_by": {
    "by": [
-    "@QuantumParadox"
+    "@QuantumParadox",
+    "@MathysRennela"
    ],
-   "date": "2026-11-25",
-   "method": "Codex-assisted seeded swap search on compact triangular-lattice patches. Scored squared check diameters using the integer axial metric."
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py), annealed against the 4.0 single-layer cap"
   }
  }
 }

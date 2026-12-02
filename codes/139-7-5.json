@@ -779,6 +779,7 @@
   "model": "Claude Opus 5",
   "notes": "The m=3 case of this parameterization is the board's dense-packing column [[101,5,5]], [[197,5,7]], [[325,5,9]], [[485,5,11]], [[677,5,13]], which it reproduces exactly; [[101,5,5]] is this code's direct m=3 neighbour. This entry is the m=4 rung at d=5 and is not equivalent to any of them: n and k both differ. Pareto scope stated honestly: frontier in the 8 layout-restricted cells; in the 4 unrestricted cells [[112,8,5]] (weight 4, no layout) dominates it. Mutually non-dominated with the other ladder rungs on the board. Distance is a witness-backed upper bound from 20000 RIS trials per side, not a certified exact distance."
  },
+ "family": "other",
  "locality": {
   "coordinates": [
    [

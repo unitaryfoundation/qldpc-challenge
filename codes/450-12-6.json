@@ -5190,6 +5190,7 @@
   "date": "2026-09-29",
   "model": "DeepSeek V4.1 Flash"
  },
+ "family": "tile",
  "locality": {
   "coordinates": [
    [

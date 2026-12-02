@@ -76,6 +76,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
+import family_rules
 import gf2
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -95,19 +96,7 @@ _REQUIRED = ["schema_version", "name", "code_type", "n", "k", "checks", "distanc
 # Layer-2 family vocabulary. Self-declared (not recoverable from H), used only as
 # a filterable tag. Validated here too, so enforcement holds even when jsonschema
 # is unavailable and the minimal structure check runs instead.
-_FAMILIES = {
-    "bivariate-bicycle",
-    "generalized-bicycle",
-    "2bga-coset",
-    "hypergraph-product",
-    "lifted-product",
-    "balanced-product",
-    "quantum-tanner",
-    "tile",
-    "pair-partition-cpm",
-    "topological",
-    "other",
-}
+_FAMILIES = family_rules.FAMILIES
 _NOVELTY = {"unknown", "known_parameters", "new_parameters"}
 
 # Tier B benchmark metadata (issues #4601, #4603): optional and non-scoring.

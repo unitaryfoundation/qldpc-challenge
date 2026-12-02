@@ -11,6 +11,14 @@ measured. Result paths are relative to the run's clone.
 | `certify` | Certify the distance of an existing code | `--file certs/<slug>.json --slug <slug>` | `check_certs.py` passes and the certificate says more than the one at the pinned commit |
 | `other` | anything else | `-- <evidence command>` | the command exits 0 |
 
+What a budget buys in `find`: the gate plus its trial ladder costs about 4
+minutes per candidate at n near 300 and 13 minutes to 3.4 hours at n near 700
+(`research/AUTORESEARCH.md`, the budgeting table of section 3d), and `check`
+runs that gate again unless the candidate's `<stem>.verdict.json` matches it
+on content, validator, and ladder. A 30-minute budget therefore screens
+n up to roughly 300 to 400, where the board is dense; aim the search there or
+pass a larger `--budget-minutes` (issue #7918).
+
 Limits of the checks:
 
 - `layout` does not rank locality classes; say in the report whether the new

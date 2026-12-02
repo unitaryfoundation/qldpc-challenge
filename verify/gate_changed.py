@@ -28,6 +28,14 @@ validated hit settles the verdict and a miss proves nothing. The in-verifier
 quick pass and the weekly sweep run the same fold at a smaller budget
 through refute_check.
 
+Stage 0 is the stabilizer-word pass, heuristic_distance.stabilizer_word_refute:
+a block-cyclic code with a qubit deleted and the checks through it dropped
+has logicals of weight (check weight - 1), the dropped checks themselves.
+They are rebuilt from the surviving rows and proposed, without a search or
+a seed; like stages 1 and 1b, only a proposal the pinned python stack
+confirms counts, a validated hit settles the verdict, and a miss proves
+nothing.
+
 The gate prices the DIFF, not just the code (issue #654): each changed file
 is classified against its base-revision counterpart, because what changed
 determines what could newly be over-claimed. A layout-only diff (checks and
@@ -1227,6 +1235,27 @@ def main(argv):
                 print(f"note     {f}: a cached record did not re-validate; searching")
                 cached = None
 
+        # STAGE 0 -- stabilizer words of a deleted-qubit code
+        # (heuristic_distance.stabilizer_word_refute). A block-cyclic code
+        # with a qubit deleted and the checks through it dropped has logicals
+        # of weight (check weight - 1): each dropped check, cut down to the
+        # qubits that remain. No search and no seed: the dropped checks are
+        # rebuilt from the surviving rows and each is proposed as a word, in
+        # well under a second. Same soundness terms as stages 1 and 1b: a
+        # proposal counts only after the pinned python stack confirms it on
+        # the submitted matrices, a validated hit settles the verdict, and a
+        # miss proves nothing. A code that is not of this shape proposes
+        # nothing and is left out of the method list. Pure python, so it runs
+        # on every path.
+        stab_words = 0
+        stab_refuted = False
+        if cached is None:
+            wres = H.stabilizer_word_refute(doc)
+            stab_words = wres[3]
+            if stab_words:
+                results["stabilizer-word"] = wres
+                stab_refuted = wres[0]
+
         # STAGE 1 -- structure-aware pre-pass (issue #942). Cheapest mechanism
         # in the gate and, on the one family it applies to, by far the
         # strongest: it asks the accelerator whether H_X is [circ(a) | circ(b)]
@@ -1235,7 +1264,7 @@ def main(argv):
         # goes straight to stage 2, which is the ordinary path.
         struct_trials = 0
         struct_refuted = False
-        if GF is not None and cached is None:
+        if GF is not None and cached is None and not stab_refuted:
             st = STRUCT_TRIALS_DEEP if deep else STRUCT_TRIALS_STD
             sres = _structural_refute(doc, seed + 11, st)
             struct_trials = sres[3]
@@ -1272,7 +1301,7 @@ def main(argv):
         fold_searched = 0
         fold_trials = 0
         fold_refuted = False
-        if not struct_refuted and cached is None:
+        if not stab_refuted and not struct_refuted and cached is None:
             fold_trials, fold_seconds = (
                 (FOLD_TRIALS_DEEP, FOLD_SECONDS_DEEP) if deep else (FOLD_TRIALS_STD, FOLD_SECONDS_STD)
             )
@@ -1283,7 +1312,7 @@ def main(argv):
                 fold_refuted = fres[0]
             else:
                 fold_trials = 0
-        settled = struct_refuted or fold_refuted
+        settled = stab_refuted or struct_refuted or fold_refuted
         ftrials = ftarget = 0
         if not settled and cached is None:
             # two independent mechanisms; a hit from EITHER (any seed) refutes.
@@ -1311,7 +1340,13 @@ def main(argv):
         # logical refutes d. FAILS CLOSED: unreadable or over-cap artifacts
         # are a gate failure, never a silent pass.
         circ_hits, circ_notes, circ_failed = run_circuit_gate()
-        if struct_refuted:
+        if stab_refuted:
+            tag = (
+                f"stabilizer-word x {stab_words} candidates (refuted at stage 0; "
+                f"the general battery cannot change a validated refutation and "
+                f"was skipped)"
+            )
+        elif struct_refuted:
             tag = (
                 f"circulant-GB x {struct_trials} (refuted at stage 1; the "
                 f"general battery cannot change a validated refutation and "
@@ -1343,6 +1378,10 @@ def main(argv):
                 tag = f"orbit-fold x {fold_searched} @ {fold_trials} + " + tag
             if struct_trials:
                 tag = f"circulant-GB x {struct_trials} + " + tag
+        # Stage 0 ran first whenever it proposed anything, hit or miss, so a
+        # run that went on past it still shows it.
+        if stab_words and not stab_refuted:
+            tag = f"stabilizer-word x {stab_words} + " + tag
         tag += f"; diff: {cls}"
         gate = {
             "refuted": bool(hits or circ_hits),
@@ -1361,9 +1400,20 @@ def main(argv):
             # nothing ran) and its per-fold trial budget.
             "fold_partitions": fold_searched,
             "fold_trials": fold_trials,
+            # Candidate words the stabilizer-word stage proposed (0: the code
+            # is not a deleted-qubit code, nothing ran).
+            "stabilizer_words": stab_words,
             # Names the mechanism that ended the run early, so a receipt with a
             # short method list is self-explaining rather than looking truncated.
-            "short_circuited_by": ("circulant-GB" if struct_refuted else "orbit-fold" if fold_refuted else None),
+            "short_circuited_by": (
+                "stabilizer-word"
+                if stab_refuted
+                else "circulant-GB"
+                if struct_refuted
+                else "orbit-fold"
+                if fold_refuted
+                else None
+            ),
             "methods": list(results),
             "diff_class": cls,
             "diff_reason": why,

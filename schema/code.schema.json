@@ -226,6 +226,12 @@
                           "maximum": 0.5
                         },
                         "description": "Wilson 95% interval on ler_per_round, from the same conversion"
+                      },
+                      "convention": {
+                        "enum": [
+                          "v1"
+                        ],
+                        "description": "the failure event and the per-round conversion the point was measured under, verify/ler_tools.py CONVENTION (issue #7904): under \"v1\" a shot fails when the decoder's predicted observable flips disagree with the sampled ones on any of the memory circuit's logical observables, a block failure per shot, and the per-round rate inverts p_shot = (1 - (1 - 2 p_round)^rounds)/2, clamped at p_shot = 1/2. A point without the field was measured before the field existed, under the same v1, and is read as such; the verifier refuses any other value, since rates under different conventions are not comparable"
                       }
                     }
                   },
@@ -286,6 +292,12 @@
                         "maximum": 0.5
                       },
                       "description": "Wilson 95% interval on ler_per_round, from the same conversion"
+                    },
+                    "convention": {
+                      "enum": [
+                        "v1"
+                      ],
+                      "description": "the failure event and the per-round conversion the point was measured under, verify/ler_tools.py CONVENTION (issue #7904): under \"v1\" a shot fails when the decoder's predicted observable flips disagree with the sampled ones on any of the memory circuit's logical observables, a block failure per shot, and the per-round rate inverts p_shot = (1 - (1 - 2 p_round)^rounds)/2, clamped at p_shot = 1/2. A point without the field was measured before the field existed, under the same v1, and is read as such; the verifier refuses any other value, since rates under different conventions are not comparable"
                     }
                   }
                 }
@@ -360,6 +372,12 @@
                           "maximum": 0.5
                         },
                         "description": "Wilson 95% interval on ler_per_round, from the same conversion"
+                      },
+                      "convention": {
+                        "enum": [
+                          "v1"
+                        ],
+                        "description": "the failure event and the per-round conversion the point was measured under, verify/ler_tools.py CONVENTION (issue #7904): under \"v1\" a shot fails when the decoder's predicted observable flips disagree with the sampled ones on any of the memory circuit's logical observables, a block failure per shot, and the per-round rate inverts p_shot = (1 - (1 - 2 p_round)^rounds)/2, clamped at p_shot = 1/2. A point without the field was measured before the field existed, under the same v1, and is read as such; the verifier refuses any other value, since rates under different conventions are not comparable"
                       }
                     }
                   },
@@ -420,6 +438,12 @@
                         "maximum": 0.5
                       },
                       "description": "Wilson 95% interval on ler_per_round, from the same conversion"
+                    },
+                    "convention": {
+                      "enum": [
+                        "v1"
+                      ],
+                      "description": "the failure event and the per-round conversion the point was measured under, verify/ler_tools.py CONVENTION (issue #7904): under \"v1\" a shot fails when the decoder's predicted observable flips disagree with the sampled ones on any of the memory circuit's logical observables, a block failure per shot, and the per-round rate inverts p_shot = (1 - (1 - 2 p_round)^rounds)/2, clamped at p_shot = 1/2. A point without the field was measured before the field existed, under the same v1, and is read as such; the verifier refuses any other value, since rates under different conventions are not comparable"
                     }
                   }
                 }
@@ -907,12 +931,15 @@
     },
     "family": {
       "type": "string",
-      "description": "construction family (Layer 2). Self-declared, since it cannot be recovered from H, and used only as a filterable tag, never for ranking. Topological covers surface/toric/color (say which in provenance.construction). See TRACKS.md. The listed examples are the established vocabulary and should be reused where they fit, since the site filters on them. A construction that genuinely does not fit may use a new lowercase-hyphenated tag rather than being flattened into 'other'; please open an issue so the vocabulary and the site's labels can follow.",
+      "description": "construction family (Layer 2). Self-declared, since it cannot be recovered from H, and used only as a filterable tag, never for ranking. Topological covers surface/toric/color (say which in provenance.construction). A derived code (a check deletion, a puncture, a peel, a reduction) carries the family of the construction it came from; a product, amplification, or quotient of another family's code is 'other' with the base named in provenance.construction. A locality class is a track and a search method is provenance, never a family. See TRACKS.md. The listed examples are the established vocabulary and should be reused where they fit, since the site filters on them. A construction that genuinely does not fit may use a new lowercase-hyphenated tag rather than being flattened into 'other'; please open an issue so the vocabulary and the site's labels can follow.",
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
       "examples": [
         "bivariate-bicycle",
         "generalized-bicycle",
+        "multivariate-bicycle",
         "2bga-coset",
+        "2bga-nonabelian",
+        "cyclic-stabilizer",
         "hypergraph-product",
         "lifted-product",
         "balanced-product",

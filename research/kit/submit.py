@@ -122,7 +122,7 @@ def infer_family(construction):
     opening = con[:90]
     for family, pat in _FAMILY_RULES:
         m = pat.search(opening)
-        if m and not re.search(r"\\bquotient of\\b", opening[: m.start()], re.I):
+        if m and not re.search(r"\bquotient of\b", opening[: m.start()], re.I):
             return family
     return None
 

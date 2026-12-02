@@ -3245,5 +3245,6 @@
   "origin": "submission",
   "date": "2026-11-19",
   "notes": "X-side value lowered from 14 to 12 by @vprusso on 2026-11-20: QEDist's exhaustive search (yeon-lee/QEDist, through research/certs/qedist_certify.py) exhibited a weight-12 X-logical; found_at_samples counts the tool's search nodes (issue #6867); d = 12 is unchanged."
- }
+ },
+ "family": "pair-partition-cpm"
 }

@@ -172,6 +172,7 @@
   "harness": "opencode",
   "notes": "Layout added 2026-12-01 by @MathysRennela: single-layer coordinates with interaction radius 3.6056 (research/local2d/layout_sweep.py, fold stage)."
  },
+ "family": "other",
  "circuit": {
   "d_circ": {
    "X": {

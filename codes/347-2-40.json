@@ -6398,5 +6398,6 @@
   "date": "2026-11-17",
   "model": "Beam 1.0",
   "notes": "Distance revision 2026-11-27 (witnesses by @FarLab): X side 42 -> 40 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1, side_distance on this side's kernel and dual check matrices), 600 s on this side with 4 workers, 9,087,820 search steps, seed 0); Z side 52 -> 42 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 64), 3,218,184 trials per side, seed 316741141)."
- }
+ },
+ "family": "generalized-bicycle"
 }

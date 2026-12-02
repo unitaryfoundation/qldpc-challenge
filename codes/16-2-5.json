@@ -237,6 +237,83 @@
    "Cross, Smith, Smolin and Zeng, Codeword Stabilized Quantum Codes, arXiv:0708.1021v4; IEEE Transactions on Information Theory 55, 433-438 (2009). https://arxiv.org/abs/0708.1021v4",
    "Grassl, Bounds on additive quantum codes: [[16,2,6]] stored generator matrix. https://www.codetables.de/QECC.php?q=4&n=16&k=2"
   ],
-  "notes": "Independently constructed instance within the established additive CWS framework; concrete code-space novelty is unverified. The known [[16,2,6]] means no unrestricted parameter record is claimed. This code is not obtained by relabeling a board entry. Fourteen independent weight-six checks, maximum qubit degree six, 84 incidences. The note includes a standalone reconstruction and exhaustive finite symplectic verification of distance five and a basis-independent non-LC-CSS argument. This is supplementary computational evidence, not an official exact certificate; distance.P.confidence remains upper_bound. No circuit, layout or LER claim. AI tools: GPT-6 Astra and GPT-6.1 Sol with OpenAI Codex. See notes/16-2-5.md."
+  "notes": "Independently constructed instance within the established additive CWS framework; concrete code-space novelty is unverified. The known [[16,2,6]] means no unrestricted parameter record is claimed. This code is not obtained by relabeling a board entry. Fourteen independent weight-six checks, maximum qubit degree six, 84 incidences. The note includes a standalone reconstruction and exhaustive finite symplectic verification of distance five and a basis-independent non-LC-CSS argument. This is supplementary computational evidence, not an official exact certificate; distance.P.confidence remains upper_bound. No circuit, layout or LER claim. AI tools: GPT-6 Astra and GPT-6.1 Sol with OpenAI Codex. See notes/16-2-5.md. Layout added 2026-12-01 by @MathysRennela: single-layer coordinates with interaction radius 3.6056 (research/local2d/layout_sweep.py, fold stage)."
+ },
+ "locality": {
+  "coordinates": [
+   [
+    3.0,
+    3.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    3.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    1.0,
+    0.0
+   ]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.6056,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py)"
+  }
  }
 }
