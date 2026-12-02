@@ -501,6 +501,7 @@
   "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 4.1232 (research/local2d/layout_sweep.py, fold stage).",
   "model": "Beam 1.0"
  },
+ "family": "generalized-bicycle",
  "circuit": {
   "d_circ": {
    "Z": {

@@ -2765,6 +2765,7 @@
   "model": "Claude Opus 5",
   "notes": "Same construction as the board's [[398,54,3]] at 7 patches per band: k = 12*7-6 = 78, the family's highest logical count and its final entry. The band-pitch threshold was never measured at d=3 (measured series: 6, 10, 12 at d=5,7,9); the flat-6 collapse cannot manifest at d=3 and the remaining failure modes are avoided by construction. Not equivalent to any board entry; mutually non-dominated with the rest of the family. Distance is a witness-backed upper bound from 20000 RIS trials per side, not a certified exact distance."
  },
+ "family": "other",
  "locality": {
   "coordinates": [
    [

@@ -117,12 +117,18 @@ def canonical(doc):
 
 
 def layoutless(codes_dir=CODES):
-    """Return [(slug, doc)] for every CSS entry with no layout, smallest n first."""
+    """Return [(slug, doc)] for every entry with no layout, smallest n first.
+
+    Both code types are placeable: the verifier measures a CSS entry's
+    interaction radius over its X and Z rows and a stabilizer entry's over the
+    qubit support of each generator, and `checks_of` reads the same supports,
+    so a layout is computed the same way either side of `code_type`.
+    """
     out = []
     for path in glob.glob(os.path.join(codes_dir, "*.json")):
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)
-        if doc.get("code_type") != "CSS" or doc.get("locality"):
+        if doc.get("code_type") not in ("CSS", "stabilizer") or doc.get("locality"):
             continue
         out.append((os.path.splitext(os.path.basename(path))[0], doc))
     out.sort(key=lambda sd: (sd[1]["n"], sd[0]))
@@ -178,7 +184,18 @@ def select(entries, *, last, entry_seconds, stages=STAGES, slugs=None, retry=Fal
 
 
 def checks_of(doc):
-    return [list(map(int, r)) for r in doc["checks"]["X"]] + [list(map(int, r)) for r in doc["checks"]["Z"]]
+    """The generator supports whose diameter the verifier measures.
+
+    An X and Z block for a CSS entry; for a stabilizer entry, the qubit
+    support of each generator (its X-union-Z), which is what
+    verify/qldpc_verify.py takes the interaction radius over.
+    """
+    checks = doc["checks"]
+    if "X" in checks and "Z" in checks:
+        return [list(map(int, r)) for r in checks["X"]] + [list(map(int, r)) for r in checks["Z"]]
+    if "S" in checks:
+        return [list(map(int, row.get("X", []) + row.get("Z", []))) for row in checks["S"]]
+    raise ValueError(f"unrecognised checks block for {doc.get('name')}")
 
 
 def honesty(coords):

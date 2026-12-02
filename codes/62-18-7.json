@@ -514,6 +514,7 @@
    "ris_trials_per_side": 10000000
   }
  },
+ "family": "generalized-bicycle",
  "circuit": {
   "d_circ": {
    "Z": {

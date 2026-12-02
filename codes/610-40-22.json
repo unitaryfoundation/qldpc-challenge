@@ -7110,5 +7110,5 @@
   "model": "Claude Opus 5.5",
   "notes": "Distance: d_X = d_Z = 22 exactly: d_P = 2 d_P(base) for P = X, Z by Lemma 4 of arXiv:2609.37231 (proof in the coordinates of this entry: Proposition 4 of amplified-and-folded-codes/README.md, github.com/TimoKellerMath/quantum-error-correction @ c203901854da), and d_X = d_Z = 11 for the base is certified in certs/126-20-11.json (tropidist b03ec2d4077f, level solver). Witnesses: u (x) (e_0 + e_1) for the witnesses u of codes/126-20-11.json. Filed as upper_bound with these witnesses: the board earns the exact tier only through certs/, and its certifiers do not reach d = 22 at k = 40. The construction and the base are published; at board commit 8042f9da no CSS entry dominates or equals this code in (n, k, d, w), and no entry has its n and k unless named here; checked, not equivalent to an existing entry. The board entry 610-40-20 has the same n, k and check weight and d <= 20 by its witness (it is the [[4,2,2]] amplification of 126-20-10, so d = 20 exactly by the same lemma and certs/126-20-10.json); 630-40-22 is the amplification of the same base with all 63 + 63 base rows, which this code shortens to n = 610 by leaving out dependent rows."
  },
- "family": "distance-amplified"
+ "family": "other"
 }

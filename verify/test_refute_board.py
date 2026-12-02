@@ -8,6 +8,9 @@ BUDGET Once the wall-clock budget is spent no new entry is opened; the report
        lists the unreached entries and the verdict is a failure (issue #2896),
        never a quiet partial pass.
 CLOSED A refuter error or a refutation fails the run, as before.
+WORDS  The gate's stabilizer-word check runs after the search on every entry,
+       replaces the search's result only with a lighter word, fails closed, and
+       never changes the recapture record, which stays the search's own result.
 SUMMARY The cross-shard summary passes only when the expected number of reports
        are present and each is complete with nothing refuted or errored.
 
@@ -191,6 +194,170 @@ def test_refuted_and_errored_fail_closed():
             "complete but dirty run fails",
             RB.verdict(rep) == (1, "FAIL: distance claims need review (see REFUTED/ERROR above)."),
         )
+
+
+def test_stabilizer_words_run_after_the_search_and_only_lower_it():
+    """WORDS: the word check runs after the refuter, only lowers its result, and fails closed.
+
+    The refuter and the check are stubs here, so no board entry is involved.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        paths = _board(tmp, ["50-2-9", "40-2-9", "30-2-9", "20-2-9", "10-2-9"])
+        order = []
+
+        def stub(doc, seed):
+            order.append(("search", doc["n"]))
+            if doc["n"] == 40:
+                return True, 5, {"X": [0, 1, 2, 3, 4]}, 100  # the search refutes at 5
+            if doc["n"] == 30:
+                return True, 4, {"X": [0, 1, 2, 3]}, 100  # the search refutes at 4
+            return False, None, None, 100
+
+        def words(doc):
+            order.append(("words", doc["n"]))
+            if doc["n"] == 50:
+                return True, 7, [1, 2, 3, 4, 5, 6, 7], 12  # the search found nothing
+            if doc["n"] == 40:
+                return True, 3, [1, 2, 3], 12  # lighter than the search's 5
+            if doc["n"] == 30:
+                return True, 4, [1, 2, 3, 4], 12  # not lighter than the search's 4
+            if doc["n"] == 20:
+                raise RuntimeError("boom")
+            return False, None, None, 0
+
+        lines = []
+        rep = RB.refute_paths(paths, 5, root=tmp, refute=stub, out=lines.append, words=words)
+        check(
+            "each entry is searched first and checked for words second",
+            order == [(kind, n) for n in (50, 40, 30, 20, 10) for kind in ("search", "words")],
+        )
+        check(
+            "a word refutes where the search found nothing, and replaces a heavier find, but not an equal one",
+            rep["refuted"]
+            == [
+                ["codes/50-2-9.json", 7, 9, [1, 2, 3, 4, 5, 6, 7]],
+                ["codes/40-2-9.json", 3, 9, [1, 2, 3]],
+                ["codes/30-2-9.json", 4, 9, {"X": [0, 1, 2, 3]}],
+            ],
+        )
+        check(
+            "the entries the word check decided are listed",
+            rep["by_stabilizer_word"] == ["codes/50-2-9.json", "codes/40-2-9.json"],
+        )
+        check(
+            "the log line says which mechanism",
+            [("(stabilizer word)" in ln) for ln in lines if ln.startswith("REFUTED")] == [True, True, False],
+        )
+        check(
+            "an error in the word check fails closed like a refuter error",
+            rep["errored"] == [["codes/20-2-9.json", "RuntimeError: boom"]] and rep["checked"] == 4,
+        )
+        check("the run fails", RB.verdict(rep)[0] == 1)
+
+        rep = RB.refute_paths(paths, 5, root=tmp, refute=lambda doc, seed: (False, None, None, 1), out=lambda s: None)
+        check(
+            "without a word check nothing is listed and the run is clean",
+            rep["by_stabilizer_word"] == [] and rep["checked"] == 5 and RB.verdict(rep)[0] == 0,
+        )
+
+
+def test_the_recapture_record_is_the_search_s_own_result():
+    """A word refutation is not written into the recapture record as a find of the search.
+
+    Issue #2897's records are grouped by the battery that ran.
+    """
+    steane = [[0, 1, 2, 3], [0, 1, 4, 5], [0, 2, 4, 6]]
+    with tempfile.TemporaryDirectory() as tmp:
+        os.makedirs(os.path.join(tmp, "codes"))
+        doc = {"n": 7, "k": 1, "code_type": "CSS", "checks": {"X": steane, "Z": steane}, "distance": {"d": 3}}
+        with open(os.path.join(tmp, "codes", "7-1-3.json"), "w") as f:
+            json.dump(doc, f)
+        log = os.path.join(tmp, "records.jsonl")
+
+        def stub(doc, seed, capture=None):
+            return False, None, None, 100
+
+        rep = RB.refute_paths(
+            RB.board_paths(tmp),
+            5,
+            root=tmp,
+            refute=stub,
+            out=lambda s: None,
+            recapture=log,
+            words=lambda doc: (True, 2, [0, 1], 3),
+        )
+        rec = json.loads(open(log).read().splitlines()[0])
+        check("the sweep reports the word", rep["refuted"] == [["codes/7-1-3.json", 2, 3, [0, 1]]])
+        check(
+            "the record keeps what the search found: nothing",
+            rep["recorded"] == 1 and rec["refuted"] is False and rec["d_found"] is None and rec["trials"] == 100,
+        )
+
+
+def test_the_real_word_check_refutes_a_deleted_qubit_code_in_the_sweep():
+    """End to end with the real check, on a code built from symbols.
+
+    A circulant GB parent with one qubit deleted and its checks dropped,
+    claimed at the parent's 40. The search is stubbed to find nothing, as
+    0.05 to 2 billion real trials did on the three board entries of this
+    shape.
+    """
+    import heuristic_distance as H
+    import numpy as np
+    from test_heuristic_distance import _A175, _B175, _L175, _deleted_qubit_code, _doc_of
+
+    HX, HZ = _deleted_qubit_code(_L175, _A175, _B175, 5)
+    n = HX.shape[1]
+    with tempfile.TemporaryDirectory() as tmp:
+        os.makedirs(os.path.join(tmp, "codes"))
+        with open(os.path.join(tmp, "codes", f"{n}-20-40.json"), "w") as f:
+            json.dump(_doc_of(HX, HZ, 40), f)
+        rep = RB.refute_paths(
+            RB.board_paths(tmp),
+            5,
+            root=tmp,
+            refute=lambda doc, seed: (False, None, None, 100),
+            out=lambda s: None,
+            words=H.stabilizer_word_refute,
+        )
+        check("refuted at check weight - 1", len(rep["refuted"]) == 1 and rep["refuted"][0][1:3] == [17, 40])
+        wit = rep["refuted"][0][3]
+        v = np.zeros(n, dtype=np.int8)
+        v[wit] = 1
+        check(
+            "the witness is a logical of one side on the entry's own matrices",
+            len(wit) == 17 and (H._valid_logical(v, HZ, HX) or H._valid_logical(v, HX, HZ)),
+        )
+
+
+def test_main_hands_the_sweep_the_gate_s_word_check():
+    import signal
+
+    import heuristic_distance as H
+
+    seen = {}
+    orig = RB.refute_paths
+    handlers = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGINT)}
+
+    def spy(paths, seed, **kw):
+        seen.update(kw)
+        return orig([], seed, **kw)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        _board(tmp, ["10-2-3"])
+        RB.refute_paths = spy
+        try:
+            for flags in ([], ["--deep"]):
+                seen.clear()
+                code = RB.main(["--root", tmp, "--scope", "all", "--seed", "1", *flags])
+                check(
+                    f"main {flags} passes heuristic_distance.stabilizer_word_refute",
+                    code == 0 and seen.get("words") is H.stabilizer_word_refute,
+                )
+        finally:
+            RB.refute_paths = orig
+            for sig, h in handlers.items():
+                signal.signal(sig, h)
 
 
 def test_summarize():
