@@ -1,0 +1,116 @@
+name: arxiv-watch-weekly
+
+# The literature watch, on a schedule (issue #7917). research/arxiv_watch.py
+# polls arXiv for papers whose abstracts carry a hard signal of a board-
+# relevant code and keeps research/literature/arxiv-ledger.jsonl as the dedup
+# state and review record. Nothing in it reasons about a paper: a screened-in
+# row is a paper for a reader, and a reader's verdict goes back into the ledger
+# with --review and --tried. This job runs the poll once a week, commits the
+# ledger it wrote, and keeps one tracking issue current with what the poll left
+# for a reader: screened-in papers with no verdict, verdicts a new version made
+# stale, and relevant papers whose mechanism nobody has tried here. The issue
+# is the hand-off to the ingestion loop in .agents/skills/literature-ingest.
+#
+# The poll goes through curl with a pause between requests and a backoff on
+# arXiv's 406 (research/literature/README.md, "Rate limits, and the 406"); on
+# a bad day that is minutes, not seconds, so the job gets half an hour. The
+# window is derived from the ledger, so a week the job missed widens the next
+# poll instead of leaving a hole.
+
+permissions:
+  contents: write
+  issues: write
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"      # every Monday 05:00 UTC, before the Monday sweeps
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "window in days; empty derives it from the ledger"
+        required: false
+        default: ""
+      pages:
+        description: "page cap per poll (100 entries a page)"
+        required: false
+        default: "10"
+
+concurrency:
+  group: arxiv-watch-weekly
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: poll arXiv
+        id: poll
+        env:
+          DAYS: ${{ inputs.days }}
+          PAGES: ${{ inputs.pages }}
+        run: |
+          set -uo pipefail
+          args=(--json --pages "${PAGES:-10}")
+          if [ -n "${DAYS:-}" ]; then args+=(--days "$DAYS"); fi
+          python3 research/arxiv_watch.py "${args[@]}" > "$RUNNER_TEMP/poll.json" 2> "$RUNNER_TEMP/poll.err"
+          rc=$?
+          { echo "## arXiv watch"; echo; echo '```'; cat "$RUNNER_TEMP/poll.err"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit $rc
+      - name: write the tracking-issue body
+        id: report
+        if: always() && steps.poll.outputs.rc != ''
+        run: |
+          python3 research/literature/watch_report.py \
+            --poll "$RUNNER_TEMP/poll.json" --out "$RUNNER_TEMP/body.md" \
+            --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: commit the ledger
+        if: always() && steps.poll.outputs.rc == '0'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/literature/arxiv-ledger.jsonl
+          if git diff --cached --quiet; then
+            echo "the poll changed nothing in the ledger"; exit 0
+          fi
+          added=$(git diff --cached --numstat | awk '{print $1}')
+          git commit -m "Weekly arXiv watch: $added ledger rows written [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo "pushed on attempt $attempt"; exit 0
+            fi
+            echo "push raced; rebasing and retrying ($attempt)"
+            git fetch origin main && git rebase origin/main || exit 1
+          done
+          echo "failed to push the ledger after 5 attempts"; exit 1
+      - name: keep the tracking issue current
+        if: always() && steps.report.outputs.clean != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TITLE: "Literature watch: papers awaiting triage and mechanisms untried (weekly)"
+          CLEAN: ${{ steps.report.outputs.clean }}
+          BACKLOG: ${{ steps.report.outputs.backlog }}
+        run: |
+          number=$(gh issue list --repo "$REPO" --state open --limit 50 \
+            --search "\"Literature watch\" in:title" --json number,title \
+            --jq 'first(.[] | select(.title == env.TITLE)) | .number // empty')
+          if [ "$CLEAN" != "true" ] && [ -s "$RUNNER_TEMP/body.md" ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --repo "$REPO" --body-file "$RUNNER_TEMP/body.md"
+              echo "updated #$number ($BACKLOG items)"
+            else
+              gh issue create --repo "$REPO" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+            fi
+          elif [ "$CLEAN" = "true" ] && [ -n "$number" ]; then
+            gh issue close "$number" --repo "$REPO" \
+              --comment "Nothing awaits a reader after the poll of $(date -u +%Y-%m-%d) (run ${{ github.run_id }}); closing until a poll leaves something."
+            echo "closed #$number"
+          else
+            echo "nothing to change"
+          fi
