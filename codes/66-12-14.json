@@ -2452,6 +2452,7 @@
   "model": "MiMo v2.6 Flash",
   "notes": "Not equivalent to any entry on the board: validate_candidate fingerprint and WL-signature dedup came back clean on 2026-09-27 against main@fc36aafe, and no committed entry is typed stabilizer to share the cell."
  },
+ "family": "other",
  "locality": {
   "coordinates": [
    [

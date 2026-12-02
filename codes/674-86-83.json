@@ -12361,5 +12361,6 @@
   "date": "2026-11-26",
   "novelty": "new_parameters",
   "notes": "Discovered via prime-circulant 1-block distance optimization and exact-gcd harvesting over Z_337. Tightened across 8,000,000 RIS-fast trials to d=90; backed by explicit weight-90 X and Z witnesses. Distance revision 2026-11-27 (witnesses by @FarLab): X side 90 -> 86 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 0), 1,536,504,794 trials on this side on an NVIDIA L40, seed 679013870); Z side 90 -> 83 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 0), 1,536,253,902 trials on this side on an NVIDIA L40, seed 1059587663)."
- }
+ },
+ "family": "generalized-bicycle"
 }

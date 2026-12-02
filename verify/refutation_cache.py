@@ -143,7 +143,8 @@ def store(cache_dir, doc_bytes, gate, hits, *, deep, accelerated, head_sha=None,
     rec = {
         "entry_version": ENTRY_VERSION,
         "gate": {k: v for k, v in gate.items() if k != "circuit"},
-        "hits": {m: [dh, list(wit)] for m, (dh, wit) in hits.items()},
+        # A stabilizer witness is a {"X", "Z"} dict; list() would keep only its keys.
+        "hits": {m: [dh, wit if isinstance(wit, dict) else list(wit)] for m, (dh, wit) in hits.items()},
         "head_sha": head_sha,
         "stored_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }

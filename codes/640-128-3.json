@@ -3395,5 +3395,6 @@
    "arXiv:2610.06820"
   ],
   "novelty": "known_parameters"
- }
+ },
+ "family": "lifted-product"
 }
