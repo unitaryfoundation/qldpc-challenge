@@ -447,16 +447,36 @@ imported from `verify/` (`_stabilizer_block_count`, `css_fingerprint`,
 `signature`) run against the gate's own board index, so they decide exactly what
 the gate decides and nothing the gate would not.
 
+**Reading the board from a script.** The board's structural pass is memoized per
+entry on disk, keyed by the entry's bytes and the validator closure, in the
+directory `QLDPC_BOARD_CACHE` names; the CLI, `prescreen.board_index`, the gate,
+and (since issue #7918) `cli/qldpc.py`'s `_load_board_entries` all default to the
+per-user directory `~/.cache/qldpc/boardcache` through
+`research/kit/board_memo.apply_default()`, so one machine pays the cold pass once
+(about 0.1 s per entry, serial; 421 s over 4,100 entries in `research/cost/cost_table.md`).
+A script that imports `verify/qldpc_verify.py` directly starts with the variable
+unset and falls back to `research/candidates/.boardcache` inside its checkout:
+call `board_memo.apply_default()` first, or point the variable at the shared
+directory, before `board_reports()`. An empty value turns the memo off, which is
+what the test suite sets.
+
 **Check a sampler's reach before you sweep it.** Each of the four samplers above carries its
 ceiling at the end of its docstring, and the binding one is usually the *check weight*, not `n`.
 Measured over 3000 draws each at their defaults:
 
-| sampler | max `n` | max check weight |
-|---|---|---|
-| `sample_bb` | 240 | 6 |
-| `sample_dihedral` | 320 | 8 |
-| `sample_metacyclic` | 320 | 8 |
-| `sample_kasai_affine` | 684 | 8 |
+| sampler | max `n` | max check weight | kept of 120 draws at `k >= 2` / `>= 4` / `>= 8` |
+|---|---|---|---|
+| `sample_bb` | 240 | 6 | 10 / 10 / 4 |
+| `sample_bbga` | 320 | 8 | 46 / 31 / 12 |
+| `sample_dihedral` | 320 | 8 | 120 / 64 / 12 |
+| `sample_metacyclic` | 320 | 8 | 120 / 68 / 19 |
+| `sample_kasai_affine` | 684 | 8 | 120 / 76 / 18 |
+
+The last column is the keep rate at the prepass's `--min-k`, measured at the
+defaults with seed 0 (issue #7918): the share of draws that reach the distance
+screen at all. A time-boxed sweep sizes `--num` as `screened_wanted / keep_rate`,
+and the sweep's own `rejected_k` tally is the rate the run saw. `sample_cyclic_gb`
+chooses `k` and keeps every draw.
 
 Every one of the board's 25 most efficient entries has a check weight of at least 12, and they sit
 at `n` between 630 and 682. So the sweep above — `sample_bb` at 250 trials — cannot reach the
