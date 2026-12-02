@@ -6992,92 +6992,54 @@
   ]
  },
  "distance": {
-  "d": 59,
+  "d": 20,
   "P": {
-   "value": 59,
+   "value": 20,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     2,
-     34,
-     53,
-     67,
-     85,
-     98,
-     144,
-     180,
-     207,
-     209,
-     242,
-     246,
-     271,
-     272,
-     299,
-     300,
-     348,
-     360,
-     382,
-     383,
-     396,
-     398,
-     440,
-     465,
-     487,
-     492,
-     536,
-     538,
-     549,
-     551,
-     569,
-     572
+     31,
+     32,
+     82,
+     96,
+     227,
+     239,
+     287,
+     289,
+     397,
+     408,
+     457,
+     473
     ],
     "Z": [
-     17,
-     20,
-     29,
-     79,
-     80,
-     111,
-     175,
-     199,
-     224,
-     239,
-     285,
-     286,
-     298,
-     330,
-     332,
-     363,
-     440,
-     441,
-     442,
-     445,
-     455,
-     456,
-     474,
-     475,
-     487,
-     504,
-     518,
-     519,
-     566,
-     569
+     18,
+     32,
+     82,
+     83,
+     113,
+     125,
+     160,
+     162,
+     397,
+     408,
+     429,
+     445
     ]
    },
    "witness_provenance": {
     "found_by": [
-     "@FarLab"
+     "@MicheldeMessieres"
     ],
-    "date": "2026-11-25",
-    "found_at_samples": 200108,
-    "tool": "verify/gf2_fast distance_rand_witness, pair depth 64",
+    "date": "2026-12-02",
+    "found_at_samples": 11177,
+    "tool": "qpstern (C++ Stern ISD), symplectic doubling shortened to blocks 0,1,2,4, l 16",
     "seeds": [
-     569299264
+     71070124
     ]
    }
   }
  },
- "name": "[[582,197,59]] reversing-fold CPM pair-partition, (J,L)=(4,12), P=97",
+ "name": "[[582,197,20]] reversing-fold CPM pair-partition, (J,L)=(4,12), P=97",
  "provenance": {
   "authors": [
    "@metaspartan"
@@ -7090,7 +7052,7 @@
   ],
   "date": "2026-11-24",
   "novelty": "new_parameters",
-  "notes": "Discovered by lifting the (J,L)=(4,12) reversing-fold CPM pair-partition linear system to prime P=97 (zero cyclic subcodes). Tightened via 330,000 C++ symplectic Stern ISD trials (15x10,000 4-block subcode + 120,000 block-biased + 60,000 uniform). Distance revision 2026-11-25 (witness by @FarLab): P side 67 -> 59 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 64), 200,108 trials per side, seed 569299264)."
+  "notes": "Discovered by lifting the (J,L)=(4,12) reversing-fold CPM pair-partition linear system to prime P=97 (zero cyclic subcodes). Tightened via 330,000 C++ symplectic Stern ISD trials (15x10,000 4-block subcode + 120,000 block-biased + 60,000 uniform). Distance revision 2026-11-25 (witness by @FarLab): P side 67 -> 59 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 64), 200,108 trials per side, seed 569299264). Distance revision 2026-12-02 (witnesses by @MicheldeMessieres): P side 59 -> 20 (Stern information-set decoding (our C++ qpstern, p 2, window 16) on the code's symplectic doubling shortened to the qubits of blocks 0, 1, 2 and 4 (97 qubits each), candidates scored by Pauli weight, 11,177 iterations, seed 71070124)."
  },
  "family": "pair-partition-cpm"
 }
