@@ -3,7 +3,7 @@
 Runs independent bounded, fixed-seed refutation searches -- python RIS
 (heuristic_distance) and,
 for frontier-advancing claims, a ~150x-deeper accelerated RIS pass (gf2_fast,
-built via `make fast`; capped at FAST_SECONDS wall-clock or its trial target,
+built via `make fast`; capped at fast_seconds_for(n) wall-clock or its trial target,
 whichever binds first, with the completed count in the receipt) whose finds
 only count after the pinned python stack
 validates the witness -- only on the code/example submissions changed in this
@@ -27,6 +27,14 @@ and in python otherwise, so the stage runs on every path; like stage 1, a
 validated hit settles the verdict and a miss proves nothing. The in-verifier
 quick pass and the weekly sweep run the same fold at a smaller budget
 through refute_check.
+
+Stage 0 is the stabilizer-word pass, heuristic_distance.stabilizer_word_refute:
+a block-cyclic code with a qubit deleted and the checks through it dropped
+has logicals of weight (check weight - 1), the dropped checks themselves.
+They are rebuilt from the surviving rows and proposed, without a search or
+a seed; like stages 1 and 1b, only a proposal the pinned python stack
+confirms counts, a validated hit settles the verdict, and a miss proves
+nothing.
 
 The gate prices the DIFF, not just the code (issue #654): each changed file
 is classified against its base-revision counterpart, because what changed
@@ -106,6 +114,23 @@ FAST_THREADS = 4
 # outgrows the CI job at n~900+. 90 min matches the blocklength cap: the hosted
 # runner reaches ~8M trials at n=1000 in about that long (CONTRIBUTING.md).
 FAST_SECONDS = 90 * 60.0
+# Above FAST_LARGE_N the 8M-trial target never completes inside FAST_SECONDS
+# on the runner (measured: 2.51M trials in the 90 minutes at n = 978, k = 163
+# on #7776; 3.1M at n = 996 on #7626; 3.5M at n = 668, k = 335 on #7436), so
+# the pass's depth there is a time budget whatever the constant says, and the
+# constant decides how long a large-n pull request waits. The pull-request
+# gate bounds it at FAST_SECONDS_LARGE; the depth those entries get comes from
+# refute-weekly.yml, which re-refutes every record with a fresh seed in
+# 300-minute shards once they land (issue #7799).
+FAST_LARGE_N = 600
+FAST_SECONDS_LARGE = 30 * 60.0
+
+
+def fast_seconds_for(n):
+    """Return the accelerated pass's wall cap for a code of blocklength ``n``."""
+    return FAST_SECONDS_LARGE if int(n) >= FAST_LARGE_N else FAST_SECONDS
+
+
 # Slices let the deadline be checked between accelerator calls. Sizes depend on
 # the target only (10k doubling to 200k, then flat), so the same seed replays
 # the same slices on any machine and a trimmed run is a prefix of the full one.
@@ -621,6 +646,12 @@ def _circuits_diffed(base, code_root, slug):
 SISYPHUS_MIN_SECONDS = 15.0
 SISYPHUS_MAX_SECONDS = 60.0
 SISYPHUS_LARGE_DEM = 50_000
+# The ramp from the minimum to the maximum below SISYPHUS_LARGE_DEM is a share
+# of this many mechanisms. It was the tier cap when the ramp was set, and it
+# stays at that value now that the cap is 300,000 (issue #7820), so raising
+# the cap released larger memories without shortening the proposer's time
+# on the small ones it already had.
+SISYPHUS_RAMP_MECHANISMS = 135_000
 SISYPHUS_GRACE = 120.0
 SISYPHUS_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sisyphus_propose.py")
 SISYPHUS_MARKER = "SISYPHUS_RESULT "
@@ -630,7 +661,7 @@ def _sisyphus_seconds(m):
     """Return the Sisyphus search limit, in seconds, for a DEM of m mechanisms."""
     if m >= SISYPHUS_LARGE_DEM:
         return SISYPHUS_MAX_SECONDS
-    share = max(0.0, m / MAX_DEM_MECHANISMS)
+    share = max(0.0, m / SISYPHUS_RAMP_MECHANISMS)
     return SISYPHUS_MIN_SECONDS + (SISYPHUS_MAX_SECONDS - SISYPHUS_MIN_SECONDS) * share
 
 
@@ -1204,6 +1235,27 @@ def main(argv):
                 print(f"note     {f}: a cached record did not re-validate; searching")
                 cached = None
 
+        # STAGE 0 -- stabilizer words of a deleted-qubit code
+        # (heuristic_distance.stabilizer_word_refute). A block-cyclic code
+        # with a qubit deleted and the checks through it dropped has logicals
+        # of weight (check weight - 1): each dropped check, cut down to the
+        # qubits that remain. No search and no seed: the dropped checks are
+        # rebuilt from the surviving rows and each is proposed as a word, in
+        # well under a second. Same soundness terms as stages 1 and 1b: a
+        # proposal counts only after the pinned python stack confirms it on
+        # the submitted matrices, a validated hit settles the verdict, and a
+        # miss proves nothing. A code that is not of this shape proposes
+        # nothing and is left out of the method list. Pure python, so it runs
+        # on every path.
+        stab_words = 0
+        stab_refuted = False
+        if cached is None:
+            wres = H.stabilizer_word_refute(doc)
+            stab_words = wres[3]
+            if stab_words:
+                results["stabilizer-word"] = wres
+                stab_refuted = wres[0]
+
         # STAGE 1 -- structure-aware pre-pass (issue #942). Cheapest mechanism
         # in the gate and, on the one family it applies to, by far the
         # strongest: it asks the accelerator whether H_X is [circ(a) | circ(b)]
@@ -1212,7 +1264,7 @@ def main(argv):
         # goes straight to stage 2, which is the ordinary path.
         struct_trials = 0
         struct_refuted = False
-        if GF is not None and cached is None:
+        if GF is not None and cached is None and not stab_refuted:
             st = STRUCT_TRIALS_DEEP if deep else STRUCT_TRIALS_STD
             sres = _structural_refute(doc, seed + 11, st)
             struct_trials = sres[3]
@@ -1249,7 +1301,7 @@ def main(argv):
         fold_searched = 0
         fold_trials = 0
         fold_refuted = False
-        if not struct_refuted and cached is None:
+        if not stab_refuted and not struct_refuted and cached is None:
             fold_trials, fold_seconds = (
                 (FOLD_TRIALS_DEEP, FOLD_SECONDS_DEEP) if deep else (FOLD_TRIALS_STD, FOLD_SECONDS_STD)
             )
@@ -1260,7 +1312,7 @@ def main(argv):
                 fold_refuted = fres[0]
             else:
                 fold_trials = 0
-        settled = struct_refuted or fold_refuted
+        settled = stab_refuted or struct_refuted or fold_refuted
         ftrials = ftarget = 0
         if not settled and cached is None:
             # two independent mechanisms; a hit from EITHER (any seed) refutes.
@@ -1278,7 +1330,7 @@ def main(argv):
             # fast pass missed.
             if GF is not None and deep:
                 ftarget = min(8_000_000, 150 * trials)
-                results["RIS-fast"] = _fast_refute(doc, seed + 7, ftarget, max_seconds=FAST_SECONDS)
+                results["RIS-fast"] = _fast_refute(doc, seed + 7, ftarget, max_seconds=fast_seconds_for(doc["n"]))
                 ftrials = results["RIS-fast"][3]  # trials actually searched
         hits = {m: (dh, wit) for m, (ref, dh, wit, _) in results.items() if ref}
         # Circuit tier (RFC 0001 step 6): entries shipping syndrome circuits
@@ -1288,7 +1340,13 @@ def main(argv):
         # logical refutes d. FAILS CLOSED: unreadable or over-cap artifacts
         # are a gate failure, never a silent pass.
         circ_hits, circ_notes, circ_failed = run_circuit_gate()
-        if struct_refuted:
+        if stab_refuted:
+            tag = (
+                f"stabilizer-word x {stab_words} candidates (refuted at stage 0; "
+                f"the general battery cannot change a validated refutation and "
+                f"was skipped)"
+            )
+        elif struct_refuted:
             tag = (
                 f"circulant-GB x {struct_trials} (refuted at stage 1; the "
                 f"general battery cannot change a validated refutation and "
@@ -1307,7 +1365,7 @@ def main(argv):
             if ftrials:
                 fast_tag = f" + fast x {ftrials}"
                 if ftrials < ftarget:
-                    fast_tag += f" of {ftarget} (wall-clock cap {FAST_SECONDS / 60:g} min reached)"
+                    fast_tag += f" of {ftarget} (wall-clock cap {fast_seconds_for(doc['n']) / 60:g} min reached)"
             tag = (
                 f"deep, {len(seeds)} RIS seeds x {trials} trials (<={budget:.0f}s each){fast_tag}"
                 if deep
@@ -1320,6 +1378,10 @@ def main(argv):
                 tag = f"orbit-fold x {fold_searched} @ {fold_trials} + " + tag
             if struct_trials:
                 tag = f"circulant-GB x {struct_trials} + " + tag
+        # Stage 0 ran first whenever it proposed anything, hit or miss, so a
+        # run that went on past it still shows it.
+        if stab_words and not stab_refuted:
+            tag = f"stabilizer-word x {stab_words} + " + tag
         tag += f"; diff: {cls}"
         gate = {
             "refuted": bool(hits or circ_hits),
@@ -1332,15 +1394,26 @@ def main(argv):
             # unless the wall-clock cap (fast_seconds) ended it first.
             "fast_trials": ftrials,
             "fast_target": ftarget,
-            "fast_seconds": FAST_SECONDS if ftrials else 0.0,
+            "fast_seconds": fast_seconds_for(doc["n"]) if ftrials else 0.0,
             "structural_trials": struct_trials,
             # Orbit partitions the fold pass searched (0: no symmetry found,
             # nothing ran) and its per-fold trial budget.
             "fold_partitions": fold_searched,
             "fold_trials": fold_trials,
+            # Candidate words the stabilizer-word stage proposed (0: the code
+            # is not a deleted-qubit code, nothing ran).
+            "stabilizer_words": stab_words,
             # Names the mechanism that ended the run early, so a receipt with a
             # short method list is self-explaining rather than looking truncated.
-            "short_circuited_by": ("circulant-GB" if struct_refuted else "orbit-fold" if fold_refuted else None),
+            "short_circuited_by": (
+                "stabilizer-word"
+                if stab_refuted
+                else "circulant-GB"
+                if struct_refuted
+                else "orbit-fold"
+                if fold_refuted
+                else None
+            ),
             "methods": list(results),
             "diff_class": cls,
             "diff_reason": why,

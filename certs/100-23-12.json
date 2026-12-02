@@ -1,25 +1,37 @@
 {
-  "d": 12,
-  "d_exact": false,
-  "d_lower": 9,
-  "encoding": "pauli-mechanisms",
-  "logical_classes": 23,
-  "name": "[[100,23,12]] reversing-fold CPM pair-partition, (J,L)=(4,10), P=20",
-  "sides": {
-    "P": {
-      "exact": false,
-      "note": "lower bound 9 after 2.0 s",
-      "proved_min": 9,
-      "secs": 2.0,
-      "status": "TIMEOUT",
-      "value": 12
-    }
-  },
-  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
-  "tlim_per_solve": 2.0,
-  "verification": {
-    "checks_sha256": "1667ca6c16b70fd42718de61a832bb5821bacd2bf10cda4d458b6e96a2b6813d",
-    "level": "solver",
-    "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ "d": 12,
+ "d_exact": true,
+ "d_lower": 12,
+ "name": "[[100,23,12]] reversing-fold CPM pair-partition, (J,L)=(4,10), P=20",
+ "sides": {
+  "P": {
+   "exact": true,
+   "lower_bound": 12,
+   "secs": 578.8,
+   "status": "UNSAT",
+   "upper_bound": 12,
+   "value": 12,
+   "witness": [
+    0,
+    1,
+    8,
+    18,
+    30,
+    32,
+    43,
+    50,
+    56,
+    67,
+    80,
+    93
+   ]
   }
+ },
+ "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 600.0,
+ "verification": {
+  "checks_sha256": "1667ca6c16b70fd42718de61a832bb5821bacd2bf10cda4d458b6e96a2b6813d",
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+ }
 }

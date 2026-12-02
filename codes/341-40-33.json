@@ -5583,5 +5583,6 @@
   "date": "2026-11-17",
   "model": "Beam 1.0",
   "notes": "Distance revision 2026-11-19 (witness by @FarLab): Z side 43 -> 33 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 202,706,100 trials on this side on an NVIDIA L40, seed 1905741702)."
- }
+ },
+ "family": "generalized-bicycle"
 }

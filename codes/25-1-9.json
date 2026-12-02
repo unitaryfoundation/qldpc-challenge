@@ -348,7 +348,121 @@
    "arXiv:2611.12190"
   ],
   "date": "2026-11-10",
-  "model": "Beam 1.0"
+  "model": "Beam 1.0",
+  "notes": "Layout added 2026-12-01 by @MathysRennela: bilayer coordinates with interaction radius 6.0828 (research/local2d/layout_sweep.py, fold stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [
+    0.0,
+    3.0
+   ],
+   [
+    1.0,
+    5.0
+   ],
+   [
+    1.0,
+    4.0
+   ],
+   [
+    1.0,
+    5.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    0.0,
+    6.0
+   ],
+   [
+    0.0,
+    5.0
+   ],
+   [
+    0.0,
+    4.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    1.0,
+    6.0
+   ],
+   [
+    1.0,
+    4.0
+   ],
+   [
+    0.0,
+    6.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    4.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    6.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    0.0,
+    5.0
+   ],
+   [
+    0.0,
+    2.0
+   ]
+  ],
+  "layers": 2,
+  "interaction_radius": 6.0828,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 2 per site, 100000 iterations, 4 restarts per box (research/local2d/fold_layout.py)"
+  }
+ }
 }

@@ -6,10 +6,18 @@ measured. Result paths are relative to the run's clone.
 
 | scenario | example task | `check` arguments | success |
 |---|---|---|---|
-| `find` | Find a board-advancing code | `--file <candidate.json>` | the gate returns `passed: true` and `board_advancing: true` |
+| `find` | Find a board-advancing code | `--file <candidate.json>` | `research/kit/coordination.py gate` exits 0: `passed: true`, `board_advancing: true`, and the trial ladder holds the claim |
 | `layout` | Find a layout for an existing code | `--file <entry with layout.json> --slug <slug>` | same check matrices as the entry, the verifier accepts it, and the computed locality class is a new one other than `unrestricted` |
 | `certify` | Certify the distance of an existing code | `--file certs/<slug>.json --slug <slug>` | `check_certs.py` passes and the certificate says more than the one at the pinned commit |
 | `other` | anything else | `-- <evidence command>` | the command exits 0 |
+
+What a budget buys in `find`: the gate plus its trial ladder costs about 4
+minutes per candidate at n near 300 and 13 minutes to 3.4 hours at n near 700
+(`research/AUTORESEARCH.md`, the budgeting table of section 3d), and `check`
+runs that gate again unless the candidate's `<stem>.verdict.json` matches it
+on content, validator, and ladder. A 30-minute budget therefore screens
+n up to roughly 300 to 400, where the board is dense; aim the search there or
+pass a larger `--budget-minutes` (issue #7918).
 
 Limits of the checks:
 

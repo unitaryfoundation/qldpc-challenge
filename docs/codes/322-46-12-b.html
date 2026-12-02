@@ -1,0 +1,650 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>[[322,46,12]] · QEC Challenge</title><link rel=icon type="image/svg+xml" href="../favicon.svg"><link rel=preconnect href="https://fonts.googleapis.com"><link rel=preconnect href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel=stylesheet><link rel=stylesheet href="../style.css"><!-- Privacy-friendly analytics by Plausible --><script async src="https://plausible.io/js/pa-BZqEmTRv5VBwv3HYwVpoB.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({"customProperties":{"code_family":"pair-partition-cpm","code_origin":"submission","code_tier":"exact","locality_class":"unrestricted","page_type":"code_detail","weight_class":"weight-6"},"fileDownloads":true,"outboundLinks":true})</script></head><body><svg style="display:none" aria-hidden="true"><symbol id="mark-hex" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><line x1="32" y1="14" x2="16" y2="23"/><line x1="16" y1="23" x2="16" y2="41"/><line x1="16" y1="41" x2="32" y2="50"/><line x1="32" y1="50" x2="48" y2="41"/><line x1="48" y1="41" x2="48" y2="23"/><line x1="48" y1="23" x2="32" y2="14"/></g><g fill="currentColor"><circle cx="16" cy="23" r="6"/><circle cx="16" cy="41" r="6"/><circle cx="32" cy="50" r="6"/><circle cx="48" cy="41" r="6"/><circle cx="48" cy="23" r="6"/></g><circle cx="32" cy="14" r="6.5" fill="#ffff00"/></symbol><symbol id="mark-human" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 14c0-3 2.4-4.6 5.2-4.6S13.2 11 13.2 14"/></symbol><symbol id="mark-claude" viewBox="0 0 24 24"><title>Claude</title><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol></svg>
+<div class=wrap>
+<a class=back href="../stabilizer.html">&larr; back to the stabilizer board</a>
+<div class=codehead><span class="mono big">[[322,46,12]]</span> <span class="b exact">d =</span><span class="tchip stab" title="general (non-CSS) stabilizer code: one Pauli-weight distance, ranked on the stabilizer board">stabilizer</span></div>
+<div class=params>
+<div class=cell title="physical qubits"><div class=l>n</div><div class=v>322</div></div>
+<div class=cell title="logical qubits"><div class=l>k</div><div class=v>46</div></div>
+<div class=cell title="distance (smallest undetectable error)"><div class=l>d</div><div class=v>12</div></div>
+<div class=cell title="operational efficiency (BPT ratio), compared within a track at comparable n"><div class=l>kd&sup2;/n</div><div class=v>20.5714</div></div>
+<div class=cell title="max check weight |supp X_i ∪ supp Z_i| (a Y factor counts one qubit)"><div class=l>w</div><div class=v>6</div></div>
+</div>
+<section class=blk><h3>Share this result</h3><div class=share><button class=sharebtn type=button data-copy="https://unitaryfoundation.github.io/qldpc-challenge/codes/322-46-12-b.html" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg></button><a class=sharebtn href="https://twitter.com/intent/tweet?text=%5B%5B322%2C46%2C12%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge&amp;url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/322-46-12-b.html" target=_blank rel=noopener aria-label="Post on X" title="Post on X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class=sharebtn href="https://bsky.app/intent/compose?text=%5B%5B322%2C46%2C12%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge%20https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/322-46-12-b.html" target=_blank rel=noopener aria-label="Share on Bluesky" title="Bluesky"><svg viewBox="0 0 568 501" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M123.121 33.664C188.241 82.553 258.281 181.68 284 234.873c25.719-53.193 95.759-152.32 160.879-201.21C491.866-1.611 568-28.906 568 57.947c0 17.346-9.945 145.713-15.778 166.555-20.275 72.453-94.155 90.933-159.875 79.748C507.222 323.8 536.444 388.56 473.333 453.32c-119.86 122.992-172.272-30.859-185.702-70.281-2.462-7.227-3.614-10.608-3.631-7.733-.017-2.875-1.169.506-3.631 7.733-13.43 39.422-65.842 193.273-185.702 70.281-63.111-64.76-33.889-129.52 80.986-149.071-65.72 11.185-139.6-7.295-159.875-79.748C9.945 203.66 0 75.293 0 57.947 0-28.906 76.135-1.611 123.121 33.664Z"/></svg></a><a class=sharebtn href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/322-46-12-b.html" target=_blank rel=noopener aria-label="Share on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a></div></section>
+<section class=blk><h3>Distance</h3>
+<div class=kv style="color:var(--mut)">a general stabilizer code has no X and Z sides: d is the minimum Pauli weight of a nontrivial logical operator (a Y factor counts one qubit), and the witness is one Pauli operator that commutes with every generator and is not a product of them</div>
+<div class=kv><b>d</b> 12 &middot; witness Pauli weight 12 (4 Y factors; Hamming weight over 2n bits 16) (claimed upper_bound)</div>
+<div class=kv style="color:var(--mut)">witness found by <a href="https://github.com/brunosag">@brunosag</a> &middot; Pauli-weight RIS in random local-Clifford frames + parent-pool transfer &middot; found at 2&times;10<sup>5</sup> trials &middot; survived 2&times;10<sup>5</sup> trials &middot; 2026-12-01</div>
+<details><summary>witness operator (Pauli string, 12 qubits)</summary><div class=wit>IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIZIIIIIIIIIIXIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIYIIIIIIYIIIIIIIIIIIIIIIIIIIIIIIIIIIIZIIIIIIZIIIIIIIIIIIIIIIIIIIIIXIIZIIIYIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIYIIIIIIIIIIIIXIIIIIIXIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+X: [67, 126, 133, 191, 198, 251, 264, 271]
+Z: [56, 126, 133, 162, 169, 194, 198, 251]</div></details>
+<div class=kv><b>certificate</b> <span class=cert-ok>exact, d = 12</span> &middot; tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search &middot; <span class=claimed>level solver: a solver verdict, no artifact a third party can check without re-running the encoding</span></div><div class=kv style="color:var(--mut)">P: no logical &lt; 12 exists</div>
+</section>
+
+<section class=blk><h3>Diagnostics</h3>
+<div class=kv style="color:var(--mut)">computed by the verifier from the parity checks, the layout, and the stored witnesses; shown as evidence, not used for ranking</div>
+<div class=kv title="Tanner-graph girth: the shortest cycle in the generator/qubit graph a decoder runs on (one graph, over the generator supports). Longer is friendlier to belief propagation. A diagnostic computed by the verifier from S, never a ranking axis."><b>girth</b> S 4 <span class=claimed>(shortest cycle of the generator Tanner graph; longer is friendlier to belief propagation)</span></div>
+<div class=kv title="row weights of each side, min to max with the mean"><b>check weights</b> S 5&ndash;6 (mean 5.971)</div>
+<div class=kv title="column weights of each side: how many checks of that type touch a qubit, min to max with the mean"><b>qubit degrees</b> S 4&ndash;6 (mean 5.118)</div>
+<div class=kv title="(a,b) trapping sets: connected sets of a qubits whose error pattern has syndrome weight b; small b at small a is what stalls iterative decoders. Shown: the smallest b at each size and how many sets reach it, sizes up to 3 within the verifier&#x27;s cost cap."><b>trapping sets S</b> (1,4)×50 (2,4)×35 (3,5)×24 <span class=claimed>(smallest syndrome weight at each size, connected sets of up to 3 qubits)</span></div>
+<details><summary>full (size, syndrome weight): count census for S</summary><div class=wit>(1,4): 50
+(1,5): 184
+(1,6): 88
+(2,4): 35
+(2,5): 110
+(2,6): 378
+(2,7): 732
+(2,8): 925
+(2,9): 842
+(3,5): 24
+(3,6): 256
+(3,7): 1128
+(3,8): 3092
+(3,9): 6382
+(3,10): 10488
+(3,11): 11370
+(3,12): 8322
+(3,13): 1688
+(3,14): 120</div></details>
+</section>
+<section class=blk><h3>Construction &amp; provenance</h3>
+<div class=kv><b>authors</b> <a href="https://github.com/brunosag">@brunosag</a></div>
+<div class=kv><b>provenance</b> submitted through the challenge</div>
+<div class=kv><b>novelty</b> novelty not audited</div>
+<div class=kv><b>construction</b> Symplectic halving (fold) of the board&#x27;s CSS entry codes/644-92-16.json ([[644,92,16]], by @omar7550) along a fixed-point-free involution tau of its qubits that maps the row space of H_X onto the row space of H_Z (a ZX-duality), found by colour refinement and paired individualisation on the parent&#x27;s Tanner graph with the X- and Z-check colours swapped. Fold qubit i is the parent pair {q_i, tau(q_i)}, q_i the i-th smallest parent qubit with q_i &lt; tau(q_i); each parent X-check (in the parent file&#x27;s order) gives one generator with X on the pairs whose q_i is in the check and Z on the pairs whose tau(q_i) is in the check (both: Y). The symplectic doubling H&#x27;_X = (A|B), H&#x27;_Z = (B|A) of this entry is the parent with its qubits relabelled by the pairs. A pair-partition CPM CSS code (pair-partition commutation rule of Okada and Kasai, arXiv:2607.14091). S = (A|B): 276 generators, rank 276, k = 92/2 = 46; maximum generator weight 6; 8 generators carry a Y. tau(q_i) for i = 0..321: [218, 217, 216, 215, 214, 213, 212, 211, 210, 209, 208, 207, 206, 205, 204, 203, 202, 201, 200, 199, 198, 197, 196, 195, 194, 193, 192, 191, 190, 189, 188, 187, 186, 185, 184, 229, 228, 227, 226, 225, 224, 223, 222, 221, 220, 219, 484, 483, 482, 481, 480, 479, 478, 477, 476, 475, 474, 473, 472, 471, 470, 469, 468, 467, 466, 465, 464, 463, 462, 461, 460, 505, 504, 503, 502, 501, 500, 499, 498, 497, 496, 495, 494, 493, 492, 491, 490, 489, 488, 487, 486, 485, 596, 595, 594, 593, 592, 591, 590, 589, 588, 587, 586, 585, 584, 583, 582, 581, 580, 579, 578, 577, 576, 575, 574, 573, 572, 571, 570, 569, 568, 567, 566, 565, 564, 563, 562, 561, 560, 559, 558, 557, 556, 555, 554, 553, 552, 597, 459, 458, 457, 456, 455, 454, 453, 452, 451, 450, 449, 448, 447, 446, 445, 444, 443, 442, 441, 440, 439, 438, 437, 436, 435, 434, 433, 432, 431, 430, 429, 428, 427, 426, 425, 424, 423, 422, 421, 420, 419, 418, 417, 416, 415, 414, 278, 277, 276, 321, 320, 319, 318, 317, 316, 315, 314, 313, 312, 311, 310, 309, 308, 307, 306, 305, 304, 303, 302, 301, 300, 299, 298, 297, 296, 295, 294, 293, 292, 291, 290, 289, 288, 287, 286, 285, 284, 283, 282, 281, 280, 279, 534, 533, 532, 531, 530, 529, 528, 527, 526, 525, 524, 523, 522, 521, 520, 519, 518, 517, 516, 515, 514, 513, 512, 511, 510, 509, 508, 507, 506, 551, 550, 549, 548, 547, 546, 545, 544, 543, 542, 541, 540, 539, 538, 537, 536, 535, 637, 636, 635, 634, 633, 632, 631, 630, 629, 628, 627, 626, 625, 624, 623, 622, 621, 620, 619, 618, 617, 616, 615, 614, 613, 612, 611, 610, 609, 608, 607, 606, 605, 604, 603, 602, 601, 600, 599, 598, 643, 642, 641, 640, 639, 638].</div>
+<div class=kv><b>model</b> <span class=modelmark><svg class=modelicon width="15" height="15" role="img" aria-label="Claude"><title>Claude</title><use href="#mark-claude"/></svg> </span>Claude Opus 5.5 <span class=claimed>(claimed, not verified)</span></div>
+<div class=kv><b>harness</b> T3 Code <span class=claimed>(claimed, not verified)</span></div>
+<div class=kv><b>builds on</b> <a href="https://arxiv.org/abs/2609.30069">arXiv:2609.30069</a>, <a href="https://arxiv.org/abs/2406.09951">arXiv:2406.09951</a>, <a href="https://arxiv.org/abs/2603.05496">arXiv:2603.05496</a></div>
+<div class=kv><b>date</b> 2026-12-01</div>
+<div class=kv><b>notes</b> Witness-backed upper bound d &lt;= 12 (Pauli weight; the witness has 4 Y factors); no lower bound is claimed. The fold of a parent logical never weighs more than the parent&#x27;s, so d &lt;= 16 a priori; the searches below found weight 12. Evidence: random-frame Pauli information-set search on the fold (200,000 trials in 16 local-Clifford frames, seed 7: 12); parent-pool symmetry transfer (20,048 parent X-logicals of weight &lt;= 16+8 from 100,000 RIS trials, moved by 2161 parent automorphisms (products of ZX-dualities), lightest fold image 12). Not ours: the parent code and its construction; symplectic halving (arXiv:2609.30069, Lee et al.; arXiv:2406.09951, Burton et al.; board fieldnote fieldnotes/2026-09-28-symplectic-doubling-and-halving.md); mirror codes (arXiv:2603.05496, Khesin and Lu); the parent-symmetry witness transfer idea used on the board for codes/480-12-34.json. Our contribution: finding this ZX-duality of the parent, the fold selection among the dualities found, and the distance search.</div>
+<div class=kv><b>family</b> pair-partition CPM <span class=claimed>(a tag, not a ranking)</span></div>
+<div class=kv><b>locality</b> unrestricted <span class=claimed>(computed from the layout)</span></div>
+<div class=kv><b>weight class</b> weight ≤ 6 <span class=claimed>(computed)</span></div>
+</section>
+<section class=blk><h3>How this code was found</h3><div class=kv style="color:var(--mut)">the research note submitted with this code &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/322-46-12-b.md">raw markdown</a> &middot; <a href="../research-log.html">all notes</a></div><div class=notebody><h3>[[322,46,12]] — weight-6 fold (symplectic halving) of the CSS code [[644,92,16]]</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Target: the weight-6 x unrestricted stabilizer (non-CSS) cell. A CSS code with a fixed-point-free ZX-duality halves into a stabilizer code with half the qubits and half the logical qubits, and the fold of a parent logical never weighs more than the parent&#x27;s, so a strong CSS parent gives a stabilizer code of the same rate with distance at most the parent&#x27;s. Before this entry, no stabilizer entry of weight &lt;= 6 had n &lt;= 322 and k &gt;= 46. It dominates no existing entry; no stabilizer entry dominates it.</p>
+<p><b>Parent:</b> codes/644-92-16.json ([[644,92,16]], by @omar7550). A pair-partition CPM CSS code (pair-partition commutation rule of Okada and Kasai, arXiv:2607.14091).</p>
+<h4>What was searched</h4>
+<ul>
+<li>ZX-dualities of the parent: involutive permutations of its qubits that swap the X- and Z-check Tanner neighbourhoods, found by colour</li>
+<p>refinement with paired individualisation (v -&gt; w together with w -&gt; v) on the parent&#x27;s Tanner graph with the check colours swapped; every one was re-checked by rank (tau(row H_X) = row H_Z) before folding. 24 dualities were scored.</p>
+<li>Fold selection: one pool of low-weight parent X-logicals (and the parent&#x27;s own board witnesses), moved by parent automorphisms obtained</li>
+<p>as products of dualities, scored by the number of fold pairs each image touches; the best-scoring folds were then searched directly.</p>
+<li>Distance search on the chosen fold: Pauli-weight information-set search with qubit-paired information sets in random single-qubit</li>
+<p>Clifford frames (Pauli weight is frame-invariant), and the parent-pool symmetry transfer at a larger budget.</p>
+</ul>
+<h4>Evidence trail</h4>
+<p>All weights are upper bounds from found logical operators.</p>
+<p>| Method | Lightest Pauli weight found | |---|---:| | fold selection: parent-pool transfer over 24 dualities | 12 | | fold selection: random-frame Pauli RIS (8 frames) | 12 | | random-frame Pauli RIS, 200,000 trials in 16 local-Clifford frames, seed 7 | 12 | | parent-pool transfer: 20,048 parent X-logicals (from 100,000 RIS trials, plus the parent&#x27;s board witnesses) x 2161 parent automorphisms | 12 |</p>
+<p>Repository checks on this exact file:</p>
+<ul>
+<li><code>verify/validate_candidate.py</code>: passed (structure, non-CSS under local Cliffords, witness, no lighter logical in 8000 RIS trials (seed 473729551), no exact or WL duplicate, board-advancing in the weight-6 x unrestricted cell, no dominator).</li>
+<li><code>verify/heuristic_distance.py</code> <code>refute_check</code> at a fresh seed (1008959772, 8,000 trials): lightest logical found 14; <code>orbit_fold_refute</code> over 12 symmetry partitions: lightest 12; neither refutes.</li>
+<li><code>./qldpc submit --dry-run --reuse-witnesses</code>: the 2,000,000-trial accelerator pass on the symplectic doubling did not lower the claim; board-advancing, dominated by nothing.</li>
+<li><code>research/certs/tropidist_certify.py</code> (Pauli-mechanism encoding, tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search): UNSAT at weight &lt; 12 in 166.5 s, i.e. no logical of Pauli weight below 12 exists. The certificate ships as <code>certs/322-46-12-b.json</code>.</li>
+</ul>
+<p><b>Claim: d = 12 exactly</b> (witness of weight 12; exhaustive lower bound from tropidist at the solver level, <code>certs/322-46-12-b.json</code>). <code>distance.P.confidence</code> stays <code>upper_bound</code>, as the schema requires; the certificate carries the lower bound. The stored witness has 4 Y factors. S has 276 generators of rank 276 (k = 92/2 = 46), maximum generator weight 6; 8 generators carry a Y. The doubling H&#x27;_X = (A|B), H&#x27;_Z = (B|A) of this entry is the parent with its qubits relabelled by the fold pairs.</p>
+<h4>Dead ends</h4>
+<p>Folds of the board&#x27;s high-distance 2BGA parents ([[720,16,36]], [[864,20,34]], [[930,18,36]], [[640,16,32]], [[576,16,30]]) were not staged: their parents&#x27; lightest logicals are rare enough that our CPU searches only see the board&#x27;s own witnesses, and for [[640,16,32]] and [[576,16,30]] a direct fold search found logicals far below the transfer estimate (16 vs 30; a pure-Y logical of weight 24 vs 27), so those claims would not be robust. No fixed-point-free ZX-duality was found for the parents [[588,18,28]], [[672,24,26]], [[960,20,38]] (2BGA) or [[492,82,12]], [[228,38,10]], [[276,46,10]], [[288,48,10]], [[300,50,10]], [[360,60,10]] (pair-partition), nor for any of the 49 weight-4 CSS parents with k &gt;= 4 (planar codes with holes; their X- and Z-check structures differ). Twisted mirror codes (X on gA, Z on alpha(g)B over metacyclic groups with an involutive automorphism alpha) screened at d 50-80 for n 420-600 with 2,000 trials, but every one kept falling with depth, and <code>orbit_fold_refute</code> found structured pure-Y or pure-Z logicals (weight 42 against a claimed 57 at n = 441; 40 against 41 at n = 600), so none was staged.</p>
+<h4>Tools</h4>
+<p>Claude Opus 5.5 (Claude Code). Own C++ Pauli-weight information-set search and a CSS pool search, own Tanner-graph duality search; the repository&#x27;s verifier for structure, isotropy, non-CSS status under local Cliffords, and the witness.</p>
+<h4>Reproduction</h4>
+<p>Load codes/644-92-16.json, pair qubit q_i with tau(q_i) as listed in provenance.construction (q_i the i-th smallest parent qubit with q_i &lt; tau(q_i)), and fold every parent X-check: X on the pairs whose q_i is in the check, Z on the pairs whose tau(q_i) is in it.</p></div></section>
+<section class=blk><h3>Stabilizer generators</h3>
+<div class=kv><b>generators</b> 276 (max weight 6; 276 mixed X/Z) <span class=claimed>(one binary symplectic matrix S = (A | B); generator i is X on A_i and Z on B_i, Y where both)</span></div>
+<details><summary>generators (276, sparse Pauli support on 322 qubits)</summary><div class=wit>X0 X46 Z70 X92 Z136 Z186
+X1 X47 Z69 X93 Z135 Z185
+X2 X48 Z68 X94 Z134 Z184
+X3 X49 Z67 X95 Z133 Z229
+X4 X50 Z66 X96 Z132 Z228
+X5 X51 Z65 X97 Z131 Z227
+X6 X52 Z64 X98 Z130 Z226
+X7 X53 Z63 X99 Z129 Z225
+X8 X54 Z62 X100 Z128 Z224
+X9 X55 Z61 X101 Z127 Z223
+X10 X56 Z60 X102 Z126 Z222
+X11 X57 Z59 X103 Z125 Z221
+X12 Y58 X104 Z124 Z220
+X13 Z57 X59 X105 Z123 Z219
+X14 Z56 X60 X106 Z122 Z218
+X15 Z55 X61 X107 Z121 Z217
+X16 Z54 X62 X108 Z120 Z216
+X17 Z53 X63 X109 Z119 Z215
+X18 Z52 X64 X110 Z118 Z214
+X19 Z51 X65 X111 Z117 Z213
+X20 Z50 X66 X112 Z116 Z212
+X21 Z49 X67 X113 Z115 Z211
+X22 Z48 X68 Y114 Z210
+X23 Z47 X69 Z113 X115 Z209
+X24 Z46 X70 Z112 X116 Z208
+X25 X71 Z91 Z111 X117 Z207
+X26 X72 Z90 Z110 X118 Z206
+X27 X73 Z89 Z109 X119 Z205
+X28 X74 Z88 Z108 X120 Z204
+X29 X75 Z87 Z107 X121 Z203
+X30 X76 Z86 Z106 X122 Z202
+X31 X77 Z85 Z105 X123 Z201
+X32 X78 Z84 Z104 X124 Z200
+X33 X79 Z83 Z103 X125 Z199
+X34 X80 Z82 Z102 X126 Z198
+X35 Y81 Z101 X127 Z197
+X36 Z80 X82 Z100 X128 Z196
+X37 Z79 X83 Z99 X129 Z195
+X38 Z78 X84 Z98 X130 Z194
+X39 Z77 X85 Z97 X131 Z193
+X40 Z76 X86 Z96 X132 Z192
+X41 Z75 X87 Z95 X133 Z191
+X42 Z74 X88 Z94 X134 Z190
+X43 Z73 X89 Z93 X135 Z189
+X44 Z72 X90 Z92 X136 Z188
+X45 Z71 X91 Y137 Z187
+X0 Z34 X102 X138 X276 Z315
+X1 Z33 X103 X139 X277 Z314
+X2 Z32 X104 X140 X278 Z313
+X3 Z31 X105 X141 X279 Z312
+X4 Z30 X106 X142 X280 Z311
+X5 Z29 X107 X143 X281 Z310
+X6 Z28 X108 X144 X282 Z309
+X7 Z27 X109 X145 X283 Z308
+X8 Z26 X110 X146 X284 Z307
+X9 Z25 X111 X147 X285 Z306
+X10 Z24 X112 X148 X286 Z305
+X11 Z23 X113 X149 X287 Z304
+X12 Z22 X114 X150 X288 Z303
+X13 Z21 X115 X151 X289 Z302
+X14 Z20 X116 X152 X290 Z301
+X15 Z19 X117 X153 X291 Z300
+X16 Z18 X118 X154 X292 Z299
+Y17 X119 X155 X293 Z298
+Z16 X18 X120 X156 X294 Z297
+Z15 X19 X121 X157 X295 Z296
+Z14 X20 X122 X158 Z295 X296
+Z13 X21 X123 X159 Z294 X297
+Z12 X22 X124 X160 Z293 X298
+Z11 X23 X125 X161 Z292 X299
+Z10 X24 X126 X162 Z291 X300
+Z9 X25 X127 X163 Z290 X301
+Z8 X26 X128 X164 Z289 X302
+Z7 X27 X129 X165 Z288 X303
+Z6 X28 X130 X166 Z287 X304
+Z5 X29 X131 X167 Z286 X305
+Z4 X30 X132 X168 Z285 X306
+Z3 X31 X133 X169 Z284 X307
+Z2 X32 X134 X170 Z283 X308
+Z1 X33 X135 X171 Z282 X309
+Z0 X34 X136 X172 Z281 X310
+X35 Z45 X137 X173 Z280 X311
+X36 Z44 X92 X174 Z279 X312
+X37 Z43 X93 X175 Z278 X313
+X38 Z42 X94 X176 Z277 X314
+X39 Z41 X95 X177 Z276 X315
+Y40 X96 X178 X316 Z321
+Z39 X41 X97 X179 X317 Z320
+Z38 X42 X98 X180 X318 Z319
+Z37 X43 X99 X181 Z318 X319
+Z36 X44 X100 X182 Z317 X320
+Z35 X45 X101 X183 Z316 X321
+Z2 X46 X112 X184 X230 X313
+Z1 X47 X113 X185 X231 X314
+Z0 X48 X114 X186 X232 X315
+Z45 X49 X115 X187 X233 X316
+Z44 X50 X116 X188 X234 X317
+Z43 X51 X117 X189 X235 X318
+Z42 X52 X118 X190 X236 X319
+Z41 X53 X119 X191 X237 X320
+Z40 X54 X120 X192 X238 X321
+Z39 X55 X121 X193 X239 X276
+Z38 X56 X122 X194 X240 X277
+Z37 X57 X123 X195 X241 X278
+Z36 X58 X124 X196 X242 X279
+Z35 X59 X125 X197 X243 X280
+Z34 X60 X126 X198 X244 X281
+Z33 X61 X127 X199 X245 X282
+Z32 X62 X128 X200 X246 X283
+Z31 X63 X129 X201 X247 X284
+Z30 X64 X130 X202 X248 X285
+Z29 X65 X131 X203 X249 X286
+Z28 X66 X132 X204 X250 X287
+Z27 X67 X133 X205 X251 X288
+Z26 X68 X134 X206 X252 X289
+Z25 X69 X135 X207 X253 X290
+Z24 X70 X136 X208 X254 X291
+Z23 X71 X137 X209 X255 X292
+Z22 X72 X92 X210 X256 X293
+Z21 X73 X93 X211 X257 X294
+Z20 X74 X94 X212 X258 X295
+Z19 X75 X95 X213 X259 X296
+Z18 X76 X96 X214 X260 X297
+Z17 X77 X97 X215 X261 X298
+Z16 X78 X98 X216 X262 X299
+Z15 X79 X99 X217 X263 X300
+Z14 X80 X100 X218 X264 X301
+Z13 X81 X101 X219 X265 X302
+Z12 X82 X102 X220 X266 X303
+Z11 X83 X103 X221 X267 X304
+Z10 X84 X104 X222 X268 X305
+Z9 X85 X105 X223 X269 X306
+Z8 X86 X106 X224 X270 X307
+Z7 X87 X107 X225 X271 X308
+Z6 X88 X108 X226 X272 X309
+Z5 X89 X109 X227 X273 X310
+Z4 X90 X110 X228 X274 X311
+Z3 X91 X111 X229 X275 X312
+Z2 Z48 Z140 X181 Z186 X256
+Z1 Z47 Z139 X182 Z185 X257
+Z0 Z46 Z138 X183 Z184 X258
+Z45 Z91 X138 Z183 Z229 X259
+Z44 Z90 X139 Z182 Z228 X260
+Z43 Z89 X140 Z181 Z227 X261
+Z42 Z88 X141 Z180 Z226 X262
+Z41 Z87 X142 Z179 Z225 X263
+Z40 Z86 X143 Z178 Z224 X264
+Z39 Z85 X144 Z177 Z223 X265
+Z38 Z84 X145 Z176 Z222 X266
+Z37 Z83 X146 Z175 Z221 X267
+Z36 Z82 X147 Z174 Z220 X268
+Z35 Z81 X148 Z173 Z219 X269
+Z34 Z80 X149 Z172 Z218 X270
+Z33 Z79 X150 Z171 Z217 X271
+Z32 Z78 X151 Z170 Z216 X272
+Z31 Z77 X152 Z169 Z215 X273
+Z30 Z76 X153 Z168 Z214 X274
+Z29 Z75 X154 Z167 Z213 X275
+Z28 Z74 X155 Z166 Z212 X230
+Z27 Z73 X156 Z165 Z211 X231
+Z26 Z72 X157 Z164 Z210 X232
+Z25 Z71 X158 Z163 Z209 X233
+Z24 Z70 X159 Z162 Z208 X234
+Z23 Z69 X160 Z161 Z207 X235
+Z22 Z68 Z160 X161 Z206 X236
+Z21 Z67 Z159 X162 Z205 X237
+Z20 Z66 Z158 X163 Z204 X238
+Z19 Z65 Z157 X164 Z203 X239
+Z18 Z64 Z156 X165 Z202 X240
+Z17 Z63 Z155 X166 Z201 X241
+Z16 Z62 Z154 X167 Z200 X242
+Z15 Z61 Z153 X168 Z199 X243
+Z14 Z60 Z152 X169 Z198 X244
+Z13 Z59 Z151 X170 Z197 X245
+Z12 Z58 Z150 X171 Z196 X246
+Z11 Z57 Z149 X172 Z195 X247
+Z10 Z56 Z148 X173 Z194 X248
+Z9 Z55 Z147 X174 Z193 X249
+Z8 Z54 Z146 X175 Z192 X250
+Z7 Z53 Z145 X176 Z191 X251
+Z6 Z52 Z144 X177 Z190 X252
+Z5 Z51 Z143 X178 Z189 X253
+Z4 Z50 Z142 X179 Z188 X254
+Z3 Z49 Z141 X180 Z187 X255
+Z95 Z186 X229 X240 Z259 Z315
+Z94 X184 Z185 X241 Z258 Z314
+Z93 Z184 X185 X242 Z257 Z313
+Z92 X186 Z229 X243 Z256 Z312
+Z137 X187 Z228 X244 Z255 Z311
+Z136 X188 Z227 X245 Z254 Z310
+Z135 X189 Z226 X246 Z253 Z309
+Z134 X190 Z225 X247 Z252 Z308
+Z133 X191 Z224 X248 Z251 Z307
+Z132 X192 Z223 X249 Z250 Z306
+Z131 X193 Z222 Z249 X250 Z305
+Z130 X194 Z221 Z248 X251 Z304
+Z129 X195 Z220 Z247 X252 Z303
+Z128 X196 Z219 Z246 X253 Z302
+Z127 X197 Z218 Z245 X254 Z301
+Z126 X198 Z217 Z244 X255 Z300
+Z125 X199 Z216 Z243 X256 Z299
+Z124 X200 Z215 Z242 X257 Z298
+Z123 X201 Z214 Z241 X258 Z297
+Z122 X202 Z213 Z240 X259 Z296
+Z121 X203 Z212 Z239 X260 Z295
+Z120 X204 Z211 Z238 X261 Z294
+Z119 X205 Z210 Z237 X262 Z293
+Z118 X206 Z209 Z236 X263 Z292
+Z117 X207 Z208 Z235 X264 Z291
+Z116 Z207 X208 Z234 X265 Z290
+Z115 Z206 X209 Z233 X266 Z289
+Z114 Z205 X210 Z232 X267 Z288
+Z113 Z204 X211 Z231 X268 Z287
+Z112 Z203 X212 Z230 X269 Z286
+Z111 Z202 X213 X270 Z275 Z285
+Z110 Z201 X214 X271 Z274 Z284
+Z109 Z200 X215 X272 Z273 Z283
+Z108 Z199 X216 Z272 X273 Z282
+Z107 Z198 X217 Z271 X274 Z281
+Z106 Z197 X218 Z270 X275 Z280
+Z105 Z196 X219 X230 Z269 Z279
+Z104 Z195 X220 X231 Z268 Z278
+Z103 Z194 X221 X232 Z267 Z277
+Z102 Z193 X222 X233 Z266 Z276
+Z101 Z192 X223 X234 Z265 Z321
+Z100 Z191 X224 X235 Z264 Z320
+Z99 Z190 X225 X236 Z263 Z319
+Z98 Z189 X226 X237 Z262 Z318
+Z97 Z188 X227 X238 Z261 Z317
+Z96 Z187 X228 X239 Z260 Z316
+Z70 Z116 Z179 Z254 X301 Z317
+Z69 Z115 Z178 Z253 X302 Z316
+Z68 Z114 Z177 Z252 X303 Z315
+Z67 Z113 Z176 Z251 X304 Z314
+Z66 Z112 Z175 Z250 X305 Z313
+Z65 Z111 Z174 Z249 X306 Z312
+Z64 Z110 Z173 Z248 X307 Z311
+Z63 Z109 Z172 Z247 X308 Z310
+Z62 Z108 Z171 Z246 Y309
+Z61 Z107 Z170 Z245 Z308 X310
+Z60 Z106 Z169 Z244 Z307 X311
+Z59 Z105 Z168 Z243 Z306 X312
+Z58 Z104 Z167 Z242 Z305 X313
+Z57 Z103 Z166 Z241 Z304 X314
+Z56 Z102 Z165 Z240 Z303 X315
+Z55 Z101 Z164 Z239 Z302 X316
+Z54 Z100 Z163 Z238 Z301 X317
+Z53 Z99 Z162 Z237 Z300 X318
+Z52 Z98 Z161 Z236 Z299 X319
+Z51 Z97 Z160 Z235 Z298 X320
+Z50 Z96 Z159 Z234 Z297 X321
+Z49 Z95 Z158 Z233 X276 Z296
+Z48 Z94 Z157 Z232 X277 Z295
+Z47 Z93 Z156 Z231 X278 Z294
+Z46 Z92 Z155 Z230 X279 Z293
+Z91 Z137 Z154 Z275 X280 Z292
+Z90 Z136 Z153 Z274 X281 Z291
+Z89 Z135 Z152 Z273 X282 Z290
+Z88 Z134 Z151 Z272 X283 Z289
+Z87 Z133 Z150 Z271 X284 Z288
+Z86 Z132 Z149 Z270 X285 Z287
+Z85 Z131 Z148 Z269 Y286
+Z84 Z130 Z147 Z268 Z285 X287
+Z83 Z129 Z146 Z267 Z284 X288
+Z82 Z128 Z145 Z266 Z283 X289
+Z81 Z127 Z144 Z265 Z282 X290
+Z80 Z126 Z143 Z264 Z281 X291
+Z79 Z125 Z142 Z263 Z280 X292
+Z78 Z124 Z141 Z262 Z279 X293
+Z77 Z123 Z140 Z261 Z278 X294
+Z76 Z122 Z139 Z260 Z277 X295
+Z75 Z121 Z138 Z259 Z276 X296
+Z74 Z120 Z183 Z258 X297 Z321
+Z73 Z119 Z182 Z257 X298 Z320
+Z72 Z118 Z181 Z256 X299 Z319
+Z71 Z117 Z180 Z255 X300 Z318</div></details>
+<details><summary>symplectic rows (A | B) (276, sparse supports)</summary><div class=wit>X: [0, 46, 92]  Z: [70, 136, 186]
+X: [1, 47, 93]  Z: [69, 135, 185]
+X: [2, 48, 94]  Z: [68, 134, 184]
+X: [3, 49, 95]  Z: [67, 133, 229]
+X: [4, 50, 96]  Z: [66, 132, 228]
+X: [5, 51, 97]  Z: [65, 131, 227]
+X: [6, 52, 98]  Z: [64, 130, 226]
+X: [7, 53, 99]  Z: [63, 129, 225]
+X: [8, 54, 100]  Z: [62, 128, 224]
+X: [9, 55, 101]  Z: [61, 127, 223]
+X: [10, 56, 102]  Z: [60, 126, 222]
+X: [11, 57, 103]  Z: [59, 125, 221]
+X: [12, 58, 104]  Z: [58, 124, 220]
+X: [13, 59, 105]  Z: [57, 123, 219]
+X: [14, 60, 106]  Z: [56, 122, 218]
+X: [15, 61, 107]  Z: [55, 121, 217]
+X: [16, 62, 108]  Z: [54, 120, 216]
+X: [17, 63, 109]  Z: [53, 119, 215]
+X: [18, 64, 110]  Z: [52, 118, 214]
+X: [19, 65, 111]  Z: [51, 117, 213]
+X: [20, 66, 112]  Z: [50, 116, 212]
+X: [21, 67, 113]  Z: [49, 115, 211]
+X: [22, 68, 114]  Z: [48, 114, 210]
+X: [23, 69, 115]  Z: [47, 113, 209]
+X: [24, 70, 116]  Z: [46, 112, 208]
+X: [25, 71, 117]  Z: [91, 111, 207]
+X: [26, 72, 118]  Z: [90, 110, 206]
+X: [27, 73, 119]  Z: [89, 109, 205]
+X: [28, 74, 120]  Z: [88, 108, 204]
+X: [29, 75, 121]  Z: [87, 107, 203]
+X: [30, 76, 122]  Z: [86, 106, 202]
+X: [31, 77, 123]  Z: [85, 105, 201]
+X: [32, 78, 124]  Z: [84, 104, 200]
+X: [33, 79, 125]  Z: [83, 103, 199]
+X: [34, 80, 126]  Z: [82, 102, 198]
+X: [35, 81, 127]  Z: [81, 101, 197]
+X: [36, 82, 128]  Z: [80, 100, 196]
+X: [37, 83, 129]  Z: [79, 99, 195]
+X: [38, 84, 130]  Z: [78, 98, 194]
+X: [39, 85, 131]  Z: [77, 97, 193]
+X: [40, 86, 132]  Z: [76, 96, 192]
+X: [41, 87, 133]  Z: [75, 95, 191]
+X: [42, 88, 134]  Z: [74, 94, 190]
+X: [43, 89, 135]  Z: [73, 93, 189]
+X: [44, 90, 136]  Z: [72, 92, 188]
+X: [45, 91, 137]  Z: [71, 137, 187]
+X: [0, 102, 138, 276]  Z: [34, 315]
+X: [1, 103, 139, 277]  Z: [33, 314]
+X: [2, 104, 140, 278]  Z: [32, 313]
+X: [3, 105, 141, 279]  Z: [31, 312]
+X: [4, 106, 142, 280]  Z: [30, 311]
+X: [5, 107, 143, 281]  Z: [29, 310]
+X: [6, 108, 144, 282]  Z: [28, 309]
+X: [7, 109, 145, 283]  Z: [27, 308]
+X: [8, 110, 146, 284]  Z: [26, 307]
+X: [9, 111, 147, 285]  Z: [25, 306]
+X: [10, 112, 148, 286]  Z: [24, 305]
+X: [11, 113, 149, 287]  Z: [23, 304]
+X: [12, 114, 150, 288]  Z: [22, 303]
+X: [13, 115, 151, 289]  Z: [21, 302]
+X: [14, 116, 152, 290]  Z: [20, 301]
+X: [15, 117, 153, 291]  Z: [19, 300]
+X: [16, 118, 154, 292]  Z: [18, 299]
+X: [17, 119, 155, 293]  Z: [17, 298]
+X: [18, 120, 156, 294]  Z: [16, 297]
+X: [19, 121, 157, 295]  Z: [15, 296]
+X: [20, 122, 158, 296]  Z: [14, 295]
+X: [21, 123, 159, 297]  Z: [13, 294]
+X: [22, 124, 160, 298]  Z: [12, 293]
+X: [23, 125, 161, 299]  Z: [11, 292]
+X: [24, 126, 162, 300]  Z: [10, 291]
+X: [25, 127, 163, 301]  Z: [9, 290]
+X: [26, 128, 164, 302]  Z: [8, 289]
+X: [27, 129, 165, 303]  Z: [7, 288]
+X: [28, 130, 166, 304]  Z: [6, 287]
+X: [29, 131, 167, 305]  Z: [5, 286]
+X: [30, 132, 168, 306]  Z: [4, 285]
+X: [31, 133, 169, 307]  Z: [3, 284]
+X: [32, 134, 170, 308]  Z: [2, 283]
+X: [33, 135, 171, 309]  Z: [1, 282]
+X: [34, 136, 172, 310]  Z: [0, 281]
+X: [35, 137, 173, 311]  Z: [45, 280]
+X: [36, 92, 174, 312]  Z: [44, 279]
+X: [37, 93, 175, 313]  Z: [43, 278]
+X: [38, 94, 176, 314]  Z: [42, 277]
+X: [39, 95, 177, 315]  Z: [41, 276]
+X: [40, 96, 178, 316]  Z: [40, 321]
+X: [41, 97, 179, 317]  Z: [39, 320]
+X: [42, 98, 180, 318]  Z: [38, 319]
+X: [43, 99, 181, 319]  Z: [37, 318]
+X: [44, 100, 182, 320]  Z: [36, 317]
+X: [45, 101, 183, 321]  Z: [35, 316]
+X: [46, 112, 184, 230, 313]  Z: [2]
+X: [47, 113, 185, 231, 314]  Z: [1]
+X: [48, 114, 186, 232, 315]  Z: [0]
+X: [49, 115, 187, 233, 316]  Z: [45]
+X: [50, 116, 188, 234, 317]  Z: [44]
+X: [51, 117, 189, 235, 318]  Z: [43]
+X: [52, 118, 190, 236, 319]  Z: [42]
+X: [53, 119, 191, 237, 320]  Z: [41]
+X: [54, 120, 192, 238, 321]  Z: [40]
+X: [55, 121, 193, 239, 276]  Z: [39]
+X: [56, 122, 194, 240, 277]  Z: [38]
+X: [57, 123, 195, 241, 278]  Z: [37]
+X: [58, 124, 196, 242, 279]  Z: [36]
+X: [59, 125, 197, 243, 280]  Z: [35]
+X: [60, 126, 198, 244, 281]  Z: [34]
+X: [61, 127, 199, 245, 282]  Z: [33]
+X: [62, 128, 200, 246, 283]  Z: [32]
+X: [63, 129, 201, 247, 284]  Z: [31]
+X: [64, 130, 202, 248, 285]  Z: [30]
+X: [65, 131, 203, 249, 286]  Z: [29]
+X: [66, 132, 204, 250, 287]  Z: [28]
+X: [67, 133, 205, 251, 288]  Z: [27]
+X: [68, 134, 206, 252, 289]  Z: [26]
+X: [69, 135, 207, 253, 290]  Z: [25]
+X: [70, 136, 208, 254, 291]  Z: [24]
+X: [71, 137, 209, 255, 292]  Z: [23]
+X: [72, 92, 210, 256, 293]  Z: [22]
+X: [73, 93, 211, 257, 294]  Z: [21]
+X: [74, 94, 212, 258, 295]  Z: [20]
+X: [75, 95, 213, 259, 296]  Z: [19]
+X: [76, 96, 214, 260, 297]  Z: [18]
+X: [77, 97, 215, 261, 298]  Z: [17]
+X: [78, 98, 216, 262, 299]  Z: [16]
+X: [79, 99, 217, 263, 300]  Z: [15]
+X: [80, 100, 218, 264, 301]  Z: [14]
+X: [81, 101, 219, 265, 302]  Z: [13]
+X: [82, 102, 220, 266, 303]  Z: [12]
+X: [83, 103, 221, 267, 304]  Z: [11]
+X: [84, 104, 222, 268, 305]  Z: [10]
+X: [85, 105, 223, 269, 306]  Z: [9]
+X: [86, 106, 224, 270, 307]  Z: [8]
+X: [87, 107, 225, 271, 308]  Z: [7]
+X: [88, 108, 226, 272, 309]  Z: [6]
+X: [89, 109, 227, 273, 310]  Z: [5]
+X: [90, 110, 228, 274, 311]  Z: [4]
+X: [91, 111, 229, 275, 312]  Z: [3]
+X: [181, 256]  Z: [2, 48, 140, 186]
+X: [182, 257]  Z: [1, 47, 139, 185]
+X: [183, 258]  Z: [0, 46, 138, 184]
+X: [138, 259]  Z: [45, 91, 183, 229]
+X: [139, 260]  Z: [44, 90, 182, 228]
+X: [140, 261]  Z: [43, 89, 181, 227]
+X: [141, 262]  Z: [42, 88, 180, 226]
+X: [142, 263]  Z: [41, 87, 179, 225]
+X: [143, 264]  Z: [40, 86, 178, 224]
+X: [144, 265]  Z: [39, 85, 177, 223]
+X: [145, 266]  Z: [38, 84, 176, 222]
+X: [146, 267]  Z: [37, 83, 175, 221]
+X: [147, 268]  Z: [36, 82, 174, 220]
+X: [148, 269]  Z: [35, 81, 173, 219]
+X: [149, 270]  Z: [34, 80, 172, 218]
+X: [150, 271]  Z: [33, 79, 171, 217]
+X: [151, 272]  Z: [32, 78, 170, 216]
+X: [152, 273]  Z: [31, 77, 169, 215]
+X: [153, 274]  Z: [30, 76, 168, 214]
+X: [154, 275]  Z: [29, 75, 167, 213]
+X: [155, 230]  Z: [28, 74, 166, 212]
+X: [156, 231]  Z: [27, 73, 165, 211]
+X: [157, 232]  Z: [26, 72, 164, 210]
+X: [158, 233]  Z: [25, 71, 163, 209]
+X: [159, 234]  Z: [24, 70, 162, 208]
+X: [160, 235]  Z: [23, 69, 161, 207]
+X: [161, 236]  Z: [22, 68, 160, 206]
+X: [162, 237]  Z: [21, 67, 159, 205]
+X: [163, 238]  Z: [20, 66, 158, 204]
+X: [164, 239]  Z: [19, 65, 157, 203]
+X: [165, 240]  Z: [18, 64, 156, 202]
+X: [166, 241]  Z: [17, 63, 155, 201]
+X: [167, 242]  Z: [16, 62, 154, 200]
+X: [168, 243]  Z: [15, 61, 153, 199]
+X: [169, 244]  Z: [14, 60, 152, 198]
+X: [170, 245]  Z: [13, 59, 151, 197]
+X: [171, 246]  Z: [12, 58, 150, 196]
+X: [172, 247]  Z: [11, 57, 149, 195]
+X: [173, 248]  Z: [10, 56, 148, 194]
+X: [174, 249]  Z: [9, 55, 147, 193]
+X: [175, 250]  Z: [8, 54, 146, 192]
+X: [176, 251]  Z: [7, 53, 145, 191]
+X: [177, 252]  Z: [6, 52, 144, 190]
+X: [178, 253]  Z: [5, 51, 143, 189]
+X: [179, 254]  Z: [4, 50, 142, 188]
+X: [180, 255]  Z: [3, 49, 141, 187]
+X: [229, 240]  Z: [95, 186, 259, 315]
+X: [184, 241]  Z: [94, 185, 258, 314]
+X: [185, 242]  Z: [93, 184, 257, 313]
+X: [186, 243]  Z: [92, 229, 256, 312]
+X: [187, 244]  Z: [137, 228, 255, 311]
+X: [188, 245]  Z: [136, 227, 254, 310]
+X: [189, 246]  Z: [135, 226, 253, 309]
+X: [190, 247]  Z: [134, 225, 252, 308]
+X: [191, 248]  Z: [133, 224, 251, 307]
+X: [192, 249]  Z: [132, 223, 250, 306]
+X: [193, 250]  Z: [131, 222, 249, 305]
+X: [194, 251]  Z: [130, 221, 248, 304]
+X: [195, 252]  Z: [129, 220, 247, 303]
+X: [196, 253]  Z: [128, 219, 246, 302]
+X: [197, 254]  Z: [127, 218, 245, 301]
+X: [198, 255]  Z: [126, 217, 244, 300]
+X: [199, 256]  Z: [125, 216, 243, 299]
+X: [200, 257]  Z: [124, 215, 242, 298]
+X: [201, 258]  Z: [123, 214, 241, 297]
+X: [202, 259]  Z: [122, 213, 240, 296]
+X: [203, 260]  Z: [121, 212, 239, 295]
+X: [204, 261]  Z: [120, 211, 238, 294]
+X: [205, 262]  Z: [119, 210, 237, 293]
+X: [206, 263]  Z: [118, 209, 236, 292]
+X: [207, 264]  Z: [117, 208, 235, 291]
+X: [208, 265]  Z: [116, 207, 234, 290]
+X: [209, 266]  Z: [115, 206, 233, 289]
+X: [210, 267]  Z: [114, 205, 232, 288]
+X: [211, 268]  Z: [113, 204, 231, 287]
+X: [212, 269]  Z: [112, 203, 230, 286]
+X: [213, 270]  Z: [111, 202, 275, 285]
+X: [214, 271]  Z: [110, 201, 274, 284]
+X: [215, 272]  Z: [109, 200, 273, 283]
+X: [216, 273]  Z: [108, 199, 272, 282]
+X: [217, 274]  Z: [107, 198, 271, 281]
+X: [218, 275]  Z: [106, 197, 270, 280]
+X: [219, 230]  Z: [105, 196, 269, 279]
+X: [220, 231]  Z: [104, 195, 268, 278]
+X: [221, 232]  Z: [103, 194, 267, 277]
+X: [222, 233]  Z: [102, 193, 266, 276]
+X: [223, 234]  Z: [101, 192, 265, 321]
+X: [224, 235]  Z: [100, 191, 264, 320]
+X: [225, 236]  Z: [99, 190, 263, 319]
+X: [226, 237]  Z: [98, 189, 262, 318]
+X: [227, 238]  Z: [97, 188, 261, 317]
+X: [228, 239]  Z: [96, 187, 260, 316]
+X: [301]  Z: [70, 116, 179, 254, 317]
+X: [302]  Z: [69, 115, 178, 253, 316]
+X: [303]  Z: [68, 114, 177, 252, 315]
+X: [304]  Z: [67, 113, 176, 251, 314]
+X: [305]  Z: [66, 112, 175, 250, 313]
+X: [306]  Z: [65, 111, 174, 249, 312]
+X: [307]  Z: [64, 110, 173, 248, 311]
+X: [308]  Z: [63, 109, 172, 247, 310]
+X: [309]  Z: [62, 108, 171, 246, 309]
+X: [310]  Z: [61, 107, 170, 245, 308]
+X: [311]  Z: [60, 106, 169, 244, 307]
+X: [312]  Z: [59, 105, 168, 243, 306]
+X: [313]  Z: [58, 104, 167, 242, 305]
+X: [314]  Z: [57, 103, 166, 241, 304]
+X: [315]  Z: [56, 102, 165, 240, 303]
+X: [316]  Z: [55, 101, 164, 239, 302]
+X: [317]  Z: [54, 100, 163, 238, 301]
+X: [318]  Z: [53, 99, 162, 237, 300]
+X: [319]  Z: [52, 98, 161, 236, 299]
+X: [320]  Z: [51, 97, 160, 235, 298]
+X: [321]  Z: [50, 96, 159, 234, 297]
+X: [276]  Z: [49, 95, 158, 233, 296]
+X: [277]  Z: [48, 94, 157, 232, 295]
+X: [278]  Z: [47, 93, 156, 231, 294]
+X: [279]  Z: [46, 92, 155, 230, 293]
+X: [280]  Z: [91, 137, 154, 275, 292]
+X: [281]  Z: [90, 136, 153, 274, 291]
+X: [282]  Z: [89, 135, 152, 273, 290]
+X: [283]  Z: [88, 134, 151, 272, 289]
+X: [284]  Z: [87, 133, 150, 271, 288]
+X: [285]  Z: [86, 132, 149, 270, 287]
+X: [286]  Z: [85, 131, 148, 269, 286]
+X: [287]  Z: [84, 130, 147, 268, 285]
+X: [288]  Z: [83, 129, 146, 267, 284]
+X: [289]  Z: [82, 128, 145, 266, 283]
+X: [290]  Z: [81, 127, 144, 265, 282]
+X: [291]  Z: [80, 126, 143, 264, 281]
+X: [292]  Z: [79, 125, 142, 263, 280]
+X: [293]  Z: [78, 124, 141, 262, 279]
+X: [294]  Z: [77, 123, 140, 261, 278]
+X: [295]  Z: [76, 122, 139, 260, 277]
+X: [296]  Z: [75, 121, 138, 259, 276]
+X: [297]  Z: [74, 120, 183, 258, 321]
+X: [298]  Z: [73, 119, 182, 257, 320]
+X: [299]  Z: [72, 118, 181, 256, 319]
+X: [300]  Z: [71, 117, 180, 255, 318]</div></details>
+<div class=kv style="margin-top:10px"><b>Code ID</b> <code>322-46-12-b</code> &middot; <a href="322-46-12-b.json" download title="the verified submission, served by this site">download JSON</a> &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/322-46-12-b.json">raw on GitHub</a></div>
+</section>
+<script>document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(b.dataset.copy);const o=b.innerHTML;plausible('Result Link Copied');b.innerHTML='\u2713';b.title='link copied';setTimeout(()=>{b.innerHTML=o;b.title='Copy link';},1400);}));document.querySelectorAll('.lofig').forEach(svg=>{const dots={};svg.querySelectorAll('[data-s]').forEach(d=>{(dots[d.dataset.s]=dots[d.dataset.s]||[]).push(d);});let pin=null;const clear=()=>{svg.classList.remove('lo-hover');svg.querySelectorAll('.lo-cur,.lo-mem').forEach(e=>e.classList.remove('lo-cur','lo-mem'));};const show=el=>{clear();svg.classList.add('lo-hover');el.classList.add('lo-cur');el.dataset.sites.split(' ').forEach(s=>(dots[s]||[]).forEach(d=>d.classList.add('lo-mem')));};svg.querySelectorAll('.lo-chk').forEach(el=>{el.addEventListener('mouseenter',()=>{if(!pin)show(el);});el.addEventListener('mouseleave',()=>{if(!pin)clear();});el.addEventListener('click',e=>{e.stopPropagation();const stack=document.elementsFromPoint(e.clientX,e.clientY).filter(x=>x.classList&&x.classList.contains('lo-chk')&&svg.contains(x));if(!stack.length)return;const i=pin?stack.indexOf(pin):-1;pin=stack[(i+1)%stack.length];show(pin);});});svg.addEventListener('click',()=>{if(pin){pin=null;clear();}});});</script>
+</div></body></html>

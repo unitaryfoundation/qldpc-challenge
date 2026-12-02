@@ -6,8 +6,12 @@ need when you need it rather than all of it up front.
 
 ## Two rules
 
-**No code is a "find" until `verify/validate_candidate.py` returns
-`passed: true` for it.** The surrogate ranks candidates cheaply; it never
+**No code is a "find" until `research/kit/coordination.py gate` exits 0 for
+it: `verify/validate_candidate.py` returns `passed: true` and the trial ladder
+the command runs afterwards finds nothing lighter than the claim.** The
+validator alone refutes only at its own default depth; a staged 684-qubit
+code passed it two minutes after the ladder had read its distance four below
+the claim (issue #7740). The surrogate ranks candidates cheaply; it never
 claims one. Never write your own distance check and never edit anything under
 `verify/` — CI pins its hashes. If you think the gate is wrong, stop and tell
 the human.
@@ -55,6 +59,29 @@ byte-identical copies and empty shelves, dry run unless `--apply` is given.
 ./qldpc negatives --family <your family> # why routes were closed, and what would reopen them
 ./qldpc targets --stale --compact        # which track cells are open, stalest first, three lines per cell
 ```
+
+`uv run --extra research` needs CPython 3.13 until `pycryptosat` ships wheels
+for 3.14. The repository pins 3.13 in `.python-version`, so a plain `uv run`
+picks it and no `--python` flag is needed; a machine without 3.13 installed
+gets it with `uv python install 3.13` (issue #7918).
+
+The first board load on a machine takes about five minutes at the current
+board size and prints progress on stderr; later loads take seconds, because
+the structural pass is memoized per user (issue #7691). If a `screen` or
+`gate` looks silent, it is that pass, not a hang.
+
+Reading the board from your own script: the structural pass is memoized per
+entry on disk, keyed by the entry's bytes and the validator closure, and the
+CLI, the kit's sweeps, and the gate share one per-user directory
+(`~/.cache/qldpc/boardcache`, or `$XDG_CACHE_HOME/qldpc/boardcache`) unless
+`QLDPC_BOARD_CACHE` names another; an empty value turns the memo off, which is
+the test suite's mode. A bare script that imports `verify/qldpc_verify.py` or
+`cli/qldpc.py` now gets the same default, so `import qldpc;
+qldpc._load_board_entries()` answers from the warm memo in seconds rather than
+paying a cold serial pass at about 0.1 s per entry into a directory inside the
+checkout (issue #7918). Setting the variable yourself, or calling
+`research/kit/board_memo.apply_default()` first, does the same for a script
+that reads the verifier directly.
 
 Run those four before the first sweep, not after it, and then read the
 `fieldnotes/` entries that touch your family: blocked routes and calibration
@@ -105,7 +132,8 @@ d = distance_rand(HX, HZ, trials=600)        # an upper bound, never a proof
 doc = make_submission(HX, HZ, name=f"[[72,12,{d}]] my BB code",
                       construction="Bivariate bicycle on Z_6 x Z_6.",
                       authors=["your-handle"], family="bivariate-bicycle",
-                      confidence="upper_bound")
+                      confidence="upper_bound")  # model="<name>" when a model
+                                                  # produced the code; never "human" for one
 path = unique_path(f"{staging_dir()}/72-12-6.json", doc)   # research/candidates/<run_id>/...
 save_submission(doc, path, spec=spec)        # a second [[72,12,6]] gets its own name;
 print(path)                                  # the recipe is kept beside the candidate
@@ -177,7 +205,12 @@ entry already beats is not packaged, and `research/board_bar.py` prints the
 same bar for one `(n, k, w)`; `--survivors-dir DIR` writes each survivor as
 it is admitted with its supports and its rebuild recipe
 (`rebuild.from_spec(spec)` rebuilds any record's code), so a sweep the
-deadline cuts keeps what it screened. Repeat until the budget is spent, then
+deadline cuts keeps what it screened. Each record also keeps the lightest
+logical the screen found as `witness` (its side, weight, and support, with
+the trials and the backend); package a survivor with
+`make_submission(HX, HZ, ..., witness=rec["witness"])` and that side is taken
+as found while only the other is searched, so the staged distance is never
+looser than the bound the sweep already held (issue #7740). Repeat until the budget is spent, then
 report the survivors with their honest labels: `upper_bound`, "advances this
 board cell", novelty unverified.
 
@@ -191,6 +224,17 @@ at all. Raise `weight=` or widen the ranges, prefer `sample_kasai_affine` for
 the frontier's band, and read [`AUTORESEARCH.md` section 3](AUTORESEARCH.md)
 ("Check a sampler's reach before you sweep it") for the table and the
 fieldnotes it points to.
+
+Size `--num` by the keep rate, not the draw count. The prepass drops a draw
+with `k` below `--min-k` before any distance is spent, and the samplers
+differ by an order of magnitude in how often a draw survives: at their
+defaults (seed 0, 120 draws) `sample_bb` keeps 10 at `k >= 2` and 4 at
+`k >= 8`, `sample_bbga` 46 and 12, `sample_dihedral` 120 and 12,
+`sample_metacyclic` 120 and 19, `sample_kasai_affine` 120 and 18, while
+`sample_cyclic_gb` chooses `k` and keeps every draw. So `sample_bb --num 400
+--min-k 2` screens about 30 codes, not 400; ask for
+`screened_wanted / keep_rate` draws, and read the sweep's `rejected_k` tally
+afterwards for the rate the run saw (issue #7918).
 
 ## Record what you screened
 

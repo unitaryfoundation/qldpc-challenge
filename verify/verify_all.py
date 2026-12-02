@@ -408,6 +408,7 @@ CIRCUIT_STACK = (
     "verify/build_receipt.py",
     "verify/circuit_tools.py",
     "verify/circuit_verify.py",
+    "verify/family_rules.py",
     "verify/gate_changed.py",
     "verify/gf2.py",
     "verify/heuristic_distance.py",

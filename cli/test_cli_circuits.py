@@ -39,7 +39,7 @@ def _no_board(monkeypatch):
 
 def test_dry_run_generates_and_verifies_circuits(npz, capsys, tmp_path):
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit", npz, "--authors", "@me", "--dry-run", "--out", out, *FAST])
+    rc = qldpc.main(["submit", npz, "--authors", "@me", "--dry-run", "--out", out, "--circuit", *FAST])
     assert rc == 0
     text = capsys.readouterr().out
     assert "schedule family: two-block interleaved" in text
@@ -52,7 +52,7 @@ def test_dry_run_generates_and_verifies_circuits(npz, capsys, tmp_path):
 
 def test_submit_writes_circuits_beside_the_code(npz, capsys, tmp_path):
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit", npz, "--authors", "@me", "--out", out, *FAST])
+    rc = qldpc.main(["submit", npz, "--authors", "@me", "--out", out, "--circuit", *FAST])
     assert rc == 0
     text = capsys.readouterr().out
     doc = json.load(open(os.path.join(out, "12-4-2.json")))
@@ -68,7 +68,7 @@ def test_submit_writes_circuits_beside_the_code(npz, capsys, tmp_path):
     # the PR steps stage the circuits with the code
     assert f"git add {out}/12-4-2.json {circuits_dir}" in text
     # a second run refuses to overwrite either artifact
-    rc = qldpc.main(["submit", npz, "--authors", "@me", "--out", out, *FAST])
+    rc = qldpc.main(["submit", npz, "--authors", "@me", "--out", out, "--circuit", *FAST])
     assert rc == 1
 
 
@@ -80,6 +80,20 @@ def test_no_circuit_opts_out(npz, capsys, tmp_path):
     assert "circuit" not in doc and doc["schema_version"] == "0.1"
     assert not os.path.exists(tmp_path / "circuits")
     assert "circuit tier" not in capsys.readouterr().out
+
+
+def test_the_code_tier_alone_is_the_default(npz, capsys, tmp_path):
+    out = str(tmp_path / "codes")
+    rc = qldpc.main(["submit", npz, "--authors", "@me", "--out", out, *FAST])
+    assert rc == 0
+    doc = json.load(open(os.path.join(out, "12-4-2.json")))
+    assert "circuit" not in doc and not os.path.exists(tmp_path / "circuits")
+
+
+def test_circuit_and_no_circuit_contradict(npz, capsys, tmp_path):
+    rc = qldpc.main(["submit", npz, "--authors", "@me", "--circuit", "--no-circuit", "--json", *FAST])
+    record = json.loads(capsys.readouterr().out)
+    assert rc == 2 and "contradict" in record["error"]["message"]
 
 
 def test_own_circuits_override_generation(npz, capsys, tmp_path):

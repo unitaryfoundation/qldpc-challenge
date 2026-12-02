@@ -11,6 +11,17 @@ This is the safety net for distance claims that never paid the per-PR gate
 (seeded baselines, direct commits, pre-gate codes) and for the back-catalogue as
 the refuter improves.
 
+Each entry also gets the gate's stabilizer-word check (stage 0 of
+gate_changed.py, ``heuristic_distance.stabilizer_word_refute``) after its
+search. It has no seed, so it adds no coverage from week to week; it is here
+for the same two cases as the paragraph above, an entry that reached main
+without the gate and a change to the check itself, which this sweep then
+carries to the whole back-catalogue. The search runs first and unchanged, and
+its recapture record is written from the search's own result, so the check
+never alters what the records say the search found. A word counts only after
+the check's own validation on the entry's matrices, and it replaces the
+search's result only when it is lighter.
+
 FAILS CLOSED: a code whose refuter ERRORS is reported as a failure (manual review
 needed), never silently skipped -- a broken check must not read as "all clear".
 A run that does not reach every entry it was given is a failure too (issue
@@ -124,9 +135,24 @@ def file_seed(seed, rel):
 
 
 def refute_paths(
-    paths, seed, max_seconds=None, root=ROOT, refute=H.refute_check, clock=time.time, out=print, recapture=None
+    paths,
+    seed,
+    max_seconds=None,
+    root=ROOT,
+    refute=H.refute_check,
+    clock=time.time,
+    out=print,
+    recapture=None,
+    words=None,
 ):
     """Run the refuter over ``paths`` and return the report.
+
+    ``words`` is the stabilizer-word check, ``doc -> (refuted, d_found,
+    witness, proposed)``; ``main`` passes ``H.stabilizer_word_refute`` and the
+    default runs none. It is called after the refuter on every entry, and its
+    word becomes the entry's result only when it is lighter than what the
+    refuter found. Such entries are also listed under ``by_stabilizer_word``.
+    If it raises, the entry is reported errored, as when the refuter raises.
 
     No new entry is opened once ``max_seconds`` of wall clock have passed; the
     rest are listed under ``unreached``. A SIGTERM or SIGINT raised as ``_Stopped``
@@ -145,6 +171,7 @@ def refute_paths(
         "checked": 0,
         "skipped": [],
         "refuted": [],
+        "by_stabilizer_word": [],
         "errored": [],
         "unreached": [],
         "stopped_by": None,
@@ -177,6 +204,7 @@ def refute_paths(
                     is_refuted, d_found, wit, trials = refute(doc, seed=fs)
                 else:
                     is_refuted, d_found, wit, trials = refute(doc, seed=fs, capture=cap)
+                wres = words(doc) if words is not None else None
             except _Stopped:
                 raise
             except Exception as e:  # FAIL CLOSED
@@ -202,10 +230,18 @@ def refute_paths(
                     ),
                 )
                 rep["recorded"] += 1
+            # The recapture record above is the search's own result. Only now
+            # may the stabilizer-word check replace it, and only with a
+            # lighter word.
+            via = ""
+            if wres is not None and wres[0] and (not is_refuted or wres[1] < d_found):
+                is_refuted, d_found, wit = True, wres[1], wres[2]
+                rep["by_stabilizer_word"].append(rel)
+                via = " (stabilizer word)"
             if is_refuted:
                 rep["refuted"].append([rel, d_found, doc["distance"]["d"], wit])
                 out(
-                    f"REFUTED  {rel}: found weight-{d_found} logical < claimed {doc['distance']['d']}\n"
+                    f"REFUTED  {rel}: found weight-{d_found} logical < claimed {doc['distance']['d']}{via}\n"
                     f"         witness = {wit}"
                 )
             else:
@@ -367,6 +403,7 @@ def main(argv):
         root=args.root,
         refute=refute,
         recapture=args.recapture,
+        words=H.stabilizer_word_refute,
     )
     rep["shard"] = args.shard
     rep["scope"] = args.scope

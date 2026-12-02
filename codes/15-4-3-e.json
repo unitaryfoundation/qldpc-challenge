@@ -170,8 +170,81 @@
   "origin": "submission",
   "date": "2026-11-19",
   "construction": "Symplectic multi-step move sequence on the stabilizer board entry codes/16-4-4-s.json ([[16,4,4]]): E-PEEL; peel qubit 5 with generator 1. Parent construction: Z4-invariant (quasi-cyclic) non-CSS stabilizer code: 16 qubits in 4 orbits of Z4 (qubit 4*b+g, b = orbit, g in Z4), 12 generators in 3 orbits of Z4 (each orbit = the 4 translates g -> g+t of one representative Pauli), every generator of weight <= 5. Found by a lazy SAT search over such codes (commutation encoded exactly; every nontrivial logical of weight < 4 found along the way is excluded togeth",
-  "notes": "Pauli-weight witness from a 1000-trial RIS screen; distance is an upper bound.",
+  "notes": "Pauli-weight witness from a 1000-trial RIS screen; distance is an upper bound. Layout added 2026-12-01 by @MathysRennela: single-layer coordinates with interaction radius 3.0 (research/local2d/layout_sweep.py, fold stage).",
   "model": "Beam 1.0"
  },
- "family": "other"
+ "family": "cyclic-stabilizer",
+ "locality": {
+  "coordinates": [
+   [
+    0.0,
+    3.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    3.0,
+    0.0
+   ]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.0,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.anneal on a 4 x 4 integer grid, 1 per site, seed 4, 250000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }

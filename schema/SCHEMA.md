@@ -170,7 +170,9 @@ Two principles drive the format:
     - `shots`, `failures`, `seed`: the measurement. The stim sampler is
       seeded, so (shots, seed, stim version) determine the sample; a shot
       fails when the point's decoder's predicted observable flips disagree
-      with the sampled ones. `failures >= 100` is the floor that matters:
+      with the sampled ones on any of the memory circuit's logical
+      observables (a block failure per shot, over the k logicals of the
+      protected basis). `failures >= 100` is the floor that matters:
       the tier exists to compare prefactors between schedules with equal
       d_circ, which differ by 1.2-2x, and 100 failures puts ~10% error on
       the claim so a factor-1.5 difference is resolvable. Better circuits
@@ -203,8 +205,19 @@ Two principles drive the format:
       literature; that offset is BP+OSD seeing hyperedges whole, not an
       error, and it is why the two curves are kept apart.
     - `ler_per_round`, `ci95`: the per-round rate via the parity-aware
-      conversion, and its Wilson 95% interval; both must recompute exactly
-      from `failures`/`shots`/`rounds`.
+      conversion, `p_shot = (1 - (1 - 2 p_round)^rounds) / 2` inverted for
+      `p_round` and clamped at `p_shot = 1/2`, and its Wilson 95% interval
+      mapped through the same inversion; both must recompute exactly from
+      `failures`/`shots`/`rounds`.
+    - `convention` (optional): the name of the failure event and the
+      per-round conversion above, `"v1"`, which is `CONVENTION` in
+      `verify/ler_tools.py` (issue #7904). Rates measured under different
+      definitions of either are not comparable, so the definition travels
+      with the point, with the verifier's report, and with the weekly
+      receipt. The measurement tools write it; a point without the field
+      predates it, was measured under the same `v1`, and is read as such;
+      the verifier refuses any other value. A change to either definition
+      is a new name here, not an edit of the arithmetic.
     - Verification (`verify/ler_verify.py`) re-measures with an independent
       seed and rejects a point outside sampling error. The replica is sized
       to discriminate (a target expected-failure count, not a fixed shot

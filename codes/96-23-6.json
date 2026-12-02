@@ -789,7 +789,7 @@
    "notes": "200 trials per side for each pilot trial; three candidates confirmed at 8000 per side; this candidate additionally searched at 100000 per side. All distances remain upper bounds."
   }
  },
- "family": "check-deletion",
+ "family": "generalized-bicycle",
  "locality": {
   "coordinates": [
    [

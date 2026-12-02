@@ -376,6 +376,7 @@
    "ris_trials_per_side": 10000000
   }
  },
+ "family": "2bga-coset",
  "locality": {
   "coordinates": [
    [

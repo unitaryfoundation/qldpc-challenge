@@ -137,77 +137,85 @@
   "origin": "submission",
   "date": "2026-09-06",
   "model": "GLM 5.3 Flash",
-  "notes": "Distinct construction among the [[16,4,4]] co-entries from the same campaign: different check matrix (fingerprint 3440fc480e2f), gate dedup passed. Checked against existing board entries at gate time; not equivalent to any of them. MILP-exact d=4 both sides (documented in the research note)."
+  "notes": "Distinct construction among the [[16,4,4]] co-entries from the same campaign: different check matrix (fingerprint 3440fc480e2f), gate dedup passed. Checked against existing board entries at gate time; not equivalent to any of them. MILP-exact d=4 both sides (documented in the research note). Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 3.1623 replaces the 1-layer, radius None layout contributed by unknown."
  },
  "family": "other",
  "locality": {
   "coordinates": [
    [
-    0.0,
-    0.0
-   ],
-   [
-    1.0,
-    0.0
-   ],
-   [
-    2.0,
-    0.0
-   ],
-   [
-    3.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0
-   ],
-   [
-    1.0,
-    1.0
-   ],
-   [
-    2.0,
-    1.0
-   ],
-   [
     3.0,
     1.0
    ],
    [
-    0.0,
-    2.0
-   ],
-   [
-    1.0,
-    2.0
-   ],
-   [
     2.0,
-    2.0
-   ],
-   [
-    3.0,
-    2.0
-   ],
-   [
-    0.0,
-    3.0
+    0.0
    ],
    [
     1.0,
     3.0
    ],
    [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    3.0,
+    3.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    3.0,
+    0.0
+   ],
+   [
     2.0,
     3.0
    ],
    [
-    3.0,
+    0.0,
+    2.0
+   ],
+   [
+    0.0,
     3.0
    ]
   ],
-  "layers": 1
+  "layers": 1,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py), annealed against the 4.0 single-layer cap"
+  }
  },
  "circuit": {
   "d_circ": {

@@ -142,10 +142,71 @@
    "arXiv:2601.15446 (literature check; see the note)"
   ],
   "novelty": "unknown",
-  "notes": "Distance: an exhaustive enumeration of every Pauli operator of weight 1 and 2 finds no nontrivial logical and no stabilizer element, and weight-3 logicals exist (36 of them, among them the stored witness), so d = 3 exactly for these generators; filed as an upper bound because the board's Pauli-weight certifier is not available yet. Not CSS under any single-qubit Clifford: checked by the verifier on the generators and, by two separate tests, on the whole stabilizer group. Same kd^2/n (2.25) as the published weight-4 [[8,2,3]] code of Cross and Vandeth (arXiv:2501.17447; on the board as the literature baseline codes/8-2-3.json), with one more logical qubit. Wei, Han, He, Li and Liu (arXiv:2601.19848, Table 2) list the lowest generator weight of a [[12,3,3]] stabilizer code as 4-5; these generators have weight 4. Literature novelty is not claimed.",
+  "notes": "Distance: an exhaustive enumeration of every Pauli operator of weight 1 and 2 finds no nontrivial logical and no stabilizer element, and weight-3 logicals exist (36 of them, among them the stored witness), so d = 3 exactly for these generators; filed as an upper bound because the board's Pauli-weight certifier is not available yet. Not CSS under any single-qubit Clifford: checked by the verifier on the generators and, by two separate tests, on the whole stabilizer group. Same kd^2/n (2.25) as the published weight-4 [[8,2,3]] code of Cross and Vandeth (arXiv:2501.17447; on the board as the literature baseline codes/8-2-3.json), with one more logical qubit. Wei, Han, He, Li and Liu (arXiv:2601.19848, Table 2) list the lowest generator weight of a [[12,3,3]] stabilizer code as 4-5; these generators have weight 4. Literature novelty is not claimed. Layout added 2026-12-01 by @MathysRennela: single-layer coordinates with interaction radius 2.2361 (research/local2d/layout_sweep.py, fold stage).",
   "search_budget": {
    "cpu_hours": 0.01
   }
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [
+    2.0,
+    3.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    1.0,
+    2.0
+   ]
+  ],
+  "layers": 1,
+  "interaction_radius": 2.2361,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.anneal on a 4 x 4 integer grid, 1 per site, seed 4, 250000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }

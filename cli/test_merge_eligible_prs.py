@@ -7,6 +7,7 @@ that comments are only ever posted in --merge mode.
 """
 
 from typing import Any
+from urllib.parse import parse_qs, urlparse
 
 from cli import merge_eligible_prs
 
@@ -53,6 +54,14 @@ def _successful_checks(head_sha="abc123"):
             "status": "completed",
             "conclusion": "success",
             "started_at": "2026-09-25T10:03:00Z",
+        },
+        {
+            "id": 5,
+            "name": "self-tests-summary",
+            "head_sha": head_sha,
+            "status": "completed",
+            "conclusion": "success",
+            "started_at": "2026-09-25T10:04:00Z",
         },
     ]
 
@@ -353,6 +362,7 @@ def test_checks_require_success_on_the_current_head():
     failures = merge_eligible_prs.check_failures(_successful_checks(), "new-sha")
     assert failures == [
         "missing verify check on current head",
+        "missing self-tests-summary check on current head",
         "missing prose check on current head",
         "missing codes-format check on current head",
         "missing ruff check on current head",
@@ -642,3 +652,43 @@ def test_a_refutation_that_appends_its_credit_to_notes_still_inherits_the_gap(mo
     result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
     assert result.eligible and result.metadata_errors == []
     assert result.inherited_gaps == [("codes/10-2-3.json", "missing or empty provenance.model")]
+
+
+def test_open_prs_are_requested_oldest_first(monkeypatch):
+    """GitHub defaults this list to newest first, so the queue order has to be asked for."""
+    endpoints = []
+    monkeypatch.setattr(merge_eligible_prs, "_api_json", lambda endpoint: endpoints.append(endpoint) or [])
+
+    assert merge_eligible_prs.list_open_prs("example/repo", "main") == []
+    assert len(endpoints) == 1
+    query = parse_qs(urlparse(endpoints[0]).query)
+    assert query["state"] == ["open"]
+    assert query["base"] == ["main"]
+    assert query["sort"] == ["created"]
+    assert query["direction"] == ["asc"]
+
+
+def test_merges_run_in_the_order_the_queue_was_fetched(monkeypatch):
+    """The longest-waiting PR is merged first: main must not re-sort what the list returned."""
+    older = {**_pr(), "number": 10, "title": "Opened first"}
+    newer = {**_pr(), "number": 20, "title": "Opened second", "head": {"sha": "def456"}}
+    open_prs = [older, newer]
+    by_number = {pr["number"]: pr for pr in open_prs}
+    merged: list[int] = []
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: open_prs)
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "evaluate_pr",
+        lambda _repo, pr, _base: merge_eligible_prs.Evaluation(
+            number=pr["number"],
+            title=pr["title"],
+            url="",
+            head_sha=pr["head"]["sha"],
+            eligible=True,
+        ),
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, number: by_number[number])
+    monkeypatch.setattr(merge_eligible_prs, "merge_pr", lambda _repo, number, _sha: merged.append(number))
+
+    assert merge_eligible_prs.main(["--merge"]) == 0
+    assert merged == [10, 20]

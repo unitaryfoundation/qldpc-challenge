@@ -27,10 +27,12 @@ so widen a sampler or aim at a cell before drawing thousands of candidates.
 ./qldpc submit code.npz --authors @yourhandle --json
 ```
 
-Dry runs and staging only: `--no-circuit --fast-trials 0` skips the circuit search and the accelerator tightening, so its witness comes from a shallow search. Do not file its output as a submission.
+`submit` files the code tier only by default; `--circuit` adds the circuit tier (about six minutes more per code); circuits can be added later.
+
+Dry runs and staging only: `--fast-trials 0` skips the accelerator tightening, so its witness comes from a shallow search. Do not file its output.
 
 ```bash
-./qldpc submit code.npz --authors @yourhandle --no-circuit --fast-trials 0 --dry-run --json
+./qldpc submit code.npz --authors @yourhandle --fast-trials 0 --dry-run --json
 ```
 
 ## Performance notes
@@ -41,7 +43,7 @@ Dry runs and staging only: `--no-circuit --fast-trials 0` skips the circuit sear
 - A full checkout is ~8 GB (mostly `circuits/`). Use the sparse checkout in
   AGENTS.md; the pre-commit hook needs the full tree (`.github/`) to run the
   validator-integrity check.
-- Machine mode: pass `--json`. Errors carry a `hint` with the exact rerun command.
+- CI's distance gate takes about 3 min at n < 300, 14 min at 300 to 600, and 31 min (up to 99) at n >= 600; the verify job's step summary prints your entry's band before the gate starts.
 
 `code.npz` holds `hx`, `hz` (dense 0/1 or scipy sparse). For stabilizer codes use key `s` (or `a`,`b`). The command computes n,k,d, finds the distance witness, runs the verifier, writes `codes/<n>-<k>-<d>.json`, drafts the PR body, and prints a JSON record on stdout (human prose on stderr).
 
@@ -55,7 +57,7 @@ Machine mode: always pass `--json`. Exit code 0 = success. On failure, `res.erro
 - `--construction "..."` — how it was built.
 - `--coords coords.npz --layers 2` — 2D layout (layers required with coords).
 - `--note-file note.md` — research note staged as `notes/<slug>.md` (10 KiB cap). If omitted, the CLI warns that no note was given and ships none; submissions should always pass one.
-- `--no-circuit` — skip the circuit tier (faster; code tier only).
+- `--circuit` — build and verify the circuit tier too (`--no-circuit` still means the default).
 - `--open-pr` — create branch, commit, push, open PR automatically.
 - `--base-ref origin/main` — independent PRs from one checkout.
 - `--slug 32-14-4-b` — suffixed slug when (n,k,d) collides with an existing entry; `--auto-slug` picks the next free one itself when the colliding code is a different code (a same-code collision is a revision and is checked as one).
@@ -86,8 +88,8 @@ check to run before opening the PR is CI's own battery on your entry:
 ```
 
 It prints how long the accelerated pass takes at your n first (minutes at n <= 300,
-CI's 90-minute cap near n = 1,000). `submit` already runs the gate's stage-1
-refuters (the circulant-GB pre-pass and the orbit fold) at CI's budget and lowers
+CI's 90-minute cap near n = 1,000). `submit` runs the gate's structural refuters
+(stabilizer words, the circulant-GB pre-pass, the orbit fold) at CI's budget and lowers
 the claim when they find a lighter logical; a search of your own is not a
 substitute for either, since 25 of the 26 outside submissions closed unmerged
 since October carried no line from `submit`'s search and most fell to CI's.

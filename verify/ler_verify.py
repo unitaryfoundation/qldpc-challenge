@@ -21,6 +21,14 @@ recipe at a different rate. The pre-0.5 form, one object at p = 0.001, is read
 as a one-point list and is still accepted on entries that declare schema 0.4
 or earlier.
 
+Checks, once per claim:
+  convention   every point names the failure event and the per-round
+               conversion this stack implements (ler_tools.CONVENTION), or
+               names nothing and is read under it; a point under another
+               convention is refused, because its rate is not comparable
+               with the board's and cannot be recomputed here (issue #7904).
+               The report states both definitions in `convention`.
+
 Checks, per basis:
   arithmetic   every point: p is on the grid, ler_per_round and ci95 recompute
                exactly from (failures, shots, rounds) via the pinned
@@ -324,6 +332,32 @@ def verify_ler(doc, circuits_dir, *, mode="gate", budget=None, seeds=None):
     n = doc["n"]
     if mode not in ("gate", "all"):
         raise ValueError("mode must be 'gate' or 'all'")
+
+    # -- convention: the failure event and the conversion the points were made under
+    report["convention"] = {
+        "id": lt.CONVENTION,
+        "failure_event": lt.CONVENTION_FAILURE_EVENT,
+        "per_round": lt.CONVENTION_PER_ROUND,
+    }
+    foreign = [
+        f"{side} p={q.get('p')}: convention={q.get('convention')!r}"
+        for side in ("X", "Z")
+        for q in points_of(ler.get(side))
+        if q.get("convention", lt.CONVENTION) != lt.CONVENTION
+    ]
+    unnamed = sum(1 for side in ("X", "Z") for q in points_of(ler.get(side)) if "convention" not in q)
+    record(
+        "ler_convention",
+        not foreign,
+        "; ".join(foreign) + f": this verifier implements {lt.CONVENTION!r} ({lt.CONVENTION_FAILURE_EVENT}; "
+        f"{lt.CONVENTION_PER_ROUND}); a rate under another convention is not comparable and is not recomputed here"
+        if foreign
+        else f"every point is under {lt.CONVENTION!r}"
+        + (f" ({unnamed} point(s) name none and predate the field)" if unnamed else "")
+        + f": {lt.CONVENTION_FAILURE_EVENT}; {lt.CONVENTION_PER_ROUND}",
+    )
+    if foreign:
+        return report
     if budget is None:
         budget = LER_SECONDS if mode == "gate" else REPLICATE_SECONDS
     if seeds is None:

@@ -194,10 +194,87 @@
    "arXiv:2601.15446 (literature check; see the note)"
   ],
   "novelty": "unknown",
-  "notes": "Distance: an exhaustive enumeration of every Pauli operator of weight 1, 2 and 3 finds no nontrivial logical, and weight-4 logicals exist (the stored witness), so d = 4 exactly for these generators; the SAT search reached the same exact value, and two further separate exhaustive programs agree. The board's Pauli-weight certifier is not available yet, so the claim is filed as an upper bound. The board's trusted gate (verify/validate_candidate.py) found no lighter logical in 3140 RIS trials (seed 1936550528), and the CI distance gate (verify/gate_changed.py, seed 1667834915) found none in 14 symmetry-orbit passes, 26920 deep RIS trials and 4038000 fast trials. Not CSS under any single-qubit Clifford: checked by the verifier on the generators and, by a separate linear-algebra test, on the whole stabilizer group. The board already has a CSS [[16,4,4]] of weight 6 (codes/16-4-4.json, @MathysRennela, found by locality-constrained SAT discovery); this is a different, non-CSS code, hence the -s slug. Literature check: we did not find a weight-5 [[16,4,4]] stabilizer code in Grassl's codetables.de (where the [[16,4]] optimum without a weight limit is d = 5, so d = 4 is not optimal there), in Wei, Han, He, Li and Liu (arXiv:2601.19848, tables n <= 12), in Wang, Liu, Li, Kubica and Gu (arXiv:2601.15446, whose [[16,4,4]] has weight 8) or in the EC Zoo (errorcorrectionzoo.org); literature novelty is not claimed.",
+  "notes": "Distance: an exhaustive enumeration of every Pauli operator of weight 1, 2 and 3 finds no nontrivial logical, and weight-4 logicals exist (the stored witness), so d = 4 exactly for these generators; the SAT search reached the same exact value, and two further separate exhaustive programs agree. The board's Pauli-weight certifier is not available yet, so the claim is filed as an upper bound. The board's trusted gate (verify/validate_candidate.py) found no lighter logical in 3140 RIS trials (seed 1936550528), and the CI distance gate (verify/gate_changed.py, seed 1667834915) found none in 14 symmetry-orbit passes, 26920 deep RIS trials and 4038000 fast trials. Not CSS under any single-qubit Clifford: checked by the verifier on the generators and, by a separate linear-algebra test, on the whole stabilizer group. The board already has a CSS [[16,4,4]] of weight 6 (codes/16-4-4.json, @MathysRennela, found by locality-constrained SAT discovery); this is a different, non-CSS code, hence the -s slug. Literature check: we did not find a weight-5 [[16,4,4]] stabilizer code in Grassl's codetables.de (where the [[16,4]] optimum without a weight limit is d = 5, so d = 4 is not optimal there), in Wei, Han, He, Li and Liu (arXiv:2601.19848, tables n <= 12), in Wang, Liu, Li, Kubica and Gu (arXiv:2601.15446, whose [[16,4,4]] has weight 8) or in the EC Zoo (errorcorrectionzoo.org); literature novelty is not claimed. Layout added 2026-12-01 by @MathysRennela: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage).",
   "search_budget": {
    "cpu_hours": 4.4
   }
  },
- "family": "other"
+ "family": "cyclic-stabilizer",
+ "locality": {
+  "coordinates": [
+   [
+    1.0,
+    1.0
+   ],
+   [
+    3.0,
+    0.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    3.0,
+    3.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    3.0,
+    1.0
+   ]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.anneal on a 4 x 4 integer grid, 1 per site, seed 4, 250000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }

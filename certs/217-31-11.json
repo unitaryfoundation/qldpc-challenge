@@ -1,0 +1,25 @@
+{
+  "d": 11,
+  "d_exact": true,
+  "d_lower": 11,
+  "encoding": "pauli-mechanisms",
+  "logical_classes": 31,
+  "name": "[[217,31,11]] weight-6 fold of the CSS code [[434,62,13]]",
+  "sides": {
+    "P": {
+      "exact": true,
+      "note": "no logical < 11 exists",
+      "proved_min": 11,
+      "secs": 39.2,
+      "status": "UNSAT",
+      "value": 11
+    }
+  },
+  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+  "tlim_per_solve": 1500.0,
+  "verification": {
+    "checks_sha256": "3bd0107eaf6f2f268d8598b075dc9ee6c1624acd9058809a9a55d1913176cb2c",
+    "level": "solver",
+    "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+  }
+}

@@ -2665,39 +2665,48 @@
    ]
   },
   "Z": {
-   "value": 29,
+   "value": 27,
    "confidence": "upper_bound",
    "witness": [
-    6,
     11,
-    13,
-    26,
-    35,
-    39,
-    48,
-    65,
-    69,
-    97,
-    99,
+    12,
+    45,
+    64,
+    68,
+    83,
+    84,
+    103,
     104,
-    109,
-    127,
     148,
-    157,
-    158,
-    162,
+    151,
+    152,
+    155,
+    159,
+    163,
     175,
-    179,
-    189,
-    201,
-    218,
+    182,
+    192,
+    200,
+    208,
     219,
-    228,
-    229,
-    232,
-    240,
-    253
-   ]
+    230,
+    235,
+    238,
+    241,
+    253,
+    260
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@brunosag"
+    ],
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 4 workers, 30 s",
+    "seeds": [
+     12
+    ]
+   }
   }
  },
  "name": "[[262,2,27]] GB-CSS P=131",
@@ -2710,7 +2719,8 @@
   "references": [],
   "date": "2026-11-27",
   "novelty": "new_parameters",
-  "notes": "Generalized-bicycle CSS code from the PR 7367 alternating-sum telescoping family polynomials (k=2 family). Distance upper bound from verifier RIS+gate; witness retained.",
+  "notes": "Generalized-bicycle CSS code from the PR 7367 alternating-sum telescoping family polynomials (k=2 family). Distance upper bound from verifier RIS+gate; witness retained. Distance revision 2026-12-01 (witness by @brunosag): Z side 29 -> 27 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 4 workers, seed 12).",
   "model": "Beam 1.0"
- }
+ },
+ "family": "generalized-bicycle"
 }

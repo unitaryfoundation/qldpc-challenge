@@ -1,9 +1,10 @@
-"""submit runs the gate's stage 1 and `qldpc gate` runs CI's battery locally (issue #7688).
+"""submit runs the gate's structural stages and `qldpc gate` runs CI's battery locally (issue #7688).
 
 Of the 26 outside code submissions closed unmerged since 2026-10-01, 25 carried
 no line from submit's own search, and the one structural refutation among the
 audited five (#7291) came from a mechanism submit never ran. These tests pin
-the two additions: the stage-1 refuters lower a claim through the same
+the two additions: the structural refuters (the stabilizer-word check, the
+circulant-GB pre-pass and the orbit fold) lower a claim through the same
 validator the accelerator pass uses, and `gate` hands CI's script the same
 arguments CI does.
 """
@@ -50,9 +51,9 @@ def test_a_structural_find_lowers_the_claim_through_the_validator(monkeypatch, c
     assert dX == 3 and sorted(np.flatnonzero(witX).tolist()) == sorted(line) and dZ == 7
     assert wp_x["tool"] == "circulant-GB" and wp_x["found_at_samples"] == 400_000 and wp_x["found_by"] == ["@someone"]
     assert wp_z is None
-    assert a._structural_note == "gate stage 1: circulant-GB x 400,000"
+    assert a._structural_note == "gate structural stages: circulant-GB x 400,000"
     assert "circulant-GB tightened d_X to 3" in capsys.readouterr().out
-    assert "gate stage 1: circulant-GB x 400,000" in qldpc._depth_line(a)
+    assert "gate structural stages: circulant-GB x 400,000" in qldpc._depth_line(a)
 
 
 def test_a_proposal_that_is_not_a_logical_changes_nothing(monkeypatch):
@@ -61,7 +62,7 @@ def test_a_proposal_that_is_not_a_logical_changes_nothing(monkeypatch):
     a = _args()
     dX, witX, dZ, witZ, wp_x, wp_z = qldpc._structural_tighten(a, STEANE, STEANE, 1, 7, all7, 7, all7, None, None)
     assert (dX, dZ) == (7, 7) and wp_x is None and wp_z is None
-    assert a._structural_note == "gate stage 1: orbit-fold x 14"
+    assert a._structural_note == "gate structural stages: orbit-fold x 14"
 
 
 def test_no_applicable_structure_is_said_and_the_claim_stands(monkeypatch):
@@ -69,7 +70,7 @@ def test_no_applicable_structure_is_said_and_the_claim_stands(monkeypatch):
     all7 = np.ones(7, dtype=np.int8)
     a = _args()
     out = qldpc._structural_tighten(a, STEANE, STEANE, 1, 7, all7, 7, all7, None, None)
-    assert out[0] == 7 and out[2] == 7 and a._structural_note == "gate stage 1: no applicable structure"
+    assert out[0] == 7 and out[2] == 7 and a._structural_note == "gate structural stages: no applicable structure"
 
 
 def test_the_real_refuters_run_on_the_steane_code_and_find_nothing_lighter():
@@ -82,8 +83,71 @@ def test_the_real_refuters_run_on_the_steane_code_and_find_nothing_lighter():
         "distance": {"d": 3, "X": {"value": 3}, "Z": {"value": 3}},
     }
     ran = qldpc._structural_refuters(doc, 0)
-    assert all(tool in ("circulant-GB", "orbit-fold") for tool, *_ in ran)
+    assert all(tool in ("stabilizer-word", "circulant-GB", "orbit-fold") for tool, *_ in ran)
     assert all(d is None or d >= 3 for _, d, _w, _t in ran)
+
+
+def _deleted_qubit_code(L=175, a=(6, 38, 42, 60, 65, 89, 120), b=(3, 11, 15, 29, 46, 60, 64, 79, 82, 90, 91), q=5):
+    """Return a circulant GB code with qubit ``q`` deleted and every check through it dropped.
+
+    Each dropped check, cut down to the remaining qubits, is a logical of
+    weight (check weight - 1) = 17; the parent's lightest logicals weigh 40.
+    Built from symbols, not from a board file.
+    """
+
+    def circ(sym):
+        M = np.zeros((L, L), dtype=np.int8)
+        for i in range(L):
+            for e in sym:
+                M[i, (e + i) % L] = 1
+        return M
+
+    A, B = circ(a), circ(b)
+    HX, HZ = np.hstack([A, B]), np.hstack([B.T, A.T])
+    keep = [c for c in range(2 * L) if c != q]
+    return HX[HX[:, q] == 0][:, keep], HZ[HZ[:, q] == 0][:, keep]
+
+
+def test_submit_runs_the_stabilizer_word_check_first_and_it_lowers_the_claim(monkeypatch, capsys):
+    """The gate's stage 0 runs in submit too, so a deleted-qubit code is corrected before a PR is opened.
+
+    The other two mechanisms are stubbed to "does not apply" so the test
+    costs what stage 0 costs; the word itself comes from the real function
+    and is accepted only through the validator in ``_structural_tighten``.
+    """
+    import gate_changed as GC
+
+    monkeypatch.setattr(GC, "_structural_refute", lambda doc, seed, trials: (False, None, None, 0))
+    monkeypatch.setattr(hd, "orbit_fold_refute", lambda doc, **kw: (False, None, None, 0))
+    HX, HZ = _deleted_qubit_code()
+    n = HX.shape[1]
+    a = _args()
+    allq = np.ones(n, dtype=np.int8)  # stands in for the submitter's own witness at the over-stated claim
+    dX, witX, dZ, witZ, wp_x, wp_z = qldpc._structural_tighten(a, HX, HZ, 20, 40, allq, 40, allq, None, None)
+    assert min(dX, dZ) == 17
+    side, wit, wp = ("X", witX, wp_x) if dX == 17 else ("Z", witZ, wp_z)
+    assert int(wit.sum()) == 17 and wp["tool"] == "stabilizer-word" and wp["found_at_samples"] > 0
+    if side == "X":
+        assert hd._valid_logical(wit, HZ, HX)
+    else:
+        assert hd._valid_logical(wit, HX, HZ)
+    assert a._structural_note.startswith("gate structural stages: stabilizer-word x ")
+    assert f"stabilizer-word tightened d_{side} to 17" in capsys.readouterr().out
+
+
+def test_a_code_without_the_deleted_qubit_shape_leaves_the_stabilizer_word_check_out(monkeypatch):
+    import gate_changed as GC
+
+    monkeypatch.setattr(GC, "_structural_refute", lambda doc, seed, trials: (False, None, None, 0))
+    monkeypatch.setattr(hd, "orbit_fold_refute", lambda doc, **kw: (False, None, None, 0))
+    doc = {
+        "n": 7,
+        "k": 1,
+        "code_type": "CSS",
+        "checks": {"X": qldpc._supports(STEANE), "Z": qldpc._supports(STEANE)},
+        "distance": {"d": 3, "X": {"value": 3}, "Z": {"value": 3}},
+    }
+    assert qldpc._structural_refuters(doc, 0) == []
 
 
 def test_the_estimate_grows_with_n_and_is_capped_at_ci_wall_clock():

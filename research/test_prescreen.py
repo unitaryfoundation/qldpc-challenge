@@ -178,11 +178,16 @@ def test_make_submission_refuses_a_direct_sum():
         )
 
 
-def test_the_real_board_holds_the_quickstart_code():
+def test_the_real_board_holds_the_quickstart_code(board_memo):
     """Agree with QUICKSTART.md, which marks its [[72,12,6]] example `# gate: duplicate`.
 
-    The pre-check must say the same from the gate's own index.
+    The pre-check must say the same from the gate's own index. The index is
+    one structural pass over the committed board, so this test asks for the
+    session's memo (conftest.py's `board_memo`) and reads the pass another
+    test in its shard already paid for, instead of paying 350 s of its own
+    (issue #7801); run_tests.py keeps those files in one shard.
     """
+    P.board_index(refresh=True)  # the module memo may hold an index built before the memo was on
     assert P.board_match(*BB72)["exact"] == "72-12-6.json"
 
 

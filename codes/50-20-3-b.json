@@ -280,7 +280,7 @@
   "notes": "Phase 2 (bilayer) of the 2D-local SAT t=2+ campaign (issue #2024); instance b5_G15_w6_t2. Distance is an upper bound from the kit's RIS witness search at 20000 trials per side. The validator's dedup found no exact board duplicate but the same Weisfeiler-Lehman signature as codes/50-20-3.json, a layout-free check-deletion code in the unrestricted cell; this file may be that code up to a relabeling, and it enters the bilayer cell through its layout. Filed as 50-20-3-b to keep both files.",
   "model": "Claude Fable 5.1 (Claude Code)"
  },
- "family": "local-sat-css",
+ "family": "other",
  "locality": {
   "coordinates": [
    [

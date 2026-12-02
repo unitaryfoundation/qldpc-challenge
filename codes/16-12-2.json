@@ -1,0 +1,165 @@
+{
+ "schema_version": "0.2",
+ "name": "[[16,12,2]]",
+ "code_type": "CSS",
+ "n": 16,
+ "k": 12,
+ "checks": {
+  "X": [
+   [
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   [
+    0,
+    1,
+    2,
+    3
+   ]
+  ],
+  "Z": [
+   [
+    0,
+    1,
+    2,
+    3
+   ],
+   [
+    0,
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [
+    8,
+    15
+   ]
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [
+    8,
+    15
+   ]
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "contributed via qldpc submit",
+  "origin": "submission",
+  "date": "2026-12-01",
+  "model": "Beam 1.0",
+  "harness": "opencode",
+  "notes": "Layout added 2026-12-01 by @MathysRennela: bilayer coordinates with interaction radius 2.8285 (research/local2d/layout_sweep.py, fold stage)."
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    1.0,
+    2.0
+   ]
+  ],
+  "layers": 2,
+  "interaction_radius": 2.8285,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.anneal on a 3 x 3 integer grid, 2 per site, seed 3, 250000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
+}

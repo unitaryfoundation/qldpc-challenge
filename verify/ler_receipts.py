@@ -53,6 +53,7 @@ def make_receipt(slug, digest, report, *, head_sha=None, when=None):
     return {
         "receipt_version": RECEIPT_VERSION,
         "slug": slug,
+        "convention": lt.CONVENTION,
         "claim_digest": digest,
         "measured_at": when or datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "head_sha": head_sha,

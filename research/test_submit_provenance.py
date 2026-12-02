@@ -84,3 +84,38 @@ def test_the_verifier_accepts_the_block(code):
     rep = qldpc_verify.verify(doc, refute=False)
     assert rep["ok"], [c for c in rep["checks"] if not c["ok"]]
     assert isinstance(np.asarray(doc["distance"]["X"]["witness"]), np.ndarray)
+
+
+def test_the_model_that_produced_the_code_is_recorded_only_when_given(code):
+    assert "model" not in _doc(code)["provenance"]
+    doc = _doc(code, model="Claude Fable 5.1")
+    assert doc["provenance"]["model"] == "Claude Fable 5.1"
+    assert validate(doc) == []
+
+
+def test_a_screen_witness_is_taken_as_its_side_and_the_other_side_is_searched(code):
+    from surrogate import distance_rand_witness, validate_logical
+
+    HX, HZ = code
+    found = distance_rand_witness(HX, HZ, trials=300, seed=9)
+    assert found, "the screen found no logical on the test code"
+    rec = {
+        "side": found.side,
+        "weight": found.weight,
+        "support": list(found.support),
+        "trials": 300,
+        "tool": "research/kit/surrogate.distance_rand_witness[numpy]",
+    }
+    doc = _doc(code, witness=rec, trials=60)
+    side = doc["distance"][found.side]
+    assert side["witness"] == sorted(found.support) and side["value"] == found.weight
+    assert doc["distance"]["d"] <= found.weight
+    assert side["witness_provenance"]["found_at_samples"] == 300
+    assert side["witness_provenance"]["tool"] == rec["tool"]
+    other = doc["distance"]["Z" if found.side == "X" else "X"]
+    assert other["witness_provenance"]["found_at_samples"] == 60
+    assert other["witness_provenance"]["tool"] == "research/kit/surrogate.lightest_logical"
+    assert validate_logical(HX, HZ, found.side, side["value"], side["witness"])[0]
+    assert validate(doc) == []
+    # a no-logical witness is ignored and both sides are searched
+    assert validate(_doc(code, witness={"side": "", "weight": None, "support": []}, trials=60)) == []

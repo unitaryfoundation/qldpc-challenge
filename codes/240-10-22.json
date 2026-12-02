@@ -2502,6 +2502,7 @@
   "date": "2026-09-27",
   "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 7.0 (research/local2d/layout_sweep.py, tri stage)."
  },
+ "family": "bivariate-bicycle",
  "locality": {
   "coordinates": [
    [

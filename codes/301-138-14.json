@@ -5261,35 +5261,34 @@
    }
   },
   "Z": {
-   "value": 18,
+   "value": 14,
    "confidence": "upper_bound",
    "witness": [
+    0,
+    1,
     32,
-    37,
-    65,
-    68,
-    69,
-    72,
-    127,
-    139,
-    146,
-    186,
-    187,
-    192,
-    200,
-    204,
-    223,
-    231,
-    254,
-    259
+    36,
+    38,
+    90,
+    93,
+    99,
+    105,
+    156,
+    163,
+    181,
+    197,
+    251
    ],
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@brunosag"
     ],
-    "date": "2026-11-17",
-    "found_at_samples": 1000,
-    "tool": "gf2_fast"
+    "date": "2026-12-01",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 4 workers, 30 s",
+    "seeds": [
+     12
+    ]
    }
   }
  },
@@ -5300,6 +5299,8 @@
   "construction": "Generalized bicycle",
   "origin": "submission",
   "date": "2026-11-17",
-  "model": "Beam 1.0"
- }
+  "model": "Beam 1.0",
+  "notes": "Distance revision 2026-12-01 (witness by @brunosag): Z side 18 -> 14 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 4 workers, seed 12)."
+ },
+ "family": "generalized-bicycle"
 }

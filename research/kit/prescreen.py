@@ -63,6 +63,7 @@ import numpy as np
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, "..", "..", "verify"))
+import board_memo  # noqa: E402
 import frontier  # noqa: E402
 import qldpc_verify  # noqa: E402
 import validate_candidate  # noqa: E402
@@ -163,12 +164,23 @@ def board_index(*, refresh=False):
     per entry, built from ``validate_candidate._board_entries()``: each
     entry's own fingerprint and signature plus those of its local-Hadamard
     images, the sets the gate compares a candidate against. The underlying
-    scan is memoized on the board's bytes (and on disk under the gitignored
-    ``research/candidates/.boardcache``), so the first call in a process
-    costs what one gate run costs and later calls are free; this module
-    keeps the result for the process, and ``refresh=True`` rebuilds it.
+    scan is memoized on the board's bytes, in memory and on disk in the
+    per-user directory ``board_memo.apply_default`` names unless
+    ``QLDPC_BOARD_CACHE`` already says otherwise (issue #7740; the CLI applies
+    the same rule), so the first call on a machine costs what one gate run
+    costs and later calls are free; this module keeps the result for the
+    process, and ``refresh=True`` rebuilds it.
     """
     if "index" not in _CACHE or refresh:
+        board_memo.apply_default()
+        import time as _time
+
+        _t0 = _time.monotonic()
+        print(
+            "loading the board (structural verification pass over codes/)...",
+            file=sys.stderr,
+            flush=True,
+        )
         out = []
         for b in validate_candidate._board_entries():
             fps = {b.get("fingerprint")} | set(b.get("css_fingerprints") or [])
@@ -183,6 +195,11 @@ def board_index(*, refresh=False):
                     "signatures": sigs - {None},
                 }
             )
+        print(
+            f"loaded {len(out)} entries in {_time.monotonic() - _t0:.1f}s",
+            file=sys.stderr,
+            flush=True,
+        )
         _CACHE["index"] = out
     return _CACHE["index"]
 
@@ -505,13 +522,7 @@ def collisions_of(doc, *, report=None, rows=None, codes_dir=None):
             None,
         )
     same = [frontier.describe(b) for b in rows if (b["n"], b["k"], b["d"]) == (cand["n"], cand["k"], cand["d"])]
-    ties = [
-        frontier.describe(b)
-        for b in rows
-        if cand["w"] is not None
-        and frontier.in_cell(cand, b)
-        and (b["n"], b["k"], b["d"], b.get("w")) == (cand["n"], cand["k"], cand["d"], cand["w"])
-    ]
+    ties = frontier.ties(cand, rows) if cand.get("w") is not None else []
     return {"slug": slug, "slug_taken_by": taken_by, "suggested_slug": suggested, "same_parameters": same, "ties": ties}
 
 

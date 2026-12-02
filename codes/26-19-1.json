@@ -135,9 +135,126 @@
   "construction": "code-calculus PR #624 greedy weight-shed from 27-19-2 step 0",
   "references": [],
   "date": "2026-11-27",
-  "notes": "",
+  "notes": "Layout added 2026-12-01 by @MathysRennela: single-layer coordinates with interaction radius 3.6056 (research/local2d/layout_sweep.py, fold stage).",
   "model": "Beam 1.0",
   "harness": "opencode"
  },
- "family": "code-calculus"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [
+    4.0,
+    0.0
+   ],
+   [
+    4.0,
+    3.0
+   ],
+   [
+    6.0,
+    1.0
+   ],
+   [
+    6.0,
+    3.0
+   ],
+   [
+    6.0,
+    2.0
+   ],
+   [
+    4.0,
+    1.0
+   ],
+   [
+    5.0,
+    3.0
+   ],
+   [
+    4.0,
+    2.0
+   ],
+   [
+    5.0,
+    2.0
+   ],
+   [
+    5.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    3.0,
+    0.0
+   ],
+   [
+    3.0,
+    3.0
+   ]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.6056,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py)"
+  }
+ }
 }

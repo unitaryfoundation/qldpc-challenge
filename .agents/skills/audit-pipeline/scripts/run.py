@@ -113,6 +113,15 @@ def load_run(run_id):
         return run, json.load(f)
 
 
+def read_json(path):
+    """Return the JSON document at ``path``, or None when it is missing or not JSON."""
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
 def write_json(path, doc):
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
@@ -360,6 +369,29 @@ def result_path(checkout, given):
     )
 
 
+def _reusable_verdict(checkout, path, verdict_file):
+    """Return a persisted verdict record only if its content, validator, and deep_verify match."""
+    record = read_json(verdict_file)
+    if not isinstance(record, dict):
+        return None
+    if (record.get("deep_verify") or {}).get("status") != "ran":
+        return None
+    kit_dir = os.path.join(checkout, "research", "kit")
+    try:
+        if kit_dir not in sys.path:
+            sys.path.insert(0, kit_dir)
+        import coordination
+        with open(path) as f:
+            doc = json.load(f)
+        if (record.get("recorded") or {}).get("content_digest") != coordination.content_digest(doc):
+            return None
+        if (record.get("validator") or {}).get("source_sha256") != coordination.validator_sha256():
+            return None
+    except Exception:
+        return None
+    return record
+
+
 def check(args):
     run, meta = load_run(args.run)
     checkout = os.path.join(run, "checkout")
@@ -400,25 +432,41 @@ def check(args):
     path = result_path(checkout, args.file)
 
     if scenario == "find":
-        event, output = logged(uv("run", "--extra", "research", "python", "verify/validate_candidate.py", path))
-        verdict = last_json(output) or {}
-        # The verdict the outcome was decided on, kept where the repo's own
-        # convention puts a gate verdict (issue #7693): beside the candidate as
-        # <stem>.verdict.json when the clone is writable there, and in the run
-        # directory either way.
-        if verdict:
-            write_json(os.path.join(run, "verdict.json"), verdict)
-            stem = path[:-5] if path.endswith(".json") else path
-            try:
-                write_json(stem + ".verdict.json", verdict)
-            except OSError:
-                pass
+        # The find is what the repository's own rule names (QUICKSTART.md,
+        # AUTORESEARCH.md): `coordination.py gate` exit 0, which runs
+        # verify/validate_candidate.py unchanged and then the trial ladder
+        # (2,000 to 2,000,000 trials) against the claim. The validator alone
+        # refutes only at its own default depth, and a run was scored a
+        # success on it two minutes after the ladder had already read the
+        # staged [[684,12,118]] as 114 (issue #7740). The gate writes its
+        # record beside the candidate as <stem>.verdict.json (the verdict plus
+        # `deep_verify` and `submittable`); a copy goes in the run directory.
+        stem = path[:-5] if path.endswith(".json") else path
+        verdict_file = stem + ".verdict.json"
+        record = _reusable_verdict(checkout, path, verdict_file)
+        reused_verdict = record is not None
+        if not reused_verdict:
+            event, output = logged(uv("run", "--extra", "research", "python", "research/kit/coordination.py", "gate", path))
+            verdict = last_json(output) or {}
+            record = read_json(verdict_file) or verdict
+            exit_code = event["exit"]
+        else:
+            verdict = record
+            exit_code = 0 if record.get("submittable", record.get("passed")) else 1
+        if record:
+            write_json(os.path.join(run, "verdict.json"), record)
         passed = verdict.get("passed") is True
         advancing = verdict.get("gates", {}).get("novelty", {}).get("board_advancing") is True
-        finish(
-            "success" if passed and advancing else "failure",
-            f"gate passed={passed}, board_advancing={advancing}",
-        )
+        held = exit_code == 0 and record.get("submittable", passed) is True
+        ladder = record.get("deep_verify") or {}
+        detail = f"gate passed={passed}, board_advancing={advancing}, ladder held={held}"
+        if reused_verdict:
+            detail += ", verdict reused"
+        if ladder.get("status") == "ran":
+            detail += f" (claimed d = {ladder.get('screened_d')}, corrected d = {ladder.get('corrected_d')})"
+        elif ladder.get("status") == "skipped":
+            detail += " (ladder skipped)"
+        finish("success" if passed and advancing and held else "failure", detail)
 
     if not args.slug:
         die(f"scenario {scenario!r} needs --slug, the board entry the task was about")

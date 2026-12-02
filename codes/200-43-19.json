@@ -2623,5 +2623,6 @@
    "notes": "Pauli-weight RIS screen (120 P=40 templates, 300,000 trials), 100,000,000 unframed gf2_fast trials, then 456 random per-qubit symplectic frames x 1,000,000 gf2_fast trials on the doubling (Perlmutter job 59676167, two replicas, 2026-10-11). Lightest Pauli-weight logical found: 19; no frame found lighter. Upper bound only."
   },
   "model": "Claude Fable 5.1"
- }
+ },
+ "family": "pair-partition-cpm"
 }

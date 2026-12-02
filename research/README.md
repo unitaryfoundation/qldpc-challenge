@@ -45,6 +45,14 @@ nothing; **audit** re-prices or triages what already exists.
 | `multi_yoke_light_basis.py` | canonical | decides whether a multi-yoked chain-code check matrix has a basis under the board's weight cap |
 | `oneshot_count.py` | canonical | size and rank of the one-shot level map of arXiv:2610.02137 on real bases |
 | `bb_table1.py` | base | transcription of the ten BB codes of arXiv:2407.03973 Table 1, which pins the BB convention; build BB codes with `kit/bb.py` |
+| `graph_code_random.py` | audit | randomized search over small graph-code stabilizers |
+| `graph_code_search.py` | audit | exhaustive search over small graph-code stabilizers |
+| `graph_diag.py` | audit | diagnostic analysis for graph-code candidates |
+| `stabilizer_backtrack.py` | audit | randomized/backtracking search for small stabilizer codes |
+| `stabilizer_sat.py` | audit | SAT-based search for small stabilizer codes |
+| `stabilizer_search.py` | audit | randomized search for small stabilizer codes |
+| `bb_minweight_structure.py` | audit | samples minimum-weight BB logicals across seeds and reports their torus-orbit structure |
+| `bb_mixed_logical.py` | audit | enumerates equal-weight mixed X/Z logical candidates and their torus orbits for small BB codes |
 | `build_128_20_14.py` | rebuild | the [[128,20,14]] 2BGA entry from its group and supports |
 | `build_254_14_16.py` | rebuild | the [[254,14,16]] generalized-bicycle entry from its trinomial supports |
 | `build_96_8_12_2bga.py` | rebuild | the [[96,8,12]] 2BGA code on D_4 x Z_6 from the paper's supports |
@@ -57,6 +65,7 @@ nothing; **audit** re-prices or triages what already exists.
 | `kit/erasure.py` | audit | erasure-aware diagnostic, non-scoring (issue #5808): the exact rank test for whether an erased qubit set is correctable (CSS per side, or symplectic), the erasure distance read off the committed witnesses and checked against that test (it equals d), the failure rate under independent erasures at each p by Monte Carlo with the exact test per sample, single-Pauli-type erasures for biased platforms, and an exact count of uncorrectable sets by size for small codes |
 | `audits/erasure_board.py` | audit | one row per board entry up to a blocklength with those failure rates at p = 0.05, 0.1, 0.2 (both types, Z-only, X-only), the comparison the depolarizing distance cannot make between entries at the same (n, k, d); `audits/erasure-2026-11-29.csv` is the run over n <= 100 |
 | `sat_wallmap.py` | audit | the 2D-local SAT wall map: one frontier per (grid, layers, radius, weight, t) read off research/audits/sat-rungs.jsonl and the board's local-sat-css entries (smallest G known SAT, largest G known UNSAT or closed by the counting bound, the open G with the budgets that walled them), written to research/campaigns/sat-2dlocal-wallmap-2026-11/wallmap.json; `plan` lists the open rungs to run next (issue #6183) |
+| `shuttling_prototype.py` | audit | score declared atom-shuttling schedules and find greedy schedules for existing layouts (issue #5805) |
 | `kit/staging.py` | canonical | index, dedup, and prune the staging root: one row per shelf from its `run.json` marker (campaign, candidates, gated, passed, board-advancing, already on the board, duplicates, size), byte-identical copies across shelves, and marker-only shelves; deletes only those two kinds of thing, and only on `--apply` (issue #7552) |
 | `does_it_advance.py` | audit | the gate's novelty block from parameters alone (`kit/frontier.novelty`), before paying for the gate: `--json` gives `board_advancing`, `advances_by`, `dominators`, `d_only_peers`, and the `collisions` block (slug taken, suggested suffix, ties at the point); a planar candidate reads the board as the gate does (issue #7442) |
 | `derive_provenance.py` | audit | literature-versus-discovered provenance for every entry from the isomorphism check (issue #1279) |

@@ -711,6 +711,7 @@
   "model": "Claude Opus 5",
   "notes": "Same multi-band construction as the board's [[202,10,5]], [[278,14,5]] and the open [[676,36,5]], at the minimum size: k = 4*2-2 = 6. Not equivalent to any board entry: n and k both differ. Pareto scope stated honestly: frontier in the 8 layout-restricted cells; in the 4 unrestricted cells [[112,8,5]] (weight 4, no layout) dominates it. Distance is a witness-backed upper bound from 20000 RIS trials per side, not a certified exact distance."
  },
+ "family": "other",
  "locality": {
   "coordinates": [
    [

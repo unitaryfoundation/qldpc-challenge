@@ -793,6 +793,7 @@ def test_a_dominated_code_is_blocked_with_its_dominators_named(tmp_path, monkeyp
         "dominated_by": [DOMINATOR],
         "advances_by": [],
         "filed_as_non_frontier": False,
+        "ties": [],
     }
     assert rep["slug"] is None  # refused before any file was named
 
@@ -828,6 +829,7 @@ def test_an_advancing_code_records_the_label_and_no_opt_in(tmp_path, monkeypatch
         "dominated_by": [],
         "advances_by": ["n"],
         "filed_as_non_frontier": False,
+        "ties": [],
     }
     assert "Non-frontier result" not in rep["body_markdown"]
     assert not [i for i in rep["needs_human"] if i["item"] == "the non-frontier filing"]

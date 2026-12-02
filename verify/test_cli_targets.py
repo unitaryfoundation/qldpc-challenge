@@ -27,7 +27,11 @@ def _cached_board():
     load_entries() runs the board's structural pass over every code -- minutes
     on today's board, not seconds -- and these tests call the command four
     times. Caching it keeps the CI job honest about what it is paying for; the
-    logic under test is cmd_targets, not the loader.
+    logic under test is cmd_targets, not the loader. The same goes for the
+    staleness replay: cli/test_cli_staleness.py tests it on its own history,
+    so `_run` below passes --no-staleness, and these tests read the cells
+    only (issue #7801: on the runner's blobless clone the replay fetched one
+    blob per landing, 1,243 s for one call).
     """
     from build import load_entries
 
@@ -41,7 +45,7 @@ def _cached_board():
 def _run(*argv):
     buf = io.StringIO()
     with redirect_stdout(buf):
-        qldpc.main(["targets", *argv])
+        qldpc.main(["targets", "--no-staleness", *argv])
     return buf.getvalue()
 
 

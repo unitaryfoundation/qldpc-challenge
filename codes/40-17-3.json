@@ -299,6 +299,7 @@
   "novelty": "known_parameters",
   "model": "Beam 1.0"
  },
+ "family": "generalized-bicycle",
  "locality": {
   "coordinates": [
    [

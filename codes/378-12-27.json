@@ -3516,5 +3516,6 @@
   "origin": "submission",
   "novelty": "unknown",
   "model": "Claude Fable 5.1 (Claude Code)"
- }
+ },
+ "family": "bivariate-bicycle"
 }
