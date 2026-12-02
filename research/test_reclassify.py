@@ -91,11 +91,19 @@ def test_a_derived_code_inherits_along_the_chain_and_a_new_construction_does_not
 def test_the_verifier_rule_wins_over_a_keyword():
     """Write the tag that passes CI.
 
-    A quadricycle names "generalized bicycle" in its opening, and the verifier's
-    rule excuses no more specific tag for it yet.
+    A coset lifted product named in the opening as a generalized-bicycle code
+    matches the lifted-product keyword first, and the verifier's rule does not
+    excuse `lifted-product` for a construction that names generalized bicycle,
+    so the rule's family is written. A quadricycle names "generalized bicycle"
+    too, and the vocabulary excuses `multivariate-bicycle` for it (issue
+    #7959), so the keyword stands there.
     """
-    board = {"a": _doc("Quadricycle code (rank-4 generalized bicycle on the abelian torus G = Z_2 x Z_5)")}
+    board = {
+        "a": _doc("Coset lifted product (CLP) code of arXiv:2610.12782, a generalized-bicycle code lifted 2x2"),
+        "b": _doc("Quadricycle code (rank-4 generalized bicycle on the abelian torus G = Z_2 x Z_5)"),
+    }
     assert R.classify("a", board["a"], board) == ("generalized-bicycle", "consistency:generalized-bicycle")
+    assert R.classify("b", board["b"], board) == ("multivariate-bicycle", "keyword")
 
 
 def test_a_lineage_loop_resolves_to_other():
