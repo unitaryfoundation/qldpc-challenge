@@ -71,6 +71,7 @@
   "model": "Beam 1.0",
   "notes": "Layout added 2026-11-17 by @vprusso: single-layer coordinates with interaction radius 2.2361 (research/local2d/layout_sweep.py, fold stage)."
  },
+ "family": "other",
  "circuit": {
   "d_circ": {
    "Z": {

@@ -13312,5 +13312,6 @@
   "date": "2026-11-26",
   "novelty": "new_parameters",
   "notes": "Discovered via alternating-sum obstructed telescoping reversing-fold symplectic algebra over prime Z_173. Tightened via 100,000 uniform symplectic Stern/RIS trials (w=96), 20,000 block-structured symplectic Stern/RIS trials (w=98), 50,000-trial orbit-fold verification (no refutation), and random Pauli-frame RIS (lightest=123); backed by explicit weight-96 Pauli witness. Distance revision 2026-12-01 (witness by @brunosag): P side 96 -> 89 (Pauli-weight random-information-set search (pauli_ris.cpp, qubit-paired columns) in 55 random local-Clifford frames, pair depth 8, 3,437,500 trials, seed 1688342365)."
- }
+ },
+ "family": "other"
 }

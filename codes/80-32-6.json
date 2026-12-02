@@ -623,6 +623,7 @@
   "model": "GPT-6 Astra + GPT-6.1 Sol (recorded multi-agent configuration)",
   "notes": "Model attribution records the multi-agent configuration documented on 2026-10-17: GPT-6 Astra for construction, adversarial tests and key review, and GPT-6.1 Sol for literature research. This is workflow-configuration attribution; a candidate-specific runtime record was not preserved. Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 6.3246 (research/local2d/layout_sweep.py, fold stage)."
  },
+ "family": "other",
  "circuit": {
   "d_circ": {
    "Z": {
