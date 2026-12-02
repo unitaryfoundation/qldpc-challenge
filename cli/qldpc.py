@@ -69,6 +69,7 @@ sys.path.insert(0, os.path.join(_ROOT, "research", "audits"))
 import board_memo  # noqa: E402
 import coordination  # noqa: E402
 import equivalence  # noqa: E402
+import family_rules  # noqa: E402
 import frontier  # noqa: E402
 import frontier_history  # noqa: E402
 import gf2  # noqa: E402
@@ -2863,18 +2864,7 @@ def open_pr(
 # --open-pr failure stops the batch, because the files it wrote are then in
 # the working tree unfiled and the next PR must not carry them.
 
-FAMILY_CHOICES = (
-    "bivariate-bicycle",
-    "generalized-bicycle",
-    "2bga-coset",
-    "hypergraph-product",
-    "lifted-product",
-    "balanced-product",
-    "quantum-tanner",
-    "tile",
-    "topological",
-    "other",
-)
+FAMILY_CHOICES = tuple(sorted(family_rules.FAMILIES))  # the vocabulary, one source (issue #7959)
 MODEL_MAX_LENGTH = 80  # schema/code.schema.json provenance.model
 HARNESS_MAX_LENGTH = 120  # schema/code.schema.json provenance.harness
 
@@ -3442,6 +3432,70 @@ def _batch_table(rows):
     return "\n".join(lines)
 
 
+
+def _batch_wl_verdict(first, second):
+    """Return the permutation audit's verdict on two batch candidates with one WL signature.
+
+    ``first`` and ``second`` are ``(HX, HZ)`` pairs. A WL signature is a
+    necessary condition for equivalence, not a proof of it: two distinct codes
+    of one family can share it (the 320-80-10 and 320-80-13 CPM-PP entries
+    do, issue #7689), so the audit that `submit` runs against a board match
+    decides here too. Anything the audit cannot read is ``undecided``, which
+    keeps both candidates; only ``equivalent`` makes a duplicate.
+    """
+    try:
+        import permutation_audit as PA
+
+        def doc(mats):
+            HX, HZ = (np.asarray(M, dtype=np.int8) % 2 for M in mats)
+            rows = lambda H: [[int(q) for q in np.nonzero(r)[0]] for r in H]  # noqa: E731
+            return {"n": int(HX.shape[1]), "code_type": "CSS", "checks": {"X": rows(HX), "Z": rows(HZ)}}
+
+        da, db = doc(first), doc(second)
+        rec = PA.decide(PA.code_from_doc("first", da), PA.code_from_doc("second", db), da, db)
+        return str(rec.get("verdict") or "undecided")
+    except Exception:  # noqa: BLE001 - an audit that cannot run never deletes a candidate
+        return "undecided"
+
+
+def _batch_dedup(loaded, *, keep_wl_matches, audit=_batch_wl_verdict):
+    """Mark the batch's in-batch duplicates on their rows; return the live rows.
+
+    The same code (one fingerprint) is a duplicate of the first copy. A WL
+    match is audited: ``equivalent`` is a duplicate of kind ``wl``, anything
+    else keeps the candidate with ``wl_matches_in_batch`` naming the match
+    and the verdict, so a distinct code that shares a signature with a sibling
+    reaches the gate and the batch's frontier pass, which drops the worse of
+    the two as ``dominated`` rather than the later one as a duplicate (issue
+    #7689). ``keep_wl_matches`` skips the audit and keeps every WL match.
+    ``loaded`` holds ``(row, ident, claim, (HX, HZ))`` tuples.
+    """
+    by_fp, by_sig = {}, {}
+    live = []
+    for row, ident, _claim, mats in loaded:
+        first = next((by_fp[fp] for fp in ident["fingerprints"] if fp in by_fp), None)
+        if first is not None:
+            row.update(status="duplicate", duplicate_of={"path": first["row"]["path"], "kind": "exact"})
+            continue
+        match = next((by_sig[sg] for sg in ident["signatures"] if sg in by_sig), None)
+        if match is not None:
+            verdict = "skipped" if keep_wl_matches else audit(match["mats"], mats)
+            if verdict == "equivalent":
+                row.update(
+                    status="duplicate",
+                    duplicate_of={"path": match["row"]["path"], "kind": "wl", "audit": verdict},
+                )
+                continue
+            row["wl_matches_in_batch"] = [{"path": match["row"]["path"], "audit": verdict}]
+        entry = {"row": row, "mats": mats}
+        for fp in ident["fingerprints"]:
+            by_fp.setdefault(fp, entry)
+        for sg in ident["signatures"]:
+            by_sig.setdefault(sg, entry)
+        live.append(row)
+    return live
+
+
 def cmd_submit_batch(args):
     import contextlib
     from collections import Counter
@@ -3494,29 +3548,17 @@ def cmd_submit_batch(args):
         row["fingerprint"] = ident.get("fingerprint")
         if isinstance(draft, dict):
             row["claimed"] = {"k": claim["k"], "d": claim["d"], "w": claim["w"]}
-        loaded.append((row, ident, claim))
+        loaded.append((row, ident, claim, (HX, HZ)))
     say(
         f"submit-batch: {len(paths)} candidate(s), {len(loaded)} loaded"
         + (f", {len(skipped)} sidecar file(s) skipped" if skipped else "")
     )
 
-    # 2. dedup inside the batch (same code first, then probable permutations), then against the board
+    # 2. dedup inside the batch (the same code, then a WL match the permutation audit confirms), then
+    # against the board
     res["stage"] = "dedup"
-    by_fp, by_sig = {}, {}
-    for row, ident, _claim in loaded:
-        first = next((by_fp[fp] for fp in ident["fingerprints"] if fp in by_fp), None)
-        kind = "exact"
-        if first is None and not args.keep_wl_matches:
-            first = next((by_sig[sg] for sg in ident["signatures"] if sg in by_sig), None)
-            kind = "wl"
-        if first is not None:
-            row.update(status="duplicate", duplicate_of={"path": first["path"], "kind": kind})
-            continue
-        for fp in ident["fingerprints"]:
-            by_fp.setdefault(fp, row)
-        for sg in ident["signatures"]:
-            by_sig.setdefault(sg, row)
-    survivors = [(row, ident) for row, ident, _claim in loaded if row["status"] is None]
+    _batch_dedup(loaded, keep_wl_matches=args.keep_wl_matches)
+    survivors = [(row, ident) for row, ident, _claim, _mats in loaded if row["status"] is None]
     if survivors:
         import dedup_oracle
 
@@ -3546,7 +3588,7 @@ def cmd_submit_batch(args):
         with quiet:
             board = _load_board_entries()
         say(f"  board: {_plural(len(board), 'entry', 'entries')} loaded once in {time.time() - t0:.1f}s for the batch")
-    for row, _ident, claim in loaded:
+    for row, _ident, claim, _mats in loaded:
         if row["status"] is None and claim["d"] is not None:
             _batch_prescreen(row, claim, args, board)
     settled = sum(1 for row in rows if row["status"] in ("placeholder", "refused"))
@@ -3555,7 +3597,7 @@ def cmd_submit_batch(args):
     # 3. gate every survivor through `submit`, one at a time, writing its files and opening no PR yet
     res["stage"] = "submit"
     recs = {}
-    todo = [row for row, _ident, _claim in loaded if row["status"] is None]
+    todo = [row for row, _ident, _claim, _mats in loaded if row["status"] is None]
     jobs = _batch_jobs(args, len(todo))
     gated = {}
     if jobs > 1:  # phase A of --jobs: every candidate gated as a dry run, in parallel, nothing written
@@ -5834,8 +5876,8 @@ def build_parser():
     sb.add_argument(
         "--keep-wl-matches",
         action="store_true",
-        help="file a candidate whose WL signature matches an earlier one in the batch "
-        "(a probable permutation) instead of dropping it as a duplicate",
+        help="keep a candidate whose WL signature matches an earlier one in the batch without "
+        "the permutation audit; by default the audit decides, and only an audited equivalent is dropped",
     )
     sb.add_argument(
         "--keep-parameter-ties",
