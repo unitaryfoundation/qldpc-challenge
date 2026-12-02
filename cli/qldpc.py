@@ -1509,8 +1509,21 @@ def _load_board_entries(quiet=False):
             f"comparison ({e}); leaving the frontier section as a TODO"
         )
         return []
+    # A library caller (`import qldpc; qldpc._load_board_entries()`) never went
+    # through main(), so until issue #7918 it read the memo from the
+    # checkout-local fallback and paid the cold serial pass, in silence under
+    # quiet=True. The default is the same rule main() applies: a caller's own
+    # value, including the empty one that turns the memo off, is kept.
+    _default_board_memo()
     memo = os.environ.get(BOARD_MEMO_ENV)
     cold = _board_memo_misses()
+    if quiet and cold:
+        # a quiet caller still hears about a pass that will take minutes
+        print(
+            f"  loading the board: {cold} entries are not in the memo yet "
+            f"(at least {_COLD_SECONDS_PER_ENTRY * cold:.0f} s)...",
+            file=sys.stderr,
+        )
     if not quiet:
         if cold is None:
             print("  loading the board (structural verification pass over codes/)...", file=sys.stderr)
@@ -3879,6 +3892,25 @@ def _staleness_lines(cell):
     return lines
 
 
+def _cell_matches(query, L, W):
+    """Report whether a ``--cell`` query names the cell (L, W).
+
+    The query is split on slashes, commas, and spaces, and every token must
+    occur in the cell's names: the keys (``local-2d-bilayer``, ``weight-6``)
+    and the site's labels ("2D-local bilayer", "weight <= 6"), each taken
+    both as printed and with its spaces joined by hyphens, so
+    ``weight-6/local-2d-bilayer``, ``weight-6/2d-local-bilayer``, and
+    ``2d-local bilayer`` name one cell (issue #7918). An empty query matches
+    every cell.
+    """
+    if not query:
+        return True
+    toks = [x for x in re.split(r"[/, ]+", query.lower()) if x]
+    names = (L, W, LOCALITY_LABEL.get(L, L), WEIGHT_LABEL.get(W, W))
+    hay = " ".join(str(x).lower() for x in names) + " " + " ".join(str(x).lower().replace(" ", "-") for x in names)
+    return all(tok in hay for tok in toks)
+
+
 def cmd_targets(args):
     """Print per-cell occupancy and frontier, so a newcomer can see what to aim at.
 
@@ -3913,11 +3945,7 @@ def cmd_targets(args):
             by_cell.setdefault(cell, []).append(e)
 
     def matches(L, W):
-        if not args.cell:
-            return True
-        toks = [x for x in re.split(r"[/, ]+", args.cell.lower()) if x]
-        hay = f"{L} {W} {LOCALITY_LABEL.get(L, L)} {WEIGHT_LABEL.get(W, W)}".lower()
-        return all(tok in hay for tok in toks)
+        return _cell_matches(args.cell, L, W)
 
     def eff(e):
         return e["k"] * e["d"] ** 2 / e["n"]
@@ -3929,7 +3957,8 @@ def cmd_targets(args):
     rows = [(c, v) for c, v in sorted(by_cell.items()) if matches(*c)]
     if not rows:
         raise SystemExit(
-            f"no cell matched {args.cell!r}. Weight classes: "
+            f"no cell matched {args.cell!r}. A cell is named weight/locality, e.g. "
+            f"weight-6/local-2d-bilayer. Weight classes: "
             f"{sorted({c[1] for c in by_cell})}; locality classes: "
             f"{sorted({c[0] for c in by_cell})}"
         )
@@ -3953,10 +3982,24 @@ def cmd_targets(args):
 
                 rows.sort(key=age)
 
+    res["cells"] = []
     for (L, W), peers in rows:
         front = [peers[i] for i in sorted(pareto(peers))]
+        res["cells"].append(
+            {
+                "cell": f"{W}/{L}",  # the --cell key, as brief and claim take it
+                "weight_class": W,
+                "locality_class": L,
+                "codes": len(peers),
+                "nondominated": len(front),
+                "best_kd2_over_n": round(max(eff(e) for e in peers), 3),
+            }
+        )
         print(f"\n{LOCALITY_LABEL.get(L, L)} / {WEIGHT_LABEL.get(W, W)}")
-        print(f"  {len(peers)} codes, {len(front)} nondominated, best kd2/n {max(eff(e) for e in peers):.2f}")
+        print(
+            f"  {len(peers)} codes, {len(front)} nondominated, best kd2/n {max(eff(e) for e in peers):.2f}"
+            f"; --cell {W}/{L}"
+        )
         if stale is not None:
             for line in _staleness_lines(stale.get((L, W))):
                 print(f"  {line}")
@@ -4066,11 +4109,8 @@ def cmd_brief(args):
     for e in entries:
         for cell in cells(e):
             by_cell.setdefault(cell, []).append(e)
-    toks = [x for x in re.split(r"[/, ]+", args.cell.lower()) if x]
-
     def matches(L, W):
-        hay = f"{L} {W} {LOCALITY_LABEL.get(L, L)} {WEIGHT_LABEL.get(W, W)}".lower()
-        return all(tok in hay for tok in toks)
+        return _cell_matches(args.cell, L, W)
 
     def eff(e):
         return e["k"] * e["d"] ** 2 / e["n"]
@@ -4083,6 +4123,7 @@ def cmd_brief(args):
             f"{sorted({c[0] for c in by_cell})}"
         )
     fam = args.family.lower()
+    toks = [x for x in re.split(r"[/, ]+", args.cell.lower()) if x]  # the fieldnote match below reads them
     cells_out = []
     for (L, W), peers in picked:
         front = sorted((peers[i] for i in pareto(peers)), key=eff, reverse=True)
@@ -4797,12 +4838,10 @@ def _cell_bar(cell_query):
     entries = _load_board_entries()
     if not entries:
         return None, None
-    toks = [t for t in re.split(r"[/, ]+", cell_query.lower()) if t]
     best, label = None, None
     for e in entries:
         for L, W in cells(e):
-            hay = (f"{L} {W} {LOCALITY_LABEL.get(L, L)} {WEIGHT_LABEL.get(W, W)}").lower()
-            if not all(t in hay for t in toks):
+            if not _cell_matches(cell_query, L, W):
                 continue
             if best is None or (e.get("eff") or 0) > best:
                 best, label = e.get("eff") or 0, f"{L}/{W}"

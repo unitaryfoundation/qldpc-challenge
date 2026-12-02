@@ -26,6 +26,15 @@ arXiv:2609.36213 (bivariate bicycle codes over group algebras, "BBGA"):
 labels are arbitrary elements of F_2[G], and any bivariate polynomial pair
 (A, B) in them. ``PAPER_INSTANCES`` rebuilds that paper's five examples; the
 A4 x C6 [[144,16,12]] one reproduces the paper's SHA-256 matrix digests.
+
+2D-local tracks: a two-block code enters them only through a measured layout.
+With qubits indexed ``block * N + g`` the canonical layout stacks the two
+blocks on one grid (``layers = 2``, so ``local-2d-bilayer`` at best) once the
+group is laid out as a grid, which is natural for an abelian ``Z_l x Z_m``
+and a modelling choice for a non-abelian group; a check spans both blocks, so
+its diameter is that of ``a`` and ``b`` together in grid coordinates. The
+note at the end of ``bb.py``'s docstring has the rule and a worked example;
+``research/local2d/torus_grid.py`` measures the canonical grid exactly.
 """
 
 import json
