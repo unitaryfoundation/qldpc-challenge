@@ -8384,5 +8384,6 @@
   "date": "2026-11-26",
   "novelty": "new_parameters",
   "notes": "Discovered via Meet-In-The-Middle exact-gcd weight-5 harvesting over Z_341 with zero-common-multiplier filtering. Tightened across 16,000,000 cumulative RIS-fast trials to d=86 (kd^2/n=433.78); backed by explicit weight-86 X and transposed Z witnesses. Distance revision 2026-11-27 (witnesses by @FarLab): X side 86 -> 74 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 0), 1,542,705,625 trials on this side on an NVIDIA L40, seed 118369434); Z side 86 -> 66 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 100,474,083 trials on this side on an NVIDIA L40, seed 1530697901)."
- }
+ },
+ "family": "generalized-bicycle"
 }

@@ -1457,7 +1457,7 @@
   "construction": "Check deletion from the board entry [[136,35,9]] (codes/136-35-9.json): row 1 of H_X removed. Dropping one stabiliser generator frees one logical qubit and cannot raise the distance.",
   "notes": "Found by sweeping every single-row deletion of every small board entry and keeping those that land undominated. The parent's remaining checks are unchanged. Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 6.9283 (research/local2d/layout_sweep.py, tri stage)."
  },
- "family": "check-deletion",
+ "family": "other",
  "locality": {
   "coordinates": [
    [

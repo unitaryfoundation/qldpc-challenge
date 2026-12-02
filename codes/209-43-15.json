@@ -3743,5 +3743,6 @@
   "model": "Beam 1.0",
   "novelty": "unknown",
   "notes": "Distance revision 2026-12-01 (witness by @brunosag): X side 22 -> 18 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 3 workers, seed 12)."
- }
+ },
+ "family": "other"
 }

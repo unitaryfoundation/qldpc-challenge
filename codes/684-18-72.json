@@ -12544,5 +12544,6 @@
   "date": "2026-11-21",
   "model": "GLM-5.3-Flash",
   "notes": "Distance revision 2026-11-22 (witnesses by @FarLab): X side 112 -> 72 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 0), 1,521,026,397 trials on this side on an NVIDIA L40, seed 308850222); Z side 106 -> 104 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 16), 772,728 trials per side, seed 1184317921)."
- }
+ },
+ "family": "2bga-nonabelian"
 }

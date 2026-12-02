@@ -99,6 +99,7 @@
   "construction": "E-GRAFT",
   "notes": "Construction found with an unreleased code calculus tool using the E-GRAFT technique. Distance is reported only with witness-backed upper bounds. Layout added 2026-11-17 by @vprusso: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage)."
  },
+ "family": "other",
  "circuit": {
   "d_circ": {
    "Z": {

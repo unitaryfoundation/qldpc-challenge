@@ -158,7 +158,7 @@
   "notes": "Constructed and packaged with the Space Bunny Alpha 1.0 model. Filed under the -b slug: the board's codes/18-4-4.json is a different [[18,4,4]] (twisted-torus bivariate-bicycle, arXiv:2503.03827, by Zijian Liang, Ke Liu, Hao Song, Yu-An Chen), with a 2D-local layout, whereas this entry is the [[4,2,2]] amplification of the [[4,2,2]] toric code and carries no layout. The trusted gate reports no exact and no Weisfeiler-Leman-equivalent board entry: exact_duplicate_of null, wl_equivalent_of null.",
   "model": "Space Bunny Alpha 1.0"
  },
- "family": "distance-amplified",
+ "family": "other",
  "locality": {
   "coordinates": [
    [

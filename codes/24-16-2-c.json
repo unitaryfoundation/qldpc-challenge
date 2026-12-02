@@ -304,7 +304,7 @@
   "model": "Beam 1.0",
   "harness": "opencode"
  },
- "family": "bbga",
+ "family": "other",
  "locality": {
   "coordinates": [
    [

@@ -5304,5 +5304,6 @@
    "arXiv:2111.03654"
   ],
   "novelty": "new_parameters"
- }
+ },
+ "family": "pair-partition-cpm"
 }

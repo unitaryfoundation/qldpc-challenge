@@ -7807,5 +7807,6 @@
   "model": "Beam 1.0",
   "novelty": "unknown",
   "notes": "Distance revision 2026-11-18 (witnesses by @FarLab): X side 86 -> 74 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 145,789,952 trials on this side on an NVIDIA L40, seed 2071678928); Z side 76 -> 74 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 72,991,965 trials on this side on an NVIDIA L40, seed 1007305382). Distance revision 2026-11-30 (witnesses by @FarLab): X side 74 -> 66 (modified Sisyphus low-weight codeword search (a local copy of the PyPI package sisyphus-qec 0.2.1, side_distance, with stabilizer-generator polish; method in this entry's note), one run of 30 s on this side with 4 workers, seed 3); Z side 74 -> 70 (modified Sisyphus low-weight codeword search (a local copy of the PyPI package sisyphus-qec 0.2.1, side_distance, with stabilizer-generator polish and symmetry-restricted sub-searches; method in this entry's note), one run of 300 s on this side with 4 workers, seed 1). Distance revision 2026-11-30 (witness by @FarLab): X side 66 -> 64 (modified Sisyphus low-weight codeword search (a local copy of the PyPI package sisyphus-qec 0.2.1, side_distance, with a tabu walk over the stabilizer generators as polish; method in this entry's note), one run of 30 s on this side with 4 workers, seed 1)."
- }
+ },
+ "family": "generalized-bicycle"
 }

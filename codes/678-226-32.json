@@ -7303,5 +7303,6 @@
   "date": "2026-11-27",
   "novelty": "new_parameters",
   "notes": "Verified across all 20 3-block subcodes (400,000 Stern trials), all 15 4-block subcodes (60,000 Stern trials), 50,000 full block-aligned Stern trials (best_w=40), and 30,000 full uniform Stern trials (best_w=84). Prime P=113 guarantees no proper nontrivial cyclic orbit-fold subgroups."
- }
+ },
+ "family": "pair-partition-cpm"
 }

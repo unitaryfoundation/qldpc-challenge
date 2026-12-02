@@ -3350,5 +3350,6 @@
   "date": "2026-11-17",
   "model": "Beam 1.0",
   "notes": "X-side value lowered from 13 to 11 by @vprusso on 2026-11-20: QEDist's exhaustive search (yeon-lee/QEDist, through research/certs/qedist_certify.py) exhibited a weight-11 X-logical; found_at_samples counts the tool's search nodes (issue #6867); d = 9 is unchanged."
- }
+ },
+ "family": "generalized-bicycle"
 }
