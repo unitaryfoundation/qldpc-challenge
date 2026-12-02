@@ -173,7 +173,7 @@
   "notes": "Pauli-weight witness from a 1000-trial RIS screen; distance is an upper bound. Layout added 2026-12-01 by @MathysRennela: single-layer coordinates with interaction radius 3.0 (research/local2d/layout_sweep.py, fold stage).",
   "model": "Beam 1.0"
  },
- "family": "other",
+ "family": "cyclic-stabilizer",
  "locality": {
   "coordinates": [
    [
