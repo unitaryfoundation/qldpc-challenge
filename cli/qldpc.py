@@ -3980,8 +3980,11 @@ def cmd_targets(args):
                 "best_kd2_over_n": round(max(eff(e) for e in peers), 3),
             }
         )
-        print(f"\n{LOCALITY_LABEL.get(L, L)} / {WEIGHT_LABEL.get(W, W)}  (--cell {W}/{L})")
-        print(f"  {len(peers)} codes, {len(front)} nondominated, best kd2/n {max(eff(e) for e in peers):.2f}")
+        print(f"\n{LOCALITY_LABEL.get(L, L)} / {WEIGHT_LABEL.get(W, W)}")
+        print(
+            f"  {len(peers)} codes, {len(front)} nondominated, best kd2/n {max(eff(e) for e in peers):.2f}"
+            f"; --cell {W}/{L}"
+        )
         if stale is not None:
             for line in _staleness_lines(stale.get((L, W))):
                 print(f"  {line}")
