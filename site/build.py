@@ -809,6 +809,11 @@ font-variant-numeric:tabular-nums}}
 .lerchip{{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
 padding:3px 6px;border-radius:5px;background:#ecfdf5;color:#065f46;
 border:1px solid #a7f3d0;vertical-align:2px;white-space:nowrap}}
+/* circuit-tier frontier chip (issue #7829): rows Pareto-best on
+   (n, k, d_circ, w) among the entries that ship circuits */
+.circrec{{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
+padding:3px 6px;border-radius:5px;background:#eef2ff;color:#3730a3;
+border:1px solid #c7d2fe;vertical-align:2px;white-space:nowrap}}
 .lerv{{font-variant-numeric:tabular-nums;font-weight:600;min-width:5.5em}}
 .lercurve{{display:block;max-width:100%;height:auto;margin:6px 0 2px}}
 .lercurve .grid{{stroke:var(--line,#ddd);stroke-width:1}}
@@ -1336,6 +1341,8 @@ document.addEventListener('click',e=>{
   if(t==='record'||t==='frontier')return r.dataset.record==='1';
   // the (n, k, LER) frontier, separate from the record star
   if(t==='ler-record')return r.dataset.lrec==='1';
+  // the circuit tier's (n, k, d_circ, w) frontier (issue #7829), separate again
+  if(t==='circuit-record')return r.dataset.crec==='1';
   // Distance provenance. 'exact' keeps only entries whose distance is proved
   // by a committed certificate; 'upper-bound' keeps the rest, which are the
   // ones a refutation could still move.
@@ -2631,6 +2638,33 @@ def ler_frontiers(entries):
             if not any(j != i and beats(entries[j], entries[i], p, dec) for j in idxs):
                 fronts.setdefault(dec, set()).add(i)
     return fronts
+
+
+def circuit_frontier(entries):
+    """Return the indices on the circuit tier's Pareto frontier (issue #7829).
+
+    The frontier is over (n, k, d_circ, w) among the codes
+    that ship a verified circuit tier: n and w lower-is-better,
+    k and d_circ higher-is-better, at least one strict. The same four axes
+    as the record star with the code distance replaced by the effective
+    circuit-level distance, the minimum over the two bases, which is the
+    number the gear chip shows. Decoupled from the (n, k, d, w) frontier and
+    from the LER frontier: the tier stays penalty-only (d_circ <= d per
+    basis), the entry keeps its cell and its place, and this set only says
+    which committed schedules are not beaten by another committed schedule.
+    """
+    idx = [i for i, e in enumerate(entries) if e.get("d_circ") is not None and e.get("w") is not None]
+
+    def beats(b, a):
+        return (
+            b["n"] <= a["n"]
+            and b["k"] >= a["k"]
+            and b["d_circ"] >= a["d_circ"]
+            and b["w"] <= a["w"]
+            and (b["n"] < a["n"] or b["k"] > a["k"] or b["d_circ"] > a["d_circ"] or b["w"] < a["w"])
+        )
+
+    return {i for i in idx if not any(j != i and beats(entries[j], entries[i]) for j in idx)}
 
 
 def badge(tier, lb=None):
@@ -6181,8 +6215,9 @@ def board_controls(entries, records):
         "<code>ler&lt;=0.005</code>"
         + (" <code>asym&gt;=1.5</code> (X/Z distance asymmetry)" if any(e["asym"] is not None for e in entries) else "")
         + "; <code>record</code> "
-        "keeps only frontier rows and <code>ler-record</code> only the "
-        "(n, k, LER) frontier; <code>literature</code> / "
+        "keeps only frontier rows, <code>ler-record</code> only the "
+        "(n, k, LER) frontier, and <code>circuit-record</code> only the "
+        "circuit tier's (n, k, d_circ, w) frontier; <code>literature</code> / "
         "<code>submitted</code> filter by origin; <code>with-layout</code> "
         "/ <code>no-layout</code> filter by layout status; "
         "<code>exact</code> / <code>upper-bound</code> filter by whether "
@@ -6195,11 +6230,13 @@ def board_controls(entries, records):
     )
 
 
-def board_table(entries, records, lrec=frozenset()):
+def board_table(entries, records, lrec=frozenset(), crec=frozenset()):
     """The searchable, sortable table of every code, with the track type as a
     column of chips. Search and charts are rendered separately, above; this is
     the table itself. lrec is the (n, k, LER) frontier, marked
-    with its own chip and searchable as ler-record.
+    with its own chip and searchable as ler-record; crec is the
+    (n, k, d_circ, w) frontier of the circuit tier (issue #7829), marked with
+    its own chip and searchable as circuit-record.
     """
 
     def chips(e):
@@ -6373,6 +6410,7 @@ def board_table(entries, records, lrec=frozenset()):
             f'data-record="{1 if fr else 0}" '
             f'data-ler="{e["ler"] if e["ler"] is not None else -1}" '
             f'data-lrec="{1 if i in lrec else 0}" '
+            f'data-crec="{1 if i in crec else 0}" '
             f'data-tier="{e["tier"]}" '
             f'data-dlb="{e["d_lb"] or 1}" '
             f'data-circ="{1 if e["d_circ"] is not None else 0}" '
@@ -6406,6 +6444,15 @@ def board_table(entries, records, lrec=frozenset()):
                     + "</span>"
                 )
                 if e["d_circ"] is not None
+                else ""
+            )
+            + (
+                f'<span class=circrec title="circuit record: Pareto-best on (n, k, '
+                f"d_circ, w) among the entries that ship a verified circuit tier "
+                f"(d_circ&le;{e['d_circ']}); the tier is penalty-only, so this is a "
+                "record among committed schedules, independent of the (n, k, d, w) "
+                'record star">circuit record</span>'
+                if i in crec
                 else ""
             )
             + (
@@ -6593,6 +6640,11 @@ def board_legend(asym=True):
         "Pareto-best on (n, k, measured logical error rate) among the "
         "codes verified at the same physical rate; independent of the "
         "(n, k, d, w) record star</span>"
+        '<span><span class=circrec style="margin-left:0">circuit record</span> '
+        "Pareto-best on (n, k, d_circ, w) among the codes that ship "
+        "verified syndrome-extraction circuits (d_circ the lower of the two "
+        "bases, at most d); a record among committed schedules, independent "
+        "of the record star</span>"
         "<span class=collegend><b>columns:</b> "
         "<b>n</b> physical qubits &middot; <b>k</b> logical qubits "
         "&middot; <b>d</b> distance (smallest undetectable error"
@@ -6631,6 +6683,7 @@ def stabilizer_page(entries):
     """
     records = compute_records(entries)
     lrec = ler_frontier(entries)
+    crec = circuit_frontier(entries)
     n_exact = sum(1 for e in entries if e["tier"] == "exact")
     # g needs a verified layout; the formula and GEO_MIN_D are the CSS
     # board's, computed over the generator supports (geo_score)
@@ -6706,7 +6759,7 @@ def stabilizer_page(entries):
         P.append(board_controls(entries, records))
         P.append("<div class=explorer>")
         P.append(board_legend(asym=False))
-        P.append(board_table(entries, records, lrec))
+        P.append(board_table(entries, records, lrec, crec))
         P.append("</div>")
         P.append(latest_codes_panel(entries, records))
     P.append("</div>")
@@ -6732,6 +6785,7 @@ def build():
     best_geo_e = max(geo_pool, key=lambda e: (e["geo"], -e["n"]), default=None)
     records = compute_records(entries)
     lrec = ler_frontier(entries)
+    crec = circuit_frontier(entries)
 
     P = [head("QEC Challenge", page_properties={"page_type": "leaderboard"})]
     P.append(page_hero("QEC Challenge", "Find better quantum LDPC codes.", ("stabilizer.html", "Stabilizer board")))
@@ -6794,7 +6848,7 @@ def build():
     P.append(board_controls(entries, records))
     P.append("<div class=explorer>")
     P.append(board_legend(asym=True))
-    P.append(board_table(entries, records, lrec))
+    P.append(board_table(entries, records, lrec, crec))
     P.append("</div>")  # close explorer (the legend+table column)
     # the three steps follow the board: 'climb the board' should be read after
     # the board has been seen, not before
