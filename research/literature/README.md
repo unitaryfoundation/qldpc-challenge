@@ -68,6 +68,20 @@ uv run --frozen python research/arxiv_watch.py --list screened-in --full
 uv run --frozen python research/arxiv_watch.py --list unreviewed
 ```
 
+## Automation
+
+`.github/workflows/arxiv-watch-weekly.yml` runs the poll every Monday at 05:00
+UTC (and on dispatch, with an optional window and page cap), commits the
+ledger it wrote to `main`, and keeps one tracking issue current, "Literature
+watch: papers awaiting triage and mechanisms untried (weekly)". The issue body
+is `research/literature/watch_report.py`'s: the screened-in papers with no
+verdict, the verdicts a new version made stale, and the relevant papers whose
+mechanism no `tried` record covers. The job edits it in place each week and
+closes it when nothing is left. The reading, the verdicts, and the prototyping
+are a reader's work, by hand or through the ingestion loop in
+`.agents/skills/literature-ingest/SKILL.md`, which records what it did back
+into the ledger with the same `--review` and `--tried` commands (issue #7917).
+
 ## The query
 
 One `search_query` against `https://export.arxiv.org/api/query`, requested with
