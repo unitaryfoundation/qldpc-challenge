@@ -1373,7 +1373,15 @@ def test_the_site_build_reads_and_saves_the_carried_memo():
     assert lines[env_at - 1] == "        env:" and lines[env_at + 1] == "        run: |"
     assert not any("rm -rf" in ln and "QLDPC_BOARD_CACHE" in ln for ln in lines)
     assert _uses_cache(lines, "restore") and _uses_cache(lines, "save") and not _uses_combined_cache(lines)
-    paths = [ln.strip() for ln in lines if ln.strip().startswith("path:")]
+    # the two cache steps point at the memo; the Pages artifact step has a
+    # path of its own (docs, issue #8063) and is not a cache
+    paths, under_cache = [], False
+    for ln in lines:
+        s = ln.strip()
+        if s.startswith("uses:"):
+            under_cache = s.startswith("uses: actions/cache/")
+        elif s.startswith("path:") and under_cache:
+            paths.append(s)
     assert paths == ["path: board-memo", "path: board-memo"], paths
     keys = [ln.strip() for ln in lines if ln.strip().startswith("key:")]
     assert all(k.startswith("key: board-memo-") for k in keys) and len(keys) == 2, keys
