@@ -1010,6 +1010,30 @@ upper bound, and the gate's own refutation search is what a promoted schedule su
 Build on the staged lineage of earlier runs rather than starting fresh; the papers' records
 came from agents reading each other's attempts.
 
+### Comparing two decoders on one circuit
+
+The board never ranks a rate under one decoder against a rate under another: each
+registry decoder's curve is verified and listed on its own (TRACKS.md, "Measured-rate
+tier"). When a note does want to say that one decoder beats another on a circuit, two
+overlapping Wilson intervals from two separate measurements do not say it, because the
+two samples share most of their failures. The comparison has to be paired:
+`research/kit/ler_compare.py` samples the memory experiment once under a seed, decodes
+the same shots with both decoders through the verifier's own `Predictor`, and reads the
+shots they disagree on. With b the shots only the first decoder fails and c the shots
+only the second fails, McNemar's statistic (b - c)/sqrt(b + c) is standard normal under
+equal rates, and the module reports its exact binomial p-value; `--comparisons N` applies
+the Bonferroni level alpha/N for a bake-off over N decoder pairs or circuits, and the
+shots a comparison is read on must not be the shots a decoder was tuned on. The
+per-decoder failure counts it prints are the counts `ler_measure.py` would write for
+the same shots and seed, so the pairing sits on the board's own sample, under the
+board's `v1` failure event and per-round convention (issue #7904). It is a research
+tool for notes and bake-offs, not a board surface (issue #7901).
+
+```bash
+uv run --extra research python research/kit/ler_compare.py codes/<slug>.json \
+    --basis X --p 0.005 --shots 20000 --seed 1 --decoders bposd-cs-10 mwpm --comparisons 3
+```
+
 ## Pitfalls (these are why the gate exists)
 
 - **The surrogate distance is an UPPER BOUND** (step 2). Trust the gate's refutation, not your
