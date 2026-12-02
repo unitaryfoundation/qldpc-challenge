@@ -6,6 +6,11 @@
 # verify/check_tree_consistency.py refuses one that outlives its entry. A
 # certificate is added deliberately, in a PR; nothing under certs/ is scratch.
 
+# The derived error model of a circuit tier. The verifier rebuilds it from the
+# committed .stim and compares, so a committed one is redundant bulk; 2,818 of
+# them were committed and removed again and still sit in every clone's pack
+# (issues #8062, #8064). verify/check_added_blobs.py refuses one in a PR.
+*.dem
 # Python and environments
 __pycache__/
 *.pyc

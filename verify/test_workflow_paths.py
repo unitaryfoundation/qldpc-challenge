@@ -135,7 +135,7 @@ def test_external_workflow_actions_are_pinned_to_full_commit_shas():
     )
     for path in workflows:
         with open(path, encoding="utf-8") as f:
-            refs = re.findall(r"^\s*uses:\s*([^\s#]+)", f.read(), re.M)
+            refs = re.findall(r"^\s*-?\s*uses:\s*([^\s#]+)", f.read(), re.M)  # `- uses:` lines too (#8064)
         for ref in refs:
             if ref.startswith(("./", "docker://")):
                 continue
