@@ -15,9 +15,9 @@ import time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path[:0] = [os.path.join(ROOT, "research", "kit"), os.path.join(ROOT, "research"), os.path.join(ROOT, "verify")]
 
+import ceiling  # noqa: E402  (same directory)
 from board_bar import bar, load_board  # noqa: E402
 from campaign import Ledger, load_campaign, write_summary  # noqa: E402
-import ceiling  # noqa: E402  (same directory)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAMP = os.path.join(HERE, "campaign.json")
@@ -44,20 +44,29 @@ def analyse():
             L = n ** (1 / (D - 2))
             wout = 3 * (D - 1)
             threshold, setters = bar(board, N, k, wout)
-            cases.append({
-                "D": D, "n_in": n, "k": k, "d_in": d, "N_out": N,
-                "w_out": wout, "L": round(L, 2), "bar": threshold,
-                "bar_setter": setters[0][:40] if setters else None,
-                "d_lower_c1": round(L * d, 1),
-                "input": name[:40],
-            })
+            cases.append(
+                {
+                    "D": D,
+                    "n_in": n,
+                    "k": k,
+                    "d_in": d,
+                    "N_out": N,
+                    "w_out": wout,
+                    "L": round(L, 2),
+                    "bar": threshold,
+                    "bar_setter": setters[0][:40] if setters else None,
+                    "d_lower_c1": round(L * d, 1),
+                    "input": name[:40],
+                }
+            )
     sensitivity = {}
     for cst in (1, 2, 3, 4, 5, 8, 10):
         clears = [x for x in cases if cst * x["L"] * x["d_in"] > x["bar"]]
         sensitivity[str(cst)] = {
             "clears": len(clears),
-            "examples": [(x["D"], x["n_in"], x["k"], x["N_out"], x["bar"]) for x in
-                         sorted(clears, key=lambda x: -x["bar"])[:3]],
+            "examples": [
+                (x["D"], x["n_in"], x["k"], x["N_out"], x["bar"]) for x in sorted(clears, key=lambda x: -x["bar"])[:3]
+            ],
         }
 
     # Theorem 46 / Eq. 26 of the main paper: kappa_phys = 4 t^2 w^2 d / s^(D-1).
@@ -67,18 +76,22 @@ def analyse():
     nesting = {}
     for D in (3, 4, 5):
         for label, seed_w, seed_d in (("seed", 6, 6), ("uniform", 12, 14)):
-            numer = 4 * 2 ** 2 * seed_w ** 2 * seed_d
+            numer = 4 * 2**2 * seed_w**2 * seed_d
             s_min = int(numer ** (1 / (D - 1))) + 1
             nesting[f"D{D}-{label}"] = {
                 "kappa_phys_numerator": numer,
                 "s_min_for_contraction": s_min,
                 "layer_volume_lower_bound": s_min ** (2 * D),
             }
-    return {"board_entries": len(board), "css_entries": len(css),
-            "layer_cases": len(cases), "cases_clearing_bar_c1": sum(
-                x["d_lower_c1"] > x["bar"] for x in cases),
-            "sensitivity": sensitivity, "nesting_overhead": nesting,
-            "cases": cases}
+    return {
+        "board_entries": len(board),
+        "css_entries": len(css),
+        "layer_cases": len(cases),
+        "cases_clearing_bar_c1": sum(x["d_lower_c1"] > x["bar"] for x in cases),
+        "sensitivity": sensitivity,
+        "nesting_overhead": nesting,
+        "cases": cases,
+    }
 
 
 def main():
@@ -95,13 +108,20 @@ def main():
     camp = load_campaign(CAMP)
     led = Ledger(camp)
     t0 = time.monotonic()
-    led.start_experiment("topological", seed=0, mode="novel_generation",
-                         note=f"analytic bar test: {result['layer_cases']} board-bar "
-                              "evaluations, no distance trials, no gate spend",
-                         params={"D": "3,4,5,6", "overhead_3d": 1.50,
-                                 "overhead_4d": 2.28, "overhead_5d": 3.05,
-                                 "overhead_6d": 4.05,
-                                 "cases_evaluated": result["layer_cases"]})
+    led.start_experiment(
+        "topological",
+        seed=0,
+        mode="novel_generation",
+        note=f"analytic bar test: {result['layer_cases']} board-bar evaluations, no distance trials, no gate spend",
+        params={
+            "D": "3,4,5,6",
+            "overhead_3d": 1.50,
+            "overhead_4d": 2.28,
+            "overhead_5d": 3.05,
+            "overhead_6d": 4.05,
+            "cases_evaluated": result["layer_cases"],
+        },
+    )
     led.spend(cpu_hours=max((time.monotonic() - t0) / 3600, 1e-6))
     led.record_negative(
         "Layer-code seeds from arXiv:2612.02133/2612.02151 clear no board bar at c <= 2",
@@ -109,19 +129,27 @@ def main():
         f"research/board_bar.py; 0 clear at distance constant c = 1 and 2. "
         "Sensitivity: c >= 3 gives 48+ clearings, but those are lower-bound "
         "comparisons, not measured codes.",
-        assumptions=["N/n^(D/(D-2)) taken from the minimum values in Table 2 of arXiv:2612.02151",
-                     "d(Theta) >= c L d(C) with c <= 2; the papers do not publish c",
-                     "output check weight bounded by 3(D-1) per Theorem 36",
-                     "board read at origin/main 719d99f; n cap 1000"],
-        revisit_if="A published or measured value c >= 3 for the Layer-code distance constant, or an explicit finite instance with HX/HZ and a gated distance.")
+        assumptions=[
+            "N/n^(D/(D-2)) taken from the minimum values in Table 2 of arXiv:2612.02151",
+            "d(Theta) >= c L d(C) with c <= 2; the papers do not publish c",
+            "output check weight bounded by 3(D-1) per Theorem 36",
+            "board read at origin/main 719d99f; n cap 1000",
+        ],
+        revisit_if="A published or measured value c >= 3 for the Layer-code "
+        "distance constant, or an explicit finite instance with "
+        "HX/HZ and a gated distance.",
+    )
     led.record_negative(
         "Nested Cartesian RG output is unreachable at n <= 1000",
         "kappa_phys = 4 t^2 w^2 d / s^(D-1) with t = 2 needs s >= 59 (seed bounds) "
         "or s >= 180 (uniform bounds) in D = 3; one nesting level then multiplies "
         "the layer volume by at least 4.2e10.",
-        assumptions=["Theorem 46 and Eq. 26 of arXiv:2612.02133 with seed t = 2",
-                     "Corollary 13 requires both contractions < 1"],
-        revisit_if="A construction that lowers kappa_phys by orders of magnitude, or a board cap far above n = 1000.")
+        assumptions=[
+            "Theorem 46 and Eq. 26 of arXiv:2612.02133 with seed t = 2",
+            "Corollary 13 requires both contractions < 1",
+        ],
+        revisit_if="A construction that lowers kappa_phys by orders of magnitude, or a board cap far above n = 1000.",
+    )
     led.record_negative(
         "No finite Layer code clears the board under the n <= 1000 cap, at any D",
         f"Using Eq. (254) of arXiv:2612.02151 as a lower bound on the qubit count "
@@ -130,11 +158,15 @@ def main():
         f"D in 3..6 were packed to the cap: {cap['clearing_bar']} clear the bar. "
         f"The closest needs the realised distance to be "
         f"{cap['min_multiplier_needed']}x the concatenation distance.",
-        assumptions=["layer code realises C concatenated with a surface patch, so d <= d_in * Ls",
-                     "check weight bounded by 3(D-1) per Theorem 36",
-                     "n <= 1000 per verify/qldpc_verify.py MAX_N",
-                     "board read at origin/main 719d99f"],
-        revisit_if="A variant whose distance exceeds the concatenation distance d_in*Ls by more than 1.5x, or a larger n cap.")
+        assumptions=[
+            "layer code realises C concatenated with a surface patch, so d <= d_in * Ls",
+            "check weight bounded by 3(D-1) per Theorem 36",
+            "n <= 1000 per verify/qldpc_verify.py MAX_N",
+            "board read at origin/main 719d99f",
+        ],
+        revisit_if="A variant whose distance exceeds the concatenation "
+        "distance d_in*Ls by more than 1.5x, or a larger n cap.",
+    )
     led.record_verdict("not_run")
     led.end_experiment(empty_ok=True)
     write_summary(led.summary(), os.path.join(HERE, "summary.json"))

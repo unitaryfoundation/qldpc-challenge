@@ -37,13 +37,11 @@ import os
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-sys.path[:0] = [os.path.join(ROOT, "research", "kit"),
-                os.path.join(ROOT, "research"),
-                os.path.join(ROOT, "verify")]
+sys.path[:0] = [os.path.join(ROOT, "research", "kit"), os.path.join(ROOT, "research"), os.path.join(ROOT, "verify")]
 
 from board_bar import bar, load_board  # noqa: E402
 
-N_CAP = 1000          # verify/qldpc_verify.py MAX_N
+N_CAP = 1000  # verify/qldpc_verify.py MAX_N
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -82,19 +80,26 @@ def evaluate(board):
             N = int(lower_bound_N(n, ls))
             if N > N_CAP:
                 continue
-            d_ceiling = ls * d                     # Eq. (B), constant 1
-            w_out = 3 * (dim - 1)                  # Theorem 36
+            d_ceiling = ls * d  # Eq. (B), constant 1
+            w_out = 3 * (dim - 1)  # Theorem 36
             threshold, setters = bar(board, N, k, w_out)
-            rows.append({
-                "D": dim, "n_in": n, "k": k, "d_in": d, "N": N,
-                "Ls": round(ls, 3), "w_out": w_out,
-                "d_ceiling": round(d_ceiling, 1),
-                "bar": threshold,
-                "margin": round(d_ceiling - threshold, 1),
-                "multiplier_needed": round(threshold / d_ceiling, 2),
-                "bar_setter": (setters[0][:40] if setters else None),
-                "input": name[:40],
-            })
+            rows.append(
+                {
+                    "D": dim,
+                    "n_in": n,
+                    "k": k,
+                    "d_in": d,
+                    "N": N,
+                    "Ls": round(ls, 3),
+                    "w_out": w_out,
+                    "d_ceiling": round(d_ceiling, 1),
+                    "bar": threshold,
+                    "margin": round(d_ceiling - threshold, 1),
+                    "multiplier_needed": round(threshold / d_ceiling, 2),
+                    "bar_setter": (setters[0][:40] if setters else None),
+                    "input": name[:40],
+                }
+            )
     return rows
 
 
@@ -121,15 +126,15 @@ def main():
 
     print(f"configurations under the n<={N_CAP} cap: {len(rows)}")
     print(f"clearing the bar at the concatenation distance: {len(clearing)}")
-    print(f"smallest multiplier over d_in*Ls that would be needed: "
-          f"{result['min_multiplier_needed']}")
+    print(f"smallest multiplier over d_in*Ls that would be needed: {result['min_multiplier_needed']}")
     print()
-    print(f"{'need':>6} {'D':>2} {'nin':>4} {'k':>3} {'din':>3} {'N':>5} "
-          f"{'Ls':>6} {'dceil':>6} {'bar':>4}  input")
+    print(f"{'need':>6} {'D':>2} {'nin':>4} {'k':>3} {'din':>3} {'N':>5} {'Ls':>6} {'dceil':>6} {'bar':>4}  input")
     for r in rows[:12]:
-        print(f"{r['multiplier_needed']:6.2f} {r['D']:2d} {r['n_in']:4d} "
-              f"{r['k']:3d} {r['d_in']:3d} {r['N']:5d} {r['Ls']:6.2f} "
-              f"{r['d_ceiling']:6.1f} {r['bar']:4d}  {r['input']}")
+        print(
+            f"{r['multiplier_needed']:6.2f} {r['D']:2d} {r['n_in']:4d} "
+            f"{r['k']:3d} {r['d_in']:3d} {r['N']:5d} {r['Ls']:6.2f} "
+            f"{r['d_ceiling']:6.1f} {r['bar']:4d}  {r['input']}"
+        )
     return result
 
 
