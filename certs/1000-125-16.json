@@ -1,26 +1,25 @@
 {
  "d": 16,
- "d_exact": false,
- "d_lower": 12,
+ "d_exact": true,
+ "d_lower": 16,
  "encoding": "pauli-mechanisms",
  "logical_classes": 125,
  "name": "[[1000,125,16]] weight-6 mirror fold of a pair-partition CPM code",
  "sides": {
   "P": {
-   "exact": false,
-   "lower_bound": 12,
-   "note": "lower bound 12 after 90.0 s",
-   "proved_min": 12,
-   "secs": 90.0,
-   "status": "TIMEOUT",
+   "exact": true,
+   "note": "no logical < 16 exists",
+   "proved_min": 16,
+   "secs": 144.2,
+   "status": "UNSAT",
    "value": 16
   }
  },
  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
- "tlim_per_solve": 90.0,
+ "tlim_per_solve": 7100.0,
  "verification": {
   "checks_sha256": "b4e4d3c11a7d4ad2b7eb28b258c663a8037e4c6057c1a819c4d9e72968cebeff",
   "level": "solver",
-  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+  "note": "tropidist exhausted weights 12 through 15 from the filed lower bound. A second run exhausted weights 1 through 15 and found a logical at 16. Replay the independent exhaustive Pauli search with research/certs/ncss1000/replay_distance.py codes/1000-125-16.json."
  }
 }
