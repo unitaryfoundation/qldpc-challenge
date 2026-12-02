@@ -9,8 +9,8 @@
   "provenance": {
     "no_match": 2702,
     "parameters_only": 437,
-    "not_derived": 86,
     "literature": 493,
+    "not_derived": 86,
     "method": "isomorphism against the literature index",
     "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs"
   },
@@ -21,8 +21,8 @@
   },
   "novelty_audited": 1096,
   "board_screen": {
-    "not_screened": 1290,
     "distinct": 2391,
+    "not_screened": 1290,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
