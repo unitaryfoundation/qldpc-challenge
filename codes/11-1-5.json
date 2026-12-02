@@ -159,6 +159,7 @@
   "construction": "Reproduction of the published shortened quantum dodecacode of Calderbank, Rains, Shor and Sloane, using the generator tableau of Scott Sec. V; row-basis reduction and integer-grid placement by Codex.",
   "origin": "submission",
   "date": "2026-12-03",
+  "model": "gpt-6.2-sol",
   "harness": "OpenAI Codex",
   "notes": "Published [[11,1,5]] construction. Scott Sec. V tableau reconstructed by OpenAI Codex, then put in a minimum-maximum-weight basis and laid out on a single-layer square grid. GitHub account @weihaoyang manages the entry.",
   "references": [
