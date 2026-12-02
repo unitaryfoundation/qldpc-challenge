@@ -49,6 +49,11 @@ and a budget, but none carries a `run_contract`, and no sweep script in the tree
 can currently reach the 2D-local cells the first two cards aim at. They are not
 runnable via `--campaign` until a generator and a contract are added.
 
+## Tooling
+
+- `research/audits/compare_to_baseline.py CAND BASE [--json]` — structural and Tier B comparison of a candidate against a surface-code baseline entry (read-only).
+- `research/audits/surface_code_map.py` — Level 1 finite-size map.
+
 ## Tiers
 
 - Tier A — Code discovery (current board submissions).
