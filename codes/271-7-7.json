@@ -1543,6 +1543,7 @@
   "model": "Claude Opus 5",
   "notes": "The m=3 case of this parameterization is the board's existing dense-packing column [[101,5,5]], [[197,5,7]], [[325,5,9]], [[485,5,11]], [[677,5,13]], which it reproduces exactly; its d=7 member [[197,5,7]] is the direct m=3 neighbour of this code. This entry is the m=4 rung at d=7 and is not equivalent to any of them: n and k both differ. Mutually non-dominated with the d=5 rungs [[177,9,5]] and [[215,11,5]], submitted separately. Distance is a witness-backed upper bound from 20000 RIS trials per side, not a certified exact distance."
  },
+ "family": "other",
  "locality": {
   "coordinates": [
    [
