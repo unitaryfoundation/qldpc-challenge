@@ -145,3 +145,41 @@ def test_an_empty_cache_searches_and_stores_nothing_for_a_clean_run(repo, tmp_pa
     assert rc == 0 and searched, "an honest claim is searched and passes"
     stored = [f for _, _, fs in os.walk(cache) for f in fs]
     assert stored == [], "a clean result must leave no record behind"
+
+
+# The same [[4,2,2]] code written as a stabilizer submission. XX on qubits 0
+# and 1 is a nontrivial logical of Pauli weight 2.
+STABILIZER = {
+    "code_type": "stabilizer",
+    "n": 4,
+    "checks": {"S": [{"X": [0, 1, 2, 3], "Z": []}, {"X": [], "Z": [0, 1, 2, 3]}]},
+    "distance": {"d": 3},
+}
+
+
+def test_a_stabilizer_witness_survives_the_cache(tmp_path):
+    """Round-trip the Pauli dict: stored whole, restored, and confirmed."""
+    cache = str(tmp_path / "searchcache")
+    hits = {"RIS#0": (2, {"X": [0, 1], "Z": []})}
+    RC.store(cache, b"doc", {"refuted": True, "seed": 11}, hits, deep=False, accelerated=False)
+    _, restored = RC.restored(RC.load(cache, b"doc", deep=False, accelerated=False))
+    assert G._revalidated_hits(STABILIZER, restored) == hits
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        (2, ["X", "Z"]),  # what list() of the dict used to store
+        (2, {"X": [0, 1]}),  # a half is missing
+        (2, {"X": [0, 9], "Z": []}),  # out of range
+        (2, {"X": [-1, 0], "Z": []}),
+        (1, {"X": [0, 1], "Z": []}),  # wrong weight
+        (3, {"X": [0, 1, 2], "Z": []}),  # not lighter than the claim
+        (2, {"X": [], "Z": []}),
+        (4, {"X": [0, 1, 2, 3], "Z": []}),  # a stabilizer, not a logical
+        (1, {"X": [0], "Z": []}),  # anticommutes with a generator
+        (None, {"X": [0, 1], "Z": []}),
+    ],
+)
+def test_a_bad_stabilizer_record_is_dropped(record):
+    assert G._revalidated_hits(STABILIZER, {"RIS#0": record}) == {}

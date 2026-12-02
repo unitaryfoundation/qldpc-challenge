@@ -3469,6 +3469,7 @@
   "model": "Claude Opus 5",
   "notes": "Same construction as the board's [[418,10,7]] at 6 bands: k = 6*3-3 = 15. Pitch 10 is the measured threshold pitch_min(7), not d+1 (an earlier staged draft asserted that false relation and was corrected before submission). Not equivalent to any board entry: n and k both differ. Mutually non-dominated with [[418,10,7]], the d=7 ladder rungs [[271,7,7]], [[345,9,7]], and the d=5 multi-band entries. Distance is a witness-backed upper bound from 20000 RIS trials per side, not a certified exact distance."
  },
+ "family": "topological",
  "locality": {
   "coordinates": [
    [

@@ -401,7 +401,8 @@
   "origin": "submission",
   "date": "2026-12-01",
   "harness": "ChatGPT; Codex desktop independent audit",
-  "notes": "Developed jointly by @22valeriy and ChatGPT; exact producing model version unspecified. Code tier only."
+  "notes": "Developed jointly by @22valeriy and ChatGPT. The exact historical producing model version is unknown. GPT-6.1 Sol is the author-selected attribution under the maintainer-approved Codex-default convention (https://github.com/unitaryfoundation/qldpc-challenge/pull/8059#issuecomment-7346515376). Code tier only.",
+  "model": "GPT-6.1 Sol"
  },
  "family": "other",
  "locality": {

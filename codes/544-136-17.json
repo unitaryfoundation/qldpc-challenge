@@ -4988,5 +4988,6 @@
   ],
   "novelty": "known_parameters",
   "notes": "Z-side value lowered from 31 to 17 by @vprusso on 2026-11-20: QEDist's exhaustive search (yeon-lee/QEDist, through research/certs/qedist_certify.py) exhibited a weight-17 Z-logical; found_at_samples counts the tool's search nodes (issue #6867); d = 17 is unchanged."
- }
+ },
+ "family": "pair-partition-cpm"
 }

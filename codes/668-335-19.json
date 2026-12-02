@@ -10083,5 +10083,6 @@
   "novelty": "new_parameters",
   "notes": "Alternating-sum obstructed telescoping reversing-fold stabilizer code over Z_P (PR 7367 family). Distance upper bound from verifier RIS+gate; witness retained. Distance revision 2026-11-30 (witness by @FarLab): P side 94 -> 19 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 64), 312,270 trials per side, seed 1579810916).",
   "model": "Beam 1.0"
- }
+ },
+ "family": "other"
 }
