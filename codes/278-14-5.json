@@ -1531,6 +1531,7 @@
   "model": "Claude Opus 5",
   "notes": "Same multi-band construction as the board's [[202,10,5]] (4 bands at vertical pitch 6) with one more patch per band: k = 4*4-2 = 14. Not equivalent to any board entry: n and k both differ. Mutually non-dominated with [[202,10,5]] and the two-band ladder rungs. Pitch 6 is exactly the measured threshold pitch_min(5), the least-margin point of the family; below the threshold the distance collapses to a flat 6 independent of d. Distance is a witness-backed upper bound from 20000 RIS trials per side, not a certified exact distance."
  },
+ "family": "other",
  "locality": {
   "coordinates": [
    [

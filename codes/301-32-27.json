@@ -3920,5 +3920,6 @@
   "date": "2026-11-17",
   "model": "Beam 1.0",
   "notes": "Distance revision 2026-12-01 (witness by @brunosag): X side 37 -> 28 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 120 s, 8 workers, seed 5)."
- }
+ },
+ "family": "generalized-bicycle"
 }
