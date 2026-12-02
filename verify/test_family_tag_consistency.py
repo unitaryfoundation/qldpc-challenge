@@ -104,26 +104,27 @@ def test_the_schemas_carry_the_same_vocabulary():
     """Hold both schemas to the vocabulary.
 
     schema/code.schema.json lists it as examples (a new tag is allowed, with
-    an issue); schema/campaign.schema.json enumerates it, so a campaign can
-    only target a family the site can filter on (issue #7959).
+    an issue); the campaign and campaign-summary schemas enumerate it, so a
+    campaign can only target a family the site can filter on (issue #7959).
     """
     with open(os.path.join(_ROOT, "schema", "code.schema.json"), encoding="utf-8") as f:
         code = json.load(f)
-    with open(os.path.join(_ROOT, "schema", "campaign.schema.json"), encoding="utf-8") as f:
-        campaign = json.load(f)
     assert set(code["properties"]["family"]["examples"]) == set(_FAMILIES)
-    enums = [
-        node["enum"]
-        for node in _walk(campaign)
-        if isinstance(node, dict)
-        and node.get("type") == "string"
-        and "enum" in node
-        and "other" in node["enum"]
-        and "bivariate-bicycle" in node["enum"]
-    ]
-    assert enums, "campaign.schema.json has no family enum"
-    for enum in enums:
-        assert set(enum) == set(_FAMILIES), sorted(set(enum) ^ set(_FAMILIES))
+    for name in ("campaign.schema.json", "campaign_summary.schema.json"):
+        with open(os.path.join(_ROOT, "schema", name), encoding="utf-8") as f:
+            schema = json.load(f)
+        enums = [
+            node["enum"]
+            for node in _walk(schema)
+            if isinstance(node, dict)
+            and node.get("type") == "string"
+            and "enum" in node
+            and "other" in node["enum"]
+            and "bivariate-bicycle" in node["enum"]
+        ]
+        assert enums, f"{name} has no family enum"
+        for enum in enums:
+            assert set(enum) == set(_FAMILIES), (name, sorted(set(enum) ^ set(_FAMILIES)))
 
 
 def test_more_specific_names_only_vocabulary_tags():
