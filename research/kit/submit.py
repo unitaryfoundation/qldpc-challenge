@@ -110,21 +110,12 @@ def _handles(names):
     return out
 
 
-_FAMILY_RULES = [
-    ("pair-partition-cpm", re.compile(r"pair[- ]partition|2607\.14091|2609\.30069", re.I)),
-    ("bivariate-bicycle", re.compile(r"\bbivariate[- ]bicycle\b", re.I)),
-    ("generalized-bicycle", re.compile(r"\bgenerali[sz]ed[- ]bicycle\b", re.I)),
-]
+# The kit's default family for a submission that declares none is the
+# verifier's own inference (verify/family_rules.py, issue #7959). prescreen
+# put verify/ on sys.path when it was imported above.
+import family_rules  # noqa: E402
 
-
-def infer_family(construction):
-    con = str(construction or "")
-    opening = con[:90]
-    for family, pat in _FAMILY_RULES:
-        m = pat.search(opening)
-        if m and not re.search(r"\bquotient of\b", opening[: m.start()], re.I):
-            return family
-    return None
+infer_family = family_rules.infer_family
 
 
 def _screen_witness(witness):
