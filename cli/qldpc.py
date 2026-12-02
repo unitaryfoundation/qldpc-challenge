@@ -444,22 +444,36 @@ def _structural_witness_provenance(args, tool, samples):
 
 
 def _structural_refuters(doc, seed):
-    """Run the gate's stage 1 at CI's budget for a new claim.
+    """Run the gate's structural stages (0, 1 and 1b) at CI's budget for a new claim.
 
-    Returns ``[(tool, d, witness, trials)]``.
+    Returns ``[(tool, d, witness, trials)]``, in the gate's order.
 
-    The two mechanisms are the ones CI runs before any RIS seed (issue
-    #7688): the circulant-GB pre-pass, which hunts the single-block logicals
-    of a generalized bicycle code and needs the accelerator, and the orbit
-    fold, which searches the code's own symmetry classes in pure Python.
-    Both are deterministic for a seed and cheap next to the trial budgets
-    they sit beside; one audited refutation (#7291) was a circulant-GB find
-    that a submitter's own million-trial search had missed. A mechanism that
-    does not apply reports zero trials and is left out.
+    The mechanisms are the ones CI runs before any RIS seed (issue #7688).
+    The stabilizer-word check (stage 0) rebuilds the checks a deleted-qubit
+    code dropped and proposes each, cut down to the remaining qubits, as a
+    word; it has no seed and no trial budget, and its count is the number of
+    words proposed. The circulant-GB pre-pass (stage 1) hunts the
+    single-block logicals of a generalized bicycle code and needs the
+    accelerator, and the orbit fold (stage 1b) searches the code's own
+    symmetry classes in pure Python. All are deterministic for a seed and
+    cheap next to the trial budgets they sit beside; one audited refutation
+    (#7291) was a circulant-GB find that a submitter's own million-trial
+    search had missed. A mechanism that does not apply reports zero trials
+    and is left out.
+
+    Each mechanism returns one word, its lightest below the claim, so a find
+    lowers one side here even when the other side has a word of the same
+    weight. That is enough for the gate, which reads d.
     """
     import gate_changed as GC
 
     out = []
+    try:
+        wres = hd.stabilizer_word_refute(doc)
+        if wres[3]:
+            out.append(("stabilizer-word", wres[1], wres[2], wres[3]))
+    except Exception as e:  # noqa: BLE001 - an extra, like the two below; its failure is reported, not fatal
+        print(f"  stabilizer-word check skipped: {type(e).__name__}: {e}", flush=True)
     try:
         sres = GC._structural_refute(doc, seed + 11, GC.STRUCT_TRIALS_DEEP)
         if sres[3]:
@@ -507,7 +521,8 @@ def _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z):
             dZ, witZ = w, v
             wp_z = _structural_witness_provenance(args, tool, trials)
             print(f"    {tool} tightened d_Z to {w}", flush=True)
-    args._structural_note = ("gate stage 1: " + ", ".join(notes)) if notes else "gate stage 1: no applicable structure"
+    head = "gate structural stages: "
+    args._structural_note = head + (", ".join(notes) if notes else "no applicable structure")
     print(f"  {args._structural_note}", flush=True)
     return dX, witX, dZ, witZ, wp_x, wp_z
 
@@ -902,7 +917,7 @@ def build_submission(HX, HZ, args):
                     dZ, witZ = int(v.sum()), v
                     wp_z = _accelerator_witness_provenance(args)
                 print(f"    accelerator tightened d_{side} to {int(v.sum())}", flush=True)
-    # The stage-1 refuters belong to the search: a run that reuses a draft's
+    # The structural refuters belong to the search: a run that reuses a draft's
     # witnesses (--reuse-witnesses, and submit-batch's write phase after its
     # gating pass) keeps them as they are, since the run that produced the
     # draft already searched.
@@ -5565,8 +5580,9 @@ def build_parser():
     s.add_argument(
         "--no-structural",
         action="store_true",
-        help="skip the gate's stage-1 refuters (the circulant-GB pre-pass and the orbit fold) that submit runs "
-        "at CI's budget after its own witness search; they are deterministic and cheap, and a find lowers the "
+        help="skip the gate's structural refuters (the stabilizer-word check, the circulant-GB pre-pass and the "
+        "orbit fold) that submit runs at CI's budget after its own witness search; they are deterministic and "
+        "cheap, and a find lowers the "
         "claim. A run that reuses a draft's witnesses does not run them",
     )
     # internal: submit-batch --jobs writes a gated candidate with --reuse-witnesses and names the RIS

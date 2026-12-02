@@ -88,8 +88,8 @@ check to run before opening the PR is CI's own battery on your entry:
 ```
 
 It prints how long the accelerated pass takes at your n first (minutes at n <= 300,
-CI's 90-minute cap near n = 1,000). `submit` already runs the gate's stage-1
-refuters (the circulant-GB pre-pass and the orbit fold) at CI's budget and lowers
+CI's 90-minute cap near n = 1,000). `submit` runs the gate's structural refuters
+(stabilizer words, the circulant-GB pre-pass, the orbit fold) at CI's budget and lowers
 the claim when they find a lighter logical; a search of your own is not a
 substitute for either, since 25 of the 26 outside submissions closed unmerged
 since October carried no line from `submit`'s search and most fell to CI's.
