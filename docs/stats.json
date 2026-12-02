@@ -7,8 +7,8 @@
   "best_kd2_over_n": 1307.54,
   "best_geometric_efficiency": 1.8411,
   "provenance": {
-    "no_match": 2702,
     "literature": 493,
+    "no_match": 2702,
     "not_derived": 75,
     "parameters_only": 437,
     "method": "isomorphism against the literature index",
