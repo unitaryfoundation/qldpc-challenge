@@ -1,0 +1,125 @@
+{
+ "schema_version": "0.1",
+ "name": "[[9,1,3]]",
+ "code_type": "CSS",
+ "n": 9,
+ "k": 1,
+ "checks": {
+  "X": [
+   [
+    0,
+    3
+   ],
+   [
+    1,
+    2,
+    4,
+    5
+   ],
+   [
+    3,
+    4,
+    6,
+    7
+   ],
+   [
+    5,
+    8
+   ]
+  ],
+  "Z": [
+   [
+    0,
+    1,
+    3,
+    4
+   ],
+   [
+    4,
+    5,
+    7,
+    8
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [
+    6,
+    7,
+    8
+   ]
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [
+    0,
+    3,
+    7
+   ]
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@MathysRennela"
+  ],
+  "construction": "CSS image of the removed stabilizer entry under single-qubit Cliffords: the stabilizer group is CSS after the per-qubit Clifford map (ZXY, XZY, ZYX, ZXY, YZX, ZYX, I, ZYX, ZYX on qubits 0-8); the image is the rotated surface code on the same 3x3 grid",
+  "origin": "submission",
+  "date": "2026-12-02",
+  "notes": "The image is the standard rotated surface code. It is a local-Clifford relabeling of the stabilizer-form entry this PR removes and carries that entry's parameters (n,k,d,w) unchanged; dominated by [[7,1,3]] w=4 in its cell, so it is filed as a non-frontier record, not a frontier advance."
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    2.0,
+    2.0
+   ]
+  ],
+  "layers": 1
+ }
+}
