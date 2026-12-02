@@ -320,6 +320,90 @@ def test_orbit_fold_finds_symmetric_logical():
     assert not ref and wit is None and searched > 0
 
 
+def _deleted_qubit_code(L, a, b, q):
+    """A circulant GB parent with qubit q deleted and every check through it
+    DROPPED (not restricted): the shape the stabilizer-word pass is for.
+    Built from symbols, not from a board file (see the note above)."""
+    HX, HZ = _gb_from_symbols(L, a, b)
+    keep = [c for c in range(2 * L) if c != q]
+    return HX[HX[:, q] == 0][:, keep], HZ[HZ[:, q] == 0][:, keep]
+
+
+def _doc_of(HX, HZ, claim):
+    return {
+        "schema_version": "0.2",
+        "name": "fixture",
+        "code_type": "CSS",
+        "n": HX.shape[1],
+        "checks": {"X": _supports(HX), "Z": _supports(HZ)},
+        "distance": {"d": claim},
+    }
+
+
+def test_stabilizer_words_of_deleted_qubit_code():
+    """Each check dropped with the deleted qubit, cut down to the remaining
+    qubits, is a logical of weight (check weight - 1): 17 here, on a code
+    whose parent's lightest logicals weigh 40. The pass rebuilds the dropped
+    checks from the surviving rows; nothing is searched and nothing is seeded.
+    """
+    w_check = len(_A175) + len(_B175)
+    for q in (5, _L175 - 1, _L175, _L175 + 60, 2 * _L175 - 1):  # either block, including its ends
+        HX, HZ = _deleted_qubit_code(_L175, _A175, _B175, q)
+        n = HX.shape[1]
+        assert n == 2 * _L175 - 1 and not ((HX.astype(int) @ HZ.T.astype(int)) % 2).any()
+        words = H.dropped_check_words(HX, HZ, n)
+        for side, H_ker, H_row in (("X", HZ, HX), ("Z", HX, HZ)):
+            assert words[side], (q, side)
+            assert [len(y) for y in words[side]] == sorted(len(y) for y in words[side])
+            assert len(words[side][0]) == w_check - 1
+            v = np.zeros(n, dtype=np.int8)
+            v[list(words[side][0])] = 1
+            assert H._valid_logical(v, H_ker, H_row)
+            # a proposal is never one of the surviving checks
+            assert not {tuple(s) for s in _supports(H_row)} & set(words[side])
+
+        ref, found, wit, searched = H.stabilizer_word_refute(_doc_of(HX, HZ, 40))
+        assert ref and found == w_check - 1 and searched > 0
+        assert isinstance(wit, list) and len(wit) == found
+        # no seed and no clock: the same call gives the same answer
+        assert H.stabilizer_word_refute(_doc_of(HX, HZ, 40)) == (ref, found, wit, searched)
+        # a claim at the stabilizer-word weight is left alone, and says it ran
+        ref, found, wit, searched = H.stabilizer_word_refute(_doc_of(HX, HZ, w_check - 1))
+        assert not ref and wit is None and searched > 0
+
+
+def test_stabilizer_words_propose_nothing_on_other_shapes():
+    """The intact parent has no dropped check, and a code with no shift at all
+    has no parent to rebuild: both report 0 candidates, so the gate leaves the
+    mechanism out of its method list. A general stabilizer code is skipped."""
+    HX, HZ = _gb_from_symbols(_L175, _A175, _B175)
+    assert H.stabilizer_word_refute(_doc_of(HX, HZ, 10**6)) == (False, None, None, 0)
+    HX, HZ = _gb_from_symbols(21, (0, 3, 6, 12), (0, 7))
+    assert H.stabilizer_word_refute(_doc_of(HX, HZ, 10**6)) == (False, None, None, 0)
+    doc = json.load(open(os.path.join(ROOT, "verify", "fixtures", "72-6-6.json")))
+    assert H.stabilizer_word_refute(dict(doc, distance={"d": 10**6})) == (False, None, None, 0)
+    assert H.stabilizer_word_refute({"code_type": "stabilizer", "n": 5, "distance": {"d": 3}}) == (
+        False,
+        None,
+        None,
+        0,
+    )
+
+
+def test_stabilizer_word_proposals_are_validated_not_trusted(monkeypatch):
+    """The rebuild only proposes. If it hands back words that are not
+    logicals (here: surviving checks, and a vector outside the kernel), the
+    pass must report them as searched and refute nothing."""
+    HX, HZ = _deleted_qubit_code(21, (0, 3, 6, 12), (0, 7), 5)
+    n = HX.shape[1]
+    bogus = {
+        "X": [tuple(_supports(HX)[0]), (0,)],
+        "Z": [tuple(_supports(HZ)[0]), (1,)],
+    }
+    monkeypatch.setattr(H, "dropped_check_words", lambda *_: bogus)
+    assert H.stabilizer_word_refute(_doc_of(HX, HZ, 10**6)) == (False, None, None, 4)
+
+
 def test_estimate_merges_fold_and_can_disable_it():
     """estimate() runs the fold first and takes the lighter of fold and RIS
     per side; fold_trials=0 restores the pure RIS verdict and method string.
