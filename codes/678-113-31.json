@@ -7980,5 +7980,6 @@
   "date": "2026-11-24",
   "novelty": "new_parameters",
   "notes": "Screened on the bottleneck 4-block subcode (0,1,2,3) and tightened via 220,000 4-block subcode Stern ISD trials + 15,000 block-biased full Stern ISD trials + 10,000 uniform Stern ISD trials."
- }
+ },
+ "family": "pair-partition-cpm"
 }

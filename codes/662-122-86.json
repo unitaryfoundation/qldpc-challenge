@@ -26904,5 +26904,6 @@
   "date": "2026-10-11",
   "model": "GPT-6",
   "notes": "Finite pair-mask repair after a weight94 refutation of the previous mask. Preliminary research candidate; no full gate or exact distance. Distance revised on 2026-10-28 by @MinboGaoTHU using independently checked logical witnesses (P: 95 -> 86), retaining upper-bound confidence."
- }
+ },
+ "family": "generalized-bicycle"
 }
