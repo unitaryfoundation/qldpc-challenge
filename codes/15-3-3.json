@@ -137,6 +137,7 @@
   "notes": "Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 3.1623 replaces the 1-layer, radius None layout contributed by @vprusso on 2026-11-04.",
   "model": "Beam 1.0"
  },
+ "family": "topological",
  "locality": {
   "coordinates": [
    [
