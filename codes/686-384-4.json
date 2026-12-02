@@ -7065,6 +7065,7 @@
  },
  "family": "other",
  "provenance": {
+  "model": "GPT-6.2",
   "authors": [
    "@bargainlandz-code",
    "Sami Hani Badaoui",
