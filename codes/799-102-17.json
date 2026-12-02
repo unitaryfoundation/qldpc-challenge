@@ -7705,7 +7705,7 @@
    }
   }
  },
- "family": "other",
+ "family": "pair-partition-cpm",
  "provenance": {
   "authors": [
    "@bargainlandz-code",
