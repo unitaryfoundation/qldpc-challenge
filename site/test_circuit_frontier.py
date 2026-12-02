@@ -47,7 +47,7 @@ def test_the_frontier_is_pareto_over_n_k_dcirc_w_among_entries_with_a_circuit():
 
 
 def _board_doc(slug, d_circ=None):
-    """A committed entry copied into the test board, with its circuit block set or removed."""
+    """Return a committed entry for the test board, with its circuit block set or removed."""
     with open(os.path.join(ROOT, "codes", f"{slug}.json")) as f:
         doc = json.load(f)
     doc.pop("circuit", None)

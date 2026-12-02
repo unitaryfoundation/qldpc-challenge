@@ -2631,8 +2631,10 @@ def ler_frontiers(entries):
 
 
 def circuit_frontier(entries):
-    """Indices on the Pareto frontier over (n, k, d_circ, w) among the codes
-    that ship a verified circuit tier (issue #7829): n and w lower-is-better,
+    """Return the indices on the circuit tier's Pareto frontier (issue #7829).
+
+    The frontier is over (n, k, d_circ, w) among the codes
+    that ship a verified circuit tier: n and w lower-is-better,
     k and d_circ higher-is-better, at least one strict. The same four axes
     as the record star with the code distance replaced by the effective
     circuit-level distance, the minimum over the two bases, which is the
