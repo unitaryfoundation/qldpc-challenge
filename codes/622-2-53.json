@@ -6388,5 +6388,6 @@
   "novelty": "new_parameters",
   "notes": "Generalized-bicycle CSS code from the PR 7367 alternating-sum telescoping family polynomials (k=2 family). Distance upper bound from verifier RIS+gate; witness retained. Distance revision 2026-11-28 (witness from the verify workflow's refutation gate on pull request 7435, recorded by @vprusso): d 97 -> 69; a weight-69 Z logical found by the gate's accelerator pass at 8,000,000 trials (seed 70394040). The X side keeps its weight-105 witness. Distance revision 2026-11-29 (witnesses by @FarLab): X side 105 -> 58 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 179,917,409 trials on this side on an NVIDIA L40, seed 716436499); Z side 69 -> 53 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 179,752,586 trials on this side on an NVIDIA L40, seed 1992849259). Distance revision 2026-12-01 (witness by @brunosag): X side 58 -> 57 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 4 workers, seed 12).",
   "model": "Beam 1.0"
- }
+ },
+ "family": "generalized-bicycle"
 }

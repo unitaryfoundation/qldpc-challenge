@@ -3701,6 +3701,7 @@
   "model": "Claude Opus 5",
   "notes": "Same multi-band construction as the board's [[202,10,5]] and [[278,14,5]], at 8 bands: k = 8*5-4 = 36. Not equivalent to any board entry: n and k both differ. Mutually non-dominated with those and the two-band ladder rungs. Pitch 6 is the measured threshold pitch_min(5); at 8 bands the witnessed distance is unchanged, evidence the threshold does not drift with band count. Distance is a witness-backed upper bound from 20000 RIS trials per side, not a certified exact distance."
  },
+ "family": "other",
  "locality": {
   "coordinates": [
    [

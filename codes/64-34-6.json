@@ -849,5 +849,6 @@
   "novelty": "unknown",
   "construction": "Self-orthogonal quadratic affine-plane CSS construction.",
   "notes": "AI-assisted construction. Local challenge verification and frontier validation passed; local scipy/HiGHS certification returned d_exact true for both sectors. Submitted distance confidence remains witness-backed upper_bound pending challenge-side certification. No claim of worldwide novelty or circuit-level performance."
- }
+ },
+ "family": "other"
 }

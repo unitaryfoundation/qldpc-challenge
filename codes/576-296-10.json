@@ -5184,5 +5184,6 @@
   "notes": "Derived code, honest provenance: a wave-1 census point for the 576-294-12 family, one of the mutually non-dominated submission set chosen by the maintainer. Correction (2026-09-10): the initial d<=12 claim was refuted by the trusted PR gate, whose accelerated RIS pass returned a weight-10 X-type logical (support [152, 215, 231, 297, 305, 353, 354, 421, 425, 514]); the pinned GF(2) stack confirms it commutes with H_Z and lies outside rowspace(H_X). The census screen's 300,000 trials were too shallow to reach it. This file now claims d<=10 with that witness, recorded in distance.X.witness_provenance. The X bound is upper_bound: the gate's 8,000,000-trial accelerated pass (reproduce with seed 342512884) found nothing lighter than 10. The Z side keeps the source's weight-12 term-1 witness, so the global claim is d<=10. The source's circuit schedule does not transfer. Literature novelty unverified.",
   "novelty": "unknown",
   "model": "Omen Alpha 1.0"
- }
+ },
+ "family": "pair-partition-cpm"
 }
