@@ -2057,5 +2057,5 @@
   "construction": "Check deletion from the board entry [[228,85,9]] (codes/228-85-9.json): rows [9, 12] of H_X removed. Dropping two independent stabiliser generators frees two logical qubits and cannot raise the distance.",
   "notes": "Found by sweeping every single-row deletion of every small board entry and keeping those that land undominated. The parent's remaining checks are unchanged."
  },
- "family": "check-deletion"
+ "family": "pair-partition-cpm"
 }

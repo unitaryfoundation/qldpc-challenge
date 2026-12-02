@@ -3131,5 +3131,6 @@
    "tool": "halved_pp.py templates; verify/heuristic_distance.py Pauli RIS; gf2_fast on the symplectic doubling under random per-qubit symplectic frames (frame_screen.py)",
    "notes": "Pauli-weight RIS screen at 800 trials per template (Perlmutter job 59705376, 2026-10-12), then 60 frames x 1,000,000 gf2_fast trials (jobs 59731365 to 59731368) and 160 further frames x 1,000,000 trials with fresh seeds (job 59779389, 2026-10-14). Lightest Pauli logical found: 18."
   }
- }
+ },
+ "family": "pair-partition-cpm"
 }

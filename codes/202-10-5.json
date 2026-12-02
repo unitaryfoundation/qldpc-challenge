@@ -1121,6 +1121,7 @@
   "model": "Claude Opus 5",
   "notes": "Multi-band extension of the packing whose two-band, pitch d-1 case is the board's existing dense-packing column [[101,5,5]] .. [[677,5,13]] (arXiv:2511.06758). Not equivalent to any board entry: this is 4 bands at vertical pitch 6 with k = rows*m - floor(rows/2) = 10. Mutually non-dominated with the two-band rungs [[177,9,5]] and [[215,11,5]], submitted separately. Note that pitch 6 is exactly the measured threshold pitch_min(5), the least-margin point of this family; below the threshold the distance collapses to a flat 6 independent of d. Distance is a witness-backed upper bound from 20000 RIS trials per side, not a certified exact distance."
  },
+ "family": "other",
  "locality": {
   "coordinates": [
    [
