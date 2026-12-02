@@ -26,6 +26,7 @@ OVERCLAIMED = {
     "schema_version": "0.1",
     "name": "[[4,2,3]] synthetic over-claim",
     "code_type": "CSS",
+    "family": "other",  # a new entry declares a family (issue #7959)
     "n": 4,
     "k": 2,
     "checks": {"X": [[0, 1, 2, 3]], "Z": [[0, 1, 2, 3]]},

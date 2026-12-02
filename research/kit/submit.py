@@ -343,8 +343,9 @@ def make_submission(
         inferred = infer_family(construction)
         if inferred is not None:
             family = inferred
-    if family is not None:
-        doc["family"] = family  # Layer-2 tag (filterable, never ranked)
+    # The gate refuses a new entry with no family (issue #7959); a construction
+    # that names none is filed under `other`, which is a tag, not a gap.
+    doc["family"] = family or "other"  # Layer-2 tag (filterable, never ranked)
     if tracks:
         doc["tracks"] = list(tracks)  # deprecated; only if explicitly passed
     if coordinates is not None:
