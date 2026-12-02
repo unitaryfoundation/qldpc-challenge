@@ -1,10 +1,10 @@
 {
- "d": 24,
+ "d": 20,
  "d_exact": false,
  "d_lower": 11,
  "encoding": "pauli-mechanisms",
  "logical_classes": 161,
- "name": "[[474,161,24]] reversing-fold CPM pair-partition, (J,L)=(4,12), P=79",
+ "name": "[[474,161,20]] reversing-fold CPM pair-partition, (J,L)=(4,12), P=79",
  "sides": {
   "P": {
    "exact": false,
@@ -13,7 +13,7 @@
    "proved_min": 11,
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 24
+   "value": 20
   }
  },
  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
