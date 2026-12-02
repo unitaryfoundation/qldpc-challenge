@@ -210,6 +210,30 @@ def main():
         build.CERTS = os.path.join(td, "certs")
         check("site skips entries without an earned distance", build.load_entries() == [])
 
+    # 6a2. d = 1 entries stay in codes/ for provenance but are excluded from the board.
+    d1_doc = {
+        "schema_version": "0.5",
+        "name": "[[3,1,1]] test",
+        "code_type": "CSS",
+        "n": 3,
+        "k": 1,
+        "checks": {"X": [[0, 1]], "Z": [[0, 1, 2]]},
+        "distance": {
+            "d": 1,
+            "X": {"value": 2, "witness": [0, 2], "confidence": "exact"},
+            "Z": {"value": 1, "witness": [2], "confidence": "exact"},
+        },
+        "family": "other",
+        "provenance": {"construction": "unit test", "authors": ["@tester"]},
+    }
+    with tempfile.TemporaryDirectory() as td:
+        os.makedirs(os.path.join(td, "codes"))
+        with open(os.path.join(td, "codes", "3-1-1.json"), "w") as f:
+            json.dump(d1_doc, f)
+        build.ROOT = td
+        build.CERTS = os.path.join(td, "certs")
+        check("site excludes d = 1 entries from board", build.load_entries() == [])
+
     # 6b. resource limits must reject hostile shapes before dense matrices are built.
     d = copy.deepcopy(GOOD)
     d["n"] = qldpc_verify.MAX_N + 1

@@ -213,6 +213,31 @@ def main():
                 for x in vd3["labels"]
             ),
         )
+
+        d1_doc = {
+            "schema_version": "0.5",
+            "name": "[[3,1,1]] test",
+            "code_type": "CSS",
+            "n": 3,
+            "k": 1,
+            "checks": {"X": [[0, 1]], "Z": [[0, 1, 2]]},
+            "distance": {
+                "d": 1,
+                "X": {"value": 2, "witness": [0, 2], "confidence": "exact"},
+                "Z": {"value": 1, "witness": [2], "confidence": "exact"},
+            },
+            "family": "other",
+            "provenance": {"construction": "unit test", "authors": ["@tester"]},
+        }
+        V._board_entries = lambda: []
+        vd1_rej = V.validate_candidate(d1_doc, seed=SEED, refute=False)
+        check("d=1 candidate is structurally valid", vd1_rej["gates"]["verify"]["ok"] is True)
+        check("d=1 candidate fails min_distance gate", vd1_rej["gates"]["min_distance"]["ok"] is False)
+        check("d=1 candidate does not pass submission gate", vd1_rej["passed"] is False)
+        check(
+            "d=1 candidate gets rejection label",
+            any(x.startswith("rejected: d = 1") for x in vd1_rej["labels"]),
+        )
     finally:
         V._board_entries = real_board
 

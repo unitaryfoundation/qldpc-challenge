@@ -2068,6 +2068,10 @@ def load_entries():
                 )
             tier = "ub"
         n, k, d = doc["n"], doc["k"], earned["value"]
+        if d < 2:
+            # d = 1 entries stay in codes/ for provenance (e.g. C-ADD-CHECK
+            # parents) but are excluded from the rendered board and frontiers.
+            continue
         loc_cls = rep["computed"].get("locality_class", "unrestricted")
         geo, geo_r, geo_rho = geo_score(doc, n, k, d, loc_cls)
         # heuristic routing cost (issue #1847): the verifier's MST lower bound

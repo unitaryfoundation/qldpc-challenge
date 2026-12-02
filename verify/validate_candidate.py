@@ -162,6 +162,11 @@ def validate_candidate(doc, *, seed=None, refute=True):
         verdict["labels"].append("invalid: verifier rejected")
         return verdict  # nothing else is meaningful if it doesn't verify
 
+    min_d_ok = claimed_d is None or claimed_d >= 2
+    g["min_distance"] = {"ok": min_d_ok, "min_d": 2, "d": claimed_d}
+    if not min_d_ok:
+        verdict["labels"].append(f"rejected: d = {claimed_d} codes are excluded from new submissions (d >= 2 required)")
+
     g["refute"] = {
         "refuted": refuted,
         "seed": seed,
@@ -338,7 +343,7 @@ def validate_candidate(doc, *, seed=None, refute=True):
         )
     verdict["labels"].append("literature novelty UNVERIFIED")
 
-    verdict["passed"] = bool(verify_ok and not refuted and not exact_dup)
+    verdict["passed"] = bool(verify_ok and min_d_ok and not refuted and not exact_dup)
     return verdict
 
 
