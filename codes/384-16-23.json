@@ -3562,5 +3562,6 @@
   "origin": "submission",
   "novelty": "unknown",
   "model": "Claude Fable 5.1 (Claude Code)"
- }
+ },
+ "family": "2bga-nonabelian"
 }

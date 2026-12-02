@@ -5552,5 +5552,6 @@
   "date": "2026-11-17",
   "model": "Beam 1.0",
   "notes": "Z-side value lowered from 62 to 33 by @vprusso on 2026-11-20: QEDist's exhaustive search (yeon-lee/QEDist, through research/certs/qedist_certify.py) exhibited a weight-33 Z-logical; found_at_samples counts the tool's search nodes (issue #6867); d = 33 is unchanged. Distance revision 2026-11-27 (witness by @FarLab): Z side 33 -> 32 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1, side_distance on this side's kernel and dual check matrices), 60 s on this side with 4 workers, 756,580 search steps, seed 0)."
- }
+ },
+ "family": "generalized-bicycle"
 }
