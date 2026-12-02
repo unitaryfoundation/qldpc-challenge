@@ -1,10 +1,10 @@
 {
- "d": 32,
+ "d": 21,
  "d_exact": false,
  "d_lower": 12,
  "encoding": "pauli-mechanisms",
  "logical_classes": 226,
- "name": "[[678,226,32]] 4x6 mirror-fold CPM pair-partition, w=10, P=113",
+ "name": "[[678,226,21]] 4x6 mirror-fold CPM pair-partition, w=10, P=113",
  "sides": {
   "P": {
    "exact": false,
@@ -13,7 +13,7 @@
    "proved_min": 12,
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 32
+   "value": 21
   }
  },
  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
