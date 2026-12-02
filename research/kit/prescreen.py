@@ -56,7 +56,6 @@ the gate would refuse the candidate on any of them.
 import argparse
 import json
 import os
-import re
 import sys
 
 import numpy as np
@@ -327,61 +326,22 @@ def kind_of(check, detail=""):
     return "packaging"
 
 
-# Mirror verify/test_family_tag_consistency.py so the staging-time check agrees
-# with CI byte for byte. A family named in the construction's opening (90 chars)
-# must agree with the self-declared tag, unless the tag is at least as specific
-# (MORE_SPECIFIC) or the family is the operand of a "quotient of".
-_NOT_BASE = r"(?![- ]base\b)"
-_FAMILY_RULES = [
-    ("pair-partition-cpm", re.compile(r"pair[- ]partition|2607\.14091|2609\.30069", re.I)),
-    ("bivariate-bicycle", re.compile(r"\bbivariate[- ]bicycle\b" + _NOT_BASE, re.I)),
-    ("generalized-bicycle", re.compile(r"\bgenerali[sz]ed[- ]bicycle\b" + _NOT_BASE, re.I)),
-]
-_FAMILY_MORE_SPECIFIC = {
-    "pair-partition-cpm": {"lifted-product", "hypergraph-product", "other"},
-    "tile": {"bivariate-bicycle", "generalized-bicycle", "topological", "other"},
-    "2bga-coset": {"generalized-bicycle", "other"},
-    "check-deletion": {
-        "bivariate-bicycle",
-        "generalized-bicycle",
-        "pair-partition-cpm",
-        "lifted-product",
-        "hypergraph-product",
-        "tile",
-        "other",
-    },
-}
-
-
-def _family_excused(tag, family):
-    return tag == family or family in _FAMILY_MORE_SPECIFIC.get(tag, ())
+# The family rule lives in verify/family_rules.py, one module for the verifier,
+# the consistency test, the site, and this kit (issue #7959); the staging-time
+# check is the verifier's own function, so it agrees with CI by construction.
+import family_rules  # noqa: E402
 
 
 def _family_contradictions(doc):
-    import re
-
-    con = str((doc.get("provenance") or {}).get("construction") or "")
-    tag = doc.get("family")
-    if not con or not tag:
-        return []
-    out = []
-    opening = con[:90]
-    for family, pat in _FAMILY_RULES:
-        if _family_excused(tag, family):
-            continue
-        m = pat.search(opening)
-        if not m:
-            continue
-        if re.search(r"\bquotient of\b", opening[: m.start()], re.I):
-            continue
-        out.append(
-            {
-                "check": "family_tag_consistency",
-                "detail": (f"construction names {family!r} (matched {m.group(0)!r}) but family={tag!r}"),
-                "kind": "packaging",
-            }
-        )
-    return out
+    """Return the family-tag contradictions as preflight failures, in the verifier's words."""
+    return [
+        {
+            "check": "family_tag_consistency",
+            "detail": line.strip().split("\n")[0].split(": ", 1)[-1],
+            "kind": "packaging",
+        }
+        for line in family_rules.contradictions("candidate", doc)
+    ]
 
 
 def preflight(doc, report=None):
