@@ -9,10 +9,13 @@ topics: [certification, lower-bounds, tropidist, sat, trivial-bound]
 ## Summary
 
 The certifiable part of the lower-bound campaign (issue #7429) is closed.
-Every upper-bound entry with `d >= 2` now carries an honored certificate
+At the 2026-11-30 board snapshot (`research/campaigns/lower-bound-boardwide-2026-11/summary.json`,
+`head`), every upper-bound entry with `d >= 2` carried an honored certificate
 (exact or partial, with `d_lower` set); the only entries left without a
-certificate are the 32 `d = 1` placeholders, which have no `W = d - 1` to
+certificate were the 32 `d = 1` placeholders, which have no `W = d - 1` to
 certify and are skipped by `research/certs/certify_sweep.py` (issue #7393).
+Entries that landed on the board after that snapshot are outside this
+campaign and start out uncertified again.
 
 ## What was run
 
@@ -30,7 +33,8 @@ certify and are skipped by `research/certs/certify_sweep.py` (issue #7393).
 
 - Attempts ledger: 2,051 rows (1,533 exact / 429 partial / 63 error / 26 timeout).
 - Certificates: 4,090 valid (3,389 solver / 698 proof_log / 3 formal), 956 partial.
-- Upper-bound entries remaining: 988, all `d = 1` placeholders.
+- Upper-bound entries: 988, of which 32 were left without any certificate
+  (`d = 1` placeholders).
 - `verify/check_certs.py`: passes.
 
 ## Campaign record
