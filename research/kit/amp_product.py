@@ -47,8 +47,7 @@ def light_basis(rows, n, trials=40, seed=0):
         return out
 
     def score(basis):
-        return (max((v.bit_count() for v in basis), default=0),
-                sum(v.bit_count() for v in basis))
+        return (max((v.bit_count() for v in basis), default=0), sum(v.bit_count() for v in basis))
 
     # If the distinct rows are already independent, keep them verbatim.
     rank = len(eliminate(masks))
@@ -71,8 +70,7 @@ def build_amp(HX, HZ, amplifier=None, n_A=6):
     Defaults to the all-ones [[n_A, n_A-2, 2]] amplifier.
     """
     if amplifier is None:
-        amplifier = {"HX": [list(range(n_A))], "HZ": [list(range(n_A))],
-                     "n_A": n_A, "k_A": n_A - 2, "d_A": 2}
+        amplifier = {"HX": [list(range(n_A))], "HZ": [list(range(n_A))], "n_A": n_A, "k_A": n_A - 2, "d_A": 2}
     n_A = amplifier["n_A"]
     A_X = amplifier["HX"]
     A_Z = amplifier["HZ"]
@@ -130,8 +128,9 @@ def build_amp(HX, HZ, amplifier=None, n_A=6):
             row += [q * n_A + a for a in range(n_A)]
             hz.append(row)
 
-    mapping = dict(n=n, n_A=n_A, m_X=m_X, m_Z=m_Z, N=N, r1=r1, r2=r2,
-                   off_t=off_t, off_s=off_s, X=X, Z=Z, amplifier=amplifier)
+    mapping = dict(
+        n=n, n_A=n_A, m_X=m_X, m_Z=m_Z, N=N, r1=r1, r2=r2, off_t=off_t, off_s=off_s, X=X, Z=Z, amplifier=amplifier
+    )
     return hx, hz, mapping
 
 
