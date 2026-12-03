@@ -56,9 +56,15 @@ The 300k-mechanism and 12 MB caps are not the binding constraint at
 n = 201&ndash;300; the gate's budget is. A blanket raise to 300 would admit
 circuits the gate can barely search (the 12-trial floor) or cannot search at all
 (Sisyphus fail-closed), and a shallow backfill budget produces claims the gate
-then refutes. What would justify a raise: scaling the gate's budget with the
-measured cost curve and a deeper generator witness budget, then re-running this
-pilot; or a moderate band (e.g. 250) restricted to low-d entries, where the
-sample showed gate-searchable circuits with no refutations. The d = 1 side is
+then refutes. Two routes were named here when this note was written: scaling
+the gate's budget with the measured cost curve (and a deeper generator witness
+budget), or a moderate band (e.g. 250) restricted to low-d entries. The first
+route is what shipped, on #8170: the n cap moved to 300 unconditional in d
+together with `CIRCUIT_SECONDS` 120 &rarr; 600 and `SISYPHUS_MAX_SECONDS`
+60 &rarr; 300, sized by the over-claim and true-claim runs of the gate's own
+`_circuit_refute` at the new budget, committed under
+`research/audits/budget-n300-2026-12-03/`, and by the d &le; 4 over-claim
+measurement recorded in the #8170 review. The &asymp; 250 suggestion predates
+that measurement and is superseded by it. The d = 1 side is
 unchanged: 229 no-circuit entries read d = 1, 208 of them inside the current n
 cap, and no board circuit entry has `d_circ = 1` as of `e5a474ebf`.
