@@ -9,7 +9,6 @@ class is the strictly tighter one and is the whole reason to run the search.
 """
 
 import sys
-from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -19,7 +18,7 @@ import hinge_anneal as ha  # noqa: E402
 
 
 def cycle4():
-    """A 4-qubit ring: four weight-2 checks, n = 4."""
+    """Return a 4-qubit ring: four weight-2 checks, n = 4."""
     return [[0, 1], [1, 2], [2, 3], [3, 0]]
 
 
