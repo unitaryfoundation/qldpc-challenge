@@ -11,6 +11,10 @@ CLOSED A refuter error or a refutation fails the run, as before.
 WORDS  The gate's stabilizer-word check runs after the search on every entry,
        replaces the search's result only with a lighter word, fails closed, and
        never changes the recapture record, which stays the search's own result.
+SISYPHUS The gate's Sisyphus search runs last, from 250 qubits and on a quarter
+       of the gate's time per side, only on an entry nothing else refuted; it
+       adds a refutation, never changes one or a recapture record, and fails
+       closed.
 SUMMARY The cross-shard summary passes only when the expected number of reports
        are present and each is complete with nothing refuted or errored.
 
@@ -330,32 +334,207 @@ def test_the_real_word_check_refutes_a_deleted_qubit_code_in_the_sweep():
         )
 
 
-def test_main_hands_the_sweep_the_gate_s_word_check():
+def test_sisyphus_runs_last_and_only_on_an_entry_nothing_else_refuted():
+    """SISYPHUS: the search is asked last, adds a refutation, never changes one, and fails closed.
+
+    The refuter, the word check and the search are stubs, so no board entry
+    and no Sisyphus process is involved.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        paths = _board(tmp, ["60-2-9", "50-2-9", "40-2-9", "30-2-9", "20-2-9", "10-2-9"])
+        order = []
+
+        def stub(doc, seed):
+            order.append(("search", doc["n"]))
+            if doc["n"] == 60:
+                return True, 5, {"X": [0, 1, 2, 3, 4]}, 100  # the search refutes
+            return False, None, None, 100
+
+        def words(doc):
+            order.append(("words", doc["n"]))
+            if doc["n"] == 50:
+                return True, 7, [1, 2, 3, 4, 5, 6, 7], 12  # a word refutes
+            return False, None, None, 0
+
+        def sisyphus(doc, path, seed):
+            order.append(("sisyphus", doc["n"], os.path.basename(path), seed))
+            if doc["n"] == 40:
+                return True, 6, [0, 1, 2, 3, 4, 5], 9000  # a logical below the claim
+            if doc["n"] == 30:
+                return False, 9, None, 9000  # searched, nothing below the claim
+            if doc["n"] == 20:
+                raise RuntimeError("sisyphus search exited 1")
+            return None  # does not apply to this entry
+
+        lines = []
+        rep = RB.refute_paths(paths, 5, root=tmp, refute=stub, out=lines.append, words=words, sisyphus=sisyphus)
+        asked = [o for o in order if o[0] == "sisyphus"]
+        check(
+            "an entry the search or a word refuted is not handed to it",
+            [o[1] for o in asked] == [40, 30, 20, 10],
+        )
+        check(
+            "it runs after the search and the word check of its entry",
+            order.index(("words", 40)) < order.index(asked[0]) < order.index(("search", 30)),
+        )
+        check(
+            "it is given the entry's file and the entry's seed of the run",
+            all(o[2] == f"{o[1]}-2-9.json" and o[3] == RB.file_seed(5, f"codes/{o[1]}-2-9.json") for o in asked),
+        )
+        check(
+            "its logical refutes the entry, and the other refutations stand as they were",
+            rep["refuted"]
+            == [
+                ["codes/60-2-9.json", 5, 9, {"X": [0, 1, 2, 3, 4]}],
+                ["codes/50-2-9.json", 7, 9, [1, 2, 3, 4, 5, 6, 7]],
+                ["codes/40-2-9.json", 6, 9, [0, 1, 2, 3, 4, 5]],
+            ],
+        )
+        check(
+            "the entries it decided are listed, apart from the word check's",
+            rep["by_sisyphus"] == ["codes/40-2-9.json"] and rep["by_stabilizer_word"] == ["codes/50-2-9.json"],
+        )
+        check(
+            "the log line says which mechanism",
+            [ln.split("\n")[0].rsplit("(", 1)[-1] for ln in lines if ln.startswith("REFUTED")][1:]
+            == ["stabilizer word)", "sisyphus)"],
+        )
+        check(
+            "a search that cannot run fails the entry closed",
+            rep["errored"] == [["codes/20-2-9.json", "RuntimeError: sisyphus search exited 1"]],
+        )
+        check(
+            "a miss and an entry it does not apply to are both checked and clean",
+            rep["checked"] == 5 and sum(ln.startswith("ok ") for ln in lines) == 2,
+        )
+        check("the run fails", RB.verdict(rep)[0] == 1)
+
+        rep = RB.refute_paths(paths, 5, root=tmp, refute=lambda doc, seed: (False, None, None, 1), out=lambda s: None)
+        check(
+            "without the search nothing is listed and the run is clean",
+            rep["by_sisyphus"] == [] and rep["checked"] == 6 and RB.verdict(rep)[0] == 0,
+        )
+
+
+def test_a_sisyphus_find_is_not_written_into_the_recapture_record():
+    """The record is the RIS search's own result, as for a word (issue #2897)."""
+    steane = [[0, 1, 2, 3], [0, 1, 4, 5], [0, 2, 4, 6]]
+    with tempfile.TemporaryDirectory() as tmp:
+        os.makedirs(os.path.join(tmp, "codes"))
+        doc = {"n": 7, "k": 1, "code_type": "CSS", "checks": {"X": steane, "Z": steane}, "distance": {"d": 3}}
+        with open(os.path.join(tmp, "codes", "7-1-3.json"), "w") as f:
+            json.dump(doc, f)
+        log = os.path.join(tmp, "records.jsonl")
+        rep = RB.refute_paths(
+            RB.board_paths(tmp),
+            5,
+            root=tmp,
+            refute=lambda doc, seed, capture=None: (False, None, None, 100),
+            out=lambda s: None,
+            recapture=log,
+            sisyphus=lambda doc, path, seed: (True, 2, [0, 1], 9000),
+        )
+        rec = json.loads(open(log).read().splitlines()[0])
+        check("the sweep reports the logical", rep["refuted"] == [["codes/7-1-3.json", 2, 3, [0, 1]]])
+        check(
+            "the record keeps what the RIS search found: nothing",
+            rep["recorded"] == 1 and rec["refuted"] is False and rec["d_found"] is None and rec["trials"] == 100,
+        )
+
+
+def test_the_sweep_s_sisyphus_stage_starts_at_250_qubits_on_a_quarter_of_the_gate_s_time():
+    """The stage the sweep builds: its threshold, its time per side, and what it hands the gate's function."""
+    import gate_changed as G
+
+    calls = []
+
+    def search(doc, path, seed, seconds=None):
+        calls.append((doc["n"], path, seed, seconds))
+        note = {"sides": [] if doc.get("stabilizers") else ["X", "Z"]}
+        return (doc["n"] == 300, 8, [0, 1] if doc["n"] == 300 else None, 9000), note
+
+    def doc(n, d, **kw):
+        return dict({"n": n, "distance": {"d": d}}, **kw)
+
+    stage = RB.sisyphus_stage(search=search)
+    check("under SISYPHUS_MIN_N qubits it does not run", stage(doc(249, 20), "p", 3) is None and calls == [])
+    check(
+        "at SISYPHUS_MIN_N it does", RB.SISYPHUS_MIN_N == 250 and stage(doc(250, 20), "p", 3) == (False, 8, None, 9000)
+    )
+    check("it passes the entry's path and seed on", calls[-1][:3] == (250, "p", 3))
+    check("a find is returned as the gate's function gave it", stage(doc(300, 20), "q", 4) == (True, 8, [0, 1], 9000))
+    check(
+        "an entry the gate's stage does not take is reported as not applying",
+        stage(doc(400, 20, stabilizers=[[0]]), "r", 5) is None,
+    )
+    for d, want in ((4, 5.0), (20, 10.0), (36, 18.0), (60, 30.0), (200, 30.0)):
+        stage(doc(500, d), "s", 6)
+        check(
+            f"d = {d}: {want:g} s per side, a quarter of the gate's time and never under its floor",
+            calls[-1][3] == want == RB.sisyphus_seconds(d),
+        )
+    check(
+        "the quarter is of the gate's own rule, and the floor is the gate's",
+        RB.SISYPHUS_SHARE == 0.25
+        and RB.sisyphus_seconds(36) == 0.25 * G._sisyphus_code_seconds(36)
+        and RB.sisyphus_seconds(2) == G.SISYPHUS_CODE_MIN_SECONDS,
+    )
+    deep = RB.sisyphus_stage(deep=True, search=search)
+    for d in (4, 36, 200):
+        deep(doc(500, d), "s", 6)
+        check(f"--deep, d = {d}: the gate's own time", calls[-1][3] == G._sisyphus_code_seconds(d))
+    orig = G._sisyphus_code_refute
+    G._sisyphus_code_refute = search
+    try:
+        calls.clear()
+        res = RB.sisyphus_stage()(doc(300, 20), "t", 7)
+    finally:
+        G._sisyphus_code_refute = orig
+    check(
+        "without a stand-in it calls gate_changed._sisyphus_code_refute",
+        res == (True, 8, [0, 1], 9000) and calls == [(300, "t", 7, 10.0)],
+    )
+
+
+def test_main_hands_the_sweep_the_gate_s_word_check_and_the_sisyphus_stage():
     import signal
 
     import heuristic_distance as H
 
     seen = {}
+    built = []
     orig = RB.refute_paths
+    orig_stage = RB.sisyphus_stage
     handlers = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGINT)}
 
     def spy(paths, seed, **kw):
         seen.update(kw)
         return orig([], seed, **kw)
 
+    def stage(deep=False, search=None):
+        built.append((deep, search))
+        return orig_stage(deep=deep, search=search)
+
     with tempfile.TemporaryDirectory() as tmp:
         _board(tmp, ["10-2-3"])
         RB.refute_paths = spy
+        RB.sisyphus_stage = stage
         try:
             for flags in ([], ["--deep"]):
                 seen.clear()
+                built.clear()
                 code = RB.main(["--root", tmp, "--scope", "all", "--seed", "1", *flags])
                 check(
                     f"main {flags} passes heuristic_distance.stabilizer_word_refute",
                     code == 0 and seen.get("words") is H.stabilizer_word_refute,
                 )
+                check(
+                    f"main {flags} passes the Sisyphus stage, on the gate's own search and at this run's depth",
+                    callable(seen.get("sisyphus")) and built == [("--deep" in flags, None)],
+                )
         finally:
             RB.refute_paths = orig
+            RB.sisyphus_stage = orig_stage
             for sig, h in handlers.items():
                 signal.signal(sig, h)
 
