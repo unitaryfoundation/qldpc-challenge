@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[566,18,20]]",
  "code_type": "CSS",
  "n": 566,
@@ -4854,31 +4854,41 @@
    ]
   },
   "Z": {
-   "value": 21,
+   "value": 20,
    "confidence": "upper_bound",
    "witness": [
-    22,
-    24,
     40,
-    73,
-    75,
-    91,
-    124,
-    126,
-    142,
-    175,
-    177,
-    193,
-    226,
-    228,
-    244,
-    273,
+    123,
+    141,
+    156,
+    189,
+    192,
+    243,
+    257,
+    258,
+    301,
     305,
-    356,
+    318,
+    337,
+    338,
+    357,
+    371,
+    373,
+    390,
     407,
-    458,
-    509
-   ]
+    523
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-02",
+    "found_at_samples": 402630,
+    "tool": "sisyphus-qec 0.2.1 side_distance, 4 workers, 40 s per side",
+    "seeds": [
+     0
+    ]
+   }
   }
  },
  "provenance": {
@@ -4893,7 +4903,7 @@
    "arXiv:2504.09171",
    "arXiv:2504.08887"
   ],
-  "notes": "Relation to existing entries: NOT equivalent to any board entry. This code is a qubit-reduced descendant of codes/578-18-20.json ([[578,18,20]], @npdeep): the generating set is that code's row space acted on by ten distance-screened row-space merge-grafts, which delete qubits and rows at unchanged k, so n differs (566 vs 578) and the verified fingerprint differs. The trusted gate reports no exact and no WL-equivalent board duplicate. It strictly dominates [[578,18,20]] on n at equal (k, d, w) in weight-8 x local-2d-bilayer, and its kd^2/n = 12.721 passes the published weight-8 tile-code bar of ~12.7 ([[512,18,19]], arXiv:2504.09171). Distance is a witness-backed upper bound (d_X <= 20, d_Z <= 21); no exact claim is made. Same supports/layout as the source (17x17 bulk, max check weight 8, interaction radius 6.0828)."
+  "notes": "Relation to existing entries: NOT equivalent to any board entry. This code is a qubit-reduced descendant of codes/578-18-20.json ([[578,18,20]], @npdeep): the generating set is that code's row space acted on by ten distance-screened row-space merge-grafts, which delete qubits and rows at unchanged k, so n differs (566 vs 578) and the verified fingerprint differs. The trusted gate reports no exact and no WL-equivalent board duplicate. It strictly dominates [[578,18,20]] on n at equal (k, d, w) in weight-8 x local-2d-bilayer, and its kd^2/n = 12.721 passes the published weight-8 tile-code bar of ~12.7 ([[512,18,19]], arXiv:2504.09171). Distance is a witness-backed upper bound (d_X <= 20, d_Z <= 21); no exact claim is made. Same supports/layout as the source (17x17 bulk, max check weight 8, interaction radius 6.0828). Side tightening 2026-12-02 (witness by @FarLab): Z side 21 -> 20 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1, side_distance on this side's kernel and dual check matrices), 40 s on this side with 4 workers, 402,630 search steps, seed 0); d unchanged at 20."
  },
  "family": "tile",
  "locality": {
