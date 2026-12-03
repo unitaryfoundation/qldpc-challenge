@@ -2181,5 +2181,6 @@
   "date": "2026-12-02",
   "model": "GLM-5.3-Flash",
   "harness": "opencode"
- }
+ },
+ "family": "other"
 }

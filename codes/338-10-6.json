@@ -3973,6 +3973,7 @@
   "model": "Muse Ember 1.0",
   "harness": "OpenCode agent harness"
  },
+ "family": "other",
  "locality": {
   "coordinates": [
    [
