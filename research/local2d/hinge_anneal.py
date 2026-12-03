@@ -27,8 +27,11 @@ Reproduce the layout contributed to ``codes/150-30-10.json``::
         --out /tmp/layout.json
 
 The defaults (target 7.0, layers 2, seeds 0-3, lattices h in {1.0, 0.5, 0.25},
-padded boxes, 900k iterations per job) are the search that produced it.  The
-script is stochastic beyond the seed order: any run that prints a radius at or
+padded boxes, 900k iterations per job) are the search that produced it.  Both
+the target and the capacity are search parameters, not constants: ``--layers 1
+--target 4.0`` searches the single-layer class, which is the strictly tighter
+one, and is what broke 17 of 229 entries that plain radius annealing had left
+stalled one lattice step above the 4.0 cap.  The script is stochastic beyond the seed order: any run that prints a radius at or
 below the target with the occupancy and spacing checks passing is a valid
 layout; the verifier, not this script, is the authority on that.
 """
@@ -59,9 +62,17 @@ def load_checks(path):
     return doc["checks"]["X"] + doc["checks"]["Z"], doc["n"]
 
 
-def integer_init(checks, n, seed=0, iters=200_000):
-    """Embed the checks on an integer grid with fold_layout's layers-2 annealer."""
-    coords, _ = anneal(checks, n, box_sites(16, 14), layers=2, seed=seed, iters=iters)
+def integer_init(checks, n, seed=0, iters=200_000, layers=2):
+    """Embed the checks on an integer grid with fold_layout's annealer at ``layers`` per site.
+
+    The padded box grows with the packing the capacity requires, so the same
+    start works for one qubit per site and for entries larger than the default
+    16 x 14 box.
+    """
+    need = -(-n // layers) if n else 1
+    w = max(16, math.isqrt(need - 1) + 1 if need else 16)
+    h = max(14, -(-need // w))
+    coords, _ = anneal(checks, n, box_sites(w, h), layers=layers, seed=seed, iters=iters)
     return coords
 
 
@@ -90,8 +101,8 @@ def cost_of(dias, target, w):
 
 
 def run_job(job):
-    """One annealing job: (seed, lattice step, box w, box h, init, iters)."""
-    seed, h, w, hh, init, iters, checks, n = job
+    """One annealing job: (seed, lattice step, box w, box h, init, iters, checks, n, layers, target)."""
+    seed, h, w, hh, init, iters, checks, n, layers, target = job
     rng = random.Random(seed)
     pts = [[round((c[0] + PAD) / h) * h, round((c[1] + PAD) / h) * h] for c in init]
     sx = [x * h for x in range(int(w / h) + 1)]
@@ -111,10 +122,10 @@ def run_job(job):
                 cnt += 1
             elif d < 1.0 - 1e-9:
                 return False
-        return cnt <= 1
+        return cnt <= layers - 1
 
     dia = [check_diameter(checks, c, pts) for c in range(len(checks))]
-    cost = cost_of(dia, TARGET, HINGE_W)
+    cost = cost_of(dia, target, HINGE_W)
     best = (max(dia), [list(p) for p in pts])
 
     def accept(ncost):
@@ -146,10 +157,10 @@ def run_job(job):
             old_d = [dia[c] for c in aff]
             for c in aff:
                 dia[c] = check_diameter(checks, c, pts)
-            if accept(cost_of(dia, TARGET, HINGE_W)):
+            if accept(cost_of(dia, target, HINGE_W)):
                 if max(dia) < best[0] - 1e-12:
                     best = (max(dia), [list(p) for p in pts])
-                    if best[0] <= TARGET:
+                    if best[0] <= target:
                         return best[0], best[1], it, seed, "feasible"
             else:
                 pts[q], pts[q2] = list(old), list(old2)
@@ -178,10 +189,10 @@ def run_job(job):
         old_d = [dia[c] for c in aff]
         for c in aff:
             dia[c] = check_diameter(checks, c, pts)
-        if accept(cost_of(dia, TARGET, HINGE_W)):
+        if accept(cost_of(dia, target, HINGE_W)):
             if max(dia) < best[0] - 1e-12:
                 best = (max(dia), [list(p) for p in pts])
-                if best[0] <= TARGET:
+                if best[0] <= target:
                     return best[0], best[1], it, seed, "feasible"
         else:
             pts[q] = old
@@ -199,18 +210,26 @@ def honesty(coords, layers):
 
 
 def main(argv=None):
-    """Search layers-2 layouts for a codes/ entry; --out receives the best one."""
+    """Search layouts for a codes/ entry at ``--layers`` per site; --out receives the best one."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("doc", help="codes/<n>-<k>-<d>.json to build a layout for")
     ap.add_argument("--out", help="write the best qualifying layout here (JSON)")
     ap.add_argument("--target", type=float, default=TARGET, help="interaction-radius cap to hinge against")
+    ap.add_argument("--layers", type=int, default=2,
+                    help="qubits per site (1 for the single-layer class, 2 for flip-chip bilayer)")
     ap.add_argument("--iters", type=int, default=ITERS, help="annealing iterations per job")
     ap.add_argument("--seeds", type=int, default=len(SEEDS), help="number of seeds")
     args = ap.parse_args(argv)
 
+    if args.layers < 1:
+        ap.error("--layers must be at least 1")
     checks, n = load_checks(args.doc)
-    init = integer_init(checks, n)
-    jobs = [(seed, h, w, hh, init, args.iters, checks, n) for seed in range(args.seeds) for h, w, hh in LATTICES]
+    init = integer_init(checks, n, layers=args.layers)
+    jobs = [
+        (seed, h, w, hh, init, args.iters, checks, n, args.layers, args.target)
+        for seed in range(args.seeds)
+        for h, w, hh in LATTICES
+    ]
     best = None
     with ProcessPoolExecutor() as ex:
         for r, coords, it, seed, tag in ex.map(run_job, jobs):
@@ -220,14 +239,15 @@ def main(argv=None):
     if best is None:
         print(f"no layout <= {args.target} found; closest {r:.6f}")
         return 1
-    mult, spacing = honesty(best[1], layers=2)
+    mult, spacing = honesty(best[1], layers=args.layers)
     measured = radius(checks, best[1])
-    ok = measured <= args.target and mult <= 2 and spacing >= 1.0 - 1e-9
+    ok = measured <= args.target and mult <= args.layers and spacing >= 1.0 - 1e-9
     print(f"radius {measured:.6f} | max/site {mult} | min spacing {spacing:.4f} -> {'valid' if ok else 'INVALID'}")
     if not ok:
         return 1
     if args.out:
-        json.dump({"coordinates": best[1], "layers": 2, "interaction_radius": best[0]}, open(args.out, "w"), indent=1)
+        json.dump({"coordinates": best[1], "layers": args.layers, "interaction_radius": best[0]},
+                  open(args.out, "w"), indent=1)
         print(f"wrote {args.out}")
     return 0
 

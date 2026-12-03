@@ -69,22 +69,24 @@ sys.path.insert(0, os.path.join(_ROOT, "research", "audits"))
 import board_memo  # noqa: E402
 import coordination  # noqa: E402
 import equivalence  # noqa: E402
+import family_rules  # noqa: E402
 import frontier  # noqa: E402
 import frontier_history  # noqa: E402
 import gf2  # noqa: E402
 import heuristic_distance as hd  # noqa: E402
 import peer_audit  # noqa: E402
-from build import LOCALITY_LABEL, WEIGHT_LABEL, cells, pareto  # noqa: E402
 from campaign import curve_from_summary, write_curve  # noqa: E402
 from check_authorship import HANDLE  # noqa: E402
 from qldpc_verify import is_css_up_to_local_clifford, verify  # noqa: E402
+
+from build import LOCALITY_LABEL, WEIGHT_LABEL, cells, pareto  # noqa: E402
 
 
 # ----------------------------------------------------------------------------
 # loading parity checks
 # ----------------------------------------------------------------------------
 def _as_dense_gf2(a):
-    """A dense 0/1 numpy array from a dense or scipy-sparse matrix."""
+    """Return a dense 0/1 numpy array from a dense or scipy-sparse matrix."""
     if hasattr(a, "toarray"):
         a = a.toarray()
     return (np.asarray(a) % 2).astype(np.uint8)
@@ -387,6 +389,67 @@ def _reuse_accelerator_requirement(args):
             )
 
 
+def _no_deep_requirement(args, draft, sides):
+    """Let a draft's own witness ladder stand in for the search, or refuse (issue #7570).
+
+    ``--no-deep`` runs no distance search of its own, neither the RIS pass
+    nor the accelerator: the witnesses are the draft's, as with
+    ``--reuse-witnesses``, and the depth behind the claim is what their
+    ``witness_provenance`` records. That is only a claim with something
+    behind it when every side records ``survived_samples`` at or above the
+    floor ``research/kit/promote.py`` requires before it reuses a witness
+    instead of re-searching (``--min-fast-trials``, the same floor the reuse
+    path holds the accelerator pass to), so a draft that records no survival
+    depth, or a thinner one, is refused with the fix named. The verifier's
+    own refutation still runs on the document. Records the ladder on
+    ``args._ladder`` for the PR body and the peer-audit depth.
+    """
+    if not getattr(args, "no_deep", False):
+        return
+    if not (isinstance(draft, dict) and "checks" in draft):
+        raise SystemExit(
+            "--no-deep: the input carries no JSON draft to take the witness "
+            "ladder from (only a .json draft carries distance witnesses and "
+            "their witness_provenance); drop the flag"
+        )
+    floor = int(getattr(args, "min_fast_trials", REUSE_MIN_FAST_TRIALS) or 0)
+    ladder = {}
+    for side in sides:
+        wp = _reuse_witness_provenance(draft, side)
+        if wp is None:
+            raise SystemExit(
+                f"--no-deep: the draft's {side} witness carries no usable "
+                "witness_provenance, so the ladder behind it is unknown; drop "
+                "the flag to search for the witnesses, or record who found the "
+                "witness, when, and how many samples it survived"
+            )
+        survived = wp.get("survived_samples")
+        if not isinstance(survived, int) or isinstance(survived, bool) or survived < 1:
+            raise SystemExit(
+                f"--no-deep: the draft's {side} witness_provenance records no "
+                "survived_samples, so how deep its ladder went is unknown; a "
+                "found_at_samples alone says when the witness turned up, not "
+                "what the search reached. Record the survival depth, or drop "
+                "the flag to search"
+            )
+        if survived < floor:
+            raise SystemExit(
+                f"--no-deep: the draft's {side} witness survived {survived:,} "
+                f"samples, below the {floor:,} per side that "
+                "research/kit/promote.py requires before a ladder stands in "
+                "for the search; run a deeper rung, drop the flag to search, "
+                "or lower --min-fast-trials to say the thinner claim is intended"
+            )
+        ladder[side] = {
+            "survived_samples": int(survived),
+            "found_at_samples": int(wp["found_at_samples"]),
+            "tool": wp.get("tool"),
+            "seeds": list(wp.get("seeds") or []),
+        }
+    args._ladder = ladder
+    args.reuse_witnesses = True  # the witnesses are the draft's; nothing is searched for
+
+
 def _accelerator_requirement(args):
     """Refuse to skip the accelerator pass silently.
 
@@ -444,9 +507,11 @@ def _structural_witness_provenance(args, tool, samples):
 
 
 def _structural_refuters(doc, seed):
-    """Run the gate's structural stages (0, 1 and 1b) at CI's budget for a new claim.
+    """Run the gate's stages before the RIS battery (0, 1, 1b and 1c) at CI's budget for a new claim.
 
-    Returns ``[(tool, d, witness, trials)]``, in the gate's order.
+    Returns ``[(tool, d, witness, trials)]``, in the gate's order. The last
+    stage, the Sisyphus search (1c), is not structural: it is a second
+    searcher, bounded in time, and ``_sisyphus_words`` describes its rows.
 
     The mechanisms are the ones CI runs before any RIS seed (issue #7688).
     The stabilizer-word check (stage 0) rebuilds the checks a deleted-qubit
@@ -486,11 +551,64 @@ def _structural_refuters(doc, seed):
             out.append(("orbit-fold", fres[1], fres[2], fres[3]))
     except Exception as e:  # noqa: BLE001
         print(f"  orbit fold skipped: {type(e).__name__}: {e}", flush=True)
+    # The search starts from the claim as the stages above leave it, which is
+    # the claim CI's run of the same stage will see.
+    claim = min([int(doc["distance"]["d"])] + [int(w) for _, w, wit, _ in out if wit and w is not None])
+    try:
+        out.extend(_sisyphus_words(doc, seed, claim))
+    except Exception as e:  # noqa: BLE001 - CI fails closed on this; here it is reported and the claim stands
+        print(f"  sisyphus search skipped: {type(e).__name__}: {e}", flush=True)
+    return out
+
+
+def _sisyphus_words(doc, seed, claim):
+    """Run the gate's Sisyphus stage (1c) below ``claim``, again on each lighter word, until it finds none.
+
+    Returns ``[("sisyphus", d, witness, steps)]``, one row per run of the
+    stage: every run that found a logical below the claim it was given, and
+    then the run that found nothing (its witness is None). The list is empty
+    when the stage does not apply (a stabilizer code, a code under
+    ``gate_changed.SISYPHUS_CODE_MIN_N`` qubits, a claim of 1).
+
+    The gate's stage stops at the first word below the claim, which is all a
+    refutation needs. A submission wants the lightest word instead, so that
+    CI's run of the same stage on the lowered claim has nothing left to
+    find: each find becomes the claim of the next run. The budget is the
+    gate's own (``gate_changed._sisyphus_code_seconds``), so the last run,
+    the one that finds nothing, costs what CI will spend. The search is in
+    its own process and is validated twice, by the gate's function and by
+    ``_structural_tighten``.
+    """
+    import tempfile
+
+    import gate_changed as GC
+
+    out = []
+    claim = int(claim)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "candidate.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"n": doc["n"], "checks": doc["checks"]}, f)
+        while True:
+            probe = dict(doc, distance=dict(doc["distance"], d=claim))
+            (refuted, d_found, witness, steps), note = GC._sisyphus_code_refute(probe, path, seed + 17)
+            if not note["sides"]:
+                break
+            print(
+                f"  sisyphus searched {' and '.join(note['sides'])} below {claim} "
+                f"(<= {note['seconds_per_side']:.0f} s per side): "
+                + (f"found weight {d_found}" if refuted else "nothing lighter"),
+                flush=True,
+            )
+            out.append(("sisyphus", d_found, witness if refuted else None, max(1, int(steps))))
+            if not refuted:
+                break
+            claim = int(d_found)
     return out
 
 
 def _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z):
-    """Let the gate's structural refuters lower the claim, as the accelerator pass does.
+    """Let the gate's stages before the RIS battery lower the claim, as the accelerator pass does.
 
     Returns the six values: the two distances, witnesses, and provenances.
     """
@@ -503,9 +621,10 @@ def _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z):
         "distance": {"d": int(min(dX, dZ)), "X": {"value": int(dX)}, "Z": {"value": int(dZ)}},
     }
     ran = _structural_refuters(doc, int(getattr(args, "seed", 0) or 0))
-    notes = []
+    counts = {}
     for tool, d_found, witness, trials in ran:
-        notes.append(f"{tool} x {int(trials):,}")
+        # one figure per mechanism: the Sisyphus stage reports a row per run
+        counts[tool] = counts.get(tool, 0) + int(trials)
         support = witness.get("support") if isinstance(witness, dict) else witness
         if not support:
             continue
@@ -521,8 +640,9 @@ def _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z):
             dZ, witZ = w, v
             wp_z = _structural_witness_provenance(args, tool, trials)
             print(f"    {tool} tightened d_Z to {w}", flush=True)
-    head = "gate structural stages: "
-    args._structural_note = head + (", ".join(notes) if notes else "no applicable structure")
+    notes = [f"{tool} x {total:,}" + (" steps" if tool == "sisyphus" else "") for tool, total in counts.items()]
+    head = "gate stages before the RIS battery: "
+    args._structural_note = head + (", ".join(notes) if notes else "none applies")
     print(f"  {args._structural_note}", flush=True)
     return dX, witX, dZ, witZ, wp_x, wp_z
 
@@ -594,6 +714,13 @@ def cmd_gate(args):
 
 def _depth_line(args):
     """One line on the search depth behind the claim, for the PR body."""
+    ladder = getattr(args, "_ladder", None) if getattr(args, "no_deep", False) else None
+    if ladder:
+        sides = "; ".join(
+            f"{side} survived {rec['survived_samples']:,} samples" + (f" ({rec['tool']})" if rec.get("tool") else "")
+            for side, rec in ladder.items()
+        )
+        return f"witnesses carried from the draft's own ladder ({sides}); no search run by submit (--no-deep)"
     trials = int(getattr(args, "trials", 0) or 0)
     fast = int(getattr(args, "fast_trials", 0) or 0)
     reused = bool(getattr(args, "reuse_witnesses", False))
@@ -799,7 +926,9 @@ def build_stabilizer_submission(A, B, args):
     # accelerator on the symplectic doubling; runs on reused witnesses too.
     # A reused witness that the accelerator lightens is a different witness,
     # so the draft's witness_provenance no longer describes it.
-    if hd._fast is not None and args.fast_trials > 0:
+    if getattr(args, "no_deep", False):
+        print("  --no-deep: no search run by submit; the claim rests on the draft's ladder", flush=True)
+    elif hd._fast is not None and args.fast_trials > 0:
         print(f"  accelerator pass on the doubled matrices ({args.fast_trials} trials)...", flush=True)
         HX2, HZ2 = hd.doubled_matrices(A, B)
         wf, side, sup = hd._fast.distance_rand_witness(HX2, HZ2, args.fast_trials, args.seed, 8, 8)
@@ -901,7 +1030,9 @@ def build_submission(HX, HZ, args):
     # Let the C++ accelerator tighten the claim (runs on reused witnesses too).
     # A reused witness that the accelerator lightens is a different witness,
     # so the draft's witness_provenance no longer describes it.
-    if hd._fast is not None and args.fast_trials > 0:
+    if getattr(args, "no_deep", False):
+        print("  --no-deep: no search run by submit; the claim rests on the draft's ladder", flush=True)
+    elif hd._fast is not None and args.fast_trials > 0:
         print(f"  accelerator pass ({args.fast_trials} trials)...", flush=True)
         wf, side, sup = hd._fast.distance_rand_witness(HX, HZ, args.fast_trials, args.seed, 8, 8)
         if wf is not None and side in ("X", "Z"):
@@ -1074,14 +1205,14 @@ def _board_identities():
 
 
 def _board_codes_dir():
-    """The directory `verify/validate_candidate.py` reads the board from."""
+    """Return the directory `verify/validate_candidate.py` reads the board from."""
     import validate_candidate as vc
 
     return vc._CODES
 
 
 def _self_entry_name(out_dir, out_file):
-    """The board entry name this run is about to create, or None.
+    """Return the board entry name this run is about to create, or None.
 
     A candidate can only match *itself* when it is being written into the
     directory the board is read from -- then the entry it is about to add and
@@ -1217,8 +1348,10 @@ def _equivalence_box(dedup):
 
 
 def _repo_path(path):
-    """Repo-relative path when the file is inside the repo, else absolute.
-    Keeps the body readable when --out points somewhere else entirely.
+    """Return a repo-relative path when the file is inside the repo.
+
+    Absolute otherwise. Keeps the body readable when --out points somewhere
+    else entirely.
     """
     rel = os.path.relpath(path, _ROOT)
     return os.path.abspath(path) if rel.startswith(os.pardir) else rel
@@ -1471,9 +1604,11 @@ def _light_load_entries(build):
 
 
 def _load_board_entries(quiet=False):
-    """The board's current entries as the site sees them (verified, earned
-    distance). Returns [] if the site builder cannot be imported or the board
-    is empty, so the frontier section degrades gracefully to a TODO.
+    """Load the board's current entries as the site sees them.
+
+    "As the site sees them" means verified, earned distance. Returns [] if
+    the site builder cannot be imported or the board is
+    empty, so the frontier section degrades gracefully to a TODO.
 
     Memoized in this process on the state of codes/ (issue #7563): the first
     call loads, later calls against an unchanged board return the same
@@ -1564,9 +1699,12 @@ def _load_board_entries(quiet=False):
 
 
 def _entry_for(doc, report):
-    """A board-shaped entry for the candidate, mirroring site/build.load_entries
-    (n, k, d, w, locality/weight class, eff). The site's pareto()/cells() only
-    read these keys, so this is enough to compare against the board.
+    """Build a board-shaped entry for the candidate.
+
+    Mirrors site/build.load_entries (n, k, d, w, locality/weight class,
+    eff). The site's pareto()/cells() only read these keys, so this is
+    enough to
+    compare against the board.
     """
     comp = report.get("computed", {})
     n, k = doc["n"], doc["k"]
@@ -1586,8 +1724,9 @@ def _entry_for(doc, report):
 
 
 def frontier_summary(doc, report):
-    """A human summary of where the candidate lands on the current board:
-    which track cells it belongs to, whether it sits on each cell's Pareto
+    """Summarize where the candidate lands on the current board.
+
+    Which track cells it belongs to, whether it sits on each cell's Pareto
     frontier, and which existing entries it strictly dominates (and on which
     axis). Returns a list of markdown lines (may be empty if the board is
     unavailable).
@@ -1628,9 +1767,7 @@ def frontier_summary(doc, report):
     ties = frontier.ties(cand, entries)
     if ties:
         names = ", ".join(f"`{t.split()[-1]}`" for t in ties)
-        lines.append(
-            f"- Shares the point [[{cand['n']},{cand['k']},{cand['d']}]] w={cand['w']} with {names}."
-        )
+        lines.append(f"- Shares the point [[{cand['n']},{cand['k']},{cand['d']}]] w={cand['w']} with {names}.")
     return lines
 
 
@@ -1768,10 +1905,14 @@ def schema_version_for(doc):
 
 
 def attach_circuit_tier(doc, args):
-    """Generate the memory circuits (or take the submitter's from --circuits),
-    run the tier's fast-path verifier on them exactly as CI will, and on
-    success put the circuit block on `doc` and return {filename: text} for
-    circuits/<slug>/. Returns None, leaving `doc` alone, when no verifiable
+    """Generate and fast-path-verify the memory circuits, then attach them.
+
+    Takes the submitter's circuits from --circuits when given, runs the
+    tier's fast-path verifier on them exactly as CI will, and on success
+    puts the circuit block on `doc` and returns {filename: text} for
+    circuits/<slug>/.
+
+    Returns None, leaving `doc` alone, when no verifiable
     tier can be produced for this code; a failing --circuits directory is a
     hard error, since the submitter asked for those circuits specifically.
     """
@@ -1864,6 +2005,10 @@ def _claim_depth(args):
     (``build_submission``). A peer audit read shallower than this is an
     instrument artifact, not a distance difference (AUTORESEARCH.md 5b).
     """
+    ladder = getattr(args, "_ladder", None) if getattr(args, "no_deep", False) else None
+    if ladder:
+        # the claim rests on the draft's ladder; its pair depth is not recorded
+        return min(rec["survived_samples"] for rec in ladder.values()), None
     trials = int(getattr(args, "trials", 0) or 0)
     fast = int(getattr(args, "fast_trials", 0) or 0)
     if hd._fast is not None and fast > 0:
@@ -2374,8 +2519,13 @@ def cmd_submit(args):
             "to take witnesses from (only a .json draft carries "
             "distance witnesses); drop the flag"
         )
-    _reuse_accelerator_requirement(args)
-    _accelerator_requirement(args)
+    if getattr(args, "no_deep", False):
+        sides = ("P",) if (_draft or {}).get("code_type") == "stabilizer" else ("X", "Z")
+        _no_deep_requirement(args, _draft, sides)
+        res["ladder"] = args._ladder
+    else:
+        _reuse_accelerator_requirement(args)
+        _accelerator_requirement(args)
     if args.coords:  # explicit coords file overrides
         cz = np.load(args.coords) if args.coords.endswith(".npz") else None
         coords = _pick(cz, ("coords", "coordinates", "xy")) if cz is not None else np.loadtxt(args.coords)
@@ -2484,13 +2634,16 @@ def cmd_submit(args):
                     _pt = f"[[{_entry['n']},{_entry['k']},{_entry['d']}]] w={_entry['w']}"
                     if _verdict == "equivalent":
                         _reason = (
-                            f"the permutation audit exhibited an equivalence with {_dedup_now['match']} "
+                            "the permutation audit exhibited an equivalence with "
+                            f"{_dedup_now['match']} "
                             "(this is a duplicate to withdraw; re-run with --keep-wl-matches only if overriding)"
                         )
                     elif _verdict == "undecided":
                         _reason = (
-                            f"WL match {_dedup_now['match']} could not be separated by the permutation audit "
-                            "(explain why it is a different code in provenance.notes, then re-run with --keep-wl-matches)"
+                            "WL match "
+                            f"{_dedup_now['match']} could not be separated by the permutation audit "
+                            "(explain why it is a different code in provenance.notes, "
+                            "then re-run with --keep-wl-matches)"
                         )
                     else:
                         _reason = (
@@ -2557,42 +2710,41 @@ def cmd_submit(args):
         with open(note_out, "w", encoding="utf-8", newline="\n") as f:
             f.write(note_md)
         print(f"  wrote {note_out}")
-    else:
-        # Auto-stage a minimal note stub so a one-command submission still
-        # ships a notes/<slug>.md (makes submission simple for models/harnesses).
-        # The stub carries the required [[n,k,d]] header and placeholder
-        # sections; the author replaces them before review. Only write into the
-        # repo's notes/ when submitting to the repo's own codes/ (a real
-        # submission); otherwise just warn, so tests and custom --out runs do
-        # not pollute the tree.
-        if os.path.abspath(args.out) == os.path.join(os.path.abspath(_ROOT), "codes"):
-            note_out = os.path.join(_ROOT, "notes", f"{slug}.md")
-            os.makedirs(os.path.dirname(note_out), exist_ok=True)
-            generated = bool(getattr(args, "stub_note", False))
-            stub = note_stub(doc, report, args, slug, placeholders=not generated)
-            with open(note_out, "w", encoding="utf-8", newline="\n") as f:
-                f.write(stub)
-            if generated:
-                print(
-                    "\n  note: no --note-file given; staged a generated note at "
-                    "{}\n  (what the run recorded, with the unrecorded sections "
-                    "saying so; --note-file replaces it).".format(note_out)
-                )
-                res["note_stub"] = "generated"
-            else:
-                print(
-                    "\n  note: no --note-file given; staged a minimal stub at "
-                    "{}\n  (replace the TODO sections before review; see "
-                    "notes/TEMPLATE.md).".format(note_out)
-                )
-                res["note_stub"] = True
+    # Auto-stage a minimal note stub so a one-command submission still
+    # ships a notes/<slug>.md (makes submission simple for models/harnesses).
+    # The stub carries the required [[n,k,d]] header and placeholder
+    # sections; the author replaces them before review. Only write into the
+    # repo's notes/ when submitting to the repo's own codes/ (a real
+    # submission); otherwise just warn, so tests and custom --out runs do
+    # not pollute the tree.
+    elif os.path.abspath(args.out) == os.path.join(os.path.abspath(_ROOT), "codes"):
+        note_out = os.path.join(_ROOT, "notes", f"{slug}.md")
+        os.makedirs(os.path.dirname(note_out), exist_ok=True)
+        generated = bool(getattr(args, "stub_note", False))
+        stub = note_stub(doc, report, args, slug, placeholders=not generated)
+        with open(note_out, "w", encoding="utf-8", newline="\n") as f:
+            f.write(stub)
+        if generated:
+            print(
+                "\n  note: no --note-file given; staged a generated note at "
+                "{}\n  (what the run recorded, with the unrecorded sections "
+                "saying so; --note-file replaces it).".format(note_out)
+            )
+            res["note_stub"] = "generated"
         else:
             print(
-                "\n  note: no --note-file given. Submissions should ship a "
-                "research note\n  (notes/{}.md) — the search story, sweep "
-                "sizes, ladder, dead ends.\n  See notes/TEMPLATE.md; the site "
-                "renders it beside your code.".format(slug)
+                "\n  note: no --note-file given; staged a minimal stub at "
+                "{}\n  (replace the TODO sections before review; see "
+                "notes/TEMPLATE.md).".format(note_out)
             )
+            res["note_stub"] = True
+    else:
+        print(
+            "\n  note: no --note-file given. Submissions should ship a "
+            "research note\n  (notes/{}.md) — the search story, sweep "
+            "sizes, ladder, dead ends.\n  See notes/TEMPLATE.md; the site "
+            "renders it beside your code.".format(slug)
+        )
 
     res["note_path"] = note_out
     res["stage"] = "draft"
@@ -2863,18 +3015,7 @@ def open_pr(
 # --open-pr failure stops the batch, because the files it wrote are then in
 # the working tree unfiled and the next PR must not carry them.
 
-FAMILY_CHOICES = (
-    "bivariate-bicycle",
-    "generalized-bicycle",
-    "2bga-coset",
-    "hypergraph-product",
-    "lifted-product",
-    "balanced-product",
-    "quantum-tanner",
-    "tile",
-    "topological",
-    "other",
-)
+FAMILY_CHOICES = tuple(sorted(family_rules.FAMILIES))  # the vocabulary, one source (issue #7959)
 MODEL_MAX_LENGTH = 80  # schema/code.schema.json provenance.model
 HARNESS_MAX_LENGTH = 120  # schema/code.schema.json provenance.harness
 
@@ -3221,7 +3362,7 @@ def _batch_submit_argv(args, path):
         argv.append("--dry-run")
     if args.base_ref:
         argv += ["--base-ref", args.base_ref]
-    for flag in ("anonymous", "allow_non_frontier", "force", "no_trivial_cert"):
+    for flag in ("anonymous", "allow_non_frontier", "force", "no_trivial_cert", "no_deep"):
         if getattr(args, flag, False):
             argv.append("--" + flag.replace("_", "-"))
     # A batch is the machine path: a distinct code at a taken (n, k, d) takes the
@@ -3232,6 +3373,8 @@ def _batch_submit_argv(args, path):
         argv.append("--auto-slug")
     if not getattr(args, "no_stub_note", False):
         argv.append("--stub-note")
+    if getattr(args, "min_fast_trials", None) is not None:
+        argv += ["--min-fast-trials", str(args.min_fast_trials)]
     for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit"):
         value = getattr(args, flag, "")
         if value:
@@ -3442,6 +3585,69 @@ def _batch_table(rows):
     return "\n".join(lines)
 
 
+def _batch_wl_verdict(first, second):
+    """Return the permutation audit's verdict on two batch candidates with one WL signature.
+
+    ``first`` and ``second`` are ``(HX, HZ)`` pairs. A WL signature is a
+    necessary condition for equivalence, not a proof of it: two distinct codes
+    of one family can share it (the 320-80-10 and 320-80-13 CPM-PP entries
+    do, issue #7689), so the audit that `submit` runs against a board match
+    decides here too. Anything the audit cannot read is ``undecided``, which
+    keeps both candidates; only ``equivalent`` makes a duplicate.
+    """
+    try:
+        import permutation_audit as PA
+
+        def doc(mats):
+            HX, HZ = (np.asarray(M, dtype=np.int8) % 2 for M in mats)
+            rows = lambda H: [[int(q) for q in np.nonzero(r)[0]] for r in H]  # noqa: E731
+            return {"n": int(HX.shape[1]), "code_type": "CSS", "checks": {"X": rows(HX), "Z": rows(HZ)}}
+
+        da, db = doc(first), doc(second)
+        rec = PA.decide(PA.code_from_doc("first", da), PA.code_from_doc("second", db), da, db)
+        return str(rec.get("verdict") or "undecided")
+    except Exception:  # noqa: BLE001 - an audit that cannot run never deletes a candidate
+        return "undecided"
+
+
+def _batch_dedup(loaded, *, keep_wl_matches, audit=_batch_wl_verdict):
+    """Mark the batch's in-batch duplicates on their rows; return the live rows.
+
+    The same code (one fingerprint) is a duplicate of the first copy. A WL
+    match is audited: ``equivalent`` is a duplicate of kind ``wl``, anything
+    else keeps the candidate with ``wl_matches_in_batch`` naming the match
+    and the verdict, so a distinct code that shares a signature with a sibling
+    reaches the gate and the batch's frontier pass, which drops the worse of
+    the two as ``dominated`` rather than the later one as a duplicate (issue
+    #7689). ``keep_wl_matches`` skips the audit and keeps every WL match.
+    ``loaded`` holds ``(row, ident, claim, (HX, HZ))`` tuples.
+    """
+    by_fp, by_sig = {}, {}
+    live = []
+    for row, ident, _claim, mats in loaded:
+        first = next((by_fp[fp] for fp in ident["fingerprints"] if fp in by_fp), None)
+        if first is not None:
+            row.update(status="duplicate", duplicate_of={"path": first["row"]["path"], "kind": "exact"})
+            continue
+        match = next((by_sig[sg] for sg in ident["signatures"] if sg in by_sig), None)
+        if match is not None:
+            verdict = "skipped" if keep_wl_matches else audit(match["mats"], mats)
+            if verdict == "equivalent":
+                row.update(
+                    status="duplicate",
+                    duplicate_of={"path": match["row"]["path"], "kind": "wl", "audit": verdict},
+                )
+                continue
+            row["wl_matches_in_batch"] = [{"path": match["row"]["path"], "audit": verdict}]
+        entry = {"row": row, "mats": mats}
+        for fp in ident["fingerprints"]:
+            by_fp.setdefault(fp, entry)
+        for sg in ident["signatures"]:
+            by_sig.setdefault(sg, entry)
+        live.append(row)
+    return live
+
+
 def cmd_submit_batch(args):
     import contextlib
     from collections import Counter
@@ -3494,29 +3700,17 @@ def cmd_submit_batch(args):
         row["fingerprint"] = ident.get("fingerprint")
         if isinstance(draft, dict):
             row["claimed"] = {"k": claim["k"], "d": claim["d"], "w": claim["w"]}
-        loaded.append((row, ident, claim))
+        loaded.append((row, ident, claim, (HX, HZ)))
     say(
         f"submit-batch: {len(paths)} candidate(s), {len(loaded)} loaded"
         + (f", {len(skipped)} sidecar file(s) skipped" if skipped else "")
     )
 
-    # 2. dedup inside the batch (same code first, then probable permutations), then against the board
+    # 2. dedup inside the batch (the same code, then a WL match the permutation audit confirms), then
+    # against the board
     res["stage"] = "dedup"
-    by_fp, by_sig = {}, {}
-    for row, ident, _claim in loaded:
-        first = next((by_fp[fp] for fp in ident["fingerprints"] if fp in by_fp), None)
-        kind = "exact"
-        if first is None and not args.keep_wl_matches:
-            first = next((by_sig[sg] for sg in ident["signatures"] if sg in by_sig), None)
-            kind = "wl"
-        if first is not None:
-            row.update(status="duplicate", duplicate_of={"path": first["path"], "kind": kind})
-            continue
-        for fp in ident["fingerprints"]:
-            by_fp.setdefault(fp, row)
-        for sg in ident["signatures"]:
-            by_sig.setdefault(sg, row)
-    survivors = [(row, ident) for row, ident, _claim in loaded if row["status"] is None]
+    _batch_dedup(loaded, keep_wl_matches=args.keep_wl_matches)
+    survivors = [(row, ident) for row, ident, _claim, _mats in loaded if row["status"] is None]
     if survivors:
         import dedup_oracle
 
@@ -3546,7 +3740,7 @@ def cmd_submit_batch(args):
         with quiet:
             board = _load_board_entries()
         say(f"  board: {_plural(len(board), 'entry', 'entries')} loaded once in {time.time() - t0:.1f}s for the batch")
-    for row, _ident, claim in loaded:
+    for row, _ident, claim, _mats in loaded:
         if row["status"] is None and claim["d"] is not None:
             _batch_prescreen(row, claim, args, board)
     settled = sum(1 for row in rows if row["status"] in ("placeholder", "refused"))
@@ -3555,7 +3749,7 @@ def cmd_submit_batch(args):
     # 3. gate every survivor through `submit`, one at a time, writing its files and opening no PR yet
     res["stage"] = "submit"
     recs = {}
-    todo = [row for row, _ident, _claim in loaded if row["status"] is None]
+    todo = [row for row, _ident, _claim, _mats in loaded if row["status"] is None]
     jobs = _batch_jobs(args, len(todo))
     gated = {}
     if jobs > 1:  # phase A of --jobs: every candidate gated as a dry run, in parallel, nothing written
@@ -4052,8 +4246,9 @@ def cmd_targets(args):
 
 
 def _recent_code_rows(days, family):
-    """Codes added to codes/ in the last `days` days whose slug, family, or
-    name mentions `family`.
+    """Find codes added to codes/ in the last `days` days.
+
+    Keeps the rows whose slug, family, or name mentions `family`.
     """
     r = subprocess.run(
         [
@@ -4072,8 +4267,8 @@ def _recent_code_rows(days, family):
         check=False,
     )
     rows, date = [], ""
-    for line in r.stdout.splitlines():
-        line = line.strip()
+    for raw in r.stdout.splitlines():
+        line = raw.strip()
         if not line:
             continue
         if len(line) == 10 and line[4] == line[7] == "-":
@@ -4096,10 +4291,11 @@ def _recent_code_rows(days, family):
 
 
 def cmd_brief(args):
-    """One bounded snapshot before a search: the cell's frontier and best
-    efficiency, what
-    was screened there, what landed for the family, and the fieldnotes that
-    touch it (#2955, item 4). Composes targets, screened, recent.
+    """Take one bounded snapshot before a search.
+
+    The cell's frontier and best efficiency, what was screened there, what
+    landed for the family, and the fieldnotes that touch it (#2955, item 4).
+    Composes targets, screened, recent.
     """
     res = _result(args)
     entries = _load_board_entries()
@@ -4109,6 +4305,7 @@ def cmd_brief(args):
     for e in entries:
         for cell in cells(e):
             by_cell.setdefault(cell, []).append(e)
+
     def matches(L, W):
         return _cell_matches(args.cell, L, W)
 
@@ -4308,8 +4505,10 @@ def _fieldnote_meta(path):
 
 
 def cmd_recent(args):
-    """What moved on the board recently: codes merged, research notes, and
-    fieldnotes, from git history. The 'stay current' step — read this (and
+    """Report what moved on the board recently, from git history.
+
+    Codes merged, research notes, fieldnotes. The 'stay current' step —
+    read this (and
     the linked notes) before spending compute, so a new search starts from
     the community's frontier of knowledge, not just the frontier of scores.
 
@@ -4328,6 +4527,7 @@ def cmd_recent(args):
             cwd=_ROOT,
             capture_output=True,
             text=True,
+            check=False,
         )
         out, date = [], ""
         for line in r.stdout.splitlines():
@@ -5619,9 +5819,10 @@ def build_parser():
     s.add_argument(
         "--no-structural",
         action="store_true",
-        help="skip the gate's structural refuters (the stabilizer-word check, the circulant-GB pre-pass and the "
-        "orbit fold) that submit runs at CI's budget after its own witness search; they are deterministic and "
-        "cheap, and a find lowers the "
+        help="skip the gate's stages before the RIS battery (the stabilizer-word check, the circulant-GB pre-pass, "
+        "the orbit fold and, from 100 qubits, the Sisyphus search) that submit runs at CI's budget after its own "
+        "witness search; the first three are deterministic and cheap, the last takes up to four minutes on a "
+        "claim it cannot lower, and a find lowers the "
         "claim. A run that reuses a draft's witnesses does not run them",
     )
     # internal: submit-batch --jobs writes a gated candidate with --reuse-witnesses and names the RIS
@@ -5687,6 +5888,14 @@ def build_parser():
         help="the accelerator budget a --reuse-witnesses run must "
         "have (default: research/kit/promote.py's floor); "
         "lower it to file a thinner claim knowingly",
+    )
+    s.add_argument(
+        "--no-deep",
+        action="store_true",
+        help="run no distance search: carry the draft's witnesses and the ladder their witness_provenance "
+        "records (every side must record survived_samples at or above --min-fast-trials, the floor "
+        "research/kit/promote.py reuses a witness at); the verifier's own refutation still runs, and the "
+        "PR body says the claim rests on the draft's ladder (issue #7570)",
     )
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--out", default=os.path.join(_ROOT, "codes"))
@@ -5830,12 +6039,21 @@ def build_parser():
         "in order exactly as a serial batch chooses them. Each worker can use several hundred MB at "
         "large n, and the accelerator already runs 8 threads per call",
     )
+    sb.add_argument(
+        "--no-deep",
+        action="store_true",
+        help="as for submit: every candidate carries its witness ladder and nothing is searched for "
+        "(a candidate whose ladder is missing or below --min-fast-trials is refused at its own row)",
+    )
+    sb.add_argument(
+        "--min-fast-trials", type=int, default=None, help="as for submit; the floor --no-deep holds each ladder to"
+    )
     sb.add_argument("--allow-non-frontier", action="store_true", help="as for submit")
     sb.add_argument(
         "--keep-wl-matches",
         action="store_true",
-        help="file a candidate whose WL signature matches an earlier one in the batch "
-        "(a probable permutation) instead of dropping it as a duplicate",
+        help="keep a candidate whose WL signature matches an earlier one in the batch without "
+        "the permutation audit; by default the audit decides, and only an audited equivalent is dropped",
     )
     sb.add_argument(
         "--keep-parameter-ties",

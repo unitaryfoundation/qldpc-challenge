@@ -220,8 +220,12 @@ def test_a_failed_memo_count_claims_neither_warm_nor_cold(tmp_path, monkeypatch,
 
 
 def test_a_library_caller_gets_the_shared_memo_by_default(tmp_path, monkeypatch):
-    """`import qldpc; qldpc._load_board_entries()` never ran main(), so it used
-    to read the checkout-local fallback and pay the cold pass (issue #7918)."""
+    """A library caller gets the shared memo by default.
+
+    `import qldpc; qldpc._load_board_entries()` never ran main(), so it used
+    to read the checkout-local fallback and pay the cold pass (issue
+    #7918).
+    """
     _fake_board(tmp_path, monkeypatch)
     monkeypatch.delenv(qldpc.BOARD_MEMO_ENV, raising=False)
     monkeypatch.delenv("CI", raising=False)

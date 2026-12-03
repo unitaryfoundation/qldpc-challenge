@@ -70,6 +70,7 @@ def test_batch_dedups_inside_the_batch_and_writes_the_rest(tmp_path, capsys):
     rows = _by_path(record)
     assert rows["copy.npz"]["status"] == "duplicate" and rows["copy.npz"]["duplicate_of"]["kind"] == "exact"
     assert rows["permuted.npz"]["status"] == "duplicate" and rows["permuted.npz"]["duplicate_of"]["kind"] == "wl"
+    assert rows["permuted.npz"]["duplicate_of"]["audit"] == "equivalent"  # the audit exhibited the permutation
     assert rows["copy.npz"]["duplicate_of"]["path"] == a
     assert rows["12-4-2.npz"]["status"] == "written" and rows["12-4-2.npz"]["slug"] == "12-4-2"
     assert rows["7-1-3.npz"]["status"] == "written" and (rows["7-1-3.npz"]["n"], rows["7-1-3.npz"]["k"]) == (7, 1)
@@ -209,10 +210,17 @@ def test_submit_argv_carries_the_shared_flags_and_a_note_from_the_note_dir(tmp_p
     assert argv[argv.index("--family") + 1] == "bivariate-bicycle"
     assert argv[argv.index("--note-file") + 1] == str(notes / "cand.md")
     assert "--allow-non-frontier" in argv and "--json" in argv
+    assert "--no-deep" not in argv and "--min-fast-trials" not in argv
     default = qldpc.build_parser().parse_args(["submit-batch", "x.npz", "--authors", "@me"])
     argv = qldpc._batch_submit_argv(default, "x.npz")
     assert "--no-circuit" in argv and argv[argv.index("--base-ref") + 1] == "origin/main"
     assert argv[argv.index("--fast-trials") + 1] == "2000000"  # submit's own depth, not a shallow default
+    # --no-deep and its floor travel to every candidate's submit (issue #7570)
+    deep = qldpc.build_parser().parse_args(
+        ["submit-batch", "x.json", "--authors", "@me", "--no-deep", "--min-fast-trials", "500000"]
+    )
+    argv = qldpc._batch_submit_argv(deep, "x.json")
+    assert "--no-deep" in argv and argv[argv.index("--min-fast-trials") + 1] == "500000"
 
 
 def test_the_top_level_help_lists_submit_batch_as_a_json_subcommand(capsys):
@@ -226,11 +234,12 @@ def test_shared_flags_are_validated_before_any_candidate_work(tmp_path, capsys):
     a = _npz(tmp_path, "12-4-2")
     out = str(tmp_path / "codes")
     rc = qldpc.main(
-        ["submit-batch", a, "--authors", "@me", "--out", out, "--json", "--family", "pair-partition-cpm", *FAST]
+        ["submit-batch", a, "--authors", "@me", "--out", out, "--json", "--family", "check-deletion", *FAST]
     )
     record, _ = _record(capsys)
     assert rc == 2 and record["error"]["class"] == "usage"
-    assert "pair-partition-cpm" in record["error"]["message"] and "bivariate-bicycle" in record["error"]["message"]
+    # a retired tag (issue #7959); pair-partition-cpm, once the example here, is in the vocabulary now
+    assert "check-deletion" in record["error"]["message"] and "pair-partition-cpm" in record["error"]["message"]
     assert not os.path.exists(out)  # nothing was searched or written
     for flags, needle in (
         (["--model", "Claude"], "names no version"),
@@ -611,3 +620,57 @@ def test_jobs_zero_is_one_per_cpu_and_never_more_than_the_work(monkeypatch):
     assert qldpc._batch_jobs(ns, 20) == 8 and qldpc._batch_jobs(ns, 3) == 3
     ns.jobs = 1
     assert qldpc._batch_jobs(ns, 20) == 1
+
+
+def _loaded(tmp_path, *slugs):
+    """Batch rows for board entries, as cmd_submit_batch loads them: (row, identity, claim, matrices)."""
+    out = []
+    for slug in slugs:
+        path = _draft(tmp_path, slug)
+        HX, HZ, coords, draft = qldpc.load_checks(path)
+        out.append(
+            (
+                {"path": path, "status": None},
+                qldpc._batch_identity(HX, HZ, draft),
+                qldpc._batch_claim(HX, HZ, coords, draft),
+                (HX, HZ),
+            )
+        )
+    return out
+
+
+def test_a_wl_match_the_audit_separates_is_not_a_duplicate(tmp_path):
+    """The batch keeps two distinct CPM-PP codes that share one WL signature.
+
+    320-80-10 and 320-80-13 are distinct; the batch once dropped whichever
+    came second as a duplicate of the first, which on the day was the
+    dominator (issue #7689). Now the audit separates them and both stay
+    live, in either order, for the frontier pass to judge.
+    """
+    for order in (("320-80-10", "320-80-13"), ("320-80-13", "320-80-10")):
+        loaded = _loaded(tmp_path, *order)
+        a, b = loaded[0][1], loaded[1][1]
+        assert not (a["fingerprints"] & b["fingerprints"]) and (a["signatures"] & b["signatures"])
+        live = qldpc._batch_dedup(loaded, keep_wl_matches=False)
+        assert [r["status"] for r, *_ in loaded] == [None, None]
+        assert len(live) == 2
+        assert loaded[1][0]["wl_matches_in_batch"] == [{"path": loaded[0][0]["path"], "audit": "inequivalent"}]
+
+
+def test_an_audited_equivalent_is_the_duplicate_and_keep_wl_matches_skips_the_audit(tmp_path):
+    loaded = _loaded(tmp_path, "320-80-10", "320-80-13")
+    live = qldpc._batch_dedup(loaded, keep_wl_matches=False, audit=lambda a, b: "equivalent")
+    assert len(live) == 1 and loaded[1][0]["status"] == "duplicate"
+    assert loaded[1][0]["duplicate_of"] == {"path": loaded[0][0]["path"], "kind": "wl", "audit": "equivalent"}
+    loaded = _loaded(tmp_path, "320-80-10", "320-80-13")
+    calls = []
+    live = qldpc._batch_dedup(loaded, keep_wl_matches=True, audit=lambda a, b: calls.append(1) or "equivalent")
+    assert len(live) == 2 and not calls
+    assert loaded[1][0]["wl_matches_in_batch"][0]["audit"] == "skipped"
+
+
+def test_the_family_choices_are_the_vocabulary():
+    import family_rules
+
+    assert set(qldpc.FAMILY_CHOICES) == set(family_rules.FAMILIES)
+    assert "pair-partition-cpm" in qldpc.FAMILY_CHOICES

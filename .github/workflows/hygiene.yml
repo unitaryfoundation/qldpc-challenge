@@ -3,14 +3,11 @@ name: hygiene
 permissions:
   contents: read
 
+# Runs on every pull request since issue #8064: the added-blob check below has
+# to see a .dem or an oversized file wherever a PR puts it, so no path filter.
+# The orphan and size audits read the tree and cost seconds.
 on:
   pull_request:
-    paths:
-      - "codes/**"
-      - "circuits/**"
-      - "repro/**"
-      - "verify/check_orphans.py"
-      - "verify/check_size_budget.py"
   push:
     branches: [main]
 
@@ -19,10 +16,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
       - name: orphan audit
         run: python verify/check_orphans.py
       - name: size budget audit
         run: python verify/check_size_budget.py
+      - name: "added blobs: no .dem anywhere, no file over the cap (issue #8064)"
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          python verify/check_added_blobs.py --base FETCH_HEAD

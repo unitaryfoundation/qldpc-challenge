@@ -1,0 +1,221 @@
+{
+ "schema_version": "0.4",
+ "name": "[[11,1,5]] shortened quantum dodecacode, weight-six basis",
+ "code_type": "stabilizer",
+ "n": 11,
+ "k": 1,
+ "checks": {
+  "S": [
+   {
+    "X": [
+     1,
+     3,
+     5,
+     9,
+     10
+    ],
+    "Z": [
+     0
+    ]
+   },
+   {
+    "X": [
+     0,
+     4,
+     5,
+     6,
+     8
+    ],
+    "Z": [
+     1
+    ]
+   },
+   {
+    "X": [
+     3,
+     4,
+     5,
+     6,
+     9
+    ],
+    "Z": [
+     2
+    ]
+   },
+   {
+    "X": [
+     0,
+     2,
+     5,
+     7,
+     9
+    ],
+    "Z": [
+     3
+    ]
+   },
+   {
+    "X": [
+     2,
+     3,
+     7,
+     8
+    ],
+    "Z": [
+     0,
+     4
+    ]
+   },
+   {
+    "X": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "Z": [
+     5
+    ]
+   },
+   {
+    "X": [
+     2,
+     4,
+     5
+    ],
+    "Z": [
+     0,
+     6,
+     7
+    ]
+   },
+   {
+    "X": [
+     2,
+     4,
+     6,
+     7,
+     8,
+     10
+    ],
+    "Z": [
+     6,
+     8
+    ]
+   },
+   {
+    "X": [
+     1,
+     3,
+     5,
+     6,
+     7
+    ],
+    "Z": [
+     1,
+     6,
+     9
+    ]
+   },
+   {
+    "X": [
+     1,
+     2,
+     5,
+     9,
+     10
+    ],
+    "Z": [
+     1,
+     6,
+     10
+    ]
+   }
+  ]
+ },
+ "distance": {
+  "d": 5,
+  "P": {
+   "value": 5,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [
+     5,
+     7,
+     9
+    ],
+    "Z": [
+     4,
+     6
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@weihaoyang"
+  ],
+  "construction": "Reproduction of the published shortened quantum dodecacode of Calderbank, Rains, Shor and Sloane, using the generator tableau of Scott Sec. V; row-basis reduction and integer-grid placement by Codex.",
+  "origin": "submission",
+  "date": "2026-12-03",
+  "model": "gpt-6.2-sol",
+  "harness": "OpenAI Codex",
+  "notes": "Published [[11,1,5]] construction. Scott Sec. V tableau reconstructed by OpenAI Codex, then put in a minimum-maximum-weight basis and laid out on a single-layer square grid. GitHub account @weihaoyang manages the entry.",
+  "references": [
+   "https://arxiv.org/abs/quant-ph/9608006",
+   "https://arxiv.org/abs/quant-ph/0406063"
+  ],
+  "novelty": "known_parameters"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    3.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    2.0,
+    2.0
+   ]
+  ],
+  "layers": 1
+ }
+}

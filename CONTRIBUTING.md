@@ -49,7 +49,7 @@ arrays or scipy sparse). The tool:
   patches, a generic sequential schedule otherwise), searches their detector
   error models for `d_circ` witnesses, and runs `verify/circuit_verify.py`
   on them; a code the generator cannot schedule within the tier's caps
-  (n <= 200, 300,000 error mechanisms per memory DEM at `rounds >= d`, 12 MB
+  (n <= 300, 300,000 error mechanisms per memory DEM at `rounds >= d`, 12 MB
   per circuit file; the caps and the decision behind them are explained at
   `MAX_CIRCUIT_N` and `MAX_DEM_MECHANISMS` in `verify/circuit_verify.py`) is
   submitted without circuits and the reason is printed (for an entry already
@@ -76,7 +76,13 @@ Useful flags:
   harness is already named inside `--model`;
 - `--construction "..."` how it was built (polynomials, group, search);
 - `--family bivariate-bicycle` the construction family, a filterable tag from a
-  fixed vocabulary (see TRACKS.md); it is never used for ranking;
+  fixed vocabulary (`verify/family_rules.py`, listed in TRACKS.md); it is never
+  used for ranking. The gate refuses a new entry without one, or with a tag
+  outside the vocabulary (open an issue to add a family). A code derived from
+  another (a check deletion, a puncture, a peel, an amplification, a quotient)
+  names its parent as `codes/<slug>.json` in `provenance.construction`, or
+  the base family or paper when the base is not a board entry, and carries
+  the base's family when it only removed checks or qubits (issue #7959);
 - `--coords coords.npz --layers 2` a 2D layout; the verifier derives the locality
   class (single / bilayer / unrestricted) from it, you do not declare a track.
   `layers` is required alongside the coordinates (the CLI defaults it to 1);
@@ -266,6 +272,19 @@ unrelated symmetry can only cost time. If your construction has a symmetry
 the detector does not see, running `verify/heuristic_distance.py` with
 `pynauty` installed (the `research` extra) adds the full Tanner-graph
 automorphism group; the CI gate runs without it.
+
+After the fold and before the random search, a CSS code of 100 qubits or more
+is searched a second way, by Sisyphus (`sisyphus-qec`, pinned in
+`pyproject.toml`): information-set decoding with learned column scores, run
+on each side for 2 s per unit of the claimed `d`, between 5 s and 120 s. In
+the audit of 2026-12-02 (`research/audits/README.md`) that budget found a
+lighter logical on 41% of the 241 entries corrected since 2026-10-01 that the
+structural passes do not refute. A find is re-checked on the submitted
+matrices before it counts, and a miss proves nothing: the random search still
+runs after it. `./qldpc gate` runs this search too, and so does `./qldpc
+submit` before it opens a PR: there it is run again below each word it finds,
+so the claim that reaches CI is one this search has already failed to lower.
+That takes a submission up to four minutes when the search finds nothing.
 
 Public CI also enforces resource limits before dense verifier matrices are
 allocated. A submission is admissible when all of these hold:

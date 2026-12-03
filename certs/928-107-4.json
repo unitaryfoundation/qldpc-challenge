@@ -1,0 +1,31 @@
+{
+  "d": 4,
+  "d_exact": true,
+  "encoding": "selector",
+  "logical_classes": 107,
+  "name": "[[928,107,4]] boundary-resynthesized reflected planar CSS code",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no logical < 4 exists",
+      "secs": 0.8,
+      "status": "UNSAT",
+      "value": 4
+    },
+    "Z": {
+      "exact": true,
+      "note": "no logical < 4 exists",
+      "secs": 0.9,
+      "status": "UNSAT",
+      "value": 4
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 600,
+  "d_lower": 4,
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "4d2a8b32b9b135544ac34d945e087c54576091d6c15ba9439ce0f2e1ad12d373"
+  }
+}

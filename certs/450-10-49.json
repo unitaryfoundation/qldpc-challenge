@@ -26,7 +26,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 57
+   "value": 49
   }
  },
  "solver": "linear algebra (weight-one logical check)",

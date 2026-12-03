@@ -1,0 +1,33 @@
+{
+ "name": "[[252,18,22]] weight-8 bivariate-bicycle CSS code over Z_42 x Z_3",
+ "d": 22,
+ "d_exact": true,
+ "d_lower": 22,
+ "solver": "dual-prover exhaustive search: exactB.c (https://github.com/TimoKellerMath/quantum-error-correction @ 2a15e549f6f49b58a0dbcfe34f32d3c05534be18, two-block-and-amplified-codes/src/exactB.c, sha256 e793e5b34eb6..., MIT) cross-checked with C11 connected-cluster branch-and-bound",
+ "encoding": "iterative-deepening connected-cluster branch-and-bound through unsatisfied checks (H_X for Z-logicals, H_Z for X-logicals) through weights 1..21 on both sectors (sym_mode 1 (2 machine-verified automorphism orbits)), independently confirmed by exactB.c (translations mode) at W = 21 (found=none) and W = 22 (found=yes) on both sectors",
+ "symmetry": true,
+ "logical_classes": 18,
+ "sides": {
+  "X": {
+   "value": 22,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 1182.767,
+   "proved_min": 22,
+   "note": "no nontrivial X-logical of weight <= 21: cluster prover sym_mode 1 17582785150 total / 17531803147 exhausted nodes (1182.767 s, 3 threads); exactB.c W=21: RESULT side=X W=21 searched=21 found=none nodes=669774192 generated=2586547630 leaves=0 threads=3"
+  },
+  "Z": {
+   "value": 22,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 1224.773,
+   "proved_min": 22,
+   "note": "no nontrivial Z-logical of weight <= 21: cluster prover sym_mode 1 18385508495 total / 18043593086 exhausted nodes (1224.773 s, 3 threads); exactB.c W=21: RESULT side=Z W=21 searched=21 found=none nodes=612409108 generated=2368006915 leaves=0 threads=3"
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "6f7f07f5889676c11967e0c405cf951c0b3a5159c76cc818211e221d01f369b1",
+  "note": "Two independent exhaustive C provers confirm d_X = d_Z = 22 (no nontrivial logical of weight <= 21): (1) exactB.c (https://github.com/TimoKellerMath/quantum-error-correction @ 2a15e549f6f4, two-block-and-amplified-codes/src/exactB.c, sha256 e793e5b34eb6...) in translations mode at W=21 (none) and W=22 (yes); (2) connected-cluster branch-and-bound (sym_mode 1 (2 machine-verified automorphism orbits)). No replayable proof object."
+ }
+}

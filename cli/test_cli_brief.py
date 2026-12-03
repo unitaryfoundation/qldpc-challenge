@@ -1,5 +1,7 @@
-"""Tests for `qldpc brief` (#2955, item 4): one bounded snapshot composed from
-the cell frontier, the screening registry, recent codes, and fieldnotes.
+"""Tests for `qldpc brief` (#2955, item 4).
+
+One bounded snapshot composed from the cell frontier, the screening
+registry, recent codes, and fieldnotes.
 """
 
 import io

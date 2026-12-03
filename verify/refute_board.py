@@ -22,6 +22,18 @@ never alters what the records say the search found. A word counts only after
 the check's own validation on the entry's matrices, and it replaces the
 search's result only when it is lighter.
 
+A CSS entry of SISYPHUS_MIN_N qubits or more that the search and the word
+check both leave standing then gets the gate's Sisyphus search (stage 1c of
+gate_changed.py, ``gate_changed._sisyphus_code_refute``), a second searcher
+that finds logicals the RIS search does not. Its seed is the entry's seed of
+the week, so, unlike the word check, it adds coverage from run to run. Each
+side is searched for SISYPHUS_SHARE of the time the gate gives it (the whole
+of it under ``--deep``); the comment above those constants says what that
+buys and what it costs. A proposal counts only after the gate's validation on
+the entry's matrices. It runs last and only on an entry nothing else refuted,
+so it never changes a refutation or a recapture record. A search that cannot
+run fails the entry closed, like a refuter error.
+
 FAILS CLOSED: a code whose refuter ERRORS is reported as a failure (manual review
 needed), never silently skipped -- a broken check must not read as "all clear".
 A run that does not reach every entry it was given is a failure too (issue
@@ -134,6 +146,70 @@ def file_seed(seed, rel):
     return (seed + rel_hash) % (2**31)
 
 
+# The Sisyphus search in the sweep. The gate (gate_changed.py, stage 1c) gives
+# each side clamp(2 d, 5, 120) seconds from 100 qubits. At that rule the sweep
+# would cost more than everything else in it: over the 1,684 cell records of
+# 100 qubits or more on 2026-12-03 it comes to 33 runner-hours a week, against
+# about 7.5 for the whole sweep of 2026-11-30, and 331 minutes a shard, past
+# the 300 a shard is allowed. So the sweep takes a quarter of the gate's time
+# per side and starts at 250 qubits: 1,093 records, 7.4 runner-hours, 74
+# minutes a shard on the existing six. These are sums, over the sweep's scope,
+# of the seconds each side took in the two sisyphus_code_sweep-2026-12-02
+# records under research/audits/, each side capped at the shorter limit, and
+# a record absent from them charged the limit on both sides.
+#
+# What a quarter buys, from the times the recall record keeps for each of its
+# five seeds (research/audits/sisyphus_code_recall-2026-12-02.json, read in
+# research/audits/README.md; 241 corrected entries the structural stages do
+# not refute): one pass catches 29.8% of them, against 41.0% at the gate's
+# rule. The sweep draws a fresh seed each week, and passes on different seeds
+# add up: two catch 35.1%, three 38.6%, five 43.2%. An over-claim that stays on
+# the board is therefore searched harder by the sweep within five weeks than
+# the gate searched it once.
+#
+# 250 is the smallest block length among the 324 corrections in that record,
+# and the sweep beside it found no logical below d on any of the 2,063 CSS
+# entries under 250.
+#
+# --deep is the completion pass and is not on the weekly clock: it takes the
+# gate's own time per side.
+SISYPHUS_MIN_N = 250
+SISYPHUS_SHARE = 0.25
+
+
+def sisyphus_seconds(d, deep=False):
+    """Return the sweep's Sisyphus limit, in seconds per side, for a claimed distance d."""
+    import gate_changed as G
+
+    full = G._sisyphus_code_seconds(d)
+    return full if deep else max(G.SISYPHUS_CODE_MIN_SECONDS, SISYPHUS_SHARE * full)
+
+
+def sisyphus_stage(deep=False, search=None):
+    """Return the sweep's Sisyphus search, ``(doc, path, seed) -> refute_check tuple or None``.
+
+    None means the stage did not apply: fewer than SISYPHUS_MIN_N qubits, or
+    an entry the gate's stage does not take (a stabilizer code, a claim of
+    1). ``search`` is the gate's function and is a parameter for tests; the
+    default is ``gate_changed._sisyphus_code_refute``, which validates every
+    proposal on the entry's matrices and raises when the search cannot run.
+    """
+
+    def run(doc, path, seed):
+        if int(doc["n"]) < SISYPHUS_MIN_N:
+            return None
+        if search is None:
+            import gate_changed as G
+
+            fn = G._sisyphus_code_refute
+        else:
+            fn = search
+        res, note = fn(doc, path, seed, seconds=sisyphus_seconds(int(doc["distance"]["d"]), deep))
+        return res if note["sides"] else None
+
+    return run
+
+
 def refute_paths(
     paths,
     seed,
@@ -144,8 +220,17 @@ def refute_paths(
     out=print,
     recapture=None,
     words=None,
+    sisyphus=None,
 ):
     """Run the refuter over ``paths`` and return the report.
+
+    ``sisyphus`` is the Sisyphus search, ``(doc, path, seed) -> (refuted,
+    d_found, witness, steps)`` or None when it does not apply; ``main`` passes
+    ``sisyphus_stage()`` and the default runs none. It is called with the
+    entry's seed, after the refuter and the word check and only when neither
+    refuted, so it can add a refutation and never changes one. Such entries
+    are also listed under ``by_sisyphus``. If it raises, the entry is
+    reported errored, as when the refuter raises.
 
     ``words`` is the stabilizer-word check, ``doc -> (refuted, d_found,
     witness, proposed)``; ``main`` passes ``H.stabilizer_word_refute`` and the
@@ -172,6 +257,7 @@ def refute_paths(
         "skipped": [],
         "refuted": [],
         "by_stabilizer_word": [],
+        "by_sisyphus": [],
         "errored": [],
         "unreached": [],
         "stopped_by": None,
@@ -205,6 +291,9 @@ def refute_paths(
                 else:
                     is_refuted, d_found, wit, trials = refute(doc, seed=fs, capture=cap)
                 wres = words(doc) if words is not None else None
+                sres = None
+                if sisyphus is not None and not is_refuted and not (wres is not None and wres[0]):
+                    sres = sisyphus(doc, p, fs)
             except _Stopped:
                 raise
             except Exception as e:  # FAIL CLOSED
@@ -238,6 +327,10 @@ def refute_paths(
                 is_refuted, d_found, wit = True, wres[1], wres[2]
                 rep["by_stabilizer_word"].append(rel)
                 via = " (stabilizer word)"
+            elif sres is not None and sres[0]:
+                is_refuted, d_found, wit = True, sres[1], sres[2]
+                rep["by_sisyphus"].append(rel)
+                via = " (sisyphus)"
             if is_refuted:
                 rep["refuted"].append([rel, d_found, doc["distance"]["d"], wit])
                 out(
@@ -363,7 +456,8 @@ def main(argv):
     ap.add_argument(
         "--deep",
         action="store_true",
-        help="completion pass: longer per-entry budgets (50k trials, 300s, 50k fold trials) with nauty/SAT fold when available",
+        help="completion pass: longer per-entry budgets (50k trials, 300s, 50k fold trials) with nauty/SAT fold "
+        "when available, and the gate's own time per side for the Sisyphus search",
     )
     ap.add_argument("--summarize", nargs="+", metavar="REPORT", help="combine shard reports instead of searching")
     ap.add_argument("--expect", type=int, help="with --summarize: the number of shard reports there must be")
@@ -404,6 +498,7 @@ def main(argv):
         refute=refute,
         recapture=args.recapture,
         words=H.stabilizer_word_refute,
+        sisyphus=sisyphus_stage(deep=args.deep),
     )
     rep["shard"] = args.shard
     rep["scope"] = args.scope

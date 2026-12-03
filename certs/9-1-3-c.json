@@ -1,0 +1,25 @@
+{
+ "d": 3,
+ "d_exact": true,
+ "name": "[[9,1,3]]",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 3 exists",
+   "status": "UNSAT",
+   "value": 3
+  },
+  "Z": {
+   "exact": true,
+   "note": "no logical < 3 exists",
+   "status": "UNSAT",
+   "value": 3
+  }
+ },
+ "solver": "scipy/HiGHS MILP (verify/certify.py, one bounded integer program per logical generator, weight <= d-1)",
+ "tlim_per_solve": 600.0,
+ "verification": {
+  "level": "solver",
+  "note": "MILP infeasibility at weight <= 2 for every logical generator on both sides, computed by the repository's own certifier; solver verdict only, no external artifact."
+ }
+}

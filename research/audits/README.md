@@ -632,3 +632,132 @@ mechanisms or more, both bases, 698 searches of 60 s each with Sisyphus
   flags, and 3 of the remaining 8.
 
 The entries below 50,000 mechanisms are not in this record.
+
+## What a code-level Sisyphus stage would catch and cost: `sisyphus_code_sweep.py`
+
+The gate searches a changed CSS entry for a logical lighter than its claimed
+distance with three structural stages (stabilizer words, circulant blocks,
+orbit folds) and with random information sets (`verify/gate_changed.py`,
+stages 0 to 2). Sisyphus is a second searcher in the circuit tier only. This
+script runs the same package on code distances outside the gate, to say what
+a code-level stage would catch that the gate does not, and what it would
+cost. It edits nothing under `verify/`, `codes/` or `circuits/`.
+
+- `recall-set` reads the distance corrections out of git history: a commit
+  that keeps an entry's `n` and checks and lowers a side to the weight of a
+  witness the new document carries. The entry as it stood before that commit
+  is an over-claim that was on the board, with a lighter logical known.
+- `recall` searches each of those old entries below its old `d`, on the sides
+  the correction took below it, for a fixed time on several seeds, and keeps
+  when each search first held a logical below the old `d`. With `--gate-seed`
+  it also runs the gate's three structural stages on the old entry, each on
+  its own, and with `--battery` the gate's two random-information-set stages
+  at their deep budget wherever no structural stage refuted it.
+- `sweep` searches every open side of every CSS entry on the board below the
+  entry's `d`, for the time the budget rule gives it, and keeps the cost,
+  whether the search reached the side's recorded value at all, and every
+  logical it found below a recorded value.
+
+A lighter word counts only after `heuristic_distance._valid_logical` accepts
+it. The budget rule under test gives each side 2 s per unit of `d`, between
+5 s and 120 s. The recall runs use 120 s on every side, so a shorter cap can
+be scored from the recorded times, and the summary scores flat caps of 30,
+60 and 120 s beside the rule.
+
+```
+uv run --frozen --extra research python research/audits/sisyphus_code_sweep.py recall-set \
+    --since 2026-10-01 --out recall-set.json --docs-dir old-docs
+uv run --frozen --extra research python research/audits/sisyphus_code_sweep.py recall \
+    --set recall-set.json --docs-dir old-docs --seeds 0-4 --shard 0/32 --cpus 0,1,32,33 --out recall-0.json
+uv run --frozen --extra research python research/audits/sisyphus_code_sweep.py recall \
+    --set recall-set.json --docs-dir old-docs --seeds "" --gate-seed 20261202 --battery --shard 0/64 --out gate-0.json
+uv run --frozen --extra research python research/audits/sisyphus_code_sweep.py sweep --shard 0/48 --out sweep-0.json
+uv run --frozen python research/audits/sisyphus_code_sweep.py report recall-*.json gate-*.json --out recall.json
+```
+
+`report` joins the passes over one event (its searches from one record, the
+gate's stages from another) and prints the summary every figure below is
+read from. `--cpus` pins a run and its searches to a set of hardware
+threads, so one large machine can hold several runs that each see a CI-sized
+share of it.
+
+The records of 2026-12-02 are `sisyphus_code_recall-2026-12-02.json` and the
+sweep in two files, `sisyphus_code_sweep-2026-12-02-n250.json` (entries with
+n of 250 or more) and `sisyphus_code_sweep-2026-12-02-below-n250.json`. The
+sweep is split because a file a PR adds may not exceed 2 MB
+(`verify/check_added_blobs.py`); `report` on the two files prints the
+summary of the whole sweep. All runs used Sisyphus 0.2.1 unmodified with 4
+workers, on the repository at 74553d539 with the accelerator built. They ran
+on one GCP `n2d-standard-64` (AMD EPYC 7B13, 64 hardware threads, 252 GB,
+Linux), 16 runs at a time, each pinned to two cores and their sibling
+threads, which is what an `n2d-standard-4` has. The 16 runs shared the
+machine's memory bus and cache, which a CI runner does not share with 15
+others, so the times are those of that arrangement. The recall searches ran
+as 32 shards, the gate's stages as 64 shards with the battery on every
+fourth, the sweep as 48 shards, 10.4 hours in all.
+
+**The recall set.** History since 2026-10-01 holds 576 corrections of 423
+codes. 324 of them, on 220 codes, took the entry's `d` down; those are the
+events searched, on the 555 sides that went below the old `d`, with seeds 0
+to 4. All 324 have n of 250 or more and an old `d` of 30 or more, so the
+rule gives each side 60 to 120 s. The other 252 corrections lowered a side
+without going below `d`, which the gate does not test, and were not run.
+
+- The gate's structural stages, as they are today, refute 83 of the 324 old
+  entries: the orbit-fold stage 74, the stabilizer-word stage 9, the
+  circulant stage none. They took 0.1 s, 3.5 s and 2.6 s at the median and
+  at most 159 s (orbit-fold).
+- Under the rule the search went below the old `d` on 104 to 123 of the 324
+  events, depending on the seed (35.1% on average), and on 91 to 109 of the
+  241 that no structural stage refutes (41.0%). The structural stages and
+  one seed of the search together refute 174 to 192 of the 324.
+- The seed matters. Of those 241, the search caught 70 on all five seeds, 74
+  on one to four, and 97 on none.
+- Half of the 875 catching runs had their logical within 11.4 s, nine in ten
+  within 82 s. A flat cap of 30 s per side catches 30.5% of the 241, 60 s
+  catches 36.7%, and 120 s catches 42.2%, so the share is still rising at
+  the cap.
+- The share caught does not fall with the distance: 39.2% of the events with
+  an old `d` of 30 to 39, 35.5% at 40 to 59, 34.2% at 60 and above. It is
+  lower on the smaller codes, 18.9% of the 87 events with n below 500
+  against 41.0% of the 237 above, and on the smallest corrections, 25.4% of
+  the 37 that lowered `d` by one against 38.1% of the 123 that lowered it by
+  six or more.
+- The random-information-set stages were run on one event in four. On the 61
+  of those that no structural stage refuted, the first (RIS, a median of
+  241 s) refuted none and the second (RIS-fast, a median of 1,299 s and at
+  most 1,915 s) refuted 3. The search under the rule caught 46.9% of the
+  same 61 per seed: 38 on at least one seed, 24 on all five. Its lightest
+  word was lighter than the lightest of the two RIS stages on 55 of the 61,
+  equal on 3 and heavier on 3. One entry, `343-6-41` as it stood before
+  43f7dffac8, was refuted by RIS-fast and by no seed of the search.
+
+What the recall set cannot show: every event in it is an entry that passed
+the gate when it was merged, so it holds none of the over-claims the RIS
+stages stop at the time. The figures say what a new stage would add to the
+gate. They do not say what it could replace, and the one entry only RIS-fast
+caught says the two are not interchangeable.
+
+**The board.** The sweep covers the 3,718 CSS entries, 7,198 open sides (238
+sides recorded as exact were skipped), with seed 0.
+
+- A whole entry took a median of 34.6 s, 130 s at the 90th percentile, and
+  243 s at most; the mean is 19.8 s below n of 100, 41.4 s from 100 to 249,
+  75.7 s from 250 to 499, and 105.6 s from 500. The board took 55.5 hours of
+  one four-thread share. Set-up was 0.33 s, and the peak memory of the
+  process group was 0.10 GB at the median and 0.18 GB at most.
+- The search held a logical at the side's recorded value or below on all
+  3,931 sides with a value under 10, on 1,618 of 1,619 at 10 to 19, 783 of
+  809 at 20 to 29, 248 of 311 at 30 to 39, 49 of 273 at 40 to 59, and 10 of
+  229 at 60 and above. Above a distance of about 40, a search that finds
+  nothing therefore says little about the claim.
+- Two entries were over-claimed: the X side of 622-2-53 has a logical of
+  weight 51, found after 24 s, and the Z side of 682-62-80 one of weight 76,
+  found after 23 s. Both were re-checked against the entries on main and are
+  corrected in PRs #8133 and #8134.
+- On 32 sides, 22 of them at n of 250 or more, the search found a logical
+  below the side's recorded value that does not go below the entry's `d`.
+  The records keep those witnesses; none is filed here.
+- 26 searches failed, all on entries with `d` of 1 where the other side has
+  no checks, so the matrix the logical must be orthogonal to has no rows and
+  the package raises. A gate stage would have to skip such a side.

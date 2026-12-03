@@ -1,0 +1,26 @@
+{
+ "d": 60,
+ "d_exact": false,
+ "d_lower": 10,
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 85,
+ "name": "[[337,85,60]]",
+ "sides": {
+  "P": {
+   "exact": false,
+   "lower_bound": 10,
+   "note": "lower bound 10 after 90.0 s",
+   "proved_min": 10,
+   "secs": 90.0,
+   "status": "TIMEOUT",
+   "value": 60
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 90.0,
+ "verification": {
+  "checks_sha256": "84b1d8f56416f011f433a2dd20151200fe7bab5c44e2433a16459b06626945e2",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}
