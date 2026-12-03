@@ -5651,44 +5651,53 @@
    ]
   },
   "Z": {
-   "value": 34,
+   "value": 32,
    "confidence": "upper_bound",
    "witness": [
-    13,
-    43,
+    33,
     44,
-    52,
-    61,
-    107,
-    125,
-    156,
-    184,
-    189,
-    194,
-    205,
-    235,
-    259,
-    284,
-    299,
-    315,
-    332,
-    348,
-    395,
-    396,
-    404,
-    413,
-    414,
-    457,
-    467,
-    468,
-    469,
-    470,
-    480,
-    522,
-    545,
-    600,
-    665
-   ]
+    93,
+    138,
+    172,
+    187,
+    217,
+    236,
+    240,
+    241,
+    251,
+    266,
+    281,
+    300,
+    330,
+    345,
+    374,
+    375,
+    383,
+    439,
+    441,
+    448,
+    504,
+    505,
+    506,
+    507,
+    592,
+    593,
+    603,
+    659,
+    668,
+    669
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-02",
+    "found_at_samples": 568980,
+    "tool": "sisyphus-qec 0.2.1 side_distance, 4 workers, 64 s per side",
+    "seeds": [
+     0
+    ]
+   }
   }
  },
  "provenance": {
@@ -5699,7 +5708,7 @@
   "origin": "submission",
   "date": "2026-09-05",
   "model": "Claude Opus 5",
-  "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 6.9283 (research/local2d/layout_sweep.py, tri stage)."
+  "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 6.9283 (research/local2d/layout_sweep.py, tri stage). Side tightening 2026-12-02 (witness by @FarLab): Z side 34 -> 32 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1, side_distance on this side's kernel and dual check matrices), 64 s on this side with 4 workers, 568,980 search steps, seed 0); d unchanged at 32."
  },
  "family": "bivariate-bicycle",
  "locality": {
