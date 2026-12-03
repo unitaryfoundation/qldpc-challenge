@@ -4657,52 +4657,49 @@
    ]
   },
   "Z": {
-   "value": 32,
+   "value": 30,
    "confidence": "upper_bound",
    "witness": [
-    10,
-    22,
-    29,
-    30,
-    41,
+    6,
+    11,
+    28,
     42,
-    75,
-    81,
-    87,
-    93,
-    100,
-    112,
-    126,
-    138,
-    145,
-    146,
-    157,
-    158,
-    177,
-    189,
-    197,
-    209,
-    247,
-    259,
-    267,
-    279,
-    339,
-    351,
-    410,
-    422,
-    467,
-    479
+    122,
+    185,
+    190,
+    192,
+    224,
+    229,
+    232,
+    260,
+    268,
+    271,
+    287,
+    292,
+    299,
+    316,
+    317,
+    320,
+    331,
+    337,
+    341,
+    406,
+    430,
+    451,
+    550,
+    563,
+    566,
+    574
    ],
    "witness_provenance": {
     "found_by": [
-     "@vprusso"
+     "@FarLab"
     ],
-    "date": "2026-09-25",
-    "found_at_samples": 300000000,
-    "survived_samples": 300000000,
-    "tool": "verify/ris_gpu.py recover mode, pair depth 0 (GPU RIS, CPU re-verified)",
+    "date": "2026-12-02",
+    "found_at_samples": 603185,
+    "tool": "sisyphus-qec 0.2.1 side_distance, 4 workers, 60 s per side",
     "seeds": [
-     4101
+     0
     ]
    }
   }
@@ -4715,7 +4712,7 @@
   "construction": "Periodic bivariate-bicycle code on the group algebra Z_12 x Z_24 (n = 2*l*m = 576). Convention: x = S_12 tensor I_24, y = I_12 tensor S_24 (cyclic shifts), qubit index = i*m + j; A = x^0y^2 + x^1y^9 + x^3y^0, B = x^0y^3 + x^1y^0 + x^2y^0; H_X = [A|B], H_Z = [B^T|A^T]. Found by an automated evolutionary/mutation search over (l, m, A, B) exponent sets targeting the unrestricted x weight-6 (or weight-8) board cells, screened by a randomized lightest-logical surrogate and promoted through increasing trial budgets.",
   "origin": "submission",
   "date": "2026-09-16",
-  "notes": "Internal autoresearch candidate id 56213 (canonical key d2e5e445f5073e9e2650558f), search lane 'refreshed-high-distance-mutation', proposal kernel 'validated-highd-two-step'. Initial NumPy lightest-logical surrogate: trials=8000, seed=872600066. Confirmed with an accelerated bit-packed random-information-set search at rung '1m' (1000000 trials, seed=843120991, pair_depth=16), tightest witness on side X at weight 30. An internal exact-certification attempt (same MILP method as verify/certify.py) did not close within budget on either side (side_status X=timeout, Z=timeout after 340847.3s of solver time), so this submission is a witness-backed upper bound only, not an exact claim.",
+  "notes": "Internal autoresearch candidate id 56213 (canonical key d2e5e445f5073e9e2650558f), search lane 'refreshed-high-distance-mutation', proposal kernel 'validated-highd-two-step'. Initial NumPy lightest-logical surrogate: trials=8000, seed=872600066. Confirmed with an accelerated bit-packed random-information-set search at rung '1m' (1000000 trials, seed=843120991, pair_depth=16), tightest witness on side X at weight 30. An internal exact-certification attempt (same MILP method as verify/certify.py) did not close within budget on either side (side_status X=timeout, Z=timeout after 340847.3s of solver time), so this submission is a witness-backed upper bound only, not an exact claim. Side tightening 2026-12-02 (witness by @FarLab): Z side 32 -> 30 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1, side_distance on this side's kernel and dual check matrices), 60 s on this side with 4 workers, 603,185 search steps, seed 0); d unchanged at 30.",
   "model": "GPT 5.6 Sol"
  }
 }
