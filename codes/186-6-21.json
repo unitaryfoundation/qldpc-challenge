@@ -1937,7 +1937,8 @@
   "references": [
    "arXiv:2306.16400",
    "arXiv:2610.13880"
-  ]
+  ],
+  "model": "Claude Opus 5.5, Gemini 4 Neon"
  },
  "family": "generalized-bicycle"
 }
