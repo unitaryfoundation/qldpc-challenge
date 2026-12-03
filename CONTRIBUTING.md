@@ -277,6 +277,7 @@ matrices before it counts, and a miss proves nothing: the random search still
 runs after it. `./qldpc gate` runs this search too, and so does `./qldpc
 submit` before it opens a PR: there it is run again below each word it finds,
 so the claim that reaches CI is one this search has already failed to lower.
+That takes a submission up to four minutes when the search finds nothing.
 
 Public CI also enforces resource limits before dense verifier matrices are
 allocated. A submission is admissible when all of these hold:
