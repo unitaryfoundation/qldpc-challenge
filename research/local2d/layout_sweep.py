@@ -268,21 +268,36 @@ def fold(checks, n, layers, target, deadline, iters, seed=0):
     return None, best_c, best_r
 
 
-def hinge(checks, n, init, deadline, iters, seeds):
-    """Stage 3: hinge_anneal.run_job over seeds and lattice steps until one is feasible."""
+def hinge(checks, n, init, deadline, iters, seeds, init_iters=200_000):
+    """Stage 3: hinge_anneal at the single-layer cap first, then at the bilayer one.
+
+    The tighter class is the whole point: a layout at one qubit per site and
+    radius <= 4.0 is ``local-2d-single``, which also competes as bilayer, so it
+    is never worse and sometimes strictly better than a two-layer result. The
+    two-layer pass only runs if the one-layer search runs out of budget or
+    lattice steps without a feasible layout.
+
+    ``init`` is the fold stage's two-layer embedding; it is reused as the start
+    for the two-layer pass, while the one-layer pass needs a capacity-1 start of
+    its own (a two-layer start can hold two qubits on one site, which the
+    one-layer occupancy check would then reject every move from).
+    """
     best_r = float("inf")
-    for seed in range(seeds):
-        for h, w, hh in ha.LATTICES:
-            if time.time() > deadline:
-                return None, best_r
-            r, coords, it, _, tag = ha.run_job((seed, h, w, hh, init, iters, checks, n))
-            best_r = min(best_r, r)
-            if tag == "feasible":
-                how = (
-                    f"hinge_anneal.run_job: hinge cost at radius {ha.TARGET}, lattice step {h}, seed {seed}, "
-                    f"{it} of {iters} iterations from a fold_layout integer-grid start ({TOOL})"
-                )
-                return candidate(checks, coords, how, "hinge"), best_r
+    for layers, target in ((1, SINGLE_CAP), (2, BILAYER_CAP)):
+        start = init if (layers == 2 and init is not None) else ha.integer_init(checks, n, layers=layers, iters=init_iters)
+        for seed in range(seeds):
+            for h, w, hh in ha.LATTICES:
+                if time.time() > deadline:
+                    return None, best_r
+                r, coords, it, _, tag = ha.run_job((seed, h, w, hh, start, iters, checks, n, layers, target))
+                best_r = min(best_r, r)
+                if tag == "feasible":
+                    how = (
+                        f"hinge_anneal.run_job: hinge cost at radius {target}, {layers} per site, "
+                        f"lattice step {h}, seed {seed}, {it} of {iters} iterations from a "
+                        f"fold_layout integer-grid start ({TOOL})"
+                    )
+                    return candidate(checks, coords, how, "hinge"), best_r
     return None, best_r
 
 
@@ -364,7 +379,8 @@ def attempt(
     if found is None and "hinge" in stages and time.time() < deadline:
         if init is None:
             init = ha.integer_init(checks, n, iters=min(fold_iters, 200_000))
-        found, r = hinge(checks, n, init, deadline, hinge_iters, hinge_seeds)
+        found, r = hinge(checks, n, init, deadline, hinge_iters, hinge_seeds,
+                         init_iters=min(fold_iters, 200_000))
         better(r)
     if found is None and "tri" in stages and deadline - time.time() >= tri_iters / tri_rate:
         found, r = tri(path, checks, tri_iters)
