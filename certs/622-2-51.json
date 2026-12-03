@@ -1,10 +1,10 @@
 {
- "d": 53,
+ "d": 51,
  "d_exact": false,
  "d_lower": 18,
  "encoding": "css-sides",
  "logical_classes": 2,
- "name": "[[622,2,53]] GB-CSS P=311",
+ "name": "[[622,2,51]] GB-CSS P=311",
  "sides": {
   "X": {
    "exact": false,
@@ -13,7 +13,7 @@
    "proved_min": 19,
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 57
+   "value": 51
   },
   "Z": {
    "exact": false,
