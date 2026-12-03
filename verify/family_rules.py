@@ -113,18 +113,6 @@ MORE_SPECIFIC = {
     "2bga-coset": {"generalized-bicycle", "other"},
     "2bga-nonabelian": {"generalized-bicycle", "other"},
     "multivariate-bicycle": {"bivariate-bicycle", "generalized-bicycle", "other"},
-    # Retired: a transformation, not a family. Kept until the re-tag of issue
-    # #7959 has moved the entries that still carry it; the enforcement change
-    # that follows removes it.
-    "check-deletion": {
-        "bivariate-bicycle",
-        "generalized-bicycle",
-        "pair-partition-cpm",
-        "lifted-product",
-        "hypergraph-product",
-        "tile",
-        "other",
-    },
 }
 
 
@@ -173,3 +161,67 @@ def infer_family(construction):
         if m and not DERIVED_FROM.search(opening[: m.start()]):
             return family
     return None
+
+
+# A new entry declares its construction family, and a derived one says what it
+# came from (issue #7959). The gate applies these to entries a PR adds; what is
+# already on the board was re-tagged once and is held by the board test.
+DERIVED = re.compile(
+    r"check[- ]deletion|deleted the|deleting|E-PEEL|\bpeel|punctur|weight-shed|calculus|"
+    r"reduction of|\bgraft|rebase|\bdeletion\b|subcode|hyperplane|amplif|quotient of|halving|"
+    r"\bfold of\b|C-DELETE-CHECK|C-ADD-CHECK|E-PUNCTURE",
+    re.I,
+)
+_SLUG = r"\d+-\d+-\d+(?:-[a-z0-9]+)*"
+PARENT = re.compile(r"(?:codes/)?\b(" + _SLUG + r")\.json\b|\b(?:from|parent|child of)\s+(" + _SLUG + r")\b", re.I)
+_BASE_WORDS = re.compile(
+    r"pair[- ]partition|bicycle|group[- ]algebra|\b2bga\b|hypergraph|lifted[- ]product|balanced[- ]product|"
+    r"tanner|\btile\b|surface code|toric|colou?r code|cyclic|arXiv:\d{4}\.\d{4,5}",
+    re.I,
+)
+
+
+def vocabulary_problem(doc):
+    """Return why a new entry's ``family`` is not acceptable, or None."""
+    family = doc.get("family")
+    if not family:
+        return "a new entry declares its construction family; the vocabulary is verify/family_rules.FAMILIES"
+    if family not in FAMILIES:
+        return f"family {family!r} is outside the vocabulary {sorted(FAMILIES)}; open an issue to add a family"
+    return None
+
+
+def parent_slug(text):
+    """Return the board slug a derived construction names as its parent, else None."""
+    m = PARENT.search(text or "")
+    return (m.group(1) or m.group(2)) if m else None
+
+
+def lineage_problem(doc, has_entry):
+    """Return why a derived new entry's lineage is missing, or None.
+
+    ``has_entry(slug)`` says whether a slug is on the board the entry joins. A
+    construction that names a transformation (DERIVED) must name its parent
+    entry as ``codes/<slug>.json`` (and that entry must exist) or, when the
+    base is not a board entry, name the base family or cite the paper it came
+    from, so the construction family of a derived code is recoverable.
+    """
+    con = str((doc.get("provenance") or {}).get("construction") or "")
+    if not DERIVED.search(con):
+        return None
+    parent = parent_slug(con)
+    if parent:
+        if has_entry(parent):
+            return None
+        if _BASE_WORDS.search(con):
+            return None
+        return (
+            f"derived from {parent!r}, which is not on the board; name the base family "
+            "or its paper in provenance.construction"
+        )
+    if _BASE_WORDS.search(con):
+        return None
+    return (
+        "a derived construction names its parent entry (codes/<slug>.json) or the base family or paper "
+        "it came from, in provenance.construction"
+    )

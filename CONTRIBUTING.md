@@ -76,7 +76,13 @@ Useful flags:
   harness is already named inside `--model`;
 - `--construction "..."` how it was built (polynomials, group, search);
 - `--family bivariate-bicycle` the construction family, a filterable tag from a
-  fixed vocabulary (see TRACKS.md); it is never used for ranking;
+  fixed vocabulary (`verify/family_rules.py`, listed in TRACKS.md); it is never
+  used for ranking. The gate refuses a new entry without one, or with a tag
+  outside the vocabulary (open an issue to add a family). A code derived from
+  another (a check deletion, a puncture, a peel, an amplification, a quotient)
+  names its parent as `codes/<slug>.json` in `provenance.construction`, or
+  the base family or paper when the base is not a board entry, and carries
+  the base's family when it only removed checks or qubits (issue #7959);
 - `--coords coords.npz --layers 2` a 2D layout; the verifier derives the locality
   class (single / bilayer / unrestricted) from it, you do not declare a track.
   `layers` is required alongside the coordinates (the CLI defaults it to 1);

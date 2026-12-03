@@ -129,7 +129,7 @@ def test_the_schemas_carry_the_same_vocabulary():
 
 def test_more_specific_names_only_vocabulary_tags():
     for tag, families in MORE_SPECIFIC.items():
-        assert tag in _FAMILIES or tag == "check-deletion", tag  # the one retired tag, see family_rules
+        assert tag in _FAMILIES, tag
         assert families <= set(_FAMILIES), (tag, families - set(_FAMILIES))
 
 
@@ -141,3 +141,38 @@ def _walk(node):
     elif isinstance(node, list):
         for v in node:
             yield from _walk(v)
+
+
+@pytest.mark.board
+def test_every_entry_carries_a_tag_from_the_vocabulary():
+    """After the re-tag of issue #7959 the board carries no missing tag and no
+    tag outside verify/family_rules.FAMILIES; the gate holds new entries to
+    the same rule, so this test is what keeps the filter complete."""
+    outside = [(slug, doc.get("family")) for slug, doc in _entries() if doc.get("family") not in _FAMILIES]
+    assert not outside, f"{len(outside)} entries outside the vocabulary: {outside[:12]}"
+
+
+def test_a_new_entry_needs_a_vocabulary_tag():
+    assert FR.vocabulary_problem({}) and "declares its construction family" in FR.vocabulary_problem({})
+    assert "outside the vocabulary" in FR.vocabulary_problem({"family": "check-deletion"})
+    assert FR.vocabulary_problem({"family": "cyclic-stabilizer"}) is None
+
+
+def test_a_derived_new_entry_names_its_parent_or_base():
+    board = {"72-12-6"}
+    has = board.__contains__
+
+    def doc(construction):
+        return {"provenance": {"construction": construction}}
+
+    assert FR.lineage_problem(doc("Bivariate bicycle code, orders (6, 6)"), has) is None  # not derived
+    assert FR.lineage_problem(doc("Check deletion from codes/72-12-6.json: row 3 of H_X removed"), has) is None
+    assert FR.lineage_problem(doc("E-PEEL q=4 from 72-12-6.json"), has) is None
+    assert (
+        FR.lineage_problem(doc("One amplification of the [[72,12,6]] bivariate-bicycle base by [[4,2,2]]"), has) is None
+    )
+    assert FR.lineage_problem(
+        doc("priced calculus E-PEEL transform of codes/70-10-4.json"), has
+    )  # parent not on the board
+    assert FR.lineage_problem(doc("code-calculus v0.2rc greedy gated"), has)  # derived, nothing named
+    assert FR.lineage_problem(doc("Reduction of the [[90,21,11]] code of arXiv:2609.30069 by one qubit"), has) is None

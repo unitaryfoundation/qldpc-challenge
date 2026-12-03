@@ -98,6 +98,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import circuit_tools as CT
+import family_rules
 import gf2
 import heuristic_distance as H
 import refutation_cache as RC
@@ -1260,6 +1261,22 @@ def main(argv):
                 # one. A None status (git failure) stays None: fail closed.
                 base_doc = load_base_doc(base, f, code_root)
         cls, why = classify_diff(base_doc, doc)
+        if cls == "new":
+            # A new entry declares a construction family from the vocabulary,
+            # and a derived one says what it came from (issue #7959). Cheap,
+            # and before any search: a tag is what the board filters on, and
+            # a derived code with no recoverable parent cannot be filed under
+            # its family later.
+            problems = [family_rules.vocabulary_problem(doc)]
+            problems.append(
+                family_rules.lineage_problem(doc, lambda s: os.path.exists(os.path.join(code_root, s + ".json")))
+            )
+            problems = [x for x in problems if x]
+            if problems:
+                failed += 1
+                for msg in problems:
+                    print(f"FAIL     {f}: {msg}")
+                continue
         run_circuit = circuit_gate_needed(base_doc, doc, _circuits_diffed(base, code_root, slug))
 
         def run_circuit_gate():

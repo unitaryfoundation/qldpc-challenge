@@ -681,3 +681,46 @@ def test_stabilizer_word_stage_ordering():
 
     print(f"\n{'ALL PASS' if not _fail else 'FAILURES: ' + ', '.join(_fail)}")
     assert not _fail, _fail
+
+
+@pytest.mark.usefixtures("board_memo")
+def test_a_new_entry_without_a_vocabulary_tag_or_lineage_is_refused_before_any_search():
+    """The gate's new-entry rules (issue #7959): no family, a family outside
+    the vocabulary, and a derived construction naming no parent or base each
+    fail before the battery; a tagged derived entry naming a board parent is
+    not stopped by them (it goes on to the search like any new entry)."""
+    import subprocess
+
+    def gate_output(doc):
+        dst = os.path.join(ROOT, "codes", "zz-family-probe.json")
+        with open(dst, "w") as f:
+            json.dump(doc, f)
+        try:
+            r = subprocess.run(
+                [sys.executable, os.path.join(ROOT, "verify", "gate_changed.py"), "--seed", "0", dst],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            return r.returncode, r.stdout
+        finally:
+            if os.path.exists(dst):
+                os.remove(dst)
+
+    base = _synthetic_gb_doc(claim=1)
+    untagged = {k: v for k, v in base.items() if k != "family"}
+    rc, out = gate_output(untagged)
+    check("an untagged new entry fails", rc != 0 and "declares its construction family" in out)
+    rc, out = gate_output(dict(base, family="check-deletion"))
+    check("a retired tag fails", rc != 0 and "outside the vocabulary" in out)
+    derived = dict(base, family="other")
+    derived["provenance"] = dict(base["provenance"], construction="code-calculus v0.2rc greedy gated")
+    rc, out = gate_output(derived)
+    check("a derived entry naming nothing fails", rc != 0 and "names its parent entry" in out)
+    derived["provenance"]["construction"] = "C-DELETE-CHECK a1 from codes/7-1-3.json (priced construction calculus)"
+    rc, out = gate_output(derived)
+    check("a derived entry naming a board parent passes the pre-check", "names its parent entry" not in out)
+
+    print(f"\n{'ALL PASS' if not _fail else 'FAILURES: ' + ', '.join(_fail)}")
+    assert not _fail, _fail
