@@ -1,8 +1,8 @@
 {
- "d": 38,
+ "d": 26,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[840,146,38]] rank-defect pair-partition CPM CSS code",
+ "name": "[[840,146,26]] rank-defect pair-partition CPM CSS code",
  "sides": {
   "X": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 40
+   "value": 26
   },
   "Z": {
    "exact": false,
