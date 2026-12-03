@@ -32,8 +32,14 @@ committed (does the entry pass honestly, with the proposer completing).
 
 Runs append one JSON line per (slug, mode, seed) to `results.jsonl`; the
 campaign continues in the background and this file is updated as runs land.
-The d &le; 4 over-claim evidence cited in the PR body is the review's own
-measurement on #8170 (252-84-4 and 234-52-4, from the committed heads of
-#8153 and #8148): 6 of 6 runs refuted on both bases inside the RIS pass,
-28-40 s, and both entries pass at the true claim with Sisyphus running its
-full 60 s per basis.
+
+First result: `288-4-20` over-claim (claims 20 &rarr; 21, seed 0) — refuted on
+both bases inside the RIS pass (lightest 20 vs claimed 21), 2,353 s wall.
+The RIS draws did not reach the pilot's 17/16 witness in this seed; the
+true-claim run (claims 20, RIS then Sisyphus) is the one that answers
+whether the committed claim is caught at the new budget. The d &le; 4
+over-claim evidence cited in the PR body is the review's own measurement on
+#8170 (252-84-4 and 234-52-4, from the committed heads of #8153 and #8148):
+6 of 6 runs refuted on both bases inside the RIS pass, 28-40 s, and both
+entries pass at the true claim with Sisyphus running its full 60 s per
+basis.
