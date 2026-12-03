@@ -6346,6 +6346,7 @@
    "arXiv:2607.14091",
    "arXiv:2609.30069",
    "arXiv:quant-ph/0701020"
-  ]
+  ],
+  "model": "Claude Opus 5.5, Gemini 4 Neon"
  }
 }
