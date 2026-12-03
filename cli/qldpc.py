@@ -445,9 +445,11 @@ def _structural_witness_provenance(args, tool, samples):
 
 
 def _structural_refuters(doc, seed):
-    """Run the gate's structural stages (0, 1 and 1b) at CI's budget for a new claim.
+    """Run the gate's stages before the RIS battery (0, 1, 1b and 1c) at CI's budget for a new claim.
 
-    Returns ``[(tool, d, witness, trials)]``, in the gate's order.
+    Returns ``[(tool, d, witness, trials)]``, in the gate's order. The last
+    stage, the Sisyphus search (1c), is not structural: it is a second
+    searcher, bounded in time, and ``_sisyphus_words`` describes its rows.
 
     The mechanisms are the ones CI runs before any RIS seed (issue #7688).
     The stabilizer-word check (stage 0) rebuilds the checks a deleted-qubit
@@ -487,11 +489,64 @@ def _structural_refuters(doc, seed):
             out.append(("orbit-fold", fres[1], fres[2], fres[3]))
     except Exception as e:  # noqa: BLE001
         print(f"  orbit fold skipped: {type(e).__name__}: {e}", flush=True)
+    # The search starts from the claim as the stages above leave it, which is
+    # the claim CI's run of the same stage will see.
+    claim = min([int(doc["distance"]["d"])] + [int(w) for _, w, wit, _ in out if wit and w is not None])
+    try:
+        out.extend(_sisyphus_words(doc, seed, claim))
+    except Exception as e:  # noqa: BLE001 - CI fails closed on this; here it is reported and the claim stands
+        print(f"  sisyphus search skipped: {type(e).__name__}: {e}", flush=True)
+    return out
+
+
+def _sisyphus_words(doc, seed, claim):
+    """Run the gate's Sisyphus stage (1c) below ``claim``, again on each lighter word, until it finds none.
+
+    Returns ``[("sisyphus", d, witness, steps)]``, one row per run of the
+    stage: every run that found a logical below the claim it was given, and
+    then the run that found nothing (its witness is None). The list is empty
+    when the stage does not apply (a stabilizer code, a code under
+    ``gate_changed.SISYPHUS_CODE_MIN_N`` qubits, a claim of 1).
+
+    The gate's stage stops at the first word below the claim, which is all a
+    refutation needs. A submission wants the lightest word instead, so that
+    CI's run of the same stage on the lowered claim has nothing left to
+    find: each find becomes the claim of the next run. The budget is the
+    gate's own (``gate_changed._sisyphus_code_seconds``), so the last run,
+    the one that finds nothing, costs what CI will spend. The search is in
+    its own process and is validated twice, by the gate's function and by
+    ``_structural_tighten``.
+    """
+    import tempfile
+
+    import gate_changed as GC
+
+    out = []
+    claim = int(claim)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "candidate.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"n": doc["n"], "checks": doc["checks"]}, f)
+        while True:
+            probe = dict(doc, distance=dict(doc["distance"], d=claim))
+            (refuted, d_found, witness, steps), note = GC._sisyphus_code_refute(probe, path, seed + 17)
+            if not note["sides"]:
+                break
+            print(
+                f"  sisyphus searched {' and '.join(note['sides'])} below {claim} "
+                f"(<= {note['seconds_per_side']:.0f} s per side): "
+                + (f"found weight {d_found}" if refuted else "nothing lighter"),
+                flush=True,
+            )
+            out.append(("sisyphus", d_found, witness if refuted else None, max(1, int(steps))))
+            if not refuted:
+                break
+            claim = int(d_found)
     return out
 
 
 def _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z):
-    """Let the gate's structural refuters lower the claim, as the accelerator pass does.
+    """Let the gate's stages before the RIS battery lower the claim, as the accelerator pass does.
 
     Returns the six values: the two distances, witnesses, and provenances.
     """
@@ -504,9 +559,10 @@ def _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z):
         "distance": {"d": int(min(dX, dZ)), "X": {"value": int(dX)}, "Z": {"value": int(dZ)}},
     }
     ran = _structural_refuters(doc, int(getattr(args, "seed", 0) or 0))
-    notes = []
+    counts = {}
     for tool, d_found, witness, trials in ran:
-        notes.append(f"{tool} x {int(trials):,}")
+        # one figure per mechanism: the Sisyphus stage reports a row per run
+        counts[tool] = counts.get(tool, 0) + int(trials)
         support = witness.get("support") if isinstance(witness, dict) else witness
         if not support:
             continue
@@ -522,8 +578,9 @@ def _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z):
             dZ, witZ = w, v
             wp_z = _structural_witness_provenance(args, tool, trials)
             print(f"    {tool} tightened d_Z to {w}", flush=True)
-    head = "gate structural stages: "
-    args._structural_note = head + (", ".join(notes) if notes else "no applicable structure")
+    notes = [f"{tool} x {total:,}" + (" steps" if tool == "sisyphus" else "") for tool, total in counts.items()]
+    head = "gate stages before the RIS battery: "
+    args._structural_note = head + (", ".join(notes) if notes else "none applies")
     print(f"  {args._structural_note}", flush=True)
     return dX, witX, dZ, witZ, wp_x, wp_z
 
@@ -5661,9 +5718,10 @@ def build_parser():
     s.add_argument(
         "--no-structural",
         action="store_true",
-        help="skip the gate's structural refuters (the stabilizer-word check, the circulant-GB pre-pass and the "
-        "orbit fold) that submit runs at CI's budget after its own witness search; they are deterministic and "
-        "cheap, and a find lowers the "
+        help="skip the gate's stages before the RIS battery (the stabilizer-word check, the circulant-GB pre-pass, "
+        "the orbit fold and, from 100 qubits, the Sisyphus search) that submit runs at CI's budget after its own "
+        "witness search; the first three are deterministic and cheap, the last takes up to four minutes on a "
+        "claim it cannot lower, and a find lowers the "
         "claim. A run that reuses a draft's witnesses does not run them",
     )
     # internal: submit-batch --jobs writes a gated candidate with --reuse-witnesses and names the RIS
