@@ -2029,6 +2029,22 @@ def load_erasure_audit():
     return out
 
 
+def ranked_entries(entries):
+    """The subset of loaded entries the board ranks (issue #8230): d >= 2.
+
+    The board-policy decision: a d = 1 code has a weight-1 logical, so it is
+    the trivial corner of any cell it occupies, and the leaderboard, the
+    track grids, the cell frontiers, and the stats that describe the board
+    rank only d >= 2. The d = 1 files stay in codes/ and on their own pages
+    (56 d >= 2 entries name one as a provenance parent; derived.json keeps
+    their rows), and the CLI's board view keeps them (not ranked, still a
+    duplicate). Everything that ranks must go through this cut, so the site
+    build calls it once per board right after load_entries() and hands the
+    result to every ranking panel.
+    """
+    return [e for e in entries if e["d"] >= 2]
+
+
 def load_entries():
     entries = []
     erasure_audit = load_erasure_audit()
@@ -2068,10 +2084,6 @@ def load_entries():
                 )
             tier = "ub"
         n, k, d = doc["n"], doc["k"], earned["value"]
-        if d < 2:
-            # d = 1 entries stay in codes/ for provenance (e.g. C-ADD-CHECK
-            # parents) but are excluded from the rendered board and frontiers.
-            continue
         loc_cls = rep["computed"].get("locality_class", "unrestricted")
         geo, geo_r, geo_rho = geo_score(doc, n, k, d, loc_cls)
         # heuristic routing cost (issue #1847): the verifier's MST lower bound
@@ -6662,13 +6674,16 @@ def stabilizer_page(entries):
     What differs is stated up front: one Pauli-weight distance, no X/Z sides,
     no circuit tier yet, and no code that is CSS up to a local Clifford.
     """
-    records = compute_records(entries)
-    lrec = ler_frontier(entries)
-    crec = circuit_frontier(entries)
-    n_exact = sum(1 for e in entries if e["tier"] == "exact")
+    # the same ranked cut as the CSS board (issue #8230): the page is called
+    # with everything the stabilizer board loaded, and only d >= 2 ranks.
+    ranked = ranked_entries(entries)
+    records = compute_records(ranked)
+    lrec = ler_frontier(ranked)
+    crec = circuit_frontier(ranked)
+    n_exact = sum(1 for e in ranked if e["tier"] == "exact")
     # g needs a verified layout; the formula and GEO_MIN_D are the CSS
     # board's, computed over the generator supports (geo_score)
-    geo_pool = [e for e in entries if e["geo"] is not None and e["d"] >= GEO_MIN_D]
+    geo_pool = [e for e in ranked if e["geo"] is not None and e["d"] >= GEO_MIN_D]
     best_geo_e = max(geo_pool, key=lambda e: (e["geo"], -e["n"]), default=None)
     P = [head("Stabilizer board · QEC Challenge", page_properties={"page_type": "leaderboard_stabilizer"})]
     P.append(
@@ -6680,8 +6695,8 @@ def stabilizer_page(entries):
         )
     )
     P.append("<div class=wrap>")
-    if entries:
-        P.append(progress_panel(entries, best_geo_e))
+    if ranked:
+        P.append(progress_panel(ranked, best_geo_e))
     P.append(
         "<section class=stabintro>"
         "<p>A general stabilizer code has one binary symplectic check matrix "
@@ -6725,7 +6740,7 @@ def stabilizer_page(entries):
         "code (bring S, or A and B, as an .npz).</p>"
         "</section>"
     )
-    if not entries:
+    if not ranked:
         P.append(
             "<section class=blk><h3>No stabilizer entries yet</h3>"
             '<div class=kv style="color:var(--mut)">the first verified '
@@ -6735,19 +6750,19 @@ def stabilizer_page(entries):
     else:
         # who set the records before the records themselves, as on the CSS
         # board; the panel ranks this board's contributors only
-        P.append(contributors_panel(entries, stabilizer=True))
-        P.append(primary_tracks_grid(entries, records, code_type="stabilizer"))
-        P.append(board_controls(entries, records))
+        P.append(contributors_panel(ranked, stabilizer=True))
+        P.append(primary_tracks_grid(ranked, records, code_type="stabilizer"))
+        P.append(board_controls(ranked, records))
         P.append("<div class=explorer>")
         P.append(board_legend(asym=False))
-        P.append(board_table(entries, records, lrec, crec))
+        P.append(board_table(ranked, records, lrec, crec))
         P.append("</div>")
-        P.append(latest_codes_panel(entries, records))
+        P.append(latest_codes_panel(ranked, records))
     P.append("</div>")
     P.append(page_footer())
     P.append("<div id=tip></div>")
     P.append(f"<script>{JS}</script></body></html>")
-    print(f"  stabilizer board: {len(entries)} entries, {len(records)} records, {n_exact} certified exact")
+    print(f"  stabilizer board: {len(ranked)} ranked entries, {len(records)} records, {n_exact} certified exact")
     return "\n".join(P)
 
 
@@ -6760,18 +6775,23 @@ def build():
     # cover both.
     entries = [e for e in all_entries if e["code_type"] == "CSS"]
     stab_entries = [e for e in all_entries if e["code_type"] == "stabilizer"]
-    n_exact = sum(1 for e in entries if e["tier"] == "exact")
-    best_eff = max((e["eff"] for e in entries), default=0)
-    geo_pool = [e for e in entries if e["geo"] is not None and e["d"] >= GEO_MIN_D]
+    # one ranked cut per board (issue #8230): everything below that ranks,
+    # stars, or counts cells reads the ranked lists; the unfiltered lists
+    # still feed the code pages, references, research log, and downloads.
+    ranked = ranked_entries(entries)
+    ranked_stab = ranked_entries(stab_entries)
+    n_exact = sum(1 for e in ranked if e["tier"] == "exact")
+    best_eff = max((e["eff"] for e in ranked), default=0)
+    geo_pool = [e for e in ranked if e["geo"] is not None and e["d"] >= GEO_MIN_D]
     best_geo_e = max(geo_pool, key=lambda e: (e["geo"], -e["n"]), default=None)
-    records = compute_records(entries)
-    lrec = ler_frontier(entries)
-    crec = circuit_frontier(entries)
+    records = compute_records(ranked)
+    lrec = ler_frontier(ranked)
+    crec = circuit_frontier(ranked)
 
     P = [head("QEC Challenge", page_properties={"page_type": "leaderboard"})]
     P.append(page_hero("QEC Challenge", "Find better quantum LDPC codes.", ("stabilizer.html", "Stabilizer board")))
     P.append("<div class=wrap>")
-    P.append(progress_panel(entries, best_geo_e))
+    P.append(progress_panel(ranked, best_geo_e))
     # plain-sight definitions of the two headline scores (issue #276 review:
     # tooltips are invisible on mobile and undiscoverable in general)
     P.append(
@@ -6805,16 +6825,16 @@ def build():
         "as &rho;&sup2; so stacking must earn its density)</div>"
         "</section>"
     )
-    P.append(record_chart(entries))
+    P.append(record_chart(ranked))
     # the leaderboard follows the record chart: the chart shows
     # the records climbing, the leaderboard shows who set them
-    P.append(contributors_panel(entries))
-    P.append(primary_tracks_grid(entries, records))
+    P.append(contributors_panel(ranked))
+    P.append(primary_tracks_grid(ranked, records))
     # the other board, right after the primary tracks it is the counterpart
     # of and above the two CSS-only rankings it is kept apart from. It used
     # to follow the LER frontier, which on a phone is a screenful or more
     # (issue #3931).
-    ns = len(stab_entries)
+    ns = len(ranked_stab)
     P.append(
         "<div class=xboard>"
         f"<span><b>General (non-CSS) stabilizer codes</b> rank on their own "
@@ -6825,11 +6845,11 @@ def build():
         "</div>"
     )
     # the LER frontier directly above the table whose rows carry its chip
-    P.append(ler_frontier_panel(entries, lrec))
-    P.append(board_controls(entries, records))
+    P.append(ler_frontier_panel(ranked, lrec))
+    P.append(board_controls(ranked, records))
     P.append("<div class=explorer>")
     P.append(board_legend(asym=True))
-    P.append(board_table(entries, records, lrec, crec))
+    P.append(board_table(ranked, records, lrec, crec))
     P.append("</div>")  # close explorer (the legend+table column)
     # the three steps follow the board: 'climb the board' should be read after
     # the board has been seen, not before
@@ -6855,7 +6875,7 @@ def build():
     )
     # the newest submissions close the page: a liveness signal,
     # lower priority than every ranking above it
-    P.append(latest_codes_panel(entries, records))
+    P.append(latest_codes_panel(ranked, records))
     P.append("</div>")  # close the main content wrap; footer is full-width
     P.append(page_footer())
     P.append("<div id=tip></div>")
@@ -6867,7 +6887,7 @@ def build():
     with open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8") as f:
         f.write("\n".join(P))
     with open(os.path.join(DOCS, "stabilizer.html"), "w", encoding="utf-8") as f:
-        f.write(stabilizer_page(stab_entries))
+        f.write(stabilizer_page(ranked_stab))
     with open(os.path.join(DOCS, "favicon.svg"), "w", encoding="utf-8") as f:
         f.write(FAVICON)
     with open(os.path.join(DOCS, "style.css"), "w", encoding="utf-8") as f:
@@ -6885,16 +6905,18 @@ def build():
 
     # machine-readable stats; the README badges (shields.io dynamic JSON) read
     # this file from the live site, so there is no committed badge image to fall
-    # out of sync.
-    n_cells = len(cells_by_key(entries))
+    # out of sync. Every figure describes the board, so every figure reads the
+    # ranked sets (issue #8230): the d = 1 entries have pages here but no
+    # ranked row, so they are not in the counts the board publishes.
+    n_cells = len(cells_by_key(ranked))
     # best_kd2_over_n stays for the README badge; the capped bests are the
     # numbers the headline cards show.
     # verified_codes counts both boards; the per-board split follows. The
     # bests and cells are the CSS board's, as the badges have always read.
     stats = {
-        "verified_codes": len(all_entries),
-        "css_codes": len(entries),
-        "stabilizer_codes": len(stab_entries),
+        "verified_codes": len(ranked) + len(ranked_stab),
+        "css_codes": len(ranked),
+        "stabilizer_codes": len(ranked_stab),
         "certified_exact": n_exact,
         "tracks": n_cells,
         "best_kd2_over_n": best_eff,
@@ -6903,31 +6925,34 @@ def build():
     # Where the entries came from, computed by isomorphism against the
     # literature index rather than read off a submitter's label (#1279).
     # Absent when the table has not been regenerated for this board, because
-    # a stale split is worse than none.
-    prov = provenance_counts({e["slug"] for e in entries})
+    # a stale split is worse than none. These buckets count ranked entries,
+    # so they sit below derived.json's row totals (its table covers every
+    # codes/ file, including the d = 1 provenance entries that are not
+    # ranked) until the top-up accounts for the filter (issue #8230).
+    prov = provenance_counts({e["slug"] for e in ranked})
     if prov:
         stats["provenance"] = prov
     # How much of the board anyone has cleared against the literature (issue
     # #4024). Audited means known_parameters or new_parameters; the latter is
     # a submitter or reviewer claim, not a verifier-proved fact. Over both
     # boards, like verified_codes.
-    nov = collections.Counter((e.get("novelty") or "unknown") for e in all_entries)
+    nov = collections.Counter((e.get("novelty") or "unknown") for e in ranked + ranked_stab)
     stats["novelty"] = {b: nov.get(b, 0) for b in NOVELTY_BUCKETS}
-    stats["novelty_audited"] = len(all_entries) - stats["novelty"]["unknown"]
-    screen = board_screen_counts({e["slug"] for e in entries})
+    stats["novelty_audited"] = len(ranked) + len(ranked_stab) - stats["novelty"]["unknown"]
+    screen = board_screen_counts({e["slug"] for e in ranked})
     if screen:
         stats["board_screen"] = screen
     # The frontier's shape by declared family (issue #4025): per cell and
     # global shares and HHI, with the declared-versus-computed caveat inside.
-    stats["family_concentration"] = family_concentration(all_entries)
+    stats["family_concentration"] = family_concentration(ranked + ranked_stab)
     for cap in HERO_CAPS:
-        be = best_eff_at(entries, cap)
+        be = best_eff_at(ranked, cap)
         stats[f"best_kd2_over_n_w{cap}"] = be["eff"] if be else None
     with open(os.path.join(DOCS, "stats.json"), "w", encoding="utf-8") as f:
         json.dump(stats, f, indent=2)
     print(
-        f"wrote docs/index.html ({len(entries)} CSS codes) + "
-        f"docs/stabilizer.html ({len(stab_entries)} stabilizer codes) + "
+        f"wrote docs/index.html ({len(ranked)} CSS codes) + "
+        f"docs/stabilizer.html ({len(ranked_stab)} stabilizer codes) + "
         f"{len(all_entries)} detail pages + "
         f"references.html ({len(REFS)} refs), "
         f"{n_cells} primary-track cells, {n_exact} certified exact"
