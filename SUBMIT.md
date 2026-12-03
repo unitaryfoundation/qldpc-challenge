@@ -49,9 +49,9 @@ Dry runs and staging only: `--fast-trials 0` skips the accelerator tightening, s
 
 Machine mode: always pass `--json`. Exit code 0 = success. On failure, `res.error` names the stage, the failed checks, and a `hint` with the exact rerun command; fix and rerun, do not parse prose.
 
-## Useful flags (all optional)
+## Flags
 
-- `--model "Claude Opus 4.8"` — exact model+version, or omit. Never write `"human"` unless a person did it.
+- `--model "Claude Opus 4.8"` — exact model+version, required when the run files a PR (`--open-pr`; `submit-batch` requires it of every non-dry-run filing unless its manifest carries it per candidate). `"human"` only if a person, not a model, produced the code. The merge gate refuses an entry whose `provenance.model` is empty, and until the CLI refused first that refusal came after CI had spent the refutation gate.
 - `--harness "OpenCode agent harness"` — tooling, separate from model.
 - `--family bivariate-bicycle` — construction family tag.
 - `--construction "..."` — how it was built.

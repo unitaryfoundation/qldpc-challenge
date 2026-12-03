@@ -65,7 +65,23 @@ def test_batch_dedups_inside_the_batch_and_writes_the_rest(tmp_path, capsys):
     permuted = _npz(tmp_path, "12-4-2", name="permuted", perm=rng.permutation(12))
     other = _npz(tmp_path, "7-1-3")
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit-batch", a, same, permuted, other, "--authors", "@me", "--out", out, "--json", *FAST])
+    rc = qldpc.main(
+        [
+            "submit-batch",
+            "--model",
+            "Beam 1.0",
+            a,
+            same,
+            permuted,
+            other,
+            "--authors",
+            "@me",
+            "--out",
+            out,
+            "--json",
+            *FAST,
+        ]
+    )
     record, err = _record(capsys)
     rows = _by_path(record)
     assert rows["copy.npz"]["status"] == "duplicate" and rows["copy.npz"]["duplicate_of"]["kind"] == "exact"
@@ -87,7 +103,20 @@ def test_keep_wl_matches_files_the_probable_permutation(tmp_path, capsys):
     out = str(tmp_path / "codes")
     # a dry run: with files written, the second would meet submit's own
     # revision check on codes/12-4-2.json first (the same slug, another code)
-    argv = ["submit-batch", a, permuted, "--authors", "@me", "--out", out, "--json", "--keep-wl-matches", "--dry-run"]
+    argv = [
+        "submit-batch",
+        "--model",
+        "Beam 1.0",
+        a,
+        permuted,
+        "--authors",
+        "@me",
+        "--out",
+        out,
+        "--json",
+        "--keep-wl-matches",
+        "--dry-run",
+    ]
     rc = qldpc.main(argv + FAST)
     record, _ = _record(capsys)
     rows = _by_path(record)
@@ -107,7 +136,9 @@ def test_dry_run_gates_everything_and_writes_nothing(tmp_path, capsys):
     a = _npz(tmp_path, "12-4-2")
     b = _npz(tmp_path, "7-1-3")
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit-batch", a, b, "--authors", "@me", "--out", out, "--json", "--dry-run", *FAST])
+    rc = qldpc.main(
+        ["submit-batch", "--model", "Beam 1.0", a, b, "--authors", "@me", "--out", out, "--json", "--dry-run", *FAST]
+    )
     record, _ = _record(capsys)
     assert rc == 0 and record["counts"] == {"dry-run": 2}
     assert all(row["submit"]["would_write"] for row in record["candidates"])
@@ -119,7 +150,9 @@ def test_a_bad_file_is_one_error_row_and_the_batch_goes_on(tmp_path, capsys):
     bad.write_bytes(b"not an npz")
     a = _npz(tmp_path, "12-4-2")
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit-batch", str(bad), a, "--authors", "@me", "--out", out, "--json", *FAST])
+    rc = qldpc.main(
+        ["submit-batch", "--model", "Beam 1.0", str(bad), a, "--authors", "@me", "--out", out, "--json", *FAST]
+    )
     record, _ = _record(capsys)
     rows = _by_path(record)
     assert rows["bad.npz"]["status"] == "error" and rows["bad.npz"]["error"]["stage"] == "load"
@@ -133,7 +166,9 @@ def test_a_directory_and_a_glob_are_expanded_and_verdict_files_skipped(tmp_path,
     _npz(d, "12-4-2")
     (d / "12-4-2.verdict.json").write_text("{}")
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit-batch", str(d), "--authors", "@me", "--out", out, "--json", "--dry-run", *FAST])
+    rc = qldpc.main(
+        ["submit-batch", "--model", "Beam 1.0", str(d), "--authors", "@me", "--out", out, "--json", "--dry-run", *FAST]
+    )
     record, _ = _record(capsys)
     assert rc == 0 and [os.path.basename(r["path"]) for r in record["candidates"]] == ["12-4-2.npz"]
 
@@ -141,7 +176,7 @@ def test_a_directory_and_a_glob_are_expanded_and_verdict_files_skipped(tmp_path,
 def test_no_candidates_is_a_usage_error_record(tmp_path, capsys):
     empty = tmp_path / "empty"
     empty.mkdir()
-    rc = qldpc.main(["submit-batch", str(empty), "--authors", "@me", "--json"])
+    rc = qldpc.main(["submit-batch", "--model", "Beam 1.0", str(empty), "--authors", "@me", "--json"])
     record, _ = _record(capsys)
     assert rc == 2 and record["error"]["class"] == "usage" and "no candidate files" in record["error"]["message"]
 
@@ -163,7 +198,9 @@ def test_open_pr_files_each_code_from_the_base_ref_and_stops_on_a_failure(tmp_pa
     b = _npz(tmp_path, "7-1-3")
     c = _npz(tmp_path, "15-7-3")
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit-batch", a, b, c, "--authors", "@me", "--out", out, "--json", "--open-pr", *FAST])
+    rc = qldpc.main(
+        ["submit-batch", "--model", "Beam 1.0", a, b, c, "--authors", "@me", "--out", out, "--json", "--open-pr", *FAST]
+    )
     record, _ = _record(capsys)
     rows = _by_path(record)
     assert rows["12-4-2.npz"]["status"] == "filed" and rows["12-4-2.npz"]["pr_url"].endswith("/pull/1")
@@ -236,10 +273,12 @@ def test_shared_flags_are_validated_before_any_candidate_work(tmp_path, capsys):
     assert not os.path.exists(out)  # nothing was searched or written
     for flags, needle in (
         (["--model", "Claude"], "names no version"),
-        (["--model", "human"], "omit --model"),
+        (["--model", "human"], "a batch files codes a search produced"),
         (["--harness", "  "], "blank"),
     ):
-        rc = qldpc.main(["submit-batch", a, "--authors", "@me", "--out", out, "--json", *flags, *FAST])
+        rc = qldpc.main(
+            ["submit-batch", a, "--authors", "@me", "--out", out, "--json", "--model", "Beam 1.0", *flags, *FAST]
+        )
         record, _ = _record(capsys)
         assert rc == 2 and needle in record["error"]["message"], flags
     assert (
@@ -250,6 +289,53 @@ def test_shared_flags_are_validated_before_any_candidate_work(tmp_path, capsys):
         )
         is None
     )
+
+
+def test_a_filing_batch_without_a_model_is_refused_before_any_search(tmp_path, capsys):
+    a = _npz(tmp_path, "12-4-2")
+    out = str(tmp_path / "codes")
+    rc = qldpc.main(["submit-batch", a, "--authors", "@me", "--out", out, "--json", *FAST])
+    record, _ = _record(capsys)
+    assert rc == 2 and record["error"]["class"] == "usage"
+    assert "--model is required" in record["error"]["message"]
+    assert not os.path.exists(out)  # nothing was searched or written
+
+
+def test_a_dry_run_batch_does_not_need_the_model(tmp_path, capsys):
+    a = _npz(tmp_path, "12-4-2")
+    out = str(tmp_path / "codes")
+    rc = qldpc.main(["submit-batch", a, "--authors", "@me", "--out", out, "--json", "--dry-run", *FAST])
+    record, _ = _record(capsys)
+    assert rc == 0 and record["candidates"][0]["status"] == "dry-run"
+    assert "--model is required" not in record.get("error", {}).get("message", "")
+
+
+def test_a_manifest_may_carry_the_model_per_candidate(tmp_path, capsys):
+    a = _npz(tmp_path, "12-4-2")
+    out = str(tmp_path / "codes")
+    manifest = tmp_path / "m.json"
+    manifest.write_text(json.dumps([{"path": a, "model": "Beam 1.0"}]))
+    qldpc.main(["submit-batch", "--manifest", str(manifest), "--authors", "@me", "--out", out, "--json", *FAST])
+    record, _ = _record(capsys)
+    # accepted past the flag checks (the candidate itself files or drops on its own merits)
+    assert "--model is required" not in record.get("error", {}).get("message", "")
+    rows = record["candidates"]
+    assert rows and all(row["status"] in ("filed", "written", "dry-run", "error") for row in rows)
+    filed = [row for row in rows if row["status"] in ("filed", "written")]
+    if filed:
+        doc = json.load(open(os.path.join(out, f"{filed[0]['slug']}.json")))
+        assert doc["provenance"]["model"] == "Beam 1.0"
+
+
+def test_a_manifest_candidate_without_a_model_is_refused_by_its_path(tmp_path, capsys):
+    a = _npz(tmp_path, "12-4-2")
+    out = str(tmp_path / "codes")
+    manifest = tmp_path / "m.json"
+    manifest.write_text(json.dumps([{"path": a, "note_file": "x.md"}]))
+    rc = qldpc.main(["submit-batch", "--manifest", str(manifest), "--authors", "@me", "--out", out, "--json", *FAST])
+    record, _ = _record(capsys)
+    assert rc == 2 and record["error"]["class"] == "usage"
+    assert "--model is required" in record["error"]["message"] and a in record["error"]["message"]
 
 
 def test_commands_in_messages_are_shell_quoted():
@@ -269,7 +355,9 @@ def test_a_declared_d_1_placeholder_is_dropped_before_its_search(tmp_path, capsy
     placeholder = _draft(tmp_path, "12-4-2", name="placeholder", d=1)
     other = _npz(tmp_path, "7-1-3")
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit-batch", placeholder, other, "--authors", "@me", "--out", out, "--json", *FAST])
+    rc = qldpc.main(
+        ["submit-batch", "--model", "Beam 1.0", placeholder, other, "--authors", "@me", "--out", out, "--json", *FAST]
+    )
     record, _ = _record(capsys)
     rows = _by_path(record)
     assert rows["placeholder.json"]["status"] == "placeholder" and "submit" not in rows["placeholder.json"]
@@ -286,7 +374,7 @@ def test_a_declared_point_the_board_dominates_is_refused_before_its_search(tmp_p
     monkeypatch.setattr(qldpc, "_load_board_entries", lambda: [better])
     bare = _draft(tmp_path, "12-4-2", name="bare", layout=False)  # declares [[12,4,2]] w=6, no coordinates
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit-batch", bare, "--authors", "@me", "--out", out, "--json", *FAST])
+    rc = qldpc.main(["submit-batch", "--model", "Beam 1.0", bare, "--authors", "@me", "--out", out, "--json", *FAST])
     record, err = _record(capsys)
     row = record["candidates"][0]
     assert row["status"] == "refused" and row["error"]["stage"] == "frontier"
@@ -294,14 +382,41 @@ def test_a_declared_point_the_board_dominates_is_refused_before_its_search(tmp_p
     assert row["novelty"]["decided_at"] == "declared distance" and "submit" not in row
     assert "verifying" not in err and rc == 1 and not os.path.exists(out)  # no search was spent
     # --allow-non-frontier asks for dominated codes as records, so the decision is submit's
-    rc = qldpc.main(["submit-batch", bare, "--authors", "@me", "--out", out, "--json", "--allow-non-frontier", *FAST])
+    rc = qldpc.main(
+        [
+            "submit-batch",
+            "--model",
+            "Beam 1.0",
+            bare,
+            "--authors",
+            "@me",
+            "--out",
+            out,
+            "--json",
+            "--allow-non-frontier",
+            *FAST,
+        ]
+    )
     record, _ = _record(capsys)
     row = record["candidates"][0]
     assert rc == 0 and row["status"] == "written" and row["submit"]["novelty"]["filed_as_non_frontier"]
     # a candidate that brings coordinates waits for the verifier's layout: in its own (local) cell the
     # unrestricted [[10,4,2]] is no rival, so it is board-advancing and the pre-screen must not refuse it
     laid_out = _draft(tmp_path, "12-4-2", name="laid-out")
-    rc = qldpc.main(["submit-batch", laid_out, "--authors", "@me", "--out", str(tmp_path / "c2"), "--json", *FAST])
+    rc = qldpc.main(
+        [
+            "submit-batch",
+            "--model",
+            "Beam 1.0",
+            laid_out,
+            "--authors",
+            "@me",
+            "--out",
+            str(tmp_path / "c2"),
+            "--json",
+            *FAST,
+        ]
+    )
     record, _ = _record(capsys)
     row = record["candidates"][0]
     assert rc == 0 and row["status"] == "written" and row["cell"][1].startswith("local-2d")
@@ -312,7 +427,9 @@ def test_a_candidate_another_candidate_of_the_batch_dominates_is_dropped_after_t
     worse = _npz(tmp_path, "12-4-2")  # [[12,4,2]] w=6, gated first
     better = _npz(tmp_path, "10-4-2")  # [[10,4,2]] w=5 dominates it in the same cell
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit-batch", worse, better, "--authors", "@me", "--out", out, "--json", *FAST])
+    rc = qldpc.main(
+        ["submit-batch", "--model", "Beam 1.0", worse, better, "--authors", "@me", "--out", out, "--json", *FAST]
+    )
     record, _ = _record(capsys)
     rows = _by_path(record)
     assert rows["12-4-2.npz"]["status"] == "dominated"
@@ -327,7 +444,19 @@ def test_the_same_point_in_a_tighter_cell_is_not_a_parameter_tie(tmp_path, capsy
     laid_out = _draft(tmp_path, "12-4-2", name="laid-out")  # local-2d cell
     permuted = _npz(tmp_path, "12-4-2", name="permuted", perm=np.random.default_rng(3).permutation(12))
     out = str(tmp_path / "codes")
-    argv = ["submit-batch", laid_out, permuted, "--authors", "@me", "--out", out, "--json", "--keep-wl-matches"]
+    argv = [
+        "submit-batch",
+        "--model",
+        "Beam 1.0",
+        laid_out,
+        permuted,
+        "--authors",
+        "@me",
+        "--out",
+        out,
+        "--json",
+        "--keep-wl-matches",
+    ]
     rc = qldpc.main(argv + ["--dry-run", *FAST])
     record, _ = _record(capsys)
     rows = _by_path(record)
@@ -347,7 +476,9 @@ def test_a_code_the_gate_finds_to_have_distance_1_is_dropped_as_a_placeholder(tm
     path = tmp_path / "trivial.npz"
     np.savez(path, hx=np.array([[1, 1, 1, 1]], dtype=np.int8), hz=np.array([[1, 1, 0, 0]], dtype=np.int8))
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit-batch", str(path), "--authors", "@me", "--out", out, "--json", *FAST])
+    rc = qldpc.main(
+        ["submit-batch", "--model", "Beam 1.0", str(path), "--authors", "@me", "--out", out, "--json", *FAST]
+    )
     record, _ = _record(capsys)
     row = record["candidates"][0]
     assert row["status"] == "placeholder" and row["d"] == 1 and "earned distance 1" in row["detail"]
@@ -365,7 +496,9 @@ def test_open_pr_is_called_with_each_candidates_own_slug(tmp_path, capsys, monke
     monkeypatch.setattr(qldpc, "open_pr", fake_open_pr)
     a, b = _npz(tmp_path, "12-4-2"), _npz(tmp_path, "7-1-3")
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit-batch", a, b, "--authors", "@me", "--out", out, "--json", "--open-pr", *FAST])
+    rc = qldpc.main(
+        ["submit-batch", "--model", "Beam 1.0", a, b, "--authors", "@me", "--out", out, "--json", "--open-pr", *FAST]
+    )
     record, _ = _record(capsys)
     assert rc == 0 and slugs == [r["slug"] for r in record["candidates"]] and len(set(slugs)) == 2
 
@@ -381,7 +514,21 @@ def test_recipe_and_other_sidecars_are_skipped_from_a_directory_a_glob_and_the_a
         (d / f"12-4-2{suffix}").write_text('{"spec": {}}')
     out = str(tmp_path / "codes")
     for items in ([str(d)], [str(d / "*.json")], [str(d / "12-4-2.json"), str(d / "12-4-2.recipe.json")]):
-        rc = qldpc.main(["submit-batch", *items, "--authors", "@me", "--out", out, "--json", "--dry-run", *FAST])
+        rc = qldpc.main(
+            [
+                "submit-batch",
+                "--model",
+                "Beam 1.0",
+                *items,
+                "--authors",
+                "@me",
+                "--out",
+                out,
+                "--json",
+                "--dry-run",
+                *FAST,
+            ]
+        )
         record, _ = _record(capsys)
         assert rc == 0, record
         assert [os.path.basename(r["path"]) for r in record["candidates"]] == ["12-4-2.json"]
@@ -392,7 +539,9 @@ def test_recipe_and_other_sidecars_are_skipped_from_a_directory_a_glob_and_the_a
 def test_a_json_that_is_not_a_candidate_is_a_clear_load_error_not_a_key_error(tmp_path, capsys):
     stray = tmp_path / "stray.json"
     stray.write_text('{"constructor": "bb", "params": {}}')
-    rc = qldpc.main(["submit-batch", str(stray), "--authors", "@me", "--out", str(tmp_path / "c"), "--json"])
+    rc = qldpc.main(
+        ["submit-batch", "--model", "Beam 1.0", str(stray), "--authors", "@me", "--out", str(tmp_path / "c"), "--json"]
+    )
     record, _ = _record(capsys)
     err = record["candidates"][0]["error"]
     assert rc == 1 and err["stage"] == "load" and "not a candidate document" in err["message"]
@@ -427,7 +576,20 @@ def test_a_manifest_lists_candidates_with_per_candidate_metadata(tmp_path, capsy
     monkeypatch.setattr(qldpc, "_batch_run_submit", spy)
     out = str(tmp_path / "codes")
     rc = qldpc.main(
-        ["submit-batch", "--manifest", str(manifest), "--authors", "@me", "--out", out, "--json", "--dry-run", *FAST]
+        [
+            "submit-batch",
+            "--model",
+            "Beam 1.0",
+            "--manifest",
+            str(manifest),
+            "--authors",
+            "@me",
+            "--out",
+            out,
+            "--json",
+            "--dry-run",
+            *FAST,
+        ]
     )
     record, _ = _record(capsys)
     assert rc == 0, record
@@ -453,7 +615,9 @@ def test_a_manifest_entry_is_validated_before_any_search(tmp_path, capsys, monke
     for doc, needle in cases:
         manifest = tmp_path / "m.json"
         manifest.write_text(json.dumps(doc))
-        rc = qldpc.main(["submit-batch", "--manifest", str(manifest), "--authors", "@me", "--json"])
+        rc = qldpc.main(
+            ["submit-batch", "--model", "Beam 1.0", "--manifest", str(manifest), "--authors", "@me", "--json"]
+        )
         record, _ = _record(capsys)
         assert rc == 2 and needle in record["error"]["message"], (doc, record["error"])
 
@@ -467,7 +631,7 @@ def test_submit_given_a_manifest_points_at_submit_batch(tmp_path, capsys):
 
 
 def test_submit_batch_with_no_candidates_and_no_manifest_is_a_usage_error(capsys):
-    rc = qldpc.main(["submit-batch", "--authors", "@me", "--json"])
+    rc = qldpc.main(["submit-batch", "--model", "Beam 1.0", "--authors", "@me", "--json"])
     record, _ = _record(capsys)
     assert rc == 2 and "--manifest" in record["error"]["message"]
 
@@ -538,7 +702,21 @@ def test_jobs_gives_the_serial_batch_verdicts(tmp_path, capsys):
     records = {}
     for jobs in ("1", "3"):
         out = str(tmp_path / f"codes-{jobs}")
-        argv = ["submit-batch", a, again, b, c, "--authors", "@me", "--out", out, "--json", "--dry-run"]
+        argv = [
+            "submit-batch",
+            "--model",
+            "Beam 1.0",
+            a,
+            again,
+            b,
+            c,
+            "--authors",
+            "@me",
+            "--out",
+            out,
+            "--json",
+            "--dry-run",
+        ]
         rc = qldpc.main([*argv, "--jobs", jobs, *FAST])
         record, _ = _record(capsys)  # one JSON record on stdout, workers' prose included
         assert rc == 0, record
@@ -553,7 +731,20 @@ def test_jobs_writes_the_same_files_as_a_serial_batch(tmp_path, capsys):
     for jobs in ("1", "2"):
         out = tmp_path / f"codes-{jobs}"
         rc = qldpc.main(
-            ["submit-batch", *paths, "--authors", "@me", "--out", str(out), "--json", "--jobs", jobs, *FAST]
+            [
+                "submit-batch",
+                "--model",
+                "Beam 1.0",
+                *paths,
+                "--authors",
+                "@me",
+                "--out",
+                str(out),
+                "--json",
+                "--jobs",
+                jobs,
+                *FAST,
+            ]
         )
         record, _ = _record(capsys)
         assert rc == 0 and all(r["status"] == "written" for r in record["candidates"]), record
@@ -576,7 +767,23 @@ def test_a_write_on_other_parameters_than_its_gating_run_is_discarded(tmp_path, 
 
     monkeypatch.setattr(qldpc, "_batch_write_gated", write)
     out = tmp_path / "codes"
-    rc = qldpc.main(["submit-batch", a, b, "--authors", "@me", "--out", str(out), "--json", "--jobs", "2", *FAST])
+    rc = qldpc.main(
+        [
+            "submit-batch",
+            "--model",
+            "Beam 1.0",
+            a,
+            b,
+            "--authors",
+            "@me",
+            "--out",
+            str(out),
+            "--json",
+            "--jobs",
+            "2",
+            *FAST,
+        ]
+    )
     record, _ = _record(capsys)
     rows = _by_path(record)
     assert rows["12-4-2.npz"]["status"] == "written"
@@ -590,7 +797,18 @@ def test_a_deep_gating_pass_is_reused_at_write_and_credited(tmp_path, monkeypatc
     seen = []
     monkeypatch.setattr(qldpc, "_batch_run_submit_argv", lambda argv: seen.append(list(argv)) or (0, {}))
     args = qldpc.build_parser().parse_args(
-        ["submit-batch", str(tmp_path / "c.npz"), "--authors", "@me", "--fast-trials", "2000000", "--jobs", "2"]
+        [
+            "submit-batch",
+            "--model",
+            "Beam 1.0",
+            str(tmp_path / "c.npz"),
+            "--authors",
+            "@me",
+            "--fast-trials",
+            "2000000",
+            "--jobs",
+            "2",
+        ]
     )
     qldpc._batch_write_gated(args, {"path": str(tmp_path / "c.npz")}, {"doc": {"n": 7, "checks": {}}})
     argv = seen[0]
@@ -609,7 +827,9 @@ def test_a_deep_gating_pass_is_reused_at_write_and_credited(tmp_path, monkeypatc
 
 def test_jobs_zero_is_one_per_cpu_and_never_more_than_the_work(monkeypatch):
     monkeypatch.setattr(os, "cpu_count", lambda: 8)
-    ns = qldpc.build_parser().parse_args(["submit-batch", "x.npz", "--authors", "@me", "--jobs", "0"])
+    ns = qldpc.build_parser().parse_args(
+        ["submit-batch", "--model", "Beam 1.0", "x.npz", "--authors", "@me", "--jobs", "0"]
+    )
     assert qldpc._batch_jobs(ns, 20) == 8 and qldpc._batch_jobs(ns, 3) == 3
     ns.jobs = 1
     assert qldpc._batch_jobs(ns, 20) == 1
