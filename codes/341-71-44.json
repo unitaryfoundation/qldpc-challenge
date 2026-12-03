@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[341,71,46]]",
+ "name": "[[341,71,44]]",
  "code_type": "stabilizer",
  "n": 341,
  "k": 71,
@@ -10239,76 +10239,73 @@
   ]
  },
  "distance": {
-  "d": 46,
+  "d": 44,
   "P": {
-   "value": 46,
+   "value": 44,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     1,
-     10,
-     22,
-     77,
-     88,
-     99,
-     139,
-     140,
-     150,
-     159,
-     184,
-     190,
-     196,
-     227,
-     232,
-     238,
-     239,
-     243,
-     249,
-     264,
-     294,
-     305,
-     308,
-     316,
-     320,
-     331
+     44,
+     55,
+     66,
+     106,
+     107,
+     117,
+     126,
+     151,
+     157,
+     163,
+     194,
+     199,
+     205,
+     206,
+     210,
+     216,
+     231,
+     261,
+     272,
+     275,
+     283,
+     287,
+     298,
+     309,
+     318,
+     330
     ],
     "Z": [
-     16,
      17,
-     22,
-     28,
-     46,
-     47,
-     66,
-     73,
+     49,
+     50,
+     55,
+     61,
      79,
-     90,
-     97,
-     108,
-     127,
-     140,
-     166,
+     80,
+     99,
+     106,
+     112,
+     123,
+     130,
+     141,
+     160,
      173,
-     189,
-     239,
-     252,
-     263,
-     264,
-     283,
+     199,
+     206,
+     222,
+     272,
+     285,
+     296,
      297,
-     325
+     316,
+     330
     ]
    },
    "witness_provenance": {
     "found_by": [
-     "@FarLab"
+     "@MicheldeMessieres"
     ],
-    "date": "2026-11-30",
-    "found_at_samples": 2000000,
-    "tool": "verify/heuristic_distance.py orbit_fold_refute (orbit-fold search)",
-    "seeds": [
-     288983617
-    ]
+    "date": "2026-12-03",
+    "found_at_samples": 341,
+    "tool": "board witness moved by the shift X+s/Z-s (mod 341), s = 308"
    }
   }
  },
@@ -10321,7 +10318,7 @@
   "date": "2026-11-29",
   "model": "Beam 1.0",
   "harness": "opencode",
-  "notes": "Distance revision 2026-11-30 (witness by @FarLab): P side 60 -> 46 (orbit-fold search (verify/heuristic_distance.py, orbit_fold_refute: logicals constant on the orbits of a symmetry of the checks, with the symmetries read from the matrices and from the automorphism group of the Tanner graph), 2,000,000 trials per folded code, seed 288983617)."
+  "notes": "Distance revision 2026-11-30 (witness by @FarLab): P side 60 -> 46 (orbit-fold search (verify/heuristic_distance.py, orbit_fold_refute: logicals constant on the orbits of a symmetry of the checks, with the symmetries read from the matrices and from the automorphism group of the Tanner graph), 2,000,000 trials per folded code, seed 288983617). Distance revision 2026-12-03 (witnesses by @MicheldeMessieres): P side 46 -> 44 (the previous weight-46 witness moved by the shift T_s (X on qubit t to t + s, Z on t to t - s, mod 341; T_1 maps every generator to a generator), lightest of the 341 copies at s = 308)."
  },
  "family": "other"
 }
