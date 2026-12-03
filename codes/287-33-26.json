@@ -7423,49 +7423,48 @@
    }
   },
   "Z": {
-   "value": 30,
+   "value": 29,
    "confidence": "upper_bound",
    "witness": [
-    29,
-    34,
-    36,
-    69,
-    74,
-    80,
-    89,
-    113,
+    51,
+    63,
+    79,
+    87,
+    98,
+    99,
+    101,
+    112,
     123,
     124,
-    125,
-    128,
+    126,
+    133,
     135,
-    139,
-    140,
-    143,
-    144,
+    145,
     147,
-    149,
-    155,
-    171,
-    189,
-    192,
-    197,
-    212,
-    214,
+    163,
+    165,
+    167,
+    200,
+    205,
     223,
-    229,
-    243,
-    264
+    231,
+    232,
+    240,
+    253,
+    254,
+    263,
+    272,
+    277
    ],
    "witness_provenance": {
     "found_by": [
-     "@brunosag"
+     "@FarLab"
     ],
-    "date": "2026-12-01",
-    "found_at_samples": 1,
-    "tool": "sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 4 workers, 30 s",
+    "date": "2026-12-02",
+    "found_at_samples": 789945,
+    "tool": "sisyphus-qec 0.2.1 side_distance, 4 workers, 52 s per side",
     "seeds": [
-     12
+     0
     ]
    }
   }
@@ -7478,7 +7477,7 @@
   "origin": "submission",
   "date": "2026-11-17",
   "model": "Beam 1.0",
-  "notes": "Distance revision 2026-12-01 (witness by @brunosag): Z side 33 -> 30 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 4 workers, seed 12)."
+  "notes": "Distance revision 2026-12-01 (witness by @brunosag): Z side 33 -> 30 (sisyphus-qec 0.2.1 side_distance, lb_hash_l 10, 30 s, 4 workers, seed 12). Side tightening 2026-12-02 (witness by @FarLab): Z side 30 -> 29 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1, side_distance on this side's kernel and dual check matrices), 52 s on this side with 4 workers, 789,945 search steps, seed 0); d unchanged at 26."
  },
  "family": "generalized-bicycle"
 }
