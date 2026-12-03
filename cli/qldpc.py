@@ -75,17 +75,18 @@ import frontier_history  # noqa: E402
 import gf2  # noqa: E402
 import heuristic_distance as hd  # noqa: E402
 import peer_audit  # noqa: E402
-from build import LOCALITY_LABEL, WEIGHT_LABEL, cells, pareto  # noqa: E402
 from campaign import curve_from_summary, write_curve  # noqa: E402
 from check_authorship import HANDLE  # noqa: E402
 from qldpc_verify import is_css_up_to_local_clifford, verify  # noqa: E402
+
+from build import LOCALITY_LABEL, WEIGHT_LABEL, cells, pareto  # noqa: E402
 
 
 # ----------------------------------------------------------------------------
 # loading parity checks
 # ----------------------------------------------------------------------------
 def _as_dense_gf2(a):
-    """A dense 0/1 numpy array from a dense or scipy-sparse matrix."""
+    """Return a dense 0/1 numpy array from a dense or scipy-sparse matrix."""
     if hasattr(a, "toarray"):
         a = a.toarray()
     return (np.asarray(a) % 2).astype(np.uint8)
@@ -1132,14 +1133,14 @@ def _board_identities():
 
 
 def _board_codes_dir():
-    """The directory `verify/validate_candidate.py` reads the board from."""
+    """Return the directory `verify/validate_candidate.py` reads the board from."""
     import validate_candidate as vc
 
     return vc._CODES
 
 
 def _self_entry_name(out_dir, out_file):
-    """The board entry name this run is about to create, or None.
+    """Return the board entry name this run is about to create, or None.
 
     A candidate can only match *itself* when it is being written into the
     directory the board is read from -- then the entry it is about to add and
@@ -1275,8 +1276,10 @@ def _equivalence_box(dedup):
 
 
 def _repo_path(path):
-    """Repo-relative path when the file is inside the repo, else absolute.
-    Keeps the body readable when --out points somewhere else entirely.
+    """Return a repo-relative path when the file is inside the repo.
+
+    Absolute otherwise. Keeps the body readable when --out points somewhere
+    else entirely.
     """
     rel = os.path.relpath(path, _ROOT)
     return os.path.abspath(path) if rel.startswith(os.pardir) else rel
@@ -1529,9 +1532,11 @@ def _light_load_entries(build):
 
 
 def _load_board_entries(quiet=False):
-    """The board's current entries as the site sees them (verified, earned
-    distance). Returns [] if the site builder cannot be imported or the board
-    is empty, so the frontier section degrades gracefully to a TODO.
+    """Load the board's current entries as the site sees them.
+
+    "As the site sees them" means verified, earned distance. Returns [] if
+    the site builder cannot be imported or the board is
+    empty, so the frontier section degrades gracefully to a TODO.
 
     Memoized in this process on the state of codes/ (issue #7563): the first
     call loads, later calls against an unchanged board return the same
@@ -1622,9 +1627,12 @@ def _load_board_entries(quiet=False):
 
 
 def _entry_for(doc, report):
-    """A board-shaped entry for the candidate, mirroring site/build.load_entries
-    (n, k, d, w, locality/weight class, eff). The site's pareto()/cells() only
-    read these keys, so this is enough to compare against the board.
+    """Build a board-shaped entry for the candidate.
+
+    Mirrors site/build.load_entries (n, k, d, w, locality/weight class,
+    eff). The site's pareto()/cells() only read these keys, so this is
+    enough to
+    compare against the board.
     """
     comp = report.get("computed", {})
     n, k = doc["n"], doc["k"]
@@ -1644,8 +1652,9 @@ def _entry_for(doc, report):
 
 
 def frontier_summary(doc, report):
-    """A human summary of where the candidate lands on the current board:
-    which track cells it belongs to, whether it sits on each cell's Pareto
+    """Summarize where the candidate lands on the current board.
+
+    Which track cells it belongs to, whether it sits on each cell's Pareto
     frontier, and which existing entries it strictly dominates (and on which
     axis). Returns a list of markdown lines (may be empty if the board is
     unavailable).
@@ -1686,9 +1695,7 @@ def frontier_summary(doc, report):
     ties = frontier.ties(cand, entries)
     if ties:
         names = ", ".join(f"`{t.split()[-1]}`" for t in ties)
-        lines.append(
-            f"- Shares the point [[{cand['n']},{cand['k']},{cand['d']}]] w={cand['w']} with {names}."
-        )
+        lines.append(f"- Shares the point [[{cand['n']},{cand['k']},{cand['d']}]] w={cand['w']} with {names}.")
     return lines
 
 
@@ -1826,10 +1833,14 @@ def schema_version_for(doc):
 
 
 def attach_circuit_tier(doc, args):
-    """Generate the memory circuits (or take the submitter's from --circuits),
-    run the tier's fast-path verifier on them exactly as CI will, and on
-    success put the circuit block on `doc` and return {filename: text} for
-    circuits/<slug>/. Returns None, leaving `doc` alone, when no verifiable
+    """Generate and fast-path-verify the memory circuits, then attach them.
+
+    Takes the submitter's circuits from --circuits when given, runs the
+    tier's fast-path verifier on them exactly as CI will, and on success
+    puts the circuit block on `doc` and returns {filename: text} for
+    circuits/<slug>/.
+
+    Returns None, leaving `doc` alone, when no verifiable
     tier can be produced for this code; a failing --circuits directory is a
     hard error, since the submitter asked for those circuits specifically.
     """
@@ -2542,13 +2553,16 @@ def cmd_submit(args):
                     _pt = f"[[{_entry['n']},{_entry['k']},{_entry['d']}]] w={_entry['w']}"
                     if _verdict == "equivalent":
                         _reason = (
-                            f"the permutation audit exhibited an equivalence with {_dedup_now['match']} "
+                            "the permutation audit exhibited an equivalence with "
+                            f"{_dedup_now['match']} "
                             "(this is a duplicate to withdraw; re-run with --keep-wl-matches only if overriding)"
                         )
                     elif _verdict == "undecided":
                         _reason = (
-                            f"WL match {_dedup_now['match']} could not be separated by the permutation audit "
-                            "(explain why it is a different code in provenance.notes, then re-run with --keep-wl-matches)"
+                            "WL match "
+                            f"{_dedup_now['match']} could not be separated by the permutation audit "
+                            "(explain why it is a different code in provenance.notes, "
+                            "then re-run with --keep-wl-matches)"
                         )
                     else:
                         _reason = (
@@ -2615,42 +2629,41 @@ def cmd_submit(args):
         with open(note_out, "w", encoding="utf-8", newline="\n") as f:
             f.write(note_md)
         print(f"  wrote {note_out}")
-    else:
-        # Auto-stage a minimal note stub so a one-command submission still
-        # ships a notes/<slug>.md (makes submission simple for models/harnesses).
-        # The stub carries the required [[n,k,d]] header and placeholder
-        # sections; the author replaces them before review. Only write into the
-        # repo's notes/ when submitting to the repo's own codes/ (a real
-        # submission); otherwise just warn, so tests and custom --out runs do
-        # not pollute the tree.
-        if os.path.abspath(args.out) == os.path.join(os.path.abspath(_ROOT), "codes"):
-            note_out = os.path.join(_ROOT, "notes", f"{slug}.md")
-            os.makedirs(os.path.dirname(note_out), exist_ok=True)
-            generated = bool(getattr(args, "stub_note", False))
-            stub = note_stub(doc, report, args, slug, placeholders=not generated)
-            with open(note_out, "w", encoding="utf-8", newline="\n") as f:
-                f.write(stub)
-            if generated:
-                print(
-                    "\n  note: no --note-file given; staged a generated note at "
-                    "{}\n  (what the run recorded, with the unrecorded sections "
-                    "saying so; --note-file replaces it).".format(note_out)
-                )
-                res["note_stub"] = "generated"
-            else:
-                print(
-                    "\n  note: no --note-file given; staged a minimal stub at "
-                    "{}\n  (replace the TODO sections before review; see "
-                    "notes/TEMPLATE.md).".format(note_out)
-                )
-                res["note_stub"] = True
+    # Auto-stage a minimal note stub so a one-command submission still
+    # ships a notes/<slug>.md (makes submission simple for models/harnesses).
+    # The stub carries the required [[n,k,d]] header and placeholder
+    # sections; the author replaces them before review. Only write into the
+    # repo's notes/ when submitting to the repo's own codes/ (a real
+    # submission); otherwise just warn, so tests and custom --out runs do
+    # not pollute the tree.
+    elif os.path.abspath(args.out) == os.path.join(os.path.abspath(_ROOT), "codes"):
+        note_out = os.path.join(_ROOT, "notes", f"{slug}.md")
+        os.makedirs(os.path.dirname(note_out), exist_ok=True)
+        generated = bool(getattr(args, "stub_note", False))
+        stub = note_stub(doc, report, args, slug, placeholders=not generated)
+        with open(note_out, "w", encoding="utf-8", newline="\n") as f:
+            f.write(stub)
+        if generated:
+            print(
+                "\n  note: no --note-file given; staged a generated note at "
+                "{}\n  (what the run recorded, with the unrecorded sections "
+                "saying so; --note-file replaces it).".format(note_out)
+            )
+            res["note_stub"] = "generated"
         else:
             print(
-                "\n  note: no --note-file given. Submissions should ship a "
-                "research note\n  (notes/{}.md) — the search story, sweep "
-                "sizes, ladder, dead ends.\n  See notes/TEMPLATE.md; the site "
-                "renders it beside your code.".format(slug)
+                "\n  note: no --note-file given; staged a minimal stub at "
+                "{}\n  (replace the TODO sections before review; see "
+                "notes/TEMPLATE.md).".format(note_out)
             )
+            res["note_stub"] = True
+    else:
+        print(
+            "\n  note: no --note-file given. Submissions should ship a "
+            "research note\n  (notes/{}.md) — the search story, sweep "
+            "sizes, ladder, dead ends.\n  See notes/TEMPLATE.md; the site "
+            "renders it beside your code.".format(slug)
+        )
 
     res["note_path"] = note_out
     res["stage"] = "draft"
@@ -3489,7 +3502,6 @@ def _batch_table(rows):
     return "\n".join(lines)
 
 
-
 def _batch_wl_verdict(first, second):
     """Return the permutation audit's verdict on two batch candidates with one WL signature.
 
@@ -4151,8 +4163,9 @@ def cmd_targets(args):
 
 
 def _recent_code_rows(days, family):
-    """Codes added to codes/ in the last `days` days whose slug, family, or
-    name mentions `family`.
+    """Find codes added to codes/ in the last `days` days.
+
+    Keeps the rows whose slug, family, or name mentions `family`.
     """
     r = subprocess.run(
         [
@@ -4171,8 +4184,8 @@ def _recent_code_rows(days, family):
         check=False,
     )
     rows, date = [], ""
-    for line in r.stdout.splitlines():
-        line = line.strip()
+    for raw in r.stdout.splitlines():
+        line = raw.strip()
         if not line:
             continue
         if len(line) == 10 and line[4] == line[7] == "-":
@@ -4195,10 +4208,11 @@ def _recent_code_rows(days, family):
 
 
 def cmd_brief(args):
-    """One bounded snapshot before a search: the cell's frontier and best
-    efficiency, what
-    was screened there, what landed for the family, and the fieldnotes that
-    touch it (#2955, item 4). Composes targets, screened, recent.
+    """Take one bounded snapshot before a search.
+
+    The cell's frontier and best efficiency, what was screened there, what
+    landed for the family, and the fieldnotes that touch it (#2955, item 4).
+    Composes targets, screened, recent.
     """
     res = _result(args)
     entries = _load_board_entries()
@@ -4208,6 +4222,7 @@ def cmd_brief(args):
     for e in entries:
         for cell in cells(e):
             by_cell.setdefault(cell, []).append(e)
+
     def matches(L, W):
         return _cell_matches(args.cell, L, W)
 
@@ -4407,8 +4422,10 @@ def _fieldnote_meta(path):
 
 
 def cmd_recent(args):
-    """What moved on the board recently: codes merged, research notes, and
-    fieldnotes, from git history. The 'stay current' step — read this (and
+    """Report what moved on the board recently, from git history.
+
+    Codes merged, research notes, fieldnotes. The 'stay current' step —
+    read this (and
     the linked notes) before spending compute, so a new search starts from
     the community's frontier of knowledge, not just the frontier of scores.
 
@@ -4427,6 +4444,7 @@ def cmd_recent(args):
             cwd=_ROOT,
             capture_output=True,
             text=True,
+            check=False,
         )
         out, date = [], ""
         for line in r.stdout.splitlines():

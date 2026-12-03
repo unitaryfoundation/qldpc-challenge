@@ -605,9 +605,11 @@ def test_a_replacement_circuit_that_lowers_a_side_is_blocked(monkeypatch):
 
 
 def test_a_distance_revision_that_renames_the_entry_inherits_the_gap(monkeypatch):
-    """A distance revision files the record under its new slug (CONTRIBUTING.md,
-    "Correcting a distance already on the board"), so the base entry is read
-    under the name the PR replaced rather than taken for a new entry.
+    """A distance revision inherits the gap the PR replaced.
+
+    The record files under its new slug (CONTRIBUTING.md, "Correcting a
+    distance already on the board"), so the base entry is read under the
+    name the PR replaced rather than taken for a new entry.
     """
     base = _code_document(model=None)
     head = _code_document(model=None)

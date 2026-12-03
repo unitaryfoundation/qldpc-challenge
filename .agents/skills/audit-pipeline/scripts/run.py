@@ -381,6 +381,7 @@ def _reusable_verdict(checkout, path, verdict_file):
         if kit_dir not in sys.path:
             sys.path.insert(0, kit_dir)
         import coordination
+
         with open(path) as f:
             doc = json.load(f)
         if (record.get("recorded") or {}).get("content_digest") != coordination.content_digest(doc):
@@ -446,7 +447,9 @@ def check(args):
         record = _reusable_verdict(checkout, path, verdict_file)
         reused_verdict = record is not None
         if not reused_verdict:
-            event, output = logged(uv("run", "--extra", "research", "python", "research/kit/coordination.py", "gate", path))
+            event, output = logged(
+                uv("run", "--extra", "research", "python", "research/kit/coordination.py", "gate", path)
+            )
             verdict = last_json(output) or {}
             record = read_json(verdict_file) or verdict
             exit_code = event["exit"]
