@@ -1,0 +1,33 @@
+{
+ "name": "[[816,104,18]] weight-6 pair-partition CPM CSS code on 7x16 template (P = 51)",
+ "d": 18,
+ "d_exact": true,
+ "d_lower": 18,
+ "solver": "exhaustive connected-cluster branch-and-bound (C11 prover, 16 verified left-translation orbits, 3 threads); independently cross-checked with exactB.c (sha256 e793e5b34eb60098..., https://github.com/TimoKellerMath/quantum-error-correction @ 2a15e549f6f49b58a0dbcfe34f32d3c05534be18, two-block-and-amplified-codes/src/exactB.c, MIT license)",
+ "encoding": "iterative-deepening connected-cluster branch-and-bound through unsatisfied checks of the constraining matrix (H_X for Z-logicals, H_Z for X-logicals), run completely through weights 1..17 on both sectors using the 16 verified left-translation orbits; cross-checked by exactB.c in translations mode at W = 17 and W = 18",
+ "symmetry": true,
+ "logical_classes": 104,
+ "sides": {
+  "X": {
+   "value": 18,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.672,
+   "proved_min": 18,
+   "note": "no nontrivial X-logical of weight <= 17: C11 connected-cluster prover (16 translation orbits, 3 threads) 15444790 total / 15351644 exhausted nodes (0.672 s); exactB.c translations mode W=17 found=none (2557200 nodes) and W=18 found=yes (45615 nodes)"
+  },
+  "Z": {
+   "value": 18,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.688,
+   "proved_min": 18,
+   "note": "no nontrivial Z-logical of weight <= 17: C11 connected-cluster prover (16 translation orbits, 3 threads) 15693916 total / 15177713 exhausted nodes (0.688 s); exactB.c translations mode W=17 found=none (2902478 nodes) and W=18 found=yes (101452 nodes)"
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "0b7708b06e1e321e85fc1ae52dc12e4e0928fbea5a8c053a4f44ecefa80bf378",
+  "note": "C11 connected-cluster prover (16 verified left-translation orbits) and independent exactB.c (https://github.com/TimoKellerMath/quantum-error-correction @ 2a15e549f6f4, two-block-and-amplified-codes/src/exactB.c) both find no nontrivial logical of weight <= 17 on either side (d_X = d_Z = 18). GAP SmallGroup(51,1) order relabeled block-wise to Z_51 order. No replayable proof object."
+ }
+}
