@@ -2000,32 +2000,42 @@
    ]
   },
   "Z": {
-   "value": 22,
+   "value": 21,
    "confidence": "upper_bound",
    "witness": [
-    41,
-    44,
-    45,
-    56,
-    59,
-    63,
-    64,
-    66,
-    81,
-    83,
-    98,
-    107,
-    133,
-    139,
-    141,
-    144,
-    145,
+    49,
+    62,
+    73,
+    82,
+    89,
+    94,
+    97,
+    102,
+    108,
+    116,
+    126,
+    134,
+    138,
+    148,
+    152,
     161,
-    164,
-    170,
-    176,
-    195
-   ]
+    165,
+    172,
+    181,
+    188,
+    193
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-02",
+    "found_at_samples": 733760,
+    "tool": "sisyphus-qec 0.2.1 side_distance, 4 workers, 42 s per side",
+    "seeds": [
+     0
+    ]
+   }
   }
  },
  "provenance": {
@@ -2035,7 +2045,7 @@
   "construction": "2BGA (arXiv:2306.16400) on SmallGroup(98,1), from github.com/QEC-pages/2BGA-codes @ 403d194c3f98f0cadc236aecbc4a8b6139ccf23c, nonabelian.zip, diswtnonabelian_wt8wtL4_order98_k4.txt, line 10. nonidentity supports a=[2, 3, 6], b=[3, 9, 89].",
   "references": [],
   "date": "2026-09-19",
-  "notes": "Literature reproduction of a published 2BGA code (arXiv:2306.16400; github.com/QEC-pages/2BGA-codes @ 403d194c3f98f0cadc236aecbc4a8b6139ccf23c). Checked against the live board: not equivalent to any existing entry. Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 6.9283 (research/local2d/layout_sweep.py, tri stage).",
+  "notes": "Literature reproduction of a published 2BGA code (arXiv:2306.16400; github.com/QEC-pages/2BGA-codes @ 403d194c3f98f0cadc236aecbc4a8b6139ccf23c). Checked against the live board: not equivalent to any existing entry. Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 6.9283 (research/local2d/layout_sweep.py, tri stage). Side tightening 2026-12-02 (witness by @FarLab): Z side 22 -> 21 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1, side_distance on this side's kernel and dual check matrices), 42 s on this side with 4 workers, 733,760 search steps, seed 0); d unchanged at 21.",
   "model": "DeepSeek V4 Flash 0731",
   "origin": "submission"
  },
