@@ -208,28 +208,46 @@ def test_budget_follows_the_check_matrix_not_its_kernel():
 def test_circuit_tier_blocklength_cap():
     """The tier stays on low-n instances (#2797, #2811): an entry above
     MAX_CIRCUIT_N is refused at the first check, before any artifact is
-    read, and one at the cap is not.
+    read, and one at the cap is not. The #4715 raise to 300 is d-gated: a
+    d <= 4 entry reaches it, a d >= 5 one keeps MAX_CIRCUIT_N_HIGH_D.
     """
-    import copy
+    from circuit_verify import (
+        HIGH_D_MIN_D,
+        MAX_CIRCUIT_N,
+        MAX_CIRCUIT_N_HIGH_D,
+        verify_circuit,
+    )
 
-    from circuit_verify import MAX_CIRCUIT_N, verify_circuit
+    def doc_at(n, d):
+        return {
+            "n": n,
+            "k": 1,
+            "checks": {"X": [], "Z": []},
+            "distance": {"d": d},
+            "circuit": {
+                "rounds": d,
+                "stim_version": stim.__version__,
+                "d_circ": {"X": {"value": d, "witness": []}, "Z": {"value": d, "witness": []}},
+            },
+        }
 
-    big = {
-        "n": MAX_CIRCUIT_N + 1,
-        "k": 1,
-        "checks": {"X": [], "Z": []},
-        "distance": {"d": 3},
-        "circuit": {
-            "rounds": 3,
-            "stim_version": stim.__version__,
-            "d_circ": {"X": {"value": 3, "witness": []}, "Z": {"value": 3, "witness": []}},
-        },
-    }
-    rep = verify_circuit(big, "/nonexistent")
-    bad = [c["check"] for c in rep["checks"] if not c["ok"]]
-    assert bad == ["circuit_tier_blocklength"]
-    edge = copy.deepcopy(big)
-    edge["n"] = MAX_CIRCUIT_N
+    def blocklength_failed(rep):
+        return [c["check"] for c in rep["checks"] if not c["ok"]] == ["circuit_tier_blocklength"]
+
+    # above the tier's reach at every d: refused at the first check
+    rep = verify_circuit(doc_at(MAX_CIRCUIT_N + 1, 2), "/nonexistent")
+    assert blocklength_failed(rep)
+    # the low-d edge: n = MAX_CIRCUIT_N at d <= 4 passes the first check
+    rep = verify_circuit(doc_at(MAX_CIRCUIT_N, HIGH_D_MIN_D - 1), "/nonexistent")
+    assert "circuit_tier_blocklength" not in [c["check"] for c in rep["checks"] if not c["ok"]]
+    # the high-d band keeps the smaller reach: n between the two caps is
+    # refused at d >= HIGH_D_MIN_D and passes one d below it
+    rep = verify_circuit(doc_at(MAX_CIRCUIT_N_HIGH_D + 1, HIGH_D_MIN_D), "/nonexistent")
+    assert blocklength_failed(rep)
+    rep = verify_circuit(doc_at(MAX_CIRCUIT_N_HIGH_D + 1, HIGH_D_MIN_D - 1), "/nonexistent")
+    assert "circuit_tier_blocklength" not in [c["check"] for c in rep["checks"] if not c["ok"]]
+    # a high-d entry at the old cap is unchanged
+    edge = doc_at(MAX_CIRCUIT_N_HIGH_D, 20)
     rep = verify_circuit(edge, "/nonexistent")
     assert "circuit_tier_blocklength" not in [c["check"] for c in rep["checks"] if not c["ok"]]
 

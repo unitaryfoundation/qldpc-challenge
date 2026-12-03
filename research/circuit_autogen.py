@@ -84,7 +84,14 @@ sys.path.insert(0, os.path.join(ROOT, "verify"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import circuit_tools as ct  # noqa: E402
 import gf2  # noqa: E402
-from circuit_verify import MAX_CIRCUIT_FILE_BYTES, MAX_CIRCUIT_N, MAX_DEM_MECHANISMS, basis_cap  # noqa: E402
+from circuit_verify import (  # noqa: E402
+    HIGH_D_MIN_D,
+    MAX_CIRCUIT_FILE_BYTES,
+    MAX_CIRCUIT_N,
+    MAX_CIRCUIT_N_HIGH_D,
+    MAX_DEM_MECHANISMS,
+    basis_cap,
+)
 from gate_changed import _circuit_budget  # noqa: E402
 
 SCREEN_ROUNDS = 2
@@ -1058,11 +1065,13 @@ def generate(doc, coords=None, rounds=None, seed=0, max_candidates=6, seconds=18
     can be produced (DEM over the cap, no claim within the clamp).
     """
     n, d = doc["n"], doc["distance"]["d"]
-    if n > MAX_CIRCUIT_N:
+    tier_cap = MAX_CIRCUIT_N_HIGH_D if d >= HIGH_D_MIN_D else MAX_CIRCUIT_N
+    if n > tier_cap:
         raise CircuitUnavailable(
-            f"n={n} is above the circuit tier's reach of n <= "
-            f"{MAX_CIRCUIT_N} (decided on #2797 and #2811: the tier stays on "
-            f"instances that can be built now); submit the code tier only"
+            f"n={n} is above the circuit tier's reach of n <= {tier_cap} "
+            f"(decided on #2797, #2811 and the #4715 raise: the tier stays on "
+            f"instances that can be built now, and the raise is d-gated); "
+            f"submit the code tier only"
         )
     HX = _matrix(doc["checks"]["X"], n)
     HZ = _matrix(doc["checks"]["Z"], n)

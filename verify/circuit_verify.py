@@ -98,7 +98,19 @@ MAX_DEM_MECHANISMS = 300_000
 # different circuit constructions by the time they are realistic, and a tier
 # engineered for n = 1000 today would be guessing at them. Raise-only, with
 # a decision on the issue tracker.
-MAX_CIRCUIT_N = 200
+#
+# Raised to 300 for d <= 4 on #4715 (MathysRennela, 2026-12-03), sized by the
+# n = 201-300 pilot (research/audits/pilot-n-cap-2026-12-02/, fieldnote
+# 2026-12-02-circuit-tier-pilot-n201-300.md): at d <= 4 the gate's RIS budget
+# still buys 109 to 2,597 trials per basis across the band and mechanisms run
+# at most 88,578 against the 300,000 cap, while d >= 7 sits at the 12-trial
+# floor, a Sisyphus proposer failed closed at 277-44-7, and the pilot's
+# shallow d = 20 claim was refuted. High-distance instances therefore keep
+# the smaller reach until the search stack covers them.
+MAX_CIRCUIT_N = 300
+# d >= HIGH_D_MIN_D keeps the pre-#4715 reach.
+MAX_CIRCUIT_N_HIGH_D = 200
+HIGH_D_MIN_D = 5
 
 SIDE_FILES = {"X": "memory_x", "Z": "memory_z"}
 SIDE_READOUT = {"X": "MX", "Z": "M"}
@@ -277,12 +289,18 @@ def verify_circuit(doc, circuits_dir):
     )
 
     n = doc["n"]
+    tier_cap = MAX_CIRCUIT_N_HIGH_D if d >= HIGH_D_MIN_D else MAX_CIRCUIT_N
     record(
         "circuit_tier_blocklength",
-        n <= MAX_CIRCUIT_N,
-        f"n={n} (the circuit tier covers n <= {MAX_CIRCUIT_N}; see MAX_CIRCUIT_N for the decision)",
+        n <= tier_cap,
+        f"n={n}, d={d} (the circuit tier covers n <= {tier_cap} "
+        + (
+            f"at d >= {HIGH_D_MIN_D}; see MAX_CIRCUIT_N for the decision)"
+            if tier_cap == MAX_CIRCUIT_N_HIGH_D
+            else f"at d <= {HIGH_D_MIN_D - 1}; see MAX_CIRCUIT_N for the decision)"
+        ),
     )
-    if n > MAX_CIRCUIT_N:
+    if n > tier_cap:
         return report
     for side in ("X", "Z"):
         claim = cb["d_circ"][side]
