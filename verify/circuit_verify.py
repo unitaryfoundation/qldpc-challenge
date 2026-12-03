@@ -69,8 +69,9 @@ MAX_CIRCUIT_FILE_BYTES = 12_000_000
 # Verification-budget cap for the circuit tier (the RFC's "cap the tier by
 # n*rounds", enforced on the actual cost driver): the refutation gate searches
 # for undetected logical fault sets in the DEM by randomized information-set
-# search, and the cap is what that search can cover in the gate's 120 s per
-# basis. Until issue #2797 the search reduced a basis of ker(H_dem), an
+# search, and the cap is what that search can cover in the gate's per-basis
+# budget (120 s when this cap was raised on #7820, 600 s since #8170). Until
+# issue #2797 the search reduced a basis of ker(H_dem), an
 # (m - r) x m matrix for r detectors, so a trial cost ~2e-13 m^3 s and the
 # cap had to sit at 25,000 (3.1 s per trial there; 38 trials per basis). The
 # search now reduces the r x m check matrix itself (gf2_fast.dem_rand_witness,
@@ -83,9 +84,12 @@ MAX_CIRCUIT_FILE_BYTES = 12_000_000
 # (2026-12-01): the backfill of issue #4715 measured 64 memories at 137,000
 # to 283,000 mechanisms at rounds = d, generalized-bicycle codes with d from
 # 7 to 22 near n = 200, whose detector counts run 1,400 to 2,300, so a trial
-# costs 0.4 to 1.2 s there and the 120 s target still buys 100 to 270 trials
-# per basis, as it does for the n = 144 memories; the committed artifact no
-# longer grows with it, since the .dem is derived rather than committed
+# costs 0.4 to 1.2 s there and the 120 s target still bought 100 to 270
+# trials per basis, as it did for the n = 144 memories; at the 600 s target
+# of #8170 it buys five times that (#8170 raised it with the n cap, sized so
+# the n = 201-300 band is searched rather than admitted blind). The
+# committed artifact no longer grows with it, since the .dem is derived
+# rather than committed
 # (#6923) and the .stim is a tenth of its size. Raise-only, as the search
 # stack improves.
 MAX_DEM_MECHANISMS = 300_000
@@ -98,7 +102,22 @@ MAX_DEM_MECHANISMS = 300_000
 # different circuit constructions by the time they are realistic, and a tier
 # engineered for n = 1000 today would be guessing at them. Raise-only, with
 # a decision on the issue tracker.
-MAX_CIRCUIT_N = 200
+#
+# Raised from 200 to 300 (2026-12-03, proposal on #4715 by MathysRennela,
+# pending code-owner approval on #8170): the n = 201-300 pilot
+# (research/audits/pilot-n-cap-2026-12-02/, fieldnote
+# 2026-12-02-circuit-tier-pilot-n201-300.md) measured the band and found the
+# mechanism and file caps not binding (at most 205,072 mechanisms against
+# 300,000), the earlier 120 s RIS target the binding constraint, and one
+# shallow generator claim (288-4-20, d_circ 20) the gate refuted. This raise
+# travels with the search budget it is sized against: CIRCUIT_SECONDS 120 to
+# 600 and SISYPHUS_MAX_SECONDS 60 to 300 (gate_changed.py, same PR), so the
+# band's claims are searched at depth rather than admitted blind — the
+# over-claim and true-claim runs at the new budget are committed under
+# research/audits/budget-n300-2026-12-03/. The gate's deeper search may
+# tighten the band's generator-clamped d_circ claims; an entry it tightens
+# is re-staged, not waved through.
+MAX_CIRCUIT_N = 300
 
 SIDE_FILES = {"X": "memory_x", "Z": "memory_z"}
 SIDE_READOUT = {"X": "MX", "Z": "M"}

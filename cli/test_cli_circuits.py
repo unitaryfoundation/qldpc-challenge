@@ -147,7 +147,9 @@ def test_the_default_circuit_cap_is_the_gates(capsys):
     from gate_changed import _circuit_budget
 
     _, cap = _circuit_budget(1, True)
-    assert cap == 180.0, "the gate's cap moved; the help text below should say so too"
+    # 180 with CIRCUIT_SECONDS = 120; 900 since #8170 scaled the budget
+    # (120 -> 600) with the n = 300 reach.
+    assert cap == 900.0, "the gate's cap moved; the help text below should say so too"
     with pytest.raises(SystemExit):
         qldpc.main(["submit", "--help"])
     out = capsys.readouterr().out

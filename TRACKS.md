@@ -256,11 +256,12 @@ the same `d_circ` from strictly fewer layers per round on both bases
 (`CONTRIBUTING.md`, "Raising a circuit fault distance already on the board",
 issue #6834).
 
-The tier has caps: n at most 200, a cap on the error mechanisms per memory
+The tier has caps: n at most 300, a cap on the error mechanisms per memory
 detector error model at `rounds = d`, and a cap on the size of each committed
 file. The numbers and the reasoning live with the constants `MAX_CIRCUIT_N`,
 `MAX_DEM_MECHANISMS`, and `MAX_CIRCUIT_FILE_BYTES` in
-`verify/circuit_verify.py`, decided on #2797 and #2811: the tier is for
+`verify/circuit_verify.py`, decided on #2797 and #2811, the n cap raised to
+300 with the search-budget scaling on #8170: the tier is for
 instances that can be built and understood now, the mechanism cap is what the
 refutation search covers in the gate's budget per basis, and the files stay
 plain text so a witness is auditable in a diff. The caps are raise-only, with

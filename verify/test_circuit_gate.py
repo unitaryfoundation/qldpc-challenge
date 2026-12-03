@@ -208,30 +208,36 @@ def test_budget_follows_the_check_matrix_not_its_kernel():
 def test_circuit_tier_blocklength_cap():
     """The tier stays on low-n instances (#2797, #2811): an entry above
     MAX_CIRCUIT_N is refused at the first check, before any artifact is
-    read, and one at the cap is not.
+    read, and one at the cap is not — at every d. The #4715/#8170 raise
+    to 300 travels with the search-budget scaling of the same PR, so the
+    reach is unconditional in d once the budget covers the band.
     """
-    import copy
-
     from circuit_verify import MAX_CIRCUIT_N, verify_circuit
 
-    big = {
-        "n": MAX_CIRCUIT_N + 1,
-        "k": 1,
-        "checks": {"X": [], "Z": []},
-        "distance": {"d": 3},
-        "circuit": {
-            "rounds": 3,
-            "stim_version": stim.__version__,
-            "d_circ": {"X": {"value": 3, "witness": []}, "Z": {"value": 3, "witness": []}},
-        },
-    }
-    rep = verify_circuit(big, "/nonexistent")
-    bad = [c["check"] for c in rep["checks"] if not c["ok"]]
-    assert bad == ["circuit_tier_blocklength"]
-    edge = copy.deepcopy(big)
-    edge["n"] = MAX_CIRCUIT_N
-    rep = verify_circuit(edge, "/nonexistent")
-    assert "circuit_tier_blocklength" not in [c["check"] for c in rep["checks"] if not c["ok"]]
+    def doc_at(n, d):
+        return {
+            "n": n,
+            "k": 1,
+            "checks": {"X": [], "Z": []},
+            "distance": {"d": d},
+            "circuit": {
+                "rounds": d,
+                "stim_version": stim.__version__,
+                "d_circ": {"X": {"value": d, "witness": []}, "Z": {"value": d, "witness": []}},
+            },
+        }
+
+    def blocklength_failed(rep):
+        return [c["check"] for c in rep["checks"] if not c["ok"]] == ["circuit_tier_blocklength"]
+
+    # above the tier's reach at every d: refused at the first check
+    for d in (2, 5, 20):
+        rep = verify_circuit(doc_at(MAX_CIRCUIT_N + 1, d), "/nonexistent")
+        assert blocklength_failed(rep)
+    # at the cap, every d passes the first check
+    for d in (2, 5, 20):
+        rep = verify_circuit(doc_at(MAX_CIRCUIT_N, d), "/nonexistent")
+        assert "circuit_tier_blocklength" not in [c["check"] for c in rep["checks"] if not c["ok"]]
 
 
 def test_dem_search_finds_an_undetected_single_mechanism():

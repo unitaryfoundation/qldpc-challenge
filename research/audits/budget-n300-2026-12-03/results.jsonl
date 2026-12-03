@@ -1,0 +1,1 @@
+{"slug": "288-4-20", "mode": "overclaim", "seed": 0, "claims": {"X": 21, "Z": 21}, "budget": {"circuit_seconds": 600.0, "sisyphus_max": 300.0}, "outcome": "ok", "hits": {"X": [20, 21], "Z": [20, 21]}, "notes": [], "wall_seconds": 2352.9}

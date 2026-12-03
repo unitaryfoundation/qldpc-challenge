@@ -543,11 +543,21 @@ def _budget(n, deep, fast=False):
 # the fit is off. The trial ceiling is 10x the old one, so a small DEM gets
 # the depth the budget can pay for rather than stopping at 20,000. The pure numpy loop measured ~190x slower (922 ms against
 # 4.9 ms on the first of those), hence the fallback factor. At the cap with
-# r = m / 30 the 120 s target buys about 200 trials per basis; the old cap
-# bought 38.
+# r = m / 30 the 120 s target bought about 200 trials per basis (the old cap
+# bought 38); at 600 s it buys about 1,000.
 CIRCUIT_TRIAL_COST = 8.0e-13  # seconds per trial per (detectors^2 * mechanisms)
 CIRCUIT_PY_FACTOR = 200  # numpy-loop fallback slowdown, measured
-CIRCUIT_SECONDS = 120.0  # wall-clock target per basis
+CIRCUIT_SECONDS = 600.0  # wall-clock target per basis. Was 120: at the
+# n = 201-300 band's DEM sizes (113k-205k mechanisms, detectors 1,400-4,000)
+# the 120 s target bought only the 12-62-trial floor (the pilot ledger,
+# research/audits/pilot-n-cap-2026-12-02/results.jsonl), and the review of
+# the n-cap raise (#8170) sized this target so the band is searched rather
+# than admitted blind. At ~2.5 s/trial at (r, m) ~ (4,000, 200,000) that is
+# ~240 trials per basis against the 12-62 the pilot measured; the 1.5x hard
+# cap below bounds the
+# worst basis at 15 min, and the deep circuit gate is diff-priced, so an
+# unchanged entry pays none of this (verify.yml's 130-minute verify job
+# keeps its worst case, one changed entry, inside its window).
 CIRCUIT_MAX_TRIALS = 200_000  # raised 10x with the r^2 m search: on
 # a small DEM (m ~ 2,000) the 120 s now
 # buy ~60,000 trials where 20,000 took
@@ -653,7 +663,16 @@ def _circuits_diffed(base, code_root, slug):
 # memory of the proposer's process group in the sweep was 1.18 GB at the
 # median and 3.38 GB at most.
 SISYPHUS_MIN_SECONDS = 15.0
-SISYPHUS_MAX_SECONDS = 60.0
+# Raised from 60 to 300 with the n-cap raise (#8170): the sweep that set 60
+# (2026-11-25) measured first lighter finds at a median of 0.42 s and 59 s
+# at most, but the n = 201-300 pilot measured a proposer that spent ~258 s
+# of SET-UP alone at 127,000 mechanisms (277-44-7) and so never reached its
+# search window, failing the entry closed. 300 s covers that measured set-up
+# plus the sweep's whole search range five times over; the campaign under
+# research/audits/budget-n300-2026-12-03/ records the band's searches at
+# this limit. SISYPHUS_GRACE stays 120 s: it is hang-room, not search time,
+# and a hang now holds the job at most 7 minutes, paid once per entry.
+SISYPHUS_MAX_SECONDS = 300.0
 SISYPHUS_LARGE_DEM = 50_000
 # The ramp from the minimum to the maximum below SISYPHUS_LARGE_DEM is a share
 # of this many mechanisms. It was the tier cap when the ramp was set, and it
