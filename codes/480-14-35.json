@@ -4866,54 +4866,55 @@
    }
   },
   "Z": {
-   "value": 37,
+   "value": 35,
    "confidence": "upper_bound",
    "witness": [
-    2,
-    5,
-    21,
-    33,
-    40,
+    17,
+    34,
     42,
-    72,
-    81,
-    89,
-    121,
-    160,
-    171,
-    183,
-    190,
-    196,
+    66,
+    108,
+    116,
+    128,
+    135,
+    157,
+    186,
+    203,
+    206,
+    222,
     225,
-    230,
-    241,
-    256,
-    285,
-    316,
-    321,
+    227,
+    282,
+    283,
+    300,
+    315,
     322,
+    337,
     339,
-    354,
-    365,
-    392,
-    394,
-    407,
-    413,
-    420,
-    430,
-    435,
-    437,
-    450,
-    455,
-    468
+    352,
+    358,
+    375,
+    381,
+    396,
+    398,
+    400,
+    409,
+    411,
+    429,
+    442,
+    457,
+    470
    ],
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@FarLab"
     ],
-    "date": "2026-12-01",
-    "found_at_samples": 2000000,
-    "tool": "gf2_fast"
+    "date": "2026-12-02",
+    "found_at_samples": 786615,
+    "tool": "sisyphus-qec 0.2.1 side_distance, 4 workers, 70 s per side",
+    "seeds": [
+     0
+    ]
    }
   }
  },
@@ -4925,7 +4926,8 @@
   "origin": "submission",
   "date": "2026-12-01",
   "model": "Beam 1.0, GLM-5.3-Flash",
-  "harness": "opencode"
+  "harness": "opencode",
+  "notes": "Side tightening 2026-12-02 (witness by @FarLab): Z side 37 -> 35 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1, side_distance on this side's kernel and dual check matrices), 70 s on this side with 4 workers, 786,615 search steps, seed 0); d unchanged at 35."
  },
  "family": "bivariate-bicycle"
 }
