@@ -3,7 +3,7 @@
  "code_type": "stabilizer",
  "n": 995,
  "k": 199,
- "name": "[[995,199,34]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 199",
+ "name": "[[995,199,31]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 199",
  "checks": {
   "S": [
    {
@@ -11153,62 +11153,59 @@
   ]
  },
  "distance": {
-  "d": 34,
+  "d": 31,
   "P": {
-   "value": 34,
+   "value": 31,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     9,
-     88,
-     106,
-     141,
-     142,
-     143,
-     213,
-     219,
-     226,
-     268,
-     316,
-     352,
-     398,
-     483,
-     525,
-     530,
-     578,
-     579,
-     890,
-     914
+     64,
+     82,
+     117,
+     118,
+     119,
+     184,
+     202,
+     244,
+     292,
+     328,
+     388,
+     394,
+     459,
+     501,
+     506,
+     554,
+     555,
+     573,
+     866,
+     890
     ],
     "Z": [
-     16,
      40,
-     226,
-     268,
-     281,
-     342,
-     364,
-     395,
-     405,
-     477,
-     494,
-     531,
-     544,
-     591,
-     917,
-     941
+     64,
+     220,
+     250,
+     292,
+     305,
+     366,
+     388,
+     416,
+     429,
+     501,
+     518,
+     555,
+     568,
+     941,
+     965
     ]
    },
    "witness_provenance": {
     "found_by": [
      "@MicheldeMessieres"
     ],
-    "date": "2026-12-01",
-    "found_at_samples": 272,
-    "tool": "sisyphus-qec 0.2.1 on the doubled CSS parent",
-    "seeds": [
-     95002
-    ]
+    "date": "2026-12-02",
+    "found_at_samples": 199,
+    "tool": "board witness moved by the block shift X+s/Z-s inside the Z_199 blocks, s=175"
    }
   }
  },
@@ -11229,7 +11226,7 @@
    "https://github.com/unitaryfoundation/qldpc-challenge/pull/7776"
   ],
   "date": "2026-12-02",
-  "notes": "Derived from an unpublished [[1990,398]] CSS code of ours (the symplectic doubling of this entry, fully given by provenance.construction), by @MicheldeMessieres. Not ours: the pair-partition rule and its CPM lift (Okada and Kasai, arXiv:2607.14091); symplectic halving and the CPM halving map (Prop. 4 of arXiv:2609.30069, Lee et al.); mirror codes of Khesin and Lu (arXiv:2603.05496); the 5-block, 4-type reversed-fold shape, which is the shape of @MinboGaoTHU's codes/485-97-25.json (P = 97); the weight-8 non-CSS reversed-fold C5+iso construction and its commutation-nullspace method, from @metaspartan's PR #7776 (codes/978-163-34.json lineage). Our contribution: this P = 199 instance of the 5-block shape, the pairing and the point of its solution space found by our search (an earlier search gave the pairing and a code with a weight-33 logical; changing 2 of its 14 solution-space coefficients, in a harvest screened by subcode reads, gave this code), and the distance search. Construction and literature novelty are not claimed. Distance: witness-backed upper bound d <= 34 (Pauli weight), no lower bound claimed; a lighter logical may exist. At d = 33 the score would be 217.8, at d = 32 204.8, at d = 31 192.2. Details in notes/995-199-34.md.",
+  "notes": "Derived from an unpublished [[1990,398]] CSS code of ours (the symplectic doubling of this entry, fully given by provenance.construction), by @MicheldeMessieres. Not ours: the pair-partition rule and its CPM lift (Okada and Kasai, arXiv:2607.14091); symplectic halving and the CPM halving map (Prop. 4 of arXiv:2609.30069, Lee et al.); mirror codes of Khesin and Lu (arXiv:2603.05496); the 5-block, 4-type reversed-fold shape, which is the shape of @MinboGaoTHU's codes/485-97-25.json (P = 97); the weight-8 non-CSS reversed-fold C5+iso construction and its commutation-nullspace method, from @metaspartan's PR #7776 (codes/978-163-34.json lineage). Our contribution: this P = 199 instance of the 5-block shape, the pairing and the point of its solution space found by our search (an earlier search gave the pairing and a code with a weight-33 logical; changing 2 of its 14 solution-space coefficients, in a harvest screened by subcode reads, gave this code), and the distance search. Construction and literature novelty are not claimed. Distance: witness-backed upper bound d <= 34 (Pauli weight), no lower bound claimed; a lighter logical may exist. At d = 33 the score would be 217.8, at d = 32 204.8, at d = 31 192.2. Details in notes/995-199-31.md. Distance revision 2026-12-02 (witnesses by @MicheldeMessieres): P side 34 -> 31 (the previous weight-34 witness moved by the block shift T_s (X on qubit 199c + t to 199c + t + s, Z on 199c + t to 199c + t - s, indices mod 199, all five blocks at once; T_1 maps generator (j, s') to (j, s' + 1)), lightest of the 199 copies at s = 175).",
   "search_budget": {
    "cpu_hours": 22.0,
    "candidates_screened": 773,
