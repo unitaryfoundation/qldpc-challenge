@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[420,10,30]]",
  "code_type": "CSS",
  "n": 420,
@@ -4213,42 +4213,51 @@
  "distance": {
   "d": 30,
   "X": {
-   "value": 32,
+   "value": 30,
    "confidence": "upper_bound",
    "witness": [
-    19,
-    20,
-    35,
-    48,
-    52,
-    67,
-    76,
-    80,
-    95,
-    104,
-    123,
+    12,
+    15,
+    40,
+    43,
+    68,
+    71,
+    96,
+    99,
     124,
-    139,
+    127,
     152,
     155,
     180,
+    183,
     208,
-    240,
-    251,
-    252,
+    218,
+    229,
+    246,
     257,
-    266,
-    268,
-    278,
-    294,
-    312,
+    274,
+    285,
+    302,
     313,
-    322,
-    327,
-    340,
-    355,
-    378
-   ]
+    330,
+    341,
+    358,
+    369,
+    386,
+    397,
+    414
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-02",
+    "found_at_samples": 732510,
+    "tool": "sisyphus-qec 0.2.1 side_distance, 4 workers, 60 s per side",
+    "seeds": [
+     0
+    ]
+   }
   },
   "Z": {
    "value": 30,
@@ -4295,6 +4304,7 @@
   "construction": "Two-block group-algebra (2BGA) code on the dihedral group D_105 (order 210); n=420, k=10, max check weight 8.",
   "origin": "submission",
   "date": "2026-08-02",
-  "model": "Claude Opus 4.8"
+  "model": "Claude Opus 4.8",
+  "notes": "Side tightening 2026-12-02 (witness by @FarLab): X side 32 -> 30 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1, side_distance on this side's kernel and dual check matrices), 60 s on this side with 4 workers, 732,510 search steps, seed 0); d unchanged at 30."
  }
 }
