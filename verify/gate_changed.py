@@ -1086,7 +1086,8 @@ def _sisyphus_code_refute(doc, doc_path, seed, seconds=None):
     note["sides"] is empty when the stage does not apply: a stabilizer
     (non-CSS) code, fewer than SISYPHUS_CODE_MIN_N qubits, or a claim of 1.
 
-    seconds overrides the limit per side and is for tests. Raises
+    seconds overrides the limit per side; the weekly sweep passes its own
+    (refute_board.sisyphus_seconds) and so do tests. Raises
     RuntimeError when the search could not run or did not answer
     (_sisyphus_propose); the caller fails closed.
     """
