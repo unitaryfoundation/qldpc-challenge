@@ -1,0 +1,33 @@
+{
+ "name": "[[924,132,17]] weight-6 non-abelian pair-partition group-lift CSS code over C_3 :_-1 C_22 (|G| = 66)",
+ "d": 17,
+ "d_exact": true,
+ "d_lower": 17,
+ "solver": "exhaustive connected-cluster branch-and-bound (C11 prover, sha256 59409461c2423a34..., sym_mode 1 with 14 verified left-translation orbits and symmetry-free sym_mode 0, 3 threads); independently cross-checked with exactB.c (sha256 e793e5b34eb60098..., https://github.com/TimoKellerMath/quantum-error-correction @ 2a15e549f6f49b58a0dbcfe34f32d3c05534be18, two-block-and-amplified-codes/src/exactB.c, MIT license)",
+ "encoding": "iterative-deepening connected-cluster branch-and-bound through unsatisfied checks of the constraining matrix (H_X for Z-logicals, H_Z for X-logicals), run completely through weights 1..16 on both sectors in two modes: 14 verified left-translation orbits (sym_mode 1) and no symmetry (sym_mode 0, every qubit a root); cross-checked by exactB.c in translations mode at W = 16 and W = 17",
+ "symmetry": false,
+ "logical_classes": 132,
+ "sides": {
+  "X": {
+   "value": 17,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 16.291,
+   "proved_min": 17,
+   "note": "no nontrivial X-logical of weight <= 16: C11 connected-cluster prover sym_mode 1 8375429 total / 7436653 exhausted nodes (0.413 s, 3 threads) and sym_mode 0 339601633 total / 338638196 exhausted nodes (15.878 s, 3 threads); exactB.c translations mode W=16 found=none (1212376 nodes) and W=17 found=yes (116899 nodes)"
+  },
+  "Z": {
+   "value": 17,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 15.33,
+   "proved_min": 17,
+   "note": "no nontrivial Z-logical of weight <= 16: C11 connected-cluster prover sym_mode 1 7404636 total / 6537342 exhausted nodes (0.363 s, 3 threads) and sym_mode 0 304479928 total / 303592472 exhausted nodes (14.967 s, 3 threads); exactB.c translations mode W=16 found=none (1258349 nodes) and W=17 found=yes (40960 nodes)"
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "882975b8c10fb057c2cf8b48d15279f9795ee317fcac00ad3d9b7af3ed5833a7",
+  "note": "C11 connected-cluster prover (sym_mode 1 with 14 verified left-translation orbits and symmetry-free sym_mode 0) and independent exactB.c (https://github.com/TimoKellerMath/quantum-error-correction @ 2a15e549f6f4, two-block-and-amplified-codes/src/exactB.c) both find no nontrivial logical of weight <= 16 on either side (d_X = d_Z = 17). No replayable proof object."
+ }
+}
