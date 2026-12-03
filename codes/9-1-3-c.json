@@ -75,6 +75,7 @@
   "authors": [
    "@MathysRennela"
   ],
+  "model": "Gemini 4 Hydrogen",
   "construction": "CSS image of the removed stabilizer entry under single-qubit Cliffords: the stabilizer group is CSS after the per-qubit Clifford map (ZXY, XZY, ZYX, ZXY, YZX, ZYX, I, ZYX, ZYX on qubits 0-8); the image is the rotated surface code on the same 3x3 grid",
   "origin": "submission",
   "date": "2026-12-02",
