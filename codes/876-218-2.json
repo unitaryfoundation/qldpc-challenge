@@ -3981,7 +3981,7 @@
   "authors": [
    "@mathysrennela"
   ],
-  "construction": "code-calculus L-NESTED-CSS on the cycle space of a chain of edge-glued 4-cycles: HX = vertex-incidence rows, HZ = the 4-cycle rows (weight 4).",
+  "construction": "New analytic family built by the L-NESTED-CSS rule: the cycle space of a chain of edge-glued 4-cycles - HX = vertex-incidence rows, HZ = the 4-cycle rows (weight 4); d = 2 proven by edge coverage (no weight-1 logical; a weight-2 logical exists).",
   "origin": "submission",
   "date": "2026-12-03",
   "model": "DeepSeek V4.1 Flash 1017",
