@@ -2011,40 +2011,38 @@
  "distance": {
   "d": 20,
   "X": {
-   "value": 22,
+   "value": 21,
    "confidence": "upper_bound",
    "witness": [
-    8,
-    15,
-    30,
-    34,
-    39,
-    40,
-    69,
-    72,
+    11,
+    18,
+    23,
+    37,
+    60,
     84,
-    106,
-    137,
-    138,
+    95,
+    99,
+    101,
+    121,
+    132,
     141,
-    161,
-    167,
+    156,
+    165,
+    172,
+    173,
     174,
-    182,
-    187,
     188,
-    201,
-    204,
-    207
+    189,
+    190,
+    192
    ],
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@FarLab"
     ],
-    "date": "2026-11-16",
-    "found_at_samples": 2000,
-    "survived_samples": 2000,
-    "tool": "research/kit/surrogate.lightest_logical",
+    "date": "2026-12-02",
+    "found_at_samples": 699870,
+    "tool": "sisyphus-qec 0.2.1 side_distance, 4 workers, 40 s per side",
     "seeds": [
      0
     ]
@@ -2096,7 +2094,8 @@
   "construction": "Generalized bicycle",
   "origin": "submission",
   "date": "2026-11-17",
-  "model": "Beam 1.0"
+  "model": "Beam 1.0",
+  "notes": "Side tightening 2026-12-02 (witness by @FarLab): X side 22 -> 21 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1, side_distance on this side's kernel and dual check matrices), 40 s on this side with 4 workers, 699,870 search steps, seed 0); d unchanged at 20."
  },
  "family": "generalized-bicycle"
 }
