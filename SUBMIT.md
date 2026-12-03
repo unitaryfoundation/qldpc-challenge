@@ -51,7 +51,7 @@ Machine mode: always pass `--json`. Exit code 0 = success. On failure, `res.erro
 
 ## Flags
 
-- `--model "Claude Opus 4.8"` — exact model+version, required when the run files a PR (`--open-pr`; `submit-batch` requires it of every non-dry-run filing unless its manifest carries it per candidate). `"human"` only if a person, not a model, produced the code. The merge gate refuses an entry whose `provenance.model` is empty, and until the CLI refused first that refusal came after CI had spent the refutation gate.
+- `--model "Claude Opus 4.8"` — exact model+version; required to file (`--open-pr`, `submit-batch`). `"human"` only if a person did it.
 - `--harness "OpenCode agent harness"` — tooling, separate from model.
 - `--family bivariate-bicycle` — construction family tag.
 - `--construction "..."` — how it was built.
