@@ -6790,7 +6790,8 @@
    "arXiv:2607.14091",
    "arXiv:2609.30069",
    "arXiv:1611.07164"
-  ]
+  ],
+  "model": "Claude Opus 5.5, Gemini 4 Neon"
  },
  "family": "pair-partition-cpm"
 }
