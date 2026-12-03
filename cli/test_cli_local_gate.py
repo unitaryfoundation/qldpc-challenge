@@ -1,16 +1,17 @@
-"""submit runs the gate's structural stages and `qldpc gate` runs CI's battery locally (issue #7688).
+"""submit runs the gate's stages before the RIS battery and `qldpc gate` runs CI's battery locally (issue #7688).
 
 Of the 26 outside code submissions closed unmerged since 2026-10-01, 25 carried
 no line from submit's own search, and the one structural refutation among the
 audited five (#7291) came from a mechanism submit never ran. These tests pin
 the two additions: the structural refuters (the stabilizer-word check, the
-circulant-GB pre-pass and the orbit fold) lower a claim through the same
-validator the accelerator pass uses, and `gate` hands CI's script the same
-arguments CI does.
+circulant-GB pre-pass and the orbit fold) and the Sisyphus search lower a
+claim through the same validator the accelerator pass uses, and `gate` hands
+CI's script the same arguments CI does.
 """
 
 import argparse
 import itertools
+import json
 import os
 import sys
 
@@ -51,9 +52,9 @@ def test_a_structural_find_lowers_the_claim_through_the_validator(monkeypatch, c
     assert dX == 3 and sorted(np.flatnonzero(witX).tolist()) == sorted(line) and dZ == 7
     assert wp_x["tool"] == "circulant-GB" and wp_x["found_at_samples"] == 400_000 and wp_x["found_by"] == ["@someone"]
     assert wp_z is None
-    assert a._structural_note == "gate structural stages: circulant-GB x 400,000"
+    assert a._structural_note == "gate stages before the RIS battery: circulant-GB x 400,000"
     assert "circulant-GB tightened d_X to 3" in capsys.readouterr().out
-    assert "gate structural stages: circulant-GB x 400,000" in qldpc._depth_line(a)
+    assert "gate stages before the RIS battery: circulant-GB x 400,000" in qldpc._depth_line(a)
 
 
 def test_a_proposal_that_is_not_a_logical_changes_nothing(monkeypatch):
@@ -62,7 +63,7 @@ def test_a_proposal_that_is_not_a_logical_changes_nothing(monkeypatch):
     a = _args()
     dX, witX, dZ, witZ, wp_x, wp_z = qldpc._structural_tighten(a, STEANE, STEANE, 1, 7, all7, 7, all7, None, None)
     assert (dX, dZ) == (7, 7) and wp_x is None and wp_z is None
-    assert a._structural_note == "gate structural stages: orbit-fold x 14"
+    assert a._structural_note == "gate stages before the RIS battery: orbit-fold x 14"
 
 
 def test_no_applicable_structure_is_said_and_the_claim_stands(monkeypatch):
@@ -70,7 +71,7 @@ def test_no_applicable_structure_is_said_and_the_claim_stands(monkeypatch):
     all7 = np.ones(7, dtype=np.int8)
     a = _args()
     out = qldpc._structural_tighten(a, STEANE, STEANE, 1, 7, all7, 7, all7, None, None)
-    assert out[0] == 7 and out[2] == 7 and a._structural_note == "gate structural stages: no applicable structure"
+    assert out[0] == 7 and out[2] == 7 and a._structural_note == "gate stages before the RIS battery: none applies"
 
 
 def test_the_real_refuters_run_on_the_steane_code_and_find_nothing_lighter():
@@ -111,7 +112,7 @@ def _deleted_qubit_code(L=175, a=(6, 38, 42, 60, 65, 89, 120), b=(3, 11, 15, 29,
 def test_submit_runs_the_stabilizer_word_check_first_and_it_lowers_the_claim(monkeypatch, capsys):
     """The gate's stage 0 runs in submit too, so a deleted-qubit code is corrected before a PR is opened.
 
-    The other two mechanisms are stubbed to "does not apply" so the test
+    The other mechanisms are stubbed to "does not apply" so the test
     costs what stage 0 costs; the word itself comes from the real function
     and is accepted only through the validator in ``_structural_tighten``.
     """
@@ -119,6 +120,7 @@ def test_submit_runs_the_stabilizer_word_check_first_and_it_lowers_the_claim(mon
 
     monkeypatch.setattr(GC, "_structural_refute", lambda doc, seed, trials: (False, None, None, 0))
     monkeypatch.setattr(hd, "orbit_fold_refute", lambda doc, **kw: (False, None, None, 0))
+    monkeypatch.setattr(qldpc, "_sisyphus_words", lambda doc, seed, claim: [])
     HX, HZ = _deleted_qubit_code()
     n = HX.shape[1]
     a = _args()
@@ -131,7 +133,7 @@ def test_submit_runs_the_stabilizer_word_check_first_and_it_lowers_the_claim(mon
         assert hd._valid_logical(wit, HZ, HX)
     else:
         assert hd._valid_logical(wit, HX, HZ)
-    assert a._structural_note.startswith("gate structural stages: stabilizer-word x ")
+    assert a._structural_note.startswith("gate stages before the RIS battery: stabilizer-word x ")
     assert f"stabilizer-word tightened d_{side} to 17" in capsys.readouterr().out
 
 
@@ -148,6 +150,87 @@ def test_a_code_without_the_deleted_qubit_shape_leaves_the_stabilizer_word_check
         "distance": {"d": 3, "X": {"value": 3}, "Z": {"value": 3}},
     }
     assert qldpc._structural_refuters(doc, 0) == []
+
+
+def _sisyphus_stub(answers, calls):
+    """Return a stand-in for gate_changed._sisyphus_code_refute that answers per claim from ``answers``."""
+
+    def refute(doc, doc_path, seed, seconds=None):
+        claim = int(doc["distance"]["d"])
+        calls.append((claim, seed, sorted(json.load(open(doc_path)))))
+        note = {"sides": ["X", "Z"], "seconds_per_side": 2.0 * claim}
+        if claim in answers:
+            w, wit = answers[claim]
+            return (True, w, wit, 500), dict(note, sides=["X"])
+        return (False, claim, None, 9000), note
+
+    return refute
+
+
+def test_the_sisyphus_stage_is_rerun_on_each_lighter_word_until_it_finds_none(monkeypatch, capsys):
+    """The gate's stage stops at the first word below the claim; submit asks again below that word.
+
+    The document handed to the proposer carries the checks and no claim, the
+    claim of each run is the last find, and the row of the run that found
+    nothing has no witness.
+    """
+    import gate_changed as GC
+
+    calls = []
+    monkeypatch.setattr(GC, "_sisyphus_code_refute", _sisyphus_stub({12: (9, [0, 1]), 9: (7, [2, 3])}, calls))
+    doc = {"n": 120, "k": 2, "checks": {"X": [[0, 1]], "Z": [[0, 1]]}, "distance": {"d": 12}}
+    rows = qldpc._sisyphus_words(doc, 5, 12)
+    assert rows == [("sisyphus", 9, [0, 1], 500), ("sisyphus", 7, [2, 3], 500), ("sisyphus", 7, None, 9000)]
+    assert [c[0] for c in calls] == [12, 9, 7] and {c[1] for c in calls} == {5 + 17}
+    assert all(c[2] == ["checks", "n"] for c in calls)
+    out = capsys.readouterr().out
+    assert "sisyphus searched X below 12 (<= 24 s per side): found weight 9" in out
+    assert "sisyphus searched X and Z below 7 (<= 14 s per side): nothing lighter" in out
+
+
+def test_the_sisyphus_stage_starts_from_the_claim_the_structural_stages_leave(monkeypatch):
+    """A structural find lowers the claim first, as it will have by the time CI runs the stage."""
+    import gate_changed as GC
+
+    seen = []
+    monkeypatch.setattr(hd, "stabilizer_word_refute", lambda doc: (True, 17, [0, 1, 2], 30))
+    monkeypatch.setattr(GC, "_structural_refute", lambda doc, seed, trials: (False, None, None, 0))
+    monkeypatch.setattr(hd, "orbit_fold_refute", lambda doc, **kw: (False, 40, None, 6))
+    monkeypatch.setattr(qldpc, "_sisyphus_words", lambda doc, seed, claim: seen.append(claim) or [])
+    doc = {"n": 349, "k": 20, "checks": {"X": [], "Z": []}, "distance": {"d": 40}}
+    ran = qldpc._structural_refuters(doc, 0)
+    assert [tool for tool, *_ in ran] == ["stabilizer-word", "orbit-fold"]
+    assert seen == [17]
+
+
+def test_a_sisyphus_failure_is_reported_and_the_other_stages_stand(monkeypatch, capsys):
+    """CI fails closed on a search that cannot run; submit says so and keeps what the other stages found."""
+    import gate_changed as GC
+
+    def broken(doc, seed, claim):
+        raise RuntimeError("sisyphus search exited 1: some failure")
+
+    monkeypatch.setattr(hd, "stabilizer_word_refute", lambda doc: (False, None, None, 0))
+    monkeypatch.setattr(GC, "_structural_refute", lambda doc, seed, trials: (False, None, None, 0))
+    monkeypatch.setattr(hd, "orbit_fold_refute", lambda doc, **kw: (False, 40, None, 6))
+    monkeypatch.setattr(qldpc, "_sisyphus_words", broken)
+    doc = {"n": 349, "k": 20, "checks": {"X": [], "Z": []}, "distance": {"d": 40}}
+    assert [tool for tool, *_ in qldpc._structural_refuters(doc, 0)] == ["orbit-fold"]
+    assert "sisyphus search skipped: RuntimeError: sisyphus search exited 1: some failure" in capsys.readouterr().out
+
+
+def test_sisyphus_rows_lower_the_claim_through_the_validator_and_are_counted_once(monkeypatch, capsys):
+    """Each find is validated here too, and the note gives one figure for the stage."""
+    line = _line()
+    rows = [("sisyphus", 3, line, 500), ("sisyphus", 3, None, 9000)]
+    monkeypatch.setattr(qldpc, "_structural_refuters", lambda doc, seed: rows)
+    all7 = np.ones(7, dtype=np.int8)
+    a = _args()
+    dX, witX, dZ, witZ, wp_x, wp_z = qldpc._structural_tighten(a, STEANE, STEANE, 1, 7, all7, 7, all7, None, None)
+    assert dX == 3 and sorted(np.flatnonzero(witX).tolist()) == sorted(line) and dZ == 7
+    assert wp_x["tool"] == "sisyphus" and wp_x["found_at_samples"] == 500 and wp_z is None
+    assert a._structural_note == "gate stages before the RIS battery: sisyphus x 9,500 steps"
+    assert "sisyphus tightened d_X to 3" in capsys.readouterr().out
 
 
 def test_the_estimate_grows_with_n_and_is_capped_at_ci_wall_clock():
