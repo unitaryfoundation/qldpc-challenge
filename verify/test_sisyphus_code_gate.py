@@ -1,0 +1,435 @@
+"""Stage 1c of the refutation gate: Sisyphus on the code distance.
+
+What is pinned here:
+
+  * the search only proposes. A support counts as a refutation only after
+    gate_changed._validated_logical confirms it on the submitted matrices,
+    and anything else it returns is dropped;
+  * a validated hit settles the verdict and the RIS battery is not run; a
+    miss proves nothing and the battery runs as before;
+  * a search that could not run fails the entry closed, and the battery is
+    not spent on it;
+  * the stage leaves alone what it has no evidence for: a stabilizer
+    (non-CSS) code, a code under SISYPHUS_CODE_MIN_N qubits, a claim of 1.
+
+Every fixture is synthetic: a toric code built here. A test that asserted a
+live board entry is over-stated would break the day the entry is corrected.
+The orbit-fold stage sees the torus's shifts, so the tests of main() silence
+it where the hit has to be this stage's, and one test leaves it on to show
+that an earlier hit means this search is not started.
+"""
+
+import json
+import os
+import subprocess
+
+import gate_changed as gc
+import numpy as np
+import pytest
+
+L = 8
+N = 2 * L * L
+
+
+def _toric(size=L):
+    """Return the toric code of the given size and four of its logicals.
+
+    The result is (HX, HZ, logicals), where logicals maps "X" and "Z" to a
+    lightest logical of that side (weight `size`) and "X+" and "Z+" to the
+    same logical times one check (weight `size` + 2).
+    """
+    n = 2 * size * size
+
+    def h(i, j):
+        return (i % size) * size + (j % size)
+
+    def v(i, j):
+        return size * size + (i % size) * size + (j % size)
+
+    HX = np.zeros((size * size, n), dtype=np.int8)
+    HZ = np.zeros((size * size, n), dtype=np.int8)
+    for i in range(size):
+        for j in range(size):
+            r = i * size + j
+            HX[r, [h(i, j), h(i, j - 1), v(i, j), v(i - 1, j)]] = 1
+            HZ[r, [h(i, j), h(i + 1, j), v(i, j), v(i, j + 1)]] = 1
+    x = np.zeros(n, dtype=np.int8)
+    z = np.zeros(n, dtype=np.int8)
+    x[[v(0, j) for j in range(size)]] = 1
+    z[[h(0, j) for j in range(size)]] = 1
+    words = {"X": x, "Z": z, "X+": (x + HX[0]) % 2, "Z+": (z + HZ[0]) % 2}
+    assert not ((HX @ HZ.T) % 2).any()
+    logicals = {name: sorted(int(q) for q in np.nonzero(w)[0]) for name, w in words.items()}
+    for name, sup in logicals.items():
+        assert gc._validated_logical(HX, HZ, n, size + 2 * name.endswith("+"), name[0], sup), name
+    return HX, HZ, logicals
+
+
+def _doc(claim, size=L):
+    """Return a code document for the toric code that claims distance `claim`."""
+    HX, HZ, logicals = _toric(size)
+    n = HX.shape[1]
+    plus = "" if claim <= size else "+"
+
+    def supports(M):
+        return [sorted(int(q) for q in np.nonzero(row)[0]) for row in M]
+
+    return {
+        "schema_version": "0.2",
+        "name": f"[[{n},2,{claim}]] synthetic toric fixture",
+        "code_type": "CSS",
+        "n": n,
+        "k": 2,
+        "checks": {"X": supports(HX), "Z": supports(HZ)},
+        "distance": {
+            "d": claim,
+            "X": {"value": claim, "confidence": "upper_bound", "witness": logicals["X" + plus]},
+            "Z": {"value": claim, "confidence": "upper_bound", "witness": logicals["Z" + plus]},
+        },
+        "provenance": {"authors": ["@test"], "construction": "test fixture", "date": "2026-01-01"},
+        "family": "other",
+    }
+
+
+def _proposer(answers, calls=None):
+    """Return a stand-in for _sisyphus_propose that answers per side from `answers`."""
+
+    def propose(path, claim, seconds, seed, code_side=None):
+        if calls is not None:
+            calls.append((code_side, claim, seconds, seed))
+        rec = {"lightest": None, "witness": None, "steps": 100, "search_seconds": 0.5, "version": "stand-in"}
+        rec.update(answers.get(code_side, {}))
+        return rec
+
+    return propose
+
+
+def _boom(*a, **kw):
+    raise AssertionError("the proposer must not run here")
+
+
+def test_budget_shape():
+    """The limit per side grows with the claimed d between the two bounds."""
+    assert gc._sisyphus_code_seconds(1) == gc._sisyphus_code_seconds(2) == gc.SISYPHUS_CODE_MIN_SECONDS
+    assert gc._sisyphus_code_seconds(10) == 20.0
+    assert gc._sisyphus_code_seconds(30) < gc._sisyphus_code_seconds(40) < gc.SISYPHUS_CODE_MAX_SECONDS
+    assert gc._sisyphus_code_seconds(60) == gc._sisyphus_code_seconds(500) == gc.SISYPHUS_CODE_MAX_SECONDS
+
+
+@pytest.mark.parametrize(
+    "doc",
+    [
+        _doc(6, size=4),  # 32 qubits: under SISYPHUS_CODE_MIN_N
+        dict(_doc(10), code_type="stabilizer"),  # not a CSS code
+        _doc(1),  # nothing can be lighter than 1
+    ],
+    ids=["small", "stabilizer", "claim-1"],
+)
+def test_stage_is_skipped_where_it_does_not_apply(monkeypatch, doc):
+    """The proposer is not started, and the note says no side was searched."""
+    monkeypatch.setattr(gc, "_sisyphus_propose", _boom)
+    res, note = gc._sisyphus_code_refute(doc, "unused.json", seed=0)
+    assert res == (False, None, None, 0)
+    assert note["sides"] == [] and note["rejected"] == 0
+
+
+def test_the_threshold_is_where_the_constant_says(monkeypatch):
+    """A code of exactly SISYPHUS_CODE_MIN_N qubits is searched; one qubit fewer is not."""
+    doc = _doc(10)
+    calls = []
+    monkeypatch.setattr(gc, "_sisyphus_propose", _proposer({}, calls))
+    monkeypatch.setattr(gc, "SISYPHUS_CODE_MIN_N", N)
+    assert gc._sisyphus_code_refute(doc, "unused.json", seed=0)[1]["sides"] == ["X", "Z"]
+    monkeypatch.setattr(gc, "SISYPHUS_CODE_MIN_N", N + 1)
+    assert gc._sisyphus_code_refute(doc, "unused.json", seed=0)[1]["sides"] == []
+    assert [c[0] for c in calls] == ["X", "Z"]
+
+
+def test_a_valid_hit_on_x_refutes_and_z_is_not_searched(monkeypatch):
+    """The first validated logical below the claim ends the stage."""
+    doc = _doc(10)
+    x = _toric()[2]["X"]
+    calls = []
+    monkeypatch.setattr(gc, "_sisyphus_propose", _proposer({"X": {"lightest": L, "witness": x}}, calls))
+    res, note = gc._sisyphus_code_refute(doc, "doc.json", seed=3)
+    assert res == (True, L, x, 100)
+    assert note["sides"] == ["X"] and note["rejected"] == 0 and note["version"] == "stand-in"
+    # the claim is the cut-off, the limit follows it, and the seed is passed through
+    assert calls == [("X", 10, gc._sisyphus_code_seconds(10), 3)]
+
+
+def test_a_valid_hit_on_z_refutes_after_x_found_nothing(monkeypatch):
+    """Both sides are searched, and the steps of both are counted."""
+    doc = _doc(10)
+    z = _toric()[2]["Z"]
+    monkeypatch.setattr(gc, "_sisyphus_propose", _proposer({"Z": {"lightest": L, "witness": list(reversed(z))}}))
+    res, note = gc._sisyphus_code_refute(doc, "doc.json", seed=0)
+    assert res == (True, L, z, 200)
+    assert note["sides"] == ["X", "Z"] and note["search_seconds"] == 1.0
+
+
+def test_a_word_no_lighter_than_the_claim_does_not_refute(monkeypatch):
+    """The lightest word found is reported, without a witness."""
+    doc = _doc(L)
+    logicals = _toric()[2]
+    answers = {
+        "X": {"lightest": L + 2, "witness": logicals["X+"]},
+        "Z": {"lightest": L, "witness": logicals["Z"]},
+    }
+    monkeypatch.setattr(gc, "_sisyphus_propose", _proposer(answers))
+    res, note = gc._sisyphus_code_refute(doc, "doc.json", seed=0)
+    assert res == (False, L, None, 200)
+    assert note["sides"] == ["X", "Z"] and note["rejected"] == 0
+
+
+def _bad_proposals():
+    HX, _, logicals = _toric()
+    x = logicals["X"]
+    return {
+        "a check, not a logical": {"lightest": 4, "witness": sorted(int(q) for q in np.nonzero(HX[0])[0])},
+        "not in the kernel": {"lightest": 2, "witness": [0, 1]},
+        "the weight is not the support's": {"lightest": L - 1, "witness": x},
+        "a repeated qubit": {"lightest": L, "witness": [*x[:-1], x[0]]},
+        "out of range": {"lightest": 2, "witness": [0, N]},
+        "a negative index": {"lightest": 2, "witness": [-1, 0]},
+        "no support": {"lightest": 0, "witness": []},
+        "the other side's logical": {"lightest": L, "witness": logicals["Z"]},
+    }
+
+
+@pytest.mark.parametrize("why", sorted(_bad_proposals()))
+def test_a_proposal_counts_only_if_the_pinned_check_accepts_it(monkeypatch, why):
+    """A proposal below the claim that is not a logical of that weight is dropped.
+
+    The searcher is not trusted, so the claim stands, and the note counts the
+    rejection instead of reporting the proposal as the lightest word found.
+    """
+    doc = _doc(10)
+    monkeypatch.setattr(gc, "_sisyphus_propose", _proposer({"X": _bad_proposals()[why]}))
+    res, note = gc._sisyphus_code_refute(doc, "doc.json", seed=0)
+    assert res == (False, None, None, 200)
+    assert note["sides"] == ["X", "Z"] and note["rejected"] == 1
+
+
+def _fake_script(tmp_path, monkeypatch, body):
+    script = tmp_path / "fake_propose.py"
+    script.write_text(body)
+    monkeypatch.setattr(gc, "SISYPHUS_SCRIPT", str(script))
+
+
+def test_the_side_reaches_the_proposer_and_the_circuit_form_is_unchanged(tmp_path, monkeypatch):
+    """--code-side is passed for a code side and left out for a memory circuit."""
+    _fake_script(
+        tmp_path,
+        monkeypatch,
+        "import json, sys\n"
+        "print('SISYPHUS_RESULT ' + json.dumps({'lightest': None, 'witness': None, 'argv': sys.argv[1:]}))\n",
+    )
+    rec = gc._sisyphus_propose("doc.json", 10, 20, 3, code_side="Z")
+    assert rec["argv"] == ["doc.json", "--below", "10", "--seconds", "20.0", "--seed", "3", "--code-side", "Z"]
+    rec = gc._sisyphus_propose("memory_x.stim", 5, 15, 4)
+    assert rec["argv"] == ["memory_x.stim", "--below", "5", "--seconds", "15.0", "--seed", "4"]
+
+
+@pytest.mark.parametrize(
+    "body, message",
+    [
+        ("import sys\nsys.stderr.write('some failure\\n')\nsys.exit(1)\n", "exited 1: some failure$"),
+        (
+            "import sys\nsys.stderr.write(\"No module named 'sisyphus_qec'\\n\")\nsys.exit(1)\n",
+            "uv run --extra research",
+        ),
+        ("print('nothing useful')\n", "0 result lines"),
+        ("print('SISYPHUS_RESULT {\"lightest\": 2}')\n", "declared shape"),
+    ],
+)
+def test_a_search_that_cannot_answer_raises(tmp_path, monkeypatch, body, message):
+    """A search that did not run is not a search that found nothing."""
+    _fake_script(tmp_path, monkeypatch, body)
+    with pytest.raises(RuntimeError, match=message):
+        gc._sisyphus_code_refute(_doc(10), "doc.json", seed=0, seconds=1)
+
+
+def test_a_search_that_hangs_is_killed(tmp_path, monkeypatch):
+    """The limit plus the grace bounds the stage whatever the search does."""
+    _fake_script(tmp_path, monkeypatch, "import time\ntime.sleep(600)\n")
+    monkeypatch.setattr(gc, "SISYPHUS_GRACE", 2.0)
+    with pytest.raises(RuntimeError, match="was killed"):
+        gc._sisyphus_code_refute(_doc(10), "doc.json", seed=0, seconds=1)
+
+
+def _write(tmp_path, doc):
+    path = tmp_path / "doc.json"
+    path.write_text(json.dumps(doc))
+    return str(path)
+
+
+def test_real_search_refutes_a_synthetic_overclaim(tmp_path):
+    """The real proposer, in its own process, finds the weight-8 logical under a claim of 10."""
+    pytest.importorskip("sisyphus_qec")
+    doc = _doc(10)
+    HX, HZ, _ = _toric()
+    (refuted, w, wit, steps), note = gc._sisyphus_code_refute(doc, _write(tmp_path, doc), seed=1, seconds=20)
+    assert refuted and w == L and steps > 0
+    assert note["sides"] == ["X"] and note["rejected"] == 0 and note["version"]
+    assert gc._validated_logical(HX, HZ, N, w, "X", wit)
+
+
+def test_real_search_leaves_an_honest_claim_alone(tmp_path):
+    """Nothing lighter than the distance exists, so nothing is reported on either side."""
+    pytest.importorskip("sisyphus_qec")
+    doc = _doc(L)
+    (refuted, w, wit, steps), note = gc._sisyphus_code_refute(doc, _write(tmp_path, doc), seed=1, seconds=2)
+    assert not refuted and wit is None and steps > 0
+    assert w is None or w >= L
+    assert note["sides"] == ["X", "Z"] and note["rejected"] == 0
+
+
+def test_proposer_does_not_search_where_it_cannot(tmp_path):
+    """A side whose opposite checks are missing, or a claim of 1, is answered without a search.
+
+    Sisyphus 0.2.1 raises on a kernel matrix without rows, which is what a
+    distance-1 entry with one empty check matrix hands it.
+    """
+    pytest.importorskip("sisyphus_qec")
+    import sisyphus_propose as SP
+
+    doc = _doc(10)
+    rec = SP.propose_code(_write(tmp_path, doc), "X", 1, 5, 0)
+    assert rec["lightest"] is None and rec["witness"] is None and rec["steps"] == 0
+    doc["checks"]["Z"] = []
+    rec = SP.propose_code(_write(tmp_path, doc), "X", 10, 5, 0)
+    assert rec["lightest"] is None and rec["steps"] == 0 and rec["side"] == "X" and rec["n"] == N
+
+
+# --- the wiring in main() ---------------------------------------------------
+
+
+def _git(root, *args):
+    subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True)
+
+
+def _gate(tmp_path, monkeypatch, doc, propose, cache=None, fold=False):
+    """Drive main() over one new entry with a stand-in proposer and a counted, silent battery.
+
+    Returns (exit code, the battery calls, the gate block of the receipt,
+    the receipt's verdict). The board passes and the receipt builder are
+    replaced, since neither is what is under test and the first walks the
+    committed board. The orbit-fold stage is silenced unless `fold` is set:
+    it finds the torus's lightest logicals by itself.
+    """
+    root = tmp_path / "repo"
+    (root / "codes").mkdir(parents=True)
+    _git(tmp_path, "init", "-q", str(root))
+    _git(root, "config", "user.email", "t@example.com")
+    _git(root, "config", "user.name", "t")
+    (root / "README.md").write_text("base\n")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "base")
+    base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    path = os.path.join("codes", f"{doc['n']}-{doc['k']}-{doc['distance']['d']}.json")
+    (root / path).write_text(json.dumps(doc))
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "add the code")
+
+    battery = []
+
+    def ris(doc, **kw):
+        battery.append("RIS")
+        return False, None, None, kw.get("trials", 0)
+
+    def fast(doc, seed, trials, max_seconds=None):
+        battery.append("RIS-fast")
+        return False, None, None, trials
+
+    receipts = []
+    if not fold:
+        monkeypatch.setattr(gc.H, "orbit_fold_refute", lambda doc, **kw: (False, None, None, 0))
+    monkeypatch.setattr(gc.H, "refute_check", ris)
+    monkeypatch.setattr(gc, "_fast_refute", fast)
+    monkeypatch.setattr(gc, "_sisyphus_propose", propose)
+    monkeypatch.setattr(gc, "validate_candidate", lambda doc, **kw: {"passed": True, "gates": {"verify": {"ok": True}}})
+    monkeypatch.setattr(gc, "make_receipt", lambda doc, p, verdict, gate=None, **kw: {"gate": gate, "verdict": verdict})
+    monkeypatch.setattr(gc, "write_receipt", lambda receipt, directory, slug: receipts.append(receipt))
+    argv = [base, path, "--code-root", str(root), "--seed", "7", "--receipt-dir", str(tmp_path / "receipts")]
+    if cache:
+        argv += ["--search-cache", cache]
+    rc = gc.main(argv)
+    assert len(receipts) == 1
+    return rc, battery, receipts[0]["gate"], receipts[0]["verdict"]
+
+
+def test_main_hit_settles_the_verdict_and_skips_the_battery(tmp_path, monkeypatch, capsys):
+    """A validated hit refutes the entry at stage 1c and no RIS trial is spent."""
+    x = _toric()[2]["X"]
+    calls = []
+    rc, battery, gate, verdict = _gate(
+        tmp_path, monkeypatch, _doc(10), _proposer({"X": {"lightest": L, "witness": x}}, calls)
+    )
+    out = capsys.readouterr().out
+    assert rc == 1 and battery == []
+    assert f"REFUTED  codes/{N}-2-10.json [sisyphus]: weight-{L} logical < claimed distance 10" in out
+    assert gate["refuted"] and gate["short_circuited_by"] == "sisyphus"
+    # stage 0 proposes words on a torus and misses; nothing runs after the hit
+    assert gate["methods"][-1] == "sisyphus" and not any(m.startswith("RIS") for m in gate["methods"])
+    assert gate["trials"] == 0 and gate["seeds"] == [] and gate["fast_trials"] == 0
+    assert gate["sisyphus"]["sides"] == ["X"] and gate["sisyphus"]["failed"] is None
+    assert not verdict["passed"] and verdict["gates"]["refute"]["refuted"]
+    assert calls[0][3] == 7 + 17, "the stage draws its seed from the run's seed"
+
+
+def test_main_earlier_hit_means_the_search_is_not_started(tmp_path, monkeypatch):
+    """A structural stage that already refuted the entry leaves nothing for this one to do."""
+    rc, battery, gate, _ = _gate(tmp_path, monkeypatch, _doc(10), _boom, fold=True)
+    assert rc == 1 and battery == []
+    assert gate["refuted"] and gate["short_circuited_by"] in ("orbit-fold", "circulant-GB")
+    assert "sisyphus" not in gate["methods"]
+    assert gate["sisyphus"] == {"sides": [], "failed": None}
+
+
+def test_main_miss_still_pays_the_battery(tmp_path, monkeypatch, capsys):
+    """A miss proves nothing: the battery runs unchanged after it, and the entry can pass."""
+    rc, battery, gate, verdict = _gate(tmp_path, monkeypatch, _doc(L), _proposer({}))
+    out = capsys.readouterr().out
+    assert rc == 0 and "RIS" in battery
+    assert "sisyphus x 2 sides @ <=16s + " in out and "no logical lighter than 8" in out
+    assert not gate["refuted"] and gate["short_circuited_by"] is None
+    assert gate["methods"].index("sisyphus") < gate["methods"].index("RIS#0"), "the stage comes before the battery"
+    assert gate["seeds"] and gate["trials"] > 0
+    assert gate["sisyphus"]["sides"] == ["X", "Z"] and gate["sisyphus"]["seconds_per_side"] == 16.0
+    assert gate["sisyphus"]["steps"] == 200 and gate["sisyphus"]["failed"] is None
+    assert verdict["passed"]
+
+
+def test_main_rejected_proposal_does_not_refute(tmp_path, monkeypatch):
+    """A proposal the pinned check rejects leaves the verdict to the battery, and the receipt counts it."""
+    rc, battery, gate, _ = _gate(tmp_path, monkeypatch, _doc(10), _proposer({"X": {"lightest": 2, "witness": [0, 1]}}))
+    assert rc == 0 and "RIS" in battery
+    assert not gate["refuted"] and gate["sisyphus"]["rejected"] == 1
+
+
+def test_main_fails_closed_when_the_search_cannot_run(tmp_path, monkeypatch, capsys):
+    """The entry fails, the battery is not spent on it, and nothing is left in the search cache."""
+
+    def broken(*a, **kw):
+        raise RuntimeError("sisyphus search exited 1: some failure")
+
+    cache = str(tmp_path / "searchcache")
+    rc, battery, gate, verdict = _gate(tmp_path, monkeypatch, _doc(L), broken, cache=cache)
+    out = capsys.readouterr().out
+    assert rc == 1 and battery == []
+    assert f"FAIL     codes/{N}-2-{L}.json [sisyphus]" in out and "failing closed" in out
+    assert "some failure" in out and "ok       " not in out
+    assert not gate["refuted"] and gate["sisyphus"]["failed"] == "RuntimeError: sisyphus search exited 1: some failure"
+    assert "sisyphus" not in gate["methods"]
+    assert gate["seeds"] == [] and gate["trials"] == 0, "the receipt must not list a battery that did not run"
+    assert not verdict["passed"]
+    assert [f for _, _, fs in os.walk(cache) for f in fs] == []
+
+
+def test_main_leaves_a_small_code_to_the_battery(tmp_path, monkeypatch):
+    """Under the qubit threshold the stage is not run and the receipt says so."""
+    rc, battery, gate, _ = _gate(tmp_path, monkeypatch, _doc(4, size=4), _boom)
+    assert rc == 0 and "RIS" in battery
+    assert "sisyphus" not in gate["methods"]
+    assert gate["sisyphus"]["sides"] == [] and gate["sisyphus"]["failed"] is None

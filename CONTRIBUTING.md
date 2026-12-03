@@ -266,6 +266,17 @@ the detector does not see, running `verify/heuristic_distance.py` with
 `pynauty` installed (the `research` extra) adds the full Tanner-graph
 automorphism group; the CI gate runs without it.
 
+After the fold and before the random search, a CSS code of 100 qubits or more
+is searched a second way, by Sisyphus (`sisyphus-qec`, pinned in
+`pyproject.toml`): information-set decoding with learned column scores, run
+on each side for 2 s per unit of the claimed `d`, between 5 s and 120 s. In
+the audit of 2026-12-02 (`research/audits/README.md`) that budget found a
+lighter logical on 41% of the 241 entries corrected since 2026-10-01 that the
+structural passes do not refute. A find is re-checked on the submitted
+matrices before it counts, and a miss proves nothing: the random search still
+runs after it. `./qldpc gate` runs this search too; `./qldpc submit`'s own
+structural pre-check does not.
+
 Public CI also enforces resource limits before dense verifier matrices are
 allocated. A submission is admissible when all of these hold:
 

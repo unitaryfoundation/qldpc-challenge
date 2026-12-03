@@ -36,6 +36,15 @@ a seed; like stages 1 and 1b, only a proposal the pinned python stack
 confirms counts, a validated hit settles the verdict, and a miss proves
 nothing.
 
+Stage 1c (audit of 2026-12-02) is a second searcher on the code distance:
+Sisyphus (sisyphus_propose.py --code-side, in its own process), run on each
+side of a CSS code of SISYPHUS_CODE_MIN_N qubits or more for a time that
+grows with the claimed d (_sisyphus_code_seconds). It comes after the three
+structural stages and before the RIS battery. Only a proposal the pinned
+python stack confirms counts and a validated hit settles the verdict; a
+miss proves nothing and the battery runs as before. If the search cannot
+run, the entry fails closed, as in the circuit tier.
+
 The gate prices the DIFF, not just the code (issue #654): each changed file
 is classified against its base-revision counterpart, because what changed
 determines what could newly be over-claimed. A layout-only diff (checks and
@@ -688,11 +697,15 @@ def _kill_group(proc):
         proc.wait()
 
 
-def _sisyphus_propose(stim_path, claim, seconds, seed):
+def _sisyphus_propose(path, claim, seconds, seed, code_side=None):
     """Run the Sisyphus proposer on one memory circuit and return its record.
 
+    With code_side ("X" or "Z"), path is a CSS code document instead and the
+    proposer searches that side of it for a logical lighter than claim.
+
     The record is sisyphus_propose's: `lightest` (None when it found no fault
-    set), `witness` (error indices of the flattened DEM), and the run's own
+    set), `witness` (error indices of the flattened DEM, or qubit indices
+    for a code side), and the run's own
     figures. Raises RuntimeError when the search cannot be run or does not
     answer: the package is missing, the process exits non-zero, it outlives
     seconds + SISYPHUS_GRACE (the whole process group is then killed, worker
@@ -704,7 +717,7 @@ def _sisyphus_propose(stim_path, claim, seconds, seed):
     cmd = [
         sys.executable,
         SISYPHUS_SCRIPT,
-        stim_path,
+        path,
         "--below",
         str(int(claim)),
         "--seconds",
@@ -712,6 +725,8 @@ def _sisyphus_propose(stim_path, claim, seconds, seed):
         "--seed",
         str(int(seed)),
     ]
+    if code_side is not None:
+        cmd += ["--code-side", code_side]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
     try:
         out, err = proc.communicate(timeout=float(seconds) + SISYPHUS_GRACE)
@@ -1000,6 +1015,111 @@ def _structural_refute(doc, seed, trials):
     if not valid:
         return False, None, None, trials
     return True, w, sorted(int(q) for q in support), trials
+
+
+# Sisyphus on the code distance (stage 1c): the proposer of the circuit tier,
+# run on one side of the code at a time (sisyphus_propose.py --code-side).
+#
+# What it may decide: nothing, as in the circuit tier. It proposes a support;
+# _sisyphus_code_refute counts it only if _validated_logical confirms, on the
+# submitted matrices, a nontrivial logical of exactly that weight below the
+# claim. A wrong proposal is dropped, so the stage can miss a refutation and
+# cannot invent one. A validated hit settles the verdict and skips the RIS
+# battery, like a hit of stages 0, 1 and 1b; a miss proves nothing and the
+# battery runs unchanged.
+#
+# What the budget rests on: research/audits/sisyphus_code_recall-2026-12-02.json
+# and the two sisyphus_code_sweep-2026-12-02 records beside it (Sisyphus
+# 0.2.1, 4 workers, four-thread shares of one machine; read in
+# research/audits/README.md). The recall record holds the 324 corrections
+# since 2026-10-01 that took an entry's d down, each searched below its old d
+# for 120 s per side on five seeds. Stages 0 to 1b refute 83 of those old
+# entries. Of the other 241, this rule (SISYPHUS_CODE_SECONDS_PER_WEIGHT
+# seconds per unit of the claimed d on each side, between the minimum and the
+# maximum) catches 91 to 109 depending on the seed, 41.0% on average; half of
+# the catching runs had their logical within 11.4 s. On a one-in-four sample
+# of the 241 (61 entries) the RIS battery at its deep budget refuted 3, one
+# of which no seed of this search caught, so the battery is left as it is.
+# The time is what matters, not the number of seeds. Scored from the times
+# the record keeps for each seed, two seeds of half the time each, or four
+# of a quarter, catch the same share to within a point (41.7% and 41.2%),
+# and two seeds of the full time catch 48.5%. One seed at the audited rule
+# is the simplest stage with that yield.
+#
+# Above a claimed d of about 40 the search reaches the claimed weight itself
+# on fewer than one side in five (49 of 273 sides at 40 to 59, 10 of 229 from
+# 60), so surviving it proves nothing there.
+#
+# Below SISYPHUS_CODE_MIN_N qubits the stage does not run. Every one of the
+# 324 corrected entries has 250 qubits or more, and the sweep found no logical
+# below d on any of the 2,063 CSS entries under 250. 100 leaves a margin
+# under the smallest code the stage has been seen to matter on, at a mean of
+# 41 s per entry between 100 and 249 qubits.
+#
+# Cost in the sweep of the 3,718 CSS entries: a median of 75 s and at most
+# 243 s per entry from 250 qubits, 0.18 GB of memory at most, set-up under
+# half a second once the kernels are compiled. A first call on a machine
+# compiles them, which SISYPHUS_GRACE covers as it does for the circuit tier.
+SISYPHUS_CODE_SECONDS_PER_WEIGHT = 2.0
+SISYPHUS_CODE_MIN_SECONDS = 5.0
+SISYPHUS_CODE_MAX_SECONDS = 120.0
+SISYPHUS_CODE_MIN_N = 100
+
+
+def _sisyphus_code_seconds(d):
+    """Return the Sisyphus search limit, in seconds per side, for a claimed distance d."""
+    return min(SISYPHUS_CODE_MAX_SECONDS, max(SISYPHUS_CODE_MIN_SECONDS, SISYPHUS_CODE_SECONDS_PER_WEIGHT * d))
+
+
+def _sisyphus_code_refute(doc, doc_path, seed, seconds=None):
+    """Search each side of a CSS code with Sisyphus for a logical lighter than the claimed d (stage 1c).
+
+    The search is bounded in time (see the comment above
+    _sisyphus_code_seconds). X is searched first, and Z only if X gave no
+    validated hit.
+
+    Returns (result, note). result is the refute_check tuple (refuted,
+    lightest, witness, steps); a find counts only after _validated_logical
+    confirms it. note is the receipt's record of the stage: the sides
+    searched, the limit per side, the search time and steps spent, the
+    package version, and how many proposals below the claim were rejected.
+    note["sides"] is empty when the stage does not apply: a stabilizer
+    (non-CSS) code, fewer than SISYPHUS_CODE_MIN_N qubits, or a claim of 1.
+
+    seconds overrides the limit per side and is for tests. Raises
+    RuntimeError when the search could not run or did not answer
+    (_sisyphus_propose); the caller fails closed.
+    """
+    n = int(doc["n"])
+    claimed = int(doc["distance"]["d"])
+    note = {"sides": [], "seconds_per_side": 0.0, "search_seconds": 0.0, "steps": 0, "version": None, "rejected": 0}
+    if is_stabilizer(doc) or n < SISYPHUS_CODE_MIN_N or claimed <= 1:
+        return (False, None, None, 0), note
+    limit = _sisyphus_code_seconds(claimed) if seconds is None else float(seconds)
+    note["seconds_per_side"] = limit
+    HX = H._matrix(doc["checks"]["X"], n)
+    HZ = H._matrix(doc["checks"]["Z"], n)
+
+    def number(x):
+        return x if isinstance(x, (int, float)) and not isinstance(x, bool) else 0
+
+    lightest = None
+    for side in ("X", "Z"):
+        rec = _sisyphus_propose(doc_path, claimed, limit, seed, code_side=side)
+        note["sides"].append(side)
+        note["steps"] += int(number(rec.get("steps")))
+        note["search_seconds"] = round(note["search_seconds"] + float(number(rec.get("search_seconds"))), 3)
+        note["version"] = rec.get("version")
+        w, wit = rec["lightest"], rec["witness"]
+        if w is None:
+            continue
+        if w < claimed:
+            if wit and all(0 <= q < n for q in wit) and _validated_logical(HX, HZ, n, w, side, wit):
+                return (True, w, sorted(wit), note["steps"]), note
+            note["rejected"] += 1
+            continue
+        lightest = w if lightest is None else min(lightest, w)
+    return (False, lightest, None, note["steps"]), note
 
 
 def main(argv):
@@ -1338,9 +1458,32 @@ def main(argv):
                 fold_refuted = fres[0]
             else:
                 fold_trials = 0
-        settled = stab_refuted or struct_refuted or fold_refuted
+
+        # STAGE 1c -- Sisyphus on the code distance (audit of 2026-12-02; see
+        # the comment above _sisyphus_code_seconds). A second searcher, run in
+        # its own process on each side for a time that grows with the claimed
+        # d. Same soundness terms as the stages above: a proposal counts only
+        # after the pinned python stack confirms it on the submitted matrices,
+        # a validated hit settles the verdict, and a miss proves nothing, so
+        # the battery below runs unchanged after one. FAILS CLOSED like the
+        # circuit tier's use of the same proposer: if the search cannot run or
+        # does not answer, the entry fails and the battery is not spent on it.
+        sis_refuted = False
+        sis_failed = None
+        sis_note = None
+        if not (stab_refuted or struct_refuted or fold_refuted) and cached is None:
+            try:
+                sis_res, sis_note = _sisyphus_code_refute(doc, p, seed + 17)
+            except Exception as e:
+                sis_failed = f"{type(e).__name__}: {e}"
+            else:
+                if sis_note["sides"]:
+                    results["sisyphus"] = sis_res
+                    sis_refuted = sis_res[0]
+        sis_ran = bool(sis_note and sis_note["sides"])
+        settled = stab_refuted or struct_refuted or fold_refuted or sis_refuted
         ftrials = ftarget = 0
-        if not settled and cached is None:
+        if not settled and cached is None and not sis_failed:
             # two independent mechanisms; a hit from EITHER (any seed) refutes.
             # fold_trials=0: stage 1b already ran the fold at a larger budget.
             for si, s in enumerate(seeds):
@@ -1386,6 +1529,16 @@ def main(argv):
             )
             if struct_trials:
                 tag = f"circulant-GB x {struct_trials} + " + tag
+        elif sis_refuted:
+            tag = (
+                f"sisyphus x {len(sis_note['sides'])} side(s) @ <={sis_note['seconds_per_side']:.0f}s "
+                f"(refuted at stage 1c; the general battery cannot change a "
+                f"validated refutation and was skipped)"
+            )
+            if fold_searched:
+                tag = f"orbit-fold x {fold_searched} @ {fold_trials} + " + tag
+            if struct_trials:
+                tag = f"circulant-GB x {struct_trials} + " + tag
         else:
             fast_tag = ""
             if ftrials:
@@ -1400,6 +1553,8 @@ def main(argv):
             # The structural pass is priced on BOTH paths (it is cheap and does
             # not depend on record status), so its tag is appended outside the
             # deep/standard branch -- a standard-path run must still show it ran.
+            if sis_ran:
+                tag = f"sisyphus x {len(sis_note['sides'])} sides @ <={sis_note['seconds_per_side']:.0f}s + " + tag
             if fold_searched:
                 tag = f"orbit-fold x {fold_searched} @ {fold_trials} + " + tag
             if struct_trials:
@@ -1412,9 +1567,11 @@ def main(argv):
         gate = {
             "refuted": bool(hits or circ_hits),
             "seed": seed,
-            "seeds": [] if settled else seeds,
-            "trials": 0 if settled else trials,
-            "budget_seconds": 0.0 if settled else budget,
+            # Empty when the battery did not run: an early stage settled the
+            # verdict, or the Sisyphus stage could not run and the entry failed.
+            "seeds": [] if settled or sis_failed else seeds,
+            "trials": 0 if settled or sis_failed else trials,
+            "budget_seconds": 0.0 if settled or sis_failed else budget,
             "deep": deep,
             # Trials the fast pass actually completed; equal to fast_target
             # unless the wall-clock cap (fast_seconds) ended it first.
@@ -1429,6 +1586,12 @@ def main(argv):
             # Candidate words the stabilizer-word stage proposed (0: the code
             # is not a deleted-qubit code, nothing ran).
             "stabilizer_words": stab_words,
+            # The Sisyphus stage: the sides it searched (none: the stage does
+            # not apply to this entry, or an earlier stage settled it), its
+            # limit per side, the search time and steps it spent, the package
+            # version, proposals below the claim that validation rejected, and
+            # why it could not run when it could not.
+            "sisyphus": dict(sis_note or {"sides": []}, failed=sis_failed),
             # Names the mechanism that ended the run early, so a receipt with a
             # short method list is self-explaining rather than looking truncated.
             "short_circuited_by": (
@@ -1438,6 +1601,8 @@ def main(argv):
                 if struct_refuted
                 else "orbit-fold"
                 if fold_refuted
+                else "sisyphus"
+                if sis_refuted
                 else None
             ),
             "methods": list(results),
@@ -1456,7 +1621,9 @@ def main(argv):
                 f" (seed {gate.get('seed')}, witness re-checked); "
                 f"diff: {cls}"
             )
-        elif search_cache:
+        elif search_cache and not sis_failed:
+            # A run the Sisyphus stage could not finish did not complete its
+            # search, so it leaves nothing for a later run to take.
             RC.store(search_cache, doc_bytes, gate, hits, deep=deep, accelerated=GF is not None, head_sha=head_sha)
         if "circuit" in doc:
             gate["circuit"] = {
@@ -1478,7 +1645,9 @@ def main(argv):
                 "seed": gate.get("seed", seed),
                 "detail": "distance gate recorded by gate_changed.py",
             }
-            verdict["passed"] = bool(verdict.get("passed") and not hits and not circ_hits and not circ_failed)
+            verdict["passed"] = bool(
+                verdict.get("passed") and not hits and not circ_hits and not circ_failed and not sis_failed
+            )
             slug = os.path.splitext(os.path.basename(f))[0]
             receipt = make_receipt(
                 doc,
@@ -1499,6 +1668,13 @@ def main(argv):
                     f"REFUTED  {f} [{m}]: weight-{dh} logical < claimed distance "
                     f"{doc['distance']['d']}\n         witness = {wit}"
                 )
+        elif sis_failed:
+            failed += 1
+            print(
+                f"FAIL     {f} [sisyphus]: gate could not run the code-level "
+                f"Sisyphus search ({sis_failed}); failing closed -- the RIS "
+                f"battery was not run; manual review required"
+            )
         else:
             print(f"ok       {f} ({tag}): no logical lighter than {doc['distance']['d']}")
         if circ_failed:
