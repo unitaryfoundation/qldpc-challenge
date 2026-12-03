@@ -1,0 +1,33 @@
+{
+ "name": "[[128,20,12]] weight-8 non-abelian 2BGA CSS code over (C8 : C2) : C4",
+ "d": 12,
+ "d_exact": true,
+ "d_lower": 12,
+ "solver": "exhaustive connected-cluster branch-and-bound (certify_w6_cluster.c, sha256 783153c64a0a..., github.com/omar7550/low-weight-qldpc-frontier @ d1b3e48c0d110f8650ec371128688cb2c16b0ad6, src/certify_w6_cluster.c; certificate data/certificates/w8_exact_distances.json)",
+ "encoding": "iterative-deepening connected-cluster branch-and-bound through unsatisfied checks of the constraining matrix (H_X for Z-logicals, H_Z for X-logicals), run completely through weights 1..11 on both sectors in two modes: 8 verified automorphism orbits (sym_mode 1) and no symmetry (sym_mode 0, every qubit a root)",
+ "symmetry": false,
+ "logical_classes": 20,
+ "sides": {
+  "X": {
+   "value": 12,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.278,
+   "proved_min": 12,
+   "note": "no nontrivial X-logical of weight <= 11: certify_w6_cluster sym_mode 1 2016593 total / 2007385 exhausted nodes (0.032 s, 4 threads); sym_mode 0 17768438 total / 17715855 exhausted nodes (0.246 s, 4 threads)"
+  },
+  "Z": {
+   "value": 12,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.245,
+   "proved_min": 12,
+   "note": "no nontrivial Z-logical of weight <= 11: certify_w6_cluster sym_mode 1 2107871 total / 2046076 exhausted nodes (0.031 s, 4 threads); sym_mode 0 15695710 total / 15598609 exhausted nodes (0.214 s, 4 threads)"
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "4103e81d9a8a471a32180a145c64fb904ca8344c96c79ac1fc500bac36f812be",
+  "note": "certify_w6_cluster.c (sym_mode 1 and symmetry-free sym_mode 0) finds no nontrivial logical of weight <= 11 on either side (d_X = d_Z = 12). Source, certificate, and verify.py: github.com/omar7550/low-weight-qldpc-frontier @ d1b3e48c0d110f8650ec371128688cb2c16b0ad6 (code_id new_128_20_12). No replayable proof object."
+ }
+}
