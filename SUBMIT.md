@@ -35,6 +35,12 @@ Dry runs and staging only: `--fast-trials 0` skips the accelerator tightening, s
 ./qldpc submit code.npz --authors @yourhandle --fast-trials 0 --dry-run --json
 ```
 
+Pre-validated candidates: `--no-deep` runs no distance search of its own. The witnesses are the draft's, and the depth behind the claim is what their `witness_provenance` records, so every side must carry `survived_samples` at or above 1,000,000 (the floor `research/kit/promote.py` reuses a witness at; `--min-fast-trials` lowers it knowingly). A draft that records no survival depth is refused rather than filed thin. The verifier's own refutation still runs, and the PR body says the claim rests on the draft's ladder. `submit-batch` takes the same two flags.
+
+```bash
+./qldpc submit research/candidates/<run>/<n>-<k>-<d>.json --authors @yourhandle --no-deep --json
+```
+
 ## Performance notes
 
 - First run on a fresh worktree loads the board (about five minutes on a laptop, about four seconds warm; `submit-batch` loads it once for the whole batch). The
