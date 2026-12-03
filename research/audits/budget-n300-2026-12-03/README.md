@@ -35,11 +35,20 @@ campaign continues in the background and this file is updated as runs land.
 
 First result: `288-4-20` over-claim (claims 20 &rarr; 21, seed 0) — refuted on
 both bases inside the RIS pass (lightest 20 vs claimed 21), 2,353 s wall.
-The RIS draws did not reach the pilot's 17/16 witness in this seed; the
-true-claim run (claims 20, RIS then Sisyphus) is the one that answers
-whether the committed claim is caught at the new budget. The d &le; 4
-over-claim evidence cited in the PR body is the review's own measurement on
-#8170 (252-84-4 and 234-52-4, from the committed heads of #8153 and #8148):
-6 of 6 runs refuted on both bases inside the RIS pass, 28-40 s, and both
-entries pass at the true claim with Sisyphus running its full 60 s per
-basis.
+Second result: `288-4-20` true-claim (claims 20/20, seed 0) — refuted on both
+bases (lightest 17 X / 17 Z vs claimed 20), 2,151 s wall; the committed
+clamp claim does not survive the scaled budget.
+
+`witness.json` holds the witness-persisting re-run that backs the
+`circuits/288-4-20` re-stage (d_circ 20/20 &rarr; 17/17, witnesses found by
+`witness_search.py` — the gate's own `_circuit_refute` at exactly the
+merged budget, seed 0, on the committed circuit, each find confirmed by
+`witness_errors`). The pilot's Z-side find of 16
+(`pilot-n-cap-2026-12-02/full-gates.jsonl`) was not witness-persisted; a
+CI find of 16 re-stages that basis again.
+
+The d &le; 4 over-claim evidence cited in the PR body is the review's own
+measurement on #8170 (252-84-4 and 234-52-4, from the committed heads of
+#8153 and #8148): 6 of 6 runs refuted on both bases inside the RIS pass,
+28-40 s, and both entries pass at the true claim with Sisyphus running its
+full 60 s per basis.
