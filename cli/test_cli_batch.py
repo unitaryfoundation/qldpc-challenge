@@ -633,10 +633,13 @@ def _loaded(tmp_path, *slugs):
 
 
 def test_a_wl_match_the_audit_separates_is_not_a_duplicate(tmp_path):
-    """320-80-10 and 320-80-13 are distinct CPM-PP codes with one WL signature; the
-    batch once dropped whichever came second as a duplicate of the first, which
-    on the day was the dominator (issue #7689). Now the audit separates them and
-    both stay live, in either order, for the frontier pass to judge."""
+    """The batch keeps two distinct CPM-PP codes that share one WL signature.
+
+    320-80-10 and 320-80-13 are distinct; the batch once dropped whichever
+    came second as a duplicate of the first, which on the day was the
+    dominator (issue #7689). Now the audit separates them and both stay
+    live, in either order, for the frontier pass to judge.
+    """
     for order in (("320-80-10", "320-80-13"), ("320-80-13", "320-80-10")):
         loaded = _loaded(tmp_path, *order)
         a, b = loaded[0][1], loaded[1][1]

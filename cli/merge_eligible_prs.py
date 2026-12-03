@@ -158,7 +158,7 @@ def too_many_codes_reason(code_paths: list[str]) -> str | None:
 
 
 def is_first_layout_addition(repo: str, path: str, head_sha: str, base: str) -> bool:
-    """True when path changes only by adding a first locality block."""
+    """Report whether path changes only by adding a first locality block."""
     try:
         base_doc = _cached_read_code_document(repo, path, base)
         head_doc = _cached_read_code_document(repo, path, head_sha)
