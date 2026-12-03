@@ -1,0 +1,33 @@
+{
+ "name": "[[896,114,18]] weight-6 abelian pair-partition group-lift CSS code (C_28 x C_2)",
+ "d": 18,
+ "d_exact": true,
+ "d_lower": 18,
+ "solver": "exhaustive connected-cluster branch-and-bound (C11 prover, 16 verified left-translation orbits, 3 threads); independently cross-checked with exactB.c (sha256 e793e5b34eb60098..., https://github.com/TimoKellerMath/quantum-error-correction @ 2a15e549f6f49b58a0dbcfe34f32d3c05534be18, two-block-and-amplified-codes/src/exactB.c, MIT license)",
+ "encoding": "iterative-deepening connected-cluster branch-and-bound through unsatisfied checks of the constraining matrix (H_X for Z-logicals, H_Z for X-logicals), run completely through weights 1..17 on both sectors using the 16 verified left-translation orbits; cross-checked by exactB.c in translations mode at W = 17 and W = 18",
+ "symmetry": true,
+ "logical_classes": 114,
+ "sides": {
+  "X": {
+   "value": 18,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.633,
+   "proved_min": 18,
+   "note": "no nontrivial X-logical of weight <= 17: C11 connected-cluster prover (16 translation orbits, 3 threads) 14737296 total / 14735995 exhausted nodes (0.633 s); exactB.c translations mode W=17 found=none (parity, searched=16) (882767 nodes) and W=18 found=yes (16068 nodes)"
+  },
+  "Z": {
+   "value": 18,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.635,
+   "proved_min": 18,
+   "note": "no nontrivial Z-logical of weight <= 17: C11 connected-cluster prover (16 translation orbits, 3 threads) 14696609 total / 14642528 exhausted nodes (0.635 s); exactB.c translations mode W=17 found=none (parity, searched=16) (976510 nodes) and W=18 found=yes (97558 nodes)"
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "c2e517ca0cdea0e2b273f980e2b0ebad7f3ce40811f18f446106b2f29882b8f1",
+  "note": "C11 connected-cluster prover (16 verified left-translation orbits) and independent exactB.c (https://github.com/TimoKellerMath/quantum-error-correction @ 2a15e549f6f4, two-block-and-amplified-codes/src/exactB.c) both find no nontrivial logical of weight <= 17 on either side (d_X = d_Z = 18). GAP SmallGroup(56,8) order relabeled block-wise to canonical C_28 x C_2 order. No replayable proof object."
+ }
+}
