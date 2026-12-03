@@ -1,10 +1,16 @@
-"""Over-claim / true-claim runs of the circuit gate at the proposed budget
+"""Over-claim / true-claim runs of the circuit gate at the proposed budget.
+
 (CIRCUIT_SECONDS=600, SISYPHUS_MAX_SECONDS=300), on committed backfill
 circuits. Mirrors the production gate: _circuit_refute with in-process
 constant patches, 1 python seed per run (the accelerator battery's shape).
 Appends one JSON line per (entry, mode, seed) to results.jsonl.
 """
-import json, os, sys, time, traceback
+
+import json
+import os
+import sys
+import time
+import traceback
 
 sys.path.insert(0, "/home/mathys/github/qldpc-challenge/verify")
 import gate_changed as gc
@@ -41,15 +47,18 @@ def run(slug, mode, seed):
         for side in ("X", "Z"):
             doc["circuit"]["d_circ"][side]["value"] += 1
     t0 = time.time()
-    rec = {"slug": slug, "mode": mode, "seed": seed,
-           "claims": {s: doc["circuit"]["d_circ"][s]["value"] for s in ("X", "Z")},
-           "budget": {"circuit_seconds": gc.CIRCUIT_SECONDS, "sisyphus_max": gc.SISYPHUS_MAX_SECONDS}}
+    rec = {
+        "slug": slug,
+        "mode": mode,
+        "seed": seed,
+        "claims": {s: doc["circuit"]["d_circ"][s]["value"] for s in ("X", "Z")},
+        "budget": {"circuit_seconds": gc.CIRCUIT_SECONDS, "sisyphus_max": gc.SISYPHUS_MAX_SECONDS},
+    }
     try:
         hits, notes = gc._circuit_refute(doc, d, seed)
         rec.update(outcome="ok", hits={k: [v[0], v[2]] for k, v in hits.items()}, notes=notes)
     except Exception as e:
-        rec.update(outcome="raised", error=f"{type(e).__name__}: {e}",
-                   trace=traceback.format_exc(limit=3))
+        rec.update(outcome="raised", error=f"{type(e).__name__}: {e}", trace=traceback.format_exc(limit=3))
     rec["wall_seconds"] = round(time.time() - t0, 1)
     with open(OUT, "a") as f:
         f.write(json.dumps(rec) + "\n")
