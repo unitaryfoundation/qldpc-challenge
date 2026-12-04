@@ -761,3 +761,70 @@ sides recorded as exact were skipped), with seed 0.
 - 26 searches failed, all on entries with `d` of 1 where the other side has
   no checks, so the matrix the logical must be orthogonal to has no rows and
   the package raises. A gate stage would have to skip such a side.
+
+### The over-claims RIS stopped at the pull request (2026-12-03)
+
+The recall set above holds only entries that passed the gate, so it could not
+say what the search might replace. This second set is the other half: every
+CSS document that a random-information-set stage of the gate refuted in a
+pull-request run of the verify workflow whose log GitHub still kept on
+2026-12-03 (the logs before 2026-09-05 had expired). Each `REFUTED` line of
+those logs gives the entry, the stage and the witness; the document is the
+entry's file at the head commit of that run. A document counts once however
+many runs refuted it, and every witness was checked again with
+`heuristic_distance._valid_logical` on the document's own matrices before
+anything was run. That leaves 215 documents of 189 codes, with 209 to 996
+qubits and a claimed `d` of 12 to 117. RIS-fast alone refuted 142 of them at
+the time and the python RIS seed 73. The 20 stabilizer (non-CSS) documents
+in the same logs are left out, since the search does not run on them.
+
+`sisyphus_code_pr_refutations-2026-12-03.json` is the `recall` record of that
+set: both sides of each document searched below its claimed `d` for 120 s on
+seeds 0 to 4, and the gate's three structural stages run once (the log does
+not say which side a witness was on; it was on X for 124 documents, Z for 89
+and valid on both for 2). An event's `commit`, `pr` and `old_path` name the
+document; its `ci_hits` are the weights the RIS stages reported at the time.
+The runs used the repository at 9cbd4118a on one `n2d-standard-64` with the
+arrangement of the 2026-12-02 runs, as 32 shards, 1.4 hours in all. The
+record keeps, per run, what the summary reads; `report` on it prints the
+summary below.
+
+- The structural stages as they are today refute 83 of the 215 (the
+  stabilizer-word stage 34, the orbit-fold stage 49, the circulant stage
+  none). Both of those stages are newer than the oldest of the logs.
+- Of the 132 they leave, one run of the search under the rule refutes 121 to
+  125 depending on the seed, 93.0% on average: 116 on all five seeds, 12 on
+  one to four, 4 on none. Over all 215 it is 199 to 204 per seed.
+- The catching runs are fast: half of the 1,894 had their logical within
+  0.9 s and nine in ten within 46 s. Run as the gate runs it (X, then Z,
+  stopping at a catch), the stage spends a mean of 26.6 s on a document of
+  the 132.
+- All 73 documents the python RIS seed refuted at the time are refuted on
+  every seed of the search.
+- Among the 132, the share caught is lowest where the over-claim was
+  smallest: 78.9% of the 18 documents whose RIS witness was one below the
+  claim, against all 55 where it was six or more below.
+
+`sisyphus_code_pr_refutations-2026-12-03-battery.json` is the gate's battery
+on the 16 documents of the 132 that some seed of the search missed, at
+today's deep budget with three gate seeds each (the same machine, 1.4 hours).
+All 16 claim a `d` of 36 or more.
+
+- The python RIS seed refuted none of the 48 runs, in about 240 s each.
+- RIS-fast refuted 7 of the 48, and 10 of the 16 documents on none of its
+  three seeds, in 332 to 1,854 s per run. RIS-fast caught these 16 at least
+  once at the time, so most of those catches depended on the seed.
+- The search refuted the same 16 on 34 of its 80 runs.
+- Per pass over the 132, that makes RIS-fast after one seed of the search
+  worth 0.93 documents in expectation, and a second seed of the search 2.32
+  (for each document, the first seed's miss rate times the other stage's
+  catch rate).
+- One document, `429-56-59` at 6449d5e64a (claiming 48), was refuted by
+  RIS-fast on one seed of three and by no seed of the search.
+
+What this set cannot show: it is biased towards RIS, since a document is in
+it because RIS caught it, and it holds no document under 209 qubits, none
+claiming less than 12, and no stabilizer code. RIS-fast was not re-run on the
+116 documents every seed of the search catches. It does not stop at its first
+find, so the records do not say how many trials a catch needed, and a smaller
+RIS-fast budget could not be scored: only keeping the pass or replacing it.

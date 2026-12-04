@@ -115,6 +115,16 @@ Useful flags:
 - `--base-ref origin/main` start the submission branch from that ref and
   return to your current branch afterwards, so a loop of `--open-pr` runs
   from one checkout opens one independent PR per code;
+- `--no-deep` for a pre-validated candidate, a staged draft that already
+  carries its witnesses (issue #7570; the detail moved here from SUBMIT.md,
+  issue #7692): `submit` runs no distance search of its own. The witnesses
+  are the draft's, and the depth behind the claim is what their
+  `witness_provenance` records, so every side must carry `survived_samples`
+  at or above 1,000,000 (the floor `research/kit/promote.py` reuses a witness
+  at; `--min-fast-trials` lowers it knowingly). A draft that records no
+  survival depth is refused rather than filed thin. The verifier's own
+  refutation still runs, and the PR body says the claim rests on the draft's
+  ladder. `submit-batch` takes the same two flags;
 - `--anonymous` explicitly proceed without an `@handle` (the submission will
   not be bound to a GitHub account);
 - `--dry-run` build and verify without writing.
@@ -317,8 +327,13 @@ reaches: a deeper claim would pass unrefuted without ever being reached. The
 pass is also wall-clock capped at 90 minutes on its own (8M trials or 90
 minutes, whichever comes first), so a code at the blocklength cap still gets
 essentially the full target while the CI job stays bounded; the receipt's
-`fast_trials` records how many trials were actually searched. The cap is
-raise-only and rises as the tooling improves.
+`fast_trials` records how many trials were actually searched. A claim on a CSS
+code of 200 or more qubits with a claimed `d` of 12 or more does not get this
+pass, or the python RIS seeds, at the pull request: the gate's Sisyphus search
+is its general search there, run a second time on another seed for a frontier
+claim, and the receipt says so in `ris_replaced` (`SISYPHUS_ALONE_MIN_N` in
+`verify/gate_changed.py` has the evidence). The cap is raise-only and rises as
+the tooling improves.
 
 ## Correcting a distance already on the board
 

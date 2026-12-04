@@ -35,7 +35,7 @@ Dry runs and staging only: `--fast-trials 0` skips the accelerator tightening, s
 ./qldpc submit code.npz --authors @yourhandle --fast-trials 0 --dry-run --json
 ```
 
-Pre-validated candidates: `--no-deep` runs no distance search of its own. The witnesses are the draft's, and the depth behind the claim is what their `witness_provenance` records, so every side must carry `survived_samples` at or above 1,000,000 (the floor `research/kit/promote.py` reuses a witness at; `--min-fast-trials` lowers it knowingly). A draft that records no survival depth is refused rather than filed thin. The verifier's own refutation still runs, and the PR body says the claim rests on the draft's ladder. `submit-batch` takes the same two flags.
+Pre-validated candidates: `--no-deep` runs no distance search and files the draft's own witnesses. It refuses a draft whose sides do not each record `survived_samples` of at least 1,000,000 (CONTRIBUTING.md, "One command", has the detail and `--min-fast-trials`).
 
 ```bash
 ./qldpc submit research/candidates/<run>/<n>-<k>-<d>.json --authors @yourhandle --no-deep --json
@@ -55,9 +55,9 @@ Pre-validated candidates: `--no-deep` runs no distance search of its own. The wi
 
 Machine mode: always pass `--json`. Exit code 0 = success. On failure, `res.error` names the stage, the failed checks, and a `hint` with the exact rerun command; fix and rerun, do not parse prose.
 
-## Useful flags (all optional)
+## Flags
 
-- `--model "Claude Opus 4.8"` — exact model+version, or omit. Never write `"human"` unless a person did it.
+- `--model "Claude Opus 4.8"` — exact model+version; required to file (`--open-pr`, `submit-batch`). `"human"` only if a person did it.
 - `--harness "OpenCode agent harness"` — tooling, separate from model.
 - `--family bivariate-bicycle` — construction family tag.
 - `--construction "..."` — how it was built.
@@ -82,7 +82,7 @@ the shared flags, and with `--open-pr` files each one as its own PR from
 ./qldpc submit-batch research/candidates/<run>/*.json --authors @yourhandle --open-pr --json --summary-file batch.json
 ```
 
-The batch dedups inside itself and against the board, gates every survivor, keeps only board-advancing codes of distance at least 2 that are distinct in (n, k, d, w) and cell (issue #7564), files a distinct code whose (n, k, d) is taken under the next free suffix, ships a generated note for a candidate without one, and files one PR per code; a failed prose pre-flight names the offending file. The flags (`--jobs`, `--manifest`, `--note-dir`, `--against-open-prs`, `--keep-parameter-ties`, `--no-auto-slug`, `--no-stub-note`, `--no-trivial-cert`) and the record's statuses are in CONTRIBUTING.md, "Bulk submission playbook". Exit 0 when every candidate was filed, written, or dropped as a duplicate.
+The batch gates every survivor before it files any, keeps only board-advancing codes of distance at least 2 that are distinct in (n, k, d, w) and cell (issue #7564), files a distinct code whose (n, k, d) is taken under the next free suffix, and ships a generated note for a candidate without one; a failed prose pre-flight names the offending file. The flags (`--jobs`, `--manifest`, `--note-dir`, `--against-open-prs`, `--keep-parameter-ties`, `--no-auto-slug`, `--no-stub-note`, `--no-trivial-cert`) and the record's statuses and exit code are in CONTRIBUTING.md, "Bulk submission playbook".
 
 ## Before pushing
 
@@ -93,8 +93,7 @@ check to run before opening the PR is CI's own battery on your entry:
 ./qldpc gate codes/<slug>.json          # verify/gate_changed.py as the verify job runs it; or ./qldpc preflight --gate
 ```
 
-It prints how long the accelerated pass takes at your n first (minutes at n <= 300,
-CI's 90-minute cap near n = 1,000). `submit` runs the gate's pre-RIS stages
+It prints how long the accelerated pass takes at your n first. `submit` runs the gate's pre-RIS stages
 (stabilizer words, circulant-GB pre-pass, orbit fold, Sisyphus search) at CI's budget and lowers
 the claim when they find a lighter logical; a search of your own is not a
 substitute for either, since 25 of the 26 outside submissions closed unmerged
@@ -115,8 +114,7 @@ Both must exit 0. In a fork, add `upstream` first:
 
 ## Common failure modes
 
-- **Paths in notes/PR body must resolve in the PR tree.** Never cite the gitignored staging directory, home-directory paths, or uncommitted files. Commit the script or describe the method.
-- **The gitignored staging directory** can never be the audit trail.
+- **Paths in notes/PR body must resolve in the PR tree.** Never cite the gitignored staging directory (it can never be the audit trail), home-directory paths, or uncommitted files. Commit the script or describe the method.
 - **d-only gain over an entry** (same n,k,w) needs `--peer-audit <file>` from `research/audits/leader_audit.py pair`.
 - **Dominated code** is refused unless `--allow-non-frontier` (filed as a non-frontier record).
 - **CI refutes the distance** when its search beats the claim; the fix is a lower claim with the lighter witness, not a refile. Run `./qldpc gate` first; a claim that survives it can still fall in CI, which draws its own seed, but a claim no local search ever tested falls most often.
@@ -125,7 +123,7 @@ Both must exit 0. In a fork, add `upstream` first:
 - **One new code per PR.** No stray files under `research/` or directories under `repro/`.
 - **No committed `.dem` files** — derived from `.stim`.
 - **Code artifact is one file** `codes/<slug>.json`, never a directory.
-- **The body must match the file.** A distance is `upper_bound` until a certificate says otherwise: do not call a witnessed bound certified, and do not put a distance in the filename that the JSON does not support.
+- **The body must match the file.** A distance is `upper_bound` until a certificate says otherwise: do not call a witnessed bound certified.
 - **A deleted or renamed code** leaves `research/provenance/derived.json` stale; run `uv run python research/derive_provenance.py --top-up` and commit it in the same PR.
 - **A fieldnote you add** credits your own GitHub handle in its frontmatter `author:` line; CI passes `--pr-author` to the prose check.
 - **A note named `<n>-<k>-<d>.md`** states its own `[[n,k,d]]` first and follows the sections of `notes/TEMPLATE.md`.
@@ -142,6 +140,5 @@ Both must exit 0. In a fork, add `upstream` first:
 
 - Do not write your own distance/quality check; use the gate.
 - Do not edit anything under `verify/` in a submission PR.
-- Do not claim `"human"` for a model-produced code.
 - Do not put a distance in the filename the JSON does not support.
 - Do not open multiple PRs for the same `(n,k,d)`; run `research/kit/dedup_submissions.py` first, or let `./qldpc submit-batch` do the dedup and the frontier filter.
