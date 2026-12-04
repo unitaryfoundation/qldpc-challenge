@@ -1095,44 +1095,44 @@
  "family": "other",
  "circuit": {
   "d_circ": {
-   "X": {
-    "value": 8,
-    "confidence": "upper_bound",
-    "witness": [
-     75451,
-     75452,
-     75456,
-     75457,
-     75479,
-     75480,
-     75482,
-     75483
-    ]
-   },
    "Z": {
     "value": 8,
     "confidence": "upper_bound",
     "witness": [
-     75461,
-     75466,
-     75467,
-     75472,
-     75489,
-     75493,
-     75536,
-     75538
+     5487,
+     5509,
+     5524,
+     5544,
+     5649,
+     5680,
+     5701,
+     5723
+    ]
+   },
+   "X": {
+    "value": 8,
+    "confidence": "upper_bound",
+    "witness": [
+     5431,
+     5432,
+     5549,
+     5552,
+     5885,
+     5897,
+     5996,
+     6007
     ]
    }
   },
   "rounds": 8,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil + 4 span flags sequential extraction (max_flags=4 per check, 10 X + 9 Z edge-colored data CX layers per round); verified against stim 1.16.0 and RIS DEM search (seed 0xC18C) at full gate budget",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 3-flag-coil+1span co-scheduled into idle ancilla slots (18 CX layers, 20.1 TICKs/round, 715 qubits total; replaces 72.1-TICK/round schedule); confirmed by RIS and Sisyphus on the derived DEM.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-11-12",
-   "method": "Johnson-coil + 4 span flags sequential extraction (max_flags=4 per check, 10 X + 9 Z edge-colored data CX layers per round)"
+   "date": "2026-12-04",
+   "method": "SAT interleaved X+Z + co-scheduled minimal-flag schedule search, verified by verify/circuit_verify.py"
   }
  },
  "locality": {
