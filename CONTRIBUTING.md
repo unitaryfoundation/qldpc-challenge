@@ -326,8 +326,13 @@ reaches: a deeper claim would pass unrefuted without ever being reached. The
 pass is also wall-clock capped at 90 minutes on its own (8M trials or 90
 minutes, whichever comes first), so a code at the blocklength cap still gets
 essentially the full target while the CI job stays bounded; the receipt's
-`fast_trials` records how many trials were actually searched. The cap is
-raise-only and rises as the tooling improves.
+`fast_trials` records how many trials were actually searched. A claim on a CSS
+code of 200 or more qubits with a claimed `d` of 12 or more does not get this
+pass, or the python RIS seeds, at the pull request: the gate's Sisyphus search
+is its general search there, run a second time on another seed for a frontier
+claim, and the receipt says so in `ris_replaced` (`SISYPHUS_ALONE_MIN_N` in
+`verify/gate_changed.py` has the evidence). The cap is raise-only and rises as
+the tooling improves.
 
 ## Correcting a distance already on the board
 
