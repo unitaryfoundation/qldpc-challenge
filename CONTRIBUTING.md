@@ -115,6 +115,16 @@ Useful flags:
 - `--base-ref origin/main` start the submission branch from that ref and
   return to your current branch afterwards, so a loop of `--open-pr` runs
   from one checkout opens one independent PR per code;
+- `--no-deep` for a pre-validated candidate, a staged draft that already
+  carries its witnesses (issue #7570; the detail moved here from SUBMIT.md,
+  issue #7692): `submit` runs no distance search of its own. The witnesses
+  are the draft's, and the depth behind the claim is what their
+  `witness_provenance` records, so every side must carry `survived_samples`
+  at or above 1,000,000 (the floor `research/kit/promote.py` reuses a witness
+  at; `--min-fast-trials` lowers it knowingly). A draft that records no
+  survival depth is refused rather than filed thin. The verifier's own
+  refutation still runs, and the PR body says the claim rests on the draft's
+  ladder. `submit-batch` takes the same two flags;
 - `--anonymous` explicitly proceed without an `@handle` (the submission will
   not be bound to a GitHub account);
 - `--dry-run` build and verify without writing.
