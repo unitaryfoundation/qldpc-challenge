@@ -828,3 +828,40 @@ claiming less than 12, and no stabilizer code. RIS-fast was not re-run on the
 116 documents every seed of the search catches. It does not stop at its first
 find, so the records do not say how many trials a catch needed, and a smaller
 RIS-fast budget could not be scored: only keeping the pass or replacing it.
+
+### What the python RIS seed caught where the battery still runs (2026-12-04)
+
+Since the change above, the RIS battery runs only outside the claims the
+search takes alone: stabilizer codes, CSS codes under 200 qubits, and CSS
+claims of less than 12. `python_ris_outside_the_cut-2026-12-04.json` reads the
+same logs for that region. It counts every `REFUTED` line of the gate, not
+only the RIS ones, one row per head commit and file: 273 rows from the 404
+logs that could still be read (63 of the 467 failed gate jobs had none). No
+search was run for it. The 23 rows outside are listed with the stages that hit
+and their weights; the 250 inside are counted by stage.
+
+- CSS, outside: one row, refuted by the orbit fold (`192-6-20`). Neither the
+  python seed nor RIS-fast refuted a CSS claim there in the three months.
+- Stabilizer codes: 22 rows of 20 documents. RIS-fast made 21 of the
+  refutations, after the python seed had missed. The python seed made one
+  alone: `139-1-21` at 8e11b0960c, weight 19 against a claim of 21, where
+  RIS-fast's last progress line reads 5,310,000 of 6,252,000 trials with
+  nothing under 21.
+- That witness has 8 Y among its 19 qubits. The python search scores Pauli
+  weight; RIS-fast searches the symplectic doubling by Hamming weight, where a
+  Y counts twice, so it sees this operator at weight 27. In 17 of the 22 rows
+  the witness weighs the claim or more in the doubling; RIS-fast found 16 of
+  those because the lightest vector of a slice is re-scored by Pauli weight.
+- Over the whole record, inside and outside, the python seed refuted 73 CSS
+  documents in 74 rows (209 to 684 qubits), and RIS-fast refuted the document
+  in every one of those rows.
+
+This is what the gate's battery rests on for a CSS code with the accelerator
+built: RIS-fast with no python seed, and on a standard claim RIS-fast at the
+python seed's own trial target (the comment above `_fast_ris_alone` in
+`verify/gate_changed.py`). What the record cannot show: RIS-fast ran in every
+row where a RIS search refuted anything, so it holds no refutation of a
+standard claim, and the standard pass is a like-for-like replacement, not a
+measured one. A claim that `submit`'s own search already lowered never reaches
+the gate, so the rows are what was left after that search. The logs before
+2026-09-05 had expired.

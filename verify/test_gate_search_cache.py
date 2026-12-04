@@ -74,8 +74,12 @@ def _run(repo_and_base, cache, monkeypatch, record=None, hits=None):
     """Drive main() over the one entry, counting searches."""
     repo, base = repo_and_base
     searched = []
+    # The battery is the python seeds or, on a CSS code with the accelerator
+    # built, the fast pass alone: either one is a search.
     real = H.refute_check
     monkeypatch.setattr(H, "refute_check", lambda *a, **k: (searched.append(1), real(*a, **k))[1])
+    real_fast = G._fast_refute
+    monkeypatch.setattr(G, "_fast_refute", lambda *a, **k: (searched.append(1), real_fast(*a, **k))[1])
     path = os.path.join("codes", f"{SLUG}.json")
     with open(repo / path, "rb") as f:
         doc_bytes = f.read()

@@ -332,14 +332,15 @@ def test_structural_stage_ordering():
     if g is not None:
         check("un-beatable circulant is not refuted", not g["refuted"])
         check("stage 1 runs on it", "circulant-GB" in g["methods"])
-        check("a stage 1 MISS still pays the full battery", any(m.startswith("RIS#") for m in g["methods"]))
+        check("a stage 1 MISS still pays the full battery", any(m.startswith("RIS") for m in g["methods"]))
         check("no short circuit on a miss", g.get("short_circuited_by") is None)
-        check("general trials were spent", g["trials"] > 0)
+        # python seeds, or the fast pass alone on a CSS code with the accelerator
+        check("general trials were spent", g["trials"] > 0 or g["fast_trials"] > 0)
 
     g = gate_receipt(src=os.path.join("verify", "fixtures", "72-6-6.json"))
     if g is not None:
         check("non-circulant code never reaches the structural search", "circulant-GB" not in g["methods"])
-        check("non-circulant code runs the battery immediately", any(m.startswith("RIS#") for m in g["methods"]))
+        check("non-circulant code runs the battery immediately", any(m.startswith("RIS") for m in g["methods"]))
         check("structural trials are zero for it", g["structural_trials"] == 0)
 
     print(f"\n{'ALL PASS' if not _fail else 'FAILURES: ' + ', '.join(_fail)}")
@@ -550,20 +551,20 @@ def test_orbit_fold_stage_ordering():
             check("orbit-fold is the mechanism that hit", "orbit-fold" in g["methods"])
             check("partitions were searched", g["fold_partitions"] > 0)
         check("no general trials were spent", g["trials"] == 0 and not g["seeds"])
-        check("no RIS seed ran", not any(m.startswith("RIS#") for m in g["methods"]))
+        check("no RIS seed ran", not any(m.startswith("RIS") for m in g["methods"]))
 
     g = gate_receipt(doc=_synthetic_gb_doc(claim=1))
     if g is not None:
         check("un-beatable symmetric code is not refuted", not g["refuted"])
         check("the fold ran on it", "orbit-fold" in g["methods"] and g["fold_partitions"] > 0)
-        check("a fold MISS still pays the full battery", any(m.startswith("RIS#") for m in g["methods"]))
+        check("a fold MISS still pays the full battery", any(m.startswith("RIS") for m in g["methods"]))
         check("no short circuit on a miss", g.get("short_circuited_by") is None)
 
     g = gate_receipt(src=os.path.join("verify", "fixtures", "72-6-6.json"))
     if g is not None:
         check("code without symmetry skips the fold", "orbit-fold" not in g["methods"])
         check("fold partitions are zero for it", g["fold_partitions"] == 0)
-        check("its battery runs immediately", any(m.startswith("RIS#") for m in g["methods"]))
+        check("its battery runs immediately", any(m.startswith("RIS") for m in g["methods"]))
 
     print(f"\n{'ALL PASS' if not _fail else 'FAILURES: ' + ', '.join(_fail)}")
     assert not _fail, _fail
@@ -665,7 +666,7 @@ def test_stabilizer_word_stage_ordering():
     if g is not None:
         check("un-beatable deleted-qubit code is not refuted", not g["refuted"])
         check("stage 0 ran on it", "stabilizer-word" in g["methods"] and g["stabilizer_words"] > 0)
-        check("a stage 0 MISS still pays the full battery", any(m.startswith("RIS#") for m in g["methods"]))
+        check("a stage 0 MISS still pays the full battery", any(m.startswith("RIS") for m in g["methods"]))
         check("no short circuit on a miss", g.get("short_circuited_by") is None)
 
     g = gate_receipt(doc=_synthetic_gb_doc(claim=1))
@@ -677,7 +678,7 @@ def test_stabilizer_word_stage_ordering():
     if g is not None:
         check("code without a shift proposes no stabilizer word", "stabilizer-word" not in g["methods"])
         check("stabilizer words are zero for it", g["stabilizer_words"] == 0)
-        check("its battery runs immediately", any(m.startswith("RIS#") for m in g["methods"]))
+        check("its battery runs immediately", any(m.startswith("RIS") for m in g["methods"]))
 
     print(f"\n{'ALL PASS' if not _fail else 'FAILURES: ' + ', '.join(_fail)}")
     assert not _fail, _fail

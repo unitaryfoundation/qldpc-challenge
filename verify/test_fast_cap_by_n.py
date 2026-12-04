@@ -22,7 +22,15 @@ def test_small_codes_keep_the_full_cap_and_large_codes_get_the_bounded_one():
 
 
 def test_the_cap_is_what_the_receipt_and_the_tag_report(monkeypatch):
-    """The receipt's fast_seconds and the human tag read the same function the search is capped by."""
+    """The receipt's fast_seconds and the human tag read the cap the search ran under.
+
+    One variable carries it: fast_seconds_for(n) on a deep claim, the python
+    seed's own limit on a standard CSS claim, where the fast pass stands in
+    for that seed. test_sisyphus_code_gate.py checks the values through main().
+    """
     src = open(G.__file__, encoding="utf-8").read()
-    assert src.count("fast_seconds_for(doc") >= 3  # the search call, the tag, the receipt
+    assert 'fcap = fast_seconds_for(doc["n"]) if deep else budget' in src
+    assert "max_seconds=fcap)" in src  # the search call
+    assert 'f"{fcap / 60:g} min"' in src  # the tag
+    assert '"fast_seconds": fcap if ftrials else 0.0' in src  # the receipt
     assert "max_seconds=FAST_SECONDS)" not in src
