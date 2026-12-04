@@ -1,9 +1,9 @@
 {
- "d": 64,
+ "d": 29,
  "d_exact": false,
  "encoding": "pauli-mechanisms",
  "logical_classes": 336,
- "name": "[[668,336,64]] code",
+ "name": "[[668,336,29]] code",
  "sides": {
   "P": {
    "exact": false,
@@ -11,7 +11,7 @@
    "note": "lower bound 8 after 90.0 s",
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 64,
+   "value": 29,
    "proved_min": 8
   }
  },
