@@ -621,7 +621,7 @@
   "authors": [
    "@mathysrennela"
   ],
-  "construction": "Tensor product of the CSS chain complex of 10-8-2 with the all-ones [[12,10,2]] amplifier (code-calculus A-PRODUCT), restricted to grades 1-3: the d_A = 2 level map of fieldnotes/2026-12-02-amplifier-swap-of-the-level-map.md. Found by the code-calculus frontier search.",
+  "construction": "Tensor product of the CSS chain complex of codes/10-8-2.json with the all-ones [[12,10,2]] amplifier (code-calculus A-PRODUCT), restricted to grades 1-3: the d_A = 2 level map of fieldnotes/2026-12-02-amplifier-swap-of-the-level-map.md. Found by the code-calculus frontier search.",
   "origin": "submission",
   "date": "2026-12-04",
   "model": "Claude Opus 5.5",
