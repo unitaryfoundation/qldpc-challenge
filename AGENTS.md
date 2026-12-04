@@ -229,7 +229,7 @@ the directories a submission, a kit change, or a site change reads, about
 
 ```
 git worktree add --no-checkout --detach <path> origin/main
-git -C <path> sparse-checkout set --cone codes notes fieldnotes repro certs research verify schema cli site receipts decode
+git -C <path> sparse-checkout set --cone codes notes fieldnotes repro certs research verify schema cli site receipts decode .agents
 git -C <path> checkout -b <branch> origin/main
 git -C <path> sparse-checkout add circuits/<slug>    # only for a circuit-tier PR, about 2 MB per entry
 make -C <path> fast                                 # build the accelerator for <path>'s own Python

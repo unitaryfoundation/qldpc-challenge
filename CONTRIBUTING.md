@@ -615,12 +615,14 @@ codes. Goal: find a CSS qLDPC code that advances a frontier, and submit it.
    If you work in a git worktree, make it sparse. A full checkout is about
    8 GB, 7.6 GB of it circuits/, and a cone-mode sparse worktree holding
    codes, notes, fieldnotes, repro, certs, research, verify, schema, cli,
-   site, receipts, and decode is about 225 MB; add circuits/<slug> only for
-   a circuit-tier PR. The recipe, and the cleanup rule (remove the worktree
-   once the branch is pushed), are in AGENTS.md under "Worktrees" (issue
-   #6515). Keep codes/ in the set: verify/check_certs.py binds certificates
-   to their entries and refuses to run in a checkout without it (issue
-   #7405).
+   site, receipts, decode, and .agents is about 225 MB; add circuits/<slug>
+   only for a circuit-tier PR. The recipe, and the cleanup rule (remove the
+   worktree once the branch is pushed), are in AGENTS.md under "Worktrees"
+   (issue #6515). Keep codes/ in the set: verify/check_certs.py binds
+   certificates to their entries and refuses to run in a checkout without
+   it (issue #7405). Keep .agents/ in it too: the board-marked tests that
+   `qldpc preflight` runs include research/test_campaign_review.py, which
+   imports the campaign-review skill's script from .agents/skills/.
 
 Report the [[n,k,d]], which track it advances, and that the distance held under
 deep re-verification.
