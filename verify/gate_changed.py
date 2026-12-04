@@ -42,8 +42,15 @@ side of a CSS code of SISYPHUS_CODE_MIN_N qubits or more for a time that
 grows with the claimed d (_sisyphus_code_seconds). It comes after the three
 structural stages and before the RIS battery. Only a proposal the pinned
 python stack confirms counts and a validated hit settles the verdict; a
-miss proves nothing and the battery runs as before. If the search cannot
-run, the entry fails closed, as in the circuit tier.
+miss proves nothing. If the search cannot run, the entry fails closed, as
+in the circuit tier.
+
+On a CSS code of SISYPHUS_ALONE_MIN_N qubits or more with a claimed d of
+SISYPHUS_ALONE_MIN_D or more, the RIS battery is not run, neither its python
+seeds nor its accelerated pass (RIS-fast): stage 1c is the general search
+there, and a deep claim gets it a second time with another seed (audit of
+2026-12-03; see the comment above SISYPHUS_ALONE_MIN_N). Every other claim
+keeps the battery as it was.
 
 The gate prices the DIFF, not just the code (issue #654): each changed file
 is classified against its base-revision counterpart, because what changed
@@ -1046,7 +1053,7 @@ def _structural_refute(doc, seed, trials):
 # claim. A wrong proposal is dropped, so the stage can miss a refutation and
 # cannot invent one. A validated hit settles the verdict and skips the RIS
 # battery, like a hit of stages 0, 1 and 1b; a miss proves nothing and the
-# battery runs unchanged.
+# battery runs unchanged (except where SISYPHUS_ALONE_MIN_N below applies).
 #
 # What the budget rests on: research/audits/sisyphus_code_recall-2026-12-02.json
 # and the two sisyphus_code_sweep-2026-12-02 records beside it (Sisyphus
@@ -1059,7 +1066,9 @@ def _structural_refute(doc, seed, trials):
 # maximum) catches 91 to 109 depending on the seed, 41.0% on average; half of
 # the catching runs had their logical within 11.4 s. On a one-in-four sample
 # of the 241 (61 entries) the RIS battery at its deep budget refuted 3, one
-# of which no seed of this search caught, so the battery is left as it is.
+# of which no seed of this search caught, so the battery was left as it was
+# (SISYPHUS_ALONE_MIN_N below says where the battery has since been replaced,
+# and on what evidence).
 # The time is what matters, not the number of seeds. Scored from the times
 # the record keeps for each seed, two seeds of half the time each, or four
 # of a quarter, catch the same share to within a point (41.7% and 41.2%),
@@ -1089,6 +1098,80 @@ SISYPHUS_CODE_MIN_N = 100
 def _sisyphus_code_seconds(d):
     """Return the Sisyphus search limit, in seconds per side, for a claimed distance d."""
     return min(SISYPHUS_CODE_MAX_SECONDS, max(SISYPHUS_CODE_MIN_SECONDS, SISYPHUS_CODE_SECONDS_PER_WEIGHT * d))
+
+
+# Where stage 1c stands alone: no RIS battery.
+#
+# What changes: on a CSS code of SISYPHUS_ALONE_MIN_N qubits or more with a
+# claimed d of SISYPHUS_ALONE_MIN_D or more, the RIS battery is not run,
+# neither the python seeds nor RIS-fast, with or without the accelerator. A
+# deep claim gets the stage 1c search once more instead, with another seed
+# and the same limit per side; a standard claim is left with the one run of
+# stage 1c it already had. Same soundness terms as stage 1c: a proposal counts
+# only after _validated_logical confirms it, and a search that cannot run
+# fails the entry closed.
+#
+# What is given up, and it is a matter of trust more than of yield: such a
+# claim faces no random-information-set search at the pull request any more,
+# so nothing but the structural stages stands beside one outside package
+# (sisyphus-qec, pinned in pyproject.toml). The python seed was the audited
+# floor of the battery and the check on the accelerator; with RIS-fast not
+# run here it has no accelerator to check, and the records below say what it
+# found. The weekly sweep (refute_board.py) still runs the python search on
+# every record with a fresh seed.
+#
+# What it rests on: research/audits/sisyphus_code_pr_refutations-2026-12-03.json
+# and the battery record beside it (read in research/audits/README.md). The
+# set is every CSS document a RIS stage refuted in a pull-request run whose
+# log was still kept on 2026-12-03: 215 documents of 189 codes, 209 to 996
+# qubits, claimed d of 12 to 117, 142 of them refuted by RIS-fast alone. It is
+# biased towards RIS: a document is in it because RIS caught it.
+#   * Stages 0 to 1b as they are today refute 83 of the 215. Of the other
+#     132, one run of stage 1c at its rule refutes 121 to 125 depending on
+#     the seed (93.0% on average), 116 on all five seeds and 4 on none, at a
+#     mean of 26.6 s per document. All 73 documents the python RIS seed
+#     caught at the time are caught on every seed.
+#   * The 16 of the 132 that some seed misses all claim a d of 36 or more.
+#     On those, the battery at today's deep budget, three seeds each: the
+#     python seed refuted none of 48 runs and RIS-fast 7 of 48 (10 documents
+#     on no seed), in 330 to 1,850 s per run. The search refuted the same 16
+#     on 34 of 80 runs.
+#   * So, per pass over the 132, RIS-fast after stage 1c is worth about 0.9
+#     documents in expectation and a second seed of the search about 2.3
+#     (each document's miss rate on the first seed times the other stage's
+#     catch rate on it). One document was caught by RIS-fast (one seed of
+#     three) and by no seed of the search.
+#   * The python seed, then: none of those 48 runs, and none of the sample
+#     of 61 in the older recall record, where the battery as a whole refuted
+#     3. Nothing in either record is a document the python seed refutes and
+#     the search does not. The standard budget of the python search is
+#     smaller than the deep one measured here.
+# The older recall record agrees on the second seed: there, two seeds of the
+# search catch 48.5% against 41.0% for one.
+#
+# The bounds are the edge of that set, not a measured threshold: it holds no
+# document under 209 qubits and none claiming less than 12, so below either
+# bound the battery stays. So it does for stabilizer (non-CSS) codes, which
+# stage 1c does not search. Under SISYPHUS_CODE_MIN_N qubits, and on every
+# stabilizer code, the python search is the only general search a standard
+# claim gets, and nothing here measures it there.
+#
+# Cost for a deep claim nothing refutes: the second seed adds at most twice
+# the stage 1c limit (240 s at a claimed d of 60 or more) where the python
+# seed took about 240 s and RIS-fast its trial target or its wall cap (330 to
+# 1,850 s on the 16 documents above, 30 minutes from FAST_LARGE_N qubits).
+SISYPHUS_ALONE_MIN_N = 200
+SISYPHUS_ALONE_MIN_D = 12
+SISYPHUS_SECOND_SEED_OFFSET = 19
+
+
+def _sisyphus_replaces_ris(doc):
+    """Report whether doc's claim is searched by stage 1c alone, with no RIS battery."""
+    return (
+        not is_stabilizer(doc)
+        and int(doc["n"]) >= SISYPHUS_ALONE_MIN_N
+        and int(doc["distance"]["d"]) >= SISYPHUS_ALONE_MIN_D
+    )
 
 
 def _sisyphus_code_refute(doc, doc_path, seed, seconds=None):
@@ -1502,7 +1585,8 @@ def main(argv):
         # d. Same soundness terms as the stages above: a proposal counts only
         # after the pinned python stack confirms it on the submitted matrices,
         # a validated hit settles the verdict, and a miss proves nothing, so
-        # the battery below runs unchanged after one. FAILS CLOSED like the
+        # what follows a miss is the battery below or, where stage 1c stands
+        # alone (SISYPHUS_ALONE_MIN_N), a second seed. FAILS CLOSED like the
         # circuit tier's use of the same proposer: if the search cannot run or
         # does not answer, the entry fails and the battery is not spent on it.
         sis_refuted = False
@@ -1520,7 +1604,23 @@ def main(argv):
         sis_ran = bool(sis_note and sis_note["sides"])
         settled = stab_refuted or struct_refuted or fold_refuted or sis_refuted
         ftrials = ftarget = 0
-        if not settled and cached is None and not sis_failed:
+        sis2_failed = None
+        sis2_note = None
+        # Where stage 1c ran and _sisyphus_replaces_ris holds, the battery
+        # below is not run (see the comment above SISYPHUS_ALONE_MIN_N). A
+        # deep claim gets the stage 1c search again with another seed; a
+        # standard claim has had its one run. FAILS CLOSED like stage 1c: if
+        # the second search cannot run, the entry fails.
+        ris_replaced = sis_ran and _sisyphus_replaces_ris(doc)
+        if not settled and cached is None and not sis_failed and ris_replaced:
+            if deep:
+                try:
+                    sis2_res, sis2_note = _sisyphus_code_refute(doc, p, seed + SISYPHUS_SECOND_SEED_OFFSET)
+                except Exception as e:
+                    sis2_failed = f"{type(e).__name__}: {e}"
+                else:
+                    results["sisyphus#2"] = sis2_res
+        elif not settled and cached is None and not sis_failed:
             # two independent mechanisms; a hit from EITHER (any seed) refutes.
             # fold_trials=0: stage 1b already ran the fold at a larger budget.
             for si, s in enumerate(seeds):
@@ -1538,6 +1638,7 @@ def main(argv):
                 ftarget = min(8_000_000, 150 * trials)
                 results["RIS-fast"] = _fast_refute(doc, seed + 7, ftarget, max_seconds=fast_seconds_for(doc["n"]))
                 ftrials = results["RIS-fast"][3]  # trials actually searched
+        sis2_ran = bool(sis2_note and sis2_note["sides"])
         hits = {m: (dh, wit) for m, (ref, dh, wit, _) in results.items() if ref}
         # Circuit tier (RFC 0001 step 6): entries shipping syndrome circuits
         # additionally face a bounded RIS search on each memory DEM when the
@@ -1582,11 +1683,19 @@ def main(argv):
                 fast_tag = f" + fast x {ftrials}"
                 if ftrials < ftarget:
                     fast_tag += f" of {ftarget} (wall-clock cap {fast_seconds_for(doc['n']) / 60:g} min reached)"
-            tag = (
-                f"deep, {len(seeds)} RIS seeds x {trials} trials (<={budget:.0f}s each){fast_tag}"
-                if deep
-                else f"standard, {trials} trials (<={budget:.0f}s)"
-            )
+            if ris_replaced:
+                tag = (
+                    f"deep, sisyphus second seed x {len(sis2_note['sides'])} sides "
+                    f"@ <={sis2_note['seconds_per_side']:.0f}s in place of the RIS battery"
+                    if sis2_ran
+                    else f"{'deep' if deep else 'standard'}, no RIS battery (stage 1c stands alone here)"
+                )
+            else:
+                tag = (
+                    f"deep, {len(seeds)} RIS seeds x {trials} trials (<={budget:.0f}s each){fast_tag}"
+                    if deep
+                    else f"standard, {trials} trials (<={budget:.0f}s)"
+                )
             # The structural pass is priced on BOTH paths (it is cheap and does
             # not depend on record status), so its tag is appended outside the
             # deep/standard branch -- a standard-path run must still show it ran.
@@ -1605,10 +1714,11 @@ def main(argv):
             "refuted": bool(hits or circ_hits),
             "seed": seed,
             # Empty when the battery did not run: an early stage settled the
-            # verdict, or the Sisyphus stage could not run and the entry failed.
-            "seeds": [] if settled or sis_failed else seeds,
-            "trials": 0 if settled or sis_failed else trials,
-            "budget_seconds": 0.0 if settled or sis_failed else budget,
+            # verdict, the Sisyphus stage could not run and the entry failed,
+            # or stage 1c stands alone on this entry (ris_replaced below).
+            "seeds": [] if settled or sis_failed or ris_replaced else seeds,
+            "trials": 0 if settled or sis_failed or ris_replaced else trials,
+            "budget_seconds": 0.0 if settled or sis_failed or ris_replaced else budget,
             "deep": deep,
             # Trials the fast pass actually completed; equal to fast_target
             # unless the wall-clock cap (fast_seconds) ended it first.
@@ -1629,6 +1739,13 @@ def main(argv):
             # version, proposals below the claim that validation rejected, and
             # why it could not run when it could not.
             "sisyphus": dict(sis_note or {"sides": []}, failed=sis_failed),
+            # Whether the RIS battery was left out on this entry because stage
+            # 1c stands alone on it, and the record of the second seed a deep
+            # claim then gets, in the shape of "sisyphus" above (no sides: the
+            # battery was not replaced, the claim is standard, or stage 1c had
+            # already refuted the entry).
+            "ris_replaced": bool(ris_replaced),
+            "sisyphus_second": dict(sis2_note or {"sides": []}, failed=sis2_failed),
             # Names the mechanism that ended the run early, so a receipt with a
             # short method list is self-explaining rather than looking truncated.
             "short_circuited_by": (
@@ -1658,9 +1775,10 @@ def main(argv):
                 f" (seed {gate.get('seed')}, witness re-checked); "
                 f"diff: {cls}"
             )
-        elif search_cache and not sis_failed:
-            # A run the Sisyphus stage could not finish did not complete its
-            # search, so it leaves nothing for a later run to take.
+        elif search_cache and not sis_failed and not sis2_failed:
+            # A run a Sisyphus search could not finish (stage 1c, or the second
+            # seed) did not complete its search, so it leaves nothing for a
+            # later run to take.
             RC.store(search_cache, doc_bytes, gate, hits, deep=deep, accelerated=GF is not None, head_sha=head_sha)
         if "circuit" in doc:
             gate["circuit"] = {
@@ -1683,7 +1801,12 @@ def main(argv):
                 "detail": "distance gate recorded by gate_changed.py",
             }
             verdict["passed"] = bool(
-                verdict.get("passed") and not hits and not circ_hits and not circ_failed and not sis_failed
+                verdict.get("passed")
+                and not hits
+                and not circ_hits
+                and not circ_failed
+                and not sis_failed
+                and not sis2_failed
             )
             slug = os.path.splitext(os.path.basename(f))[0]
             receipt = make_receipt(
@@ -1711,6 +1834,14 @@ def main(argv):
                 f"FAIL     {f} [sisyphus]: gate could not run the code-level "
                 f"Sisyphus search ({sis_failed}); failing closed -- the RIS "
                 f"battery was not run; manual review required"
+            )
+        elif sis2_failed:
+            failed += 1
+            print(
+                f"FAIL     {f} [sisyphus#2]: gate could not run the second seed "
+                f"of the code-level Sisyphus search ({sis2_failed}), which stands "
+                f"in for the RIS battery on this entry; failing closed -- manual "
+                f"review required"
             )
         else:
             print(f"ok       {f} ({tag}): no logical lighter than {doc['distance']['d']}")

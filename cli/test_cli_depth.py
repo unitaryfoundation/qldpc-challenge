@@ -8,6 +8,7 @@ and a --reuse-witnesses budget below the floor only printed a warning.
 """
 
 import argparse
+import json
 import os
 import sys
 
@@ -57,3 +58,115 @@ def test_the_depth_line_says_what_ran(monkeypatch):
     )
     monkeypatch.setattr(qldpc.hd, "_fast", None)
     assert qldpc._depth_line(_ns(fast_trials=0)).endswith("no accelerator pass (--fast-trials 0)")
+
+
+# --no-deep (issue #7570): the draft's own ladder stands in for the search, or the run is refused
+
+
+def _draft(tmp_path, survived=1_000_000, provenance=True, name="cand"):
+    doc = json.load(open(os.path.join(_ROOT, "codes", "12-4-2.json")))
+    for side in ("X", "Z"):
+        doc["distance"][side].pop("witness_provenance", None)
+        if provenance:
+            wp = {"found_by": ["@me"], "date": "2026-11-28", "found_at_samples": 7, "tool": "a deep ladder"}
+            if survived is not None:
+                wp["survived_samples"] = survived
+            doc["distance"][side]["witness_provenance"] = wp
+    doc["schema_version"] = "0.2"
+    doc.pop("locality", None)
+    path = tmp_path / f"{name}.json"
+    path.write_text(json.dumps(doc))
+    return str(path), doc
+
+
+def test_no_deep_takes_the_ladder_the_draft_records_or_refuses(tmp_path):
+    _, doc = _draft(tmp_path)
+    args = _ns(no_deep=True)
+    qldpc._no_deep_requirement(args, doc, ("X", "Z"))
+    assert args.reuse_witnesses and args._ladder["X"]["survived_samples"] == 1_000_000
+    assert args._ladder["Z"]["tool"] == "a deep ladder"
+    # the floor is promote.py's, and --min-fast-trials lowers it knowingly
+    _, thin = _draft(tmp_path, survived=2000)
+    with pytest.raises(SystemExit, match="below the 1,000,000"):
+        qldpc._no_deep_requirement(_ns(no_deep=True), thin, ("X", "Z"))
+    qldpc._no_deep_requirement(_ns(no_deep=True, min_fast_trials=1000), thin, ("X", "Z"))
+    # a ladder with no recorded survival depth, or no provenance at all, is unknown rather than deep
+    _, unknown = _draft(tmp_path, survived=None)
+    with pytest.raises(SystemExit, match="records no survived_samples"):
+        qldpc._no_deep_requirement(_ns(no_deep=True), unknown, ("X", "Z"))
+    _, bare = _draft(tmp_path, provenance=False)
+    with pytest.raises(SystemExit, match="no usable witness_provenance"):
+        qldpc._no_deep_requirement(_ns(no_deep=True), bare, ("X", "Z"))
+    with pytest.raises(SystemExit, match="no JSON draft"):
+        qldpc._no_deep_requirement(_ns(no_deep=True), None, ("X", "Z"))
+    # without the flag the requirement is a no-op
+    plain = _ns()
+    qldpc._no_deep_requirement(plain, None, ("X", "Z"))
+    assert not getattr(plain, "_ladder", None)
+
+
+def test_the_depth_line_and_the_claim_depth_say_the_ladder_carried_the_claim(monkeypatch):
+    monkeypatch.setattr(qldpc.hd, "_fast", object())
+    ladder = {
+        "X": {"survived_samples": 2_000_000, "found_at_samples": 3, "tool": "gf2_fast", "seeds": [1]},
+        "Z": {"survived_samples": 1_500_000, "found_at_samples": 9, "tool": "gf2_fast", "seeds": [2]},
+    }
+    args = _ns(no_deep=True, _ladder=ladder)
+    assert qldpc._depth_line(args) == (
+        "witnesses carried from the draft's own ladder (X survived 2,000,000 samples (gf2_fast); "
+        "Z survived 1,500,000 samples (gf2_fast)); no search run by submit (--no-deep)"
+    )
+    assert qldpc._claim_depth(args) == (1_500_000, None)
+    # the flag without a ladder (nothing was checked) falls back to what the budget flags say
+    assert qldpc._claim_depth(_ns(no_deep=True)) == (2_000_000, 8)
+
+
+@pytest.fixture
+def _no_board(monkeypatch):
+    monkeypatch.setattr(qldpc, "_load_board_entries", lambda: [])
+    monkeypatch.setattr(qldpc, "_board_identities", lambda: ([], lambda rep: (set(), set())))
+
+
+def _record(capsys):
+    captured = capsys.readouterr()
+    assert captured.out.strip().startswith("{") and captured.out.count("\n{") == 0
+    return json.loads(captured.out), captured.err
+
+
+def test_no_deep_submits_the_draft_without_a_search(tmp_path, capsys, _no_board):
+    path, _ = _draft(tmp_path)
+    out = str(tmp_path / "codes")
+    rc = qldpc.main(
+        ["submit", path, "--authors", "@me", "--out", out, "--no-circuit", "--no-deep", "--dry-run", "--json"]
+    )
+    record, err = _record(capsys)
+    assert rc == 0 and record["ok"], record.get("error")
+    assert record["ladder"] == {
+        "X": {"survived_samples": 1_000_000, "found_at_samples": 7, "tool": "a deep ladder", "seeds": []},
+        "Z": {"survived_samples": 1_000_000, "found_at_samples": 7, "tool": "a deep ladder", "seeds": []},
+    }
+    doc = record["doc"]
+    assert doc["distance"]["d"] == 2 and doc["distance"]["X"]["witness_provenance"]["survived_samples"] == 1_000_000
+    assert "no search run by submit" in err
+    assert "accelerator pass" not in err and "searching for distance witnesses" not in err
+    assert "verifying" in err  # the verifier's own refutation still ran
+    # the thin ladder is refused before anything is searched, as a usage error the record carries
+    thin, _ = _draft(tmp_path, survived=2000, name="thin")
+    rc = qldpc.main(
+        ["submit", thin, "--authors", "@me", "--out", out, "--no-circuit", "--no-deep", "--dry-run", "--json"]
+    )
+    record, err = _record(capsys)
+    assert rc == 2 and record["error"]["class"] == "usage" and "below the 1,000,000" in record["error"]["message"]
+    assert "building submission" not in err
+    # bare matrices carry no ladder
+    npz = tmp_path / "bare.npz"
+    import numpy as np
+    from qldpc_verify import _matrix
+
+    board = json.load(open(os.path.join(_ROOT, "codes", "12-4-2.json")))
+    np.savez(npz, hx=_matrix(board["checks"]["X"], 12), hz=_matrix(board["checks"]["Z"], 12))
+    rc = qldpc.main(
+        ["submit", str(npz), "--authors", "@me", "--out", out, "--no-circuit", "--no-deep", "--dry-run", "--json"]
+    )
+    record, _ = _record(capsys)
+    assert rc == 2 and "no JSON draft" in record["error"]["message"]
