@@ -10,7 +10,11 @@ What is pinned here:
   * a search that could not run fails the entry closed, and the battery is
     not spent on it;
   * the stage leaves alone what it has no evidence for: a stabilizer
-    (non-CSS) code, a code under SISYPHUS_CODE_MIN_N qubits, a claim of 1.
+    (non-CSS) code, a code under SISYPHUS_CODE_MIN_N qubits, a claim of 1;
+  * where the battery runs, a CSS code with the accelerator built gets the
+    fast pass with no python seed, at the python seed's own budget when the
+    claim is standard; a stabilizer code keeps its python seed, and so does
+    any code without the accelerator.
 
 Every fixture is synthetic: a toric code built here. A test that asserted a
 live board entry is over-stated would break the day the entry is corrected.
@@ -309,7 +313,9 @@ def _git(root, *args):
     subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True)
 
 
-def _gate(tmp_path, monkeypatch, doc, propose, cache=None, fold=False, accel=None, deep=None):
+def _gate(
+    tmp_path, monkeypatch, doc, propose, cache=None, fold=False, accel=None, deep=None, fast_calls=None, fast_hit=None
+):
     """Drive main() over one new entry with a stand-in proposer and a counted, silent battery.
 
     Returns (exit code, the battery calls, the gate block of the receipt,
@@ -320,7 +326,9 @@ def _gate(tmp_path, monkeypatch, doc, propose, cache=None, fold=False, accel=Non
     the gate sees the accelerator (True: a stand-in, with the circulant stage
     silenced; False: none; None: whatever this machine has). `deep=False`
     makes the entry a standard claim: by default it is the only code of the
-    board it sits in, so a record, so deep.
+    board it sits in, so a record, so deep. `fast_calls` collects the fast
+    pass's (seed, trials, max_seconds); `fast_hit` is a (weight, witness) it
+    reports as a validated find.
     """
     root = tmp_path / "repo"
     (root / "codes").mkdir(parents=True)
@@ -344,6 +352,10 @@ def _gate(tmp_path, monkeypatch, doc, propose, cache=None, fold=False, accel=Non
 
     def fast(doc, seed, trials, max_seconds=None):
         battery.append("RIS-fast")
+        if fast_calls is not None:
+            fast_calls.append((seed, trials, max_seconds))
+        if fast_hit is not None:
+            return True, fast_hit[0], fast_hit[1], trials
         return False, None, None, trials
 
     receipts = []
@@ -396,15 +408,16 @@ def test_main_earlier_hit_means_the_search_is_not_started(tmp_path, monkeypatch)
     assert gate["sisyphus"] == {"sides": [], "failed": None}
 
 
-def test_main_miss_still_pays_the_battery(tmp_path, monkeypatch, capsys):
-    """A miss proves nothing: the battery runs unchanged after it, and the entry can pass."""
-    rc, battery, gate, verdict = _gate(tmp_path, monkeypatch, _doc(L), _proposer({}))
+@pytest.mark.parametrize("accel, first", [(True, "RIS-fast"), (False, "RIS#0")], ids=["accelerator", "no-accelerator"])
+def test_main_miss_still_pays_the_battery(tmp_path, monkeypatch, capsys, accel, first):
+    """A miss proves nothing: the battery runs after it, and the entry can pass."""
+    rc, battery, gate, verdict = _gate(tmp_path, monkeypatch, _doc(L), _proposer({}), accel=accel)
     out = capsys.readouterr().out
-    assert rc == 0 and "RIS" in battery
+    assert rc == 0 and battery
     assert "sisyphus x 2 sides @ <=16s + " in out and "no logical lighter than 8" in out
     assert not gate["refuted"] and gate["short_circuited_by"] is None
-    assert gate["methods"].index("sisyphus") < gate["methods"].index("RIS#0"), "the stage comes before the battery"
-    assert gate["seeds"] and gate["trials"] > 0
+    assert gate["methods"].index("sisyphus") < gate["methods"].index(first), "the stage comes before the battery"
+    assert gate["fast_trials"] > 0 if accel else gate["seeds"] and gate["trials"] > 0
     assert gate["sisyphus"]["sides"] == ["X", "Z"] and gate["sisyphus"]["seconds_per_side"] == 16.0
     assert gate["sisyphus"]["steps"] == 200 and gate["sisyphus"]["failed"] is None
     assert verdict["passed"]
@@ -413,7 +426,7 @@ def test_main_miss_still_pays_the_battery(tmp_path, monkeypatch, capsys):
 def test_main_rejected_proposal_does_not_refute(tmp_path, monkeypatch):
     """A proposal the pinned check rejects leaves the verdict to the battery, and the receipt counts it."""
     rc, battery, gate, _ = _gate(tmp_path, monkeypatch, _doc(10), _proposer({"X": {"lightest": 2, "witness": [0, 1]}}))
-    assert rc == 0 and "RIS" in battery
+    assert rc == 0 and battery
     assert not gate["refuted"] and gate["sisyphus"]["rejected"] == 1
 
 
@@ -439,7 +452,7 @@ def test_main_fails_closed_when_the_search_cannot_run(tmp_path, monkeypatch, cap
 def test_main_leaves_a_small_code_to_the_battery(tmp_path, monkeypatch):
     """Under the qubit threshold the stage is not run and the receipt says so."""
     rc, battery, gate, _ = _gate(tmp_path, monkeypatch, _doc(4, size=4), _boom)
-    assert rc == 0 and "RIS" in battery
+    assert rc == 0 and battery
     assert "sisyphus" not in gate["methods"]
     assert gate["sisyphus"]["sides"] == [] and gate["sisyphus"]["failed"] is None
 
@@ -583,13 +596,13 @@ def test_main_fails_closed_when_the_second_seed_cannot_run(tmp_path, monkeypatch
     ids=["128-qubits", "200-qubits-claiming-10"],
 )
 def test_main_keeps_the_battery_below_either_bound(tmp_path, monkeypatch, claim, size):
-    """Under 200 qubits, or claiming less than 12, the battery is the one it was."""
+    """Under 200 qubits, or claiming less than 12, the RIS battery runs: the fast pass, on a CSS code."""
     calls = []
     rc, battery, gate, _ = _gate(tmp_path, monkeypatch, _doc(claim, size=size), _by_seed({}, calls), accel=True)
-    assert rc == 0 and battery == ["RIS", "RIS-fast"]
+    assert rc == 0 and battery == ["RIS-fast"]
     assert [c[3] for c in calls] == [7 + 17, 7 + 17], "stage 1c only"
     assert "sisyphus#2" not in gate["methods"] and gate["methods"][-1] == "RIS-fast"
-    assert not gate["ris_replaced"] and gate["fast_trials"] > 0 and gate["seeds"] and gate["trials"] > 0
+    assert not gate["ris_replaced"] and gate["fast_trials"] > 0
     assert gate["sisyphus_second"] == {"sides": [], "failed": None}
 
 
@@ -599,3 +612,116 @@ def test_main_below_the_bounds_without_the_accelerator_keeps_three_python_seeds(
     rc, battery, gate, _ = _gate(tmp_path, monkeypatch, _doc(L), _by_seed({}, calls), accel=False)
     assert rc == 0 and battery == ["RIS", "RIS", "RIS"]
     assert not gate["ris_replaced"] and "sisyphus#2" not in gate["methods"]
+    assert gate["seeds"] == [7, 9, 10] and gate["trials"] > 0 and not gate["fast_alone"]
+
+
+# --- the RIS battery on a CSS code: the fast pass, no python seed -------------
+#
+# Below the bounds above the battery runs. With the accelerator a CSS code
+# gets RIS-fast alone; a stabilizer code keeps its python seed, and so does
+# any code when the accelerator is not built.
+
+
+def _stabilizer_doc(claim, size=4):
+    """Return the toric code of `size` written as a stabilizer (non-CSS) document."""
+    css = _doc(claim, size=size)
+    rows = [{"X": r, "Z": []} for r in css["checks"]["X"]] + [{"X": [], "Z": r} for r in css["checks"]["Z"]]
+    doc = dict(css, code_type="stabilizer", name=f"[[{css['n']},2,{claim}]] synthetic stabilizer fixture")
+    doc["checks"] = {"S": rows}
+    doc["distance"] = {
+        "d": claim,
+        "P": {"value": claim, "confidence": "upper_bound", "witness": {"X": css["distance"]["X"]["witness"], "Z": []}},
+    }
+    return doc
+
+
+@pytest.mark.parametrize(
+    "code_type, accel, alone",
+    [("CSS", True, True), ("CSS", False, False), ("stabilizer", True, False), ("stabilizer", False, False)],
+    ids=["css-accelerator", "css-no-accelerator", "stabilizer-accelerator", "stabilizer-no-accelerator"],
+)
+def test_where_the_fast_pass_is_the_whole_battery(monkeypatch, code_type, accel, alone):
+    """CSS with the accelerator built, and nowhere else."""
+    monkeypatch.setattr(gc, "GF", object() if accel else None)
+    assert gc._fast_ris_alone({"n": 100, "code_type": code_type, "distance": {"d": 6}}) is alone
+
+
+def test_main_css_deep_claim_gets_the_fast_pass_and_no_python_seed(tmp_path, monkeypatch, capsys):
+    """The fast pass keeps its deep target and wall cap; the python seed is not started."""
+    fast_calls = []
+    doc = _doc(L)
+    rc, battery, gate, verdict = _gate(tmp_path, monkeypatch, doc, _proposer({}), accel=True, fast_calls=fast_calls)
+    out = capsys.readouterr().out
+    trials, _, _ = gc._budget(doc["n"], True, fast=True)
+    target = min(8_000_000, 150 * trials)
+    assert rc == 0 and battery == ["RIS-fast"] and gate["deep"]
+    assert fast_calls == [(7 + 7, target, gc.fast_seconds_for(doc["n"]))]
+    assert not any(m.startswith("RIS#") for m in gate["methods"]) and gate["methods"][-1] == "RIS-fast"
+    assert gate["fast_alone"] and gate["fast_trials"] == gate["fast_target"] == target
+    assert gate["fast_seconds"] == gc.fast_seconds_for(doc["n"])
+    assert gate["seeds"] == [] and gate["trials"] == 0 and gate["budget_seconds"] == 0.0, "no python seed ran"
+    assert f"deep, fast x {target} (no python RIS seed)" in out
+    assert verdict["passed"]
+
+
+def test_main_css_standard_claim_gets_the_fast_pass_at_the_python_seeds_budget(tmp_path, monkeypatch, capsys):
+    """Where the python seed was the whole battery, the fast pass takes its trials and its time limit."""
+    fast_calls = []
+    doc = _doc(L)
+    rc, battery, gate, verdict = _gate(
+        tmp_path, monkeypatch, doc, _proposer({}), accel=True, deep=False, fast_calls=fast_calls
+    )
+    out = capsys.readouterr().out
+    trials, seconds, nseeds = gc._budget(doc["n"], False, fast=True)
+    assert nseeds == 1
+    assert rc == 0 and battery == ["RIS-fast"] and not gate["deep"]
+    assert fast_calls == [(7 + 7, trials, seconds)], "the same trials per side and the same limit as the python seed"
+    assert gate["fast_alone"] and gate["fast_trials"] == gate["fast_target"] == trials
+    assert gate["fast_seconds"] == seconds
+    assert gate["seeds"] == [] and gate["trials"] == 0
+    assert f"standard, fast x {trials} (no python RIS seed)" in out
+    assert verdict["passed"]
+
+
+def test_main_css_standard_claim_without_the_accelerator_keeps_its_python_seed(tmp_path, monkeypatch, capsys):
+    """Without the accelerator nothing changes: one python seed, as before."""
+    rc, battery, gate, _ = _gate(tmp_path, monkeypatch, _doc(L), _proposer({}), accel=False, deep=False)
+    out = capsys.readouterr().out
+    trials, seconds, _ = gc._budget(N, False)
+    assert rc == 0 and battery == ["RIS"]
+    assert gate["seeds"] == [7] and gate["trials"] == trials and gate["budget_seconds"] == seconds
+    assert not gate["fast_alone"] and gate["fast_trials"] == 0
+    assert f"standard, {trials} trials" in out
+
+
+def test_main_fast_pass_hit_refutes_a_css_entry(tmp_path, monkeypatch, capsys):
+    """With no python seed beside it, a find of the fast pass is still a refutation like any other."""
+    x = _toric()[2]["X"]
+    rc, battery, gate, verdict = _gate(
+        tmp_path, monkeypatch, _doc(10), _proposer({}), accel=True, deep=False, fast_hit=(L, x)
+    )
+    out = capsys.readouterr().out
+    assert rc == 1 and battery == ["RIS-fast"]
+    assert f"REFUTED  codes/{N}-2-10.json [RIS-fast]: weight-{L} logical < claimed distance 10" in out
+    assert gate["refuted"] and gate["short_circuited_by"] is None
+    assert not verdict["passed"] and verdict["gates"]["refute"]["refuted"]
+
+
+@pytest.mark.parametrize(
+    "deep, battery_expected",
+    [(None, ["RIS", "RIS-fast"]), (False, ["RIS"])],
+    ids=["deep", "standard"],
+)
+def test_main_stabilizer_code_keeps_its_python_seed(tmp_path, monkeypatch, deep, battery_expected):
+    """On a stabilizer code the python seed scores Pauli weight; the fast pass does not replace it."""
+    fast_calls = []
+    doc = _stabilizer_doc(4)
+    rc, battery, gate, _ = _gate(tmp_path, monkeypatch, doc, _boom, accel=True, deep=deep, fast_calls=fast_calls)
+    trials, seconds, _ = gc._budget(doc["n"], deep is None, fast=True)
+    assert rc == 0 and battery == battery_expected
+    assert gate["seeds"] == [7] and gate["trials"] == trials and gate["budget_seconds"] == seconds
+    assert not gate["fast_alone"] and "RIS#0" in gate["methods"]
+    if deep is None:
+        assert gate["deep"] and fast_calls == [(7 + 7, min(8_000_000, 150 * trials), gc.fast_seconds_for(doc["n"]))]
+    else:
+        assert fast_calls == [] and gate["fast_trials"] == 0

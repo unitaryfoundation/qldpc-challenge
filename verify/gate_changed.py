@@ -8,10 +8,13 @@ whichever binds first, with the completed count in the receipt) whose finds
 only count after the pinned python stack
 validates the witness -- only on the code/example submissions changed in this
 PR, and exits non-zero if ANY finds a logical lighter than the claimed distance
-(an over-claim). With the extension built, deep claims get 1 python RIS seed
-(the audited floor / canary) plus the fast pass; without it they get the full
-pre-accelerator battery of 3 python seeds, so a missing or broken extension can
-never leave the gate shallower than it was. Bulk
+(an over-claim). With the extension built, a deep stabilizer (non-CSS) claim
+gets 1 python RIS seed (the audited floor / canary, and the search that scores
+Pauli weight) plus the fast pass, and a CSS claim gets the fast pass with no
+python seed, a standard one at the python seed's own trial target (audit of
+2026-12-04; see the comment above _fast_ris_alone). Without the extension deep
+claims get the full pre-accelerator battery of 3 python seeds, so a missing or
+broken extension can never leave the gate shallower than it was. Bulk
 re-verification of the whole board stays cheap -- only new/changed files pay the
 search cost. The RIS budget is ADAPTIVE (see _budget): trials scale with code
 size, so a small code gets near-exhaustive coverage and a large one a
@@ -529,6 +532,11 @@ def _budget(n, deep, fast=False):
     extension can never leave the gate shallower than it was. Worst case per
     record claim is ~4 min of python RIS + the fast pass (or 3 x 240 s python-
     only); dominated rows stay cheap.
+
+    The python seed counted here runs on a stabilizer code, and on a CSS code
+    only when the extension is not built: with it, a CSS code's battery is the
+    fast pass alone (_fast_ris_alone), and on a standard claim that pass takes
+    the trials and seconds returned here.
     """
     per_trial = 0.0005 + 2.5e-6 * n  # seconds/trial, measured (both sides)
     if deep:
@@ -1174,6 +1182,60 @@ def _sisyphus_replaces_ris(doc):
     )
 
 
+# Where the RIS battery is the accelerated pass alone: no python seed.
+#
+# What changes: on a CSS code, when the accelerator is built, the battery no
+# longer runs the python RIS seed. A deep claim keeps RIS-fast at the target
+# and wall cap it had. A standard claim, which had the python seed and nothing
+# else from the battery, gets RIS-fast instead at the python seed's own trial
+# target and time limit (_budget), from the same matrices: both searches take
+# their trial count per side, so the depth is the same and the pass takes a
+# fraction of the time. Nothing changes without the accelerator (the python
+# seeds run as before, three of them on a deep claim), on a stabilizer
+# (non-CSS) code, or where stage 1c stands alone (SISYPHUS_ALONE_MIN_N).
+#
+# What is given up: the python seed was the audited floor of the battery and
+# the check on the accelerator, the search that would find what a wrong
+# extension missed. On a CSS pull request that check is no longer made. It
+# remains in three places: every RIS-fast find still counts only after the
+# pinned python stack confirms it (_fast_refute), so a wrong extension can
+# miss a logical but cannot invent one; the weekly sweep (refute_board.py)
+# runs the python search on every record with a fresh seed; and a build
+# without the extension falls back to the python seeds.
+#
+# What it rests on: research/audits/python_ris_outside_the_cut-2026-12-04.json
+# (read in research/audits/README.md), every refutation the gate printed in a
+# pull-request run whose log was still kept on 2026-12-03 (273 runs of a
+# document, 2026-09-05 onwards), split by whether stage 1c takes the claim
+# alone.
+#   * Outside those claims, CSS: one refutation, by the orbit fold. Neither
+#     the python seed nor RIS-fast refuted a CSS claim under
+#     SISYPHUS_ALONE_MIN_N qubits or under a claimed d of SISYPHUS_ALONE_MIN_D
+#     in those three months, so there is no catch of the python seed here to
+#     lose, and none of RIS-fast to show it finds them.
+#   * Across the whole record the python seed refuted 73 CSS documents (74
+#     runs, 209 to 684 qubits), and RIS-fast refuted the document in every
+#     one of those runs. No CSS document in it is one the python seed caught
+#     and the accelerated pass did not.
+#   * RIS-fast ran in every run where a RIS search refuted anything, so the
+#     record holds no refutation of a standard claim by either search: the
+#     standard pass above is a like-for-like replacement, not a measured one.
+#
+# Why stabilizer codes keep the python seed: 22 of the runs are of stabilizer
+# codes (20 documents), and one of them, a claim of 21 on 139 qubits, is the
+# python seed's alone. RIS-fast searched that document too: its last progress
+# line reads 5.31 million trials of 6.25 million with nothing under 21, and it
+# reported no find. The python search scores Pauli weight
+# (heuristic_distance.ris_min_pauli_logical); RIS-fast searches the symplectic
+# doubling and scores Hamming weight over 2n bits, where a Y counts twice, and
+# only re-scores what that search proposes. The witness the python seed found
+# has weight 19 with 8 Y, weight 27 in the doubling. On a CSS code the two
+# searches score the same thing.
+def _fast_ris_alone(doc):
+    """Report whether doc's RIS battery is the accelerated pass with no python seed."""
+    return GF is not None and not is_stabilizer(doc)
+
+
 def _sisyphus_code_refute(doc, doc_path, seed, seconds=None):
     """Search each side of a CSS code with Sisyphus for a logical lighter than the claimed d (stage 1c).
 
@@ -1612,6 +1674,10 @@ def main(argv):
         # standard claim has had its one run. FAILS CLOSED like stage 1c: if
         # the second search cannot run, the entry fails.
         ris_replaced = sis_ran and _sisyphus_replaces_ris(doc)
+        # On a CSS code with the accelerator built, the battery is RIS-fast
+        # with no python seed (see the comment above _fast_ris_alone).
+        fast_alone = not ris_replaced and _fast_ris_alone(doc)
+        fcap = 0.0
         if not settled and cached is None and not sis_failed and ris_replaced:
             if deep:
                 try:
@@ -1621,22 +1687,29 @@ def main(argv):
                 else:
                     results["sisyphus#2"] = sis2_res
         elif not settled and cached is None and not sis_failed:
-            # two independent mechanisms; a hit from EITHER (any seed) refutes.
+            # A hit from ANY search of the battery (any seed) refutes.
             # fold_trials=0: stage 1b already ran the fold at a larger budget.
-            for si, s in enumerate(seeds):
-                results[f"RIS#{si}"] = H.refute_check(doc, seed=s, max_seconds=budget, trials=trials, fold_trials=0)
-            # Frontier claims additionally face the accelerated deep search when
-            # the extension is built (CI builds it; see Makefile `fast`): ~150x
-            # the python trial target in the wall-clock freed by dropping 2 of
-            # the 3 python seeds (see _budget: without the extension the 3-seed
-            # battery runs unchanged, so an absent/broken build can never weaken
-            # the gate). A fast hit counts only with a python-validated witness
-            # (_fast_refute); the remaining python seed is the audited floor and
-            # would surface a false-negative extension bug by finding what the
-            # fast pass missed.
-            if GF is not None and deep:
-                ftarget = min(8_000_000, 150 * trials)
-                results["RIS-fast"] = _fast_refute(doc, seed + 7, ftarget, max_seconds=fast_seconds_for(doc["n"]))
+            # The python seeds run on a stabilizer code and on any code when
+            # the extension is not built; a CSS code with the extension has
+            # RIS-fast alone (fast_alone).
+            if not fast_alone:
+                for si, s in enumerate(seeds):
+                    results[f"RIS#{si}"] = H.refute_check(doc, seed=s, max_seconds=budget, trials=trials, fold_trials=0)
+            # The accelerated search, when the extension is built (CI builds
+            # it; see Makefile `fast`). A frontier claim gets ~150x the python
+            # trial target under the wall cap for its blocklength. A standard
+            # CSS claim gets the python seed's own target and time limit, in
+            # that seed's place. Without the extension neither runs and the
+            # python battery above is the whole search (see _budget: an
+            # absent or broken build can never leave the gate shallower than
+            # the pre-accelerator battery). A fast hit counts only with a
+            # python-validated witness (_fast_refute). On a stabilizer code
+            # the python seed stays beside it: it is the search that scores
+            # Pauli weight, and it finds what the fast pass missed.
+            if GF is not None and (deep or fast_alone):
+                ftarget = min(8_000_000, 150 * trials) if deep else trials
+                fcap = fast_seconds_for(doc["n"]) if deep else budget
+                results["RIS-fast"] = _fast_refute(doc, seed + 7, ftarget, max_seconds=fcap)
                 ftrials = results["RIS-fast"][3]  # trials actually searched
         sis2_ran = bool(sis2_note and sis2_note["sides"])
         hits = {m: (dh, wit) for m, (ref, dh, wit, _) in results.items() if ref}
@@ -1678,11 +1751,13 @@ def main(argv):
             if struct_trials:
                 tag = f"circulant-GB x {struct_trials} + " + tag
         else:
-            fast_tag = ""
+            fast_run = ""
             if ftrials:
-                fast_tag = f" + fast x {ftrials}"
+                fast_run = f"fast x {ftrials}"
                 if ftrials < ftarget:
-                    fast_tag += f" of {ftarget} (wall-clock cap {fast_seconds_for(doc['n']) / 60:g} min reached)"
+                    cap_text = f"{fcap / 60:g} min" if fcap >= 60 else f"{fcap:.0f} s"
+                    fast_run += f" of {ftarget} (wall-clock cap {cap_text} reached)"
+            fast_tag = f" + {fast_run}" if fast_run else ""
             if ris_replaced:
                 tag = (
                     f"deep, sisyphus second seed x {len(sis2_note['sides'])} sides "
@@ -1690,6 +1765,10 @@ def main(argv):
                     if sis2_ran
                     else f"{'deep' if deep else 'standard'}, no RIS battery (stage 1c stands alone here)"
                 )
+            elif fast_alone:
+                # The fast pass is the battery here; "no RIS" when it did not
+                # run (the Sisyphus stage could not, and the entry failed).
+                tag = f"{'deep' if deep else 'standard'}, {fast_run or 'no RIS'} (no python RIS seed)"
             else:
                 tag = (
                     f"deep, {len(seeds)} RIS seeds x {trials} trials (<={budget:.0f}s each){fast_tag}"
@@ -1713,18 +1792,23 @@ def main(argv):
         gate = {
             "refuted": bool(hits or circ_hits),
             "seed": seed,
-            # Empty when the battery did not run: an early stage settled the
-            # verdict, the Sisyphus stage could not run and the entry failed,
-            # or stage 1c stands alone on this entry (ris_replaced below).
-            "seeds": [] if settled or sis_failed or ris_replaced else seeds,
-            "trials": 0 if settled or sis_failed or ris_replaced else trials,
-            "budget_seconds": 0.0 if settled or sis_failed or ris_replaced else budget,
+            # The python seeds, their trial target and their time limit. Empty
+            # when no python seed ran: an early stage settled the verdict, the
+            # Sisyphus stage could not run and the entry failed, stage 1c
+            # stands alone on this entry (ris_replaced below), or the battery
+            # was RIS-fast alone (fast_alone below).
+            "seeds": [] if settled or sis_failed or ris_replaced or fast_alone else seeds,
+            "trials": 0 if settled or sis_failed or ris_replaced or fast_alone else trials,
+            "budget_seconds": 0.0 if settled or sis_failed or ris_replaced or fast_alone else budget,
             "deep": deep,
             # Trials the fast pass actually completed; equal to fast_target
             # unless the wall-clock cap (fast_seconds) ended it first.
             "fast_trials": ftrials,
             "fast_target": ftarget,
-            "fast_seconds": fast_seconds_for(doc["n"]) if ftrials else 0.0,
+            "fast_seconds": fcap if ftrials else 0.0,
+            # Whether RIS-fast was the whole battery on this entry, with no
+            # python seed (a CSS code with the accelerator built).
+            "fast_alone": bool(ftrials and fast_alone),
             "structural_trials": struct_trials,
             # Orbit partitions the fold pass searched (0: no symmetry found,
             # nothing ran) and its per-fold trial budget.

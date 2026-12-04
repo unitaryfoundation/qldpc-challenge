@@ -332,7 +332,12 @@ code of 200 or more qubits with a claimed `d` of 12 or more does not get this
 pass, or the python RIS seeds, at the pull request: the gate's Sisyphus search
 is its general search there, run a second time on another seed for a frontier
 claim, and the receipt says so in `ris_replaced` (`SISYPHUS_ALONE_MIN_N` in
-`verify/gate_changed.py` has the evidence). The cap is raise-only and rises as
+`verify/gate_changed.py` has the evidence). Every other CSS claim gets this
+pass with no python RIS seed beside it, and one that is not a frontier claim
+gets it at the python seed's own trial count; the receipt says so in
+`fast_alone`. A stabilizer (non-CSS) claim keeps its python seed, the search
+that scores Pauli weight, and so does any claim when the accelerator is not
+built (`_fast_ris_alone` in the same file). The cap is raise-only and rises as
 the tooling improves.
 
 ## Correcting a distance already on the board
