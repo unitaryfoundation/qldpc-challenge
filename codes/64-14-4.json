@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.5",
  "name": "[[64,14,4]] 2D-local weight-8 SAT code on an 8x8 grid",
  "code_type": "CSS",
  "n": 64,
@@ -719,37 +719,68 @@
  },
  "circuit": {
   "d_circ": {
-   "X": {
-    "value": 4,
-    "confidence": "upper_bound",
-    "witness": [
-     9979,
-     9983,
-     13245,
-     14091
-    ]
-   },
    "Z": {
     "value": 4,
     "confidence": "upper_bound",
     "witness": [
-     743,
-     754,
-     2081,
-     2516
+     2194,
+     2196,
+     5029,
+     5032
+    ]
+   },
+   "X": {
+    "value": 4,
+    "confidence": "upper_bound",
+    "witness": [
+     1724,
+     1755,
+     1885,
+     1964
     ]
    }
   },
   "rounds": 4,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil + 4 span flags sequential extraction (max_flags=4 per check, 8 X + 8 Z edge-colored data CX layers per round); verified against stim 1.16.0; RIS DEM search found nothing lighter than the claimed d_circ (generator: seed 0xC18C, 12 s per basis; independent re-check: seeds 0x5EED01 and 0x5EED02 at 1.5x the gate's trial budget, 180 s cap per basis)",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 3-flag-coil co-scheduled into idle ancilla slots (14 CX layers, 16.2 TICKs/round, 249 qubits total; replaces 64.2-TICK/round schedule); confirmed by RIS and Sisyphus on the derived DEM.",
   "contributed_by": {
    "by": [
-    "@vprusso",
     "@FarLab"
    ],
-   "date": "2026-11-02",
-   "method": "Johnson-coil + 4 span flags sequential extraction (max_flags=4 per check, 8 X + 8 Z edge-colored data CX layers per round)"
+   "date": "2026-12-03",
+   "method": "SAT interleaved X+Z + co-scheduled minimal-flag schedule search, verified by verify/circuit_verify.py"
+  },
+  "ler": {
+   "X": [
+    {
+     "p": 0.001,
+     "shots": 10000,
+     "failures": 1494,
+     "seed": 20261006,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.042458511,
+     "ci95": [
+      0.040239123,
+      0.044799857
+     ],
+     "convention": "v1"
+    }
+   ],
+   "Z": [
+    {
+     "p": 0.001,
+     "shots": 10000,
+     "failures": 1415,
+     "seed": 20261006,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.039902585,
+     "ci95": [
+      0.037769825,
+      0.042155046
+     ],
+     "convention": "v1"
+    }
+   ]
   }
  }
 }
