@@ -10388,77 +10388,54 @@
   ]
  },
  "distance": {
-  "d": 44,
+  "d": 21,
   "P": {
-   "value": 44,
+   "value": 21,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     346,
-     355,
-     357,
-     365,
-     384,
-     397,
-     403,
-     410,
-     417,
-     435,
+     377,
+     382,
      441,
-     448,
-     455,
-     470,
-     473,
-     490,
-     505,
-     518,
-     529,
-     530,
-     533,
-     548,
-     552,
-     568,
-     577,
-     578,
-     581,
-     600,
-     616,
-     625,
-     629,
-     630,
-     633,
-     668
+     447,
+     466,
+     515,
+     523,
+     561,
+     597,
+     609,
+     619,
+     661
     ],
     "Z": [
-     548,
-     549,
-     568,
-     583,
-     600,
-     604,
-     621,
-     625,
-     629,
-     633,
-     635,
-     641,
-     658,
-     673,
-     683,
-     689
+     177,
+     226,
+     245,
+     251,
+     310,
+     315,
+     377,
+     419,
+     429,
+     441,
+     477,
+     515
     ]
    },
    "witness_provenance": {
     "found_by": [
      "@MicheldeMessieres"
     ],
-    "date": "2026-12-03",
-    "found_at_samples": 56,
-    "tool": "cofactor (2x2-minor) word of the QC check matrix, best block shift s = 99"
+    "date": "2026-12-04",
+    "found_at_samples": 3595,
+    "tool": "bsq: block-shortened Stern (p=2, l=16) on blocks {1,2,3}, block-shift scoring",
+    "seeds": [
+     21
+    ]
    }
   }
  },
- "name": "[[692,347,44]] code",
+ "name": "[[692,347,21]] code",
  "provenance": {
   "authors": [
    "@mathysrennela"
@@ -10468,7 +10445,7 @@
   "references": [],
   "date": "2026-11-27",
   "novelty": "new_parameters",
-  "notes": "Alternating-sum obstructed telescoping reversing-fold stabilizer code over Z_P (PR 7367 family). Distance upper bound from verifier RIS+gate; witness retained. Distance revision 2026-11-28 (witness by @FarLab): P side 102 -> 97 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 16), 276,348 trials per side, seed 1764013284). Distance revision 2026-12-01 (witness by @brunosag): P side 97 -> 90 (Pauli-weight random-information-set search (pauli_ris.cpp, qubit-paired columns) in 48 random local-Clifford frames, pair depth 8, 1,200,000 trials, seed 4259507802). Distance revision 2026-12-03 (witnesses by @MicheldeMessieres): P side 90 -> 44 (a cofactor (2 x 2 minor) word of the quasi-cyclic check structure over F2[u]/(u^173 - 1), columns X on block 2, X on block 3 and Z on block 3, moved by the block shift T_s (X on qubit 173c + t to 173c + t + s, Z on 173c + t to 173c + t - s, indices mod 173, all four blocks; T_1 maps every generator to a generator), s = 99).",
+  "notes": "Alternating-sum obstructed telescoping reversing-fold stabilizer code over Z_P (PR 7367 family). Distance upper bound from verifier RIS+gate; witness retained. Distance revision 2026-11-28 (witness by @FarLab): P side 102 -> 97 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 16), 276,348 trials per side, seed 1764013284). Distance revision 2026-12-01 (witness by @brunosag): P side 97 -> 90 (Pauli-weight random-information-set search (pauli_ris.cpp, qubit-paired columns) in 48 random local-Clifford frames, pair depth 8, 1,200,000 trials, seed 4259507802). Distance revision 2026-12-03 (witnesses by @MicheldeMessieres): P side 90 -> 44 (a cofactor (2 x 2 minor) word of the quasi-cyclic check structure over F2[u]/(u^173 - 1), columns X on block 2, X on block 3 and Z on block 3, moved by the block shift T_s (X on qubit 173c + t to 173c + t + s, Z on 173c + t to 173c + t - s, indices mod 173, all four blocks; T_1 maps every generator to a generator), s = 99). Distance revision 2026-12-04 (witnesses by @MicheldeMessieres): P side 44 -> 21 (a block-shortened Stern read (p = 2, window 16) on qubit blocks 1, 2 and 3 of 173, candidates scored by their lightest copy under the block shift T_s (X on 173c + t to 173c + t + s, Z on 173c + t to 173c + t - s, indices mod 173), seed 21, 3,595 iterations).",
   "model": "Beam 1.0"
  },
  "family": "other"
