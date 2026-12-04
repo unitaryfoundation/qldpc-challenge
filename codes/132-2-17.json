@@ -1394,24 +1394,23 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "value": 15,
+    "value": 14,
     "confidence": "upper_bound",
     "witness": [
-     30900,
-     30914,
-     31195,
-     31260,
-     31710,
-     31795,
-     31807,
-     31862,
-     31888,
-     31941,
-     32137,
-     32287,
-     32322,
-     32837,
-     33576
+     5233,
+     5328,
+     5515,
+     5712,
+     5797,
+     7104,
+     7188,
+     7452,
+     7464,
+     7733,
+     9819,
+     9876,
+     10116,
+     10674
     ]
    },
    "Z": {
@@ -1436,7 +1435,7 @@
   },
   "rounds": 17,
   "stim_version": "1.16.0",
-  "notes": "Local-ASC depth-8 schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by d_circ (dist_m4ri). Per round: one layer of RX on X-check ancillas and R on Z-check ancillas, the 8 CX layers, then one layer of MX on X-check ancillas and M on Z-check ancillas; 10 layers per round, 264 qubits. d_circ by dist_m4ri: the claimed values are random-window upper bounds with stored witnesses; connected-cluster lower bounds X 8, Z 8.",
+  "notes": "Local-ASC depth-8 schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by d_circ (dist_m4ri). Per round: one layer of RX on X-check ancillas and R on Z-check ancillas, the 8 CX layers, then one layer of MX on X-check ancillas and M on Z-check ancillas; 10 layers per round, 264 qubits. d_circ by dist_m4ri: the claimed values are random-window upper bounds with stored witnesses (the X witness of weight 14 is the one the distance refutation gate found, lighter than dist_m4ri's 15); connected-cluster lower bounds X 8, Z 8.",
   "contributed_by": {
    "by": [
     "@0hsuanyin"
