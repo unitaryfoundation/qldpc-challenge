@@ -66,6 +66,7 @@ What "verified" means per field:
 import collections
 import glob
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -430,6 +431,237 @@ def clifford_css_images(doc, types):
         (X if t == "X" else Z).append(sorted(set(g["X"]) | set(g["Z"])))
     base = {"n": doc["n"], "k": doc["k"], "distance": {"d": doc["distance"]["d"]}}
     return [dict(base, code_type="CSS", checks={"X": X, "Z": Z}), dict(base, code_type="CSS", checks={"X": Z, "Z": X})]
+
+
+
+def _lc_positions(v):
+    while v:
+        b = v & -v
+        yield b.bit_length() - 1
+        v ^= b
+
+
+def _lc_rref(rows, width, track=False):
+    work = list(rows)
+    coeff = [1 << i for i in range(len(work))]
+    pivots = []
+    for j in range(width):
+        k = len(pivots)
+        p = next((i for i in range(k, len(work)) if (work[i] >> j) & 1), None)
+        if p is None:
+            continue
+        work[k], work[p] = work[p], work[k]
+        coeff[k], coeff[p] = coeff[p], coeff[k]
+        for i in range(len(work)):
+            if i != k and (work[i] >> j) & 1:
+                work[i] ^= work[k]
+                if track:
+                    coeff[i] ^= coeff[k]
+        pivots.append(j)
+    if track:
+        return work[:len(pivots)], pivots, coeff[:len(pivots)]
+    return work[:len(pivots)], pivots
+
+
+def _lc_factors(g, n):
+    parent = list(range(n))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for row in g:
+        support = sorted({j // 2 for j in _lc_positions(row)})
+        for j in support[1:]:
+            parent[root(j)] = root(support[0])
+    components = {}
+    for i in range(n):
+        components.setdefault(root(i), []).append(i)
+    return sorted(components.values(), key=lambda c: c[0])
+
+
+def _lc_restrict(row, component):
+    return sum(((row >> (2 * i)) & 3) << (2 * j) for j, i in enumerate(component))
+
+
+def _lc_preserving_equations(g, pivots, n):
+    nonpivots = [j for j in range(2 * n) if j not in set(pivots)]
+    contributors = [[p for row, p in zip(g, pivots) if (row >> j) & 1] for j in nonpivots]
+    eqs = []
+    for row in g:
+        gp = []
+        for i in range(n):
+            x = (row >> (2 * i)) & 1
+            z = (row >> (2 * i + 1)) & 1
+            gp.append((x << (3 * i)) ^ (z << (3 * i + 2)))
+            gp.append((x << (3 * i + 1)) ^ (z << (3 * i)) ^ (z << (3 * n)))
+        for j, used in zip(nonpivots, contributors):
+            equation = gp[j]
+            for p in used:
+                equation ^= gp[p]
+            eqs.append(equation)
+    return eqs
+
+
+def _lc_solve(equations, width):
+    piv = {}
+    mask = (1 << width) - 1
+    for value in equations:
+        while value & mask:
+            p = ((value & mask) & -(value & mask)).bit_length() - 1
+            if p not in piv:
+                piv[p] = value
+                break
+            value ^= piv[p]
+        else:
+            if (value >> width) & 1:
+                return None, len(piv)
+    answer = 0
+    for p in sorted(piv, reverse=True):
+        rhs = ((piv[p] >> width) & 1) ^ ((piv[p] & answer).bit_count() & 1)
+        answer |= rhs << p
+    return answer, len(piv)
+
+
+def _lc_witness(a, b, c):
+    assert b * c == 0
+
+    def left(v):
+        x, z = v
+        return (a * x ^ b * z, c * x ^ (1 ^ a) * z)
+
+    vectors = [(1, 0), (0, 1), (1, 1)]
+    u = next(v for v in vectors if left(v) == v)
+    w = next(v for v in vectors if left(v) == (0, 0))
+    return u[0], w[0], u[1], w[1]
+
+
+def _lc_act(rows, qs):
+    out = []
+    for row in rows:
+        value = 0
+        for i, (a, b, c, d) in enumerate(qs):
+            x = (row >> (2 * i)) & 1
+            z = (row >> (2 * i + 1)) & 1
+            value |= (x * a ^ z * c) << (2 * i)
+            value |= (x * b ^ z * d) << (2 * i + 1)
+        out.append(value)
+    return out
+
+
+def _lc_recognize(rows, n):
+    g, _ = _lc_rref(rows, 2 * n)
+    qs = [None] * n
+    for component in _lc_factors(g, n):
+        size = len(component)
+        local, pivots = _lc_rref([_lc_restrict(row, component) for row in g], 2 * size)
+        equations = _lc_preserving_equations(local, pivots, size)
+        answer = None
+        for anchor in (1, 2):
+            answer, _ = _lc_solve(itertools.chain(equations, [1 << anchor]), 3 * size)
+            if answer is not None:
+                break
+        if answer is None:
+            return None
+        for j, i in enumerate(component):
+            qs[i] = _lc_witness(
+                (answer >> (3 * j)) & 1,
+                (answer >> (3 * j + 1)) & 1,
+                (answer >> (3 * j + 2)) & 1,
+            )
+    transformed = _lc_act(rows, qs)
+    xmask = sum(1 << (2 * i) for i in range(n))
+    zmask = xmask << 1
+    pure_x = list(dict.fromkeys(row & xmask for row in transformed if row & xmask))
+    pure_z = list(dict.fromkeys(row & zmask for row in transformed if row & zmask))
+    return {"q": qs, "pure_rows": pure_x + pure_z, "x_count": len(pure_x), "rank": len(g)}
+
+
+def _lc_letter(x, z):
+    if x and not z:
+        return "X"
+    if z and not x:
+        return "Z"
+    if x and z:
+        return "Y"
+    return "I"
+
+
+def group_lc_css(A, B):
+    """Test whether the stabilizer group spanned by (A | B) is CSS up to local Cliffords.
+
+    A ``dict`` return is self-certifying: every per-qubit map is an invertible
+    single-qubit Clifford and the transformed X/Z projections satisfy
+    ``rank(H_X) + rank(H_Z) == rank(S)`` with ``H_X @ H_Z^T == 0``. The
+    nonlinear ``b*c == 0`` constraint is anchored only at the first qubit of
+    each connected component, and a solution violating it elsewhere falls back
+    to ``None``; that is a completeness gap, not a soundness one.
+    """
+    A = _as_int8(A)
+    B = _as_int8(B)
+    m, n = A.shape
+    rows = []
+    for i in range(m):
+        val = 0
+        for q in range(n):
+            x = int(A[i, q]) & 1
+            z = int(B[i, q]) & 1
+            if x:
+                val |= 1 << (2 * q)
+            if z:
+                val |= 1 << (2 * q + 1)
+        rows.append(val)
+    try:
+        rec = _lc_recognize(rows, n)
+    except (AssertionError, StopIteration):
+        return None
+    if rec is None:
+        return None
+    qs = rec["q"]
+    ops = {}
+    for i, q in enumerate(qs):
+        a, b, c, d = q
+        imgX = _lc_letter(a, b)
+        imgY = _lc_letter(a ^ c, b ^ d)
+        imgZ = _lc_letter(c, d)
+        s = imgX + imgY + imgZ
+        if s != "XYZ":
+            ops[i] = s
+    pure_X = []
+    pure_Z = []
+    for row in rec["pure_rows"]:
+        xbits = 0
+        zbits = 0
+        for q in range(n):
+            if (row >> (2 * q)) & 1:
+                xbits |= 1 << q
+            if (row >> (2 * q + 1)) & 1:
+                zbits |= 1 << q
+        if zbits == 0 and xbits != 0:
+            pure_X.append(sorted(q for q in range(n) if (xbits >> q) & 1))
+        elif xbits == 0 and zbits != 0:
+            pure_Z.append(sorted(q for q in range(n) if (zbits >> q) & 1))
+    S = np.hstack([A, B]) if m > 0 else np.zeros((0, 2 * n), dtype=np.int8)
+    r = int(gf2.rank(S)) if m > 0 else 0
+    HX = _matrix(pure_X, n)
+    HZ = _matrix(pure_Z, n)
+    if int(gf2.rank(HX)) + int(gf2.rank(HZ)) != r:
+        return None
+    if len(pure_X) > 0 and len(pure_Z) > 0:
+        if (HX @ HZ.T % 2).any():
+            return None
+    return {"ops": ops, "pure_X": pure_X, "pure_Z": pure_Z, "rank": r}
+
+
+def group_clifford_css_images(doc, conv):
+    n = doc["n"]
+    X = [sorted(s) for s in conv["pure_X"]]
+    Z = [sorted(s) for s in conv["pure_Z"]]
+    base = {"n": n, "k": doc["k"], "distance": {"d": doc["distance"]["d"]}}
+    return [dict(base, code_type="CSS", checks={"X": X, "Z": Z}),
+            dict(base, code_type="CSS", checks={"X": Z, "Z": X})]
 
 
 def hadamard_css_images(doc, hadamard_qubits):
@@ -1941,12 +2173,60 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
                 f"X-type generators and the Clifford per qubit)",
             )
         else:
-            record(
-                "stabilizer_code_is_not_locally_css",
-                True,
-                "no single-qubit Cliffords make every generator pure X or "
-                "pure Z: the code is non-CSS under any local Clifford",
-            )
+            conv = group_lc_css(A, B)
+            if conv is not None:
+                ops = conv["ops"]
+                images = group_clifford_css_images(doc, conv)
+                qubits = sorted(ops)
+                report["css_equivalent"] = {
+                    "clifford_qubits": qubits,
+                    "clifford_ops": {str(q): ops[q] for q in qubits},
+                    "fingerprints": [
+                        css_fingerprint(_matrix(im["checks"]["X"], n), _matrix(im["checks"]["Z"], n)) for im in images
+                    ],
+                    "signatures": [signature(im)["hash"] for im in images],
+                }
+                nx = len(conv["pure_X"])
+                nz = len(conv["pure_Z"])
+                if not ops:
+                    record(
+                        "stabilizer_code_is_not_locally_css",
+                        False,
+                        f"no Clifford needed: the stabilizer group is CSS (its "
+                        f"generators can be regrouped into pure X and pure Z "
+                        f"checks), so this is a CSS code up to a local "
+                        f"Clifford: set code_type to \"CSS\" and submit that "
+                        f"image, checks.X ({nx} generators) and checks.Z "
+                        f"({nz}) with distance.X and distance.Z witnesses "
+                        f"(css_equivalent in this report names the Clifford "
+                        f"per qubit)",
+                    )
+                else:
+                    kinds = sorted({v for v in ops.values()})
+                    if kinds == ["ZYX"]:
+                        report["css_equivalent"]["hadamard_qubits"] = qubits
+                        what = f"a Hadamard on {len(qubits)} qubit(s)"
+                    else:
+                        what = f"single-qubit Cliffords on {len(qubits)} qubit(s) (X,Y,Z -> {', '.join(kinds)})"
+                    shown = ", ".join(map(str, qubits[:12])) + (", ..." if len(qubits) > 12 else "")
+                    record(
+                        "stabilizer_code_is_not_locally_css",
+                        False,
+                        f"{what} [{shown}] makes the stabilizer group CSS, so "
+                        f"this is a CSS code up to a local Clifford: set "
+                        f"code_type to \"CSS\" and submit that image, checks.X "
+                        f"({nx} generators) and checks.Z ({nz}) with "
+                        f"distance.X and distance.Z witnesses "
+                        f"(css_equivalent in this report names the Clifford "
+                        f"per qubit)",
+                    )
+            else:
+                record(
+                    "stabilizer_code_is_not_locally_css",
+                    True,
+                    "no single-qubit Cliffords make the stabilizer group CSS: "
+                    "the code is non-CSS under any local Clifford",
+                )
     else:
         # A CSS entry is filed under its own local-Hadamard images too, so the
         # two families are deduped up to the same relation. Without
@@ -2753,3 +3033,4 @@ if __name__ == "__main__":
         print("usage: python qldpc_verify.py <submission.json>", file=sys.stderr)
         sys.exit(2)
     sys.exit(main(sys.argv[1]))
+

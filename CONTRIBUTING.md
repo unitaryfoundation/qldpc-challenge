@@ -185,9 +185,10 @@ entry. What changes, and what does not:
   with a Hadamard (or an S, or any local Clifford) on some of its qubits is a
   stabilizer code with the same parameters and nothing more. The verifier
   solves for such Cliffords (`stabilizer_code_is_not_locally_css`) and, when
-  they exist, rejects the entry naming the qubits and which generators become
-  X-type; submit that CSS image as `H_X` / `H_Z` instead, where the CSS
-  board's own dedup applies to it.
+  they exist, rejects the entry naming the qubits, the Clifford on each, and
+  the CSS image's X/Z checks (and, when every generator is already pure up
+  to that Clifford, the generators that become X-type); submit that CSS image
+  as `H_X` / `H_Z` instead, where the CSS board's own dedup applies to it.
 - Stabilizer codes rank on a separate leaderboard. Novelty, dominance, and
   records are computed among stabilizer codes only; a stabilizer code never
   dominates or is dominated by a CSS entry.

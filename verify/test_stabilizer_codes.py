@@ -620,3 +620,107 @@ def test_cli_loads_a_symplectic_npz_and_refuses_pure_rows(tmp_path):
     assert sub["code_type"] == "stabilizer" and sub["schema_version"] == "0.4"
     assert sub["distance"]["d"] == 7 and Q.verify(sub)["ok"]
     assert cli.schema_version_for(sub) == "0.4"
+
+
+# --- group-level LC-CSS solver (issue #4232) ---------------------------------
+
+
+def test_group_lc_css_catches_row_mixed_steane():
+    steane = load_code("7-1-3")
+    # Replace listed generators with 6 mixed sums X_i * Z_i and X_i * Z_{(i+1)%3}
+    # so every row is mixed and the row check fails, while the group is pure CSS.
+    xs = steane["checks"]["X"]
+    zs = steane["checks"]["Z"]
+    gens = [{"X": list(xs[i]), "Z": list(zs[i])} for i in range(len(xs))]
+    gens += [{"X": list(xs[i]), "Z": list(zs[(i + 1) % len(zs)])} for i in range(len(xs) - 1)]
+    gens.append({"X": list(xs[0]), "Z": sorted(set(zs[1]) ^ set(zs[2]))})
+    doc = {
+        "schema_version": "0.4",
+        "name": "[[7,1,3]] row-mixed",
+        "code_type": "stabilizer",
+        "n": 7,
+        "k": 1,
+        "checks": {"S": gens},
+        "distance": {"d": 3, "P": {"value": 3, "confidence": "upper_bound", "witness": {"X": [0, 1, 2], "Z": []}}},
+        "provenance": {"authors": ["@t"], "construction": "row-mixed Steane"},
+    }
+    A, B = Q.stabilizer_matrices(doc)
+    assert Q.is_css_up_to_local_clifford(A, B) is None
+    res = Q.group_lc_css(A, B)
+    assert res is not None and res["rank"] == 6
+    assert Q.gf2.rank(Q._matrix(res["pure_X"], 7)) == 3
+    assert Q.gf2.rank(Q._matrix(res["pure_Z"], 7)) == 3
+    assert "stabilizer_code_is_not_locally_css" in failed(Q.verify(doc))
+
+
+def test_group_lc_css_catches_pure_group_mixed_rows():
+    # Pure CSS group (X=[0,1,2,3], Z=[0,1],[2,3]) written with all-mixed rows.
+    gens = [
+        {"X": [0, 1, 2, 3], "Z": [0, 1]},
+        {"X": [0, 1, 2, 3], "Z": [2, 3]},
+        {"X": [0, 1, 2, 3], "Z": [0, 1, 2, 3]},
+    ]
+    A, B = Q._matrix([g["X"] for g in gens], 4), Q._matrix([g["Z"] for g in gens], 4)
+    assert Q.is_css_up_to_local_clifford(A, B) is None
+    res = Q.group_lc_css(A, B)
+    assert res is not None
+    # Uniform ZYX (global X<->Z swap) or empty ops (identity) both recover the CSS group.
+    assert res["ops"] == {} or set(res["ops"].values()) == {"ZYX"}
+
+
+def test_group_lc_css_rejects_five_qubit_code():
+    five = load_fixture("5-1-3")
+    A, B = Q.stabilizer_matrices(five)
+    assert Q.group_lc_css(A, B) is None
+
+
+def test_group_lc_css_agrees_with_row_check_on_hadamard_image():
+    steane = load_code("7-1-3")
+    hq = {0, 2, 5}
+    gens = []
+    for x in steane["checks"]["X"]:
+        xs = set(x)
+        gens.append({"X": sorted(xs - hq), "Z": sorted(xs & hq)})
+    for z in steane["checks"]["Z"]:
+        zs = set(z)
+        gens.append({"X": sorted(zs & hq), "Z": sorted(zs - hq)})
+    A, B = Q._matrix([g["X"] for g in gens], 7), Q._matrix([g["Z"] for g in gens], 7)
+    row_res = Q.is_css_up_to_local_clifford(A, B)
+    grp_res = Q.group_lc_css(A, B)
+    assert row_res is not None and grp_res is not None
+    # Complement Hadamard sets give the same CSS code up to X/Z swap.
+    assert sorted(grp_res["ops"]) in (sorted(row_res[1]), sorted(set(range(7)) - set(row_res[1])))
+    doc = {
+        "schema_version": "0.4",
+        "name": "[[7,1,3]] H-image",
+        "code_type": "stabilizer",
+        "n": 7,
+        "k": 1,
+        "checks": {"S": gens},
+        "distance": {"d": 3, "P": {"value": 3, "witness": {"X": [0, 1, 2], "Z": []}}},
+        "provenance": {"authors": ["@t"], "construction": "H-rotated Steane"},
+    }
+    assert css_fp(steane) in {css_fp(im) for im in Q.group_clifford_css_images(doc, grp_res)}
+
+
+def test_group_lc_css_catches_9_1_3_s_and_pins_rotated_surface_image():
+    gens = [
+        {"X": [1, 4], "Z": [0, 1, 3, 4]},
+        {"X": [4, 5, 7, 8], "Z": [4]},
+        {"X": [1, 2], "Z": [1]},
+        {"X": [1], "Z": [2, 4, 5]},
+        {"X": [3, 6, 7], "Z": [3, 4, 6, 7]},
+        {"X": [7], "Z": [6]},
+        {"X": [0, 3], "Z": [0, 3]},
+        {"X": [4, 5, 7, 8], "Z": [4, 5, 8]},
+    ]
+    A, B = Q._matrix([g["X"] for g in gens], 9), Q._matrix([g["Z"] for g in gens], 9)
+    assert Q.is_css_up_to_local_clifford(A, B) is None
+    res = Q.group_lc_css(A, B)
+    assert res is not None
+    assert len(res["ops"]) == 8
+    expected_x = frozenset({(0, 3), (1, 2, 4, 5), (3, 4, 6, 7), (5, 8)})
+    expected_z = frozenset({(0, 1, 3, 4), (4, 5, 7, 8), (1, 2), (6, 7)})
+    got_sets = {frozenset(tuple(c) for c in res["pure_X"]), frozenset(tuple(c) for c in res["pure_Z"])}
+    assert got_sets == {expected_x, expected_z}
+
