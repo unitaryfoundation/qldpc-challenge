@@ -309,14 +309,18 @@ def _git(root, *args):
     subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True)
 
 
-def _gate(tmp_path, monkeypatch, doc, propose, cache=None, fold=False):
+def _gate(tmp_path, monkeypatch, doc, propose, cache=None, fold=False, accel=None, deep=None):
     """Drive main() over one new entry with a stand-in proposer and a counted, silent battery.
 
     Returns (exit code, the battery calls, the gate block of the receipt,
     the receipt's verdict). The board passes and the receipt builder are
     replaced, since neither is what is under test and the first walks the
     committed board. The orbit-fold stage is silenced unless `fold` is set:
-    it finds the torus's lightest logicals by itself.
+    it finds the torus's lightest logicals by itself. `accel` fixes whether
+    the gate sees the accelerator (True: a stand-in, with the circulant stage
+    silenced; False: none; None: whatever this machine has). `deep=False`
+    makes the entry a standard claim: by default it is the only code of the
+    board it sits in, so a record, so deep.
     """
     root = tmp_path / "repo"
     (root / "codes").mkdir(parents=True)
@@ -343,6 +347,11 @@ def _gate(tmp_path, monkeypatch, doc, propose, cache=None, fold=False):
         return False, None, None, trials
 
     receipts = []
+    if accel is not None:
+        monkeypatch.setattr(gc, "GF", object() if accel else None)
+        monkeypatch.setattr(gc, "_structural_refute", lambda doc, seed, trials: (False, None, None, 0))
+    if deep is False:
+        monkeypatch.setattr(gc, "board_record_slugs", lambda root: set())
     if not fold:
         monkeypatch.setattr(gc.H, "orbit_fold_refute", lambda doc, **kw: (False, None, None, 0))
     monkeypatch.setattr(gc.H, "refute_check", ris)
@@ -433,3 +442,160 @@ def test_main_leaves_a_small_code_to_the_battery(tmp_path, monkeypatch):
     assert rc == 0 and "RIS" in battery
     assert "sisyphus" not in gate["methods"]
     assert gate["sisyphus"]["sides"] == [] and gate["sisyphus"]["failed"] is None
+
+
+# --- where stage 1c stands alone: no RIS battery, a second seed if deep -------
+#
+# A torus of size 12 has 288 qubits and distance 12: the smallest fixture on
+# the replacing side of both bounds.
+
+BIG = 12
+BIG_N = 2 * BIG * BIG
+SECOND = 7 + gc.SISYPHUS_SECOND_SEED_OFFSET  # the tests of main() run with --seed 7
+
+
+def _by_seed(answers, calls):
+    """Return a stand-in proposer that answers per (seed, side) and records its calls."""
+
+    def propose(path, claim, seconds, seed, code_side=None):
+        calls.append((code_side, claim, seconds, seed))
+        got = answers.get((seed, code_side), {})
+        if isinstance(got, Exception):
+            raise got
+        rec = {"lightest": None, "witness": None, "steps": 100, "search_seconds": 0.5, "version": "stand-in"}
+        rec.update(got)
+        return rec
+
+    return propose
+
+
+@pytest.mark.parametrize(
+    "n, d, code_type, replaced",
+    [
+        (gc.SISYPHUS_ALONE_MIN_N, gc.SISYPHUS_ALONE_MIN_D, "CSS", True),
+        (996, 117, "CSS", True),
+        (gc.SISYPHUS_ALONE_MIN_N - 1, 40, "CSS", False),
+        (996, gc.SISYPHUS_ALONE_MIN_D - 1, "CSS", False),
+        (996, 117, "stabilizer", False),
+    ],
+    ids=["at-both-bounds", "large", "one-qubit-short", "one-below-d", "stabilizer"],
+)
+def test_where_stage_1c_stands_alone(n, d, code_type, replaced):
+    """CSS, at or above both bounds; everything else keeps the RIS battery."""
+    doc = {"n": n, "code_type": code_type, "distance": {"d": d}}
+    assert gc._sisyphus_replaces_ris(doc) is replaced
+    assert gc.SISYPHUS_ALONE_MIN_N >= gc.SISYPHUS_CODE_MIN_N, "stage 1c has to run where it replaces the battery"
+
+
+@pytest.mark.parametrize("accel", [True, False], ids=["accelerator", "no-accelerator"])
+def test_main_large_css_deep_claim_gets_a_second_seed_and_no_ris(tmp_path, monkeypatch, capsys, accel):
+    """Neither a python seed nor the fast pass is started; the search runs again on another seed."""
+    calls = []
+    rc, battery, gate, verdict = _gate(tmp_path, monkeypatch, _doc(BIG, size=BIG), _by_seed({}, calls), accel=accel)
+    out = capsys.readouterr().out
+    assert rc == 0 and battery == [], "no RIS trial is spent, with or without the accelerator"
+    assert gate["deep"]
+    assert [c[0] for c in calls] == ["X", "Z", "X", "Z"]
+    assert [c[3] for c in calls] == [7 + 17, 7 + 17, SECOND, SECOND], "the second run has a seed of its own"
+    assert len({c[2] for c in calls}) == 1, "and the same limit per side"
+    methods = gate["methods"]
+    assert methods.index("sisyphus") < methods.index("sisyphus#2")
+    assert not any(m.startswith("RIS") for m in methods)
+    assert gate["ris_replaced"] and gate["fast_trials"] == 0 and gate["fast_target"] == 0
+    assert gate["seeds"] == [] and gate["trials"] == 0, "the receipt must not list a battery that did not run"
+    assert gate["sisyphus_second"]["sides"] == ["X", "Z"] and gate["sisyphus_second"]["failed"] is None
+    assert gate["sisyphus_second"]["seconds_per_side"] == gate["sisyphus"]["seconds_per_side"] == 24.0
+    assert "deep, sisyphus second seed x 2 sides @ <=24s in place of the RIS battery" in out
+    assert f"no logical lighter than {BIG}" in out
+    assert not gate["refuted"] and verdict["passed"]
+
+
+def test_main_large_css_standard_claim_has_stage_1c_alone(tmp_path, monkeypatch, capsys):
+    """A claim that is not deep gets no battery and no second seed: its one run of stage 1c."""
+    calls = []
+    rc, battery, gate, verdict = _gate(
+        tmp_path, monkeypatch, _doc(BIG, size=BIG), _by_seed({}, calls), accel=True, deep=False
+    )
+    out = capsys.readouterr().out
+    assert rc == 0 and battery == [] and not gate["deep"]
+    assert [c[3] for c in calls] == [7 + 17, 7 + 17], "only stage 1c searched"
+    assert gate["ris_replaced"] and "sisyphus#2" not in gate["methods"]
+    assert gate["sisyphus_second"] == {"sides": [], "failed": None}
+    assert "standard, no RIS battery (stage 1c stands alone here)" in out
+    assert verdict["passed"]
+
+
+def test_main_second_seed_hit_refutes_the_entry(tmp_path, monkeypatch, capsys):
+    """What the first seed missed and the second finds is a refutation like any other."""
+    z = _toric(BIG)[2]["Z"]
+    calls = []
+    propose = _by_seed({(SECOND, "Z"): {"lightest": BIG, "witness": z}}, calls)
+    rc, battery, gate, verdict = _gate(tmp_path, monkeypatch, _doc(BIG + 2, size=BIG), propose, accel=True)
+    out = capsys.readouterr().out
+    assert rc == 1 and battery == []
+    claim = BIG + 2
+    assert f"REFUTED  codes/{BIG_N}-2-{claim}.json [sisyphus#2]: weight-{BIG} logical < claimed distance {claim}" in out
+    assert gate["refuted"] and gate["short_circuited_by"] is None, "the last search found it; nothing was cut short"
+    assert gate["sisyphus_second"]["sides"] == ["X", "Z"]
+    assert not verdict["passed"] and verdict["gates"]["refute"]["refuted"]
+
+
+def test_main_second_seed_proposal_is_validated_like_the_first(tmp_path, monkeypatch):
+    """A support that is no logical does not refute, and the receipt counts the rejection."""
+    calls = []
+    propose = _by_seed({(SECOND, "X"): {"lightest": 2, "witness": [0, 1]}}, calls)
+    rc, _, gate, verdict = _gate(tmp_path, monkeypatch, _doc(BIG, size=BIG), propose, accel=True)
+    assert rc == 0 and not gate["refuted"] and verdict["passed"]
+    assert gate["sisyphus_second"]["rejected"] == 1 and gate["sisyphus"]["rejected"] == 0
+
+
+def test_main_second_seed_is_not_spent_on_an_entry_stage_1c_refuted(tmp_path, monkeypatch):
+    """The first run settled the verdict, so nothing runs after it."""
+    x = _toric(BIG)[2]["X"]
+    calls = []
+    propose = _by_seed({(7 + 17, "X"): {"lightest": BIG, "witness": x}}, calls)
+    rc, battery, gate, _ = _gate(tmp_path, monkeypatch, _doc(BIG + 2, size=BIG), propose, accel=True)
+    assert rc == 1 and battery == []
+    assert [c[3] for c in calls] == [7 + 17], "the hit on X ended the search"
+    assert gate["short_circuited_by"] == "sisyphus" and "sisyphus#2" not in gate["methods"]
+    assert gate["sisyphus_second"] == {"sides": [], "failed": None}
+
+
+def test_main_fails_closed_when_the_second_seed_cannot_run(tmp_path, monkeypatch, capsys):
+    """Nothing stands in for the battery then, so the entry fails and nothing is cached."""
+    calls = []
+    propose = _by_seed({(SECOND, "X"): RuntimeError("sisyphus search exited 1: some failure")}, calls)
+    cache = str(tmp_path / "searchcache")
+    rc, battery, gate, verdict = _gate(tmp_path, monkeypatch, _doc(BIG, size=BIG), propose, cache=cache, accel=True)
+    out = capsys.readouterr().out
+    assert rc == 1 and battery == [], "the battery is not a fallback"
+    assert f"FAIL     codes/{BIG_N}-2-{BIG}.json [sisyphus#2]" in out and "failing closed" in out
+    assert "some failure" in out and "ok       " not in out
+    assert gate["sisyphus_second"]["failed"] == "RuntimeError: sisyphus search exited 1: some failure"
+    assert gate["sisyphus"]["failed"] is None and "sisyphus#2" not in gate["methods"]
+    assert not gate["refuted"] and not verdict["passed"]
+    assert [f for _, _, fs in os.walk(cache) for f in fs] == []
+
+
+@pytest.mark.parametrize(
+    "claim, size",
+    [(L, L), (10, 10)],
+    ids=["128-qubits", "200-qubits-claiming-10"],
+)
+def test_main_keeps_the_battery_below_either_bound(tmp_path, monkeypatch, claim, size):
+    """Under 200 qubits, or claiming less than 12, the battery is the one it was."""
+    calls = []
+    rc, battery, gate, _ = _gate(tmp_path, monkeypatch, _doc(claim, size=size), _by_seed({}, calls), accel=True)
+    assert rc == 0 and battery == ["RIS", "RIS-fast"]
+    assert [c[3] for c in calls] == [7 + 17, 7 + 17], "stage 1c only"
+    assert "sisyphus#2" not in gate["methods"] and gate["methods"][-1] == "RIS-fast"
+    assert not gate["ris_replaced"] and gate["fast_trials"] > 0 and gate["seeds"] and gate["trials"] > 0
+    assert gate["sisyphus_second"] == {"sides": [], "failed": None}
+
+
+def test_main_below_the_bounds_without_the_accelerator_keeps_three_python_seeds(tmp_path, monkeypatch):
+    """The battery that is kept is the whole of it, fallback included."""
+    calls = []
+    rc, battery, gate, _ = _gate(tmp_path, monkeypatch, _doc(L), _by_seed({}, calls), accel=False)
+    assert rc == 0 and battery == ["RIS", "RIS", "RIS"]
+    assert not gate["ris_replaced"] and "sisyphus#2" not in gate["methods"]
