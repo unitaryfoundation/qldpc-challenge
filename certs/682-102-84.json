@@ -1,10 +1,10 @@
 {
- "d": 86,
+ "d": 84,
  "d_exact": false,
  "d_lower": 15,
  "encoding": "css-sides",
  "logical_classes": 102,
- "name": "[[682,102,86]]",
+ "name": "[[682,102,84]]",
  "sides": {
   "X": {
    "exact": false,
@@ -13,7 +13,7 @@
    "proved_min": 16,
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 88
+   "value": 84
   },
   "Z": {
    "exact": false,
@@ -22,7 +22,7 @@
    "proved_min": 15,
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 86
+   "value": 84
   }
  },
  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
