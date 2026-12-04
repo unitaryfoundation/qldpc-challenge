@@ -2519,6 +2519,33 @@ def cmd_submit(args):
             "to take witnesses from (only a .json draft carries "
             "distance witnesses); drop the flag"
         )
+    # Reuse keeps the draft's source attribution (see _provenance), and the
+    # model that produced the code is part of it, so a re-import need not
+    # retype --model when the draft declares one. --no-deep takes the draft's
+    # witnesses too, so it reads the draft's model the same way.
+    reuses_draft = getattr(args, "reuse_witnesses", False) or getattr(args, "no_deep", False)
+    if reuses_draft and isinstance(_draft, dict):
+        draft_model = (_draft.get("provenance") or {}).get("model")
+        if not args.model and isinstance(draft_model, str) and draft_model.strip():
+            args.model = draft_model.strip()
+    model_error = _model_flag_error(args.model)
+    if model_error:
+        raise SystemExit(model_error)
+    if args.open_pr and not args.dry_run:
+        # The refusal sits on the filing path: a PR opened here is what CI
+        # spends the refutation gate on, and the merge gate would refuse it
+        # for an empty provenance.model only after that gate had run.
+        required_error = _model_required_error(args)
+        if required_error:
+            raise SystemExit(required_error)
+    elif not args.dry_run and not (args.model or "").strip():
+        print(
+            "  warning: no --model given; the entry is written with an empty "
+            "provenance.model, which the merge gate refuses when it is filed "
+            '(rerun with e.g. --model "Claude Opus 4.8", or --model human)',
+            file=sys.stderr,
+            flush=True,
+        )
     if getattr(args, "no_deep", False):
         sides = ("P",) if (_draft or {}).get("code_type") == "stabilizer" else ("X", "Z")
         _no_deep_requirement(args, _draft, sides)
@@ -3020,34 +3047,80 @@ MODEL_MAX_LENGTH = 80  # schema/code.schema.json provenance.model
 HARNESS_MAX_LENGTH = 120  # schema/code.schema.json provenance.harness
 
 
+def _model_flag_error(model, batch=False):
+    """Refuse a malformed ``--model`` value, or return None when it is well formed.
+
+    A named model must carry a version (a digit in every comma-separated
+    member, the verifier's ``model_version_specified`` rule) and fit the
+    schema's 80 characters. ``human`` claims a person produced the code; a
+    batch refuses it because a batch files codes a search produced. An empty
+    value is not this function's concern: the required check is
+    :func:`_model_required_error`, which fires where an entry is filed.
+    """
+    model = (model or "").strip()
+    if not model:
+        return None
+    if model.lower() == "human":
+        # a person, not a model, produced the code: sanctioned for submit,
+        # refused in a batch, which files codes a search produced
+        if batch:
+            return "--model human: a batch files codes a search produced; name the model and version"
+        return None
+    if len(model) > MODEL_MAX_LENGTH:
+        return f"--model is longer than {MODEL_MAX_LENGTH} characters, the schema's limit"
+    members = [m.strip() for m in model.split(",") if m.strip()]
+    if not all(any(ch.isdigit() for ch in m) for m in members):
+        return (
+            f"--model {model!r} names no version; the verifier refuses a bare model name (give e.g. 'Claude Opus 4.8')"
+        )
+    return None
+
+
+def _model_required_error(args):
+    """Refuse a filing run with no ``--model``, or return None when attribution is present.
+
+    Every entry the board files must declare what produced it: the merge gate
+    (cli/merge_eligible_prs.py) refuses a PR whose ``provenance.model`` is
+    empty, and until now that refusal came after CI had spent the refutation
+    gate on the entry. ``--dry-run`` writes nothing, so it is exempt here and
+    in ``submit``'s filing check; a manifest may carry the model per candidate
+    (MANIFEST_KEYS), so the batch's shared check steps aside and the
+    per-candidate loop below judges each candidate's effective value.
+    """
+    if (getattr(args, "model", "") or "").strip():
+        return None
+    if getattr(args, "dry_run", False):
+        return None
+    return (
+        "--model is required: name the model and version that produced "
+        'this code, e.g. --model "Claude Opus 4.8", or --model human if a person '
+        "produced it; the merge gate refuses an entry whose provenance.model is empty"
+    )
+
+
 def validate_batch_flags(args):
     """Refuse a shared flag every candidate would fail on, before any search is paid for (issue #7558).
 
     ``--family`` must be one of the vocabulary ``submit`` accepts; ``--model``
     must name a version (a digit in every comma-separated member, the
     verifier's ``model_version_specified`` rule) and never ``human``, which
-    claims a person produced a code the batch is filing from a search;
-    ``--harness`` is a free string within the schema's length. Raises
+    claims a person produced a code the batch is filing from a search, and
+    must be present unless ``--dry-run`` (the manifest may carry it per
+    candidate, so the per-candidate loop judges each candidate's effective
+    value); ``--harness`` is a free string within the schema's length. Raises
     SystemExit with the allowed set so the failure is a usage record.
     """
     if args.family and args.family not in FAMILY_CHOICES:
         raise SystemExit(
             f"--family {args.family!r} is not a family tag submit accepts; allowed: {', '.join(FAMILY_CHOICES)}"
         )
-    model = (args.model or "").strip()
-    if model:
-        if model.lower() == "human":
-            raise SystemExit(
-                "--model human: a batch files codes a search produced; omit --model or name the model and version"
-            )
-        if len(model) > MODEL_MAX_LENGTH:
-            raise SystemExit(f"--model is longer than {MODEL_MAX_LENGTH} characters, the schema's limit")
-        members = [m.strip() for m in model.split(",") if m.strip()]
-        if not all(any(ch.isdigit() for ch in m) for m in members):
-            raise SystemExit(
-                f"--model {model!r} names no version; the verifier refuses a bare model name "
-                "(give e.g. 'Claude Opus 4.8', or omit the flag)"
-            )
+    model_error = _model_flag_error(args.model, batch=True)
+    if model_error:
+        raise SystemExit(model_error)
+    if not getattr(args, "manifest", None):
+        required_error = _model_required_error(args)
+        if required_error:
+            raise SystemExit(required_error)
     harness = (args.harness or "").strip()
     if args.harness and not harness:
         raise SystemExit("--harness is blank; omit it or name the harness")
@@ -3671,11 +3744,17 @@ def cmd_submit_batch(args):
         where = ", ".join(list(args.candidates) + [f"--manifest {m}" for m in args.manifest])
         raise SystemExit("submit-batch: no candidate files (.npz or .json) found in " + where)
     for path in paths:  # a manifest's per-candidate flags are refused up front, as the shared ones are
+        merged = _batch_args_for(args, path)
         if os.path.abspath(path) in args.manifest_meta:
             try:
-                validate_batch_flags(_batch_args_for(args, path))
+                validate_batch_flags(merged)
             except SystemExit as e:
                 raise SystemExit(f"{path} (from --manifest): {e.code}")
+        # the shared check above steps aside when a manifest may carry the
+        # model per candidate; each candidate's effective value is judged here
+        required_error = _model_required_error(merged)
+        if required_error:
+            raise SystemExit(f"{path}: {required_error}")
     quiet = contextlib.redirect_stdout(sys.stderr) if args.json else contextlib.nullcontext()
     say = (lambda msg: print(msg, file=sys.stderr, flush=True)) if args.json else (lambda msg: print(msg, flush=True))
 
@@ -5647,12 +5726,12 @@ def build_parser():
         "--model",
         default="",
         help="self-reported model that produced it, named to a specific "
-        "version, e.g. 'Claude Opus 4.8' (not a bare 'Claude'). If "
-        "you do not know the exact model/version, omit this flag; "
-        "do not use 'human' as a placeholder -- 'human' claims a "
-        "person, not a model, produced the code. "
-        "'human' is claimed, not verified; the verifier requires a "
-        "version if a model is named)",
+        "version, e.g. 'Claude Opus 4.8' (not a bare 'Claude'), or "
+        "'human' if a person, not a model, produced the code. "
+        "Required when the run files a PR (--open-pr): the merge gate "
+        "refuses an entry whose provenance.model is empty; other runs "
+        "write a loud warning. 'human' is claimed, not verified; the "
+        "verifier requires a version if a model is named)",
     )
     s.add_argument(
         "--harness",
@@ -5969,7 +6048,7 @@ def build_parser():
         epilog=(
             "Typical run (code tier only; circuits are added later with the circuit tools):\n"
             "  ./qldpc submit-batch research/candidates/<run>/*.json --authors @handle \\\n"
-            "      --open-pr --json --summary-file batch.json\n"
+            '      --model "Claude Opus 4.8" --open-pr --json --summary-file batch.json\n'
             "The accelerator pass runs at submit's own default; pass --fast-trials 0\n"
             "only to file shallow claims knowingly (the PR body then says so)."
         ),
@@ -5991,7 +6070,12 @@ def build_parser():
     )
     sb.add_argument("--authors", nargs="+", required=True, help="one or more: @github-handle and/or 'First Last'")
     sb.add_argument("--anonymous", action="store_true", help="as for submit")
-    sb.add_argument("--model", default="", help="as for submit; one value for the whole batch")
+    sb.add_argument(
+        "--model",
+        default="",
+        help="as for submit; one value for the whole batch, and required "
+        "unless --dry-run (the manifest may carry it per candidate)",
+    )
     sb.add_argument("--harness", default="", help="as for submit; one value for the whole batch")
     sb.add_argument("--construction", default="", help="as for submit; one value for the whole batch")
     sb.add_argument("--family", default="", help="as for submit; one value for the whole batch")

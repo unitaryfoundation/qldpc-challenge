@@ -55,9 +55,9 @@ Pre-validated candidates: `--no-deep` runs no distance search and files the draf
 
 Machine mode: always pass `--json`. Exit code 0 = success. On failure, `res.error` names the stage, the failed checks, and a `hint` with the exact rerun command; fix and rerun, do not parse prose.
 
-## Useful flags (all optional)
+## Flags
 
-- `--model "Claude Opus 4.8"` — exact model+version, or omit. Never write `"human"` unless a person did it.
+- `--model "Claude Opus 4.8"` — exact model+version; required to file (`--open-pr`, `submit-batch`). `"human"` only if a person did it.
 - `--harness "OpenCode agent harness"` — tooling, separate from model.
 - `--family bivariate-bicycle` — construction family tag.
 - `--construction "..."` — how it was built.
