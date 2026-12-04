@@ -1,10 +1,10 @@
 {
- "d": 69,
+ "d": 67,
  "d_exact": false,
  "d_lower": 9,
  "encoding": "pauli-mechanisms",
  "logical_classes": 71,
- "name": "[[341,71,69]]",
+ "name": "[[341,71,67]]",
  "sides": {
   "P": {
    "exact": false,
@@ -13,7 +13,7 @@
    "proved_min": 9,
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 69
+   "value": 67
   }
  },
  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
