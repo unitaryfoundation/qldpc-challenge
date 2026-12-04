@@ -6578,12 +6578,13 @@
   "authors": [
    "@mathysrennela"
   ],
-  "construction": "contributed via qldpc submit",
+  "construction": "Open-boundary weight-8 tile code on a non-rectangular patch, B = 3 tile of Steffan, Choe, Breuckmann, Pereira, Eberhardt (arXiv:2504.09171), the bulk tile of codes/288-8-15.json. Qubits are the integer sites (x,y) of an L-shaped region, the union of the rectangles [0,44]x[0,22] and [0,22]x[22,44] in (u,v) = (x+y, x-y). X stencil [(-2, 0), (-1, -1), (-1, 0), (0, -3), (0, 0), (0, 1), (1, 0), (2, 0)], Z stencil [(-2, -1), (-1, -1), (0, -2), (0, -1), (0, 2), (1, -1), (1, 0), (2, -1)], translated by all (a,b) with a+b even. A stencil translate that leaves the region is kept, truncated to the region, only if every site it loses is nearer the region along u than along v (X checks; sites inside the slit count as X) or nearer along v than along u (Z checks), looking up to 6 units; ties keep neither. Qubits left in no X check or no Z check, or in a weight-1 check, are deleted. 3 further checks of weight <= 6 and diameter <= 4 were then added, each a logical operator of the code so far found by the randomized distance search, until the lightest remaining logical was heavier. Layout: one qubit per integer site, single layer.",
   "origin": "submission",
   "date": "2026-12-04",
   "model": "Claude Fable 5.2",
   "harness": "Claude Code"
  },
+ "family": "tile",
  "locality": {
   "coordinates": [
    [
