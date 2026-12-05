@@ -639,6 +639,42 @@ def test_a_document_that_passes_the_preflight_is_staged_as_before(tmp_path):
     assert not os.path.isdir(os.path.join(str(tmp_path), REJECTED_DIRNAME))
 
 
+@pytest.mark.parametrize("model", ["human", " Human ", ["Claude Opus 4.8", "human"]])
+def test_a_staged_candidate_may_not_credit_a_human_model(tmp_path, monkeypatch, model):
+    # issue #7554: a campaign or an agent staged it, so a script found it
+    import coordination
+
+    monkeypatch.setattr(coordination, "CANDIDATES", str(tmp_path))
+    doc = candidate()
+    doc["provenance"]["model"] = model
+    path = str(tmp_path / "run" / "4-2-2.json")
+    os.makedirs(os.path.dirname(path))
+    with pytest.raises(PreflightFailure) as info:
+        save_submission(doc, path)
+    assert not os.path.exists(path)
+    with open(info.value.kept[1], encoding="utf-8") as f:
+        rep = json.load(f)
+    assert ("provenance_model_attribution", "packaging") in [(x["check"], x["kind"]) for x in rep["failed"]]
+
+
+@pytest.mark.parametrize("model", [None, "Claude Opus 4.8"])
+def test_a_named_or_absent_model_is_staged(tmp_path, monkeypatch, model):
+    import coordination
+
+    monkeypatch.setattr(coordination, "CANDIDATES", str(tmp_path))
+    doc = candidate()
+    if model is not None:
+        doc["provenance"]["model"] = model
+    assert save_submission(doc, str(tmp_path / "4-2-2.json")) == []
+
+
+def test_a_human_model_is_accepted_outside_the_staging_tree(tmp_path):
+    # a person transcribing a code may say so; only staged output is refused
+    doc = candidate()
+    doc["provenance"]["model"] = "human"
+    assert save_submission(doc, str(tmp_path / "4-2-2.json")) == []
+
+
 def test_gate_and_record_refuses_before_the_gate_and_keeps_the_report(tmp_path):
     doc = direct_sum_candidate()
     path = str(tmp_path / "8-4-2.json")
