@@ -1,7 +1,8 @@
-"""The lineage rule looks parents up under ``<code_root>/codes/`` (issue: derived entries
-named their parent as ``codes/<slug>.json`` and the gate still said it was not on the board)."""
+"""Tests for the lineage rule's parent lookup in gate_changed.
 
-import os
+The rule looks parents up under ``<code_root>/codes/``: a derived entry that named its parent
+as ``codes/<slug>.json`` was told the parent was not on the board.
+"""
 
 import family_rules as FR
 import gate_changed as G
