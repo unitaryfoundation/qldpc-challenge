@@ -2451,7 +2451,7 @@
   "authors": [
    "@mathysrennela"
   ],
-  "construction": "code-calculus L-NESTED-CSS on the cycle space of a chain of edge-glued 4-cycles: HX = vertex-incidence rows, HZ = the 4-cycle rows (weight 4).",
+  "construction": "nested-CSS construction on the cycle space of a chain of edge-glued 4-cycles: HX = vertex-incidence rows, HZ = the 4-cycle rows (weight 4).",
   "origin": "submission",
   "date": "2026-12-04",
   "model": "DeepSeek V4.1 Flash 1017",
