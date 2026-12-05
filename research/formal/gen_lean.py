@@ -1,50 +1,90 @@
+# ruff: noqa: E501
 """Emit a Lean-QEC distance development for ANY board CSS entry (generic template, matrices as BitVec literals).
 usage: python3 gen_lean.py codes/<slug>.json NAME D [--tac-orth decide|native_decide] > NAME.lean
-Mirrors LeanQEC/Stabilizer/Examples/BB/BB72.lean, except X_mat/Z_mat are BitVecMatrix of the literals (no BB3_matrix)."""
-import json, sys, math, hashlib
+
+Mirrors LeanQEC/Stabilizer/Examples/BB/BB72.lean, except X_mat/Z_mat are BitVecMatrix of the literals (no BB3_matrix).
+"""
+
+import hashlib
+import json
+import math
+import sys
+
 import numpy as np
+
+
 def mat(rows, n):
     M = np.zeros((len(rows), n), dtype=np.uint8)
-    for i, r in enumerate(rows): M[i, r] = 1
+    for i, r in enumerate(rows):
+        M[i, r] = 1
     return M
+
+
 def rref_indep(M):
-    """greedy independent row indices, top to bottom (same rule as ker_gen.greedy_independent_rows)."""
+    """Greedy independent row indices, top to bottom (same rule as ker_gen.greedy_independent_rows)."""
     basis, idx = [], []
     for i, row in enumerate(M):
         r = row.copy()
         for b in basis:
             p = int(np.argmax(b == 1))
-            if r[p]: r ^= b
-        if r.any(): idx.append(i); basis.append(r); basis.sort(key=lambda x: int(np.argmax(x == 1)))
+            if r[p]:
+                r ^= b
+        if r.any():
+            idx.append(i)
+            basis.append(r)
+            basis.sort(key=lambda x: int(np.argmax(x == 1)))
     return idx
+
+
 def kernel(M):
-    """basis of {v : M v = 0} over GF(2), as rows."""
-    m, n = M.shape; A = M.copy(); piv = []; r = 0
+    """Basis of {v : M v = 0} over GF(2), as rows."""
+    m, n = M.shape
+    A = M.copy()
+    piv = []
+    r = 0
     for c in range(n):
         p = [i for i in range(r, m) if A[i, c]]
-        if not p: continue
+        if not p:
+            continue
         A[[r, p[0]]] = A[[p[0], r]]
         for i in range(m):
-            if i != r and A[i, c]: A[i] ^= A[r]
-        piv.append(c); r += 1
-        if r == m: break
-    free = [c for c in range(n) if c not in piv]; K = []
+            if i != r and A[i, c]:
+                A[i] ^= A[r]
+        piv.append(c)
+        r += 1
+        if r == m:
+            break
+    free = [c for c in range(n) if c not in piv]
+    K = []
     for f in free:
-        v = np.zeros(n, dtype=np.uint8); v[f] = 1
+        v = np.zeros(n, dtype=np.uint8)
+        v[f] = 1
         for row, c in enumerate(piv):
-            if A[row, f]: v[c] = 1
+            if A[row, f]:
+                v[c] = 1
         K.append(v)
     return np.array(K, dtype=np.uint8).reshape(len(K), n)
+
+
 def lit(M):
-    flat = M.astype(int)[::-1, ::-1].flatten(); return hex(int("".join(map(str, flat)), 2)) if flat.size else "0x0"
+    flat = M.astype(int)[::-1, ::-1].flatten()
+    return hex(int("".join(map(str, flat)), 2)) if flat.size else "0x0"
+
+
 def main():
-    path, name, d = sys.argv[1], sys.argv[2], int(sys.argv[3]); orth = "decide"
-    if "--tac-orth" in sys.argv: orth = sys.argv[sys.argv.index("--tac-orth") + 1]
-    doc = json.load(open(path)); n = doc["n"]; HX, HZ = mat(doc["checks"]["X"], n), mat(doc["checks"]["Z"], n)
+    path, name, d = sys.argv[1], sys.argv[2], int(sys.argv[3])
+    orth = "decide"
+    if "--tac-orth" in sys.argv:
+        orth = sys.argv[sys.argv.index("--tac-orth") + 1]
+    doc = json.load(open(path))
+    n = doc["n"]
+    HX, HZ = mat(doc["checks"]["X"], n), mat(doc["checks"]["Z"], n)
     assert not ((HX.astype(int) @ HZ.T.astype(int)) % 2).any()
-    ix, iz = rref_indep(HX), rref_indep(HZ); KX, KZ = kernel(HX), kernel(HZ)
+    ix, iz = rref_indep(HX), rref_indep(HZ)
+    KX, KZ = kernel(HX), kernel(HZ)
     assert not ((HX.astype(int) @ KX.T.astype(int)) % 2).any() and not ((HZ.astype(int) @ KZ.T.astype(int)) % 2).any()
-    rx, rz, kx, kz = HX.shape[0], HZ.shape[0], KX.shape[0], KZ.shape[0]; cl = math.ceil(math.log2(n))
+    rx, rz, kx, kz = HX.shape[0], HZ.shape[0], KX.shape[0], KZ.shape[0]
+    cl = math.ceil(math.log2(n))
     assert kx == n - len(ix) and kz == n - len(iz), "kernel dim must equal n - rank"
     N = name
     simp_rank = """simp only [linear_indep_SAT, nonzero, nonzero_aux, Nat.add_one_sub_one, Nat.lt_add_one,
@@ -133,12 +173,12 @@ lemma {N}_Z_ker_orth : {N}_Z_mat.mutually_orth_rows {N}_Z_ker_mat := by
   unfold bitvec_mutually_orth_nat
   {orth}
 set_option maxHeartbeats 0 in
-lemma {N}_dist_z : lt_dist_sat {N}_X {N}_Z_ker {d-1} {cl} := by
+lemma {N}_dist_z : lt_dist_sat {N}_X {N}_Z_ker {d - 1} {cl} := by
   rw [{N}_X, {N}_Z_ker]
   {simp_dist}
   bv_decide (timeout := 9999) (maxSteps := 9999999)
 set_option maxHeartbeats 0 in
-lemma {N}_dist_x : lt_dist_sat {N}_Z {N}_X_ker {d-1} {cl} := by
+lemma {N}_dist_x : lt_dist_sat {N}_Z {N}_X_ker {d - 1} {cl} := by
   rw [{N}_Z, {N}_X_ker]
   {simp_dist}
   bv_decide (timeout := 9999) (maxSteps := 9999999)
@@ -159,4 +199,6 @@ theorem {N}_dist_{d} : {d} ≤ {N}_css.toBSM.distance (by norm_num) := by
 #print axioms {N}_dist_{d}
 """
     print(o)
+
+
 main()
