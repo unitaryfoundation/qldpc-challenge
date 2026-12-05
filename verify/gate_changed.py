@@ -446,6 +446,11 @@ def _weight_rank(w):
     return 0 if w <= 4 else 1 if w <= 6 else 2 if w <= 8 else 3
 
 
+def board_has_entry(code_root, slug):
+    """True when ``codes/<slug>.json`` exists under ``code_root`` (the checkout root, not its codes/ directory)."""
+    return os.path.exists(os.path.join(code_root, "codes", slug + ".json"))
+
+
 def board_record_slugs(code_root=ROOT):
     """Slugs that are records of their own primary-track CELL: undominated on
     (n, k, d, w) among board codes whose locality and weight classes are
@@ -1414,7 +1419,7 @@ def main(argv):
             # its family later.
             problems = [family_rules.vocabulary_problem(doc)]
             problems.append(
-                family_rules.lineage_problem(doc, lambda s: os.path.exists(os.path.join(code_root, s + ".json")))
+                family_rules.lineage_problem(doc, lambda s: board_has_entry(code_root, s))
             )
             problems = [x for x in problems if x]
             if problems:
