@@ -1,5 +1,7 @@
 # ruff: noqa: E501
-"""Emit a Lean-QEC distance development for ANY board CSS entry (generic template, matrices as BitVec literals).
+"""Emit a Lean-QEC distance development for any board CSS entry.
+
+Generic template, matrices as BitVec literals.
 usage: python3 gen_lean.py codes/<slug>.json NAME D [--tac-orth decide|native_decide] > NAME.lean
 
 Mirrors LeanQEC/Stabilizer/Examples/BB/BB72.lean, except X_mat/Z_mat are BitVecMatrix of the literals (no BB3_matrix).
