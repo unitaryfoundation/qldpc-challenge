@@ -1,9 +1,9 @@
 {
- "d": 44,
+ "d": 21,
  "d_exact": false,
  "encoding": "pauli-mechanisms",
  "logical_classes": 347,
- "name": "[[692,347,44]] code",
+ "name": "[[692,347,21]] code",
  "sides": {
   "P": {
    "exact": false,
@@ -11,7 +11,7 @@
    "note": "lower bound 9 after 90.0 s",
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 44,
+   "value": 21,
    "proved_min": 9
   }
  },
