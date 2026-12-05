@@ -233,10 +233,12 @@ def make_submission(
         dict carries them.
     model : optional str or list of str
         The model that produced the code, written to ``provenance.model``
-        when given. A single name or a list (an ensemble of models). AGENTS.md
-        asks for it to be honest: ``"human"`` only for a code a person
-        produced, ``"unspecified"`` when the exact model is not known, and
-        omitted otherwise (issue #7740). Empty/whitespace values are dropped.
+        when given. A single name or a list (an ensemble of models). Name it
+        to a version (``"Claude Opus 4.8"``): the verifier's
+        ``model_version_specified`` refuses a name with no version, so a
+        placeholder such as ``"unspecified"`` fails the gate. ``"human"``
+        only for a code a person produced; when the exact model is not
+        known, omit it (issue #7740). Empty/whitespace values are dropped.
 
     Returns
     -------
