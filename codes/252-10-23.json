@@ -2601,5 +2601,5 @@
   "model": "Claude Sonnet 5.5",
   "harness": "Claude Code"
  },
- "family": "other"
+ "family": "bivariate-bicycle"
 }
