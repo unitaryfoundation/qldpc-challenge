@@ -81,7 +81,7 @@
   "authors": [
    "@mathysrennela"
   ],
-  "construction": "code-calculus frontier search: A-PUSHOUT of two [[10,8,2]] board codes (seed 0)",
+  "construction": "code-calculus frontier search: A-PUSHOUT of codes/10-8-2.json with itself over 2 shared qubits (seed 0)",
   "origin": "submission",
   "date": "2026-12-05",
   "model": "Claude Haiku 5.5"
