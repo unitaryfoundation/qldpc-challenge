@@ -30,67 +30,105 @@ is an upper bound from a witness search unless stated otherwise, and the numbers
 
 ## Searches and results
 
-| search | what it does | staged | gated advancing |
-|---|---|---|---|
-| B, seeds 1 to 3 | frontier search with factor, A-PUSHOUT, A-PULLBACK, E-GLUE over board codes with n <= 40 | 57 | 51 of 57 |
-| B2, seeds 11 to 18 | the same search at wider settings (80 factors, products up to n = 300) | 210 | 66 of 84 gated so far |
-| C | greedy campaigns of three steps from many board parents, with a second-operand factor pool | 11 | not yet gated |
-| D (BB) | monomial-replacement neighbours of board bivariate-bicycle codes | 49 | 13 of 31 gated so far |
-| D-fam | the same for cyclic, 2BGA small-group, dihedral, metacyclic and affine parents | none yet | not yet gated |
-| F | pool and crossover: hypergraph products of board codes' check matrices, optionally amplified | 97 | 18 of 18 for the first run |
-| F2 | second-generation crossover of the F offspring | 0 | |
-| coset lifts | lifts of board protographs over coset groups | gated 49 | 0 of the first 41, then 6 of 6 |
-| check-addition search | large-neighbourhood search adding checks to board codes, with an exact minimum-hit test | 0 | |
-| constructor sources | A-QUOTIENT and L-CLIFFORD-IMAGE | 0 | |
+Ten search types were run. "Staged" means a candidate passed the repository's lineage, duplicate and dominance checks and
+was written for the gate; "gated advancing" means `qldpc submit --dry-run` called it board-advancing.
 
-What each produced:
+| search type | rules or operators used | candidates considered | staged | gated advancing |
+|---|---|---|---|---|
+| compositional frontier search (B seeds 1-3, B2 seeds 11-18) | A-PULLBACK, A-PUSHOUT, A-PRODUCT, E-GLUE (factor library of board codes, n <= 40; products up to n = 300) | 8 + 3 seeded runs of 60 rounds x 12 | 267 | 139 of 166 gated |
+| greedy campaign (C) | C-DELETE-CHECK, E-PEEL, E-GRAFT, three steps from many board parents | one seeded run | 11 | 11 of 11 |
+| pool crossover (F f1, f3) | hypergraph products of board codes' check matrices, optionally followed by a tensor-product amplification step | up to 20,000 offspring per run | 97 | 27 of 27 gated |
+| second-generation crossover (F2) | the same operators on F offspring | 22 candidates | 0 | |
+| BB neighbourhoods (D) | one-monomial replacement in the A and B supports of board bivariate-bicycle codes | 13,232, of which 6,832 screened and 956 survived | 49 | 17 of 49 |
+| group-algebra neighbourhoods (D-fam) | the same replacement for cyclic, 2BGA small-group, dihedral, metacyclic and affine parents; reachability probes | about 4,500 screened, then a re-measure at 8,000 trials of the saved survivors | in progress | |
+| coset lifts | lifts of board protographs over coset groups | 49 gated | not staged (gated in-run) | 0 of the first 41, then 6 of 6 |
+| check-addition search | exact minimum-hit check addition | three runs | 0 | |
+| constructor sources | A-QUOTIENT, L-CLIFFORD-IMAGE | 0 evaluated | 0 | |
+| presentation sweep | row mixes that keep n, k, d | stopped | not filed | |
 
-- **Compositional sweep (B, B2).** Mostly d = 2 codes in sparse, high-weight cells, which are cheap to advance
-  (for example [[72,57,2]] and [[64,50,2]]). Seven points reach d >= 3: [[50,34,3]], [[60,42,3]], [[60,42,4]],
-  [[60,43,3]], [[60,43,4]], [[60,44,3]], [[72,54,3]]. The wider B2 settings also reach [[212,64,8]] (w = 15),
-  [[200,72,6]] (w = 14) and several d = 4 codes at n = 200 to 360 with k near 0.7 n.
-- **BB neighbourhoods (D).** 13,232 neighbours of board bivariate-bicycle codes, 6,832 screened after the
-  board filters, 956 survivors, 49 staged. The advancing ones trade k for d against their parent: [[256,4,26]]
-  and [[252,4,26]] from `codes/256-10-24.json` and `codes/252-8-23.json`, and [[252,10,23]] from the latter.
-- **Pool crossover (F).** The first run staged 18 codes, all gate-passing, with d = 4 at n = 177 to 190 and one
-  [[192,72,6]]. The second generation staged none: its candidates were disconnected or repeats.
-- **Coset lifts.** Lifts of board protographs gave 41 gated codes in the first run with none board-advancing, and
-  later runs gave [[195,126,2]] and [[390,252,2]] at weight 9, both advancing.
-- **Check-addition search.** An exact-minimum-hit search for checks to add found nothing in three runs and was
-  stopped.
-- **Constructor sources.** A-QUOTIENT and L-CLIFFORD-IMAGE evaluated zero candidates on the board's codes.
+### Rules used, by outcome
+
+| rule | staged | gated | gated advancing | filed so far |
+|---|---|---|---|---|
+| A-PULLBACK | 183 | 93 | 79 | 17 |
+| A-PUSHOUT | 48 | 39 | 26 | 7 |
+| A-PRODUCT | 33 | 33 | 33 | 11 |
+| tensor-product amplification | 57 | 14 | 14 | 11 |
+| monomial-replacement neighbour (BB) | 49 | 49 | 17 | 3 (with the first D PR) |
+| hypergraph product | 40 | 4 | 4 | 2 |
+| E-GRAFT, E-GLUE | 5 | 3 | 3 | 2 |
+| C-DELETE-CHECK chains (with E-PEEL, E-GRAFT) | 8 | 8 | 8 | 4 |
+
+Overall, 424 staged codes, 253 gated, 194 of the gated ones board-advancing (77 percent). The lowest-yield rule at the gate is
+the neighbourhood move (35 percent), and the highest are A-PRODUCT, amplification and the unary C-DELETE-CHECK chains (all
+gated candidates advancing), though the second group is mostly d = 2 to 4 in sparse cells.
+
+### What the codes are
+
+The filed codes (listed below) split by distance as d = 2: 18, d = 3: 11, d = 4: 20, d = 6: 3, d = 8: 2, d = 26: 2 among
+the second filing batch. The d >= 6 codes come from three sources: amplification of a d = 3 code ([[192,72,6]]), the
+A-PRODUCT of `codes/10-8-2.json` with a larger board code ([[212,64,8]], [[200,72,6]]), and the BB neighbourhood
+([[252,10,23]], [[252,4,26]], [[264,8,26]]). The compositional sweep gave the most codes but almost all at d <= 4.
+The BB neighbourhood move is where the codes with higher k at the parent's d, or higher d at lower k, appeared.
+
+### Pull requests filed
+
+The first fifteen (#8354 to #8368) used Haiku 5.5 and generic titles. Every later pull request names its rule and parents in the
+title and records Sonnet 5.5 through Claude Code.
+
+| rule | count | pull requests |
+|---|---|---|
+| A-PULLBACK | 17 | #8388 [[60,42,4]], #8389 [[80,60,4]], #8393 [[60,43,4]], #8412 [[60,42,3]], #8413 [[72,54,3]], #8418 [[48,37,2]], #8419 [[52,38,2]], #8420 [[56,44,2]], #8421 [[64,53,2]], #8422 [[72,58,2]], #8423 [[100,78,2]], #8428 [[60,44,3]], #8434 [[48,39,2]], #8435 [[54,42,2]], #8436 [[60,48,2]], #8437 [[72,56,2]], #8438 [[96,77,2]] |
+| tensor-product amplification | 11 | #8385 [[192,72,6]], #8386 [[38,16,4]], #8391 [[114,48,4]], #8392 [[50,24,4]], #8394 [[126,56,4]], #8395 [[101,44,4]], #8396 [[116,40,4]], #8397 [[182,56,4]], #8398 [[176,80,4]], #8439 [[206,72,8]], #8440 [[196,84,6]] |
+| A-PRODUCT | 11 | #8387 [[212,64,8]], #8390 [[200,72,6]], #8401 [[218,160,4]], #8402 [[182,128,4]], #8403 [[242,180,4]], #8404 [[254,192,4]], #8405 [[282,216,4]], #8406 [[290,224,4]], #8407 [[322,252,4]], #8408 [[326,256,4]], #8424 [[362,288,4]] |
+| A-PUSHOUT | 7 | #8415 [[28,24,2]], #8416 [[30,26,2]], #8417 [[34,26,2]], #8430 [[26,18,2]], #8431 [[30,24,2]], #8432 [[32,28,2]], #8433 [[34,30,2]] |
+| monomial-replacement neighbour | 3 | #8380 [[252,10,23]], #8383 [[252,4,26]], #8384 [[264,8,26]] |
+| E-GRAFT | 2 | #8409 [[30,15,3]], #8425 [[31,16,3]] |
+| hypergraph product | 2 | #8414 [[159,45,3]], #8429 [[140,42,3]] |
+| C-DELETE-CHECK | 1 | #8410 [[34,18,3]] |
+| C-DELETE-CHECK then C-DELETE-CHECK then E-GRAFT | 1 | #8411 [[38,20,3]] |
+| C-DELETE-CHECK then E-PEEL | 1 | #8426 [[38,18,3]] |
+| C-DELETE-CHECK then C-DELETE-CHECK | 1 | #8427 [[39,20,3]] |
+
+### Per-search paragraphs
+
+- **Compositional sweep.** Mostly d = 2 codes in sparse high-weight cells (for example [[72,57,2]] and [[64,50,2]]); seven points reach d >= 3. The
+  wider B2 settings add [[212,64,8]] (w = 15), [[200,72,6]] (w = 14) and d = 4 codes at n = 200 to 360 with k near 0.7 n.
+- **BB neighbourhoods (D).** 13,232 neighbours of board bivariate-bicycle codes, 6,832 after the board filters, 956 survivors. The staged neighbours either raise k at the parent's d, as [[252,10,23]] does
+  against `codes/252-8-23.json` and [[264,8,26]] against `codes/264-4-26.json`, or raise d at a lower k, as [[252,4,26]] does.
+- **Group-algebra neighbourhoods (D-fam).** The screen at 300 trials was too shallow for n above about 300: cyclic neighbours at n = 534
+  reported d near 85 against a parent at d = 28. The run was stopped and the saved survivors are being re-measured at 8,000 trials,
+  after a reachability probe at 500 and 3,000 trials drops the ones whose probe is already below what the board requires.
+- **Pool crossover (F).** The first run staged 18 codes, all gate-passing, with d = 4 at n = 177 to 190 and one [[192,72,6]]; a later run
+  staged 79. The second generation staged none: its candidates were disconnected or repeats.
+- **Coset lifts.** The first run gave 41 gated codes with none board-advancing; later runs gave [[195,126,2]] and [[390,252,2]] at weight 9, both advancing.
+  The other classes repeat those parameters or are dominated, so the search was stopped.
+- **Check-addition search, constructor sources, presentation sweep.** Nothing staged or filed.
 
 ## Negative results
 
-- Surrogate ranking: a ridge predictor of d from code features reached a held-out Spearman of 0.95, but that is
-  size and k driving the rank. Used to pre-rank offspring it enriched survivors at 0.31x (the top 30 percent by
-  predicted d survived at 1.3 percent, against 4.3 percent for the rest). It does not help; do not use it.
-- Check-addition search: nothing staged.
-- A presentation sweep (row mixes that keep n, k, d and change only w) was stopped, and its results are gated
-  but not filed.
+- Surrogate ranking: a ridge predictor of d from code features reached a held-out Spearman of 0.95, but that is size and k driving the rank.
+  Used to pre-rank offspring it enriched survivors at 0.31x (the top 30 percent by predicted d survived at 1.3 percent, against 4.3
+  percent for the rest). It does not help; do not use it.
+- Check-addition search: nothing staged in three runs.
+- The shallow screen (300 trials) overstates d for large n; every staged distance is re-measured at the gate.
 
 ## Problems met, and where they were fixed
 
-- The trusted verifier looked up a derived entry's board parent at the wrong path
-  (`<root>/<slug>.json` instead of `<root>/codes/<slug>.json`), so every derived-from submission failed `verify`.
-  Fixed upstream in unitaryfoundation/qldpc-challenge#8369; the fifteen affected pull requests then passed.
-- `qldpc submit` runs the prose pre-flight without `--base`, and `check_prose.py` then diffs against
-  `origin/main`, which in a fork is stale. Filing from a clone whose `origin/main` points at upstream avoids it.
+- The trusted verifier looked up a derived entry's board parent at the wrong path (`<root>/<slug>.json` instead of `<root>/codes/<slug>.json`), so
+  every derived-from submission failed `verify`. Fixed upstream in unitaryfoundation/qldpc-challenge#8369; the fifteen affected pull requests then passed.
+- `qldpc submit --open-pr` runs the prose pre-flight without `--base` (unitaryfoundation/qldpc-challenge#8374) and builds a generic title
+  (unitaryfoundation/qldpc-challenge#8375); the campaign worked around both.
+- A candidate whose construction names its family must carry that family's tag: unitaryfoundation/qldpc-challenge#8380 failed `verify` with
+  `--family other` on a bivariate-bicycle construction (issue unitaryfoundation/qldpc-challenge#8399).
+- A candidate that ties its parent's d and gains only on another axis is not covered by the matched-depth peer audit (unitaryfoundation/qldpc-challenge#8400).
 - `qldpc submit --dry-run` replaces the construction text unless `--construction` is passed.
-- Parentless constructor candidates fail the lineage rule because "calculus" marks a derived code; staging them
-  needs a base-family word in the construction.
-- The machine was oversubscribed for most of the day (load 20 to 60 on 10 cores), so several runs took far
-  longer than their budgets suggested.
-
-## What is filed
-
-The first fifteen pull requests (#8354 to #8368) are the earliest board-advancing codes from the compositional
-sweep. The rest of this campaign's codes are filed one per pull request, each naming its rule and its parents in
-the title.
+- Parentless constructor candidates fail the lineage rule because "calculus" marks a derived code; staging them needs a base-family word in the construction.
+- The machine was oversubscribed for much of the day (load 20 to 60 on 10 cores), so several runs took far longer than their budgets suggested.
 
 ## What to do next
 
-- Gate the remaining staged runs (B2 seeds 14 to 18, C, F f3, D-fam) and file their non-dominated points.
-- Extend the neighbourhood search to lifted-product and 2BGA parents beyond the five families covered, since
-  the BB neighbourhood is where the first d-for-k trades appeared.
+- Gate and file whatever the D-fam and BB-survivor re-measures stage, restricted to mutually non-dominating, board-advancing codes.
+- Extend the neighbourhood search to lifted-product and 2BGA parents beyond the families covered, since the BB neighbourhood is where the
+  d-for-k trades appeared; see unitaryfoundation/code-calculus-dev#873.
 - Treat any d-only gain over a peer with the peer re-measurement the contributor guide asks for before it is filed.
