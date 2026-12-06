@@ -578,12 +578,23 @@ PREFLIGHT_SUFFIX = ".preflight.json"
 REJECTED_DIRNAME = "rejected"
 
 
-def _preflight(doc):
+def _preflight(doc, staged=False):
     if _HERE not in sys.path:
         sys.path.insert(0, _HERE)
     import prescreen
 
-    return prescreen.preflight(doc)
+    return prescreen.preflight(doc, staged=staged)
+
+
+def is_staged(path, *, root=None):
+    """Return whether ``path`` is inside ``research/candidates/``, the staging tree.
+
+    A candidate there was produced by a campaign or an agent run, which is
+    what the preflight's ``provenance.model`` rule reads (issue #7554).
+    ``CANDIDATES`` is read at call time, so a test can point it elsewhere.
+    """
+    base = os.path.realpath(root or CANDIDATES)
+    return os.path.commonpath([base, os.path.realpath(path)]) == base
 
 
 def preflight_path(path):
@@ -1122,7 +1133,7 @@ def gate_and_record(
     with open(path, encoding="utf-8") as f:
         doc = json.load(f)
     if preflight:
-        result = _preflight(doc)
+        result = _preflight(doc, staged=is_staged(path))
         if not result["ok"]:
             report = record_preflight(path, result, doc)
             raise PreflightFailure(result, (report,), path=path, what="not gated")
