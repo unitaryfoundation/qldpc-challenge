@@ -1,0 +1,33 @@
+{
+ "name": "[[512,64,16]] CSS code (512-64-16)",
+ "d": 16,
+ "d_exact": true,
+ "d_lower": 16,
+ "solver": "QEC-pages/dist-m4ri v0.17.5 (commit 012e294, method=2 connected-cluster, zero symmetry, no dmax hint) + independent zero-symmetry C++23 connected-circuit B&B (json_exact_certify512 --no-sym)",
+ "symmetry": false,
+ "logical_classes": 64,
+ "encoding": "Connected-cluster exact search (dist-m4ri method=2, zero symmetry, no dmax hint) cross-checked independently.",
+ "sides": {
+  "X": {
+   "value": 16,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 11.199,
+   "proved_min": 16,
+   "note": "No nontrivial X-logical of weight <= 15: dist-m4ri method=2 returned exact dmin=dmax=16 in 11.1990s without symmetry."
+  },
+  "Z": {
+   "value": 16,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 8.245,
+   "proved_min": 16,
+   "note": "No nontrivial Z-logical of weight <= 15: dist-m4ri method=2 returned exact dmin=dmax=16 in 8.2450s without symmetry."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "012017c180fb46b38a9987340734fd06a669cc42722320b707118ce9f045084d",
+  "note": "Certified exact d_X=d_Z=16 by QEC-pages/dist-m4ri v0.17.5 (method=2, zero symmetry, 11.199s X / 8.245s Z) and independent zero-symmetry C++23 connected-circuit B&B (json_exact_certify512 --no-sym); witnesses verified in GF(2)."
+ }
+}
