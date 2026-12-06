@@ -40,7 +40,7 @@ was written for the gate; "gated advancing" means `qldpc submit --dry-run` calle
 | pool crossover (F f1, f3) | hypergraph products of board codes' check matrices, optionally followed by a tensor-product amplification step | up to 20,000 offspring per run | 97 | 27 of 27 gated |
 | second-generation crossover (F2) | the same operators on F offspring | 22 candidates | 0 | |
 | BB neighbourhoods (D) | one-monomial replacement in the A and B supports of board bivariate-bicycle codes | 13,232, of which 6,832 screened and 956 survived | 49 | 17 of 49 |
-| group-algebra neighbourhoods (D-fam) | the same replacement for cyclic, 2BGA small-group, dihedral, metacyclic and affine parents; reachability probes | about 4,500 screened, then a re-measure at 8,000 trials of the saved survivors | in progress | |
+| group-algebra neighbourhoods (D-fam) | the same replacement for cyclic, 2BGA small-group, dihedral, metacyclic and affine parents; reachability probes | 4,983 saved survivors of a stopped 300-trial screen, re-measured at 8,000 trials after a reachability probe | 24 | gated inside `submit` |
 | coset lifts | lifts of board protographs over coset groups | 49 gated | not staged (gated in-run) | 0 of the first 41, then 6 of 6 |
 | check-addition search | exact minimum-hit check addition | three runs | 0 | |
 | constructor sources | A-QUOTIENT, L-CLIFFORD-IMAGE | 0 evaluated | 0 | |
@@ -82,8 +82,8 @@ title and records Sonnet 5.5 through Claude Code.
 | A-PULLBACK | 18 | #8388 [[60,42,4]], #8389 [[80,60,4]], #8393 [[60,43,4]], #8412 [[60,42,3]], #8413 [[72,54,3]], #8418 [[48,37,2]], #8419 [[52,38,2]], #8420 [[56,44,2]], #8421 [[64,53,2]], #8422 [[72,58,2]], #8423 [[100,78,2]], #8428 [[60,44,3]], #8434 [[48,39,2]], #8435 [[54,42,2]], #8436 [[60,48,2]], #8437 [[72,56,2]], #8438 [[96,77,2]], #8455 [[54,38,3]] |
 | A-PRODUCT | 11 | #8387 [[212,64,8]], #8390 [[200,72,6]], #8401 [[218,160,4]], #8402 [[182,128,4]], #8403 [[242,180,4]], #8404 [[254,192,4]], #8405 [[282,216,4]], #8406 [[290,224,4]], #8407 [[322,252,4]], #8408 [[326,256,4]], #8424 [[362,288,4]] |
 | A-PUSHOUT | 9 | #8415 [[28,24,2]], #8416 [[30,26,2]], #8417 [[34,26,2]], #8430 [[26,18,2]], #8431 [[30,24,2]], #8432 [[32,28,2]], #8433 [[34,30,2]], #8457 [[22,18,2]], #8460 [[36,32,2]] |
+| monomial-replacement neighbour | 7 | #8380 [[252,10,23]], #8383 [[252,4,26]], #8384 [[264,8,26]], #8462 [[208,4,23]], #8463 [[208,2,24]], #8479 [[544,26,82]], #8480 [[384,4,30]] |
 | hypergraph product | 7 | #8414 [[159,45,3]], #8429 [[140,42,3]], #8452 [[126,42,3]], #8453 [[170,60,3]], #8456 [[185,70,3]], #8458 [[155,50,3]], #8459 [[174,54,3]] |
-| monomial-replacement neighbour | 5 | #8380 [[252,10,23]], #8383 [[252,4,26]], #8384 [[264,8,26]], #8462 [[208,4,23]], #8463 [[208,2,24]] |
 | E-GRAFT | 2 | #8409 [[30,15,3]], #8425 [[31,16,3]] |
 | C-DELETE-CHECK then C-DELETE-CHECK | 2 | #8427 [[39,20,3]], #8451 [[28,12,3]] |
 | C-DELETE-CHECK | 1 | #8410 [[34,18,3]] |
@@ -97,8 +97,11 @@ title and records Sonnet 5.5 through Claude Code.
 - **BB neighbourhoods (D).** 13,232 neighbours of board bivariate-bicycle codes, 6,832 after the board filters, 956 survivors. The staged neighbours either raise k at the parent's d, as [[252,10,23]] does
   against `codes/252-8-23.json` and [[264,8,26]] against `codes/264-4-26.json`, or raise d at a lower k, as [[252,4,26]] does.
 - **Group-algebra neighbourhoods (D-fam).** The screen at 300 trials was too shallow for n above about 300: cyclic neighbours at n = 534
-  reported d near 85 against a parent at d = 28. The run was stopped and the saved survivors are being re-measured at 8,000 trials,
-  after a reachability probe at 500 and 3,000 trials drops the ones whose probe is already below what the board requires.
+  reported d near 85 against a parent at d = 28. The run was stopped after about 4,500 screened, and the 4,983 saved survivors were
+  re-measured at 8,000 trials. The reachability probe at 500 and 3,000 trials dropped 1,274 of them (415 and 859), 579 more were already
+  dominated by the board, and 3,130 survived. Those collapse to 253 distinct (n, k, d, w) points, of which 26 are mutually non-dominated;
+  24 were staged. The BB survivors went through the same re-measure: 956 saved, 713 screened, 523 survived, 28 distinct points,
+  12 mutually non-dominated and staged.
 - **Pool crossover (F).** The first run staged 18 codes, all gate-passing, with d = 4 at n = 177 to 190 and one [[192,72,6]]; a later run
   staged 79. The second generation staged none: its candidates were disconnected or repeats.
 - **Coset lifts.** The first run gave 41 gated codes with none board-advancing; later runs gave [[195,126,2]] and [[390,252,2]] at weight 9, both advancing.
@@ -128,7 +131,11 @@ title and records Sonnet 5.5 through Claude Code.
 
 ## What to do next
 
-- Gate and file whatever the D-fam and BB-survivor re-measures stage, restricted to mutually non-dominating, board-advancing codes.
+- The D-fam and BB-survivor re-measures staged 36 mutually non-dominated codes, which were filed with the rest. Of 101 filing
+  attempts in the second batch, 78 opened pull requests and 23 did not: 13 were dominated at the gate by a board entry or an earlier
+  pull request, one tied an existing point with a probable equivalent ([[18,14,2]]), and nine were D-fam codes whose note carried the
+  8,000-trial distance while the gate measured a lower one (for example [[544,26,92]] against 82), so the note failed the prose
+  check. Those nine are refiled with the gate's distance where they still advance the board; see the pull request list below.
 - Extend the neighbourhood search to lifted-product and 2BGA parents beyond the families covered, since the BB neighbourhood is where the
   d-for-k trades appeared; see unitaryfoundation/code-calculus-dev#873.
 - Treat any d-only gain over a peer with the peer re-measurement the contributor guide asks for before it is filed.
