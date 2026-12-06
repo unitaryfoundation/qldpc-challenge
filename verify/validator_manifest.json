@@ -29,7 +29,7 @@
     "verify/fixtures/72-6-6.json": "5660f9b429f507276fade0aa1a4dbed5a7ecd384f4a333c28daaa83255ccad4b",
     "verify/gate_changed.py": "d3a71ced844ca99d5006521f509c5fdd8d75e9817c6c38fabfce31b4ff67c239",
     "verify/gf2.py": "5bac7a5262e023618e022d0a593b604c9ad422e21a1fc77adb6fd5c590034e57",
-    "verify/heuristic_distance.py": "e22b2046f049078e110870b06afa3ecb8fecf26ca7c9d73a4f14f61ce327c208",
+    "verify/heuristic_distance.py": "6070f86f2c3646f0c7d5ecef2e11b7e15f3467b32c2fc8a1c9addd6ec6986073",
     "verify/ler_tools.py": "c214c705bc1b13b74575a38607f5c093da603969f5aa541748a593325152bd2c",
     "verify/ler_verify.py": "4664981041bdcc1fc1777fa5fec13744697657594b276d3c5828757528689d90",
     "verify/qldpc_verify.py": "7c05ee62b3598a547b2a0ee0453e60b272ec60c237f37a571c9f3886d955de77",
