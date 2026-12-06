@@ -1,0 +1,26 @@
+{
+ "d": 36,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[995,199,36]] reversed mirror-fold pair-partition CPM stabilizer candidate",
+ "sides": {
+  "P": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 36
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "69fef17bad60b1803da7e3d2a51ef40ce1ed2ea09ce06aa53b5c423032d3b145",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
+ }
+}
