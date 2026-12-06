@@ -1,0 +1,33 @@
+{
+ "name": "[[882,98,20]] CSS code (882-98-20)",
+ "d": 20,
+ "d_exact": true,
+ "d_lower": 20,
+ "solver": "QEC-pages/dist-m4ri v0.17.5 (commit 012e294, method=2 connected-cluster, zero symmetry, no dmax hint) + standalone C++23 ARM64 NEON 1024-bit sym=0 B&B w6_exact_cert1024 --no-sym (146.386s total)",
+ "symmetry": false,
+ "logical_classes": 98,
+ "encoding": "Connected-cluster exact search (dist-m4ri method=2, zero symmetry, no dmax hint) cross-checked independently.",
+ "sides": {
+  "X": {
+   "value": 20,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 194.222,
+   "proved_min": 20,
+   "note": "No nontrivial X-logical of weight <= 19: dist-m4ri method=2 returned exact dmin=dmax=20 in 194.2220s without symmetry."
+  },
+  "Z": {
+   "value": 20,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 218.078,
+   "proved_min": 20,
+   "note": "No nontrivial Z-logical of weight <= 19: dist-m4ri method=2 returned exact dmin=dmax=20 in 218.0780s without symmetry."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "4fc55087d1fa0308af471f03bc6c4dcfb220be66377335cc2f4d0a67d5df4fff",
+  "note": "Certified exact d_X=d_Z=20 by QEC-pages/dist-m4ri v0.17.5 (method=2, zero symmetry, 194.222s X / 218.078s Z) and standalone C++23 ARM64 NEON 1024-bit sym=0 B&B w6_exact_cert1024 --no-sym (146.386s total); witnesses verified in GF(2)."
+ }
+}
