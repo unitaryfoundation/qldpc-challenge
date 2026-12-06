@@ -80,9 +80,9 @@ title and records Sonnet 5.5 through Claude Code.
 |---|---|---|
 | tensor-product amplification | 22 | #8385 [[192,72,6]], #8386 [[38,16,4]], #8391 [[114,48,4]], #8392 [[50,24,4]], #8394 [[126,56,4]], #8395 [[101,44,4]], #8396 [[116,40,4]], #8397 [[182,56,4]], #8398 [[176,80,4]], #8439 [[206,72,8]], #8440 [[196,84,6]], #8441 [[221,68,6]], #8442 [[248,100,6]], #8443 [[202,88,4]], #8444 [[228,96,4]], #8445 [[241,100,4]], #8446 [[266,112,4]], #8447 [[282,104,4]], #8448 [[309,108,4]], #8449 [[334,120,4]], #8450 [[338,104,4]], #8454 [[342,144,4]] |
 | A-PULLBACK | 18 | #8388 [[60,42,4]], #8389 [[80,60,4]], #8393 [[60,43,4]], #8412 [[60,42,3]], #8413 [[72,54,3]], #8418 [[48,37,2]], #8419 [[52,38,2]], #8420 [[56,44,2]], #8421 [[64,53,2]], #8422 [[72,58,2]], #8423 [[100,78,2]], #8428 [[60,44,3]], #8434 [[48,39,2]], #8435 [[54,42,2]], #8436 [[60,48,2]], #8437 [[72,56,2]], #8438 [[96,77,2]], #8455 [[54,38,3]] |
+| monomial-replacement neighbour | 13 | #8380 [[252,10,23]], #8383 [[252,4,26]], #8384 [[264,8,26]], #8462 [[208,4,23]], #8463 [[208,2,24]], #8479 [[544,26,82]], #8480 [[384,4,30]], #8481 [[504,4,34]], #8482 [[420,6,32]], #8483 [[372,2,32]], #8484 [[438,4,30]], #8485 [[372,4,30]], #8486 [[372,10,28]] |
 | A-PRODUCT | 11 | #8387 [[212,64,8]], #8390 [[200,72,6]], #8401 [[218,160,4]], #8402 [[182,128,4]], #8403 [[242,180,4]], #8404 [[254,192,4]], #8405 [[282,216,4]], #8406 [[290,224,4]], #8407 [[322,252,4]], #8408 [[326,256,4]], #8424 [[362,288,4]] |
 | A-PUSHOUT | 9 | #8415 [[28,24,2]], #8416 [[30,26,2]], #8417 [[34,26,2]], #8430 [[26,18,2]], #8431 [[30,24,2]], #8432 [[32,28,2]], #8433 [[34,30,2]], #8457 [[22,18,2]], #8460 [[36,32,2]] |
-| monomial-replacement neighbour | 7 | #8380 [[252,10,23]], #8383 [[252,4,26]], #8384 [[264,8,26]], #8462 [[208,4,23]], #8463 [[208,2,24]], #8479 [[544,26,82]], #8480 [[384,4,30]] |
 | hypergraph product | 7 | #8414 [[159,45,3]], #8429 [[140,42,3]], #8452 [[126,42,3]], #8453 [[170,60,3]], #8456 [[185,70,3]], #8458 [[155,50,3]], #8459 [[174,54,3]] |
 | E-GRAFT | 2 | #8409 [[30,15,3]], #8425 [[31,16,3]] |
 | C-DELETE-CHECK then C-DELETE-CHECK | 2 | #8427 [[39,20,3]], #8451 [[28,12,3]] |
@@ -135,7 +135,7 @@ title and records Sonnet 5.5 through Claude Code.
   attempts in the second batch, 78 opened pull requests and 23 did not: 13 were dominated at the gate by a board entry or an earlier
   pull request, one tied an existing point with a probable equivalent ([[18,14,2]]), and nine were D-fam codes whose note carried the
   8,000-trial distance while the gate measured a lower one (for example [[544,26,92]] against 82), so the note failed the prose
-  check. Those nine are refiled with the gate's distance where they still advance the board; see the pull request list below.
+  check. Eight of the nine, each with the gate's distance in its note, were refiled and opened pull requests; the ninth ([[256,4,26]] at the gate's distance) is dominated and was not filed.
 - Extend the neighbourhood search to lifted-product and 2BGA parents beyond the families covered, since the BB neighbourhood is where the
   d-for-k trades appeared; see unitaryfoundation/code-calculus-dev#873.
 - Treat any d-only gain over a peer with the peer re-measurement the contributor guide asks for before it is filed.
