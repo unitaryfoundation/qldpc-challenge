@@ -3547,5 +3547,67 @@
    "date": "2026-11-17",
    "method": "tri_hinge_anneal.py: hex lattice, T 6.95, seed 1, 2000000 iterations (research/local2d/layout_sweep.py)"
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 18,
+    "confidence": "upper_bound",
+    "witness": [
+     238812,
+     238815,
+     238816,
+     238817,
+     238832,
+     238837,
+     238841,
+     238845,
+     238911,
+     238915,
+     238917,
+     238919,
+     238921,
+     238925,
+     238929,
+     238931,
+     238985,
+     239001
+    ]
+   },
+   "Z": {
+    "value": 18,
+    "confidence": "upper_bound",
+    "witness": [
+     238770,
+     238774,
+     238777,
+     238780,
+     238798,
+     238810,
+     238884,
+     238885,
+     238888,
+     238890,
+     238891,
+     238893,
+     238894,
+     238899,
+     238957,
+     238959,
+     238965,
+     238971
+    ]
+   }
+  },
+  "rounds": 18,
+  "stim_version": "1.16.0",
+  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=1 per check, 7 data CX slots per round, X-check term slots [5, 6, 1, 2, 3, 4], Z-check term slots [1, 0, 5, 3, 2, 4] over terms A_0..A_2, B_0..B_2, slot seed 0)",
+  "contributed_by": {
+   "by": [
+    "@daanish-ashraf"
+   ],
+   "date": "2026-12-07",
+   "method": "Interleaved two-block syndrome extraction with Johnson-coil flags (max_flags=1 per check), verified under stim 1.16.0"
+  }
  }
 }
