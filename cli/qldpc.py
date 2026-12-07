@@ -2949,6 +2949,11 @@ def open_pr(
             ]
             if pr_author:
                 cmd += ["--pr-author", pr_author]
+            # The base the scope check below diffs against, so both read one
+            # base: check_prose.py defaults to origin/main, which in an unsynced
+            # fork is behind upstream, and every fieldnote added upstream since
+            # then read as added by this PR with an author mismatch (issue #8374).
+            cmd += ["--base", base_ref or "origin/main"]
             # Captured, not inherited: the checker's report goes where this
             # process's prose goes (stderr under --json, so the one record on
             # stdout stays parseable) and into the error record (issue #7559).
