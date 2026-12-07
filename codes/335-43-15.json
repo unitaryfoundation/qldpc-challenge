@@ -3560,7 +3560,7 @@
   "date": "2026-12-08",
   "notes": "AI-assisted research by Sami Hani Badaoui and Sarah Ellen Mary Vaughan, Sydney, Australia. Credit to @MicheldeMessieres for the public 7x16 pair-partition CPM parent and to the cited authors for the underlying construction and symplectic halving framework. The supplied explicit Pauli logical has weight 15. Private deterministic exhaustive computations support exact distance 15 for the folded parent and the shortened code; public confidence remains upper_bound. No literature novelty, hardware performance, or official acceptance claimed."
  },
- "family": "other",
+ "family": "pair-partition-cpm",
  "locality": {
   "layers": 2,
   "coordinates": [
