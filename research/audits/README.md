@@ -865,3 +865,51 @@ standard claim, and the standard pass is a like-for-like replacement, not a
 measured one. A claim that `submit`'s own search already lowered never reaches
 the gate, so the rows are what was left after that search. The logs before
 2026-09-05 had expired.
+
+### How many RIS-fast trials a CSS claim under 12 needs at 200 qubits or more (2026-12-07)
+
+Where the battery still runs on a CSS code, a frontier claim got RIS-fast at
+its deep target whatever it claimed: 7.35 to 8 million trials per side at 200
+qubits or more. In one pull-request run (`342-144-4`, a claim of 4) the pass's
+progress line reads 4,110,000 of 8,000,000 trials after 309 s.
+`ris_fast_low_d_target-2026-12-07.json` asks how many of those trials a claim
+under 12 needs, over the 727 CSS entries on the board at 200 qubits or more
+that claim 2 to 11 (200 to 1,000 qubits; 446 are records of their cell).
+
+- Measured. The accelerator was run with the gate's settings (pair depth 8,
+  four threads) on three seeds per entry, in slices of 16, 16, 32, 64 and so
+  on, until a slice proposed a logical of the claimed weight that the python
+  stack validated. Every seed did so within 16,384 trials, 720 entries within
+  1,024 on every seed, and 666 within the first 16. The slowest is
+  `576-296-10` (16,384, 1,024 and 16,384). A logical of weight d is what
+  refutes a claim of d + 1 on the same code, so this is the cost of catching
+  an over-claim by one where such logicals are as common as they are on these
+  codes.
+- Modelled. A single codeword of weight w is a reduced row of one RIS trial
+  with probability w C(n - w, r - 1) / C(n, r), for a kernel of dimension r.
+  The trials that miss one such codeword under the claim with probability 1
+  in 1,000, at the worst weight and in the larger kernel, are at most 121,411
+  on any of the 727 (`663-351-10`) and under 10,000 on 706. The entries that
+  ask for the most are high-rate codes claiming 10 or 11. The model ignores
+  the pair candidates the accelerator also scores.
+- History. Of 404 distance revisions read from commit subjects on main, one
+  lies in this region by qubits and old claim: `355-144-7` to 6, a stabilizer
+  code, by the orbit fold. None is a CSS entry.
+
+The gate's target for a deep CSS claim in this region is now 250,000 trials
+per side, about twice the model's maximum, and the model's own figure where
+that is more (`_fast_target` and the comment above `FAST_LOW_D_TRIALS` in
+`verify/gate_changed.py`). On these 727 entries that is 250,000 for every
+one, 3.1% of the trials the deep target summed to. The record lists the 31
+entries where a seed took more than 256 trials or the model asks for more
+than 10,000, and counts the rest.
+
+What the record cannot show. It holds no over-claim in this region that RIS
+caught at any depth, so the measurement is of logicals that are there, on
+codes whose claims have stood. A logical under a claim that the search
+reaches less often than the model says would have had up to 8 million trials
+and now has 250,000. The model assumes the information set is a uniform
+random set of columns; it was compared with the measurement on the slowest
+entries, where the two agree in order of magnitude, and not otherwise tested.
+CSS codes under 200 qubits were not measured, and their target is unchanged.
+The timing is one progress line of one run.

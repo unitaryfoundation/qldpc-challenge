@@ -12,7 +12,10 @@ PR, and exits non-zero if ANY finds a logical lighter than the claimed distance
 gets 1 python RIS seed (the audited floor / canary, and the search that scores
 Pauli weight) plus the fast pass, and a CSS claim gets the fast pass with no
 python seed, a standard one at the python seed's own trial target (audit of
-2026-12-04; see the comment above _fast_ris_alone). Without the extension deep
+2026-12-04; see the comment above _fast_ris_alone). A deep CSS claim under 12
+at 200 qubits or more gets a smaller fast-pass target, 250,000 trials unless a
+model of the search asks for more (audit of 2026-12-07; see the comment above
+FAST_LOW_D_TRIALS). Without the extension deep
 claims get the full pre-accelerator battery of 3 python seeds, so a missing or
 broken extension can never leave the gate shallower than it was. Bulk
 re-verification of the whole board stays cheap -- only new/changed files pay the
@@ -97,6 +100,7 @@ Usage:
 
 import glob
 import json
+import math
 import os
 import secrets
 import signal
@@ -1241,6 +1245,111 @@ def _fast_ris_alone(doc):
     return GF is not None and not is_stabilizer(doc)
 
 
+# The trial target of RIS-fast on a deep CSS claim under SISYPHUS_ALONE_MIN_D
+# at SISYPHUS_ALONE_MIN_N qubits or more.
+#
+# What changes: such a claim had the deep target every deep claim has, 150
+# times the python trial target and at most 8 million per side (7.35 million
+# at 200 qubits, 8 million from 237). It now gets FAST_LOW_D_TRIALS, or what
+# the model below asks for when that is more, and never more than before. The
+# wall cap, the seed and the validation of a find are unchanged. Nothing
+# changes for a standard claim (its target is already smaller), for a
+# stabilizer (non-CSS) code, under SISYPHUS_ALONE_MIN_N qubits, or from a
+# claimed d of SISYPHUS_ALONE_MIN_D, where stage 1c stands alone.
+#
+# The model. RIS row-reduces a kernel of dimension r on a random information
+# set, and a fixed codeword of weight w is one of the reduced rows exactly
+# when one of its w positions falls in that set:
+#     p(w) = w * C(n - w, r - 1) / C(n, r)
+# The trials that leave a miss probability FAST_LOW_D_MISS for one such
+# codeword are ln(1 / FAST_LOW_D_MISS) / p(w). _ris_trials_for_one_codeword
+# takes the worst w under the claim on the side with the larger kernel. It
+# counts a single codeword and ignores the pair candidates the accelerator
+# also scores, so it asks for more trials than a real code needs. It assumes
+# the information set is a uniform random set of columns.
+#
+# What is given up: depth beyond the model on these claims. A logical under
+# the claim that RIS reaches less often than the model says (one the random
+# information set is biased against) had up to 8 million trials to turn up and
+# now has FAST_LOW_D_TRIALS. Stage 1b (the orbit fold) and stage 1c (Sisyphus)
+# still run before this pass on every such claim.
+#
+# What it rests on: research/audits/ris_fast_low_d_target-2026-12-07.json
+# (read in research/audits/README.md), over the 727 CSS entries on the board
+# at 200 qubits or more with a claimed d of 2 to 11 (200 to 1,000 qubits).
+#   * Measured, three seeds each with this pass's own settings: every seed
+#     reached a validated logical of the claimed weight within 16,384 trials,
+#     720 of the 727 entries within 1,024 on every seed, 666 within the first
+#     16. A logical of weight d is what refutes a claim of d + 1 on that code.
+#   * The model, at a miss probability of 1 in 1,000: at most 121,411 trials
+#     on any of the 727, and under 10,000 on 706 of them. The entries that ask
+#     for the most are high-rate codes claiming 10 or 11. FAST_LOW_D_TRIALS is
+#     about twice that maximum.
+#   * No correction of a CSS entry in this region is on main: of 404 distance
+#     revisions read from commit subjects, one lies in it, a stabilizer code
+#     corrected by the orbit fold. No pull-request run in the record of
+#     research/audits/python_ris_outside_the_cut-2026-12-04.json has a RIS
+#     refutation of a CSS claim here either.
+# So the record holds no over-claim in this region that RIS caught at any
+# depth: the target rests on the model and on how fast the search reaches
+# logicals that are there, not on a caught over-claim.
+#
+# Why the model stays in the rule: a claim of 11 on 1,000 qubits with kernels
+# of dimension 800 (a rate of 0.6) needs 1.93 million trials by it, more than
+# FAST_LOW_D_TRIALS. The board holds no such entry, and the rule gives one
+# those trials when it comes.
+FAST_LOW_D_TRIALS = 250_000
+FAST_LOW_D_MISS = 1e-3
+
+
+def _ris_trials_for_one_codeword(n, kernels, d, miss=FAST_LOW_D_MISS):
+    """Return the RIS trials that miss one codeword lighter than d with probability `miss`.
+
+    kernels are the dimensions of the two kernels searched (n minus the rank
+    of each side's checks). The answer is for the worst weight under d in the
+    larger kernel, by the model in the comment above FAST_LOW_D_TRIALS, and is
+    infinite when such a codeword cannot be a reduced row at all.
+    """
+    worst = 1.0
+    for r in kernels:
+        for w in range(1, d):
+            if r < 1 or r - 1 > n - w:
+                return math.inf
+            log_p = (
+                math.log(w)
+                + math.lgamma(n - w + 1)
+                - math.lgamma(r)
+                - math.lgamma(n - w - r + 2)
+                - (math.lgamma(n + 1) - math.lgamma(r + 1) - math.lgamma(n - r + 1))
+            )
+            worst = min(worst, math.exp(log_p) if log_p > -700 else 0.0)
+    if worst <= 0.0:
+        return math.inf
+    return math.log(1 / miss) / worst
+
+
+def _fast_target(doc, deep, trials):
+    """Return the trial target per side of doc's RIS-fast pass.
+
+    trials is the python trial target of _budget. A standard claim gets that;
+    a deep claim gets 150 times it, at most 8 million. A deep CSS claim under
+    SISYPHUS_ALONE_MIN_D at SISYPHUS_ALONE_MIN_N qubits or more gets
+    FAST_LOW_D_TRIALS instead, raised to what _ris_trials_for_one_codeword
+    asks for (rounded up to a whole slice) and never above the deep target.
+    """
+    if not deep:
+        return trials
+    target = min(8_000_000, 150 * trials)
+    n, d = int(doc["n"]), int(doc["distance"]["d"])
+    if is_stabilizer(doc) or n < SISYPHUS_ALONE_MIN_N or d >= SISYPHUS_ALONE_MIN_D:
+        return target
+    kernels = [n - int(gf2.rank(H._matrix(doc["checks"][side], n))) for side in ("X", "Z")]
+    need = _ris_trials_for_one_codeword(n, kernels, d)
+    if need >= target:
+        return target
+    return min(target, max(FAST_LOW_D_TRIALS, math.ceil(need / FAST_SLICE_MIN) * FAST_SLICE_MIN))
+
+
 def _sisyphus_code_refute(doc, doc_path, seed, seconds=None):
     """Search each side of a CSS code with Sisyphus for a logical lighter than the claimed d (stage 1c).
 
@@ -1702,7 +1811,9 @@ def main(argv):
                     results[f"RIS#{si}"] = H.refute_check(doc, seed=s, max_seconds=budget, trials=trials, fold_trials=0)
             # The accelerated search, when the extension is built (CI builds
             # it; see Makefile `fast`). A frontier claim gets ~150x the python
-            # trial target under the wall cap for its blocklength. A standard
+            # trial target under the wall cap for its blocklength, or the
+            # smaller target of _fast_target where a CSS claim is under
+            # SISYPHUS_ALONE_MIN_D at SISYPHUS_ALONE_MIN_N qubits. A standard
             # CSS claim gets the python seed's own target and time limit, in
             # that seed's place. Without the extension neither runs and the
             # python battery above is the whole search (see _budget: an
@@ -1712,7 +1823,7 @@ def main(argv):
             # the python seed stays beside it: it is the search that scores
             # Pauli weight, and it finds what the fast pass missed.
             if GF is not None and (deep or fast_alone):
-                ftarget = min(8_000_000, 150 * trials) if deep else trials
+                ftarget = _fast_target(doc, deep, trials)
                 fcap = fast_seconds_for(doc["n"]) if deep else budget
                 results["RIS-fast"] = _fast_refute(doc, seed + 7, ftarget, max_seconds=fcap)
                 ftrials = results["RIS-fast"][3]  # trials actually searched
