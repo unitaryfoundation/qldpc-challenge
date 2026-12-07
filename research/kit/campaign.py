@@ -407,6 +407,11 @@ def validate_campaign(obj):
             raise CampaignError(
                 "stopping no_progress: needs experiments, otherwise nothing says how long a dry spell has to be"
             )
+        if cond["type"] == "planned_complete" and not cond.get("experiments"):
+            raise CampaignError(
+                "stopping planned_complete: needs experiments, the number the plan runs, "
+                "otherwise nothing says when it is done"
+            )
         if cond["type"] == "target_reached":
             if "target" not in c["objective"]:
                 raise CampaignError(
@@ -1334,6 +1339,19 @@ class Ledger:
                 return kind, f"{len(self.survivors)} validated survivors"
             elif kind == "no_progress" and self._dry_streak >= cond["experiments"]:
                 return kind, f"{self._dry_streak} experiments with no survivor"
+            elif kind == "planned_complete":
+                # The plan is done when every experiment it declared has run
+                # to the end; an aborted one measured nothing and does not
+                # count (issue #8510). A campaign that finishes its planned
+                # lanes with budget left is closed, not paused.
+                done = sum(1 for e in self.experiments if not e.get("aborted"))
+                if done >= cond["experiments"]:
+                    left = ", ".join(
+                        f"{f} {self.campaign.c['budget'][f] - self.consumed().get(f, 0):g} unspent"
+                        for f in self.campaign.c["budget"]
+                        if self.campaign.c["budget"][f] - self.consumed().get(f, 0) > 0
+                    )
+                    return kind, f"all {cond['experiments']} planned experiments ran" + (f"; {left}" if left else "")
             elif kind == "target_reached":
                 best = self.best_score()
                 if best is None:

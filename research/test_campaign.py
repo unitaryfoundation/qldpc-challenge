@@ -1347,3 +1347,30 @@ def test_the_manifest_fingerprints_each_survivor_s_gate_verdict(tmp_path):
     replayed = Ledger.from_journal(c, str(journal))
     assert [row["fingerprint"] for row in replayed.manifest()["survivor_verdicts"]] == prints
     validate_summary(led.summary())
+
+
+def test_planned_complete_closes_a_campaign_with_budget_left():
+    """Issue #8510: a campaign whose planned experiments all ran is completed, not paused."""
+    stopping = [{"type": "budget_exhausted"}, {"type": "planned_complete", "experiments": 2}]
+    led = Ledger(Campaign(validate_campaign(camp(stopping=stopping))))
+    for seed in (0, 1):
+        assert led.stop_reason() is None
+        led.start_experiment("bivariate-bicycle", seed=seed)
+        led.record_negative("dry lane", "nothing under the bar")
+        led.spend(cpu_hours=2)
+        led.end_experiment()
+    kind, detail = led.stop_reason()
+    assert kind == "planned_complete" and "all 2 planned experiments ran" in detail and "cpu_hours 6 unspent" in detail
+    s = led.summary()
+    assert s["status"] == "completed" and s["stopped_by"]["type"] == "planned_complete"
+    assert s["budget"]["remaining"]["cpu_hours"] == 6
+
+
+def test_planned_complete_needs_its_number_and_ignores_aborted_experiments():
+    with pytest.raises(CampaignError, match="planned_complete: needs experiments"):
+        validate_campaign(camp(stopping=[{"type": "planned_complete"}]))
+    led = Ledger(Campaign(validate_campaign(camp(stopping=[{"type": "planned_complete", "experiments": 1}]))))
+    led.start_experiment("bivariate-bicycle", seed=0)
+    led.experiments.append(dict(led._current, aborted=True))
+    led._current = None
+    assert led.stop_reason() is None  # an aborted experiment measured nothing
