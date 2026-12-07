@@ -1362,6 +1362,33 @@ def pr_title(n, k, d, descriptor):
     return f"{head} {descriptor}" if descriptor else head
 
 
+_TITLE_PARAMS = re.compile(r"\[\[\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\]\]")
+
+
+def pr_title_problem(title):
+    """Return why a --pr-title is refused, or None (issue #8375).
+
+    The title must carry the code's parameters as [[n,k,d]], so a search by
+    parameters still finds the PR; the rest is free, for the rule and the
+    parents a reviewer reads first.
+    """
+    if not str(title or "").strip():
+        return "--pr-title is empty"
+    if not _TITLE_PARAMS.search(title):
+        return f"--pr-title {title!r} does not name the code as [[n,k,d]]; the PR is found by its parameters"
+    return None
+
+
+def custom_pr_title(title, n, k, d):
+    """Return ``title`` with its [[n,k,d]] set to the parameters the run filed.
+
+    The search can lower the claimed d after the title was written, so the
+    bracket is rewritten to what the entry carries rather than refused; any
+    other text is kept as given.
+    """
+    return _TITLE_PARAMS.sub(f"[[{n},{k},{d}]]", title.strip(), count=1)
+
+
 def pr_body(doc, report, args, out, note_out=None):
     n, k, d = doc["n"], doc["k"], doc["distance"]["d"]
     comp = report.get("computed", {})
@@ -2504,6 +2531,10 @@ def _mint_trivial_cert(doc, slug, certs_dir=None):
 
 
 def cmd_submit(args):
+    # refused before anything is read or searched (issue #8375)
+    title_error = pr_title_problem(args.pr_title) if getattr(args, "pr_title", "") else None
+    if title_error:
+        raise SystemExit(title_error)
     res = _result(args)
     res["stage"] = "build"
     args.authors = validate_authors(args.authors, args.anonymous)
@@ -2781,7 +2812,8 @@ def cmd_submit(args):
     # carries this code, and the file this run just added is not an answer to it.
     if getattr(args, "_dedup", None) is None:
         args._dedup = audit_wl_match(doc, board_dedup(report, exclude=_self_entry_name(args.out, out)))
-    title = pr_title(n, k, d, _descriptor(args))
+    given = getattr(args, "pr_title", "") or ""
+    title = custom_pr_title(given, n, k, d) if given else pr_title(n, k, d, _descriptor(args))
     body_file = write_pr_body(slug, pr_body(doc, report, args, out, note_out))
     branch = f"submit-{slug}"
     pr_author = next((a.lstrip("@") for a in args.authors if isinstance(a, str) and a.startswith("@")), None)
@@ -3197,7 +3229,18 @@ def _batch_paths(items, skipped=None):
 # What a manifest entry may set for its own candidate (issue #7571): the
 # submit flags that describe one code rather than the run. Anything the batch
 # shares (authors, trials, --open-pr, --base-ref) stays a command-line flag.
-MANIFEST_KEYS = ("note_file", "slug", "name", "notes", "construction", "family", "model", "harness", "peer_audit")
+MANIFEST_KEYS = (
+    "note_file",
+    "slug",
+    "name",
+    "notes",
+    "construction",
+    "family",
+    "model",
+    "harness",
+    "peer_audit",
+    "pr_title",
+)
 _MANIFEST_FILE_KEYS = ("note_file", "peer_audit")  # resolved against the manifest's own directory
 
 
@@ -3448,7 +3491,7 @@ def _batch_submit_argv(args, path):
         argv.append("--stub-note")
     if getattr(args, "min_fast_trials", None) is not None:
         argv += ["--min-fast-trials", str(args.min_fast_trials)]
-    for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit"):
+    for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit", "pr_title"):
         value = getattr(args, flag, "")
         if value:
             argv += ["--" + flag.replace("_", "-"), value]
@@ -6006,6 +6049,12 @@ def build_parser():
         "submission under `doc`",
     )
     s.add_argument("--open-pr", action="store_true", help="create the branch, commit, push, and open the PR")
+    s.add_argument(
+        "--pr-title",
+        default="",
+        help="the PR title (and commit message) instead of 'Add [[n,k,d]] <descriptor>'; it must contain "
+        "[[n,k,d]], which is rewritten to the parameters the run files if the search lowers d (issue #8375)",
+    )
     s.add_argument(
         "--base-ref",
         default="",
