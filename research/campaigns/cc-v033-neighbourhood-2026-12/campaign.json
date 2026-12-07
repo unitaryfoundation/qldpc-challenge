@@ -1,0 +1,101 @@
+{
+  "campaign": {
+    "budget": {
+      "cpu_hours": 6
+    },
+    "constraints": {
+      "locality": "unrestricted",
+      "max_check_weight": 12,
+      "min_distance": 3,
+      "n": [
+        100,
+        600
+      ]
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "note": "A candidate whose gate ladder lightens below its claim is refuted; two fresh-seed rounds agreeing below the bar close the route, but staged witnesses are kept.",
+        "trials_cap": 2000000
+      },
+      "bar": {
+        "axes": [
+          "k",
+          "d"
+        ],
+        "note": "Frontier of weight-8/unrestricted on 2026-12-06: a neighbour that raises k at d >= 26, or d at k >= 6, advances it.",
+        "slug": "248-6-26"
+      },
+      "budget": {
+        "cpu_hours": 6,
+        "trials_per_candidate": 8000
+      },
+      "cell": "unrestricted~weight-8",
+      "expected_value": "A gate-passing k-for-d or d-for-k trade at n around 250 to 500 extends the weight-8/unrestricted frontier; a clean negative records that one-term replacement around today's leaders is exhausted at this board snapshot.",
+      "family": "bivariate-bicycle",
+      "feasibility": "v0.3.3 ships neighbourhood_source.py with a sound reachability prune and parent lineage in provenance; the board has 4,429 entries and a compiled GF(2) accelerator; qldpc-challenge's own gate decides every survivor.",
+      "hypothesis": "The board-seeded one-term neighbourhood source shipped in code-calculus v0.3.3, applied to current frontier two-block leaders with sound reachability pruning, yields a gate-passing board-advancing code in an unrestricted cell within a 6-hour budget.",
+      "novelty": {
+        "against": "The 2026-12-05 campaign's hand-run BB and D-fam neighbourhoods (which produced [[252,10,23]], [[252,4,26]]) and its compositional sweep.",
+        "claim": "First campaign to run the released v0.3.3 board-seeded neighbourhood source (issue 873) against the current board, with every promising candidate taken through the challenge gate and staged."
+      },
+      "what_a_negative_would_teach": "One-term replacement around current two-block leaders no longer advances the board; the next budget should move to two-term replacements, lifted-product and 2BGA parents, or presentation/weight moves."
+    },
+    "id": "cc-v033-neighbourhood-2026-12",
+    "methods": {
+      "families": [
+        "bivariate-bicycle",
+        "generalized-bicycle",
+        "2bga-coset",
+        "2bga-nonabelian",
+        "other"
+      ],
+      "screening": {
+        "seeds": [
+          0,
+          1,
+          2
+        ],
+        "trials_per_candidate": 8000
+      }
+    },
+    "name": "v0.3.3 board-seeded neighbourhood sweep, 2026-12-07",
+    "notes": "Pinned code-calculus v0.3.3 (public tag 87b8067, released 2026-12-06); board at d8263365b. An uncapped dev-tree neighbourhood campaign against the older board c7af1e5 has been running since 2026-12-06 (frontier mode only); this run is the released-version, current-board, both-mode complement, and takes every promising candidate through the staged gate and ladder. GAP-backed small-group tables are disabled here (use_gap=False) to keep parent loading inside the budget; abelian, dihedral, dicyclic, metacyclic and affine presentations are rebuilt. Search control only: code-calculus endpoints are witnesses, never lower bounds; only research/kit/coordination.py gate makes a find.",
+    "objective": {
+      "direction": "maximize",
+      "metric": "frontier_entries"
+    },
+    "required_outputs": [
+      "experiment_ledger",
+      "surviving_candidates",
+      "negative_results",
+      "campaign_summary",
+      "research_note"
+    ],
+    "run_contract": {
+      "parameters": {
+        "mode": [
+          "frontier",
+          "same-d"
+        ],
+        "chunk": 32,
+        "per_round": 6,
+        "root": "/tmp/opencode/code-calculus-v033",
+        "rounds": 6,
+        "seed": [
+          0,
+          1,
+          2
+        ]
+      },
+      "template": "CODE_CALCULUS_PATH={root} QLDPC_RUN_ID=cc-v033-{mode}-{seed} .venv/bin/python research/campaigns/cc-v033-neighbourhood-2026-12/run.py --seed {seed} --mode {mode} --rounds {rounds} --per-round {per_round} --chunk {chunk}"
+    },
+    "schema_version": 1,
+    "status": "completed",
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      }
+    ]
+  }
+}
