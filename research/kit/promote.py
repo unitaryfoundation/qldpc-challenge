@@ -45,6 +45,13 @@ What it does NOT do, on purpose:
   files it as a non-frontier record, in which case the PR body says so. The
   rule is ``research/kit/frontier.py``'s, shared with ``./qldpc submit``
   (issue #5700).
+* **It never files a distance counting rules out.** Before the gate runs, the
+  claim is held against the quantum Singleton and nondegenerate Hamming
+  bounds and the Gilbert-Varshamov reference (``research/kit/bounds.py``,
+  shared with ``./qldpc submit``). A Singleton violation is refused outright;
+  an implausible claim is refused unless ``allow_implausible_distance``
+  (``--allow-implausible-distance``); a suspect one is listed under
+  ``needs_human``.
 * **It never runs git or gh.** Publication authorization is a human's, per
   ``AGENTS.md``; the report carries the exact command sequence and
   ``--script`` writes it out, so no campaign has to invent one again.
@@ -81,6 +88,7 @@ for _rel in ("verify", "site", "cli", os.path.join("research", "kit")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import bounds  # noqa: E402
 import check_prose  # noqa: E402
 import equivalence  # noqa: E402
 import escalation  # noqa: E402
@@ -942,6 +950,7 @@ def promote(
     base="main",
     recipe=None,
     allow_non_frontier=False,
+    allow_implausible_distance=False,
     slug=None,
 ):
     """Build one submission bundle and return its report.
@@ -962,6 +971,11 @@ def promote(
     (``board_advancing: false``) as a non-frontier record instead of refusing
     it; ``report["frontier"]`` carries the label, the dominators, and whether
     the opt-in was used, and the PR body names the dominators (issue #5700).
+
+    ``allow_implausible_distance`` packages a claim ``research/kit/bounds.py``
+    rates implausible (past the nondegenerate Hamming bound, or far above the
+    Gilbert-Varshamov reference); ``report["bounds"]`` carries the record. A
+    claim past the quantum Singleton bound is refused whatever is passed.
     """
     report = {
         "schema": REPORT_SCHEMA,
@@ -978,6 +992,7 @@ def promote(
         "ladder": None,
         "frontier": None,
         "revision": None,
+        "bounds": None,
     }
     blocked = report["blocked_by"]
 
@@ -1020,6 +1035,17 @@ def promote(
     if recipe is not None:
         report["recipe"] = {"ok": not recipe_problems, "construction": construction_stage(recipe)}
     blocked.extend(recipe_problems)
+    # Counting bounds on the claim (research/kit/bounds.py), before the gate is
+    # spent: they need only n, k, d and the code type.
+    bound_rec = bounds.screen_doc(doc)
+    report["bounds"] = bound_rec
+    blocked.extend(
+        bounds.blockers(
+            bound_rec,
+            allowed=allow_implausible_distance,
+            attach=f"pass allow_implausible_distance=True ({bounds.FLAG}) to package it anyway",
+        )
+    )
     if blocked:
         return report
 
@@ -1198,6 +1224,8 @@ def promote(
         frontier_record=report["frontier"],
         equivalence_record=audit,
     )
+    for line in bounds.warnings(bound_rec):
+        report["needs_human"].append({"item": "the claimed distance", "why": line})
     report["commands"] = _git_commands(
         slug, report["title"], code_rel, note_rel, body_file, base=base, extra=[repro_rel] if repro_rel else ()
     )
@@ -1343,6 +1371,13 @@ def main(argv=None):
         "PR body names them and claims no frontier advance "
         "(AGENTS.md, The motto; issue #5700)",
     )
+    ap.add_argument(
+        bounds.FLAG,
+        action="store_true",
+        help="package a claim research/kit/bounds.py rates implausible (past the "
+        "nondegenerate Hamming bound, or far above the Gilbert-Varshamov "
+        "reference); a claim past the quantum Singleton bound is refused regardless",
+    )
     ap.add_argument("--dry-run", action="store_true", help="render and gate without writing any file")
     ap.add_argument("--json", default=None, metavar="FILE", help="write the reports here as well as to stdout")
     ap.add_argument("--script", default=None, metavar="FILE", help="write the branch/commit/push/PR commands here")
@@ -1363,6 +1398,7 @@ def main(argv=None):
         seed=args.seed,
         base=args.base,
         allow_non_frontier=args.allow_non_frontier,
+        allow_implausible_distance=args.allow_implausible_distance,
     )
     text = json.dumps(reports, indent=1)
     print(text)

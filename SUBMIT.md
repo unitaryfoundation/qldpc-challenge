@@ -117,6 +117,7 @@ Both must exit 0. In a fork, add `upstream` first:
 - **Paths in notes/PR body must resolve in the PR tree.** Never cite the gitignored staging directory (it can never be the audit trail), home-directory paths, or uncommitted files. Commit the script or describe the method.
 - **d-only gain over an entry** (same n,k,w) needs `--peer-audit <file>` from `research/audits/leader_audit.py pair`.
 - **Dominated code** is refused unless `--allow-non-frontier` (filed as a non-frontier record).
+- **Implausible distance** is refused before anything else is spent (`research/kit/bounds.py`): a claim past the quantum Singleton bound always, and one past the nondegenerate Hamming bound, or a non-exact claim at n >= 100 that is at least 1.5x the Gilbert-Varshamov distance, unless `--allow-implausible-distance`. Re-measure it deeper first; every board claim that high has been revised down.
 - **CI refutes the distance** when its search beats the claim; the fix is a lower claim with the lighter witness, not a refile. Run `./qldpc gate` first; a claim that survives it can still fall in CI, which draws its own seed, but a claim no local search ever tested falls most often.
 - **Revision** (changing an existing slug's d) must fold the old note forward (>=70% of body lines) or reclassify into `fieldnotes/`.
 - **Family tag** must match `provenance.construction`. `verify/test_family_tag_consistency.py` checks the declared tag against the construction text, so a mismatch fails it.

@@ -67,6 +67,7 @@ sys.path.insert(0, os.path.join(_ROOT, "research", "audits"))
 # Reuse the site's computed-cell + Pareto-frontier helpers so the PR body
 # states exactly what the board will show (no drift between the two).
 import board_memo  # noqa: E402
+import bounds  # noqa: E402
 import coordination  # noqa: E402
 import equivalence  # noqa: E402
 import family_rules  # noqa: E402
@@ -2248,6 +2249,50 @@ def _revision_check(doc, report, args, res, slug=None):
     return 1
 
 
+def _bounds_check(doc, report, args, res):
+    """Refuse a distance claim counting rules out or makes implausible.
+
+    The rule is ``research/kit/bounds.py``'s, shared with
+    ``research/kit/promote.py``: a claim past the quantum Singleton bound is
+    refuted and refused whatever is passed; one past the nondegenerate Hamming
+    bound, or a non-exact one far above the Gilbert-Varshamov reference, is
+    refused unless ``--allow-implausible-distance``; a suspect one is printed as
+    a note. The claim read is the distance this run earned, the one the entry
+    will carry. Returns an exit code; 0 means proceed. A dry run reports what
+    the real run would refuse and proceeds.
+    """
+    entry = _entry_for(doc, report)
+    claim = bounds.claim_of(doc)
+    exact = bool(claim and claim[4])
+    try:
+        rec = bounds.screen(entry["n"], entry["k"], entry["d"], entry.get("code_type"), exact=exact)
+    except ValueError:
+        return 0
+    res["bounds"] = rec
+    allowed = bool(getattr(args, "allow_implausible_distance", False))
+    problems = bounds.blockers(rec, allowed=allowed, attach=f"re-run submit with {bounds.FLAG} to file it anyway")
+    if not problems:
+        for line in bounds.warnings(rec):
+            print(f"  note: {line}")
+        return 0
+    if args.dry_run:
+        res.setdefault("would_refuse", []).extend(problems)
+        print("\n--dry-run: the real run would be refused on its claimed distance:")
+        for p in problems:
+            print(f"  {p}")
+        return 0
+    print("\nsubmission refused; nothing written to the board:")
+    for p in problems:
+        print(f"  {p}")
+    res["error"] = {
+        "stage": "bounds",
+        "message": "; ".join(problems),
+        "hint": "re-measure the distance deeper"
+        + ("" if rec["status"] == "refuted" else f", or re-run submit with {bounds.FLAG}"),
+    }
+    return 1
+
+
 def _frontier_check(doc, report, args, res):
     """Refuse a code an entry in its track cell dominates (AGENTS.md, The motto).
 
@@ -2608,6 +2653,9 @@ def cmd_submit(args):
     if rc:
         return rc
     slug = res["slug"]  # --auto-slug may have moved it to the next free suffix
+    rc = _bounds_check(doc, report, args, res)
+    if rc:
+        return rc
     rc = _peer_audit_check(doc, report, args, res, slug)
     if rc:
         return rc
@@ -3435,7 +3483,14 @@ def _batch_submit_argv(args, path):
         argv.append("--dry-run")
     if args.base_ref:
         argv += ["--base-ref", args.base_ref]
-    for flag in ("anonymous", "allow_non_frontier", "force", "no_trivial_cert", "no_deep"):
+    for flag in (
+        "anonymous",
+        "allow_non_frontier",
+        "allow_implausible_distance",
+        "force",
+        "no_trivial_cert",
+        "no_deep",
+    ):
         if getattr(args, flag, False):
             argv.append("--" + flag.replace("_", "-"))
     # A batch is the machine path: a distinct code at a taken (n, k, d) takes the
@@ -5934,6 +5989,14 @@ def build_parser():
         "search, and cover every such entry (issue #4236)",
     )
     s.add_argument(
+        "--allow-implausible-distance",
+        action="store_true",
+        help="submit a claim research/kit/bounds.py rates implausible: past the "
+        "nondegenerate quantum Hamming bound, or a non-exact claim at n >= 100 "
+        "at least 1.5x the Gilbert-Varshamov reference. Without it such a claim "
+        "is refused; a claim past the quantum Singleton bound is refused regardless",
+    )
+    s.add_argument(
         "--allow-non-frontier",
         action="store_true",
         help="submit a code that an entry in its track cell dominates "
@@ -6133,6 +6196,7 @@ def build_parser():
         "--min-fast-trials", type=int, default=None, help="as for submit; the floor --no-deep holds each ladder to"
     )
     sb.add_argument("--allow-non-frontier", action="store_true", help="as for submit")
+    sb.add_argument("--allow-implausible-distance", action="store_true", help="as for submit")
     sb.add_argument(
         "--keep-wl-matches",
         action="store_true",

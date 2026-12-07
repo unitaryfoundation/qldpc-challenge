@@ -267,6 +267,53 @@ and never shown as a badge, ranked, or scored.
 uv run python research/audits/cell_openings.py --markdown
 ```
 
+## Which claims to re-measure first: `bound_screen.py`
+
+Before any search, a claim can be held against what counting allows. The
+rule is `research/kit/bounds.py`, from `n`, `k`, the claimed `d` and the code
+type alone:
+
+- **quantum Singleton**, `n - k >= 2 (d - 1)`, holds for every code, so a
+  claim past it is refuted;
+- **nondegenerate quantum Hamming**: a claim past it needs a code more
+  degenerate than any known at that size;
+- **Gilbert-Varshamov reference** `d_GV`, the distance counting guarantees a
+  random code of that size and rate. It is not a bound, but bounded-weight
+  codes rarely beat random ones, so `d / d_GV` is a suspicion score. It is
+  read only for non-exact claims at `n >= 100`; below that the finite reference
+  is too coarse and the exact certifiers reach the code anyway.
+
+A claim is `refuted` past Singleton, `implausible` past Hamming or at
+`d / d_GV >= 1.5`, `suspect` at `>= 1.3`, and `ok` otherwise. `./qldpc submit`
+and `research/kit/promote.py` refuse `refuted` always and `implausible` unless
+`--allow-implausible-distance`, and report `suspect`.
+
+```
+# the board's entries at suspect or worse, most serious first: the audit queue
+uv run python research/audits/bound_screen.py board --out research/audits/bound_screen-<date>.json
+
+# candidates, before a search is spent on them; exits 1 on refuted or implausible
+uv run python research/audits/bound_screen.py check <candidate.json> ...
+
+# how the levels read the claims the board later revised (the thresholds' source)
+uv run python research/audits/bound_screen.py backtest --out research/audits/bound_backtest-<date>.json
+```
+
+The thresholds come from that backtest. On 2026-12-07 the history held 294
+distance revisions, all at `n >= 100`. Of their original claims, 18 read
+`implausible` and 98 read `suspect` or worse, against none and 35 of the 2,857
+non-exact entries then standing at `n >= 100` (`bound_backtest-2026-12-07.json`).
+The ratio misses most revisions, which take off a few percent where a
+counting bound cannot see. What it catches are the large ones: `[[668,336,87]]`
+(1.71x, revised to 64 and then 29) and `[[692,347,90]]` (1.70x, revised to 44
+and then 21) would have been refused at submission. The `board` queue orders `leader_audit.py` work; it
+is not a finding, and only a lighter witness revises an entry.
+
+The quantum linear-programming bound (Rains' shadow bound) would be the
+rigorous version of the Hamming level, since it holds for degenerate codes too.
+It is not computed: its Krawtchouk coefficients reach `3^n`, and at the board's
+sizes it needs exact or high-precision arithmetic.
+
 ## Limits
 
 These are upper-bound searches. `holds` never upgrades a claim to the exact
