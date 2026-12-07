@@ -1,0 +1,1712 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>[[995,199,31]] · QEC Challenge</title><link rel=icon type="image/svg+xml" href="../favicon.svg"><link rel=preconnect href="https://fonts.googleapis.com"><link rel=preconnect href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel=stylesheet><link rel=stylesheet href="../style.css"><!-- Privacy-friendly analytics by Plausible --><script async src="https://plausible.io/js/pa-BZqEmTRv5VBwv3HYwVpoB.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({"customProperties":{"code_family":"pair-partition-cpm","code_origin":"submission","code_tier":"ub","locality_class":"unrestricted","page_type":"code_detail","weight_class":"weight-8"},"fileDownloads":true,"outboundLinks":true})</script></head><body><svg style="display:none" aria-hidden="true"><symbol id="mark-hex" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><line x1="32" y1="14" x2="16" y2="23"/><line x1="16" y1="23" x2="16" y2="41"/><line x1="16" y1="41" x2="32" y2="50"/><line x1="32" y1="50" x2="48" y2="41"/><line x1="48" y1="41" x2="48" y2="23"/><line x1="48" y1="23" x2="32" y2="14"/></g><g fill="currentColor"><circle cx="16" cy="23" r="6"/><circle cx="16" cy="41" r="6"/><circle cx="32" cy="50" r="6"/><circle cx="48" cy="41" r="6"/><circle cx="48" cy="23" r="6"/></g><circle cx="32" cy="14" r="6.5" fill="#ffff00"/></symbol><symbol id="mark-human" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 14c0-3 2.4-4.6 5.2-4.6S13.2 11 13.2 14"/></symbol><symbol id="mark-claude" viewBox="0 0 24 24"><title>Claude</title><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol></svg>
+<div class=wrap>
+<a class=back href="../stabilizer.html">&larr; back to the stabilizer board</a>
+<div class=codehead><span class="mono big">[[995,199,31]]</span> <span class="b ub" title="verified upper bound: an explicit logical of this weight, and independent refutation searches found nothing lighter">d &le;</span><span class="tchip stab" title="general (non-CSS) stabilizer code: one Pauli-weight distance, ranked on the stabilizer board">stabilizer</span></div>
+<div class=params>
+<div class=cell title="physical qubits"><div class=l>n</div><div class=v>995</div></div>
+<div class=cell title="logical qubits"><div class=l>k</div><div class=v>199</div></div>
+<div class=cell title="distance (smallest undetectable error)"><div class=l>d</div><div class=v>31</div></div>
+<div class=cell title="operational efficiency (BPT ratio), compared within a track at comparable n"><div class=l>kd&sup2;/n</div><div class=v>192.2</div></div>
+<div class=cell title="max check weight |supp X_i ∪ supp Z_i| (a Y factor counts one qubit)"><div class=l>w</div><div class=v>8</div></div>
+</div>
+<section class=blk><h3>Share this result</h3><div class=share><button class=sharebtn type=button data-copy="https://unitaryfoundation.github.io/qldpc-challenge/codes/995-199-31.html" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg></button><a class=sharebtn href="https://twitter.com/intent/tweet?text=%5B%5B995%2C199%2C31%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge&amp;url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/995-199-31.html" target=_blank rel=noopener aria-label="Post on X" title="Post on X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class=sharebtn href="https://bsky.app/intent/compose?text=%5B%5B995%2C199%2C31%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge%20https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/995-199-31.html" target=_blank rel=noopener aria-label="Share on Bluesky" title="Bluesky"><svg viewBox="0 0 568 501" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M123.121 33.664C188.241 82.553 258.281 181.68 284 234.873c25.719-53.193 95.759-152.32 160.879-201.21C491.866-1.611 568-28.906 568 57.947c0 17.346-9.945 145.713-15.778 166.555-20.275 72.453-94.155 90.933-159.875 79.748C507.222 323.8 536.444 388.56 473.333 453.32c-119.86 122.992-172.272-30.859-185.702-70.281-2.462-7.227-3.614-10.608-3.631-7.733-.017-2.875-1.169.506-3.631 7.733-13.43 39.422-65.842 193.273-185.702 70.281-63.111-64.76-33.889-129.52 80.986-149.071-65.72 11.185-139.6-7.295-159.875-79.748C9.945 203.66 0 75.293 0 57.947 0-28.906 76.135-1.611 123.121 33.664Z"/></svg></a><a class=sharebtn href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/995-199-31.html" target=_blank rel=noopener aria-label="Share on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a></div></section>
+<section class=blk><h3>Distance</h3>
+<div class=kv style="color:var(--mut)">a general stabilizer code has no X and Z sides: d is the minimum Pauli weight of a nontrivial logical operator (a Y factor counts one qubit), and the witness is one Pauli operator that commutes with every generator and is not a product of them</div>
+<div class=kv><b>d</b> 31 &middot; witness Pauli weight 31 (5 Y factors; Hamming weight over 2n bits 36) (claimed upper_bound)</div>
+<div class=kv style="color:var(--mut)">witness found by <a href="https://github.com/MicheldeMessieres">@MicheldeMessieres</a> &middot; board witness moved by the block shift X+s/Z-s inside the Z_199 blocks, s=175 &middot; found at 199 trials &middot; 2026-12-02</div>
+<details><summary>witness operator (Pauli string, 31 qubits)</summary><div class=wit>IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIZIIIIIIIIIIIIIIIIIIIIIIIYIIIIIIIIIIIIIIIIIXIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIXXXIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIXIIIIIIIIIIIIIIIIIXIIIIIIIIIIIIIIIIIZIIIIIIIIIIIIIIIIIIIIIIIXIIIIIZIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIYIIIIIIIIIIIIZIIIIIIIIIIIIIIIIIIIIIIXIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIZIIIIIIIIIIIIIIIIIIIIIYIIIIIXIIIIIIIIIIIIIIIIIIIIIZIIIIIIIIIIIIZIIIIIIIIIIIIIIIIIIIIIIIIIIIIIXIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIYIIIIXIIIIIIIIIIIZIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIXYIIIIIIIIIIIIZIIIIXIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIXIIIIIIIIIIIIIIIIIIIIIIIXIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIZIIIIIIIIIIIIIIIIIIIIIIIZIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+X: [64, 82, 117, 118, 119, 184, 202, 244, 292, 328, 388, 394, 459, 501, 506, 554, 555, 573, 866, 890]
+Z: [40, 64, 220, 250, 292, 305, 366, 388, 416, 429, 501, 518, 555, 568, 941, 965]</div></details>
+<div class=kv><b>certificate</b> <span class=cert-no>none yet &middot; distance stands as a self-certified upper bound (d &le;); a stabilizer entry is certified in Pauli weight by the certification sweep's tropidist backend (research/certs/tropidist_certify.py), a solver verdict rather than a machine-checked proof</span></div>
+</section>
+
+<section class=blk><h3>Diagnostics</h3>
+<div class=kv style="color:var(--mut)">computed by the verifier from the parity checks, the layout, and the stored witnesses; shown as evidence, not used for ranking</div>
+<div class=kv title="Tanner-graph girth: the shortest cycle in the generator/qubit graph a decoder runs on (one graph, over the generator supports). Longer is friendlier to belief propagation. A diagnostic computed by the verifier from S, never a ranking axis."><b>girth</b> S 4 <span class=claimed>(shortest cycle of the generator Tanner graph; longer is friendlier to belief propagation)</span></div>
+<div class=kv title="row weights of each side, min to max with the mean"><b>check weights</b> S 7&ndash;8 (mean 7.98)</div>
+<div class=kv title="column weights of each side: how many checks of that type touch a qubit, min to max with the mean"><b>qubit degrees</b> S 5&ndash;8 (mean 6.384)</div>
+<div class=kv title="(a,b) trapping sets: connected sets of a qubits whose error pattern has syndrome weight b; small b at small a is what stalls iterative decoders. Shown: the smallest b at each size and how many sets reach it, sizes up to 3 within the verifier&#x27;s cost cap."><b>trapping sets S</b> (1,5)×12 (2,7)×64 (3,6)×6 <span class=claimed>(smallest syndrome weight at each size, connected sets of up to 3 qubits)</span></div>
+<details><summary>full (size, syndrome weight): count census for S</summary><div class=wit>(1,5): 12
+(1,6): 784
+(1,7): 4
+(1,8): 195
+(2,7): 64
+(2,8): 2362
+(2,9): 244
+(2,10): 9201
+(2,11): 134
+(2,12): 4953
+(3,6): 6
+(3,8): 47
+(3,9): 228
+(3,10): 6660
+(3,11): 2880
+(3,12): 76727
+(3,13): 7741
+(3,14): 208047
+(3,15): 5511
+(3,16): 151330
+(3,17): 537
+(3,18): 13981</div></details>
+</section>
+<section class=blk><h3>Construction &amp; provenance</h3>
+<div class=kv><b>authors</b> <a href="https://github.com/MicheldeMessieres">@MicheldeMessieres</a></div>
+<div class=kv><b>provenance</b> submitted through the challenge</div>
+<div class=kv><b>novelty</b> novelty not audited</div>
+<div class=kv><b>construction</b> Reversed symplectic fold (mirror fold) of a pair-partition CPM CSS parent at prime lift P = 199, written directly as a weight-8 non-CSS stabilizer code (arXiv:2609.30069 Prop. 4 halving map; pair-partition rule of arXiv:2607.14091). n = 5P = 995 qubits in 5 blocks of 199; qubit 199c + t is (block c, t). 4 generator types j = 0..3, 199 shifts each (796 generators); type j acts on the 4 blocks c != j (block 4 in every type; the 4-of-5 block shape of the board&#x27;s [[485,97,25]] entry). Generator (j, s), s in Z_199: X on qubit 199c + (s + a[j][c]) mod 199 and Z on qubit 199c + (b[j][c] - s) mod 199 for every block c != j (an X and a Z on one qubit is a Y). a = [[-, 110, 107, 184, 90], [5, -, 77, 74, 191], [38, 143, -, 93, 143], [191, 3, 66, -, 112]], b = [[-, 53, 116, 135, 53], [162, -, 2, 79, 129], [141, 152, -, 11, 116], [22, 147, 48, -, 127]] (rows j = 0..3, columns c = 0..4, &#x27;-&#x27; = block not used). Commutation: for types j, k the 2|R_j cap R_k| values {b[k][c] - a[j][c]} and {b[j][c] - a[k][c]} (c in both supports) cancel in pairs mod 199; the exponents are a point of the solution space of these pair-partition equations (14-dimensional, 8 of them gauge), solved as in the commutation-nullspace construction of PR #7776. Symplectic doubling H&#x27;_X = (A|B), H&#x27;_Z = (B|A) of these generators gives the CSS parent [[1990,398]]. rank 796, k = 199, max generator weight 8 (16 generators carry one Y).</div>
+<div class=kv><b>model</b> <span class=modelmark><svg class=modelicon width="15" height="15" role="img" aria-label="Claude"><title>Claude</title><use href="#mark-claude"/></svg> </span>Claude Opus 5.5 (Claude Code) <span class=claimed>(claimed, not verified)</span></div>
+<div class=kv><b>builds on</b> <a href="https://arxiv.org/abs/2609.30069">arXiv:2609.30069</a>, <a href="https://arxiv.org/abs/2607.14091">arXiv:2607.14091</a>, <a href="https://arxiv.org/abs/2603.05496">arXiv:2603.05496</a>, <a href="https://arxiv.org/abs/quant-ph/0701020">arXiv:quant-ph/0701020</a>, https://github.com/unitaryfoundation/qldpc-challenge/pull/7776</div>
+<div class=kv><b>date</b> 2026-12-02</div>
+<div class=kv><b>notes</b> Derived from an unpublished [[1990,398]] CSS code of ours (the symplectic doubling of this entry, fully given by provenance.construction), by @MicheldeMessieres. Not ours: the pair-partition rule and its CPM lift (Okada and Kasai, arXiv:2607.14091); symplectic halving and the CPM halving map (Prop. 4 of arXiv:2609.30069, Lee et al.); mirror codes of Khesin and Lu (arXiv:2603.05496); the 5-block, 4-type reversed-fold shape, which is the shape of @MinboGaoTHU&#x27;s codes/485-97-25.json (P = 97); the weight-8 non-CSS reversed-fold C5+iso construction and its commutation-nullspace method, from @metaspartan&#x27;s PR #7776 (codes/978-163-34.json lineage). Our contribution: this P = 199 instance of the 5-block shape, the pairing and the point of its solution space found by our search (an earlier search gave the pairing and a code with a weight-33 logical; changing 2 of its 14 solution-space coefficients, in a harvest screened by subcode reads, gave this code), and the distance search. Construction and literature novelty are not claimed. Distance: witness-backed upper bound d &lt;= 34 (Pauli weight), no lower bound claimed; a lighter logical may exist. At d = 33 the score would be 217.8, at d = 32 204.8, at d = 31 192.2. Details in notes/995-199-31.md. Distance revision 2026-12-02 (witnesses by @MicheldeMessieres): P side 34 -&gt; 31 (the previous weight-34 witness moved by the block shift T_s (X on qubit 199c + t to 199c + t + s, Z on 199c + t to 199c + t - s, indices mod 199, all five blocks at once; T_1 maps generator (j, s&#x27;) to (j, s&#x27; + 1)), lightest of the 199 copies at s = 175).</div>
+<div class=kv><b>family</b> pair-partition CPM <span class=claimed>(a tag, not a ranking)</span></div>
+<div class=kv><b>locality</b> unrestricted <span class=claimed>(computed from the layout)</span></div>
+<div class=kv><b>weight class</b> weight ≤ 8 <span class=claimed>(computed)</span></div>
+</section>
+<section class=blk><h3>How this code was found</h3><div class=kv style="color:var(--mut)">the research note submitted with this code &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/995-199-31.md">raw markdown</a> &middot; <a href="../research-log.html">all notes</a></div><div class=notebody><h3>[[995,199,31]]: distance revision of [[995,199,34]]</h3>
+<h4>Revision 2026-12-02: [[995,199,34]] -&gt; [[995,199,31]]</h4>
+<p>[[995,199,31]] supersedes the board&#x27;s [[995,199,34]] entry. The code, its checks, and its original provenance are unchanged; only the distance claim is corrected. The headline kd^2/n falls from 231.20 to 192.20.</p>
+<ul>
+<li>P side 34 -&gt; 31: a weight-31 Pauli logical (15 X, 5 Y, 11 Z; symplectic Hamming weight 36) on qubits of blocks 0, 1, 2 and 4 (block = floor(q / 199)). It is the previous weight-34 witness moved by the block shift T_s, which sends X on qubit 199c + t to qubit 199c + (t + s mod 199) and Z on qubit 199c + t to qubit 199c + (t - s mod 199) in all five blocks at once. T_1 maps generator (j, s&#x27;) of <code>provenance.construction</code> to generator (j, s&#x27; + 1), so T_s maps the stabilizer group to itself, and since T_s is self-adjoint for the symplectic form it maps logical operators to logical operators. T_s keeps the symplectic weight (36) and changes the number of Y factors, so the Pauli weight differs between copies; of the 199 copies, s = 175 is the lightest (Pauli weight 31). Deterministic (no seed); <code>found_at_samples</code> records the 199 copies scored.</li>
+</ul>
+<p>| side | claimed | lightest logical found | found at (iterations or row tests) | seed | |---|---|---|---|---| | P | 34 | 31 | 199 | none (deterministic) |</p>
+<p>The witness was checked against the generators of <code>codes/995-199-31.json</code> by separate programs: a NumPy GF(2) script (symplectic product zero with every generator; the generator rank rises by one with the witness appended, so it is not a stabilizer), a pure-Python GF(2) check that also exhibits an explicit anticommuting partner in the normalizer, and the board&#x27;s <code>verify/heuristic_distance.py</code> Pauli logical test. The distance remains a witness-backed upper bound, not an exact claim.</p>
+<h4>Original note, with the file paths updated</h4>
+<h3>[[995,199,34]] — weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 199</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Cell: stabilizer, unrestricted, weight 8 (for 700 &lt; n &lt;= 1000 the board needs w &lt;= 8 and d &lt;= 40; here w = 8 and d &lt;= 34). The 4-of-5 block reversed-fold shape (4 generator types on 5 blocks of P qubits) gives [[5P, P]], rate 1/5, so k d^2 / n = d^2 / 5. At n = 485 the board holds this shape at d = 25. Hypothesis: at P = 199 (n = 995, under the n &lt;= 1000 limit), codes near a draw that already read 33 (our sibling code c5 below) include some with no logical of weight &lt;= 33, and a cheap screen on block subsets finds them.</p>
+<p><b>Frontier:</b> Among stabilizer entries with max generator weight &lt;= 8, the highest k d^2 / n on the board today is 192.67 (codes/978-163-34.json by @metaspartan). This entry&#x27;s is 231.2 as an upper bound (d &lt;= 34), which would be the highest in that cell. No lower bound is claimed; at d = 33 the score would be 217.8, at d = 32 204.8, at d = 31 192.2 (under 192.67).</p>
+<p>Derived from an unpublished [[1990,398]] CSS code of ours (the symplectic doubling of this entry, fully given by provenance.construction), by @MicheldeMessieres. Doubling this entry&#x27;s generators, H&#x27;_X = (A|B), H&#x27;_Z = (B|A), gives that parent.</p>
+<p><b>Technique (not ours):</b> the pair-partition rule and its CPM lift are Okada and Kasai&#x27;s (arXiv:2607.14091); quasi-cyclic CSS codes from circulant permutation matrices go back to Hagiwara and Imai (arXiv:quant-ph/0701020).</p>
+<p><b>Fold technique (not ours):</b> symplectic halving and the CPM halving map of arXiv:2609.30069 (Prop. 4, Lee, Okada, Maskara, Kasai and Zhou; board fieldnote fieldnotes/2026-09-28-symplectic-doubling-and-halving.md, @MathysRennela); mirror codes of Khesin and Lu (arXiv:2603.05496); the 5-block, 4-type reversed-fold shape is the shape of @MinboGaoTHU&#x27;s codes/485-97-25.json (P = 97); the weight-8 non-CSS reversed-fold C5+iso construction and its commutation-nullspace method (exponents as a point of the solution space of the pair-partition equations) are from @metaspartan&#x27;s PR #7776, the lineage of codes/978-163-34.json and codes/978-163-33.json.</p>
+<p><b>Our contribution:</b> this P = 199 instance of the 5-block shape, the pairing and the point of its solution space found by our search, and the distance search described in the note. Construction and literature novelty are not claimed.</p>
+<h4>What was searched</h4>
+<ul>
+<li>Shape: 4 generator types on 5 blocks, type j on the blocks c != j</li>
+<p>(rate 1/5). Each draw = one pairing of the commutation differences (a seed) plus coefficients over the solution space (14-dimensional, 8 gauge).</p>
+<li>Earlier stage (about 8 CPU-hours, 599 draws): random draws and an</li>
+<p>evolution at P = 97 picked a pairing; an evolution at P = 199 (30-s pisd fitness reads, top codes re-read for 300 s) gave a code c5 (not filed) with a verified weight-33 logical.</p>
+<li>Harvest at P = 199: 174 [[995,199]] draws (56 = c5&#x27;s coefficients with</li>
+<p>1 to 3 of the 14 changed, 62 = one of two earlier pairings with fresh coefficients, 56 = fresh pairings). Each was screened by pisd on the 10 subcodes on 3 of the 5 blocks, 30 s each, stopping at any word of weight &lt;= 33; as a known-answer test the screen was run on c5 beforehand and found its 33 (in 120 s). 3 draws passed.</p>
+<li>The 3 survivors got 1 plain and 2 frame Sisyphus reads x 300 s each</li>
+<p>(lightest 34, 36 and 39 per code). Two got the full read ladder below; one of them read a verified weight-33 logical in a frame read and was dropped. This code is the other: c5&#x27;s pairing, with 2 of c5&#x27;s 14 solution-space coefficients changed.</p>
+<li>Every draw was screened before reading: isotropy, weight 8, k = P, and an</li>
+<p>exact search for logicals of weight &lt;= 2.</p>
+</ul>
+<h4>Evidence trail</h4>
+<p>Lightest logical (Pauli weight) for this code, cumulative CPU-hours over the distance runs on it, one core per run except the gate (4 threads). Sisyphus reads run on the doubled CSS parent and score every codeword it returns by Pauli weight. A frame read starts by relabelling X, Y, Z on every qubit by a random permutation (a single-qubit Clifford frame; Pauli weights are unchanged, but which words are light on the parent changes), then maps the words back. Subcode reads run pisd on the generators restricted to a set of blocks; their words are logicals of the full code and are lifted and re-checked there.</p>
+<p>| cumulative CPU-hours | search | lightest so far (this step) | |---|---|---| | 0.1 | pisd on the 10 three-block subcodes, 10 x 30 s (harvest screen, stop at &lt;= 33) | 34 (34) | | 0.3 | Sisyphus, 1 plain + 2 frame reads x 300 s (seeds 99001-99003) | 34 (36) | | 0.6 | pisd on the 15 subcodes on 3 or 4 of the 5 blocks, 15 x 55 s (seed 7, about 439,000 trials) | 34 (34) | | 1.2 | pisd on the 10 three-block subcodes, 10 x 240 s (seed 11, about 1.65M trials) | 34 (34) | | 2.2 | Sisyphus, 12 x 300 s (seeds 95001-95012) | 34 (34) | | 3.6 | Sisyphus in 16 random Pauli frames, 16 x 300 s (frames 601-616, seeds 97601-97616) | 34 (36) | | 6.6 | verify/gate_changed.py, run locally on upstream main at claim 34 (seed 1201102): orbit-fold x 12, RIS 144,400 trials, accelerated pass 1,310,000 trials (30-min cap) | 34 (nothing lighter than 34) |</p>
+<p>Nothing lighter than 34 in any run. Plain reads found weight 34 in 4 of 12 (lightest per read: 34 x4, 35, 36 x5, 40, 46); frame reads found 36 at best (36 x2, 38, 39, 40 x5, 42, 44, 45, 52, 55, 62, 64); the subcode reads found weight-34 words in subcodes {0,1,2}, {0,1,3}, {0,2,3} and {1,2,3}.</p>
+<p>Filed witness: the word of plain read seed 95002 (18 X, 2 Y, 14 Z); a re-run of that seed found it at the 272nd scored codeword. Checked by our witness checker (commutes with all 796 generators, outside the stabilizer span), by a separately written GF(2) script (0 non-commuting generator pairs, rank 796, k = 199; it also finds a logical that anticommutes with the word) and by the board&#x27;s verify/qldpc_verify.py (distance_P_witness ok, nontrivial; its 8,000-trial RIS pass found nothing lighter). The verifier reports the code not locally CSS; the group-level test of open PR #7832, run locally, also finds no single-qubit Cliffords that make the stabilizer group CSS.</p>
+<p>Claim: d &lt;= 34 (Pauli weight), a witness-backed upper bound. No lower bound is claimed; a lighter logical may exist.</p>
+<h4>Dead ends</h4>
+<ul>
+<li>The sibling c5 (the code this one was mutated from) has a weight-33</li>
+<p>logical, found only by frame reads (2 of 16) and subcode reads; on this code the same reads found nothing below 34.</p>
+<li>The other laddered survivor (also c5 with mutated coefficients) passed</li>
+<p>the screen at 34 but a frame read (frame 603) found a weight-33 logical.</p>
+<li>The third survivor read 34 in its stage reads and was not laddered.</li>
+<li>171 of the 174 harvest draws were stopped by the screen at a word of</li>
+<p>weight &lt;= 33.</p>
+</ul>
+<h4>Tools</h4>
+<p>Claude Opus 5.5 (Claude Code), for @MicheldeMessieres. Python for the builds and checks (GF(2) rank, the pair-partition solution space, symplectic doubling, witness checks, a separately written GF(2) check); Sisyphus, the low-weight codeword search of <code>sisyphus-qec</code> 0.2.1 by Varun Menon, on the doubled parent with every returned word scored by Pauli weight; pisd, our Pauli-weight information-set search in C (Lee-Brickell, p &lt;= 2); the board&#x27;s verify/qldpc_verify.py and verify/gate_changed.py. About 22 CPU-h for the lane, 773 draws screened (599 earlier + 174 harvest) (provenance.search_budget; approximate: the earlier search that gave the pairing about 8, the harvest screen and stage reads about 5, the read ladders on this code and its sibling about 6.5, the local gate about 3).</p>
+<h4>Reproduction</h4>
+<p>The generators in checks.S are complete. provenance.construction gives the exponent tables a[j][c], b[j][c] mod 199: generator (j, s) has X on qubit 199c + (s + a[j][c]) mod 199 and Z on qubit 199c + (b[j][c] - s) mod 199 for every block c != j, in the order j = 0..3, s = 0..198.</p></div></section>
+<section class=blk><h3>Stabilizer generators</h3>
+<div class=kv><b>generators</b> 796 (max weight 8; 796 mixed X/Z) <span class=claimed>(one binary symplectic matrix S = (A | B); generator i is X on A_i and Z on B_i, Y where both)</span></div>
+<details><summary>generators (796, sparse Pauli support on 995 qubits)</summary><div class=wit>Z252 X309 X505 Z514 Z732 X781 Z849 X886
+Z251 X310 X506 Z513 Z731 X782 Z848 X887
+Z250 X311 X507 Z512 Z730 X783 Z847 X888
+Z249 X312 X508 Z511 Z729 X784 Z846 X889
+Z248 X313 X509 Z510 Z728 X785 Z845 X890
+Z247 X314 Z509 X510 Z727 X786 Z844 X891
+Z246 X315 Z508 X511 Z726 X787 Z843 X892
+Z245 X316 Z507 X512 Z725 X788 Z842 X893
+Z244 X317 Z506 X513 Z724 X789 Z841 X894
+Z243 X318 Z505 X514 Z723 X790 Z840 X895
+Z242 X319 Z504 X515 Z722 X791 Z839 X896
+Z241 X320 Z503 X516 Z721 X792 Z838 X897
+Z240 X321 Z502 X517 Z720 X793 Z837 X898
+Z239 X322 Z501 X518 Z719 X794 Z836 X899
+Z238 X323 Z500 X519 Z718 X795 Z835 X900
+Z237 X324 Z499 X520 X597 Z717 Z834 X901
+Z236 X325 Z498 X521 X598 Z716 Z833 X902
+Z235 X326 Z497 X522 X599 Z715 Z832 X903
+Z234 X327 Z496 X523 X600 Z714 Z831 X904
+Z233 X328 Z495 X524 X601 Z713 Z830 X905
+Z232 X329 Z494 X525 X602 Z712 Z829 X906
+Z231 X330 Z493 X526 X603 Z711 Z828 X907
+Z230 X331 Z492 X527 X604 Z710 Z827 X908
+Z229 X332 Z491 X528 X605 Z709 Z826 X909
+Z228 X333 Z490 X529 X606 Z708 Z825 X910
+Z227 X334 Z489 X530 X607 Z707 Z824 X911
+Z226 X335 Z488 X531 X608 Z706 Z823 X912
+Z225 X336 Z487 X532 X609 Z705 Z822 X913
+Z224 X337 Z486 X533 X610 Z704 Z821 X914
+Z223 X338 Z485 X534 X611 Z703 Z820 X915
+Z222 X339 Z484 X535 X612 Z702 Z819 X916
+Z221 X340 Z483 X536 X613 Z701 Z818 X917
+Z220 X341 Z482 X537 X614 Z700 Z817 X918
+Z219 X342 Z481 X538 X615 Z699 Z816 X919
+Z218 X343 Z480 X539 X616 Z698 Z815 X920
+Z217 X344 Z479 X540 X617 Z697 Z814 X921
+Z216 X345 Z478 X541 X618 Z696 Z813 X922
+Z215 X346 Z477 X542 X619 Z695 Z812 X923
+Z214 X347 Z476 X543 X620 Z694 Z811 X924
+Z213 X348 Z475 X544 X621 Z693 Z810 X925
+Z212 X349 Z474 X545 X622 Z692 Z809 X926
+Z211 X350 Z473 X546 X623 Z691 Z808 X927
+Z210 X351 Z472 X547 X624 Z690 Z807 X928
+Z209 X352 Z471 X548 X625 Z689 Z806 X929
+Z208 X353 Z470 X549 X626 Z688 Z805 X930
+Z207 X354 Z469 X550 X627 Z687 Z804 X931
+Z206 X355 Z468 X551 X628 Z686 Z803 X932
+Z205 X356 Z467 X552 X629 Z685 Z802 X933
+Z204 X357 Z466 X553 X630 Z684 Z801 X934
+Z203 X358 Z465 X554 X631 Z683 Z800 X935
+Z202 X359 Z464 X555 X632 Z682 Z799 X936
+Z201 X360 Z463 X556 X633 Z681 Z798 X937
+Z200 X361 Z462 X557 X634 Z680 Z797 X938
+Z199 X362 Z461 X558 X635 Z679 Z796 X939
+X363 Z397 Z460 X559 X636 Z678 X940 Z994
+X364 Z396 Z459 X560 X637 Z677 X941 Z993
+X365 Z395 Z458 X561 X638 Z676 X942 Z992
+X366 Z394 Z457 X562 X639 Z675 X943 Z991
+X367 Z393 Z456 X563 X640 Z674 X944 Z990
+X368 Z392 Z455 X564 X641 Z673 X945 Z989
+X369 Z391 Z454 X565 X642 Z672 X946 Z988
+X370 Z390 Z453 X566 X643 Z671 X947 Z987
+X371 Z389 Z452 X567 X644 Z670 X948 Z986
+X372 Z388 Z451 X568 X645 Z669 X949 Z985
+X373 Z387 Z450 X569 X646 Z668 X950 Z984
+X374 Z386 Z449 X570 X647 Z667 X951 Z983
+X375 Z385 Z448 X571 X648 Z666 X952 Z982
+X376 Z384 Z447 X572 X649 Z665 X953 Z981
+X377 Z383 Z446 X573 X650 Z664 X954 Z980
+X378 Z382 Z445 X574 X651 Z663 X955 Z979
+X379 Z381 Z444 X575 X652 Z662 X956 Z978
+Y380 Z443 X576 X653 Z661 X957 Z977
+Z379 X381 Z442 X577 X654 Z660 X958 Z976
+Z378 X382 Z441 X578 X655 Z659 X959 Z975
+Z377 X383 Z440 X579 X656 Z658 X960 Z974
+Z376 X384 Z439 X580 Y657 X961 Z973
+Z375 X385 Z438 X581 Z656 X658 X962 Z972
+Z374 X386 Z437 X582 Z655 X659 X963 Z971
+Z373 X387 Z436 X583 Z654 X660 X964 Z970
+Z372 X388 Z435 X584 Z653 X661 X965 Z969
+Z371 X389 Z434 X585 Z652 X662 X966 Z968
+Z370 X390 Z433 X586 Z651 X663 Y967
+Z369 X391 Z432 X587 Z650 X664 Z966 X968
+Z368 X392 Z431 X588 Z649 X665 Z965 X969
+Z367 X393 Z430 X589 Z648 X666 Z964 X970
+Z366 X394 Z429 X590 Z647 X667 Z963 X971
+Z365 X395 Z428 X591 Z646 X668 Z962 X972
+Z364 X396 Z427 X592 Z645 X669 Z961 X973
+Z363 X397 Z426 X593 Z644 X670 Z960 X974
+X199 Z362 Z425 X594 Z643 X671 Z959 X975
+X200 Z361 Z424 X595 Z642 X672 Z958 X976
+X201 Z360 Z423 X596 Z641 X673 Z957 X977
+X202 Z359 X398 Z422 Z640 X674 Z956 X978
+X203 Z358 X399 Z421 Z639 X675 Z955 X979
+X204 Z357 X400 Z420 Z638 X676 Z954 X980
+X205 Z356 X401 Z419 Z637 X677 Z953 X981
+X206 Z355 X402 Z418 Z636 X678 Z952 X982
+X207 Z354 X403 Z417 Z635 X679 Z951 X983
+X208 Z353 X404 Z416 Z634 X680 Z950 X984
+X209 Z352 X405 Z415 Z633 X681 Z949 X985
+X210 Z351 X406 Z414 Z632 X682 Z948 X986
+X211 Z350 X407 Z413 Z631 X683 Z947 X987
+X212 Z349 X408 Z412 Z630 X684 Z946 X988
+X213 Z348 X409 Z411 Z629 X685 Z945 X989
+X214 Z347 Y410 Z628 X686 Z944 X990
+X215 Z346 Z409 X411 Z627 X687 Z943 X991
+X216 Z345 Z408 X412 Z626 X688 Z942 X992
+X217 Z344 Z407 X413 Z625 X689 Z941 X993
+X218 Z343 Z406 X414 Z624 X690 Z940 X994
+X219 Z342 Z405 X415 Z623 X691 X796 Z939
+X220 Z341 Z404 X416 Z622 X692 X797 Z938
+X221 Z340 Z403 X417 Z621 X693 X798 Z937
+X222 Z339 Z402 X418 Z620 X694 X799 Z936
+X223 Z338 Z401 X419 Z619 X695 X800 Z935
+X224 Z337 Z400 X420 Z618 X696 X801 Z934
+X225 Z336 Z399 X421 Z617 X697 X802 Z933
+X226 Z335 Z398 X422 Z616 X698 X803 Z932
+X227 Z334 X423 Z596 Z615 X699 X804 Z931
+X228 Z333 X424 Z595 Z614 X700 X805 Z930
+X229 Z332 X425 Z594 Z613 X701 X806 Z929
+X230 Z331 X426 Z593 Z612 X702 X807 Z928
+X231 Z330 X427 Z592 Z611 X703 X808 Z927
+X232 Z329 X428 Z591 Z610 X704 X809 Z926
+X233 Z328 X429 Z590 Z609 X705 X810 Z925
+X234 Z327 X430 Z589 Z608 X706 X811 Z924
+X235 Z326 X431 Z588 Z607 X707 X812 Z923
+X236 Z325 X432 Z587 Z606 X708 X813 Z922
+X237 Z324 X433 Z586 Z605 X709 X814 Z921
+X238 Z323 X434 Z585 Z604 X710 X815 Z920
+X239 Z322 X435 Z584 Z603 X711 X816 Z919
+X240 Z321 X436 Z583 Z602 X712 X817 Z918
+X241 Z320 X437 Z582 Z601 X713 X818 Z917
+X242 Z319 X438 Z581 Z600 X714 X819 Z916
+X243 Z318 X439 Z580 Z599 X715 X820 Z915
+X244 Z317 X440 Z579 Z598 X716 X821 Z914
+X245 Z316 X441 Z578 Z597 X717 X822 Z913
+X246 Z315 X442 Z577 X718 Z795 X823 Z912
+X247 Z314 X443 Z576 X719 Z794 X824 Z911
+X248 Z313 X444 Z575 X720 Z793 X825 Z910
+X249 Z312 X445 Z574 X721 Z792 X826 Z909
+X250 Z311 X446 Z573 X722 Z791 X827 Z908
+X251 Z310 X447 Z572 X723 Z790 X828 Z907
+X252 Z309 X448 Z571 X724 Z789 X829 Z906
+X253 Z308 X449 Z570 X725 Z788 X830 Z905
+X254 Z307 X450 Z569 X726 Z787 X831 Z904
+X255 Z306 X451 Z568 X727 Z786 X832 Z903
+X256 Z305 X452 Z567 X728 Z785 X833 Z902
+X257 Z304 X453 Z566 X729 Z784 X834 Z901
+X258 Z303 X454 Z565 X730 Z783 X835 Z900
+X259 Z302 X455 Z564 X731 Z782 X836 Z899
+X260 Z301 X456 Z563 X732 Z781 X837 Z898
+X261 Z300 X457 Z562 X733 Z780 X838 Z897
+X262 Z299 X458 Z561 X734 Z779 X839 Z896
+X263 Z298 X459 Z560 X735 Z778 X840 Z895
+X264 Z297 X460 Z559 X736 Z777 X841 Z894
+X265 Z296 X461 Z558 X737 Z776 X842 Z893
+X266 Z295 X462 Z557 X738 Z775 X843 Z892
+X267 Z294 X463 Z556 X739 Z774 X844 Z891
+X268 Z293 X464 Z555 X740 Z773 X845 Z890
+X269 Z292 X465 Z554 X741 Z772 X846 Z889
+X270 Z291 X466 Z553 X742 Z771 X847 Z888
+X271 Z290 X467 Z552 X743 Z770 X848 Z887
+X272 Z289 X468 Z551 X744 Z769 X849 Z886
+X273 Z288 X469 Z550 X745 Z768 X850 Z885
+X274 Z287 X470 Z549 X746 Z767 X851 Z884
+X275 Z286 X471 Z548 X747 Z766 X852 Z883
+X276 Z285 X472 Z547 X748 Z765 X853 Z882
+X277 Z284 X473 Z546 X749 Z764 X854 Z881
+X278 Z283 X474 Z545 X750 Z763 X855 Z880
+X279 Z282 X475 Z544 X751 Z762 X856 Z879
+X280 Z281 X476 Z543 X752 Z761 X857 Z878
+Z280 X281 X477 Z542 X753 Z760 X858 Z877
+Z279 X282 X478 Z541 X754 Z759 X859 Z876
+Z278 X283 X479 Z540 X755 Z758 X860 Z875
+Z277 X284 X480 Z539 X756 Z757 X861 Z874
+Z276 X285 X481 Z538 Z756 X757 X862 Z873
+Z275 X286 X482 Z537 Z755 X758 X863 Z872
+Z274 X287 X483 Z536 Z754 X759 X864 Z871
+Z273 X288 X484 Z535 Z753 X760 X865 Z870
+Z272 X289 X485 Z534 Z752 X761 X866 Z869
+Z271 X290 X486 Z533 Z751 X762 X867 Z868
+Z270 X291 X487 Z532 Z750 X763 Z867 X868
+Z269 X292 X488 Z531 Z749 X764 Z866 X869
+Z268 X293 X489 Z530 Z748 X765 Z865 X870
+Z267 X294 X490 Z529 Z747 X766 Z864 X871
+Z266 X295 X491 Z528 Z746 X767 Z863 X872
+Z265 X296 X492 Z527 Z745 X768 Z862 X873
+Z264 X297 X493 Z526 Z744 X769 Z861 X874
+Z263 X298 X494 Z525 Z743 X770 Z860 X875
+Z262 X299 X495 Z524 Z742 X771 Z859 X876
+Z261 X300 X496 Z523 Z741 X772 Z858 X877
+Z260 X301 X497 Z522 Z740 X773 Z857 X878
+Z259 X302 X498 Z521 Z739 X774 Z856 X879
+Z258 X303 X499 Z520 Z738 X775 Z855 X880
+Z257 X304 X500 Z519 Z737 X776 Z854 X881
+Z256 X305 X501 Z518 Z736 X777 Z853 X882
+Z255 X306 X502 Z517 Z735 X778 Z852 X883
+Z254 X307 X503 Z516 Z734 X779 Z851 X884
+Z253 X308 X504 Z515 Z733 X780 Z850 X885
+X5 Z162 Z400 X475 X671 Z676 Z925 X987
+X6 Z161 Z399 X476 X672 Z675 Z924 X988
+X7 Z160 Z398 X477 X673 Z674 Z923 X989
+X8 Z159 X478 Z596 Z673 X674 Z922 X990
+X9 Z158 X479 Z595 Z672 X675 Z921 X991
+X10 Z157 X480 Z594 Z671 X676 Z920 X992
+X11 Z156 X481 Z593 Z670 X677 Z919 X993
+X12 Z155 X482 Z592 Z669 X678 Z918 X994
+X13 Z154 X483 Z591 Z668 X679 X796 Z917
+X14 Z153 X484 Z590 Z667 X680 X797 Z916
+X15 Z152 X485 Z589 Z666 X681 X798 Z915
+X16 Z151 X486 Z588 Z665 X682 X799 Z914
+X17 Z150 X487 Z587 Z664 X683 X800 Z913
+X18 Z149 X488 Z586 Z663 X684 X801 Z912
+X19 Z148 X489 Z585 Z662 X685 X802 Z911
+X20 Z147 X490 Z584 Z661 X686 X803 Z910
+X21 Z146 X491 Z583 Z660 X687 X804 Z909
+X22 Z145 X492 Z582 Z659 X688 X805 Z908
+X23 Z144 X493 Z581 Z658 X689 X806 Z907
+X24 Z143 X494 Z580 Z657 X690 X807 Z906
+X25 Z142 X495 Z579 Z656 X691 X808 Z905
+X26 Z141 X496 Z578 Z655 X692 X809 Z904
+X27 Z140 X497 Z577 Z654 X693 X810 Z903
+X28 Z139 X498 Z576 Z653 X694 X811 Z902
+X29 Z138 X499 Z575 Z652 X695 X812 Z901
+X30 Z137 X500 Z574 Z651 X696 X813 Z900
+X31 Z136 X501 Z573 Z650 X697 X814 Z899
+X32 Z135 X502 Z572 Z649 X698 X815 Z898
+X33 Z134 X503 Z571 Z648 X699 X816 Z897
+X34 Z133 X504 Z570 Z647 X700 X817 Z896
+X35 Z132 X505 Z569 Z646 X701 X818 Z895
+X36 Z131 X506 Z568 Z645 X702 X819 Z894
+X37 Z130 X507 Z567 Z644 X703 X820 Z893
+X38 Z129 X508 Z566 Z643 X704 X821 Z892
+X39 Z128 X509 Z565 Z642 X705 X822 Z891
+X40 Z127 X510 Z564 Z641 X706 X823 Z890
+X41 Z126 X511 Z563 Z640 X707 X824 Z889
+X42 Z125 X512 Z562 Z639 X708 X825 Z888
+X43 Z124 X513 Z561 Z638 X709 X826 Z887
+X44 Z123 X514 Z560 Z637 X710 X827 Z886
+X45 Z122 X515 Z559 Z636 X711 X828 Z885
+X46 Z121 X516 Z558 Z635 X712 X829 Z884
+X47 Z120 X517 Z557 Z634 X713 X830 Z883
+X48 Z119 X518 Z556 Z633 X714 X831 Z882
+X49 Z118 X519 Z555 Z632 X715 X832 Z881
+X50 Z117 X520 Z554 Z631 X716 X833 Z880
+X51 Z116 X521 Z553 Z630 X717 X834 Z879
+X52 Z115 X522 Z552 Z629 X718 X835 Z878
+X53 Z114 X523 Z551 Z628 X719 X836 Z877
+X54 Z113 X524 Z550 Z627 X720 X837 Z876
+X55 Z112 X525 Z549 Z626 X721 X838 Z875
+X56 Z111 X526 Z548 Z625 X722 X839 Z874
+X57 Z110 X527 Z547 Z624 X723 X840 Z873
+X58 Z109 X528 Z546 Z623 X724 X841 Z872
+X59 Z108 X529 Z545 Z622 X725 X842 Z871
+X60 Z107 X530 Z544 Z621 X726 X843 Z870
+X61 Z106 X531 Z543 Z620 X727 X844 Z869
+X62 Z105 X532 Z542 Z619 X728 X845 Z868
+X63 Z104 X533 Z541 Z618 X729 X846 Z867
+X64 Z103 X534 Z540 Z617 X730 X847 Z866
+X65 Z102 X535 Z539 Z616 X731 X848 Z865
+X66 Z101 X536 Z538 Z615 X732 X849 Z864
+X67 Z100 Y537 Z614 X733 X850 Z863
+X68 Z99 Z536 X538 Z613 X734 X851 Z862
+X69 Z98 Z535 X539 Z612 X735 X852 Z861
+X70 Z97 Z534 X540 Z611 X736 X853 Z860
+X71 Z96 Z533 X541 Z610 X737 X854 Z859
+X72 Z95 Z532 X542 Z609 X738 X855 Z858
+X73 Z94 Z531 X543 Z608 X739 X856 Z857
+X74 Z93 Z530 X544 Z607 X740 Z856 X857
+X75 Z92 Z529 X545 Z606 X741 Z855 X858
+X76 Z91 Z528 X546 Z605 X742 Z854 X859
+X77 Z90 Z527 X547 Z604 X743 Z853 X860
+X78 Z89 Z526 X548 Z603 X744 Z852 X861
+X79 Z88 Z525 X549 Z602 X745 Z851 X862
+X80 Z87 Z524 X550 Z601 X746 Z850 X863
+X81 Z86 Z523 X551 Z600 X747 Z849 X864
+X82 Z85 Z522 X552 Z599 X748 Z848 X865
+X83 Z84 Z521 X553 Z598 X749 Z847 X866
+Z83 X84 Z520 X554 Z597 X750 Z846 X867
+Z82 X85 Z519 X555 X751 Z795 Z845 X868
+Z81 X86 Z518 X556 X752 Z794 Z844 X869
+Z80 X87 Z517 X557 X753 Z793 Z843 X870
+Z79 X88 Z516 X558 X754 Z792 Z842 X871
+Z78 X89 Z515 X559 X755 Z791 Z841 X872
+Z77 X90 Z514 X560 X756 Z790 Z840 X873
+Z76 X91 Z513 X561 X757 Z789 Z839 X874
+Z75 X92 Z512 X562 X758 Z788 Z838 X875
+Z74 X93 Z511 X563 X759 Z787 Z837 X876
+Z73 X94 Z510 X564 X760 Z786 Z836 X877
+Z72 X95 Z509 X565 X761 Z785 Z835 X878
+Z71 X96 Z508 X566 X762 Z784 Z834 X879
+Z70 X97 Z507 X567 X763 Z783 Z833 X880
+Z69 X98 Z506 X568 X764 Z782 Z832 X881
+Z68 X99 Z505 X569 X765 Z781 Z831 X882
+Z67 X100 Z504 X570 X766 Z780 Z830 X883
+Z66 X101 Z503 X571 X767 Z779 Z829 X884
+Z65 X102 Z502 X572 X768 Z778 Z828 X885
+Z64 X103 Z501 X573 X769 Z777 Z827 X886
+Z63 X104 Z500 X574 X770 Z776 Z826 X887
+Z62 X105 Z499 X575 X771 Z775 Z825 X888
+Z61 X106 Z498 X576 X772 Z774 Z824 X889
+Z60 X107 Z497 X577 Y773 Z823 X890
+Z59 X108 Z496 X578 Z772 X774 Z822 X891
+Z58 X109 Z495 X579 Z771 X775 Z821 X892
+Z57 X110 Z494 X580 Z770 X776 Z820 X893
+Z56 X111 Z493 X581 Z769 X777 Z819 X894
+Z55 X112 Z492 X582 Z768 X778 Z818 X895
+Z54 X113 Z491 X583 Z767 X779 Z817 X896
+Z53 X114 Z490 X584 Z766 X780 Z816 X897
+Z52 X115 Z489 X585 Z765 X781 Z815 X898
+Z51 X116 Z488 X586 Z764 X782 Z814 X899
+Z50 X117 Z487 X587 Z763 X783 Z813 X900
+Z49 X118 Z486 X588 Z762 X784 Z812 X901
+Z48 X119 Z485 X589 Z761 X785 Z811 X902
+Z47 X120 Z484 X590 Z760 X786 Z810 X903
+Z46 X121 Z483 X591 Z759 X787 Z809 X904
+Z45 X122 Z482 X592 Z758 X788 Z808 X905
+Z44 X123 Z481 X593 Z757 X789 Z807 X906
+Z43 X124 Z480 X594 Z756 X790 Z806 X907
+Z42 X125 Z479 X595 Z755 X791 Z805 X908
+Z41 X126 Z478 X596 Z754 X792 Z804 X909
+Z40 X127 X398 Z477 Z753 X793 Z803 X910
+Z39 X128 X399 Z476 Z752 X794 Z802 X911
+Z38 X129 X400 Z475 Z751 X795 Z801 X912
+Z37 X130 X401 Z474 X597 Z750 Z800 X913
+Z36 X131 X402 Z473 X598 Z749 Z799 X914
+Z35 X132 X403 Z472 X599 Z748 Z798 X915
+Z34 X133 X404 Z471 X600 Z747 Z797 X916
+Z33 X134 X405 Z470 X601 Z746 Z796 X917
+Z32 X135 X406 Z469 X602 Z745 X918 Z994
+Z31 X136 X407 Z468 X603 Z744 X919 Z993
+Z30 X137 X408 Z467 X604 Z743 X920 Z992
+Z29 X138 X409 Z466 X605 Z742 X921 Z991
+Z28 X139 X410 Z465 X606 Z741 X922 Z990
+Z27 X140 X411 Z464 X607 Z740 X923 Z989
+Z26 X141 X412 Z463 X608 Z739 X924 Z988
+Z25 X142 X413 Z462 X609 Z738 X925 Z987
+Z24 X143 X414 Z461 X610 Z737 X926 Z986
+Z23 X144 X415 Z460 X611 Z736 X927 Z985
+Z22 X145 X416 Z459 X612 Z735 X928 Z984
+Z21 X146 X417 Z458 X613 Z734 X929 Z983
+Z20 X147 X418 Z457 X614 Z733 X930 Z982
+Z19 X148 X419 Z456 X615 Z732 X931 Z981
+Z18 X149 X420 Z455 X616 Z731 X932 Z980
+Z17 X150 X421 Z454 X617 Z730 X933 Z979
+Z16 X151 X422 Z453 X618 Z729 X934 Z978
+Z15 X152 X423 Z452 X619 Z728 X935 Z977
+Z14 X153 X424 Z451 X620 Z727 X936 Z976
+Z13 X154 X425 Z450 X621 Z726 X937 Z975
+Z12 X155 X426 Z449 X622 Z725 X938 Z974
+Z11 X156 X427 Z448 X623 Z724 X939 Z973
+Z10 X157 X428 Z447 X624 Z723 X940 Z972
+Z9 X158 X429 Z446 X625 Z722 X941 Z971
+Z8 X159 X430 Z445 X626 Z721 X942 Z970
+Z7 X160 X431 Z444 X627 Z720 X943 Z969
+Z6 X161 X432 Z443 X628 Z719 X944 Z968
+Z5 X162 X433 Z442 X629 Z718 X945 Z967
+Z4 X163 X434 Z441 X630 Z717 X946 Z966
+Z3 X164 X435 Z440 X631 Z716 X947 Z965
+Z2 X165 X436 Z439 X632 Z715 X948 Z964
+Z1 X166 X437 Z438 X633 Z714 X949 Z963
+Z0 X167 Z437 X438 X634 Z713 X950 Z962
+X168 Z198 Z436 X439 X635 Z712 X951 Z961
+X169 Z197 Z435 X440 X636 Z711 X952 Z960
+X170 Z196 Z434 X441 X637 Z710 X953 Z959
+X171 Z195 Z433 X442 X638 Z709 X954 Z958
+X172 Z194 Z432 X443 X639 Z708 X955 Z957
+X173 Z193 Z431 X444 X640 Z707 Y956
+X174 Z192 Z430 X445 X641 Z706 Z955 X957
+X175 Z191 Z429 X446 X642 Z705 Z954 X958
+X176 Z190 Z428 X447 X643 Z704 Z953 X959
+X177 Z189 Z427 X448 X644 Z703 Z952 X960
+X178 Z188 Z426 X449 X645 Z702 Z951 X961
+X179 Z187 Z425 X450 X646 Z701 Z950 X962
+X180 Z186 Z424 X451 X647 Z700 Z949 X963
+X181 Z185 Z423 X452 X648 Z699 Z948 X964
+X182 Z184 Z422 X453 X649 Z698 Z947 X965
+Y183 Z421 X454 X650 Z697 Z946 X966
+Z182 X184 Z420 X455 X651 Z696 Z945 X967
+Z181 X185 Z419 X456 X652 Z695 Z944 X968
+Z180 X186 Z418 X457 X653 Z694 Z943 X969
+Z179 X187 Z417 X458 X654 Z693 Z942 X970
+Z178 X188 Z416 X459 X655 Z692 Z941 X971
+Z177 X189 Z415 X460 X656 Z691 Z940 X972
+Z176 X190 Z414 X461 X657 Z690 Z939 X973
+Z175 X191 Z413 X462 X658 Z689 Z938 X974
+Z174 X192 Z412 X463 X659 Z688 Z937 X975
+Z173 X193 Z411 X464 X660 Z687 Z936 X976
+Z172 X194 Z410 X465 X661 Z686 Z935 X977
+Z171 X195 Z409 X466 X662 Z685 Z934 X978
+Z170 X196 Z408 X467 X663 Z684 Z933 X979
+Z169 X197 Z407 X468 X664 Z683 Z932 X980
+Z168 X198 Z406 X469 X665 Z682 Z931 X981
+X0 Z167 Z405 X470 X666 Z681 Z930 X982
+X1 Z166 Z404 X471 X667 Z680 Z929 X983
+X2 Z165 Z403 X472 X668 Z679 Z928 X984
+X3 Z164 Z402 X473 X669 Z678 Z927 X985
+X4 Z163 Z401 X474 X670 Z677 Z926 X986
+X38 Z141 X342 Z351 Z608 X690 Z912 X939
+X39 Z140 X343 Z350 Z607 X691 Z911 X940
+X40 Z139 X344 Z349 Z606 X692 Z910 X941
+X41 Z138 X345 Z348 Z605 X693 Z909 X942
+X42 Z137 X346 Z347 Z604 X694 Z908 X943
+X43 Z136 Z346 X347 Z603 X695 Z907 X944
+X44 Z135 Z345 X348 Z602 X696 Z906 X945
+X45 Z134 Z344 X349 Z601 X697 Z905 X946
+X46 Z133 Z343 X350 Z600 X698 Z904 X947
+X47 Z132 Z342 X351 Z599 X699 Z903 X948
+X48 Z131 Z341 X352 Z598 X700 Z902 X949
+X49 Z130 Z340 X353 Z597 X701 Z901 X950
+X50 Z129 Z339 X354 X702 Z795 Z900 X951
+X51 Z128 Z338 X355 X703 Z794 Z899 X952
+X52 Z127 Z337 X356 X704 Z793 Z898 X953
+X53 Z126 Z336 X357 X705 Z792 Z897 X954
+X54 Z125 Z335 X358 X706 Z791 Z896 X955
+X55 Z124 Z334 X359 X707 Z790 Z895 X956
+X56 Z123 Z333 X360 X708 Z789 Z894 X957
+X57 Z122 Z332 X361 X709 Z788 Z893 X958
+X58 Z121 Z331 X362 X710 Z787 Z892 X959
+X59 Z120 Z330 X363 X711 Z786 Z891 X960
+X60 Z119 Z329 X364 X712 Z785 Z890 X961
+X61 Z118 Z328 X365 X713 Z784 Z889 X962
+X62 Z117 Z327 X366 X714 Z783 Z888 X963
+X63 Z116 Z326 X367 X715 Z782 Z887 X964
+X64 Z115 Z325 X368 X716 Z781 Z886 X965
+X65 Z114 Z324 X369 X717 Z780 Z885 X966
+X66 Z113 Z323 X370 X718 Z779 Z884 X967
+X67 Z112 Z322 X371 X719 Z778 Z883 X968
+X68 Z111 Z321 X372 X720 Z777 Z882 X969
+X69 Z110 Z320 X373 X721 Z776 Z881 X970
+X70 Z109 Z319 X374 X722 Z775 Z880 X971
+X71 Z108 Z318 X375 X723 Z774 Z879 X972
+X72 Z107 Z317 X376 X724 Z773 Z878 X973
+X73 Z106 Z316 X377 X725 Z772 Z877 X974
+X74 Z105 Z315 X378 X726 Z771 Z876 X975
+X75 Z104 Z314 X379 X727 Z770 Z875 X976
+X76 Z103 Z313 X380 X728 Z769 Z874 X977
+X77 Z102 Z312 X381 X729 Z768 Z873 X978
+X78 Z101 Z311 X382 X730 Z767 Z872 X979
+X79 Z100 Z310 X383 X731 Z766 Z871 X980
+X80 Z99 Z309 X384 X732 Z765 Z870 X981
+X81 Z98 Z308 X385 X733 Z764 Z869 X982
+X82 Z97 Z307 X386 X734 Z763 Z868 X983
+X83 Z96 Z306 X387 X735 Z762 Z867 X984
+X84 Z95 Z305 X388 X736 Z761 Z866 X985
+X85 Z94 Z304 X389 X737 Z760 Z865 X986
+X86 Z93 Z303 X390 X738 Z759 Z864 X987
+X87 Z92 Z302 X391 X739 Z758 Z863 X988
+X88 Z91 Z301 X392 X740 Z757 Z862 X989
+X89 Z90 Z300 X393 X741 Z756 Z861 X990
+Z89 X90 Z299 X394 X742 Z755 Z860 X991
+Z88 X91 Z298 X395 X743 Z754 Z859 X992
+Z87 X92 Z297 X396 X744 Z753 Z858 X993
+Z86 X93 Z296 X397 X745 Z752 Z857 X994
+Z85 X94 X199 Z295 X746 Z751 X796 Z856
+Z84 X95 X200 Z294 X747 Z750 X797 Z855
+Z83 X96 X201 Z293 X748 Z749 X798 Z854
+Z82 X97 X202 Z292 Z748 X749 X799 Z853
+Z81 X98 X203 Z291 Z747 X750 X800 Z852
+Z80 X99 X204 Z290 Z746 X751 X801 Z851
+Z79 X100 X205 Z289 Z745 X752 X802 Z850
+Z78 X101 X206 Z288 Z744 X753 X803 Z849
+Z77 X102 X207 Z287 Z743 X754 X804 Z848
+Z76 X103 X208 Z286 Z742 X755 X805 Z847
+Z75 X104 X209 Z285 Z741 X756 X806 Z846
+Z74 X105 X210 Z284 Z740 X757 X807 Z845
+Z73 X106 X211 Z283 Z739 X758 X808 Z844
+Z72 X107 X212 Z282 Z738 X759 X809 Z843
+Z71 X108 X213 Z281 Z737 X760 X810 Z842
+Z70 X109 X214 Z280 Z736 X761 X811 Z841
+Z69 X110 X215 Z279 Z735 X762 X812 Z840
+Z68 X111 X216 Z278 Z734 X763 X813 Z839
+Z67 X112 X217 Z277 Z733 X764 X814 Z838
+Z66 X113 X218 Z276 Z732 X765 X815 Z837
+Z65 X114 X219 Z275 Z731 X766 X816 Z836
+Z64 X115 X220 Z274 Z730 X767 X817 Z835
+Z63 X116 X221 Z273 Z729 X768 X818 Z834
+Z62 X117 X222 Z272 Z728 X769 X819 Z833
+Z61 X118 X223 Z271 Z727 X770 X820 Z832
+Z60 X119 X224 Z270 Z726 X771 X821 Z831
+Z59 X120 X225 Z269 Z725 X772 X822 Z830
+Z58 X121 X226 Z268 Z724 X773 X823 Z829
+Z57 X122 X227 Z267 Z723 X774 X824 Z828
+Z56 X123 X228 Z266 Z722 X775 X825 Z827
+Z55 X124 X229 Z265 Z721 X776 Y826
+Z54 X125 X230 Z264 Z720 X777 Z825 X827
+Z53 X126 X231 Z263 Z719 X778 Z824 X828
+Z52 X127 X232 Z262 Z718 X779 Z823 X829
+Z51 X128 X233 Z261 Z717 X780 Z822 X830
+Z50 X129 X234 Z260 Z716 X781 Z821 X831
+Z49 X130 X235 Z259 Z715 X782 Z820 X832
+Z48 X131 X236 Z258 Z714 X783 Z819 X833
+Z47 X132 X237 Z257 Z713 X784 Z818 X834
+Z46 X133 X238 Z256 Z712 X785 Z817 X835
+Z45 X134 X239 Z255 Z711 X786 Z816 X836
+Z44 X135 X240 Z254 Z710 X787 Z815 X837
+Z43 X136 X241 Z253 Z709 X788 Z814 X838
+Z42 X137 X242 Z252 Z708 X789 Z813 X839
+Z41 X138 X243 Z251 Z707 X790 Z812 X840
+Z40 X139 X244 Z250 Z706 X791 Z811 X841
+Z39 X140 X245 Z249 Z705 X792 Z810 X842
+Z38 X141 X246 Z248 Z704 X793 Z809 X843
+Z37 X142 Y247 Z703 X794 Z808 X844
+Z36 X143 Z246 X248 Z702 X795 Z807 X845
+Z35 X144 Z245 X249 X597 Z701 Z806 X846
+Z34 X145 Z244 X250 X598 Z700 Z805 X847
+Z33 X146 Z243 X251 X599 Z699 Z804 X848
+Z32 X147 Z242 X252 X600 Z698 Z803 X849
+Z31 X148 Z241 X253 X601 Z697 Z802 X850
+Z30 X149 Z240 X254 X602 Z696 Z801 X851
+Z29 X150 Z239 X255 X603 Z695 Z800 X852
+Z28 X151 Z238 X256 X604 Z694 Z799 X853
+Z27 X152 Z237 X257 X605 Z693 Z798 X854
+Z26 X153 Z236 X258 X606 Z692 Z797 X855
+Z25 X154 Z235 X259 X607 Z691 Z796 X856
+Z24 X155 Z234 X260 X608 Z690 X857 Z994
+Z23 X156 Z233 X261 X609 Z689 X858 Z993
+Z22 X157 Z232 X262 X610 Z688 X859 Z992
+Z21 X158 Z231 X263 X611 Z687 X860 Z991
+Z20 X159 Z230 X264 X612 Z686 X861 Z990
+Z19 X160 Z229 X265 X613 Z685 X862 Z989
+Z18 X161 Z228 X266 X614 Z684 X863 Z988
+Z17 X162 Z227 X267 X615 Z683 X864 Z987
+Z16 X163 Z226 X268 X616 Z682 X865 Z986
+Z15 X164 Z225 X269 X617 Z681 X866 Z985
+Z14 X165 Z224 X270 X618 Z680 X867 Z984
+Z13 X166 Z223 X271 X619 Z679 X868 Z983
+Z12 X167 Z222 X272 X620 Z678 X869 Z982
+Z11 X168 Z221 X273 X621 Z677 X870 Z981
+Z10 X169 Z220 X274 X622 Z676 X871 Z980
+Z9 X170 Z219 X275 X623 Z675 X872 Z979
+Z8 X171 Z218 X276 X624 Z674 X873 Z978
+Z7 X172 Z217 X277 X625 Z673 X874 Z977
+Z6 X173 Z216 X278 X626 Z672 X875 Z976
+Z5 X174 Z215 X279 X627 Z671 X876 Z975
+Z4 X175 Z214 X280 X628 Z670 X877 Z974
+Z3 X176 Z213 X281 X629 Z669 X878 Z973
+Z2 X177 Z212 X282 X630 Z668 X879 Z972
+Z1 X178 Z211 X283 X631 Z667 X880 Z971
+Z0 X179 Z210 X284 X632 Z666 X881 Z970
+X180 Z198 Z209 X285 X633 Z665 X882 Z969
+X181 Z197 Z208 X286 X634 Z664 X883 Z968
+X182 Z196 Z207 X287 X635 Z663 X884 Z967
+X183 Z195 Z206 X288 X636 Z662 X885 Z966
+X184 Z194 Z205 X289 X637 Z661 X886 Z965
+X185 Z193 Z204 X290 X638 Z660 X887 Z964
+X186 Z192 Z203 X291 X639 Z659 X888 Z963
+X187 Z191 Z202 X292 X640 Z658 X889 Z962
+X188 Z190 Z201 X293 X641 Z657 X890 Z961
+Y189 Z200 X294 X642 Z656 X891 Z960
+Z188 X190 Z199 X295 X643 Z655 X892 Z959
+Z187 X191 X296 Z397 X644 Z654 X893 Z958
+Z186 X192 X297 Z396 X645 Z653 X894 Z957
+Z185 X193 X298 Z395 X646 Z652 X895 Z956
+Z184 X194 X299 Z394 X647 Z651 X896 Z955
+Z183 X195 X300 Z393 X648 Z650 X897 Z954
+Z182 X196 X301 Z392 Y649 X898 Z953
+Z181 X197 X302 Z391 Z648 X650 X899 Z952
+Z180 X198 X303 Z390 Z647 X651 X900 Z951
+X0 Z179 X304 Z389 Z646 X652 X901 Z950
+X1 Z178 X305 Z388 Z645 X653 X902 Z949
+X2 Z177 X306 Z387 Z644 X654 X903 Z948
+X3 Z176 X307 Z386 Z643 X655 X904 Z947
+X4 Z175 X308 Z385 Z642 X656 X905 Z946
+X5 Z174 X309 Z384 Z641 X657 X906 Z945
+X6 Z173 X310 Z383 Z640 X658 X907 Z944
+X7 Z172 X311 Z382 Z639 X659 X908 Z943
+X8 Z171 X312 Z381 Z638 X660 X909 Z942
+X9 Z170 X313 Z380 Z637 X661 X910 Z941
+X10 Z169 X314 Z379 Z636 X662 X911 Z940
+X11 Z168 X315 Z378 Z635 X663 X912 Z939
+X12 Z167 X316 Z377 Z634 X664 X913 Z938
+X13 Z166 X317 Z376 Z633 X665 X914 Z937
+X14 Z165 X318 Z375 Z632 X666 X915 Z936
+X15 Z164 X319 Z374 Z631 X667 X916 Z935
+X16 Z163 X320 Z373 Z630 X668 X917 Z934
+X17 Z162 X321 Z372 Z629 X669 X918 Z933
+X18 Z161 X322 Z371 Z628 X670 X919 Z932
+X19 Z160 X323 Z370 Z627 X671 X920 Z931
+X20 Z159 X324 Z369 Z626 X672 X921 Z930
+X21 Z158 X325 Z368 Z625 X673 X922 Z929
+X22 Z157 X326 Z367 Z624 X674 X923 Z928
+X23 Z156 X327 Z366 Z623 X675 X924 Z927
+X24 Z155 X328 Z365 Z622 X676 X925 Z926
+X25 Z154 X329 Z364 Z621 X677 Z925 X926
+X26 Z153 X330 Z363 Z620 X678 Z924 X927
+X27 Z152 X331 Z362 Z619 X679 Z923 X928
+X28 Z151 X332 Z361 Z618 X680 Z922 X929
+X29 Z150 X333 Z360 Z617 X681 Z921 X930
+X30 Z149 X334 Z359 Z616 X682 Z920 X931
+X31 Z148 X335 Z358 Z615 X683 Z919 X932
+X32 Z147 X336 Z357 Z614 X684 Z918 X933
+X33 Z146 X337 Z356 Z613 X685 Z917 X934
+X34 Z145 X338 Z355 Z612 X686 Z916 X935
+X35 Z144 X339 Z354 Z611 X687 Z915 X936
+X36 Z143 X340 Z353 Z610 X688 Z914 X937
+X37 Z142 X341 Z352 Z609 X689 Z913 X938
+Z22 X191 X202 Z346 Z446 X464 X908 Z923
+Z21 X192 X203 Z345 Z445 X465 X909 Z922
+Z20 X193 X204 Z344 Z444 X466 X910 Z921
+Z19 X194 X205 Z343 Z443 X467 X911 Z920
+Z18 X195 X206 Z342 Z442 X468 X912 Z919
+Z17 X196 X207 Z341 Z441 X469 X913 Z918
+Z16 X197 X208 Z340 Z440 X470 X914 Z917
+Z15 X198 X209 Z339 Z439 X471 X915 Z916
+X0 Z14 X210 Z338 Z438 X472 Z915 X916
+X1 Z13 X211 Z337 Z437 X473 Z914 X917
+X2 Z12 X212 Z336 Z436 X474 Z913 X918
+X3 Z11 X213 Z335 Z435 X475 Z912 X919
+X4 Z10 X214 Z334 Z434 X476 Z911 X920
+X5 Z9 X215 Z333 Z433 X477 Z910 X921
+X6 Z8 X216 Z332 Z432 X478 Z909 X922
+Y7 X217 Z331 Z431 X479 Z908 X923
+Z6 X8 X218 Z330 Z430 X480 Z907 X924
+Z5 X9 X219 Z329 Z429 X481 Z906 X925
+Z4 X10 X220 Z328 Z428 X482 Z905 X926
+Z3 X11 X221 Z327 Z427 X483 Z904 X927
+Z2 X12 X222 Z326 Z426 X484 Z903 X928
+Z1 X13 X223 Z325 Z425 X485 Z902 X929
+Z0 X14 X224 Z324 Z424 X486 Z901 X930
+X15 Z198 X225 Z323 Z423 X487 Z900 X931
+X16 Z197 X226 Z322 Z422 X488 Z899 X932
+X17 Z196 X227 Z321 Z421 X489 Z898 X933
+X18 Z195 X228 Z320 Z420 X490 Z897 X934
+X19 Z194 X229 Z319 Z419 X491 Z896 X935
+X20 Z193 X230 Z318 Z418 X492 Z895 X936
+X21 Z192 X231 Z317 Z417 X493 Z894 X937
+X22 Z191 X232 Z316 Z416 X494 Z893 X938
+X23 Z190 X233 Z315 Z415 X495 Z892 X939
+X24 Z189 X234 Z314 Z414 X496 Z891 X940
+X25 Z188 X235 Z313 Z413 X497 Z890 X941
+X26 Z187 X236 Z312 Z412 X498 Z889 X942
+X27 Z186 X237 Z311 Z411 X499 Z888 X943
+X28 Z185 X238 Z310 Z410 X500 Z887 X944
+X29 Z184 X239 Z309 Z409 X501 Z886 X945
+X30 Z183 X240 Z308 Z408 X502 Z885 X946
+X31 Z182 X241 Z307 Z407 X503 Z884 X947
+X32 Z181 X242 Z306 Z406 X504 Z883 X948
+X33 Z180 X243 Z305 Z405 X505 Z882 X949
+X34 Z179 X244 Z304 Z404 X506 Z881 X950
+X35 Z178 X245 Z303 Z403 X507 Z880 X951
+X36 Z177 X246 Z302 Z402 X508 Z879 X952
+X37 Z176 X247 Z301 Z401 X509 Z878 X953
+X38 Z175 X248 Z300 Z400 X510 Z877 X954
+X39 Z174 X249 Z299 Z399 X511 Z876 X955
+X40 Z173 X250 Z298 Z398 X512 Z875 X956
+X41 Z172 X251 Z297 X513 Z596 Z874 X957
+X42 Z171 X252 Z296 X514 Z595 Z873 X958
+X43 Z170 X253 Z295 X515 Z594 Z872 X959
+X44 Z169 X254 Z294 X516 Z593 Z871 X960
+X45 Z168 X255 Z293 X517 Z592 Z870 X961
+X46 Z167 X256 Z292 X518 Z591 Z869 X962
+X47 Z166 X257 Z291 X519 Z590 Z868 X963
+X48 Z165 X258 Z290 X520 Z589 Z867 X964
+X49 Z164 X259 Z289 X521 Z588 Z866 X965
+X50 Z163 X260 Z288 X522 Z587 Z865 X966
+X51 Z162 X261 Z287 X523 Z586 Z864 X967
+X52 Z161 X262 Z286 X524 Z585 Z863 X968
+X53 Z160 X263 Z285 X525 Z584 Z862 X969
+X54 Z159 X264 Z284 X526 Z583 Z861 X970
+X55 Z158 X265 Z283 X527 Z582 Z860 X971
+X56 Z157 X266 Z282 X528 Z581 Z859 X972
+X57 Z156 X267 Z281 X529 Z580 Z858 X973
+X58 Z155 X268 Z280 X530 Z579 Z857 X974
+X59 Z154 X269 Z279 X531 Z578 Z856 X975
+X60 Z153 X270 Z278 X532 Z577 Z855 X976
+X61 Z152 X271 Z277 X533 Z576 Z854 X977
+X62 Z151 X272 Z276 X534 Z575 Z853 X978
+X63 Z150 X273 Z275 X535 Z574 Z852 X979
+X64 Z149 Y274 X536 Z573 Z851 X980
+X65 Z148 Z273 X275 X537 Z572 Z850 X981
+X66 Z147 Z272 X276 X538 Z571 Z849 X982
+X67 Z146 Z271 X277 X539 Z570 Z848 X983
+X68 Z145 Z270 X278 X540 Z569 Z847 X984
+X69 Z144 Z269 X279 X541 Z568 Z846 X985
+X70 Z143 Z268 X280 X542 Z567 Z845 X986
+X71 Z142 Z267 X281 X543 Z566 Z844 X987
+X72 Z141 Z266 X282 X544 Z565 Z843 X988
+X73 Z140 Z265 X283 X545 Z564 Z842 X989
+X74 Z139 Z264 X284 X546 Z563 Z841 X990
+X75 Z138 Z263 X285 X547 Z562 Z840 X991
+X76 Z137 Z262 X286 X548 Z561 Z839 X992
+X77 Z136 Z261 X287 X549 Z560 Z838 X993
+X78 Z135 Z260 X288 X550 Z559 Z837 X994
+X79 Z134 Z259 X289 X551 Z558 X796 Z836
+X80 Z133 Z258 X290 X552 Z557 X797 Z835
+X81 Z132 Z257 X291 X553 Z556 X798 Z834
+X82 Z131 Z256 X292 X554 Z555 X799 Z833
+X83 Z130 Z255 X293 Z554 X555 X800 Z832
+X84 Z129 Z254 X294 Z553 X556 X801 Z831
+X85 Z128 Z253 X295 Z552 X557 X802 Z830
+X86 Z127 Z252 X296 Z551 X558 X803 Z829
+X87 Z126 Z251 X297 Z550 X559 X804 Z828
+X88 Z125 Z250 X298 Z549 X560 X805 Z827
+X89 Z124 Z249 X299 Z548 X561 X806 Z826
+X90 Z123 Z248 X300 Z547 X562 X807 Z825
+X91 Z122 Z247 X301 Z546 X563 X808 Z824
+X92 Z121 Z246 X302 Z545 X564 X809 Z823
+X93 Z120 Z245 X303 Z544 X565 X810 Z822
+X94 Z119 Z244 X304 Z543 X566 X811 Z821
+X95 Z118 Z243 X305 Z542 X567 X812 Z820
+X96 Z117 Z242 X306 Z541 X568 X813 Z819
+X97 Z116 Z241 X307 Z540 X569 X814 Z818
+X98 Z115 Z240 X308 Z539 X570 X815 Z817
+X99 Z114 Z239 X309 Z538 X571 Y816
+X100 Z113 Z238 X310 Z537 X572 Z815 X817
+X101 Z112 Z237 X311 Z536 X573 Z814 X818
+X102 Z111 Z236 X312 Z535 X574 Z813 X819
+X103 Z110 Z235 X313 Z534 X575 Z812 X820
+X104 Z109 Z234 X314 Z533 X576 Z811 X821
+X105 Z108 Z233 X315 Z532 X577 Z810 X822
+X106 Z107 Z232 X316 Z531 X578 Z809 X823
+Z106 X107 Z231 X317 Z530 X579 Z808 X824
+Z105 X108 Z230 X318 Z529 X580 Z807 X825
+Z104 X109 Z229 X319 Z528 X581 Z806 X826
+Z103 X110 Z228 X320 Z527 X582 Z805 X827
+Z102 X111 Z227 X321 Z526 X583 Z804 X828
+Z101 X112 Z226 X322 Z525 X584 Z803 X829
+Z100 X113 Z225 X323 Z524 X585 Z802 X830
+Z99 X114 Z224 X324 Z523 X586 Z801 X831
+Z98 X115 Z223 X325 Z522 X587 Z800 X832
+Z97 X116 Z222 X326 Z521 X588 Z799 X833
+Z96 X117 Z221 X327 Z520 X589 Z798 X834
+Z95 X118 Z220 X328 Z519 X590 Z797 X835
+Z94 X119 Z219 X329 Z518 X591 Z796 X836
+Z93 X120 Z218 X330 Z517 X592 X837 Z994
+Z92 X121 Z217 X331 Z516 X593 X838 Z993
+Z91 X122 Z216 X332 Z515 X594 X839 Z992
+Z90 X123 Z215 X333 Z514 X595 X840 Z991
+Z89 X124 Z214 X334 Z513 X596 X841 Z990
+Z88 X125 Z213 X335 X398 Z512 X842 Z989
+Z87 X126 Z212 X336 X399 Z511 X843 Z988
+Z86 X127 Z211 X337 X400 Z510 X844 Z987
+Z85 X128 Z210 X338 X401 Z509 X845 Z986
+Z84 X129 Z209 X339 X402 Z508 X846 Z985
+Z83 X130 Z208 X340 X403 Z507 X847 Z984
+Z82 X131 Z207 X341 X404 Z506 X848 Z983
+Z81 X132 Z206 X342 X405 Z505 X849 Z982
+Z80 X133 Z205 X343 X406 Z504 X850 Z981
+Z79 X134 Z204 X344 X407 Z503 X851 Z980
+Z78 X135 Z203 X345 X408 Z502 X852 Z979
+Z77 X136 Z202 X346 X409 Z501 X853 Z978
+Z76 X137 Z201 X347 X410 Z500 X854 Z977
+Z75 X138 Z200 X348 X411 Z499 X855 Z976
+Z74 X139 Z199 X349 X412 Z498 X856 Z975
+Z73 X140 X350 Z397 X413 Z497 X857 Z974
+Z72 X141 X351 Z396 X414 Z496 X858 Z973
+Z71 X142 X352 Z395 X415 Z495 X859 Z972
+Z70 X143 X353 Z394 X416 Z494 X860 Z971
+Z69 X144 X354 Z393 X417 Z493 X861 Z970
+Z68 X145 X355 Z392 X418 Z492 X862 Z969
+Z67 X146 X356 Z391 X419 Z491 X863 Z968
+Z66 X147 X357 Z390 X420 Z490 X864 Z967
+Z65 X148 X358 Z389 X421 Z489 X865 Z966
+Z64 X149 X359 Z388 X422 Z488 X866 Z965
+Z63 X150 X360 Z387 X423 Z487 X867 Z964
+Z62 X151 X361 Z386 X424 Z486 X868 Z963
+Z61 X152 X362 Z385 X425 Z485 X869 Z962
+Z60 X153 X363 Z384 X426 Z484 X870 Z961
+Z59 X154 X364 Z383 X427 Z483 X871 Z960
+Z58 X155 X365 Z382 X428 Z482 X872 Z959
+Z57 X156 X366 Z381 X429 Z481 X873 Z958
+Z56 X157 X367 Z380 X430 Z480 X874 Z957
+Z55 X158 X368 Z379 X431 Z479 X875 Z956
+Z54 X159 X369 Z378 X432 Z478 X876 Z955
+Z53 X160 X370 Z377 X433 Z477 X877 Z954
+Z52 X161 X371 Z376 X434 Z476 X878 Z953
+Z51 X162 X372 Z375 X435 Z475 X879 Z952
+Z50 X163 X373 Z374 X436 Z474 X880 Z951
+Z49 X164 Z373 X374 X437 Z473 X881 Z950
+Z48 X165 Z372 X375 X438 Z472 X882 Z949
+Z47 X166 Z371 X376 X439 Z471 X883 Z948
+Z46 X167 Z370 X377 X440 Z470 X884 Z947
+Z45 X168 Z369 X378 X441 Z469 X885 Z946
+Z44 X169 Z368 X379 X442 Z468 X886 Z945
+Z43 X170 Z367 X380 X443 Z467 X887 Z944
+Z42 X171 Z366 X381 X444 Z466 X888 Z943
+Z41 X172 Z365 X382 X445 Z465 X889 Z942
+Z40 X173 Z364 X383 X446 Z464 X890 Z941
+Z39 X174 Z363 X384 X447 Z463 X891 Z940
+Z38 X175 Z362 X385 X448 Z462 X892 Z939
+Z37 X176 Z361 X386 X449 Z461 X893 Z938
+Z36 X177 Z360 X387 X450 Z460 X894 Z937
+Z35 X178 Z359 X388 X451 Z459 X895 Z936
+Z34 X179 Z358 X389 X452 Z458 X896 Z935
+Z33 X180 Z357 X390 X453 Z457 X897 Z934
+Z32 X181 Z356 X391 X454 Z456 X898 Z933
+Z31 X182 Z355 X392 Y455 X899 Z932
+Z30 X183 Z354 X393 Z454 X456 X900 Z931
+Z29 X184 Z353 X394 Z453 X457 X901 Z930
+Z28 X185 Z352 X395 Z452 X458 X902 Z929
+Z27 X186 Z351 X396 Z451 X459 X903 Z928
+Z26 X187 Z350 X397 Z450 X460 X904 Z927
+Z25 X188 X199 Z349 Z449 X461 X905 Z926
+Z24 X189 X200 Z348 Z448 X462 X906 Z925
+Z23 X190 X201 Z347 Z447 X463 X907 Z924</div></details>
+<details><summary>symplectic rows (A | B) (796, sparse supports)</summary><div class=wit>X: [309, 505, 781, 886]  Z: [252, 514, 732, 849]
+X: [310, 506, 782, 887]  Z: [251, 513, 731, 848]
+X: [311, 507, 783, 888]  Z: [250, 512, 730, 847]
+X: [312, 508, 784, 889]  Z: [249, 511, 729, 846]
+X: [313, 509, 785, 890]  Z: [248, 510, 728, 845]
+X: [314, 510, 786, 891]  Z: [247, 509, 727, 844]
+X: [315, 511, 787, 892]  Z: [246, 508, 726, 843]
+X: [316, 512, 788, 893]  Z: [245, 507, 725, 842]
+X: [317, 513, 789, 894]  Z: [244, 506, 724, 841]
+X: [318, 514, 790, 895]  Z: [243, 505, 723, 840]
+X: [319, 515, 791, 896]  Z: [242, 504, 722, 839]
+X: [320, 516, 792, 897]  Z: [241, 503, 721, 838]
+X: [321, 517, 793, 898]  Z: [240, 502, 720, 837]
+X: [322, 518, 794, 899]  Z: [239, 501, 719, 836]
+X: [323, 519, 795, 900]  Z: [238, 500, 718, 835]
+X: [324, 520, 597, 901]  Z: [237, 499, 717, 834]
+X: [325, 521, 598, 902]  Z: [236, 498, 716, 833]
+X: [326, 522, 599, 903]  Z: [235, 497, 715, 832]
+X: [327, 523, 600, 904]  Z: [234, 496, 714, 831]
+X: [328, 524, 601, 905]  Z: [233, 495, 713, 830]
+X: [329, 525, 602, 906]  Z: [232, 494, 712, 829]
+X: [330, 526, 603, 907]  Z: [231, 493, 711, 828]
+X: [331, 527, 604, 908]  Z: [230, 492, 710, 827]
+X: [332, 528, 605, 909]  Z: [229, 491, 709, 826]
+X: [333, 529, 606, 910]  Z: [228, 490, 708, 825]
+X: [334, 530, 607, 911]  Z: [227, 489, 707, 824]
+X: [335, 531, 608, 912]  Z: [226, 488, 706, 823]
+X: [336, 532, 609, 913]  Z: [225, 487, 705, 822]
+X: [337, 533, 610, 914]  Z: [224, 486, 704, 821]
+X: [338, 534, 611, 915]  Z: [223, 485, 703, 820]
+X: [339, 535, 612, 916]  Z: [222, 484, 702, 819]
+X: [340, 536, 613, 917]  Z: [221, 483, 701, 818]
+X: [341, 537, 614, 918]  Z: [220, 482, 700, 817]
+X: [342, 538, 615, 919]  Z: [219, 481, 699, 816]
+X: [343, 539, 616, 920]  Z: [218, 480, 698, 815]
+X: [344, 540, 617, 921]  Z: [217, 479, 697, 814]
+X: [345, 541, 618, 922]  Z: [216, 478, 696, 813]
+X: [346, 542, 619, 923]  Z: [215, 477, 695, 812]
+X: [347, 543, 620, 924]  Z: [214, 476, 694, 811]
+X: [348, 544, 621, 925]  Z: [213, 475, 693, 810]
+X: [349, 545, 622, 926]  Z: [212, 474, 692, 809]
+X: [350, 546, 623, 927]  Z: [211, 473, 691, 808]
+X: [351, 547, 624, 928]  Z: [210, 472, 690, 807]
+X: [352, 548, 625, 929]  Z: [209, 471, 689, 806]
+X: [353, 549, 626, 930]  Z: [208, 470, 688, 805]
+X: [354, 550, 627, 931]  Z: [207, 469, 687, 804]
+X: [355, 551, 628, 932]  Z: [206, 468, 686, 803]
+X: [356, 552, 629, 933]  Z: [205, 467, 685, 802]
+X: [357, 553, 630, 934]  Z: [204, 466, 684, 801]
+X: [358, 554, 631, 935]  Z: [203, 465, 683, 800]
+X: [359, 555, 632, 936]  Z: [202, 464, 682, 799]
+X: [360, 556, 633, 937]  Z: [201, 463, 681, 798]
+X: [361, 557, 634, 938]  Z: [200, 462, 680, 797]
+X: [362, 558, 635, 939]  Z: [199, 461, 679, 796]
+X: [363, 559, 636, 940]  Z: [397, 460, 678, 994]
+X: [364, 560, 637, 941]  Z: [396, 459, 677, 993]
+X: [365, 561, 638, 942]  Z: [395, 458, 676, 992]
+X: [366, 562, 639, 943]  Z: [394, 457, 675, 991]
+X: [367, 563, 640, 944]  Z: [393, 456, 674, 990]
+X: [368, 564, 641, 945]  Z: [392, 455, 673, 989]
+X: [369, 565, 642, 946]  Z: [391, 454, 672, 988]
+X: [370, 566, 643, 947]  Z: [390, 453, 671, 987]
+X: [371, 567, 644, 948]  Z: [389, 452, 670, 986]
+X: [372, 568, 645, 949]  Z: [388, 451, 669, 985]
+X: [373, 569, 646, 950]  Z: [387, 450, 668, 984]
+X: [374, 570, 647, 951]  Z: [386, 449, 667, 983]
+X: [375, 571, 648, 952]  Z: [385, 448, 666, 982]
+X: [376, 572, 649, 953]  Z: [384, 447, 665, 981]
+X: [377, 573, 650, 954]  Z: [383, 446, 664, 980]
+X: [378, 574, 651, 955]  Z: [382, 445, 663, 979]
+X: [379, 575, 652, 956]  Z: [381, 444, 662, 978]
+X: [380, 576, 653, 957]  Z: [380, 443, 661, 977]
+X: [381, 577, 654, 958]  Z: [379, 442, 660, 976]
+X: [382, 578, 655, 959]  Z: [378, 441, 659, 975]
+X: [383, 579, 656, 960]  Z: [377, 440, 658, 974]
+X: [384, 580, 657, 961]  Z: [376, 439, 657, 973]
+X: [385, 581, 658, 962]  Z: [375, 438, 656, 972]
+X: [386, 582, 659, 963]  Z: [374, 437, 655, 971]
+X: [387, 583, 660, 964]  Z: [373, 436, 654, 970]
+X: [388, 584, 661, 965]  Z: [372, 435, 653, 969]
+X: [389, 585, 662, 966]  Z: [371, 434, 652, 968]
+X: [390, 586, 663, 967]  Z: [370, 433, 651, 967]
+X: [391, 587, 664, 968]  Z: [369, 432, 650, 966]
+X: [392, 588, 665, 969]  Z: [368, 431, 649, 965]
+X: [393, 589, 666, 970]  Z: [367, 430, 648, 964]
+X: [394, 590, 667, 971]  Z: [366, 429, 647, 963]
+X: [395, 591, 668, 972]  Z: [365, 428, 646, 962]
+X: [396, 592, 669, 973]  Z: [364, 427, 645, 961]
+X: [397, 593, 670, 974]  Z: [363, 426, 644, 960]
+X: [199, 594, 671, 975]  Z: [362, 425, 643, 959]
+X: [200, 595, 672, 976]  Z: [361, 424, 642, 958]
+X: [201, 596, 673, 977]  Z: [360, 423, 641, 957]
+X: [202, 398, 674, 978]  Z: [359, 422, 640, 956]
+X: [203, 399, 675, 979]  Z: [358, 421, 639, 955]
+X: [204, 400, 676, 980]  Z: [357, 420, 638, 954]
+X: [205, 401, 677, 981]  Z: [356, 419, 637, 953]
+X: [206, 402, 678, 982]  Z: [355, 418, 636, 952]
+X: [207, 403, 679, 983]  Z: [354, 417, 635, 951]
+X: [208, 404, 680, 984]  Z: [353, 416, 634, 950]
+X: [209, 405, 681, 985]  Z: [352, 415, 633, 949]
+X: [210, 406, 682, 986]  Z: [351, 414, 632, 948]
+X: [211, 407, 683, 987]  Z: [350, 413, 631, 947]
+X: [212, 408, 684, 988]  Z: [349, 412, 630, 946]
+X: [213, 409, 685, 989]  Z: [348, 411, 629, 945]
+X: [214, 410, 686, 990]  Z: [347, 410, 628, 944]
+X: [215, 411, 687, 991]  Z: [346, 409, 627, 943]
+X: [216, 412, 688, 992]  Z: [345, 408, 626, 942]
+X: [217, 413, 689, 993]  Z: [344, 407, 625, 941]
+X: [218, 414, 690, 994]  Z: [343, 406, 624, 940]
+X: [219, 415, 691, 796]  Z: [342, 405, 623, 939]
+X: [220, 416, 692, 797]  Z: [341, 404, 622, 938]
+X: [221, 417, 693, 798]  Z: [340, 403, 621, 937]
+X: [222, 418, 694, 799]  Z: [339, 402, 620, 936]
+X: [223, 419, 695, 800]  Z: [338, 401, 619, 935]
+X: [224, 420, 696, 801]  Z: [337, 400, 618, 934]
+X: [225, 421, 697, 802]  Z: [336, 399, 617, 933]
+X: [226, 422, 698, 803]  Z: [335, 398, 616, 932]
+X: [227, 423, 699, 804]  Z: [334, 596, 615, 931]
+X: [228, 424, 700, 805]  Z: [333, 595, 614, 930]
+X: [229, 425, 701, 806]  Z: [332, 594, 613, 929]
+X: [230, 426, 702, 807]  Z: [331, 593, 612, 928]
+X: [231, 427, 703, 808]  Z: [330, 592, 611, 927]
+X: [232, 428, 704, 809]  Z: [329, 591, 610, 926]
+X: [233, 429, 705, 810]  Z: [328, 590, 609, 925]
+X: [234, 430, 706, 811]  Z: [327, 589, 608, 924]
+X: [235, 431, 707, 812]  Z: [326, 588, 607, 923]
+X: [236, 432, 708, 813]  Z: [325, 587, 606, 922]
+X: [237, 433, 709, 814]  Z: [324, 586, 605, 921]
+X: [238, 434, 710, 815]  Z: [323, 585, 604, 920]
+X: [239, 435, 711, 816]  Z: [322, 584, 603, 919]
+X: [240, 436, 712, 817]  Z: [321, 583, 602, 918]
+X: [241, 437, 713, 818]  Z: [320, 582, 601, 917]
+X: [242, 438, 714, 819]  Z: [319, 581, 600, 916]
+X: [243, 439, 715, 820]  Z: [318, 580, 599, 915]
+X: [244, 440, 716, 821]  Z: [317, 579, 598, 914]
+X: [245, 441, 717, 822]  Z: [316, 578, 597, 913]
+X: [246, 442, 718, 823]  Z: [315, 577, 795, 912]
+X: [247, 443, 719, 824]  Z: [314, 576, 794, 911]
+X: [248, 444, 720, 825]  Z: [313, 575, 793, 910]
+X: [249, 445, 721, 826]  Z: [312, 574, 792, 909]
+X: [250, 446, 722, 827]  Z: [311, 573, 791, 908]
+X: [251, 447, 723, 828]  Z: [310, 572, 790, 907]
+X: [252, 448, 724, 829]  Z: [309, 571, 789, 906]
+X: [253, 449, 725, 830]  Z: [308, 570, 788, 905]
+X: [254, 450, 726, 831]  Z: [307, 569, 787, 904]
+X: [255, 451, 727, 832]  Z: [306, 568, 786, 903]
+X: [256, 452, 728, 833]  Z: [305, 567, 785, 902]
+X: [257, 453, 729, 834]  Z: [304, 566, 784, 901]
+X: [258, 454, 730, 835]  Z: [303, 565, 783, 900]
+X: [259, 455, 731, 836]  Z: [302, 564, 782, 899]
+X: [260, 456, 732, 837]  Z: [301, 563, 781, 898]
+X: [261, 457, 733, 838]  Z: [300, 562, 780, 897]
+X: [262, 458, 734, 839]  Z: [299, 561, 779, 896]
+X: [263, 459, 735, 840]  Z: [298, 560, 778, 895]
+X: [264, 460, 736, 841]  Z: [297, 559, 777, 894]
+X: [265, 461, 737, 842]  Z: [296, 558, 776, 893]
+X: [266, 462, 738, 843]  Z: [295, 557, 775, 892]
+X: [267, 463, 739, 844]  Z: [294, 556, 774, 891]
+X: [268, 464, 740, 845]  Z: [293, 555, 773, 890]
+X: [269, 465, 741, 846]  Z: [292, 554, 772, 889]
+X: [270, 466, 742, 847]  Z: [291, 553, 771, 888]
+X: [271, 467, 743, 848]  Z: [290, 552, 770, 887]
+X: [272, 468, 744, 849]  Z: [289, 551, 769, 886]
+X: [273, 469, 745, 850]  Z: [288, 550, 768, 885]
+X: [274, 470, 746, 851]  Z: [287, 549, 767, 884]
+X: [275, 471, 747, 852]  Z: [286, 548, 766, 883]
+X: [276, 472, 748, 853]  Z: [285, 547, 765, 882]
+X: [277, 473, 749, 854]  Z: [284, 546, 764, 881]
+X: [278, 474, 750, 855]  Z: [283, 545, 763, 880]
+X: [279, 475, 751, 856]  Z: [282, 544, 762, 879]
+X: [280, 476, 752, 857]  Z: [281, 543, 761, 878]
+X: [281, 477, 753, 858]  Z: [280, 542, 760, 877]
+X: [282, 478, 754, 859]  Z: [279, 541, 759, 876]
+X: [283, 479, 755, 860]  Z: [278, 540, 758, 875]
+X: [284, 480, 756, 861]  Z: [277, 539, 757, 874]
+X: [285, 481, 757, 862]  Z: [276, 538, 756, 873]
+X: [286, 482, 758, 863]  Z: [275, 537, 755, 872]
+X: [287, 483, 759, 864]  Z: [274, 536, 754, 871]
+X: [288, 484, 760, 865]  Z: [273, 535, 753, 870]
+X: [289, 485, 761, 866]  Z: [272, 534, 752, 869]
+X: [290, 486, 762, 867]  Z: [271, 533, 751, 868]
+X: [291, 487, 763, 868]  Z: [270, 532, 750, 867]
+X: [292, 488, 764, 869]  Z: [269, 531, 749, 866]
+X: [293, 489, 765, 870]  Z: [268, 530, 748, 865]
+X: [294, 490, 766, 871]  Z: [267, 529, 747, 864]
+X: [295, 491, 767, 872]  Z: [266, 528, 746, 863]
+X: [296, 492, 768, 873]  Z: [265, 527, 745, 862]
+X: [297, 493, 769, 874]  Z: [264, 526, 744, 861]
+X: [298, 494, 770, 875]  Z: [263, 525, 743, 860]
+X: [299, 495, 771, 876]  Z: [262, 524, 742, 859]
+X: [300, 496, 772, 877]  Z: [261, 523, 741, 858]
+X: [301, 497, 773, 878]  Z: [260, 522, 740, 857]
+X: [302, 498, 774, 879]  Z: [259, 521, 739, 856]
+X: [303, 499, 775, 880]  Z: [258, 520, 738, 855]
+X: [304, 500, 776, 881]  Z: [257, 519, 737, 854]
+X: [305, 501, 777, 882]  Z: [256, 518, 736, 853]
+X: [306, 502, 778, 883]  Z: [255, 517, 735, 852]
+X: [307, 503, 779, 884]  Z: [254, 516, 734, 851]
+X: [308, 504, 780, 885]  Z: [253, 515, 733, 850]
+X: [5, 475, 671, 987]  Z: [162, 400, 676, 925]
+X: [6, 476, 672, 988]  Z: [161, 399, 675, 924]
+X: [7, 477, 673, 989]  Z: [160, 398, 674, 923]
+X: [8, 478, 674, 990]  Z: [159, 596, 673, 922]
+X: [9, 479, 675, 991]  Z: [158, 595, 672, 921]
+X: [10, 480, 676, 992]  Z: [157, 594, 671, 920]
+X: [11, 481, 677, 993]  Z: [156, 593, 670, 919]
+X: [12, 482, 678, 994]  Z: [155, 592, 669, 918]
+X: [13, 483, 679, 796]  Z: [154, 591, 668, 917]
+X: [14, 484, 680, 797]  Z: [153, 590, 667, 916]
+X: [15, 485, 681, 798]  Z: [152, 589, 666, 915]
+X: [16, 486, 682, 799]  Z: [151, 588, 665, 914]
+X: [17, 487, 683, 800]  Z: [150, 587, 664, 913]
+X: [18, 488, 684, 801]  Z: [149, 586, 663, 912]
+X: [19, 489, 685, 802]  Z: [148, 585, 662, 911]
+X: [20, 490, 686, 803]  Z: [147, 584, 661, 910]
+X: [21, 491, 687, 804]  Z: [146, 583, 660, 909]
+X: [22, 492, 688, 805]  Z: [145, 582, 659, 908]
+X: [23, 493, 689, 806]  Z: [144, 581, 658, 907]
+X: [24, 494, 690, 807]  Z: [143, 580, 657, 906]
+X: [25, 495, 691, 808]  Z: [142, 579, 656, 905]
+X: [26, 496, 692, 809]  Z: [141, 578, 655, 904]
+X: [27, 497, 693, 810]  Z: [140, 577, 654, 903]
+X: [28, 498, 694, 811]  Z: [139, 576, 653, 902]
+X: [29, 499, 695, 812]  Z: [138, 575, 652, 901]
+X: [30, 500, 696, 813]  Z: [137, 574, 651, 900]
+X: [31, 501, 697, 814]  Z: [136, 573, 650, 899]
+X: [32, 502, 698, 815]  Z: [135, 572, 649, 898]
+X: [33, 503, 699, 816]  Z: [134, 571, 648, 897]
+X: [34, 504, 700, 817]  Z: [133, 570, 647, 896]
+X: [35, 505, 701, 818]  Z: [132, 569, 646, 895]
+X: [36, 506, 702, 819]  Z: [131, 568, 645, 894]
+X: [37, 507, 703, 820]  Z: [130, 567, 644, 893]
+X: [38, 508, 704, 821]  Z: [129, 566, 643, 892]
+X: [39, 509, 705, 822]  Z: [128, 565, 642, 891]
+X: [40, 510, 706, 823]  Z: [127, 564, 641, 890]
+X: [41, 511, 707, 824]  Z: [126, 563, 640, 889]
+X: [42, 512, 708, 825]  Z: [125, 562, 639, 888]
+X: [43, 513, 709, 826]  Z: [124, 561, 638, 887]
+X: [44, 514, 710, 827]  Z: [123, 560, 637, 886]
+X: [45, 515, 711, 828]  Z: [122, 559, 636, 885]
+X: [46, 516, 712, 829]  Z: [121, 558, 635, 884]
+X: [47, 517, 713, 830]  Z: [120, 557, 634, 883]
+X: [48, 518, 714, 831]  Z: [119, 556, 633, 882]
+X: [49, 519, 715, 832]  Z: [118, 555, 632, 881]
+X: [50, 520, 716, 833]  Z: [117, 554, 631, 880]
+X: [51, 521, 717, 834]  Z: [116, 553, 630, 879]
+X: [52, 522, 718, 835]  Z: [115, 552, 629, 878]
+X: [53, 523, 719, 836]  Z: [114, 551, 628, 877]
+X: [54, 524, 720, 837]  Z: [113, 550, 627, 876]
+X: [55, 525, 721, 838]  Z: [112, 549, 626, 875]
+X: [56, 526, 722, 839]  Z: [111, 548, 625, 874]
+X: [57, 527, 723, 840]  Z: [110, 547, 624, 873]
+X: [58, 528, 724, 841]  Z: [109, 546, 623, 872]
+X: [59, 529, 725, 842]  Z: [108, 545, 622, 871]
+X: [60, 530, 726, 843]  Z: [107, 544, 621, 870]
+X: [61, 531, 727, 844]  Z: [106, 543, 620, 869]
+X: [62, 532, 728, 845]  Z: [105, 542, 619, 868]
+X: [63, 533, 729, 846]  Z: [104, 541, 618, 867]
+X: [64, 534, 730, 847]  Z: [103, 540, 617, 866]
+X: [65, 535, 731, 848]  Z: [102, 539, 616, 865]
+X: [66, 536, 732, 849]  Z: [101, 538, 615, 864]
+X: [67, 537, 733, 850]  Z: [100, 537, 614, 863]
+X: [68, 538, 734, 851]  Z: [99, 536, 613, 862]
+X: [69, 539, 735, 852]  Z: [98, 535, 612, 861]
+X: [70, 540, 736, 853]  Z: [97, 534, 611, 860]
+X: [71, 541, 737, 854]  Z: [96, 533, 610, 859]
+X: [72, 542, 738, 855]  Z: [95, 532, 609, 858]
+X: [73, 543, 739, 856]  Z: [94, 531, 608, 857]
+X: [74, 544, 740, 857]  Z: [93, 530, 607, 856]
+X: [75, 545, 741, 858]  Z: [92, 529, 606, 855]
+X: [76, 546, 742, 859]  Z: [91, 528, 605, 854]
+X: [77, 547, 743, 860]  Z: [90, 527, 604, 853]
+X: [78, 548, 744, 861]  Z: [89, 526, 603, 852]
+X: [79, 549, 745, 862]  Z: [88, 525, 602, 851]
+X: [80, 550, 746, 863]  Z: [87, 524, 601, 850]
+X: [81, 551, 747, 864]  Z: [86, 523, 600, 849]
+X: [82, 552, 748, 865]  Z: [85, 522, 599, 848]
+X: [83, 553, 749, 866]  Z: [84, 521, 598, 847]
+X: [84, 554, 750, 867]  Z: [83, 520, 597, 846]
+X: [85, 555, 751, 868]  Z: [82, 519, 795, 845]
+X: [86, 556, 752, 869]  Z: [81, 518, 794, 844]
+X: [87, 557, 753, 870]  Z: [80, 517, 793, 843]
+X: [88, 558, 754, 871]  Z: [79, 516, 792, 842]
+X: [89, 559, 755, 872]  Z: [78, 515, 791, 841]
+X: [90, 560, 756, 873]  Z: [77, 514, 790, 840]
+X: [91, 561, 757, 874]  Z: [76, 513, 789, 839]
+X: [92, 562, 758, 875]  Z: [75, 512, 788, 838]
+X: [93, 563, 759, 876]  Z: [74, 511, 787, 837]
+X: [94, 564, 760, 877]  Z: [73, 510, 786, 836]
+X: [95, 565, 761, 878]  Z: [72, 509, 785, 835]
+X: [96, 566, 762, 879]  Z: [71, 508, 784, 834]
+X: [97, 567, 763, 880]  Z: [70, 507, 783, 833]
+X: [98, 568, 764, 881]  Z: [69, 506, 782, 832]
+X: [99, 569, 765, 882]  Z: [68, 505, 781, 831]
+X: [100, 570, 766, 883]  Z: [67, 504, 780, 830]
+X: [101, 571, 767, 884]  Z: [66, 503, 779, 829]
+X: [102, 572, 768, 885]  Z: [65, 502, 778, 828]
+X: [103, 573, 769, 886]  Z: [64, 501, 777, 827]
+X: [104, 574, 770, 887]  Z: [63, 500, 776, 826]
+X: [105, 575, 771, 888]  Z: [62, 499, 775, 825]
+X: [106, 576, 772, 889]  Z: [61, 498, 774, 824]
+X: [107, 577, 773, 890]  Z: [60, 497, 773, 823]
+X: [108, 578, 774, 891]  Z: [59, 496, 772, 822]
+X: [109, 579, 775, 892]  Z: [58, 495, 771, 821]
+X: [110, 580, 776, 893]  Z: [57, 494, 770, 820]
+X: [111, 581, 777, 894]  Z: [56, 493, 769, 819]
+X: [112, 582, 778, 895]  Z: [55, 492, 768, 818]
+X: [113, 583, 779, 896]  Z: [54, 491, 767, 817]
+X: [114, 584, 780, 897]  Z: [53, 490, 766, 816]
+X: [115, 585, 781, 898]  Z: [52, 489, 765, 815]
+X: [116, 586, 782, 899]  Z: [51, 488, 764, 814]
+X: [117, 587, 783, 900]  Z: [50, 487, 763, 813]
+X: [118, 588, 784, 901]  Z: [49, 486, 762, 812]
+X: [119, 589, 785, 902]  Z: [48, 485, 761, 811]
+X: [120, 590, 786, 903]  Z: [47, 484, 760, 810]
+X: [121, 591, 787, 904]  Z: [46, 483, 759, 809]
+X: [122, 592, 788, 905]  Z: [45, 482, 758, 808]
+X: [123, 593, 789, 906]  Z: [44, 481, 757, 807]
+X: [124, 594, 790, 907]  Z: [43, 480, 756, 806]
+X: [125, 595, 791, 908]  Z: [42, 479, 755, 805]
+X: [126, 596, 792, 909]  Z: [41, 478, 754, 804]
+X: [127, 398, 793, 910]  Z: [40, 477, 753, 803]
+X: [128, 399, 794, 911]  Z: [39, 476, 752, 802]
+X: [129, 400, 795, 912]  Z: [38, 475, 751, 801]
+X: [130, 401, 597, 913]  Z: [37, 474, 750, 800]
+X: [131, 402, 598, 914]  Z: [36, 473, 749, 799]
+X: [132, 403, 599, 915]  Z: [35, 472, 748, 798]
+X: [133, 404, 600, 916]  Z: [34, 471, 747, 797]
+X: [134, 405, 601, 917]  Z: [33, 470, 746, 796]
+X: [135, 406, 602, 918]  Z: [32, 469, 745, 994]
+X: [136, 407, 603, 919]  Z: [31, 468, 744, 993]
+X: [137, 408, 604, 920]  Z: [30, 467, 743, 992]
+X: [138, 409, 605, 921]  Z: [29, 466, 742, 991]
+X: [139, 410, 606, 922]  Z: [28, 465, 741, 990]
+X: [140, 411, 607, 923]  Z: [27, 464, 740, 989]
+X: [141, 412, 608, 924]  Z: [26, 463, 739, 988]
+X: [142, 413, 609, 925]  Z: [25, 462, 738, 987]
+X: [143, 414, 610, 926]  Z: [24, 461, 737, 986]
+X: [144, 415, 611, 927]  Z: [23, 460, 736, 985]
+X: [145, 416, 612, 928]  Z: [22, 459, 735, 984]
+X: [146, 417, 613, 929]  Z: [21, 458, 734, 983]
+X: [147, 418, 614, 930]  Z: [20, 457, 733, 982]
+X: [148, 419, 615, 931]  Z: [19, 456, 732, 981]
+X: [149, 420, 616, 932]  Z: [18, 455, 731, 980]
+X: [150, 421, 617, 933]  Z: [17, 454, 730, 979]
+X: [151, 422, 618, 934]  Z: [16, 453, 729, 978]
+X: [152, 423, 619, 935]  Z: [15, 452, 728, 977]
+X: [153, 424, 620, 936]  Z: [14, 451, 727, 976]
+X: [154, 425, 621, 937]  Z: [13, 450, 726, 975]
+X: [155, 426, 622, 938]  Z: [12, 449, 725, 974]
+X: [156, 427, 623, 939]  Z: [11, 448, 724, 973]
+X: [157, 428, 624, 940]  Z: [10, 447, 723, 972]
+X: [158, 429, 625, 941]  Z: [9, 446, 722, 971]
+X: [159, 430, 626, 942]  Z: [8, 445, 721, 970]
+X: [160, 431, 627, 943]  Z: [7, 444, 720, 969]
+X: [161, 432, 628, 944]  Z: [6, 443, 719, 968]
+X: [162, 433, 629, 945]  Z: [5, 442, 718, 967]
+X: [163, 434, 630, 946]  Z: [4, 441, 717, 966]
+X: [164, 435, 631, 947]  Z: [3, 440, 716, 965]
+X: [165, 436, 632, 948]  Z: [2, 439, 715, 964]
+X: [166, 437, 633, 949]  Z: [1, 438, 714, 963]
+X: [167, 438, 634, 950]  Z: [0, 437, 713, 962]
+X: [168, 439, 635, 951]  Z: [198, 436, 712, 961]
+X: [169, 440, 636, 952]  Z: [197, 435, 711, 960]
+X: [170, 441, 637, 953]  Z: [196, 434, 710, 959]
+X: [171, 442, 638, 954]  Z: [195, 433, 709, 958]
+X: [172, 443, 639, 955]  Z: [194, 432, 708, 957]
+X: [173, 444, 640, 956]  Z: [193, 431, 707, 956]
+X: [174, 445, 641, 957]  Z: [192, 430, 706, 955]
+X: [175, 446, 642, 958]  Z: [191, 429, 705, 954]
+X: [176, 447, 643, 959]  Z: [190, 428, 704, 953]
+X: [177, 448, 644, 960]  Z: [189, 427, 703, 952]
+X: [178, 449, 645, 961]  Z: [188, 426, 702, 951]
+X: [179, 450, 646, 962]  Z: [187, 425, 701, 950]
+X: [180, 451, 647, 963]  Z: [186, 424, 700, 949]
+X: [181, 452, 648, 964]  Z: [185, 423, 699, 948]
+X: [182, 453, 649, 965]  Z: [184, 422, 698, 947]
+X: [183, 454, 650, 966]  Z: [183, 421, 697, 946]
+X: [184, 455, 651, 967]  Z: [182, 420, 696, 945]
+X: [185, 456, 652, 968]  Z: [181, 419, 695, 944]
+X: [186, 457, 653, 969]  Z: [180, 418, 694, 943]
+X: [187, 458, 654, 970]  Z: [179, 417, 693, 942]
+X: [188, 459, 655, 971]  Z: [178, 416, 692, 941]
+X: [189, 460, 656, 972]  Z: [177, 415, 691, 940]
+X: [190, 461, 657, 973]  Z: [176, 414, 690, 939]
+X: [191, 462, 658, 974]  Z: [175, 413, 689, 938]
+X: [192, 463, 659, 975]  Z: [174, 412, 688, 937]
+X: [193, 464, 660, 976]  Z: [173, 411, 687, 936]
+X: [194, 465, 661, 977]  Z: [172, 410, 686, 935]
+X: [195, 466, 662, 978]  Z: [171, 409, 685, 934]
+X: [196, 467, 663, 979]  Z: [170, 408, 684, 933]
+X: [197, 468, 664, 980]  Z: [169, 407, 683, 932]
+X: [198, 469, 665, 981]  Z: [168, 406, 682, 931]
+X: [0, 470, 666, 982]  Z: [167, 405, 681, 930]
+X: [1, 471, 667, 983]  Z: [166, 404, 680, 929]
+X: [2, 472, 668, 984]  Z: [165, 403, 679, 928]
+X: [3, 473, 669, 985]  Z: [164, 402, 678, 927]
+X: [4, 474, 670, 986]  Z: [163, 401, 677, 926]
+X: [38, 342, 690, 939]  Z: [141, 351, 608, 912]
+X: [39, 343, 691, 940]  Z: [140, 350, 607, 911]
+X: [40, 344, 692, 941]  Z: [139, 349, 606, 910]
+X: [41, 345, 693, 942]  Z: [138, 348, 605, 909]
+X: [42, 346, 694, 943]  Z: [137, 347, 604, 908]
+X: [43, 347, 695, 944]  Z: [136, 346, 603, 907]
+X: [44, 348, 696, 945]  Z: [135, 345, 602, 906]
+X: [45, 349, 697, 946]  Z: [134, 344, 601, 905]
+X: [46, 350, 698, 947]  Z: [133, 343, 600, 904]
+X: [47, 351, 699, 948]  Z: [132, 342, 599, 903]
+X: [48, 352, 700, 949]  Z: [131, 341, 598, 902]
+X: [49, 353, 701, 950]  Z: [130, 340, 597, 901]
+X: [50, 354, 702, 951]  Z: [129, 339, 795, 900]
+X: [51, 355, 703, 952]  Z: [128, 338, 794, 899]
+X: [52, 356, 704, 953]  Z: [127, 337, 793, 898]
+X: [53, 357, 705, 954]  Z: [126, 336, 792, 897]
+X: [54, 358, 706, 955]  Z: [125, 335, 791, 896]
+X: [55, 359, 707, 956]  Z: [124, 334, 790, 895]
+X: [56, 360, 708, 957]  Z: [123, 333, 789, 894]
+X: [57, 361, 709, 958]  Z: [122, 332, 788, 893]
+X: [58, 362, 710, 959]  Z: [121, 331, 787, 892]
+X: [59, 363, 711, 960]  Z: [120, 330, 786, 891]
+X: [60, 364, 712, 961]  Z: [119, 329, 785, 890]
+X: [61, 365, 713, 962]  Z: [118, 328, 784, 889]
+X: [62, 366, 714, 963]  Z: [117, 327, 783, 888]
+X: [63, 367, 715, 964]  Z: [116, 326, 782, 887]
+X: [64, 368, 716, 965]  Z: [115, 325, 781, 886]
+X: [65, 369, 717, 966]  Z: [114, 324, 780, 885]
+X: [66, 370, 718, 967]  Z: [113, 323, 779, 884]
+X: [67, 371, 719, 968]  Z: [112, 322, 778, 883]
+X: [68, 372, 720, 969]  Z: [111, 321, 777, 882]
+X: [69, 373, 721, 970]  Z: [110, 320, 776, 881]
+X: [70, 374, 722, 971]  Z: [109, 319, 775, 880]
+X: [71, 375, 723, 972]  Z: [108, 318, 774, 879]
+X: [72, 376, 724, 973]  Z: [107, 317, 773, 878]
+X: [73, 377, 725, 974]  Z: [106, 316, 772, 877]
+X: [74, 378, 726, 975]  Z: [105, 315, 771, 876]
+X: [75, 379, 727, 976]  Z: [104, 314, 770, 875]
+X: [76, 380, 728, 977]  Z: [103, 313, 769, 874]
+X: [77, 381, 729, 978]  Z: [102, 312, 768, 873]
+X: [78, 382, 730, 979]  Z: [101, 311, 767, 872]
+X: [79, 383, 731, 980]  Z: [100, 310, 766, 871]
+X: [80, 384, 732, 981]  Z: [99, 309, 765, 870]
+X: [81, 385, 733, 982]  Z: [98, 308, 764, 869]
+X: [82, 386, 734, 983]  Z: [97, 307, 763, 868]
+X: [83, 387, 735, 984]  Z: [96, 306, 762, 867]
+X: [84, 388, 736, 985]  Z: [95, 305, 761, 866]
+X: [85, 389, 737, 986]  Z: [94, 304, 760, 865]
+X: [86, 390, 738, 987]  Z: [93, 303, 759, 864]
+X: [87, 391, 739, 988]  Z: [92, 302, 758, 863]
+X: [88, 392, 740, 989]  Z: [91, 301, 757, 862]
+X: [89, 393, 741, 990]  Z: [90, 300, 756, 861]
+X: [90, 394, 742, 991]  Z: [89, 299, 755, 860]
+X: [91, 395, 743, 992]  Z: [88, 298, 754, 859]
+X: [92, 396, 744, 993]  Z: [87, 297, 753, 858]
+X: [93, 397, 745, 994]  Z: [86, 296, 752, 857]
+X: [94, 199, 746, 796]  Z: [85, 295, 751, 856]
+X: [95, 200, 747, 797]  Z: [84, 294, 750, 855]
+X: [96, 201, 748, 798]  Z: [83, 293, 749, 854]
+X: [97, 202, 749, 799]  Z: [82, 292, 748, 853]
+X: [98, 203, 750, 800]  Z: [81, 291, 747, 852]
+X: [99, 204, 751, 801]  Z: [80, 290, 746, 851]
+X: [100, 205, 752, 802]  Z: [79, 289, 745, 850]
+X: [101, 206, 753, 803]  Z: [78, 288, 744, 849]
+X: [102, 207, 754, 804]  Z: [77, 287, 743, 848]
+X: [103, 208, 755, 805]  Z: [76, 286, 742, 847]
+X: [104, 209, 756, 806]  Z: [75, 285, 741, 846]
+X: [105, 210, 757, 807]  Z: [74, 284, 740, 845]
+X: [106, 211, 758, 808]  Z: [73, 283, 739, 844]
+X: [107, 212, 759, 809]  Z: [72, 282, 738, 843]
+X: [108, 213, 760, 810]  Z: [71, 281, 737, 842]
+X: [109, 214, 761, 811]  Z: [70, 280, 736, 841]
+X: [110, 215, 762, 812]  Z: [69, 279, 735, 840]
+X: [111, 216, 763, 813]  Z: [68, 278, 734, 839]
+X: [112, 217, 764, 814]  Z: [67, 277, 733, 838]
+X: [113, 218, 765, 815]  Z: [66, 276, 732, 837]
+X: [114, 219, 766, 816]  Z: [65, 275, 731, 836]
+X: [115, 220, 767, 817]  Z: [64, 274, 730, 835]
+X: [116, 221, 768, 818]  Z: [63, 273, 729, 834]
+X: [117, 222, 769, 819]  Z: [62, 272, 728, 833]
+X: [118, 223, 770, 820]  Z: [61, 271, 727, 832]
+X: [119, 224, 771, 821]  Z: [60, 270, 726, 831]
+X: [120, 225, 772, 822]  Z: [59, 269, 725, 830]
+X: [121, 226, 773, 823]  Z: [58, 268, 724, 829]
+X: [122, 227, 774, 824]  Z: [57, 267, 723, 828]
+X: [123, 228, 775, 825]  Z: [56, 266, 722, 827]
+X: [124, 229, 776, 826]  Z: [55, 265, 721, 826]
+X: [125, 230, 777, 827]  Z: [54, 264, 720, 825]
+X: [126, 231, 778, 828]  Z: [53, 263, 719, 824]
+X: [127, 232, 779, 829]  Z: [52, 262, 718, 823]
+X: [128, 233, 780, 830]  Z: [51, 261, 717, 822]
+X: [129, 234, 781, 831]  Z: [50, 260, 716, 821]
+X: [130, 235, 782, 832]  Z: [49, 259, 715, 820]
+X: [131, 236, 783, 833]  Z: [48, 258, 714, 819]
+X: [132, 237, 784, 834]  Z: [47, 257, 713, 818]
+X: [133, 238, 785, 835]  Z: [46, 256, 712, 817]
+X: [134, 239, 786, 836]  Z: [45, 255, 711, 816]
+X: [135, 240, 787, 837]  Z: [44, 254, 710, 815]
+X: [136, 241, 788, 838]  Z: [43, 253, 709, 814]
+X: [137, 242, 789, 839]  Z: [42, 252, 708, 813]
+X: [138, 243, 790, 840]  Z: [41, 251, 707, 812]
+X: [139, 244, 791, 841]  Z: [40, 250, 706, 811]
+X: [140, 245, 792, 842]  Z: [39, 249, 705, 810]
+X: [141, 246, 793, 843]  Z: [38, 248, 704, 809]
+X: [142, 247, 794, 844]  Z: [37, 247, 703, 808]
+X: [143, 248, 795, 845]  Z: [36, 246, 702, 807]
+X: [144, 249, 597, 846]  Z: [35, 245, 701, 806]
+X: [145, 250, 598, 847]  Z: [34, 244, 700, 805]
+X: [146, 251, 599, 848]  Z: [33, 243, 699, 804]
+X: [147, 252, 600, 849]  Z: [32, 242, 698, 803]
+X: [148, 253, 601, 850]  Z: [31, 241, 697, 802]
+X: [149, 254, 602, 851]  Z: [30, 240, 696, 801]
+X: [150, 255, 603, 852]  Z: [29, 239, 695, 800]
+X: [151, 256, 604, 853]  Z: [28, 238, 694, 799]
+X: [152, 257, 605, 854]  Z: [27, 237, 693, 798]
+X: [153, 258, 606, 855]  Z: [26, 236, 692, 797]
+X: [154, 259, 607, 856]  Z: [25, 235, 691, 796]
+X: [155, 260, 608, 857]  Z: [24, 234, 690, 994]
+X: [156, 261, 609, 858]  Z: [23, 233, 689, 993]
+X: [157, 262, 610, 859]  Z: [22, 232, 688, 992]
+X: [158, 263, 611, 860]  Z: [21, 231, 687, 991]
+X: [159, 264, 612, 861]  Z: [20, 230, 686, 990]
+X: [160, 265, 613, 862]  Z: [19, 229, 685, 989]
+X: [161, 266, 614, 863]  Z: [18, 228, 684, 988]
+X: [162, 267, 615, 864]  Z: [17, 227, 683, 987]
+X: [163, 268, 616, 865]  Z: [16, 226, 682, 986]
+X: [164, 269, 617, 866]  Z: [15, 225, 681, 985]
+X: [165, 270, 618, 867]  Z: [14, 224, 680, 984]
+X: [166, 271, 619, 868]  Z: [13, 223, 679, 983]
+X: [167, 272, 620, 869]  Z: [12, 222, 678, 982]
+X: [168, 273, 621, 870]  Z: [11, 221, 677, 981]
+X: [169, 274, 622, 871]  Z: [10, 220, 676, 980]
+X: [170, 275, 623, 872]  Z: [9, 219, 675, 979]
+X: [171, 276, 624, 873]  Z: [8, 218, 674, 978]
+X: [172, 277, 625, 874]  Z: [7, 217, 673, 977]
+X: [173, 278, 626, 875]  Z: [6, 216, 672, 976]
+X: [174, 279, 627, 876]  Z: [5, 215, 671, 975]
+X: [175, 280, 628, 877]  Z: [4, 214, 670, 974]
+X: [176, 281, 629, 878]  Z: [3, 213, 669, 973]
+X: [177, 282, 630, 879]  Z: [2, 212, 668, 972]
+X: [178, 283, 631, 880]  Z: [1, 211, 667, 971]
+X: [179, 284, 632, 881]  Z: [0, 210, 666, 970]
+X: [180, 285, 633, 882]  Z: [198, 209, 665, 969]
+X: [181, 286, 634, 883]  Z: [197, 208, 664, 968]
+X: [182, 287, 635, 884]  Z: [196, 207, 663, 967]
+X: [183, 288, 636, 885]  Z: [195, 206, 662, 966]
+X: [184, 289, 637, 886]  Z: [194, 205, 661, 965]
+X: [185, 290, 638, 887]  Z: [193, 204, 660, 964]
+X: [186, 291, 639, 888]  Z: [192, 203, 659, 963]
+X: [187, 292, 640, 889]  Z: [191, 202, 658, 962]
+X: [188, 293, 641, 890]  Z: [190, 201, 657, 961]
+X: [189, 294, 642, 891]  Z: [189, 200, 656, 960]
+X: [190, 295, 643, 892]  Z: [188, 199, 655, 959]
+X: [191, 296, 644, 893]  Z: [187, 397, 654, 958]
+X: [192, 297, 645, 894]  Z: [186, 396, 653, 957]
+X: [193, 298, 646, 895]  Z: [185, 395, 652, 956]
+X: [194, 299, 647, 896]  Z: [184, 394, 651, 955]
+X: [195, 300, 648, 897]  Z: [183, 393, 650, 954]
+X: [196, 301, 649, 898]  Z: [182, 392, 649, 953]
+X: [197, 302, 650, 899]  Z: [181, 391, 648, 952]
+X: [198, 303, 651, 900]  Z: [180, 390, 647, 951]
+X: [0, 304, 652, 901]  Z: [179, 389, 646, 950]
+X: [1, 305, 653, 902]  Z: [178, 388, 645, 949]
+X: [2, 306, 654, 903]  Z: [177, 387, 644, 948]
+X: [3, 307, 655, 904]  Z: [176, 386, 643, 947]
+X: [4, 308, 656, 905]  Z: [175, 385, 642, 946]
+X: [5, 309, 657, 906]  Z: [174, 384, 641, 945]
+X: [6, 310, 658, 907]  Z: [173, 383, 640, 944]
+X: [7, 311, 659, 908]  Z: [172, 382, 639, 943]
+X: [8, 312, 660, 909]  Z: [171, 381, 638, 942]
+X: [9, 313, 661, 910]  Z: [170, 380, 637, 941]
+X: [10, 314, 662, 911]  Z: [169, 379, 636, 940]
+X: [11, 315, 663, 912]  Z: [168, 378, 635, 939]
+X: [12, 316, 664, 913]  Z: [167, 377, 634, 938]
+X: [13, 317, 665, 914]  Z: [166, 376, 633, 937]
+X: [14, 318, 666, 915]  Z: [165, 375, 632, 936]
+X: [15, 319, 667, 916]  Z: [164, 374, 631, 935]
+X: [16, 320, 668, 917]  Z: [163, 373, 630, 934]
+X: [17, 321, 669, 918]  Z: [162, 372, 629, 933]
+X: [18, 322, 670, 919]  Z: [161, 371, 628, 932]
+X: [19, 323, 671, 920]  Z: [160, 370, 627, 931]
+X: [20, 324, 672, 921]  Z: [159, 369, 626, 930]
+X: [21, 325, 673, 922]  Z: [158, 368, 625, 929]
+X: [22, 326, 674, 923]  Z: [157, 367, 624, 928]
+X: [23, 327, 675, 924]  Z: [156, 366, 623, 927]
+X: [24, 328, 676, 925]  Z: [155, 365, 622, 926]
+X: [25, 329, 677, 926]  Z: [154, 364, 621, 925]
+X: [26, 330, 678, 927]  Z: [153, 363, 620, 924]
+X: [27, 331, 679, 928]  Z: [152, 362, 619, 923]
+X: [28, 332, 680, 929]  Z: [151, 361, 618, 922]
+X: [29, 333, 681, 930]  Z: [150, 360, 617, 921]
+X: [30, 334, 682, 931]  Z: [149, 359, 616, 920]
+X: [31, 335, 683, 932]  Z: [148, 358, 615, 919]
+X: [32, 336, 684, 933]  Z: [147, 357, 614, 918]
+X: [33, 337, 685, 934]  Z: [146, 356, 613, 917]
+X: [34, 338, 686, 935]  Z: [145, 355, 612, 916]
+X: [35, 339, 687, 936]  Z: [144, 354, 611, 915]
+X: [36, 340, 688, 937]  Z: [143, 353, 610, 914]
+X: [37, 341, 689, 938]  Z: [142, 352, 609, 913]
+X: [191, 202, 464, 908]  Z: [22, 346, 446, 923]
+X: [192, 203, 465, 909]  Z: [21, 345, 445, 922]
+X: [193, 204, 466, 910]  Z: [20, 344, 444, 921]
+X: [194, 205, 467, 911]  Z: [19, 343, 443, 920]
+X: [195, 206, 468, 912]  Z: [18, 342, 442, 919]
+X: [196, 207, 469, 913]  Z: [17, 341, 441, 918]
+X: [197, 208, 470, 914]  Z: [16, 340, 440, 917]
+X: [198, 209, 471, 915]  Z: [15, 339, 439, 916]
+X: [0, 210, 472, 916]  Z: [14, 338, 438, 915]
+X: [1, 211, 473, 917]  Z: [13, 337, 437, 914]
+X: [2, 212, 474, 918]  Z: [12, 336, 436, 913]
+X: [3, 213, 475, 919]  Z: [11, 335, 435, 912]
+X: [4, 214, 476, 920]  Z: [10, 334, 434, 911]
+X: [5, 215, 477, 921]  Z: [9, 333, 433, 910]
+X: [6, 216, 478, 922]  Z: [8, 332, 432, 909]
+X: [7, 217, 479, 923]  Z: [7, 331, 431, 908]
+X: [8, 218, 480, 924]  Z: [6, 330, 430, 907]
+X: [9, 219, 481, 925]  Z: [5, 329, 429, 906]
+X: [10, 220, 482, 926]  Z: [4, 328, 428, 905]
+X: [11, 221, 483, 927]  Z: [3, 327, 427, 904]
+X: [12, 222, 484, 928]  Z: [2, 326, 426, 903]
+X: [13, 223, 485, 929]  Z: [1, 325, 425, 902]
+X: [14, 224, 486, 930]  Z: [0, 324, 424, 901]
+X: [15, 225, 487, 931]  Z: [198, 323, 423, 900]
+X: [16, 226, 488, 932]  Z: [197, 322, 422, 899]
+X: [17, 227, 489, 933]  Z: [196, 321, 421, 898]
+X: [18, 228, 490, 934]  Z: [195, 320, 420, 897]
+X: [19, 229, 491, 935]  Z: [194, 319, 419, 896]
+X: [20, 230, 492, 936]  Z: [193, 318, 418, 895]
+X: [21, 231, 493, 937]  Z: [192, 317, 417, 894]
+X: [22, 232, 494, 938]  Z: [191, 316, 416, 893]
+X: [23, 233, 495, 939]  Z: [190, 315, 415, 892]
+X: [24, 234, 496, 940]  Z: [189, 314, 414, 891]
+X: [25, 235, 497, 941]  Z: [188, 313, 413, 890]
+X: [26, 236, 498, 942]  Z: [187, 312, 412, 889]
+X: [27, 237, 499, 943]  Z: [186, 311, 411, 888]
+X: [28, 238, 500, 944]  Z: [185, 310, 410, 887]
+X: [29, 239, 501, 945]  Z: [184, 309, 409, 886]
+X: [30, 240, 502, 946]  Z: [183, 308, 408, 885]
+X: [31, 241, 503, 947]  Z: [182, 307, 407, 884]
+X: [32, 242, 504, 948]  Z: [181, 306, 406, 883]
+X: [33, 243, 505, 949]  Z: [180, 305, 405, 882]
+X: [34, 244, 506, 950]  Z: [179, 304, 404, 881]
+X: [35, 245, 507, 951]  Z: [178, 303, 403, 880]
+X: [36, 246, 508, 952]  Z: [177, 302, 402, 879]
+X: [37, 247, 509, 953]  Z: [176, 301, 401, 878]
+X: [38, 248, 510, 954]  Z: [175, 300, 400, 877]
+X: [39, 249, 511, 955]  Z: [174, 299, 399, 876]
+X: [40, 250, 512, 956]  Z: [173, 298, 398, 875]
+X: [41, 251, 513, 957]  Z: [172, 297, 596, 874]
+X: [42, 252, 514, 958]  Z: [171, 296, 595, 873]
+X: [43, 253, 515, 959]  Z: [170, 295, 594, 872]
+X: [44, 254, 516, 960]  Z: [169, 294, 593, 871]
+X: [45, 255, 517, 961]  Z: [168, 293, 592, 870]
+X: [46, 256, 518, 962]  Z: [167, 292, 591, 869]
+X: [47, 257, 519, 963]  Z: [166, 291, 590, 868]
+X: [48, 258, 520, 964]  Z: [165, 290, 589, 867]
+X: [49, 259, 521, 965]  Z: [164, 289, 588, 866]
+X: [50, 260, 522, 966]  Z: [163, 288, 587, 865]
+X: [51, 261, 523, 967]  Z: [162, 287, 586, 864]
+X: [52, 262, 524, 968]  Z: [161, 286, 585, 863]
+X: [53, 263, 525, 969]  Z: [160, 285, 584, 862]
+X: [54, 264, 526, 970]  Z: [159, 284, 583, 861]
+X: [55, 265, 527, 971]  Z: [158, 283, 582, 860]
+X: [56, 266, 528, 972]  Z: [157, 282, 581, 859]
+X: [57, 267, 529, 973]  Z: [156, 281, 580, 858]
+X: [58, 268, 530, 974]  Z: [155, 280, 579, 857]
+X: [59, 269, 531, 975]  Z: [154, 279, 578, 856]
+X: [60, 270, 532, 976]  Z: [153, 278, 577, 855]
+X: [61, 271, 533, 977]  Z: [152, 277, 576, 854]
+X: [62, 272, 534, 978]  Z: [151, 276, 575, 853]
+X: [63, 273, 535, 979]  Z: [150, 275, 574, 852]
+X: [64, 274, 536, 980]  Z: [149, 274, 573, 851]
+X: [65, 275, 537, 981]  Z: [148, 273, 572, 850]
+X: [66, 276, 538, 982]  Z: [147, 272, 571, 849]
+X: [67, 277, 539, 983]  Z: [146, 271, 570, 848]
+X: [68, 278, 540, 984]  Z: [145, 270, 569, 847]
+X: [69, 279, 541, 985]  Z: [144, 269, 568, 846]
+X: [70, 280, 542, 986]  Z: [143, 268, 567, 845]
+X: [71, 281, 543, 987]  Z: [142, 267, 566, 844]
+X: [72, 282, 544, 988]  Z: [141, 266, 565, 843]
+X: [73, 283, 545, 989]  Z: [140, 265, 564, 842]
+X: [74, 284, 546, 990]  Z: [139, 264, 563, 841]
+X: [75, 285, 547, 991]  Z: [138, 263, 562, 840]
+X: [76, 286, 548, 992]  Z: [137, 262, 561, 839]
+X: [77, 287, 549, 993]  Z: [136, 261, 560, 838]
+X: [78, 288, 550, 994]  Z: [135, 260, 559, 837]
+X: [79, 289, 551, 796]  Z: [134, 259, 558, 836]
+X: [80, 290, 552, 797]  Z: [133, 258, 557, 835]
+X: [81, 291, 553, 798]  Z: [132, 257, 556, 834]
+X: [82, 292, 554, 799]  Z: [131, 256, 555, 833]
+X: [83, 293, 555, 800]  Z: [130, 255, 554, 832]
+X: [84, 294, 556, 801]  Z: [129, 254, 553, 831]
+X: [85, 295, 557, 802]  Z: [128, 253, 552, 830]
+X: [86, 296, 558, 803]  Z: [127, 252, 551, 829]
+X: [87, 297, 559, 804]  Z: [126, 251, 550, 828]
+X: [88, 298, 560, 805]  Z: [125, 250, 549, 827]
+X: [89, 299, 561, 806]  Z: [124, 249, 548, 826]
+X: [90, 300, 562, 807]  Z: [123, 248, 547, 825]
+X: [91, 301, 563, 808]  Z: [122, 247, 546, 824]
+X: [92, 302, 564, 809]  Z: [121, 246, 545, 823]
+X: [93, 303, 565, 810]  Z: [120, 245, 544, 822]
+X: [94, 304, 566, 811]  Z: [119, 244, 543, 821]
+X: [95, 305, 567, 812]  Z: [118, 243, 542, 820]
+X: [96, 306, 568, 813]  Z: [117, 242, 541, 819]
+X: [97, 307, 569, 814]  Z: [116, 241, 540, 818]
+X: [98, 308, 570, 815]  Z: [115, 240, 539, 817]
+X: [99, 309, 571, 816]  Z: [114, 239, 538, 816]
+X: [100, 310, 572, 817]  Z: [113, 238, 537, 815]
+X: [101, 311, 573, 818]  Z: [112, 237, 536, 814]
+X: [102, 312, 574, 819]  Z: [111, 236, 535, 813]
+X: [103, 313, 575, 820]  Z: [110, 235, 534, 812]
+X: [104, 314, 576, 821]  Z: [109, 234, 533, 811]
+X: [105, 315, 577, 822]  Z: [108, 233, 532, 810]
+X: [106, 316, 578, 823]  Z: [107, 232, 531, 809]
+X: [107, 317, 579, 824]  Z: [106, 231, 530, 808]
+X: [108, 318, 580, 825]  Z: [105, 230, 529, 807]
+X: [109, 319, 581, 826]  Z: [104, 229, 528, 806]
+X: [110, 320, 582, 827]  Z: [103, 228, 527, 805]
+X: [111, 321, 583, 828]  Z: [102, 227, 526, 804]
+X: [112, 322, 584, 829]  Z: [101, 226, 525, 803]
+X: [113, 323, 585, 830]  Z: [100, 225, 524, 802]
+X: [114, 324, 586, 831]  Z: [99, 224, 523, 801]
+X: [115, 325, 587, 832]  Z: [98, 223, 522, 800]
+X: [116, 326, 588, 833]  Z: [97, 222, 521, 799]
+X: [117, 327, 589, 834]  Z: [96, 221, 520, 798]
+X: [118, 328, 590, 835]  Z: [95, 220, 519, 797]
+X: [119, 329, 591, 836]  Z: [94, 219, 518, 796]
+X: [120, 330, 592, 837]  Z: [93, 218, 517, 994]
+X: [121, 331, 593, 838]  Z: [92, 217, 516, 993]
+X: [122, 332, 594, 839]  Z: [91, 216, 515, 992]
+X: [123, 333, 595, 840]  Z: [90, 215, 514, 991]
+X: [124, 334, 596, 841]  Z: [89, 214, 513, 990]
+X: [125, 335, 398, 842]  Z: [88, 213, 512, 989]
+X: [126, 336, 399, 843]  Z: [87, 212, 511, 988]
+X: [127, 337, 400, 844]  Z: [86, 211, 510, 987]
+X: [128, 338, 401, 845]  Z: [85, 210, 509, 986]
+X: [129, 339, 402, 846]  Z: [84, 209, 508, 985]
+X: [130, 340, 403, 847]  Z: [83, 208, 507, 984]
+X: [131, 341, 404, 848]  Z: [82, 207, 506, 983]
+X: [132, 342, 405, 849]  Z: [81, 206, 505, 982]
+X: [133, 343, 406, 850]  Z: [80, 205, 504, 981]
+X: [134, 344, 407, 851]  Z: [79, 204, 503, 980]
+X: [135, 345, 408, 852]  Z: [78, 203, 502, 979]
+X: [136, 346, 409, 853]  Z: [77, 202, 501, 978]
+X: [137, 347, 410, 854]  Z: [76, 201, 500, 977]
+X: [138, 348, 411, 855]  Z: [75, 200, 499, 976]
+X: [139, 349, 412, 856]  Z: [74, 199, 498, 975]
+X: [140, 350, 413, 857]  Z: [73, 397, 497, 974]
+X: [141, 351, 414, 858]  Z: [72, 396, 496, 973]
+X: [142, 352, 415, 859]  Z: [71, 395, 495, 972]
+X: [143, 353, 416, 860]  Z: [70, 394, 494, 971]
+X: [144, 354, 417, 861]  Z: [69, 393, 493, 970]
+X: [145, 355, 418, 862]  Z: [68, 392, 492, 969]
+X: [146, 356, 419, 863]  Z: [67, 391, 491, 968]
+X: [147, 357, 420, 864]  Z: [66, 390, 490, 967]
+X: [148, 358, 421, 865]  Z: [65, 389, 489, 966]
+X: [149, 359, 422, 866]  Z: [64, 388, 488, 965]
+X: [150, 360, 423, 867]  Z: [63, 387, 487, 964]
+X: [151, 361, 424, 868]  Z: [62, 386, 486, 963]
+X: [152, 362, 425, 869]  Z: [61, 385, 485, 962]
+X: [153, 363, 426, 870]  Z: [60, 384, 484, 961]
+X: [154, 364, 427, 871]  Z: [59, 383, 483, 960]
+X: [155, 365, 428, 872]  Z: [58, 382, 482, 959]
+X: [156, 366, 429, 873]  Z: [57, 381, 481, 958]
+X: [157, 367, 430, 874]  Z: [56, 380, 480, 957]
+X: [158, 368, 431, 875]  Z: [55, 379, 479, 956]
+X: [159, 369, 432, 876]  Z: [54, 378, 478, 955]
+X: [160, 370, 433, 877]  Z: [53, 377, 477, 954]
+X: [161, 371, 434, 878]  Z: [52, 376, 476, 953]
+X: [162, 372, 435, 879]  Z: [51, 375, 475, 952]
+X: [163, 373, 436, 880]  Z: [50, 374, 474, 951]
+X: [164, 374, 437, 881]  Z: [49, 373, 473, 950]
+X: [165, 375, 438, 882]  Z: [48, 372, 472, 949]
+X: [166, 376, 439, 883]  Z: [47, 371, 471, 948]
+X: [167, 377, 440, 884]  Z: [46, 370, 470, 947]
+X: [168, 378, 441, 885]  Z: [45, 369, 469, 946]
+X: [169, 379, 442, 886]  Z: [44, 368, 468, 945]
+X: [170, 380, 443, 887]  Z: [43, 367, 467, 944]
+X: [171, 381, 444, 888]  Z: [42, 366, 466, 943]
+X: [172, 382, 445, 889]  Z: [41, 365, 465, 942]
+X: [173, 383, 446, 890]  Z: [40, 364, 464, 941]
+X: [174, 384, 447, 891]  Z: [39, 363, 463, 940]
+X: [175, 385, 448, 892]  Z: [38, 362, 462, 939]
+X: [176, 386, 449, 893]  Z: [37, 361, 461, 938]
+X: [177, 387, 450, 894]  Z: [36, 360, 460, 937]
+X: [178, 388, 451, 895]  Z: [35, 359, 459, 936]
+X: [179, 389, 452, 896]  Z: [34, 358, 458, 935]
+X: [180, 390, 453, 897]  Z: [33, 357, 457, 934]
+X: [181, 391, 454, 898]  Z: [32, 356, 456, 933]
+X: [182, 392, 455, 899]  Z: [31, 355, 455, 932]
+X: [183, 393, 456, 900]  Z: [30, 354, 454, 931]
+X: [184, 394, 457, 901]  Z: [29, 353, 453, 930]
+X: [185, 395, 458, 902]  Z: [28, 352, 452, 929]
+X: [186, 396, 459, 903]  Z: [27, 351, 451, 928]
+X: [187, 397, 460, 904]  Z: [26, 350, 450, 927]
+X: [188, 199, 461, 905]  Z: [25, 349, 449, 926]
+X: [189, 200, 462, 906]  Z: [24, 348, 448, 925]
+X: [190, 201, 463, 907]  Z: [23, 347, 447, 924]</div></details>
+<div class=kv style="margin-top:10px"><b>Code ID</b> <code>995-199-31</code> &middot; <a href="995-199-31.json" download title="the verified submission, served by this site">download JSON</a> &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/995-199-31.json">raw on GitHub</a></div>
+</section>
+<script>document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(b.dataset.copy);const o=b.innerHTML;plausible('Result Link Copied');b.innerHTML='\u2713';b.title='link copied';setTimeout(()=>{b.innerHTML=o;b.title='Copy link';},1400);}));document.querySelectorAll('.lofig').forEach(svg=>{const dots={};svg.querySelectorAll('[data-s]').forEach(d=>{(dots[d.dataset.s]=dots[d.dataset.s]||[]).push(d);});let pin=null;const clear=()=>{svg.classList.remove('lo-hover');svg.querySelectorAll('.lo-cur,.lo-mem').forEach(e=>e.classList.remove('lo-cur','lo-mem'));};const show=el=>{clear();svg.classList.add('lo-hover');el.classList.add('lo-cur');el.dataset.sites.split(' ').forEach(s=>(dots[s]||[]).forEach(d=>d.classList.add('lo-mem')));};svg.querySelectorAll('.lo-chk').forEach(el=>{el.addEventListener('mouseenter',()=>{if(!pin)show(el);});el.addEventListener('mouseleave',()=>{if(!pin)clear();});el.addEventListener('click',e=>{e.stopPropagation();const stack=document.elementsFromPoint(e.clientX,e.clientY).filter(x=>x.classList&&x.classList.contains('lo-chk')&&svg.contains(x));if(!stack.length)return;const i=pin?stack.indexOf(pin):-1;pin=stack[(i+1)%stack.length];show(pin);});});svg.addEventListener('click',()=>{if(pin){pin=null;clear();}});});</script>
+</div></body></html>

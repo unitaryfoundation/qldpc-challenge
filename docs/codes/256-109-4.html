@@ -1,0 +1,397 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>[[256,109,4]] · QEC Challenge</title><link rel=icon type="image/svg+xml" href="../favicon.svg"><link rel=preconnect href="https://fonts.googleapis.com"><link rel=preconnect href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel=stylesheet><link rel=stylesheet href="../style.css"><!-- Privacy-friendly analytics by Plausible --><script async src="https://plausible.io/js/pa-BZqEmTRv5VBwv3HYwVpoB.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({"customProperties":{"code_family":"other","code_origin":"submission","code_tier":"ub","locality_class":"local-2d-single","page_type":"code_detail","weight_class":"weight-8"},"fileDownloads":true,"outboundLinks":true})</script></head><body><svg style="display:none" aria-hidden="true"><symbol id="mark-hex" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><line x1="32" y1="14" x2="16" y2="23"/><line x1="16" y1="23" x2="16" y2="41"/><line x1="16" y1="41" x2="32" y2="50"/><line x1="32" y1="50" x2="48" y2="41"/><line x1="48" y1="41" x2="48" y2="23"/><line x1="48" y1="23" x2="32" y2="14"/></g><g fill="currentColor"><circle cx="16" cy="23" r="6"/><circle cx="16" cy="41" r="6"/><circle cx="32" cy="50" r="6"/><circle cx="48" cy="41" r="6"/><circle cx="48" cy="23" r="6"/></g><circle cx="32" cy="14" r="6.5" fill="#ffff00"/></symbol><symbol id="mark-human" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 14c0-3 2.4-4.6 5.2-4.6S13.2 11 13.2 14"/></symbol><symbol id="mark-claude" viewBox="0 0 24 24"><title>Claude</title><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol></svg>
+<div class=wrap>
+<a class=back href="../stabilizer.html">&larr; back to the stabilizer board</a>
+<div class=codehead><span class="mono big">[[256,109,4]]</span> <span class="b ivl" title="proven lower bound: a solver showed no logical lighter than 2 exists on any side (a partial certificate in certs/), while the witness gives the upper bound">2 &le; d &le;</span><span class="tchip stab" title="general (non-CSS) stabilizer code: one Pauli-weight distance, ranked on the stabilizer board">stabilizer</span></div>
+<div class=params>
+<div class=cell title="physical qubits"><div class=l>n</div><div class=v>256</div></div>
+<div class=cell title="logical qubits"><div class=l>k</div><div class=v>109</div></div>
+<div class=cell title="distance (smallest undetectable error)"><div class=l>d</div><div class=v>4</div></div>
+<div class=cell title="operational efficiency (BPT ratio), compared within a track at comparable n"><div class=l>kd&sup2;/n</div><div class=v>6.8125</div></div>
+<div class=cell title="max check weight |supp X_i ∪ supp Z_i| (a Y factor counts one qubit)"><div class=l>w</div><div class=v>8</div></div>
+<div class=cell title="geometric efficiency 4kd²/(nρ²r⁴) from the verified layout; surface code = 1; inherits the upper-bound distance tier"><div class=l>g</div><div class=v>0.106</div></div>
+<div class=cell title="measured interaction radius: the largest check diameter in the layout, in units of the qubit spacing"><div class=l>r</div><div class=v>4.0</div></div>
+<div class=cell title="physical layers (e.g. 2 for a flip-chip bilayer)"><div class=l>layers</div><div class=v>1</div></div>
+<div class=cell title="heuristic routing cost: 188 nearest-neighbor SWAPs per syndrome-extraction round to make every check&#x27;s support connected on the verified layout, at most 3 for one check. MST lower bound, not an optimal schedule: per check, the minimum-spanning-tree length of its support in lattice steps minus (|support| - 1). One lattice step is the layout&#x27;s minimum qubit spacing (1); qubits at most one step apart are nearest neighbors. A diagnostic, not a rank"><div class=l>swaps</div><div class=v>188</div></div>
+</div>
+<section class=blk><h3>Share this result</h3><div class=share><button class=sharebtn type=button data-copy="https://unitaryfoundation.github.io/qldpc-challenge/codes/256-109-4.html" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg></button><a class=sharebtn href="https://twitter.com/intent/tweet?text=%5B%5B256%2C109%2C4%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge&amp;url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/256-109-4.html" target=_blank rel=noopener aria-label="Post on X" title="Post on X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class=sharebtn href="https://bsky.app/intent/compose?text=%5B%5B256%2C109%2C4%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge%20https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/256-109-4.html" target=_blank rel=noopener aria-label="Share on Bluesky" title="Bluesky"><svg viewBox="0 0 568 501" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M123.121 33.664C188.241 82.553 258.281 181.68 284 234.873c25.719-53.193 95.759-152.32 160.879-201.21C491.866-1.611 568-28.906 568 57.947c0 17.346-9.945 145.713-15.778 166.555-20.275 72.453-94.155 90.933-159.875 79.748C507.222 323.8 536.444 388.56 473.333 453.32c-119.86 122.992-172.272-30.859-185.702-70.281-2.462-7.227-3.614-10.608-3.631-7.733-.017-2.875-1.169.506-3.631 7.733-13.43 39.422-65.842 193.273-185.702 70.281-63.111-64.76-33.889-129.52 80.986-149.071-65.72 11.185-139.6-7.295-159.875-79.748C9.945 203.66 0 75.293 0 57.947 0-28.906 76.135-1.611 123.121 33.664Z"/></svg></a><a class=sharebtn href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/256-109-4.html" target=_blank rel=noopener aria-label="Share on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a></div></section>
+<section class=blk><h3>Distance</h3>
+<div class=kv style="color:var(--mut)">a general stabilizer code has no X and Z sides: d is the minimum Pauli weight of a nontrivial logical operator (a Y factor counts one qubit), and the witness is one Pauli operator that commutes with every generator and is not a product of them</div>
+<div class=kv><b>d</b> 4 &middot; witness Pauli weight 4 (claimed upper_bound)</div>
+<details><summary>witness operator (Pauli string, 4 qubits)</summary><div class=wit>IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIXXIIXXIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+X: [120, 121, 124, 125]
+Z: []</div></details>
+<div class=kv><b>certificate</b> <span class=cert-ok>partial, 2 &le; d &le; 4</span> &middot; linear algebra (weight-one logical check) &middot; level solver <span class=claimed>(a proven lower bound below the witnessed upper bound: no logical lighter than the bound exists on either side; the gap is what is still unproven)</span></div><div class=kv style="color:var(--mut)">P: W=1 UNSAT (d_P &ge; 2)</div>
+</section>
+
+<section class=blk><h3>Diagnostics</h3>
+<div class=kv style="color:var(--mut)">computed by the verifier from the parity checks, the layout, and the stored witnesses; shown as evidence, not used for ranking</div>
+<div class=kv title="Tanner-graph girth: the shortest cycle in the generator/qubit graph a decoder runs on (one graph, over the generator supports). Longer is friendlier to belief propagation. A diagnostic computed by the verifier from S, never a ranking axis."><b>girth</b> S 4 <span class=claimed>(shortest cycle of the generator Tanner graph; longer is friendlier to belief propagation)</span></div>
+<div class=kv title="row weights of each side, min to max with the mean"><b>check weights</b> S 8</div>
+<div class=kv title="column weights of each side: how many checks of that type touch a qubit, min to max with the mean"><b>qubit degrees</b> S 2&ndash;7 (mean 4.594)</div>
+<div class=kv title="(a,b) trapping sets: connected sets of a qubits whose error pattern has syndrome weight b; small b at small a is what stalls iterative decoders. Shown: the smallest b at each size and how many sets reach it, sizes up to 3 within the verifier&#x27;s cost cap."><b>trapping sets S</b> (1,2)×23 (2,2)×218 (3,2)×645 <span class=claimed>(smallest syndrome weight at each size, connected sets of up to 3 qubits)</span></div>
+<details><summary>full (size, syndrome weight): count census for S</summary><div class=wit>(1,2): 23
+(1,3): 7
+(1,4): 118
+(1,5): 12
+(1,6): 95
+(1,7): 1
+(2,2): 218
+(2,3): 34
+(2,4): 475
+(2,5): 79
+(2,6): 660
+(2,7): 84
+(2,8): 294
+(2,9): 8
+(2,10): 2
+(3,2): 645
+(3,3): 181
+(3,4): 2644
+(3,5): 582
+(3,6): 4677
+(3,7): 943
+(3,8): 4514
+(3,9): 686
+(3,10): 2066
+(3,11): 172
+(3,12): 410
+(3,13): 48
+(3,14): 30
+(3,15): 2</div></details>
+<div class=kv title="Euclidean support diameter of the stored distance witnesses in the verified layout, in units of the qubit spacing: how far the exhibited logicals spread, which governs the cost of using them (lattice surgery, logical measurement). An upper bound on the spread of the exhibited logicals only: the witnesses bound the logical weight from above and are not claimed minimal, so a tighter logical may exist."><b>witness diameter</b> P 1.7321 <span class=claimed>(Euclidean support diameter of the stored distance witnesses in the layout; an upper bound on the exhibited logicals&rsquo; spread, not a minimum over all logicals)</span></div>
+</section>
+<section class=blk><h3>Verified 2D layout</h3>
+<div class=kv style="color:var(--mut)">as measured by the verifier: every check drawn over the submitted coordinates; the interaction radius is the longest dashed pair</div>
+<div class=layoutfig><svg viewBox="0 0 448 613" role="img" class="lofig lo-dense" aria-label="verified 2D layout: 256 qubit sites and 147 checks"><polygon class="lo-chk lo-x" data-sites="17 19 21 23 24 25 26 27" points="350.0,358.6 374.0,358.6 398.0,358.6 422.0,358.6 422.0,317.0 398.0,317.0 386.0,337.8 362.0,337.8"/><polygon class="lo-chk lo-x" data-sites="16 17 18 19 48 49 52 53" points="338.0,337.8 362.0,337.8 374.0,317.0 398.0,317.0 410.0,296.2 386.0,296.2 350.0,275.4 338.0,296.2"/><polygon class="lo-chk lo-x" data-sites="32 33 34 35 50 51 54 55" points="278.0,275.4 302.0,275.4 326.0,275.4 338.0,254.6 350.0,233.8 326.0,233.8 290.0,213.1 278.0,233.8"/><polygon class="lo-chk lo-x" data-sites="0 1 2 3 8 9 12 13" points="266.0,379.3 302.0,400.1 326.0,400.1 338.0,379.3 314.0,337.8 302.0,358.6 266.0,337.8 278.0,358.6"/><polygon class="lo-chk lo-x" data-sites="4 5 6 7 10 11 14 15" points="254.0,358.6 290.0,379.3 314.0,379.3 326.0,358.6 326.0,317.0 302.0,317.0 290.0,337.8 254.0,317.0"/><polygon class="lo-chk lo-x" data-sites="1 3 5 7 16 17 20 21" points="290.0,379.3 302.0,400.1 350.0,400.1 350.0,358.6 362.0,337.8 338.0,337.8 290.0,337.8 302.0,358.6"/><polygon class="lo-chk lo-x" data-sites="12 13 14 15 24 25 28 29" points="314.0,379.3 326.0,400.1 338.0,379.3 362.0,379.3 374.0,358.6 386.0,337.8 350.0,317.0 326.0,358.6"/><polygon class="lo-chk lo-x" data-sites="8 10 12 14 25 27 29 31" points="338.0,379.3 362.0,379.3 386.0,379.3 374.0,358.6 398.0,358.6 326.0,317.0 314.0,337.8 326.0,358.6"/><polygon class="lo-chk lo-x" data-sites="16 18 20 22 28 29 30 31" points="350.0,400.1 362.0,379.3 374.0,400.1 386.0,379.3 410.0,337.8 374.0,317.0 350.0,317.0 338.0,337.8"/><polygon class="lo-chk lo-x" data-sites="2 3 6 7 34 35 38 39" points="278.0,358.6 290.0,337.8 302.0,358.6 302.0,317.0 302.0,275.4 290.0,296.2 278.0,275.4 278.0,317.0"/><polygon class="lo-chk lo-x" data-sites="33 35 37 39 40 41 42 43" points="242.0,296.2 278.0,317.0 278.0,275.4 290.0,254.6 302.0,233.8 278.0,233.8 254.0,233.8 266.0,254.6"/><polygon class="lo-chk lo-x" data-sites="8 9 10 11 40 42 44 46" points="254.0,317.0 266.0,337.8 314.0,337.8 326.0,317.0 314.0,296.2 290.0,254.6 254.0,275.4 242.0,296.2"/><polygon class="lo-chk lo-x" data-sites="32 34 36 38 44 45 46 47" points="254.0,275.4 266.0,296.2 290.0,296.2 314.0,296.2 302.0,275.4 314.0,254.6 290.0,213.1 242.0,254.6"/><polygon class="lo-chk lo-x" data-sites="36 37 38 39 52 53 54 55" points="266.0,296.2 290.0,296.2 278.0,317.0 338.0,296.2 350.0,275.4 326.0,275.4 338.0,254.6 266.0,254.6"/><polygon class="lo-chk lo-x" data-sites="49 51 53 55 56 57 58 59" points="350.0,275.4 374.0,275.4 410.0,296.2 410.0,254.6 398.0,233.8 374.0,233.8 350.0,233.8 338.0,254.6"/><polygon class="lo-chk lo-x" data-sites="24 26 28 30 57 59 61 63" points="350.0,317.0 386.0,337.8 410.0,337.8 422.0,317.0 410.0,254.6 398.0,275.4 374.0,275.4 362.0,296.2"/><polygon class="lo-chk lo-x" data-sites="40 41 44 45 58 59 62 63" points="314.0,296.2 362.0,296.2 374.0,275.4 362.0,254.6 374.0,233.8 302.0,233.8 314.0,254.6 290.0,254.6"/><polygon class="lo-chk lo-x" data-sites="48 50 52 54 60 61 62 63" points="326.0,275.4 338.0,296.2 362.0,296.2 386.0,296.2 398.0,275.4 386.0,254.6 362.0,254.6 326.0,233.8"/><polygon class="lo-chk lo-x" data-sites="17 19 21 23 24 25 26 27" points="350.0,358.6 374.0,358.6 398.0,358.6 422.0,358.6 422.0,317.0 398.0,317.0 386.0,337.8 362.0,337.8"/><polygon class="lo-chk lo-x" data-sites="16 17 18 19 48 49 52 53" points="338.0,337.8 362.0,337.8 374.0,317.0 398.0,317.0 410.0,296.2 386.0,296.2 350.0,275.4 338.0,296.2"/><polygon class="lo-chk lo-x" data-sites="32 33 34 35 50 51 54 55" points="278.0,275.4 302.0,275.4 326.0,275.4 338.0,254.6 350.0,233.8 326.0,233.8 290.0,213.1 278.0,233.8"/><polygon class="lo-chk lo-x" data-sites="0 1 2 3 8 9 12 13" points="266.0,379.3 302.0,400.1 326.0,400.1 338.0,379.3 314.0,337.8 302.0,358.6 266.0,337.8 278.0,358.6"/><polygon class="lo-chk lo-x" data-sites="4 5 6 7 10 11 14 15" points="254.0,358.6 290.0,379.3 314.0,379.3 326.0,358.6 326.0,317.0 302.0,317.0 290.0,337.8 254.0,317.0"/><polygon class="lo-chk lo-x" data-sites="1 3 5 7 16 17 20 21" points="290.0,379.3 302.0,400.1 350.0,400.1 350.0,358.6 362.0,337.8 338.0,337.8 290.0,337.8 302.0,358.6"/><polygon class="lo-chk lo-x" data-sites="12 13 14 15 24 25 28 29" points="314.0,379.3 326.0,400.1 338.0,379.3 362.0,379.3 374.0,358.6 386.0,337.8 350.0,317.0 326.0,358.6"/><polygon class="lo-chk lo-x" data-sites="8 10 12 14 25 27 29 31" points="338.0,379.3 362.0,379.3 386.0,379.3 374.0,358.6 398.0,358.6 326.0,317.0 314.0,337.8 326.0,358.6"/><polygon class="lo-chk lo-x" data-sites="16 18 20 22 28 29 30 31" points="350.0,400.1 362.0,379.3 374.0,400.1 386.0,379.3 410.0,337.8 374.0,317.0 350.0,317.0 338.0,337.8"/><polygon class="lo-chk lo-x" data-sites="2 3 6 7 34 35 38 39" points="278.0,358.6 290.0,337.8 302.0,358.6 302.0,317.0 302.0,275.4 290.0,296.2 278.0,275.4 278.0,317.0"/><polygon class="lo-chk lo-x" data-sites="33 35 37 39 40 41 42 43" points="242.0,296.2 278.0,317.0 278.0,275.4 290.0,254.6 302.0,233.8 278.0,233.8 254.0,233.8 266.0,254.6"/><polygon class="lo-chk lo-x" data-sites="8 9 10 11 40 42 44 46" points="254.0,317.0 266.0,337.8 314.0,337.8 326.0,317.0 314.0,296.2 290.0,254.6 254.0,275.4 242.0,296.2"/><polygon class="lo-chk lo-x" data-sites="32 34 36 38 44 45 46 47" points="254.0,275.4 266.0,296.2 290.0,296.2 314.0,296.2 302.0,275.4 314.0,254.6 290.0,213.1 242.0,254.6"/><polygon class="lo-chk lo-x" data-sites="36 37 38 39 52 53 54 55" points="266.0,296.2 290.0,296.2 278.0,317.0 338.0,296.2 350.0,275.4 326.0,275.4 338.0,254.6 266.0,254.6"/><polygon class="lo-chk lo-x" data-sites="49 51 53 55 56 57 58 59" points="350.0,275.4 374.0,275.4 410.0,296.2 410.0,254.6 398.0,233.8 374.0,233.8 350.0,233.8 338.0,254.6"/><polygon class="lo-chk lo-x" data-sites="24 26 28 30 57 59 61 63" points="350.0,317.0 386.0,337.8 410.0,337.8 422.0,317.0 410.0,254.6 398.0,275.4 374.0,275.4 362.0,296.2"/><polygon class="lo-chk lo-x" data-sites="40 41 44 45 58 59 62 63" points="314.0,296.2 362.0,296.2 374.0,275.4 362.0,254.6 374.0,233.8 302.0,233.8 314.0,254.6 290.0,254.6"/><polygon class="lo-chk lo-x" data-sites="48 50 52 54 60 61 62 63" points="326.0,275.4 338.0,296.2 362.0,296.2 386.0,296.2 398.0,275.4 386.0,254.6 362.0,254.6 326.0,233.8"/><polygon class="lo-chk lo-x" data-sites="81 83 85 87 88 89 90 91" points="134.0,358.6 158.0,358.6 182.0,358.6 206.0,358.6 206.0,317.0 182.0,317.0 170.0,337.8 146.0,337.8"/><polygon class="lo-chk lo-x" data-sites="80 81 82 83 112 113 116 117" points="122.0,337.8 146.0,337.8 158.0,317.0 182.0,317.0 194.0,296.2 170.0,296.2 134.0,275.4 122.0,296.2"/><polygon class="lo-chk lo-x" data-sites="96 97 98 99 114 115 118 119" points="62.0,275.4 86.0,275.4 110.0,275.4 122.0,254.6 134.0,233.8 110.0,233.8 74.0,213.1 62.0,233.8"/><polygon class="lo-chk lo-x" data-sites="64 65 66 67 72 73 76 77" points="50.0,379.3 86.0,400.1 110.0,400.1 122.0,379.3 98.0,337.8 86.0,358.6 50.0,337.8 62.0,358.6"/><polygon class="lo-chk lo-x" data-sites="68 69 70 71 74 75 78 79" points="38.0,358.6 74.0,379.3 98.0,379.3 110.0,358.6 110.0,317.0 86.0,317.0 74.0,337.8 38.0,317.0"/><polygon class="lo-chk lo-x" data-sites="65 67 69 71 80 81 84 85" points="74.0,379.3 86.0,400.1 134.0,400.1 134.0,358.6 146.0,337.8 122.0,337.8 74.0,337.8 86.0,358.6"/><polygon class="lo-chk lo-x" data-sites="76 77 78 79 88 89 92 93" points="98.0,379.3 110.0,400.1 122.0,379.3 146.0,379.3 158.0,358.6 170.0,337.8 134.0,317.0 110.0,358.6"/><polygon class="lo-chk lo-x" data-sites="72 74 76 78 89 91 93 95" points="122.0,379.3 146.0,379.3 170.0,379.3 158.0,358.6 182.0,358.6 110.0,317.0 98.0,337.8 110.0,358.6"/><polygon class="lo-chk lo-x" data-sites="80 82 84 86 92 93 94 95" points="134.0,400.1 146.0,379.3 158.0,400.1 170.0,379.3 194.0,337.8 158.0,317.0 134.0,317.0 122.0,337.8"/><polygon class="lo-chk lo-x" data-sites="66 67 70 71 98 99 102 103" points="62.0,358.6 74.0,337.8 86.0,358.6 86.0,317.0 86.0,275.4 74.0,296.2 62.0,275.4 62.0,317.0"/><polygon class="lo-chk lo-x" data-sites="97 99 101 103 104 105 106 107" points="26.0,296.2 62.0,317.0 62.0,275.4 74.0,254.6 86.0,233.8 62.0,233.8 38.0,233.8 50.0,254.6"/><polygon class="lo-chk lo-x" data-sites="72 73 74 75 104 106 108 110" points="38.0,317.0 50.0,337.8 98.0,337.8 110.0,317.0 98.0,296.2 74.0,254.6 38.0,275.4 26.0,296.2"/><polygon class="lo-chk lo-x" data-sites="96 98 100 102 108 109 110 111" points="38.0,275.4 50.0,296.2 74.0,296.2 98.0,296.2 86.0,275.4 98.0,254.6 74.0,213.1 26.0,254.6"/><polygon class="lo-chk lo-x" data-sites="100 101 102 103 116 117 118 119" points="50.0,296.2 74.0,296.2 62.0,317.0 122.0,296.2 134.0,275.4 110.0,275.4 122.0,254.6 50.0,254.6"/><polygon class="lo-chk lo-x" data-sites="113 115 117 119 120 121 122 123" points="134.0,275.4 158.0,275.4 194.0,296.2 194.0,254.6 182.0,233.8 158.0,233.8 134.0,233.8 122.0,254.6"/><polygon class="lo-chk lo-x" data-sites="88 90 92 94 121 123 125 127" points="134.0,317.0 170.0,337.8 194.0,337.8 206.0,317.0 194.0,254.6 182.0,275.4 158.0,275.4 146.0,296.2"/><polygon class="lo-chk lo-x" data-sites="104 105 108 109 122 123 126 127" points="98.0,296.2 146.0,296.2 158.0,275.4 146.0,254.6 158.0,233.8 86.0,233.8 98.0,254.6 74.0,254.6"/><polygon class="lo-chk lo-x" data-sites="112 114 116 118 124 125 126 127" points="110.0,275.4 122.0,296.2 146.0,296.2 170.0,296.2 182.0,275.4 170.0,254.6 146.0,254.6 110.0,233.8"/><polygon class="lo-chk lo-x" data-sites="81 83 85 87 88 89 90 91" points="134.0,358.6 158.0,358.6 182.0,358.6 206.0,358.6 206.0,317.0 182.0,317.0 170.0,337.8 146.0,337.8"/><polygon class="lo-chk lo-x" data-sites="80 81 82 83 112 113 116 117" points="122.0,337.8 146.0,337.8 158.0,317.0 182.0,317.0 194.0,296.2 170.0,296.2 134.0,275.4 122.0,296.2"/><polygon class="lo-chk lo-x" data-sites="96 97 98 99 114 115 118 119" points="62.0,275.4 86.0,275.4 110.0,275.4 122.0,254.6 134.0,233.8 110.0,233.8 74.0,213.1 62.0,233.8"/><polygon class="lo-chk lo-x" data-sites="64 65 66 67 72 73 76 77" points="50.0,379.3 86.0,400.1 110.0,400.1 122.0,379.3 98.0,337.8 86.0,358.6 50.0,337.8 62.0,358.6"/><polygon class="lo-chk lo-x" data-sites="68 69 70 71 74 75 78 79" points="38.0,358.6 74.0,379.3 98.0,379.3 110.0,358.6 110.0,317.0 86.0,317.0 74.0,337.8 38.0,317.0"/><polygon class="lo-chk lo-x" data-sites="65 67 69 71 80 81 84 85" points="74.0,379.3 86.0,400.1 134.0,400.1 134.0,358.6 146.0,337.8 122.0,337.8 74.0,337.8 86.0,358.6"/><polygon class="lo-chk lo-x" data-sites="76 77 78 79 88 89 92 93" points="98.0,379.3 110.0,400.1 122.0,379.3 146.0,379.3 158.0,358.6 170.0,337.8 134.0,317.0 110.0,358.6"/><polygon class="lo-chk lo-x" data-sites="72 74 76 78 89 91 93 95" points="122.0,379.3 146.0,379.3 170.0,379.3 158.0,358.6 182.0,358.6 110.0,317.0 98.0,337.8 110.0,358.6"/><polygon class="lo-chk lo-x" data-sites="80 82 84 86 92 93 94 95" points="134.0,400.1 146.0,379.3 158.0,400.1 170.0,379.3 194.0,337.8 158.0,317.0 134.0,317.0 122.0,337.8"/><polygon class="lo-chk lo-x" data-sites="66 67 70 71 98 99 102 103" points="62.0,358.6 74.0,337.8 86.0,358.6 86.0,317.0 86.0,275.4 74.0,296.2 62.0,275.4 62.0,317.0"/><polygon class="lo-chk lo-x" data-sites="97 99 101 103 104 105 106 107" points="26.0,296.2 62.0,317.0 62.0,275.4 74.0,254.6 86.0,233.8 62.0,233.8 38.0,233.8 50.0,254.6"/><polygon class="lo-chk lo-x" data-sites="72 73 74 75 104 106 108 110" points="38.0,317.0 50.0,337.8 98.0,337.8 110.0,317.0 98.0,296.2 74.0,254.6 38.0,275.4 26.0,296.2"/><polygon class="lo-chk lo-x" data-sites="96 98 100 102 108 109 110 111" points="38.0,275.4 50.0,296.2 74.0,296.2 98.0,296.2 86.0,275.4 98.0,254.6 74.0,213.1 26.0,254.6"/><polygon class="lo-chk lo-x" data-sites="100 101 102 103 116 117 118 119" points="50.0,296.2 74.0,296.2 62.0,317.0 122.0,296.2 134.0,275.4 110.0,275.4 122.0,254.6 50.0,254.6"/><polygon class="lo-chk lo-x" data-sites="113 115 117 119 120 121 122 123" points="134.0,275.4 158.0,275.4 194.0,296.2 194.0,254.6 182.0,233.8 158.0,233.8 134.0,233.8 122.0,254.6"/><polygon class="lo-chk lo-x" data-sites="88 90 92 94 121 123 125 127" points="134.0,317.0 170.0,337.8 194.0,337.8 206.0,317.0 194.0,254.6 182.0,275.4 158.0,275.4 146.0,296.2"/><polygon class="lo-chk lo-x" data-sites="104 105 108 109 122 123 126 127" points="98.0,296.2 146.0,296.2 158.0,275.4 146.0,254.6 158.0,233.8 86.0,233.8 98.0,254.6 74.0,254.6"/><polygon class="lo-chk lo-x" data-sites="112 114 116 118 124 125 126 127" points="110.0,275.4 122.0,296.2 146.0,296.2 170.0,296.2 182.0,275.4 170.0,254.6 146.0,254.6 110.0,233.8"/><polygon class="lo-chk lo-x" data-sites="145 147 149 151 152 153 154 155" points="170.0,171.5 194.0,171.5 218.0,171.5 242.0,171.5 242.0,129.9 218.0,129.9 206.0,150.7 182.0,150.7"/><polygon class="lo-chk lo-x" data-sites="144 145 146 147 176 177 180 181" points="158.0,150.7 182.0,150.7 194.0,129.9 218.0,129.9 230.0,109.1 206.0,109.1 170.0,88.4 158.0,109.1"/><polygon class="lo-chk lo-x" data-sites="160 161 162 163 178 179 182 183" points="98.0,88.4 122.0,88.4 146.0,88.4 158.0,67.6 170.0,46.8 146.0,46.8 110.0,26.0 98.0,46.8"/><polygon class="lo-chk lo-x" data-sites="128 129 130 131 136 137 140 141" points="86.0,192.3 122.0,213.1 146.0,213.1 158.0,192.3 134.0,150.7 122.0,171.5 86.0,150.7 98.0,171.5"/><polygon class="lo-chk lo-x" data-sites="132 133 134 135 138 139 142 143" points="74.0,171.5 110.0,192.3 134.0,192.3 146.0,171.5 146.0,129.9 122.0,129.9 110.0,150.7 74.0,129.9"/><polygon class="lo-chk lo-x" data-sites="129 131 133 135 144 145 148 149" points="110.0,192.3 122.0,213.1 170.0,213.1 170.0,171.5 182.0,150.7 158.0,150.7 110.0,150.7 122.0,171.5"/><polygon class="lo-chk lo-x" data-sites="140 141 142 143 152 153 156 157" points="134.0,192.3 158.0,192.3 146.0,213.1 182.0,192.3 194.0,171.5 206.0,150.7 170.0,129.9 146.0,171.5"/><polygon class="lo-chk lo-x" data-sites="136 138 140 142 153 155 157 159" points="158.0,192.3 182.0,192.3 206.0,192.3 194.0,171.5 218.0,171.5 146.0,129.9 134.0,150.7 146.0,171.5"/><polygon class="lo-chk lo-x" data-sites="144 146 148 150 156 157 158 159" points="170.0,213.1 182.0,192.3 194.0,213.1 206.0,192.3 230.0,150.7 194.0,129.9 170.0,129.9 158.0,150.7"/><polygon class="lo-chk lo-x" data-sites="130 131 134 135 162 163 166 167" points="98.0,171.5 110.0,150.7 122.0,171.5 122.0,129.9 122.0,88.4 110.0,109.1 98.0,88.4 98.0,129.9"/><polygon class="lo-chk lo-x" data-sites="161 163 165 167 168 169 170 171" points="62.0,109.1 98.0,129.9 98.0,88.4 110.0,67.6 122.0,46.8 98.0,46.8 74.0,46.8 86.0,67.6"/><polygon class="lo-chk lo-x" data-sites="136 137 138 139 168 170 172 174" points="74.0,129.9 86.0,150.7 134.0,150.7 146.0,129.9 134.0,109.1 110.0,67.6 74.0,88.4 62.0,109.1"/><polygon class="lo-chk lo-x" data-sites="160 162 164 166 172 173 174 175" points="74.0,88.4 86.0,109.1 110.0,109.1 134.0,109.1 122.0,88.4 134.0,67.6 110.0,26.0 62.0,67.6"/><polygon class="lo-chk lo-x" data-sites="164 165 166 167 180 181 182 183" points="86.0,109.1 110.0,109.1 98.0,129.9 158.0,109.1 170.0,88.4 146.0,88.4 158.0,67.6 86.0,67.6"/><polygon class="lo-chk lo-x" data-sites="177 179 181 183 184 185 186 187" points="170.0,88.4 194.0,88.4 230.0,109.1 230.0,67.6 218.0,46.8 194.0,46.8 170.0,46.8 158.0,67.6"/><polygon class="lo-chk lo-x" data-sites="152 154 156 158 185 187 189 191" points="170.0,129.9 206.0,150.7 230.0,150.7 242.0,129.9 230.0,67.6 218.0,88.4 194.0,88.4 182.0,109.1"/><polygon class="lo-chk lo-x" data-sites="168 169 172 173 186 187 190 191" points="134.0,109.1 182.0,109.1 194.0,88.4 182.0,67.6 194.0,46.8 122.0,46.8 134.0,67.6 110.0,67.6"/><polygon class="lo-chk lo-x" data-sites="176 178 180 182 188 189 190 191" points="146.0,88.4 158.0,109.1 182.0,109.1 206.0,109.1 218.0,88.4 206.0,67.6 182.0,67.6 146.0,46.8"/><polygon class="lo-chk lo-x" data-sites="145 147 149 151 152 153 154 155" points="170.0,171.5 194.0,171.5 218.0,171.5 242.0,171.5 242.0,129.9 218.0,129.9 206.0,150.7 182.0,150.7"/><polygon class="lo-chk lo-x" data-sites="144 145 146 147 176 177 180 181" points="158.0,150.7 182.0,150.7 194.0,129.9 218.0,129.9 230.0,109.1 206.0,109.1 170.0,88.4 158.0,109.1"/><polygon class="lo-chk lo-x" data-sites="160 161 162 163 178 179 182 183" points="98.0,88.4 122.0,88.4 146.0,88.4 158.0,67.6 170.0,46.8 146.0,46.8 110.0,26.0 98.0,46.8"/><polygon class="lo-chk lo-x" data-sites="128 129 130 131 136 137 140 141" points="86.0,192.3 122.0,213.1 146.0,213.1 158.0,192.3 134.0,150.7 122.0,171.5 86.0,150.7 98.0,171.5"/><polygon class="lo-chk lo-x" data-sites="132 133 134 135 138 139 142 143" points="74.0,171.5 110.0,192.3 134.0,192.3 146.0,171.5 146.0,129.9 122.0,129.9 110.0,150.7 74.0,129.9"/><polygon class="lo-chk lo-x" data-sites="129 131 133 135 144 145 148 149" points="110.0,192.3 122.0,213.1 170.0,213.1 170.0,171.5 182.0,150.7 158.0,150.7 110.0,150.7 122.0,171.5"/><polygon class="lo-chk lo-x" data-sites="140 141 142 143 152 153 156 157" points="134.0,192.3 158.0,192.3 146.0,213.1 182.0,192.3 194.0,171.5 206.0,150.7 170.0,129.9 146.0,171.5"/><polygon class="lo-chk lo-x" data-sites="136 138 140 142 153 155 157 159" points="158.0,192.3 182.0,192.3 206.0,192.3 194.0,171.5 218.0,171.5 146.0,129.9 134.0,150.7 146.0,171.5"/><polygon class="lo-chk lo-x" data-sites="144 146 148 150 156 157 158 159" points="170.0,213.1 182.0,192.3 194.0,213.1 206.0,192.3 230.0,150.7 194.0,129.9 170.0,129.9 158.0,150.7"/><polygon class="lo-chk lo-x" data-sites="130 131 134 135 162 163 166 167" points="98.0,171.5 110.0,150.7 122.0,171.5 122.0,129.9 122.0,88.4 110.0,109.1 98.0,88.4 98.0,129.9"/><polygon class="lo-chk lo-x" data-sites="161 163 165 167 168 169 170 171" points="62.0,109.1 98.0,129.9 98.0,88.4 110.0,67.6 122.0,46.8 98.0,46.8 74.0,46.8 86.0,67.6"/><polygon class="lo-chk lo-x" data-sites="136 137 138 139 168 170 172 174" points="74.0,129.9 86.0,150.7 134.0,150.7 146.0,129.9 134.0,109.1 110.0,67.6 74.0,88.4 62.0,109.1"/><polygon class="lo-chk lo-x" data-sites="160 162 164 166 172 173 174 175" points="74.0,88.4 86.0,109.1 110.0,109.1 134.0,109.1 122.0,88.4 134.0,67.6 110.0,26.0 62.0,67.6"/><polygon class="lo-chk lo-x" data-sites="164 165 166 167 180 181 182 183" points="86.0,109.1 110.0,109.1 98.0,129.9 158.0,109.1 170.0,88.4 146.0,88.4 158.0,67.6 86.0,67.6"/><polygon class="lo-chk lo-x" data-sites="177 179 181 183 184 185 186 187" points="170.0,88.4 194.0,88.4 230.0,109.1 230.0,67.6 218.0,46.8 194.0,46.8 170.0,46.8 158.0,67.6"/><polygon class="lo-chk lo-x" data-sites="152 154 156 158 185 187 189 191" points="170.0,129.9 206.0,150.7 230.0,150.7 242.0,129.9 230.0,67.6 218.0,88.4 194.0,88.4 182.0,109.1"/><polygon class="lo-chk lo-x" data-sites="168 169 172 173 186 187 190 191" points="134.0,109.1 182.0,109.1 194.0,88.4 182.0,67.6 194.0,46.8 122.0,46.8 134.0,67.6 110.0,67.6"/><polygon class="lo-chk lo-x" data-sites="176 178 180 182 188 189 190 191" points="146.0,88.4 158.0,109.1 182.0,109.1 206.0,109.1 218.0,88.4 206.0,67.6 182.0,67.6 146.0,46.8"/><polygon class="lo-chk lo-x" data-sites="209 211 213 215 216 217 218 219" points="242.0,545.6 266.0,545.6 290.0,545.6 314.0,545.6 314.0,504.0 290.0,504.0 278.0,524.8 254.0,524.8"/><polygon class="lo-chk lo-x" data-sites="208 209 210 211 240 241 244 245" points="230.0,524.8 254.0,524.8 266.0,504.0 290.0,504.0 302.0,483.3 278.0,483.3 242.0,462.5 230.0,483.3"/><polygon class="lo-chk lo-x" data-sites="224 225 226 227 242 243 246 247" points="170.0,462.5 194.0,462.5 218.0,462.5 230.0,441.7 242.0,420.9 218.0,420.9 182.0,400.1 170.0,420.9"/><polygon class="lo-chk lo-x" data-sites="192 193 194 195 200 201 204 205" points="158.0,566.4 194.0,587.2 218.0,587.2 230.0,566.4 206.0,524.8 194.0,545.6 158.0,524.8 170.0,545.6"/><polygon class="lo-chk lo-x" data-sites="196 197 198 199 202 203 206 207" points="146.0,545.6 182.0,566.4 206.0,566.4 218.0,545.6 218.0,504.0 194.0,504.0 182.0,524.8 146.0,504.0"/><polygon class="lo-chk lo-x" data-sites="193 195 197 199 208 209 212 213" points="182.0,566.4 194.0,587.2 242.0,587.2 242.0,545.6 254.0,524.8 230.0,524.8 182.0,524.8 194.0,545.6"/><polygon class="lo-chk lo-x" data-sites="204 205 206 207 216 217 220 221" points="206.0,566.4 230.0,566.4 218.0,587.2 254.0,566.4 266.0,545.6 278.0,524.8 242.0,504.0 218.0,545.6"/><polygon class="lo-chk lo-x" data-sites="200 202 204 206 217 219 221 223" points="230.0,566.4 254.0,566.4 278.0,566.4 266.0,545.6 290.0,545.6 218.0,504.0 206.0,524.8 218.0,545.6"/><polygon class="lo-chk lo-x" data-sites="208 210 212 214 220 221 222 223" points="242.0,587.2 254.0,566.4 266.0,587.2 278.0,566.4 302.0,524.8 266.0,504.0 242.0,504.0 230.0,524.8"/><polygon class="lo-chk lo-x" data-sites="194 195 198 199 226 227 230 231" points="170.0,545.6 182.0,524.8 194.0,545.6 194.0,504.0 194.0,462.5 182.0,483.3 170.0,462.5 170.0,504.0"/><polygon class="lo-chk lo-x" data-sites="225 227 229 231 232 233 234 235" points="134.0,483.3 170.0,504.0 170.0,462.5 182.0,441.7 194.0,420.9 170.0,420.9 146.0,420.9 158.0,441.7"/><polygon class="lo-chk lo-x" data-sites="200 201 202 203 232 234 236 238" points="146.0,504.0 158.0,524.8 206.0,524.8 218.0,504.0 206.0,483.3 182.0,441.7 146.0,462.5 134.0,483.3"/><polygon class="lo-chk lo-x" data-sites="224 226 228 230 236 237 238 239" points="146.0,462.5 158.0,483.3 182.0,483.3 206.0,483.3 194.0,462.5 206.0,441.7 182.0,400.1 134.0,441.7"/><polygon class="lo-chk lo-x" data-sites="228 229 230 231 244 245 246 247" points="158.0,483.3 182.0,483.3 170.0,504.0 230.0,483.3 242.0,462.5 218.0,462.5 230.0,441.7 158.0,441.7"/><polygon class="lo-chk lo-x" data-sites="241 243 245 247 248 249 250 251" points="242.0,462.5 266.0,462.5 302.0,483.3 302.0,441.7 290.0,420.9 266.0,420.9 242.0,420.9 230.0,441.7"/><polygon class="lo-chk lo-x" data-sites="216 218 220 222 249 251 253 255" points="242.0,504.0 278.0,524.8 302.0,524.8 314.0,504.0 302.0,441.7 290.0,462.5 266.0,462.5 254.0,483.3"/><polygon class="lo-chk lo-x" data-sites="232 233 236 237 250 251 254 255" points="206.0,483.3 254.0,483.3 266.0,462.5 254.0,441.7 266.0,420.9 194.0,420.9 206.0,441.7 182.0,441.7"/><polygon class="lo-chk lo-x" data-sites="240 242 244 246 252 253 254 255" points="218.0,462.5 230.0,483.3 254.0,483.3 278.0,483.3 290.0,462.5 278.0,441.7 254.0,441.7 218.0,420.9"/><polygon class="lo-chk lo-x" data-sites="209 211 213 215 216 217 218 219" points="242.0,545.6 266.0,545.6 290.0,545.6 314.0,545.6 314.0,504.0 290.0,504.0 278.0,524.8 254.0,524.8"/><polygon class="lo-chk lo-x" data-sites="208 209 210 211 240 241 244 245" points="230.0,524.8 254.0,524.8 266.0,504.0 290.0,504.0 302.0,483.3 278.0,483.3 242.0,462.5 230.0,483.3"/><polygon class="lo-chk lo-x" data-sites="224 225 226 227 242 243 246 247" points="170.0,462.5 194.0,462.5 218.0,462.5 230.0,441.7 242.0,420.9 218.0,420.9 182.0,400.1 170.0,420.9"/><polygon class="lo-chk lo-x" data-sites="192 193 194 195 200 201 204 205" points="158.0,566.4 194.0,587.2 218.0,587.2 230.0,566.4 206.0,524.8 194.0,545.6 158.0,524.8 170.0,545.6"/><polygon class="lo-chk lo-x" data-sites="196 197 198 199 202 203 206 207" points="146.0,545.6 182.0,566.4 206.0,566.4 218.0,545.6 218.0,504.0 194.0,504.0 182.0,524.8 146.0,504.0"/><polygon class="lo-chk lo-x" data-sites="193 195 197 199 208 209 212 213" points="182.0,566.4 194.0,587.2 242.0,587.2 242.0,545.6 254.0,524.8 230.0,524.8 182.0,524.8 194.0,545.6"/><polygon class="lo-chk lo-x" data-sites="204 205 206 207 216 217 220 221" points="206.0,566.4 230.0,566.4 218.0,587.2 254.0,566.4 266.0,545.6 278.0,524.8 242.0,504.0 218.0,545.6"/><polygon class="lo-chk lo-x" data-sites="200 202 204 206 217 219 221 223" points="230.0,566.4 254.0,566.4 278.0,566.4 266.0,545.6 290.0,545.6 218.0,504.0 206.0,524.8 218.0,545.6"/><polygon class="lo-chk lo-x" data-sites="208 210 212 214 220 221 222 223" points="242.0,587.2 254.0,566.4 266.0,587.2 278.0,566.4 302.0,524.8 266.0,504.0 242.0,504.0 230.0,524.8"/><polygon class="lo-chk lo-x" data-sites="194 195 198 199 226 227 230 231" points="170.0,545.6 182.0,524.8 194.0,545.6 194.0,504.0 194.0,462.5 182.0,483.3 170.0,462.5 170.0,504.0"/><polygon class="lo-chk lo-x" data-sites="225 227 229 231 232 233 234 235" points="134.0,483.3 170.0,504.0 170.0,462.5 182.0,441.7 194.0,420.9 170.0,420.9 146.0,420.9 158.0,441.7"/><polygon class="lo-chk lo-x" data-sites="200 201 202 203 232 234 236 238" points="146.0,504.0 158.0,524.8 206.0,524.8 218.0,504.0 206.0,483.3 182.0,441.7 146.0,462.5 134.0,483.3"/><polygon class="lo-chk lo-x" data-sites="224 226 228 230 236 237 238 239" points="146.0,462.5 158.0,483.3 182.0,483.3 206.0,483.3 194.0,462.5 206.0,441.7 182.0,400.1 134.0,441.7"/><polygon class="lo-chk lo-x" data-sites="228 229 230 231 244 245 246 247" points="158.0,483.3 182.0,483.3 170.0,504.0 230.0,483.3 242.0,462.5 218.0,462.5 230.0,441.7 158.0,441.7"/><polygon class="lo-chk lo-x" data-sites="241 243 245 247 248 249 250 251" points="242.0,462.5 266.0,462.5 302.0,483.3 302.0,441.7 290.0,420.9 266.0,420.9 242.0,420.9 230.0,441.7"/><polygon class="lo-chk lo-x" data-sites="216 218 220 222 249 251 253 255" points="242.0,504.0 278.0,524.8 302.0,524.8 314.0,504.0 302.0,441.7 290.0,462.5 266.0,462.5 254.0,483.3"/><polygon class="lo-chk lo-x" data-sites="232 233 236 237 250 251 254 255" points="206.0,483.3 254.0,483.3 266.0,462.5 254.0,441.7 266.0,420.9 194.0,420.9 206.0,441.7 182.0,441.7"/><polygon class="lo-chk lo-x" data-sites="240 242 244 246 252 253 254 255" points="218.0,462.5 230.0,483.3 254.0,483.3 278.0,483.3 290.0,462.5 278.0,441.7 254.0,441.7 218.0,420.9"/><polygon class="lo-chk lo-x" data-sites="42 43 46 47 120 121 124 125" points="182.0,275.4 242.0,296.2 254.0,275.4 242.0,254.6 254.0,233.8 182.0,233.8 194.0,254.6 170.0,254.6"/><polygon class="lo-chk lo-x" data-sites="32 33 43 47 150 151 155 159" points="194.0,213.1 242.0,254.6 254.0,233.8 278.0,233.8 290.0,213.1 242.0,171.5 218.0,171.5 206.0,192.3"/><polygon class="lo-chk lo-x" data-sites="0 1 2 3 248 250 252 254" points="266.0,420.9 254.0,441.7 278.0,441.7 290.0,420.9 302.0,400.1 302.0,358.6 278.0,358.6 266.0,379.3"/><circle class=lo-q data-s="0" cx="266.0" cy="379.3" r="2.6"/><circle class=lo-q data-s="1" cx="302.0" cy="400.1" r="2.6"/><circle class=lo-q data-s="2" cx="278.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="3" cx="302.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="4" cx="254.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="5" cx="290.0" cy="379.3" r="2.6"/><circle class=lo-q data-s="6" cx="302.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="7" cx="290.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="8" cx="314.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="9" cx="266.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="10" cx="326.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="11" cx="254.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="12" cx="338.0" cy="379.3" r="2.6"/><circle class=lo-q data-s="13" cx="326.0" cy="400.1" r="2.6"/><circle class=lo-q data-s="14" cx="326.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="15" cx="314.0" cy="379.3" r="2.6"/><circle class=lo-q data-s="16" cx="338.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="17" cx="362.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="18" cx="374.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="19" cx="398.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="20" cx="350.0" cy="400.1" r="2.6"/><circle class=lo-q data-s="21" cx="350.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="22" cx="374.0" cy="400.1" r="2.6"/><circle class=lo-q data-s="23" cx="422.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="24" cx="386.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="25" cx="374.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="26" cx="422.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="27" cx="398.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="28" cx="350.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="29" cx="362.0" cy="379.3" r="2.6"/><circle class=lo-q data-s="30" cx="410.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="31" cx="386.0" cy="379.3" r="2.6"/><circle class=lo-q data-s="32" cx="290.0" cy="213.1" r="2.6"/><circle class=lo-q data-s="33" cx="278.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="34" cx="302.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="35" cx="278.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="36" cx="266.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="37" cx="266.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="38" cx="290.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="39" cx="278.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="40" cx="290.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="41" cx="302.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="42" cx="242.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="43" cx="254.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="44" cx="314.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="45" cx="314.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="46" cx="254.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="47" cx="242.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="48" cx="386.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="49" cx="410.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="50" cx="326.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="51" cx="350.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="52" cx="338.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="53" cx="350.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="54" cx="326.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="55" cx="338.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="56" cx="398.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="57" cx="410.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="58" cx="374.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="59" cx="374.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="60" cx="386.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="61" cx="398.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="62" cx="362.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="63" cx="362.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="64" cx="50.0" cy="379.3" r="2.6"/><circle class=lo-q data-s="65" cx="86.0" cy="400.1" r="2.6"/><circle class=lo-q data-s="66" cx="62.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="67" cx="86.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="68" cx="38.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="69" cx="74.0" cy="379.3" r="2.6"/><circle class=lo-q data-s="70" cx="86.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="71" cx="74.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="72" cx="98.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="73" cx="50.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="74" cx="110.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="75" cx="38.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="76" cx="122.0" cy="379.3" r="2.6"/><circle class=lo-q data-s="77" cx="110.0" cy="400.1" r="2.6"/><circle class=lo-q data-s="78" cx="110.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="79" cx="98.0" cy="379.3" r="2.6"/><circle class=lo-q data-s="80" cx="122.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="81" cx="146.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="82" cx="158.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="83" cx="182.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="84" cx="134.0" cy="400.1" r="2.6"/><circle class=lo-q data-s="85" cx="134.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="86" cx="158.0" cy="400.1" r="2.6"/><circle class=lo-q data-s="87" cx="206.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="88" cx="170.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="89" cx="158.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="90" cx="206.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="91" cx="182.0" cy="358.6" r="2.6"/><circle class=lo-q data-s="92" cx="134.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="93" cx="146.0" cy="379.3" r="2.6"/><circle class=lo-q data-s="94" cx="194.0" cy="337.8" r="2.6"/><circle class=lo-q data-s="95" cx="170.0" cy="379.3" r="2.6"/><circle class=lo-q data-s="96" cx="74.0" cy="213.1" r="2.6"/><circle class=lo-q data-s="97" cx="62.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="98" cx="86.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="99" cx="62.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="100" cx="50.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="101" cx="50.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="102" cx="74.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="103" cx="62.0" cy="317.0" r="2.6"/><circle class=lo-q data-s="104" cx="74.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="105" cx="86.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="106" cx="26.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="107" cx="38.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="108" cx="98.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="109" cx="98.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="110" cx="38.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="111" cx="26.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="112" cx="170.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="113" cx="194.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="114" cx="110.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="115" cx="134.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="116" cx="122.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="117" cx="134.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="118" cx="110.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="119" cx="122.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="120" cx="182.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="121" cx="194.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="122" cx="158.0" cy="233.8" r="2.6"/><circle class=lo-q data-s="123" cx="158.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="124" cx="170.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="125" cx="182.0" cy="275.4" r="2.6"/><circle class=lo-q data-s="126" cx="146.0" cy="254.6" r="2.6"/><circle class=lo-q data-s="127" cx="146.0" cy="296.2" r="2.6"/><circle class=lo-q data-s="128" cx="86.0" cy="192.3" r="2.6"/><circle class=lo-q data-s="129" cx="122.0" cy="213.1" r="2.6"/><circle class=lo-q data-s="130" cx="98.0" cy="171.5" r="2.6"/><circle class=lo-q data-s="131" cx="122.0" cy="171.5" r="2.6"/><circle class=lo-q data-s="132" cx="74.0" cy="171.5" r="2.6"/><circle class=lo-q data-s="133" cx="110.0" cy="192.3" r="2.6"/><circle class=lo-q data-s="134" cx="122.0" cy="129.9" r="2.6"/><circle class=lo-q data-s="135" cx="110.0" cy="150.7" r="2.6"/><circle class=lo-q data-s="136" cx="134.0" cy="150.7" r="2.6"/><circle class=lo-q data-s="137" cx="86.0" cy="150.7" r="2.6"/><circle class=lo-q data-s="138" cx="146.0" cy="129.9" r="2.6"/><circle class=lo-q data-s="139" cx="74.0" cy="129.9" r="2.6"/><circle class=lo-q data-s="140" cx="158.0" cy="192.3" r="2.6"/><circle class=lo-q data-s="141" cx="146.0" cy="213.1" r="2.6"/><circle class=lo-q data-s="142" cx="146.0" cy="171.5" r="2.6"/><circle class=lo-q data-s="143" cx="134.0" cy="192.3" r="2.6"/><circle class=lo-q data-s="144" cx="158.0" cy="150.7" r="2.6"/><circle class=lo-q data-s="145" cx="182.0" cy="150.7" r="2.6"/><circle class=lo-q data-s="146" cx="194.0" cy="129.9" r="2.6"/><circle class=lo-q data-s="147" cx="218.0" cy="129.9" r="2.6"/><circle class=lo-q data-s="148" cx="170.0" cy="213.1" r="2.6"/><circle class=lo-q data-s="149" cx="170.0" cy="171.5" r="2.6"/><circle class=lo-q data-s="150" cx="194.0" cy="213.1" r="2.6"/><circle class=lo-q data-s="151" cx="242.0" cy="171.5" r="2.6"/><circle class=lo-q data-s="152" cx="206.0" cy="150.7" r="2.6"/><circle class=lo-q data-s="153" cx="194.0" cy="171.5" r="2.6"/><circle class=lo-q data-s="154" cx="242.0" cy="129.9" r="2.6"/><circle class=lo-q data-s="155" cx="218.0" cy="171.5" r="2.6"/><circle class=lo-q data-s="156" cx="170.0" cy="129.9" r="2.6"/><circle class=lo-q data-s="157" cx="182.0" cy="192.3" r="2.6"/><circle class=lo-q data-s="158" cx="230.0" cy="150.7" r="2.6"/><circle class=lo-q data-s="159" cx="206.0" cy="192.3" r="2.6"/><circle class=lo-q data-s="160" cx="110.0" cy="26.0" r="2.6"/><circle class=lo-q data-s="161" cx="98.0" cy="46.8" r="2.6"/><circle class=lo-q data-s="162" cx="122.0" cy="88.4" r="2.6"/><circle class=lo-q data-s="163" cx="98.0" cy="88.4" r="2.6"/><circle class=lo-q data-s="164" cx="86.0" cy="109.1" r="2.6"/><circle class=lo-q data-s="165" cx="86.0" cy="67.6" r="2.6"/><circle class=lo-q data-s="166" cx="110.0" cy="109.1" r="2.6"/><circle class=lo-q data-s="167" cx="98.0" cy="129.9" r="2.6"/><circle class=lo-q data-s="168" cx="110.0" cy="67.6" r="2.6"/><circle class=lo-q data-s="169" cx="122.0" cy="46.8" r="2.6"/><circle class=lo-q data-s="170" cx="62.0" cy="109.1" r="2.6"/><circle class=lo-q data-s="171" cx="74.0" cy="46.8" r="2.6"/><circle class=lo-q data-s="172" cx="134.0" cy="109.1" r="2.6"/><circle class=lo-q data-s="173" cx="134.0" cy="67.6" r="2.6"/><circle class=lo-q data-s="174" cx="74.0" cy="88.4" r="2.6"/><circle class=lo-q data-s="175" cx="62.0" cy="67.6" r="2.6"/><circle class=lo-q data-s="176" cx="206.0" cy="109.1" r="2.6"/><circle class=lo-q data-s="177" cx="230.0" cy="109.1" r="2.6"/><circle class=lo-q data-s="178" cx="146.0" cy="46.8" r="2.6"/><circle class=lo-q data-s="179" cx="170.0" cy="46.8" r="2.6"/><circle class=lo-q data-s="180" cx="158.0" cy="109.1" r="2.6"/><circle class=lo-q data-s="181" cx="170.0" cy="88.4" r="2.6"/><circle class=lo-q data-s="182" cx="146.0" cy="88.4" r="2.6"/><circle class=lo-q data-s="183" cx="158.0" cy="67.6" r="2.6"/><circle class=lo-q data-s="184" cx="218.0" cy="46.8" r="2.6"/><circle class=lo-q data-s="185" cx="230.0" cy="67.6" r="2.6"/><circle class=lo-q data-s="186" cx="194.0" cy="46.8" r="2.6"/><circle class=lo-q data-s="187" cx="194.0" cy="88.4" r="2.6"/><circle class=lo-q data-s="188" cx="206.0" cy="67.6" r="2.6"/><circle class=lo-q data-s="189" cx="218.0" cy="88.4" r="2.6"/><circle class=lo-q data-s="190" cx="182.0" cy="67.6" r="2.6"/><circle class=lo-q data-s="191" cx="182.0" cy="109.1" r="2.6"/><circle class=lo-q data-s="192" cx="158.0" cy="566.4" r="2.6"/><circle class=lo-q data-s="193" cx="194.0" cy="587.2" r="2.6"/><circle class=lo-q data-s="194" cx="170.0" cy="545.6" r="2.6"/><circle class=lo-q data-s="195" cx="194.0" cy="545.6" r="2.6"/><circle class=lo-q data-s="196" cx="146.0" cy="545.6" r="2.6"/><circle class=lo-q data-s="197" cx="182.0" cy="566.4" r="2.6"/><circle class=lo-q data-s="198" cx="194.0" cy="504.0" r="2.6"/><circle class=lo-q data-s="199" cx="182.0" cy="524.8" r="2.6"/><circle class=lo-q data-s="200" cx="206.0" cy="524.8" r="2.6"/><circle class=lo-q data-s="201" cx="158.0" cy="524.8" r="2.6"/><circle class=lo-q data-s="202" cx="218.0" cy="504.0" r="2.6"/><circle class=lo-q data-s="203" cx="146.0" cy="504.0" r="2.6"/><circle class=lo-q data-s="204" cx="230.0" cy="566.4" r="2.6"/><circle class=lo-q data-s="205" cx="218.0" cy="587.2" r="2.6"/><circle class=lo-q data-s="206" cx="218.0" cy="545.6" r="2.6"/><circle class=lo-q data-s="207" cx="206.0" cy="566.4" r="2.6"/><circle class=lo-q data-s="208" cx="230.0" cy="524.8" r="2.6"/><circle class=lo-q data-s="209" cx="254.0" cy="524.8" r="2.6"/><circle class=lo-q data-s="210" cx="266.0" cy="504.0" r="2.6"/><circle class=lo-q data-s="211" cx="290.0" cy="504.0" r="2.6"/><circle class=lo-q data-s="212" cx="242.0" cy="587.2" r="2.6"/><circle class=lo-q data-s="213" cx="242.0" cy="545.6" r="2.6"/><circle class=lo-q data-s="214" cx="266.0" cy="587.2" r="2.6"/><circle class=lo-q data-s="215" cx="314.0" cy="545.6" r="2.6"/><circle class=lo-q data-s="216" cx="278.0" cy="524.8" r="2.6"/><circle class=lo-q data-s="217" cx="266.0" cy="545.6" r="2.6"/><circle class=lo-q data-s="218" cx="314.0" cy="504.0" r="2.6"/><circle class=lo-q data-s="219" cx="290.0" cy="545.6" r="2.6"/><circle class=lo-q data-s="220" cx="242.0" cy="504.0" r="2.6"/><circle class=lo-q data-s="221" cx="254.0" cy="566.4" r="2.6"/><circle class=lo-q data-s="222" cx="302.0" cy="524.8" r="2.6"/><circle class=lo-q data-s="223" cx="278.0" cy="566.4" r="2.6"/><circle class=lo-q data-s="224" cx="182.0" cy="400.1" r="2.6"/><circle class=lo-q data-s="225" cx="170.0" cy="420.9" r="2.6"/><circle class=lo-q data-s="226" cx="194.0" cy="462.5" r="2.6"/><circle class=lo-q data-s="227" cx="170.0" cy="462.5" r="2.6"/><circle class=lo-q data-s="228" cx="158.0" cy="483.3" r="2.6"/><circle class=lo-q data-s="229" cx="158.0" cy="441.7" r="2.6"/><circle class=lo-q data-s="230" cx="182.0" cy="483.3" r="2.6"/><circle class=lo-q data-s="231" cx="170.0" cy="504.0" r="2.6"/><circle class=lo-q data-s="232" cx="182.0" cy="441.7" r="2.6"/><circle class=lo-q data-s="233" cx="194.0" cy="420.9" r="2.6"/><circle class=lo-q data-s="234" cx="134.0" cy="483.3" r="2.6"/><circle class=lo-q data-s="235" cx="146.0" cy="420.9" r="2.6"/><circle class=lo-q data-s="236" cx="206.0" cy="483.3" r="2.6"/><circle class=lo-q data-s="237" cx="206.0" cy="441.7" r="2.6"/><circle class=lo-q data-s="238" cx="146.0" cy="462.5" r="2.6"/><circle class=lo-q data-s="239" cx="134.0" cy="441.7" r="2.6"/><circle class=lo-q data-s="240" cx="278.0" cy="483.3" r="2.6"/><circle class=lo-q data-s="241" cx="302.0" cy="483.3" r="2.6"/><circle class=lo-q data-s="242" cx="218.0" cy="420.9" r="2.6"/><circle class=lo-q data-s="243" cx="242.0" cy="420.9" r="2.6"/><circle class=lo-q data-s="244" cx="230.0" cy="483.3" r="2.6"/><circle class=lo-q data-s="245" cx="242.0" cy="462.5" r="2.6"/><circle class=lo-q data-s="246" cx="218.0" cy="462.5" r="2.6"/><circle class=lo-q data-s="247" cx="230.0" cy="441.7" r="2.6"/><circle class=lo-q data-s="248" cx="290.0" cy="420.9" r="2.6"/><circle class=lo-q data-s="249" cx="302.0" cy="441.7" r="2.6"/><circle class=lo-q data-s="250" cx="266.0" cy="420.9" r="2.6"/><circle class=lo-q data-s="251" cx="266.0" cy="462.5" r="2.6"/><circle class=lo-q data-s="252" cx="278.0" cy="441.7" r="2.6"/><circle class=lo-q data-s="253" cx="290.0" cy="462.5" r="2.6"/><circle class=lo-q data-s="254" cx="254.0" cy="441.7" r="2.6"/><circle class=lo-q data-s="255" cx="254.0" cy="483.3" r="2.6"/><line class=lo-r x1="290.0" y1="213.1" x2="194.0" y2="213.1"/><text class=lo-rt x="232.0" y="205.1" text-anchor="end">r = 4</text></svg><div class=lolegend><span><span class=sw style="background:#36006c"></span>stabilizer generator (qubit support)</span><span><span class=dt></span>qubit site (256)</span><span>dashed: the pair setting the interaction radius</span><span>hover a check to isolate its qubits; click to pin &mdash; repeated clicks cycle through overlapping checks; click empty space to release</span></div></div>
+<div class=kv><b>routing cost</b> 188 nearest-neighbor SWAPs per round in total, at most 3 for one check <span class=claimed>(heuristic: MST lower bound on the layout, with one lattice step = the minimum qubit spacing 1; not a rank)</span></div>
+</section>
+<section class=blk><h3>Construction &amp; provenance</h3>
+<div class=kv><b>authors</b> <a href="https://github.com/bargainlandz-code">@bargainlandz-code</a> and Sami Hani Badaoui and Sarah Ellen Mary Vaughan</div>
+<div class=kv><b>provenance</b> submitted through the challenge</div>
+<div class=kv><b>novelty</b> novelty not audited</div>
+<div class=kv><b>construction</b> Four translated copies of the public [[64,28,4]] paired cube-face CSS parent by @22valeriy. Add three commuting logical parity checks on a star, with central Pauli axes X, Z, Y and leaf axis X. The central three-axis obstruction precludes local Clifford CSS equivalence. Exact distance preserved by stabilizer extension; explicit weight-four witness.</div>
+<div class=kv><b>model</b> <span class=modelmark></span>GPT-6.2 <span class=claimed>(claimed, not verified)</span></div>
+<div class=kv><b>builds on</b> https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/64-28-4.json, https://qecchallenge.com/codes/64-28-4.html</div>
+<div class=kv><b>notes</b> Parent construction and geometry credited to @22valeriy. Derived code; no claim of literature novelty. Local mathematical verification only; official validator, deduplication and distance certification pending.</div>
+<div class=kv><b>family</b> other <span class=claimed>(a tag, not a ranking)</span></div>
+<div class=kv><b>locality</b> 2D-local single <span class=claimed>(computed from the layout)</span></div>
+<div class=kv><b>weight class</b> weight ≤ 8 <span class=claimed>(computed)</span></div>
+</section>
+<section class=blk><h3>How this code was found</h3><div class=kv style="color:var(--mut)">the research note submitted with this code &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/256-109-4.md">raw markdown</a> &middot; <a href="../research-log.html">all notes</a></div><div class=notebody><h3>[[256,109,4]] — three-axis coupled cube-face stabilizer code</h3>
+<p>Authors: @bargainlandz-code (Sami Hani Badaoui and Sarah Ellen Mary Vaughan, Sydney, Australia).</p>
+<h4>Direction &amp; hypothesis</h4>
+<p>The target is the single-layer 2D-local general stabilizer operational-efficiency frontier at check weight at most eight. The public paired cube-face CSS parent [[64,28,4]] and its geometry are credited to @22valeriy (<code>codes/64-28-4.json</code>). We investigate whether coupling translated copies by logical parity constraints can preserve distance four and weight eight while producing a connected stabilizer group that is not locally Clifford-equivalent to CSS. No literature novelty is claimed.</p>
+<h4>What was searched</h4>
+<p>The selected construction retains the 18 independent binary parent check supports in each of four 64-qubit blocks, with pure X and pure Z rows on each support (144 rows total). Three independent commuting parity checks join the central block to the other three blocks. In the submitted global qubit numbering the additional rows have (X support, Z support): ([42,43,46,47,120,121,124,125], []), ([150,151,155,159], [32,33,43,47]), and ([0,1,2,3,248,250,252,254], [0,1,2,3]). Thus the central logical axes are X, Z, Y respectively, and each leaf axis is X. Each component is a weight-four parent logical. The archived construction records the selected configuration, not an exhaustive search of all couplings.</p>
+<h4>Evidence trail</h4>
+<p>The parent check matrix H is self-orthogonal and has rank 18. Four independent CSS blocks have rank 144; the three independent glue rows raise the rank to 147, giving k=109. Symplectic commutation and connectedness were verified. Every generator has Pauli weight eight. In integer triangular coordinates (a,b), with physical coordinates (a/2,b*sqrt(3)/2), the block translations relative to the first copy are (0,0), (-18,0), (-15,9), and (-9,-9). Exact squared-distance checks establish minimum site spacing 1, maximum interaction radius 4, and one qubit per site on one layer.</p>
+<p>Distance proof: the 64 columns of H are nonzero and distinct, and no three distinct columns sum to zero. Hence no nonzero binary vector of weight at most three lies in ker H. Any nonidentity Pauli supported on at most three qubits has a nonzero X or Z component in at least one block and fails at least one retained parent check. The additional checks cannot enlarge the normalizer. A separate syndrome hashing audit covers all 74,909,568 nonidentity Pauli errors of weights one through three, with zero zero-syndrome errors. The X operator on [120,121,124,125] commutes with the full stabilizer and is not in its row span. This establishes mathematical distance four. The repository distance tier remains upper_bound pending its accepted exact certificate.</p>
+<p>Non-CSS proof: if local Cliffords converted the stabilizer group to CSS, conjugating the projection onto its pure X part back to the original basis would give a sitewise trace-one linear endomorphism preserving the stabilizer subspace S. On site i its binary matrix can be written [[a_i,b_i],[c_i,1+a_i]]. Require the image of every stabilizer generator to be symplectically orthogonal to every vector in a basis of the normalizer S^perp. This is a necessary linear system over GF(2) in 3*256=768 variables. Independent integer-bitset elimination found an inconsistent equation after examining 53,475 equations (rank 764 before contradiction). Consequently there is no such endomorphism and no local Clifford transformation making the group CSS. This argument does not assume a common Clifford at all sites.</p>
+<p>The repository candidate validator passed with fingerprint ffc1cfa56b74020e and signature f119d2dcbe509145. Its 8000 RIS trials (seed 1584631583) found no lighter logical; exact-duplicate and WL-equivalence screening were clear. It reported board advancement in the weight-8 x local-2d-single stabilizer cell. The separate distance gate passed (seed 142723856; orbit-fold x12 at 10000 plus standard, 12740 reported trials, 58-second cap). The repository verifier at base 1bb823081 passed all 23 checks, including non-CSS under any local Clifford, the layout checks, and 8000 RIS trials (seed 280214606). The trivial-bound tool minted a basic lower-bound certificate; it is not an exact distance-four certificate.</p>
+<p>The operational efficiency is 109*4^2/256 = 6.8125. This is 3.9505% above the displayed single-layer 2D-local weight-at-most-eight stabilizer benchmark of 6.5536 (<code>codes/625-4-32.json</code>) in the retrieved board snapshot. It is not a claim of current first place or a geometric-efficiency crown.</p>
+<h4>Dead ends</h4>
+<p>The three couplings consume three logical qubits compared with four independent parent copies. The earlier private candidate [[64,27,4]] is superseded numerically (6.75 versus 6.8125); it is not a separate submission in this PR. No exhaustive optimality claim or circuit-level performance claim is made.</p>
+<h4>Tools</h4>
+<p>GPT-6.2, Python standard-library integer GF(2) elimination, exact lattice distance checks, syndrome hashing, and repository validation tools. No aggregate CPU-hour or search-size figure is claimed.</p>
+<h4>Reproduction</h4>
+<p>Use the checks and coordinates in <code>codes/256-109-4.json</code>. The first 36 rows are the pure X and Z parent checks (18 of each); the next three sets of 36 rows are the corresponding copies with qubit indices offset by 64, 128 and 192. Append the three parity checks listed above. Compare to the credited parent, check commutation, compute rank and verify the supplied weight-four witness. To replay the distance proof, form H from the first 18 X rows and check nonzero distinct columns and absence of a zero sum of three distinct columns. To independently check all errors of weight at most three, compute syndromes of the three nonidentity Pauli operators at each site and hash them; test XORs of distinct-site pairs against single-site syndromes at a third site. To reproduce the non-CSS obstruction, use binary symplectic coordinates (x,z), compute a basis of S^perp and impose &lt;T(s),t&gt;=0 for each generator s and normalizer basis vector t with the local trace-one maps specified above; eliminate the resulting affine linear system over GF(2). The submitted matrices suffice for these checks, without access to private search implementations. Replay the repository validation tools using the recorded seeds.</p></div></section>
+<section class=blk><h3>Stabilizer generators</h3>
+<div class=kv><b>generators</b> 147 (max weight 8; 2 mixed X/Z) <span class=claimed>(one binary symplectic matrix S = (A | B); generator i is X on A_i and Z on B_i, Y where both)</span></div>
+<details><summary>generators (147, sparse Pauli support on 256 qubits)</summary><div class=wit>X17 X19 X21 X23 X24 X25 X26 X27
+X16 X17 X18 X19 X48 X49 X52 X53
+X32 X33 X34 X35 X50 X51 X54 X55
+X0 X1 X2 X3 X8 X9 X12 X13
+X4 X5 X6 X7 X10 X11 X14 X15
+X1 X3 X5 X7 X16 X17 X20 X21
+X12 X13 X14 X15 X24 X25 X28 X29
+X8 X10 X12 X14 X25 X27 X29 X31
+X16 X18 X20 X22 X28 X29 X30 X31
+X2 X3 X6 X7 X34 X35 X38 X39
+X33 X35 X37 X39 X40 X41 X42 X43
+X8 X9 X10 X11 X40 X42 X44 X46
+X32 X34 X36 X38 X44 X45 X46 X47
+X36 X37 X38 X39 X52 X53 X54 X55
+X49 X51 X53 X55 X56 X57 X58 X59
+X24 X26 X28 X30 X57 X59 X61 X63
+X40 X41 X44 X45 X58 X59 X62 X63
+X48 X50 X52 X54 X60 X61 X62 X63
+Z17 Z19 Z21 Z23 Z24 Z25 Z26 Z27
+Z16 Z17 Z18 Z19 Z48 Z49 Z52 Z53
+Z32 Z33 Z34 Z35 Z50 Z51 Z54 Z55
+Z0 Z1 Z2 Z3 Z8 Z9 Z12 Z13
+Z4 Z5 Z6 Z7 Z10 Z11 Z14 Z15
+Z1 Z3 Z5 Z7 Z16 Z17 Z20 Z21
+Z12 Z13 Z14 Z15 Z24 Z25 Z28 Z29
+Z8 Z10 Z12 Z14 Z25 Z27 Z29 Z31
+Z16 Z18 Z20 Z22 Z28 Z29 Z30 Z31
+Z2 Z3 Z6 Z7 Z34 Z35 Z38 Z39
+Z33 Z35 Z37 Z39 Z40 Z41 Z42 Z43
+Z8 Z9 Z10 Z11 Z40 Z42 Z44 Z46
+Z32 Z34 Z36 Z38 Z44 Z45 Z46 Z47
+Z36 Z37 Z38 Z39 Z52 Z53 Z54 Z55
+Z49 Z51 Z53 Z55 Z56 Z57 Z58 Z59
+Z24 Z26 Z28 Z30 Z57 Z59 Z61 Z63
+Z40 Z41 Z44 Z45 Z58 Z59 Z62 Z63
+Z48 Z50 Z52 Z54 Z60 Z61 Z62 Z63
+X81 X83 X85 X87 X88 X89 X90 X91
+X80 X81 X82 X83 X112 X113 X116 X117
+X96 X97 X98 X99 X114 X115 X118 X119
+X64 X65 X66 X67 X72 X73 X76 X77
+X68 X69 X70 X71 X74 X75 X78 X79
+X65 X67 X69 X71 X80 X81 X84 X85
+X76 X77 X78 X79 X88 X89 X92 X93
+X72 X74 X76 X78 X89 X91 X93 X95
+X80 X82 X84 X86 X92 X93 X94 X95
+X66 X67 X70 X71 X98 X99 X102 X103
+X97 X99 X101 X103 X104 X105 X106 X107
+X72 X73 X74 X75 X104 X106 X108 X110
+X96 X98 X100 X102 X108 X109 X110 X111
+X100 X101 X102 X103 X116 X117 X118 X119
+X113 X115 X117 X119 X120 X121 X122 X123
+X88 X90 X92 X94 X121 X123 X125 X127
+X104 X105 X108 X109 X122 X123 X126 X127
+X112 X114 X116 X118 X124 X125 X126 X127
+Z81 Z83 Z85 Z87 Z88 Z89 Z90 Z91
+Z80 Z81 Z82 Z83 Z112 Z113 Z116 Z117
+Z96 Z97 Z98 Z99 Z114 Z115 Z118 Z119
+Z64 Z65 Z66 Z67 Z72 Z73 Z76 Z77
+Z68 Z69 Z70 Z71 Z74 Z75 Z78 Z79
+Z65 Z67 Z69 Z71 Z80 Z81 Z84 Z85
+Z76 Z77 Z78 Z79 Z88 Z89 Z92 Z93
+Z72 Z74 Z76 Z78 Z89 Z91 Z93 Z95
+Z80 Z82 Z84 Z86 Z92 Z93 Z94 Z95
+Z66 Z67 Z70 Z71 Z98 Z99 Z102 Z103
+Z97 Z99 Z101 Z103 Z104 Z105 Z106 Z107
+Z72 Z73 Z74 Z75 Z104 Z106 Z108 Z110
+Z96 Z98 Z100 Z102 Z108 Z109 Z110 Z111
+Z100 Z101 Z102 Z103 Z116 Z117 Z118 Z119
+Z113 Z115 Z117 Z119 Z120 Z121 Z122 Z123
+Z88 Z90 Z92 Z94 Z121 Z123 Z125 Z127
+Z104 Z105 Z108 Z109 Z122 Z123 Z126 Z127
+Z112 Z114 Z116 Z118 Z124 Z125 Z126 Z127
+X145 X147 X149 X151 X152 X153 X154 X155
+X144 X145 X146 X147 X176 X177 X180 X181
+X160 X161 X162 X163 X178 X179 X182 X183
+X128 X129 X130 X131 X136 X137 X140 X141
+X132 X133 X134 X135 X138 X139 X142 X143
+X129 X131 X133 X135 X144 X145 X148 X149
+X140 X141 X142 X143 X152 X153 X156 X157
+X136 X138 X140 X142 X153 X155 X157 X159
+X144 X146 X148 X150 X156 X157 X158 X159
+X130 X131 X134 X135 X162 X163 X166 X167
+X161 X163 X165 X167 X168 X169 X170 X171
+X136 X137 X138 X139 X168 X170 X172 X174
+X160 X162 X164 X166 X172 X173 X174 X175
+X164 X165 X166 X167 X180 X181 X182 X183
+X177 X179 X181 X183 X184 X185 X186 X187
+X152 X154 X156 X158 X185 X187 X189 X191
+X168 X169 X172 X173 X186 X187 X190 X191
+X176 X178 X180 X182 X188 X189 X190 X191
+Z145 Z147 Z149 Z151 Z152 Z153 Z154 Z155
+Z144 Z145 Z146 Z147 Z176 Z177 Z180 Z181
+Z160 Z161 Z162 Z163 Z178 Z179 Z182 Z183
+Z128 Z129 Z130 Z131 Z136 Z137 Z140 Z141
+Z132 Z133 Z134 Z135 Z138 Z139 Z142 Z143
+Z129 Z131 Z133 Z135 Z144 Z145 Z148 Z149
+Z140 Z141 Z142 Z143 Z152 Z153 Z156 Z157
+Z136 Z138 Z140 Z142 Z153 Z155 Z157 Z159
+Z144 Z146 Z148 Z150 Z156 Z157 Z158 Z159
+Z130 Z131 Z134 Z135 Z162 Z163 Z166 Z167
+Z161 Z163 Z165 Z167 Z168 Z169 Z170 Z171
+Z136 Z137 Z138 Z139 Z168 Z170 Z172 Z174
+Z160 Z162 Z164 Z166 Z172 Z173 Z174 Z175
+Z164 Z165 Z166 Z167 Z180 Z181 Z182 Z183
+Z177 Z179 Z181 Z183 Z184 Z185 Z186 Z187
+Z152 Z154 Z156 Z158 Z185 Z187 Z189 Z191
+Z168 Z169 Z172 Z173 Z186 Z187 Z190 Z191
+Z176 Z178 Z180 Z182 Z188 Z189 Z190 Z191
+X209 X211 X213 X215 X216 X217 X218 X219
+X208 X209 X210 X211 X240 X241 X244 X245
+X224 X225 X226 X227 X242 X243 X246 X247
+X192 X193 X194 X195 X200 X201 X204 X205
+X196 X197 X198 X199 X202 X203 X206 X207
+X193 X195 X197 X199 X208 X209 X212 X213
+X204 X205 X206 X207 X216 X217 X220 X221
+X200 X202 X204 X206 X217 X219 X221 X223
+X208 X210 X212 X214 X220 X221 X222 X223
+X194 X195 X198 X199 X226 X227 X230 X231
+X225 X227 X229 X231 X232 X233 X234 X235
+X200 X201 X202 X203 X232 X234 X236 X238
+X224 X226 X228 X230 X236 X237 X238 X239
+X228 X229 X230 X231 X244 X245 X246 X247
+X241 X243 X245 X247 X248 X249 X250 X251
+X216 X218 X220 X222 X249 X251 X253 X255
+X232 X233 X236 X237 X250 X251 X254 X255
+X240 X242 X244 X246 X252 X253 X254 X255
+Z209 Z211 Z213 Z215 Z216 Z217 Z218 Z219
+Z208 Z209 Z210 Z211 Z240 Z241 Z244 Z245
+Z224 Z225 Z226 Z227 Z242 Z243 Z246 Z247
+Z192 Z193 Z194 Z195 Z200 Z201 Z204 Z205
+Z196 Z197 Z198 Z199 Z202 Z203 Z206 Z207
+Z193 Z195 Z197 Z199 Z208 Z209 Z212 Z213
+Z204 Z205 Z206 Z207 Z216 Z217 Z220 Z221
+Z200 Z202 Z204 Z206 Z217 Z219 Z221 Z223
+Z208 Z210 Z212 Z214 Z220 Z221 Z222 Z223
+Z194 Z195 Z198 Z199 Z226 Z227 Z230 Z231
+Z225 Z227 Z229 Z231 Z232 Z233 Z234 Z235
+Z200 Z201 Z202 Z203 Z232 Z234 Z236 Z238
+Z224 Z226 Z228 Z230 Z236 Z237 Z238 Z239
+Z228 Z229 Z230 Z231 Z244 Z245 Z246 Z247
+Z241 Z243 Z245 Z247 Z248 Z249 Z250 Z251
+Z216 Z218 Z220 Z222 Z249 Z251 Z253 Z255
+Z232 Z233 Z236 Z237 Z250 Z251 Z254 Z255
+Z240 Z242 Z244 Z246 Z252 Z253 Z254 Z255
+X42 X43 X46 X47 X120 X121 X124 X125
+Z32 Z33 Z43 Z47 X150 X151 X155 X159
+Y0 Y1 Y2 Y3 X248 X250 X252 X254</div></details>
+<details><summary>symplectic rows (A | B) (147, sparse supports)</summary><div class=wit>X: [17, 19, 21, 23, 24, 25, 26, 27]  Z: []
+X: [16, 17, 18, 19, 48, 49, 52, 53]  Z: []
+X: [32, 33, 34, 35, 50, 51, 54, 55]  Z: []
+X: [0, 1, 2, 3, 8, 9, 12, 13]  Z: []
+X: [4, 5, 6, 7, 10, 11, 14, 15]  Z: []
+X: [1, 3, 5, 7, 16, 17, 20, 21]  Z: []
+X: [12, 13, 14, 15, 24, 25, 28, 29]  Z: []
+X: [8, 10, 12, 14, 25, 27, 29, 31]  Z: []
+X: [16, 18, 20, 22, 28, 29, 30, 31]  Z: []
+X: [2, 3, 6, 7, 34, 35, 38, 39]  Z: []
+X: [33, 35, 37, 39, 40, 41, 42, 43]  Z: []
+X: [8, 9, 10, 11, 40, 42, 44, 46]  Z: []
+X: [32, 34, 36, 38, 44, 45, 46, 47]  Z: []
+X: [36, 37, 38, 39, 52, 53, 54, 55]  Z: []
+X: [49, 51, 53, 55, 56, 57, 58, 59]  Z: []
+X: [24, 26, 28, 30, 57, 59, 61, 63]  Z: []
+X: [40, 41, 44, 45, 58, 59, 62, 63]  Z: []
+X: [48, 50, 52, 54, 60, 61, 62, 63]  Z: []
+X: []  Z: [17, 19, 21, 23, 24, 25, 26, 27]
+X: []  Z: [16, 17, 18, 19, 48, 49, 52, 53]
+X: []  Z: [32, 33, 34, 35, 50, 51, 54, 55]
+X: []  Z: [0, 1, 2, 3, 8, 9, 12, 13]
+X: []  Z: [4, 5, 6, 7, 10, 11, 14, 15]
+X: []  Z: [1, 3, 5, 7, 16, 17, 20, 21]
+X: []  Z: [12, 13, 14, 15, 24, 25, 28, 29]
+X: []  Z: [8, 10, 12, 14, 25, 27, 29, 31]
+X: []  Z: [16, 18, 20, 22, 28, 29, 30, 31]
+X: []  Z: [2, 3, 6, 7, 34, 35, 38, 39]
+X: []  Z: [33, 35, 37, 39, 40, 41, 42, 43]
+X: []  Z: [8, 9, 10, 11, 40, 42, 44, 46]
+X: []  Z: [32, 34, 36, 38, 44, 45, 46, 47]
+X: []  Z: [36, 37, 38, 39, 52, 53, 54, 55]
+X: []  Z: [49, 51, 53, 55, 56, 57, 58, 59]
+X: []  Z: [24, 26, 28, 30, 57, 59, 61, 63]
+X: []  Z: [40, 41, 44, 45, 58, 59, 62, 63]
+X: []  Z: [48, 50, 52, 54, 60, 61, 62, 63]
+X: [81, 83, 85, 87, 88, 89, 90, 91]  Z: []
+X: [80, 81, 82, 83, 112, 113, 116, 117]  Z: []
+X: [96, 97, 98, 99, 114, 115, 118, 119]  Z: []
+X: [64, 65, 66, 67, 72, 73, 76, 77]  Z: []
+X: [68, 69, 70, 71, 74, 75, 78, 79]  Z: []
+X: [65, 67, 69, 71, 80, 81, 84, 85]  Z: []
+X: [76, 77, 78, 79, 88, 89, 92, 93]  Z: []
+X: [72, 74, 76, 78, 89, 91, 93, 95]  Z: []
+X: [80, 82, 84, 86, 92, 93, 94, 95]  Z: []
+X: [66, 67, 70, 71, 98, 99, 102, 103]  Z: []
+X: [97, 99, 101, 103, 104, 105, 106, 107]  Z: []
+X: [72, 73, 74, 75, 104, 106, 108, 110]  Z: []
+X: [96, 98, 100, 102, 108, 109, 110, 111]  Z: []
+X: [100, 101, 102, 103, 116, 117, 118, 119]  Z: []
+X: [113, 115, 117, 119, 120, 121, 122, 123]  Z: []
+X: [88, 90, 92, 94, 121, 123, 125, 127]  Z: []
+X: [104, 105, 108, 109, 122, 123, 126, 127]  Z: []
+X: [112, 114, 116, 118, 124, 125, 126, 127]  Z: []
+X: []  Z: [81, 83, 85, 87, 88, 89, 90, 91]
+X: []  Z: [80, 81, 82, 83, 112, 113, 116, 117]
+X: []  Z: [96, 97, 98, 99, 114, 115, 118, 119]
+X: []  Z: [64, 65, 66, 67, 72, 73, 76, 77]
+X: []  Z: [68, 69, 70, 71, 74, 75, 78, 79]
+X: []  Z: [65, 67, 69, 71, 80, 81, 84, 85]
+X: []  Z: [76, 77, 78, 79, 88, 89, 92, 93]
+X: []  Z: [72, 74, 76, 78, 89, 91, 93, 95]
+X: []  Z: [80, 82, 84, 86, 92, 93, 94, 95]
+X: []  Z: [66, 67, 70, 71, 98, 99, 102, 103]
+X: []  Z: [97, 99, 101, 103, 104, 105, 106, 107]
+X: []  Z: [72, 73, 74, 75, 104, 106, 108, 110]
+X: []  Z: [96, 98, 100, 102, 108, 109, 110, 111]
+X: []  Z: [100, 101, 102, 103, 116, 117, 118, 119]
+X: []  Z: [113, 115, 117, 119, 120, 121, 122, 123]
+X: []  Z: [88, 90, 92, 94, 121, 123, 125, 127]
+X: []  Z: [104, 105, 108, 109, 122, 123, 126, 127]
+X: []  Z: [112, 114, 116, 118, 124, 125, 126, 127]
+X: [145, 147, 149, 151, 152, 153, 154, 155]  Z: []
+X: [144, 145, 146, 147, 176, 177, 180, 181]  Z: []
+X: [160, 161, 162, 163, 178, 179, 182, 183]  Z: []
+X: [128, 129, 130, 131, 136, 137, 140, 141]  Z: []
+X: [132, 133, 134, 135, 138, 139, 142, 143]  Z: []
+X: [129, 131, 133, 135, 144, 145, 148, 149]  Z: []
+X: [140, 141, 142, 143, 152, 153, 156, 157]  Z: []
+X: [136, 138, 140, 142, 153, 155, 157, 159]  Z: []
+X: [144, 146, 148, 150, 156, 157, 158, 159]  Z: []
+X: [130, 131, 134, 135, 162, 163, 166, 167]  Z: []
+X: [161, 163, 165, 167, 168, 169, 170, 171]  Z: []
+X: [136, 137, 138, 139, 168, 170, 172, 174]  Z: []
+X: [160, 162, 164, 166, 172, 173, 174, 175]  Z: []
+X: [164, 165, 166, 167, 180, 181, 182, 183]  Z: []
+X: [177, 179, 181, 183, 184, 185, 186, 187]  Z: []
+X: [152, 154, 156, 158, 185, 187, 189, 191]  Z: []
+X: [168, 169, 172, 173, 186, 187, 190, 191]  Z: []
+X: [176, 178, 180, 182, 188, 189, 190, 191]  Z: []
+X: []  Z: [145, 147, 149, 151, 152, 153, 154, 155]
+X: []  Z: [144, 145, 146, 147, 176, 177, 180, 181]
+X: []  Z: [160, 161, 162, 163, 178, 179, 182, 183]
+X: []  Z: [128, 129, 130, 131, 136, 137, 140, 141]
+X: []  Z: [132, 133, 134, 135, 138, 139, 142, 143]
+X: []  Z: [129, 131, 133, 135, 144, 145, 148, 149]
+X: []  Z: [140, 141, 142, 143, 152, 153, 156, 157]
+X: []  Z: [136, 138, 140, 142, 153, 155, 157, 159]
+X: []  Z: [144, 146, 148, 150, 156, 157, 158, 159]
+X: []  Z: [130, 131, 134, 135, 162, 163, 166, 167]
+X: []  Z: [161, 163, 165, 167, 168, 169, 170, 171]
+X: []  Z: [136, 137, 138, 139, 168, 170, 172, 174]
+X: []  Z: [160, 162, 164, 166, 172, 173, 174, 175]
+X: []  Z: [164, 165, 166, 167, 180, 181, 182, 183]
+X: []  Z: [177, 179, 181, 183, 184, 185, 186, 187]
+X: []  Z: [152, 154, 156, 158, 185, 187, 189, 191]
+X: []  Z: [168, 169, 172, 173, 186, 187, 190, 191]
+X: []  Z: [176, 178, 180, 182, 188, 189, 190, 191]
+X: [209, 211, 213, 215, 216, 217, 218, 219]  Z: []
+X: [208, 209, 210, 211, 240, 241, 244, 245]  Z: []
+X: [224, 225, 226, 227, 242, 243, 246, 247]  Z: []
+X: [192, 193, 194, 195, 200, 201, 204, 205]  Z: []
+X: [196, 197, 198, 199, 202, 203, 206, 207]  Z: []
+X: [193, 195, 197, 199, 208, 209, 212, 213]  Z: []
+X: [204, 205, 206, 207, 216, 217, 220, 221]  Z: []
+X: [200, 202, 204, 206, 217, 219, 221, 223]  Z: []
+X: [208, 210, 212, 214, 220, 221, 222, 223]  Z: []
+X: [194, 195, 198, 199, 226, 227, 230, 231]  Z: []
+X: [225, 227, 229, 231, 232, 233, 234, 235]  Z: []
+X: [200, 201, 202, 203, 232, 234, 236, 238]  Z: []
+X: [224, 226, 228, 230, 236, 237, 238, 239]  Z: []
+X: [228, 229, 230, 231, 244, 245, 246, 247]  Z: []
+X: [241, 243, 245, 247, 248, 249, 250, 251]  Z: []
+X: [216, 218, 220, 222, 249, 251, 253, 255]  Z: []
+X: [232, 233, 236, 237, 250, 251, 254, 255]  Z: []
+X: [240, 242, 244, 246, 252, 253, 254, 255]  Z: []
+X: []  Z: [209, 211, 213, 215, 216, 217, 218, 219]
+X: []  Z: [208, 209, 210, 211, 240, 241, 244, 245]
+X: []  Z: [224, 225, 226, 227, 242, 243, 246, 247]
+X: []  Z: [192, 193, 194, 195, 200, 201, 204, 205]
+X: []  Z: [196, 197, 198, 199, 202, 203, 206, 207]
+X: []  Z: [193, 195, 197, 199, 208, 209, 212, 213]
+X: []  Z: [204, 205, 206, 207, 216, 217, 220, 221]
+X: []  Z: [200, 202, 204, 206, 217, 219, 221, 223]
+X: []  Z: [208, 210, 212, 214, 220, 221, 222, 223]
+X: []  Z: [194, 195, 198, 199, 226, 227, 230, 231]
+X: []  Z: [225, 227, 229, 231, 232, 233, 234, 235]
+X: []  Z: [200, 201, 202, 203, 232, 234, 236, 238]
+X: []  Z: [224, 226, 228, 230, 236, 237, 238, 239]
+X: []  Z: [228, 229, 230, 231, 244, 245, 246, 247]
+X: []  Z: [241, 243, 245, 247, 248, 249, 250, 251]
+X: []  Z: [216, 218, 220, 222, 249, 251, 253, 255]
+X: []  Z: [232, 233, 236, 237, 250, 251, 254, 255]
+X: []  Z: [240, 242, 244, 246, 252, 253, 254, 255]
+X: [42, 43, 46, 47, 120, 121, 124, 125]  Z: []
+X: [150, 151, 155, 159]  Z: [32, 33, 43, 47]
+X: [0, 1, 2, 3, 248, 250, 252, 254]  Z: [0, 1, 2, 3]</div></details>
+<div class=kv style="margin-top:10px"><b>Code ID</b> <code>256-109-4</code> &middot; <a href="256-109-4.json" download title="the verified submission, served by this site">download JSON</a> &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/256-109-4.json">raw on GitHub</a></div>
+</section>
+<script>document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(b.dataset.copy);const o=b.innerHTML;plausible('Result Link Copied');b.innerHTML='\u2713';b.title='link copied';setTimeout(()=>{b.innerHTML=o;b.title='Copy link';},1400);}));document.querySelectorAll('.lofig').forEach(svg=>{const dots={};svg.querySelectorAll('[data-s]').forEach(d=>{(dots[d.dataset.s]=dots[d.dataset.s]||[]).push(d);});let pin=null;const clear=()=>{svg.classList.remove('lo-hover');svg.querySelectorAll('.lo-cur,.lo-mem').forEach(e=>e.classList.remove('lo-cur','lo-mem'));};const show=el=>{clear();svg.classList.add('lo-hover');el.classList.add('lo-cur');el.dataset.sites.split(' ').forEach(s=>(dots[s]||[]).forEach(d=>d.classList.add('lo-mem')));};svg.querySelectorAll('.lo-chk').forEach(el=>{el.addEventListener('mouseenter',()=>{if(!pin)show(el);});el.addEventListener('mouseleave',()=>{if(!pin)clear();});el.addEventListener('click',e=>{e.stopPropagation();const stack=document.elementsFromPoint(e.clientX,e.clientY).filter(x=>x.classList&&x.classList.contains('lo-chk')&&svg.contains(x));if(!stack.length)return;const i=pin?stack.indexOf(pin):-1;pin=stack[(i+1)%stack.length];show(pin);});});svg.addEventListener('click',()=>{if(pin){pin=null;clear();}});});</script>
+</div></body></html>

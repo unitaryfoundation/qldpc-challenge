@@ -560,6 +560,13 @@ border:1px solid var(--ln);border-radius:12px}
    LER frontier list (issue #3931); desktop keeps the bounded scroll box and
    the whole list, and never needs it. */
 .showall{display:none}
+/* The (n, k, LER) frontier lists, the reference decoder's and each other
+   decoder's, are bounded boxes that scroll, like the board: a list shorter
+   than the box keeps its own height. Phones drop the box below and keep the
+   Show-all cap instead, since a scroller inside the page scroll is awkward
+   under a thumb. */
+.lerfront .latestlist{max-height:420px;overflow-y:auto;
+-webkit-overflow-scrolling:touch}
 /* The explorer (legends, table) is plain flow. It used to be a flex column
    capped at one viewport (#302); once its contents outgrew the viewport the
    board's box overflowed the column and the "how to" cards that follow it
@@ -587,6 +594,7 @@ cursor:pointer}
    a screenful or more between the primary tracks and the board (issue
    #3931). The first few rows, then the same Show-all reveal as the cards;
    the list is static, so a CSS cap is safe here where the cards' was not. */
+.lerfront .latestlist{max-height:none;overflow:hidden}
 .lerfront:not(.open) .latestlist li:nth-child(n+6){display:none}
 .lerfront.open .showall{display:none}
 .board td{display:flex;justify-content:space-between;align-items:baseline;
