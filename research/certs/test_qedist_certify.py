@@ -294,3 +294,74 @@ def test_error_line_keeps_the_line_that_says_something():
     assert M.error_line("QEDist failed (exit 3): disk full\n{\n}\n") == "QEDist failed (exit 3): disk full"
     assert M.error_line("}\n") == "}" and M.error_line("") == "no output"
     assert len(M.error_line("x" * 1000)) == 300
+
+
+# -- cutoffs above QEDist's fast engines ----------------------------------------------
+# QEDist 0.1 runs a cutoff above 64 on expanded storage, so both adapters pass one
+# through rather than refusing it; routed_certify.py still routes at the fast limit.
+
+
+def _cutoff_sent(monkeypatch, M, verb):
+    """Record the --cutoff each `qedist <verb>` call receives, on top of a fake tool."""
+    sent, inner = [], M.subprocess.run
+
+    def spy(cmd, **kw):
+        if cmd[1] == verb:
+            sent.append(int(cmd[cmd.index("--cutoff") + 1]))
+        return inner(cmd, **kw)
+
+    monkeypatch.setattr(M.subprocess, "run", spy)
+    return sent
+
+
+def test_the_cap_is_qedists_expanded_limit_and_the_fast_limit_is_kept():
+    M, S = _module(), _stab_module()
+    assert M.FAST_CUTOFF == 64 and M.MAX_CUTOFF == 2**31 - 1
+    assert S.MAX_CUTOFF == M.MAX_CUTOFF
+
+
+def test_a_css_cutoff_above_64_reaches_the_tool(monkeypatch):
+    M = _module()
+    _fake_tool(monkeypatch, M, 75, {"X": {"lower": 2, "upper": 80}, "Z": {"lower": 2, "upper": 80}})
+    sent = _cutoff_sent(monkeypatch, M, "certify")
+    cert = M.certify(_steane_claiming(80), tlim=1)
+    assert sent == [79] and cert["sides"]["X"]["status"] == "TIMEOUT"
+
+
+def test_a_stabilizer_cutoff_above_64_reaches_the_tool(monkeypatch):
+    M = _stab_module()
+    _fake_stab_tool(monkeypatch, M, 75, {"distance_lower_bound": 2, "distance_upper_bound": 80, "status": "INCOMPLETE"})
+    sent = _cutoff_sent(monkeypatch, M, "certify-stabilizer")
+    doc = _stabilizer_doc()
+    doc["distance"]["d"] = 80
+    doc["distance"]["P"]["value"] = 80
+    cert = M.certify(doc, tlim=1)
+    assert sent == [79] and cert["sides"]["P"]["status"] == "TIMEOUT"
+
+
+def test_the_router_still_sends_d_above_65_to_tropidist(monkeypatch):
+    spec = importlib.util.spec_from_file_location("routed_certify_mod", os.path.join(_HERE, "routed_certify.py"))
+    R = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(R)
+    monkeypatch.setattr(R.qedist_certify, "certify", lambda doc, **kw: "qedist")
+    for d, routed in ((65, "qedist"), (66, "tropidist")):
+        if routed == "tropidist":
+            monkeypatch.delenv("TROPIDIST_ROOT", raising=False)
+            with pytest.raises(RuntimeError, match="needs tropidist"):
+                R.certify(_steane_claiming(d))
+        else:
+            assert R.certify(_steane_claiming(d)) == routed
+
+
+def test_real_qedist_refutes_a_claim_past_64_on_both_paths():
+    """With the tool installed: Steane and [[5,1,3]] claimed at 80 come back SAT with their light logical."""
+    if not _has_qedist():
+        pytest.skip("QEDist not installed")
+    M, S = _module(), _stab_module()
+    cert = M.certify(_steane_claiming(80), root=os.environ.get("QEDIST"), tlim=60.0, threads=1)
+    assert all(b["status"] == "SAT" and len(b["witness"]) == 3 for b in cert["sides"].values())
+    doc = _stabilizer_doc()
+    doc["distance"]["d"] = 80
+    doc["distance"]["P"]["value"] = 80
+    cert = S.certify(doc, root=os.environ.get("QEDIST"), tlim=60.0, threads=1)
+    assert cert["sides"]["P"]["status"] == "SAT"

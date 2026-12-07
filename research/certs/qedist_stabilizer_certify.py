@@ -22,11 +22,10 @@ sys.path.insert(0, os.path.join(ROOT, "verify"))
 sys.path.insert(0, os.path.join(ROOT, "research", "kit"))
 
 from qedist import challenge_stabilizer_to_qedist, find_qedist, solver_string  # noqa: E402
-from qedist_certify import OK_EXITS, error_line  # noqa: E402
+from qedist_certify import FAST_CUTOFF, MAX_CUTOFF, OK_EXITS, error_line  # noqa: E402,F401
 
 QEDIST_REPO = "github.com/yeon-lee/QEDist"
 LEVEL = "solver"
-MAX_CUTOFF = 64
 
 
 class QEDistStabilizerCertifyError(RuntimeError):

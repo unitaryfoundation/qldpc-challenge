@@ -277,9 +277,13 @@ files a solver-level certificate in the #3666 shape, mirroring
 `tropidist_certify.py`. QEDist is faster than tropidist on moderate CSS codes
 (median 0.39 s vs 1.41 s on a 31-entry benchmark, see fieldnote
 `2026-11-15-qedist-vs-tropidist-benchmark.md`) and supports an LP
-tensor-block profile up to 8192 qubits, but it is CSS-only and caps the cutoff
-at 64 (d <= 65). Use it for CSS entries with d <= 64, especially LP codes;
-use tropidist for stabilizer entries and d > 64.
+tensor-block profile up to 8192 qubits. Its fixed-storage engines take a cutoff
+up to 64 (d <= 65); above that QEDist 0.1 selects expanded storage, which takes
+any cutoff that fits a signed 32-bit integer but is slower, and both adapters
+pass such a cutoff through (`MAX_CUTOFF`; `FAST_CUTOFF` is 64). The benchmark
+above used an earlier, CSS-only build that refused cutoffs over 64, so the
+expanded engine has not been measured against tropidist; `routed_certify.py`
+still sends d > 65 to tropidist.
 
     uv run python research/certs/qedist_certify.py codes/<slug>.json \
         --qedist /path/to/qedist --tlim 60 --threads 4 --json
@@ -305,7 +309,7 @@ punctuation), never the closing brace of a JSON record (issue #7503; the
 ## Sweep backend
 
 `certify_sweep.py` now accepts `--backend qedist` (and `qedist+sat`), routing
-entries through `routed_certify.py` (QEDist for d <= 64, tropidist fallback for
+entries through `routed_certify.py` (QEDist for d <= 65, tropidist fallback for
 higher d).  Example:
 
     uv run --extra research python research/certs/certify_sweep.py run \
