@@ -3231,52 +3231,52 @@
  },
  "circuit": {
   "d_circ": {
-   "X": {
-    "value": 12,
-    "confidence": "upper_bound",
-    "witness": [
-     140748,
-     140749,
-     140750,
-     140754,
-     140772,
-     140775,
-     140780,
-     140782,
-     140785,
-     140791,
-     140799,
-     140808
-    ]
-   },
    "Z": {
     "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     140720,
-     140722,
-     140780,
-     140841,
-     140843,
-     140890,
-     140894,
-     140912,
-     140914,
-     140938,
-     140961,
-     140963
+     6322,
+     6341,
+     6472,
+     6490,
+     6702,
+     6952,
+     7014,
+     7513,
+     8037,
+     8062,
+     8522,
+     8580
+    ]
+   },
+   "X": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     16842,
+     16851,
+     17059,
+     17064,
+     17098,
+     17136,
+     17192,
+     17428,
+     17718,
+     17830,
+     18354,
+     18558
     ]
    }
   },
   "rounds": 12,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil sequential extraction (max_flags=2 per check, 7 X + 7 Z edge-colored data CX layers per round, coloring seed 0)",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 2-flag-coil co-scheduled into idle ancilla slots (11 CX layers, 13.1 TICKs/round, 988 qubits total; replaces 32.1-TICK/round schedule); confirmed by RIS and Sisyphus on the derived DEM.",
   "contributed_by": {
    "by": [
-    "@daanish-ashraf"
+    "@FarLab"
    ],
    "date": "2026-12-07",
-   "method": "Edge-colored sequential syndrome extraction with Johnson-coil flags (max_flags=2 per check), verified under stim 1.16.0"
+   "method": "SAT interleaved X+Z + co-scheduled minimal-flag schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
