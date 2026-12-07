@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[296,78,12]]",
  "code_type": "CSS",
  "n": 296,
@@ -2286,5 +2286,55 @@
    "arXiv:2607.14091"
   ]
  },
- "family": "pair-partition-cpm"
+ "family": "pair-partition-cpm",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     10294,
+     10308,
+     10353,
+     10359,
+     10451,
+     10455,
+     10947,
+     10949,
+     11023,
+     11041,
+     11520,
+     11524
+    ]
+   },
+   "X": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     9825,
+     9837,
+     10011,
+     10013,
+     10059,
+     10062,
+     10285,
+     10286,
+     10373,
+     10374,
+     10410,
+     10419
+    ]
+   }
+  },
+  "rounds": 12,
+  "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 2-flag-coil+cegar2 co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (18 CX layers, 20.1 TICKs/round, 1147 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-07",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }
