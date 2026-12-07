@@ -3228,5 +3228,55 @@
    "date": "2026-09-12",
    "method": "De-stacked from this entry's own bilayer layout by the map (site (i,j), slot c) -> (i+j, j-i+c), injective since a collision needs 2j = 2j'+1. Which qubit at a site takes slot 0 decides whether a check pair clears the radius cap, asymmetrically in the sign of the slot difference, so the choice is 2-SAT per site: implication graph and Tarjan SCC, clauses re-verified."
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     140748,
+     140749,
+     140750,
+     140754,
+     140772,
+     140775,
+     140780,
+     140782,
+     140785,
+     140791,
+     140799,
+     140808
+    ]
+   },
+   "Z": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     140720,
+     140722,
+     140780,
+     140841,
+     140843,
+     140890,
+     140894,
+     140912,
+     140914,
+     140938,
+     140961,
+     140963
+    ]
+   }
+  },
+  "rounds": 12,
+  "stim_version": "1.16.0",
+  "notes": "Johnson-coil sequential extraction (max_flags=2 per check, 7 X + 7 Z edge-colored data CX layers per round, coloring seed 0)",
+  "contributed_by": {
+   "by": [
+    "@daanish-ashraf"
+   ],
+   "date": "2026-12-07",
+   "method": "Edge-colored sequential syndrome extraction with Johnson-coil flags (max_flags=2 per check), verified under stim 1.16.0"
+  }
  }
 }
