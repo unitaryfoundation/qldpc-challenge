@@ -3548,6 +3548,7 @@
    "Sarah Ellen Mary Vaughan"
   ],
   "origin": "submission",
+  "model": "GPT-6.2",
   "novelty": "unknown",
   "construction": "Symplectic halving of the public CSS [[672,86,18]] pair-partition CPM code by @MicheldeMessieres. Parent columns are indexed c*42+t. The fixed-point-free involution is tau(c,t)=(pi[c],b[c]-t mod 42), with pi=[6, 7, 15, 12, 14, 10, 0, 1, 11, 13, 5, 8, 3, 9, 4, 2] and b=[0, 38, 12, 38, 14, 0, 0, 38, 0, 24, 0, 0, 38, 24, 14, 12]. Folded qubits are ordered by the smaller endpoint of each pair; each parent X check maps to a mixed stabilizer. From the resulting [[336,43,15]] code, measure Z on folded qubit 0, retain the commuting generators, remove qubit 0 and shift remaining indices down by one. The projected checks have rank 292. The triangular-lattice bilayer placement on the remaining qubits is supplied.",
   "references": [
