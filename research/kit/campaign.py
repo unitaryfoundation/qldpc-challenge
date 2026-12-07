@@ -1119,6 +1119,9 @@ class Ledger:
             # the manifest's record of the whole verdict, which the row does
             # not keep
             "verdict_fingerprint": _verdict_fingerprint(verdict),
+            # the code's own identity, independent of which gate run saw it:
+            # what a later reconciliation across ladder seeds keys on (issue #8509)
+            "checks_sha256": _checks_sha256(doc),
         }
         self.survivors.append(row)
         self._current["survivors"] += 1
@@ -1159,8 +1162,17 @@ class Ledger:
                 return key
             return None
         if isinstance(key, dict):
+            digest = key.get("checks_sha256")
+            if digest is not None:
+                for i, row in enumerate(self.survivors):
+                    if row.get("checks_sha256") == digest:
+                        return i
             fp = key.get("fingerprint")
             ident = (key.get("n"), key.get("k"), key.get("d"))
+            if digest is not None and fp is None:
+                # a code named by its checks is that code; (n, k, d) would
+                # match any other code with the same parameters
+                ident = None
         else:
             fp = key
             ident = None
@@ -1215,6 +1227,63 @@ class Ledger:
         if row.get("advanced_frontier"):
             self.frontier_advances = max(0, self.frontier_advances - 1)
         return entry
+
+    def retract_refuted(self, staged, *, reason=None):
+        """Retract every survivor whose code a deep ladder refuted under any seed (issue #8509).
+
+        ``staged`` is an iterable of ``(doc, record)`` pairs: a staged
+        candidate document and the gate record ``coordination.py gate`` wrote
+        beside it (``<stem>.verdict.json``: the verdict plus ``deep_verify``
+        and ``submittable``). The ladder is stochastic in its sampling seed, so
+        one code can hold under one seed and be cut under another; a validated
+        lighter logical under any seed bounds d from above, so the code is
+        refuted whatever the other seeds read. Records are grouped by
+        :func:`reconcile_ladder` on the code's checks hash, and every survivor
+        row of a refuted code is moved to ``retracted`` at the lightest
+        corrected distance: rows recorded with ``checks_sha256`` match on it,
+        and older rows without it match on the gate fingerprint the record
+        carries, never on ``(n, k, d)`` alone, which another code can share.
+        ``frontier_advances`` is recounted. Returns the retracted rows.
+        """
+        out = []
+        for digest, row in reconcile_ladder(staged).items():
+            if row["corrected"] is None:
+                continue
+            why = reason or (
+                f"the deep ladder found a logical of weight {row['corrected']} below the claimed "
+                f"d={row['d']} under at least one sampling seed" + (" (another seed held it)" if row["held"] else "")
+            )
+            for i in reversed(range(len(self.survivors))):
+                r = self.survivors[i]
+                same = r.get("checks_sha256") == digest or (
+                    r.get("checks_sha256") is None and r.get("fingerprint") in row["fingerprints"]
+                )
+                if not same:
+                    continue
+                out.append(
+                    self.retract_survivor(
+                        i,
+                        reason=why,
+                        recorded={"n": r.get("n"), "k": r.get("k"), "d": r.get("d"), "checks_sha256": digest},
+                        d=row["corrected"],
+                    )
+                )
+        self._recount()
+        return out
+
+    def dedup_survivors(self):
+        """Keep one survivor row per code (by checks hash, else gate fingerprint); returns the rows dropped."""
+        seen, keep, dropped = set(), [], []
+        for r in self.survivors:
+            key = r.get("checks_sha256") or ("fp", r.get("fingerprint"), r.get("n"), r.get("k"), r.get("d"))
+            if key in seen:
+                dropped.append(r)
+                continue
+            seen.add(key)
+            keep.append(r)
+        self.survivors = keep
+        self._recount()
+        return dropped
 
     # Aliases covering the vocabulary the issue and readers use.
     restated_survivor = restate_survivor
@@ -1467,8 +1536,7 @@ class Ledger:
                 "remaining": {f: round(budget[f] - spent.get(f, 0), 3) for f in budget},
             },
             "experiments": [
-                {k: v for k, v in e.items() if k not in ("spent", "contract_hash")}
-                for e in self.experiments
+                {k: v for k, v in e.items() if k not in ("spent", "contract_hash")} for e in self.experiments
             ],
             # How well the cheap screen ordered this campaign's candidates
             # against the gate, per family. Rank correlation, not error: the
@@ -1496,6 +1564,72 @@ class Ledger:
             "verify/validate_candidate.py; nothing here is a "
             "board entry until a human reviews and submits it",
         }
+
+
+def _checks_sha256(doc):
+    """Return the verifier's checks hash of ``doc``, or None when it cannot be computed.
+
+    ``qldpc_verify.checks_sha256`` is the hash certificates bind to: it names
+    the check rows on the labeled qubits and nothing about formatting or row
+    order, so two gate runs on one staged code agree on it whatever seed they
+    used. Imported lazily, so the module stays importable without verify/.
+    """
+    try:
+        import sys
+
+        vdir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "verify")
+        if vdir not in sys.path:
+            sys.path.insert(0, vdir)
+        import qldpc_verify
+
+        return qldpc_verify.checks_sha256(doc)
+    except Exception:  # noqa: BLE001 - a row without the hash still records; reconciliation falls back
+        return None
+
+
+def reconcile_ladder(staged):
+    """Group gate records by code and read the strictest verdict (issue #8509).
+
+    ``staged`` is an iterable of ``(doc, record)`` pairs, ``record`` the gate
+    record ``coordination.py gate`` writes beside a staged candidate. Returns
+    ``{checks_sha256: {"n", "k", "d", "held", "corrected", "fingerprints",
+    "records"}}``: ``held`` is True when some record was passed and
+    submittable, ``corrected`` the lightest ``deep_verify.corrected_d`` over
+    the records that passed the gate and were cut by the ladder (None when
+    none were), ``fingerprints`` the gate fingerprints seen for the code, and
+    ``records`` how many records were read. A code with any ``corrected``
+    value is refuted: a validated lighter logical under one seed is not
+    undone by a hold under another.
+    """
+    groups = {}
+    for doc, record in staged:
+        digest = _checks_sha256(doc)
+        if digest is None:
+            continue
+        rec = record or {}
+        row = groups.setdefault(
+            digest,
+            {
+                "n": doc.get("n"),
+                "k": doc.get("k"),
+                "d": (doc.get("distance") or {}).get("d"),
+                "held": False,
+                "corrected": None,
+                "fingerprints": set(),
+                "records": 0,
+            },
+        )
+        row["records"] += 1
+        fp = (rec.get("candidate") or {}).get("fingerprint")
+        if fp:
+            row["fingerprints"].add(fp)
+        dv = rec.get("deep_verify") or {}
+        if rec.get("passed") and rec.get("submittable") is True:
+            row["held"] = True
+        elif rec.get("passed") and isinstance(dv.get("corrected_d"), int) and dv.get("submittable") is False:
+            cut = dv["corrected_d"]
+            row["corrected"] = cut if row["corrected"] is None else min(row["corrected"], cut)
+    return groups
 
 
 def _verdict_fingerprint(v):
