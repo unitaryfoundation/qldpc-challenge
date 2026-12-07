@@ -1,8 +1,8 @@
 {
- "d": 73,
+ "d": 71,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[674,168,73]]",
+ "name": "[[674,168,71]]",
  "sides": {
   "X": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 73
+   "value": 71
   },
   "Z": {
    "exact": false,
@@ -26,7 +26,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 82
+   "value": 72
   }
  },
  "solver": "linear algebra (weight-one logical check)",
