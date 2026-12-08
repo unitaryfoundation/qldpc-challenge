@@ -48,6 +48,60 @@ def session_board_memo(tmp_path_factory):
     return str(tmp_path_factory.mktemp("board-memo"))
 
 
+def _board_reader_files():
+    """The test files run_tests.py lists as loading the committed board (BOARD_READERS)."""
+    try:
+        sys.path.insert(0, ROOT)
+        import run_tests
+
+        return set(run_tests.BOARD_READERS)
+    except Exception:  # noqa: BLE001 - without the list nothing is warmed and the tests pay as before
+        return set()
+    finally:
+        if sys.path and sys.path[0] == ROOT:
+            sys.path.pop(0)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _warm_board_memo(request, session_board_memo):
+    """Pay the structural pass over the committed board once, on every core, before the first board reader.
+
+    The first test in a process that loads the committed board (through the
+    site loader, the gate's dedup index, the prescreen index, or a CLI
+    command) pays a cold structural pass over every entry, one entry at a
+    time: on the hosted runner that was the shard that held the board
+    readers running minutes longer than the others (issue #9068). When the
+    session collected any file in run_tests.py's BOARD_READERS, this runs
+    the same pass once with ``qldpc_verify.board_reports(..., jobs=0)``,
+    one process per CPU, whose reports are the serial ones by that
+    function's contract. It fills two places: the verifier's in-process
+    memo, which every later in-process load of the same codes/ answers
+    from whatever QLDPC_BOARD_CACHE says, and the session's own memo
+    directory, which the ``board_memo`` fixture hands to the tests (and the
+    subprocesses) that ask for it. Both hold what this checkout's verifier
+    computed from the bytes on disk in this session, so the hermeticity
+    ``_no_board_memo`` keeps is unchanged. ``QLDPC_TEST_WARM_BOARD=0`` turns
+    it off.
+    """
+    if os.environ.get("QLDPC_TEST_WARM_BOARD", "1") == "0":
+        return
+    readers = _board_reader_files()
+    seen = {os.path.relpath(str(item.path), ROOT).replace(os.sep, "/") for item in request.session.items}
+    if not readers & seen:
+        return
+    import qldpc_verify
+
+    saved = os.environ.get("QLDPC_BOARD_CACHE")
+    os.environ["QLDPC_BOARD_CACHE"] = session_board_memo
+    try:
+        qldpc_verify.board_reports(os.path.join(ROOT, "codes"), jobs=0)
+    finally:
+        if saved is None:
+            os.environ.pop("QLDPC_BOARD_CACHE", None)
+        else:
+            os.environ["QLDPC_BOARD_CACHE"] = saved
+
+
 @pytest.fixture
 def board_memo(_no_board_memo, session_board_memo, monkeypatch):
     """Share one structural pass over the committed board between the tests that ask.
