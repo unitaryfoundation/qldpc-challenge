@@ -160,3 +160,41 @@ def test_main_has_nothing_to_compare_without_a_changed_entry(repo, monkeypatch, 
     monkeypatch.setattr(D, "open_prs", lambda repo, exclude: pytest.fail("gh must not be called"))
     rc = D.main(["--root", repo, "--base", "HEAD", "--repo", "o/r", "--pr-number", "20"])
     assert rc == 0 and "nothing to compare" in capsys.readouterr().out
+
+
+def test_a_misnamed_entry_of_the_same_size_is_still_compared(repo, monkeypatch, capsys):
+    """The (n, k) filter reads the document, so a file name cannot hide a collision.
+
+    The other PR's file is named as the Shor code (9-1-3) but holds the swapped
+    [[4,1,2]] code; the candidate is [[4,1,2]], so it must still be refused.
+    """
+    _fake_github(
+        monkeypatch,
+        {10: {"author": "a", "title": "t"}},
+        {10: {"codes/9-1-3.json": _four_one_two(swapped=True)}},
+    )
+    rc = D.main(["--root", repo, *_ARGS])
+    out = capsys.readouterr().out
+    assert rc == 1 and "#10" in out, out
+
+
+def test_an_entry_of_another_size_is_not_compared(repo, monkeypatch, capsys):
+    """An entry whose (n, k) differs from every entry of this PR is skipped, whatever its name."""
+    calls = {"identities": 0}
+    real = D.identities
+
+    def counting(doc):
+        calls["identities"] += 1
+        return real(doc)
+
+    monkeypatch.setattr(D, "identities", counting)
+    _fake_github(
+        monkeypatch,
+        {30: {"author": "b", "title": "t"}},
+        {30: {"codes/4-1-2-b.json": G.shor()}},
+    )
+    rc = D.main(["--root", repo, *_ARGS])
+    out = capsys.readouterr().out
+    # one call for this PR's own entry, none for the other PR's [[9,1,3]]
+    assert rc == 0 and "skipped: different (n, k)" in out, out
+    assert calls["identities"] == 1
