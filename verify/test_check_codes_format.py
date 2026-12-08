@@ -1,4 +1,4 @@
-"""Tests for verify/check_codes_format.py: board JSON is json.dumps(doc, indent=1)."""
+"""Tests for verify/check_codes_format.py: canonical compact-row board JSON (with transitional legacy indent=1)."""
 
 import json
 import os
@@ -31,11 +31,117 @@ def test_canonical_text_passes_with_or_without_the_trailing_newline():
         (json.dumps(DOC, indent=2) + "\n", "indent 2"),
         (json.dumps(DOC, indent=4) + "\n", "indent 4"),
         (json.dumps(DOC, indent=1, separators=(",", ": ")).replace("\n ", "\n\t") + "\n", "whitespace differs"),
+        (ccf.canonical(DOC).replace("[0, 1]", "[0,  1]"), "whitespace differs"),
+        (ccf.canonical(DOC).replace("[0, 1]", "[ 0, 1]"), "whitespace differs"),
+        (
+            ccf.canonical(DOC).replace("[\n   [0, 1]\n  ]", "[[0, 1]]"),
+            "whitespace differs",
+        ),
         ("{not json", "not valid JSON"),
     ],
 )
 def test_non_canonical_text_is_named(text, why):
     assert why in ccf.check_text(text)
+
+
+def test_nested_array_of_arrays_on_one_line_is_refused():
+    nested_doc = {
+        "schema_version": "0.3",
+        "name": "[[4,1,1]] fixture",
+        "n": 4,
+        "k": 1,
+        "checks": {"X": [[0, 1], [2, 3]], "Z": [[0, 2], [1, 3]]},
+    }
+    canon = ccf.canonical(nested_doc)
+    assert ccf.check_text(canon) is None
+    assert "[\n   [0, 1],\n   [2, 3]\n  ]" in canon
+    collapsed = canon.replace("[\n   [0, 1],\n   [2, 3]\n  ]", "[[0, 1], [2, 3]]")
+    assert collapsed != canon
+    assert "whitespace differs" in ccf.check_text(collapsed)
+
+
+def test_every_board_writer_emits_canonical_compact_form(tmp_path, monkeypatch):
+    root = os.path.dirname(_HERE)
+    for rel in (
+        "cli",
+        "research",
+        os.path.join("research", "kit"),
+        os.path.join("research", "local2d"),
+        os.path.join("research", "family"),
+        os.path.join("research", "audits"),
+    ):
+        p = os.path.join(root, rel)
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
+    import circuit_backfill
+    import circuit_distance_bounds
+    import layout_sweep
+    import promote
+    import qldpc
+    import reclassify
+    import revision_harvest
+    import submit as kit_submit
+
+    doc = {
+        "schema_version": "0.3",
+        "name": "[[7,1,3]] Steane fixture",
+        "n": 7,
+        "k": 1,
+        "checks": {
+            "X": [[0, 2, 4, 6], [1, 2, 5, 6], [3, 4, 5, 6]],
+            "Z": [[0, 2, 4, 6], [1, 2, 5, 6], [3, 4, 5, 6]],
+        },
+        "distance": {
+            "d": 3,
+            "X": {"value": 3, "confidence": "upper_bound", "witness": [0, 1, 2]},
+            "Z": {"value": 3, "confidence": "upper_bound", "witness": [0, 1, 2]},
+        },
+        "provenance": {"authors": ["@test"], "construction": "test fixture"},
+    }
+    want = ccf.canonical(doc)
+    assert "[0, 2, 4, 6]" in want and ccf.check_text(want) is None
+
+    # layout_sweep.canonical and revision_harvest.canonical
+    assert layout_sweep.canonical(doc) == want
+    assert revision_harvest.canonical(doc) == want
+
+    # cli/qldpc.py canonical writer
+    assert qldpc.canonical_code_json(doc) == want
+
+    # research/kit/submit.py save_submission
+    sub_path = tmp_path / "7-1-3.json"
+    kit_submit.save_submission(doc, str(sub_path), preflight=False)
+    assert sub_path.read_text(encoding="utf-8") == want
+
+    # research/family/reclassify.py rewrite preserves compact & legacy, normalizes non-canonical
+    tagged = reclassify.with_family(doc, "css-other")
+    assert reclassify.rewrite(want, doc, tagged) == ccf.canonical(tagged)
+    assert reclassify.rewrite(json.dumps(doc, indent=1) + "\n", doc, tagged) == json.dumps(tagged, indent=1) + "\n"
+    assert reclassify.rewrite(json.dumps(doc), doc, tagged) == ccf.canonical(tagged)
+
+    # research/circuit_backfill.py writes canonical form
+    codes_dir = tmp_path / "codes"
+    circuits_dir = tmp_path / "circuits"
+    codes_dir.mkdir()
+    circuits_dir.mkdir()
+    (codes_dir / "7-1-3.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    monkeypatch.setattr(circuit_backfill, "_ROOT", str(tmp_path))
+
+    def _fake_attach(d, args):
+        d["circuit"] = {"rounds": 3, "d_circ": {"X": {"value": 3}, "Z": {"value": 3}}}
+        return {"memory_x.stim": "R 0\n", "memory_z.stim": "R 0\n"}
+
+    monkeypatch.setattr(circuit_backfill.qldpc, "attach_circuit_tier", _fake_attach)
+    rec = circuit_backfill.backfill_one("7-1-3", by=["@test"], method="test", write=True)
+    assert rec["status"] == "verified"
+    written_cb = (codes_dir / "7-1-3.json").read_text(encoding="utf-8")
+    assert written_cb == ccf.canonical(json.loads(written_cb))
+    assert ccf.check_text(written_cb) is None
+
+    # Verify promote.py and circuit_distance_bounds.py route board writes through check_codes_format.canonical
+    assert promote.check_codes_format.canonical is ccf.canonical
+    assert circuit_distance_bounds.check_codes_format.canonical is ccf.canonical
 
 
 def test_fix_rewrites_in_place(tmp_path):

@@ -1,10 +1,17 @@
-"""Check that board JSON under codes/ is written one way: json.dumps(doc, indent=1), and named for what it holds.
+"""Check that board JSON under codes/ uses canonical formatting and is named for what it holds.
+
+The canonical board form emitted by ``canonical()``, ``--fix``, and the repo's
+board writers is compact-row plain-text JSON: 1-space indentation for objects
+and nested arrays, with flat arrays of JSON numbers (check rows, witnesses,
+coordinates) kept on a single line. To allow gradual adoption before a
+follow-up bulk reformat, ``check_text()`` transitionally accepts both
+compact-row JSON and legacy ``json.dumps(doc, indent=1)``.
 
 A one-line or re-indented file still parses and verifies, so nothing objected
 to it (PR #3413), but every later revision of such a file (a tightened
 distance, a new witness) then diffs as one changed line and cannot be
 reviewed. Only files CHANGED by the PR are checked; entries already on the
-board are left alone. `--fix` rewrites files in place.
+board are left alone. ``--fix`` rewrites files in place.
 
     python verify/check_codes_format.py                          # changed vs origin/main
     python verify/check_codes_format.py --files codes/<slug>.json
@@ -21,7 +28,9 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-_FLAT_NUM_LIST = re.compile(r"\[\n( +)(-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?(?:,\n\1-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)*)\n *\]")
+_FLAT_NUM_LIST = re.compile(
+    r"\[\n( +)(-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?(?:,\n\1-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)*)\n *\]"
+)
 
 
 def _compact_num_lists(text):
@@ -170,8 +179,9 @@ def main(argv):
         print(f"codes format ok ({len(files)} file(s) checked)")
         return 0
     print(
-        "Codes format check failed: a board file is json.dumps(doc, indent=1), one key per line, "
-        "named <n>-<k>-<d>.json for the entry it holds.\n"
+        "Codes format check failed: a board file must use canonical compact-row JSON "
+        "(verify/check_codes_format.canonical, or legacy json.dumps(doc, indent=1)), "
+        "one key per line, named <n>-<k>-<d>.json for the entry it holds.\n"
     )
     for rel, why in bad:
         print(f"  {rel}: {why}")

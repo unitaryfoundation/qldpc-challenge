@@ -88,6 +88,7 @@ for _p in (_HERE, os.path.join(_HERE, "kit"), os.path.join(_HERE, "audits"), os.
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import check_codes_format  # noqa: E402
 import leader_audit as la  # noqa: E402
 import surrogate  # noqa: E402
 from reachability_campaign import screening_trials  # noqa: E402
@@ -373,8 +374,8 @@ def revision_slug(codes_dir, old_slug, n, k, d_new):
 
 
 def canonical(doc):
-    """Serialize a board file the one way verify/check_codes_format.py accepts."""
-    return json.dumps(doc, indent=1) + "\n"
+    """Serialize a board file in the canonical form verify/check_codes_format.py emits."""
+    return check_codes_format.canonical(doc)
 
 
 def _eff(n, k, d):

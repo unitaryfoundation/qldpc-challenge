@@ -30,6 +30,7 @@ _ROOT = os.path.dirname(_HERE)
 for p in ("cli", "verify", "research"):
     sys.path.insert(0, os.path.join(_ROOT, p))
 
+import check_codes_format  # noqa: E402
 import qldpc  # noqa: E402  (the CLI module; attach_circuit_tier is its path)
 
 
@@ -69,8 +70,7 @@ def backfill_one(slug, *, by, method, circuits_root=None, rounds=None, seed=0, s
             with open(os.path.join(cdir, name), "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
         with open(code_path, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(doc, f, indent=1)
-            f.write("\n")
+            f.write(check_codes_format.canonical(doc))
         rec["wrote"] = [os.path.relpath(code_path, _ROOT), os.path.relpath(cdir, _ROOT)]
     return rec
 

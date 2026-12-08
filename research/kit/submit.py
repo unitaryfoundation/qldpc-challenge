@@ -47,6 +47,11 @@ from prescreen import preflight as run_preflight
 from surrogate import lightest_logical
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
+_VERIFY = os.path.abspath(os.path.join(_HERE, "..", "..", "verify"))
+if _VERIFY not in sys.path:
+    sys.path.insert(0, _VERIFY)
+import check_codes_format  # noqa: E402
+
 _SCHEMA_PATH = os.path.join(_HERE, "..", "..", "schema", "code.schema.json")
 
 
@@ -438,7 +443,7 @@ def save_submission(doc, path, *, on_collision="error", preflight=True, spec=Non
     errs = validate(doc)
     # The form the board keeps and verify/check_codes_format.py enforces.
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(doc, indent=1) + "\n")
+        f.write(check_codes_format.canonical(doc))
     if spec is not None:
         write_recipe(doc, path, spec)
     return errs

@@ -89,6 +89,7 @@ for _rel in ("verify", "site", "cli", os.path.join("research", "kit")):
         sys.path.insert(0, _p)
 
 import bounds  # noqa: E402
+import check_codes_format  # noqa: E402
 import check_prose  # noqa: E402
 import equivalence  # noqa: E402
 import escalation  # noqa: E402
@@ -1189,8 +1190,7 @@ def promote(
         os.makedirs(os.path.dirname(note_path), exist_ok=True)
         os.makedirs(body_dir, exist_ok=True)
         with open(code_path, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(doc, f, indent=1)
-            f.write("\n")
+            f.write(check_codes_format.canonical(doc))
         with open(note_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(note_md)
         if repro_rel:
