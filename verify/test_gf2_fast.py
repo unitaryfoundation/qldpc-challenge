@@ -347,3 +347,16 @@ def test_distance_rand_witness_replays_the_pinned_witnesses():
             w, side, support = gf2_fast.distance_rand_witness(HX, HZ, trials[name], seed, 8, threads)
             got = (int(w), str(side), [int(q) for q in support])
             assert got == want, (name, seed, threads, got, want)
+
+
+def test_distance_rand_witness_stop_below_exits_early_with_valid_logical():
+    HX, HZ = _hgp(_HAMMING)  # [[58, 16, 3]]
+    w, side, support = gf2_fast.distance_rand_witness(
+        HX, HZ, trials=200_000, seed=7, pair_depth=8, threads=4, stop_below=6
+    )
+    assert side in ("X", "Z") and 1 <= int(w) < 6 and len(support) == int(w)
+    v = np.zeros(HX.shape[1], dtype=np.int8)
+    v[list(support)] = 1
+    Hcheck = HZ if side == "X" else HX
+    Hown = HX if side == "X" else HZ
+    assert gf2.commutes(v, Hcheck) and not gf2.in_rowspace(v, Hown)

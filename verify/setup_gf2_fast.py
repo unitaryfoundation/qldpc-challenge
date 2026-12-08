@@ -8,11 +8,35 @@ it; a failed build restores the full Python search battery. Build locally with:
 """
 
 import os
+import platform
 
 from pybind11.setup_helpers import Pybind11Extension, build_ext
 from setuptools import setup
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _compile_args():
+    args = ["-O3"]
+    march = os.environ.get("QLDPC_GF2_MARCH", "").strip().lower()
+    machine = platform.machine().lower()
+    if march == "baseline":
+        return args
+    if march == "native":
+        if machine in ("arm64", "aarch64") and platform.system() == "Darwin":
+            args.append("-mcpu=native")
+        else:
+            args.append("-march=native")
+        return args
+    if march:
+        args.append(f"-march={march}")
+        return args
+    # Default on x86_64: x86-64-v3 enables hardware POPCNT, BMI1/2, and AVX2
+    # (supported by GitHub ubuntu-24.04 runners and modern x86_64 CPUs).
+    if machine in ("x86_64", "amd64"):
+        args.append("-march=x86-64-v3")
+    return args
+
 
 setup(
     name="gf2_fast",
@@ -25,7 +49,7 @@ setup(
             "gf2_fast",
             [os.path.join(_HERE, "gf2_fast.cpp")],
             cxx_std=17,
-            extra_compile_args=["-O3"],
+            extra_compile_args=_compile_args(),
         ),
     ],
     cmdclass={"build_ext": build_ext},

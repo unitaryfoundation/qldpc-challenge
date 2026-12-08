@@ -32,6 +32,7 @@
 #include <vector>
 #include <cstdint>
 #include <algorithm>
+#include <atomic>
 #include <numeric>
 #include <cassert>
 #include <stdexcept>
@@ -472,7 +473,8 @@ static bool row_anticommutes_any(const uint64_t* a, const GF2Matrix& B, int wpr)
 static int min_logical_weight_rand_core(
     int n, const GF2Matrix& K, const GF2Matrix& LZ,
     int trials, uint64_t seed, int pair_depth,
-    std::vector<uint64_t>* wit_out = nullptr)
+    std::vector<uint64_t>* wit_out = nullptr,
+    int stop_below = 0, std::atomic<bool>* stop_flag = nullptr)
 {
     if (wit_out) wit_out->clear();
     if (K.rows_ == 0 || LZ.rows_ == 0)
@@ -483,8 +485,11 @@ static int min_logical_weight_rand_core(
 
     std::vector<int> perm(n);
     std::iota(perm.begin(), perm.end(), 0);
+    std::vector<int> weights;
+    std::vector<int> idx;
 
     for (int trial = 0; trial < trials; ++trial) {
+        if (stop_flag && stop_flag->load(std::memory_order_relaxed)) break;
         rng.shuffle(perm);
         GF2Matrix red = rref_perm(K, perm);
 
@@ -493,7 +498,7 @@ static int min_logical_weight_rand_core(
 
         // ---- single-row candidates ----
         // Compute weights and nontriviality for each reduced row
-        std::vector<int> weights(nred);
+        weights.resize(nred);
         for (int i = 0; i < nred; ++i)
             weights[i] = red.row_weight(i);
 
@@ -506,13 +511,17 @@ static int min_logical_weight_rand_core(
                 }
             }
         }
+        if (stop_below > 0 && best < stop_below) {
+            if (stop_flag) stop_flag->store(true, std::memory_order_relaxed);
+            break;
+        }
 
         // ---- pairwise candidates (lightest pair_depth rows) ----
         if (pair_depth > 1 && nred >= 2) {
             int pd = std::min(pair_depth, nred);
 
             // indices of the pd lightest rows (partial sort)
-            std::vector<int> idx(nred);
+            idx.resize(nred);
             std::iota(idx.begin(), idx.end(), 0);
             std::partial_sort(idx.begin(), idx.begin() + pd, idx.end(),
                 [&](int a, int b) { return weights[a] < weights[b]; });
@@ -552,6 +561,10 @@ static int min_logical_weight_rand_core(
                     }
                 }
             }
+        }
+        if (stop_below > 0 && best < stop_below) {
+            if (stop_flag) stop_flag->store(true, std::memory_order_relaxed);
+            break;
         }
     }
     return best;
@@ -624,7 +637,7 @@ struct WitnessResult {
 
 WitnessResult distance_rand_witness_cpp(const GF2Matrix& HX, const GF2Matrix& HZ,
                                         int trials, uint64_t seed, int pair_depth,
-                                        int n_threads) {
+                                        int n_threads, int stop_below = 0) {
     if (n_threads < 1) n_threads = 1;
     int n = HX.cols_;
     auto run_side = [&](const GF2Matrix& A, const GF2Matrix& B,
@@ -634,13 +647,15 @@ WitnessResult distance_rand_witness_cpp(const GF2Matrix& HX, const GF2Matrix& HZ
         int per = (trials + n_threads - 1) / n_threads;
         std::vector<int> results(n_threads, n + 1);
         std::vector<std::vector<uint64_t>> wits(n_threads);
+        std::atomic<bool> stop_flag{false};
         std::vector<std::thread> pool;
         pool.reserve(n_threads);
         for (int t = 0; t < n_threads; ++t) {
             uint64_t s = seed + 0x9e3779b97f4a7c15ULL * (uint64_t)(t + 1);
             pool.emplace_back([&, t, s]() {
-                results[t] = min_logical_weight_rand_core(n, K, LZ, per, s,
-                                                          pair_depth, &wits[t]);
+                results[t] = min_logical_weight_rand_core(
+                    n, K, LZ, per, s, pair_depth, &wits[t],
+                    stop_below, stop_below > 0 ? &stop_flag : nullptr);
             });
         }
         for (auto& th : pool) th.join();
@@ -651,7 +666,7 @@ WitnessResult distance_rand_witness_cpp(const GF2Matrix& HX, const GF2Matrix& HZ
     };
     std::vector<uint64_t> witX, witZ;
     int dx = run_side(HX, HZ, witX);
-    int dz = run_side(HZ, HX, witZ);
+    int dz = (stop_below > 0 && dx < stop_below) ? (n + 1) : run_side(HZ, HX, witZ);
     WitnessResult res;
     res.n = n;
     if (dx <= dz && dx <= n) { res.weight = dx; res.side = 0; res.witness = witX; }
@@ -1032,7 +1047,8 @@ static int weighted_row_weight(const uint64_t* row, int wpr, const std::vector<i
 static int fold_rand_core(const GF2Matrix& K, const GF2Matrix& Lf,
                           const std::vector<int>& wts, int pauli_c,
                           int trials, uint64_t seed, int pair_depth,
-                          std::vector<uint64_t>* wit_out) {
+                          std::vector<uint64_t>* wit_out,
+                          int stop_below = 0, std::atomic<bool>* stop_flag = nullptr) {
     wit_out->clear();
     int cols = K.cols_;
     const int INF = 1 << 30;
@@ -1051,19 +1067,26 @@ static int fold_rand_core(const GF2Matrix& K, const GF2Matrix& Lf,
     Xoshiro256 rng(seed);
     std::vector<int> perm(cols);
     std::iota(perm.begin(), perm.end(), 0);
+    std::vector<int> weights;
+    std::vector<int> idx;
     for (int trial = 0; trial < trials; ++trial) {
+        if (stop_flag && stop_flag->load(std::memory_order_relaxed)) break;
         rng.shuffle(perm);
         GF2Matrix red = rref_perm(K, perm);
         int nred = red.rows_;
-        std::vector<int> weights(nred);
+        weights.resize(nred);
         for (int i = 0; i < nred; ++i) {
             weights[i] = weighted_row_weight(red.row_ptr(i), red.wpr_, wts, pauli_c,
                                              scratch.data());
             consider(red.row_ptr(i));
         }
+        if (stop_below > 0 && best < stop_below) {
+            if (stop_flag) stop_flag->store(true, std::memory_order_relaxed);
+            break;
+        }
         if (pair_depth > 1 && nred >= 2) {
             int pd = std::min(pair_depth, nred);
-            std::vector<int> idx(nred);
+            idx.resize(nred);
             std::iota(idx.begin(), idx.end(), 0);
             std::partial_sort(idx.begin(), idx.begin() + pd, idx.end(),
                 [&](int a, int b) { return weights[a] < weights[b]; });
@@ -1074,6 +1097,10 @@ static int fold_rand_core(const GF2Matrix& K, const GF2Matrix& Lf,
                     for (int w = 0; w < red.wpr_; ++w) tmp[w] = ra[w] ^ rb[w];
                     consider(tmp.data());
                 }
+        }
+        if (stop_below > 0 && best < stop_below) {
+            if (stop_flag) stop_flag->store(true, std::memory_order_relaxed);
+            break;
         }
     }
     return best;
@@ -1111,7 +1138,8 @@ struct FoldResult { int weight; std::vector<uint64_t> witness; int cols; };
 FoldResult fold_rand_witness_cpp(const GF2Matrix& F, const GF2Matrix& Lf,
                                  const std::vector<int>& wts, int pauli_c,
                                  int trials, uint64_t seed, int pair_depth,
-                                 int exhaustive_dim, int n_threads) {
+                                 int exhaustive_dim, int n_threads,
+                                 int stop_below = 0) {
     if (n_threads < 1) n_threads = 1;
     FoldResult res;
     res.cols = F.cols_;
@@ -1123,11 +1151,13 @@ FoldResult fold_rand_witness_cpp(const GF2Matrix& F, const GF2Matrix& Lf,
     int per = (trials + n_threads - 1) / n_threads;
     std::vector<int> results(n_threads, 1 << 30);
     std::vector<std::vector<uint64_t>> wits(n_threads);
+    std::atomic<bool> stop_flag{false};
     std::vector<std::thread> pool;
     for (int t = 0; t < n_threads; ++t) {
         uint64_t s = seed + 0x9e3779b97f4a7c15ULL * (uint64_t)(t + 1);
         pool.emplace_back([&, t, s]() {
-            results[t] = fold_rand_core(K, Lf, wts, pauli_c, per, s, pair_depth, &wits[t]);
+            results[t] = fold_rand_core(K, Lf, wts, pauli_c, per, s, pair_depth, &wits[t],
+                                        stop_below, stop_below > 0 ? &stop_flag : nullptr);
         });
     }
     for (auto& th : pool) th.join();
@@ -1197,7 +1227,8 @@ static int py_distance_rand_parallel(py::array_t<int8_t> HX_np, py::array_t<int8
 static py::tuple py_distance_rand_witness(py::array_t<int8_t> HX_np,
                                           py::array_t<int8_t> HZ_np,
                                           int trials, uint64_t seed,
-                                          int pair_depth, int threads) {
+                                          int pair_depth, int threads,
+                                          int stop_below) {
     if (HX_np.size() == 0 || HZ_np.size() == 0) {
         int n = (HX_np.ndim() == 2) ? (int)HX_np.shape(1) : 0;
         return py::make_tuple(n + 1, py::str(""), py::list());
@@ -1207,7 +1238,7 @@ static py::tuple py_distance_rand_witness(py::array_t<int8_t> HX_np,
     WitnessResult res;
     {   // workers touch no Python objects -> drop the GIL so they run in parallel
         py::gil_scoped_release release;
-        res = distance_rand_witness_cpp(HX, HZ, trials, seed, pair_depth, threads);
+        res = distance_rand_witness_cpp(HX, HZ, trials, seed, pair_depth, threads, stop_below);
     }
     py::list support;
     if (res.side >= 0)
@@ -1271,7 +1302,8 @@ static py::tuple py_circulant_gb_witness(py::array_t<int8_t> HX_np,
 static py::tuple py_fold_rand_witness(py::array_t<int8_t> F_np, py::array_t<int8_t> Lf_np,
                                       std::vector<int> weights, int pauli_c,
                                       int trials, uint64_t seed, int pair_depth,
-                                      int exhaustive_dim, int threads) {
+                                      int exhaustive_dim, int threads,
+                                      int stop_below) {
     if (F_np.ndim() != 2 || Lf_np.ndim() != 2)
         throw std::runtime_error("fold_rand_witness: expected 2D arrays");
     int cols = (int)F_np.shape(1);
@@ -1288,7 +1320,7 @@ static py::tuple py_fold_rand_witness(py::array_t<int8_t> F_np, py::array_t<int8
     {
         py::gil_scoped_release release;
         res = fold_rand_witness_cpp(F, Lf, weights, pauli_c, trials, seed, pair_depth,
-                                    exhaustive_dim, threads);
+                                    exhaustive_dim, threads, stop_below);
     }
     py::list support;
     if (!res.witness.empty())
@@ -1343,10 +1375,13 @@ PYBIND11_MODULE(gf2_fast, m) {
     m.def("distance_rand_witness", &py_distance_rand_witness,
           "Like distance_rand_parallel, but returns (weight, side, support): the "
           "best logical's Pauli side ('X'/'Z') and sorted qubit indices, so the "
-          "trusted Python stack can validate the find. side='' if none found.",
+          "trusted Python stack can validate the find. side='' if none found. "
+          "When stop_below > 0, threads exit early once any logical of weight "
+          "< stop_below is found.",
           py::arg("HX"), py::arg("HZ"),
           py::arg("trials") = 300, py::arg("seed") = 0,
-          py::arg("pair_depth") = 8, py::arg("threads") = 8);
+          py::arg("pair_depth") = 8, py::arg("threads") = 8,
+          py::arg("stop_below") = 0);
 
     m.def("dem_rand_witness", &py_dem_rand_witness,
           py::arg("H"), py::arg("L"), py::arg("trials"),
@@ -1374,10 +1409,13 @@ PYBIND11_MODULE(gf2_fast, m) {
           "and Lf x != 0, weight = sum of weights over supp(x) (for pauli_c > 0 the "
           "columns are (x | z) over pauli_c orbits and a pair counts once); exhaustive "
           "when the folded kernel has at most exhaustive_dim rows. Returns (weight, "
-          "folded support) or (None, []) -- the caller lifts and re-validates.",
+          "folded support) or (None, []) -- the caller lifts and re-validates. "
+          "When stop_below > 0, threads exit early once any logical of weight "
+          "< stop_below is found.",
           py::arg("F"), py::arg("Lf"), py::arg("weights"), py::arg("pauli_c") = 0,
           py::arg("trials") = 300, py::arg("seed") = 0, py::arg("pair_depth") = 8,
-          py::arg("exhaustive_dim") = 14, py::arg("threads") = 4);
+          py::arg("exhaustive_dim") = 14, py::arg("threads") = 4,
+          py::arg("stop_below") = 0);
 
     m.def("compute_k", &py_compute_k,
           "Number of logical qubits: n - rank(HX) - rank(HZ).",
