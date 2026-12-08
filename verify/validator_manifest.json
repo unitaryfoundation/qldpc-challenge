@@ -39,7 +39,7 @@
     "verify/refute_board.py": "6fd6a828ed59895c37ebb956187ae55e0dbde05ecd8bfbed607bfdd5936fc9f6",
     "verify/sisyphus_propose.py": "8c30f57dfc284a2eba4ba9e18e06120138b8a7dc35eeaa42d44567e9f86cae36",
     "verify/transversal_gates.py": "06bd159a98fc2fa80e3291a9348476a3c439d61b1ca02b951ec4d34dec2cfba7",
-    "verify/validate_candidate.py": "b84f1891085dee0eb6876bece8cdec2631bdf65d4b244d33dbc4fadfd5668825",
+    "verify/validate_candidate.py": "1cfed3dcec40cd2442c587bf30b90eb943bbea84c2f649c1924ad8cf1e23ce47",
     "verify/validation_gate.py": "4e3f452a06273e5e34ae0def76c247fc242d6a24950b92515a123aa467105038",
     "verify/verify_all.py": "a9f688d5e415899f106868d26f93ff92be3254e25402d0dbbd8917ea41ff64eb",
     "verify/fixtures/17-1-7.json": "a514e65313456aa563e6708e097523bdb057d038de79a400cf816e269ddb5bab",

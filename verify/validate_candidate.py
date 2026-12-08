@@ -106,6 +106,58 @@ def _board_entries():
     return out
 
 
+# A claim searched this many times more shallowly than a peer it ties on d is flagged.
+DEPTH_FACTOR = 10
+
+
+def search_depth(doc):
+    """Return the samples the witness search behind ``doc``'s distance survived, or None.
+
+    The least ``survived_samples`` over the sides whose value is d; None when
+    any of them records none.
+    """
+    dist = doc["distance"]
+    depths = [
+        (dist[s].get("witness_provenance") or {}).get("survived_samples")
+        for s in ("X", "Z", "P")
+        if isinstance(dist.get(s), dict) and dist[s].get("value") == dist["d"]
+    ]
+    return min(depths) if depths and all(isinstance(x, int) for x in depths) else None
+
+
+def depth_comparison(doc, peers, candidate_depth=None):
+    """Set a claim's search depth beside that of the entries it ties on d (issue #8400).
+
+    ``peers`` is ``[(name, document)]``: entries the candidate beats on another
+    axis while claiming the same d. Peers with no recorded depth are left out;
+    None when none is left. A flag for the reviewer, never a refusal. Sample
+    counts of different tools are not equivalent, so read it as an order of
+    magnitude.
+    """
+    rows = [(name, search_depth(peer)) for name, peer in peers]
+    rows = sorted((r for r in rows if r[1] is not None), key=lambda r: -r[1])
+    if not rows:
+        return None
+    mine = search_depth(doc) if candidate_depth is None else candidate_depth
+    return {
+        "candidate_samples": mine,
+        "peers": [{"entry": name, "survived_samples": depth} for name, depth in rows[:3]],
+        "factor": DEPTH_FACTOR,
+        "shallow_relative_to_peer": mine is None or rows[0][1] > DEPTH_FACTOR * mine,
+    }
+
+
+def depth_sentence(comparison):
+    """Return the one-line reading of a depth_comparison result."""
+    mine = comparison["candidate_samples"]
+    peers = ", ".join(f"{p['entry']} {p['survived_samples']:,}" for p in comparison["peers"])
+    claim = "has no recorded depth" if mine is None else f"{mine:,} samples"
+    line = f"search depth at the tied d: this claim {claim}; peers (samples survived): {peers}"
+    if comparison["shallow_relative_to_peer"]:
+        line += f" -- shallow relative to peer (more than {comparison['factor']}x); search deeper before relying on d"
+    return line
+
+
 def _identity_sets(rep):
     """Return the (fingerprints, signatures) under which a verified code is recognized.
 
@@ -313,6 +365,18 @@ def validate_candidate(doc, *, seed=None, refute=True):
         "d_only_peers": d_only_peers,
         "literature_novelty": "unverified",
     }
+    comparison = None
+    if board_advancing and d > 1:
+        tied = []
+        for b, _gains, _desc in dominated:
+            if b["d"] == d:
+                with open(os.path.join(_CODES, b["name"]), encoding="utf-8") as f:
+                    tied.append((b["name"], json.load(f)))
+        comparison = depth_comparison(doc, tied)
+    if comparison:
+        g["novelty"]["search_depth"] = comparison
+        if comparison["shallow_relative_to_peer"]:
+            verdict["labels"].append(depth_sentence(comparison))
     # the CSS board is the unqualified one, so only a non-CSS candidate
     # names its board in the label
     kind = "" if code_type == "CSS" else f" {code_type}"
