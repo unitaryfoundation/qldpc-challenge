@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[232,62,12]] pair-partition CPM CSS code (weight-8)",
  "code_type": "CSS",
  "n": 232,
@@ -1802,5 +1802,55 @@
   "novelty": "known_parameters",
   "notes": "Literature baseline, seeded 2026-08-14. Listed as a Nishad Maskara contribution in the Okada-Kasai pair-partition CPM catalogue (arXiv:2607.14091; catalogue page updated 2026-08-13); the catalogue also lists an independent same-parameter instance PPS232 by Jong Yeon Lee with different circulant exponents, which is NOT this code and is not certified by the bundle below. The authors publish a machine-verified exact-distance certificate bundle for this instance (https://kasai.ict.eng.isct.ac.jp/pair_partition_cpm_css_codes_data/certificate_bundles_20260805/qc_232_62_12/certificate_bundle.tar.gz, status exact_distance_machine_verified in master_manifest.json), whose fixed input is byte-identical to the public npz: complete lower-bound coverage through weight 10 on both sides plus explicit weight-12 logicals, which are the witnesses here, re-verified in this repo (kernel membership, row-space non-membership). Marked exact on the strength of that public certificate; per board policy the entry still displays as an upper bound until this repo's own certification. Reproduction was validated end to end: the archive's H_X/H_Z match its documented exponent reconstruction exactly, are CSS-orthogonal, (3,8)-regular, with GF(2) ranks giving k=62. Discovery method of the contributed instance is undisclosed by the contributor; model provenance unknown."
  },
- "family": "pair-partition-cpm"
+ "family": "pair-partition-cpm",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     8570,
+     8585,
+     8717,
+     8727,
+     8819,
+     8825,
+     8866,
+     8867,
+     9012,
+     9015,
+     9165,
+     9175
+    ]
+   },
+   "X": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     8531,
+     8532,
+     8662,
+     8666,
+     8798,
+     8801,
+     8838,
+     8840,
+     9067,
+     9073,
+     9368,
+     9379
+    ]
+   }
+  },
+  "rounds": 12,
+  "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 3-flag-coil co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (14 CX layers, 16.1 TICKs/round, 928 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-07",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }

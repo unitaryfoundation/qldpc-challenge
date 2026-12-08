@@ -185,3 +185,41 @@ def test_collected_directories_exist(runner_cmd):
         assert os.path.isdir(os.path.join(_ROOT, directory)), (
             f"run_tests.py collects {directory}, which is not a directory in this tree"
         )
+
+
+_SCHEDULE_GUARD = (
+    "github.event_name != 'schedule' || "
+    "github.repository == 'unitaryfoundation/qldpc-challenge'"
+)
+
+
+def test_every_scheduled_workflow_job_is_guarded_to_the_canonical_repo():
+    """Cron runs must not fire on forks, which otherwise burn Actions minutes.
+
+    Every job in a workflow that has a `schedule:` trigger must carry the
+    canonical-repository guard in its job-level `if:`, so a fork with Actions
+    enabled skips the scheduled run instead of executing and failing it.
+    """
+    job_key = re.compile(r"^  [A-Za-z0-9_-]+:\s*$")
+    checked = 0
+    for path in sorted(glob.glob(os.path.join(_WORKFLOWS_DIR, "*.yml"))):
+        with open(path, encoding="utf-8") as fh:
+            lines = fh.read().split("\n")
+        if not any(re.match(r"^  schedule:", line) for line in lines):
+            continue
+        starts = []
+        in_jobs = False
+        for idx, line in enumerate(lines):
+            if line.startswith("jobs:"):
+                in_jobs = True
+            elif in_jobs and job_key.match(line):
+                starts.append(idx)
+        for pos, idx in enumerate(starts):
+            end = starts[pos + 1] if pos + 1 < len(starts) else len(lines)
+            checked += 1
+            job_if = [l for l in lines[idx:end] if l.startswith("    if:")]
+            assert job_if and _SCHEDULE_GUARD in job_if[0], (
+                f"{os.path.basename(path)} job {lines[idx].strip()!r} is not "
+                "guarded to unitaryfoundation/qldpc-challenge for schedule runs"
+            )
+    assert checked > 0

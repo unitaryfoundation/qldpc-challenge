@@ -344,7 +344,42 @@ def _family_contradictions(doc):
     ]
 
 
-def preflight(doc, report=None):
+# ``provenance.model`` is self-reported and the verifier cannot check it, so
+# it accepts "human" as the explicit non-model sentinel. That is right for a
+# code a person transcribed or built, and wrong for a candidate a campaign or
+# an agent staged under ``research/candidates/``: a script found that one, and
+# "human" credits a person with a machine's search (issue #7554). The
+# preflight refuses the sentinel on staged candidates only; the honest
+# alternatives are the model's versioned name or no field. The verifier is
+# not changed.
+MODEL_PLACEHOLDERS = frozenset({"human"})
+
+
+def model_attribution(doc):
+    """Return the preflight failure for a ``provenance.model`` of "human", or None.
+
+    The field may be a string or a list (an ensemble); a member that is a
+    placeholder (``MODEL_PLACEHOLDERS``, case and surrounding space ignored)
+    fails. Filed as ``packaging``: the document is wrong, the code may be
+    fine, and ``KINDS`` names only the verifier's checks.
+    """
+    model = (doc.get("provenance") or {}).get("model")
+    names = model if isinstance(model, (list, tuple)) else [model]
+    bad = [m for m in names if isinstance(m, str) and m.strip().lower() in MODEL_PLACEHOLDERS]
+    if not bad:
+        return None
+    return {
+        "check": "provenance_model_attribution",
+        "detail": (
+            f"provenance.model is {bad[0]!r} on a candidate staged under research/candidates/, "
+            "which a campaign or an agent produced; name the model that ran the search "
+            "(e.g. 'Claude Opus 4.8') or leave it out (issue #7554)"
+        ),
+        "kind": "packaging",
+    }
+
+
+def preflight(doc, report=None, *, staged=False):
     """Run the verifier's structural half on a packaged document.
 
     ``qldpc_verify.verify(doc, refute=False)``, read for its failed checks.
@@ -363,6 +398,12 @@ def preflight(doc, report=None):
     the gate's verify step, and one that passes here can still be refuted
     there, so this decides nothing the gate would not. ``report`` is a
     ``qldpc_verify.verify(doc, refute=False)`` result already in hand.
+
+    With ``staged`` (a candidate under ``research/candidates/``, as
+    ``coordination.is_staged`` decides from its path) one more check is the
+    kit's own: ``model_attribution`` refuses ``provenance.model: "human"``
+    (issue #7554), which the verifier accepts because it cannot tell who ran
+    a search.
     """
     rep = qldpc_verify.verify(doc, refute=False) if report is None else report
     failed = [
@@ -371,6 +412,9 @@ def preflight(doc, report=None):
         if not c["ok"] and c["check"] != "distance_not_refuted"
     ]
     failed = failed + _family_contradictions(doc)
+    attribution = model_attribution(doc) if staged else None
+    if attribution:
+        failed.append(attribution)
     kinds = sorted({f["kind"] for f in failed})
     comp = rep.get("computed") or {}
     keep = ("code_type", "n", "k", "max_check_weight", "weight_class")
@@ -489,7 +533,7 @@ def collisions_of(doc, *, report=None, rows=None, codes_dir=None):
 SCHEMA_VERSION = 1
 
 
-def verdict(doc, *, board=True, index=None, rows=None, codes_dir=None):
+def verdict(doc, *, board=True, index=None, rows=None, codes_dir=None, staged=False):
     """Return everything a generator can learn about a packaged candidate before the gate (issue #7442).
 
     One record, ``schema_version`` 1; the keys are the contract and additions
@@ -515,7 +559,7 @@ def verdict(doc, *, board=True, index=None, rows=None, codes_dir=None):
     tests and for a generator that holds its own snapshot.
     """
     report = qldpc_verify.verify(doc, refute=False)
-    pre = preflight(doc, report)
+    pre = preflight(doc, report, staged=staged)
     cand = candidate_row(doc, report)
     stabilizer = qldpc_verify.is_stabilizer(doc)
     out = {
@@ -594,7 +638,9 @@ def main(argv=None):
     if args.path.endswith(".json"):
         with open(args.path, encoding="utf-8") as f:
             doc = json.load(f)
-        full = verdict(doc, board=not args.no_board)
+        from coordination import is_staged
+
+        full = verdict(doc, board=not args.no_board, staged=is_staged(args.path))
         pre = full["preflight"]
         if qldpc_verify.is_stabilizer(doc):
             # the structure and board checks here read CSS matrices; the

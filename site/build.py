@@ -415,8 +415,13 @@ LI_ICON = (
 )
 
 # Rows of the (n, k, LER) frontier a phone shows before its Show-all button
-# (issue #3931); the desktop list is short enough to show whole.
+# (issue #3931). Wider screens show the list in a box of LER_BOX_HEIGHT that
+# scrolls: the frontier grows with every measured code and had reached 69
+# rows, some 2,750 px between the primary tracks and the board.
 LER_PHONE_ROWS = 5
+# About ten and a half rows, so the cut row shows there is more to scroll to
+# where the scrollbar itself is hidden until used.
+LER_BOX_HEIGHT = "420px"
 
 CSS = f"""
 :root{{--ink:#0f172a;--mut:#64748b;--ln:#d9dfe9;--ac:{ACCENT};--ex:{EXACT};
@@ -980,6 +985,13 @@ border:1px solid var(--ln);border-radius:12px}}
    LER frontier list (issue #3931); desktop keeps the bounded scroll box and
    the whole list, and never needs it. */
 .showall{{display:none}}
+/* The (n, k, LER) frontier lists, the reference decoder's and each other
+   decoder's, are bounded boxes that scroll, like the board: a list shorter
+   than the box keeps its own height. Phones drop the box below and keep the
+   Show-all cap instead, since a scroller inside the page scroll is awkward
+   under a thumb. */
+.lerfront .latestlist{{max-height:{LER_BOX_HEIGHT};overflow-y:auto;
+-webkit-overflow-scrolling:touch}}
 /* The explorer (legends, table) is plain flow. It used to be a flex column
    capped at one viewport (#302); once its contents outgrew the viewport the
    board's box overflowed the column and the "how to" cards that follow it
@@ -1007,6 +1019,7 @@ cursor:pointer}}
    a screenful or more between the primary tracks and the board (issue
    #3931). The first few rows, then the same Show-all reveal as the cards;
    the list is static, so a CSS cap is safe here where the cards' was not. */
+.lerfront .latestlist{{max-height:none;overflow:hidden}}
 .lerfront:not(.open) .latestlist li:nth-child(n+{LER_PHONE_ROWS + 1}){{display:none}}
 .lerfront.open .showall{{display:none}}
 .board td{{display:flex;justify-content:space-between;align-items:baseline;
@@ -1662,7 +1675,8 @@ def side_tiers(cert, doc):
 def cert_lower_bounds(cert, doc, slug=None):
     """Return the proven lower bounds a certificate earns: {"d": lb, "X": lb_X, "Z": lb_Z, "P": lb_P}.
 
-    An honored exact certificate proves d on every side. A partial
+    An honored exact certificate proves d on every side, except that a bound
+    of 1 is not shown for a side it marks ``"exact": false``. A partial
     certificate (issue #4230) proves ``d_lower`` overall and ``proved_min``
     per side, and is honored by its binding hash rather than by the claim
     it was made against: ``verification.checks_sha256`` must be this entry's
@@ -1680,7 +1694,9 @@ def cert_lower_bounds(cert, doc, slug=None):
     names = ("P",) if is_stabilizer(doc) else ("X", "Z")
     d = doc["distance"]["d"]
     if cert.get("d_exact") and cert_consistent(cert, doc):
-        return dict(out, d=d, **{side: d for side in names})
+        sides = cert.get("sides") or {}
+        unproved = {side for side in names if d < 2 and (sides.get(side) or {}).get("exact") is False}
+        return dict(out, d=d, **{side: d for side in names if side not in unproved})
     lb = cert.get("d_lower")
     if not isinstance(lb, int) or lb < 2 or cert.get("d_exact"):
         return out
@@ -5970,7 +5986,9 @@ def ler_frontier_panel(entries, lrec):
     (n, k, d, w) frontier, this one ignores d and w and ranks by what a
     device-like simulation measured. On a phone the list shows its first
     LER_PHONE_ROWS rows behind a Show-all button (issue #3931); the CSS
-    does the capping, the button only opens the section.
+    does the capping, the button only opens the section. On wider screens
+    each list is a box of LER_BOX_HEIGHT that scrolls, also in the CSS, so
+    every row is in the markup either way.
     """
     if not lrec:
         return ""

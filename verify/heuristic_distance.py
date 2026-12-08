@@ -93,6 +93,27 @@ def pauli_weight_rows(rows, n):
     return (rows[:, :n] | rows[:, n:]).sum(1)
 
 
+def _parity_operand(L):
+    """Return ``L.T`` as float32 for ``_odd_against``; computed once per search."""
+    L = np.asarray(L)
+    assert L.shape[1] < (1 << 24), "float32 counts exactly only below 2**24"
+    return np.ascontiguousarray(L.T, dtype=np.float32)
+
+
+def _odd_against(rows, LT):
+    """Return which 0/1 rows have an odd inner product with some row of L.
+
+    ``LT`` comes from ``_parity_operand``; the result is the booleans of
+    ``((rows @ L.T) % 2).any(1)``. Issue #7452: numpy multiplies integer
+    matrices without BLAS, and at n = 680, k = 163 that product was two
+    thirds of the RIS pass (29.6 ms a call against 0.8 ms in float32).
+    Every product here is a count of at most n ones, and float32 holds
+    integers below 2**24 exactly, so the float product is the integer
+    product and no verdict or seeded replay moves.
+    """
+    return (np.fmod(np.asarray(rows, dtype=np.float32) @ LT, 2.0) != 0).any(1)
+
+
 def _pauli_from_doubled(v, side, n):
     """Map a logical of the doubled CSS code back to a Pauli (x | z).
 
@@ -135,11 +156,12 @@ def ris_min_logical(HX, HZ, trials, seed, pair_depth=8, max_seconds=None, captur
     rng = np.random.default_rng(seed)
     best, wit = n + 1, None
     deadline = (time.monotonic() + max_seconds) if max_seconds else None
+    LZT = _parity_operand(LZ)
 
     def consider(rows):
         nonlocal best, wit
         w = rows.sum(1)
-        nontrivial = ((rows @ LZ.T) % 2).any(1)
+        nontrivial = _odd_against(rows, LZT)
         if capture is not None:
             hits = np.where(nontrivial & (w > 0) & (w <= capture.threshold))[0]
             if hits.size:
@@ -182,11 +204,12 @@ def ris_min_pauli_logical(A, B, trials, seed, pair_depth=8, max_seconds=None, ca
     rng = np.random.default_rng(seed)
     best, wit = n + 1, None
     deadline = (time.monotonic() + max_seconds) if max_seconds else None
+    LST = _parity_operand(LS)
 
     def consider(rows):
         nonlocal best, wit
         w = pauli_weight_rows(rows, n)
-        nontrivial = ((rows @ LS.T) % 2).any(1)
+        nontrivial = _odd_against(rows, LST)
         if capture is not None:
             hits = np.where(nontrivial & (w > 0) & (w <= capture.threshold))[0]
             if hits.size:
@@ -648,10 +671,12 @@ def _fold_search(F, Lf, sizes, trials, rng, best, pauli_c=None, deadline=None):
             return rows.astype(np.int64) @ sizes
         return (rows[:, :pauli_c] | rows[:, pauli_c:]).astype(np.int64) @ sizes
 
+    LfT = _parity_operand(Lf)
+
     def consider(rows):
         nonlocal best, wit
         w = weight(rows)
-        nontrivial = ((rows.astype(np.int64) @ Lf.T) % 2).any(1)
+        nontrivial = _odd_against(rows, LfT)
         for i in np.where(nontrivial & (w > 0) & (w < best))[0]:
             best, wit = int(w[i]), rows[i].copy()
 
@@ -748,6 +773,7 @@ def orbit_fold_min_pauli_logical(A, B, trials, seed, max_seconds=None, frames=12
     S, SL = doubled_matrices(A, B)
     L = gf2.logical_basis(SL, S)
     LS = np.concatenate([L[:, n:], L[:, :n]], axis=1)
+    LST = _parity_operand(LS)
     out = {"P": None, "partitions": 0, "frames": 0}
     if L.shape[0] == 0:
         return out
@@ -815,7 +841,7 @@ def orbit_fold_min_pauli_logical(A, B, trials, seed, max_seconds=None, frames=12
                 if not keep.any():
                     continue
                 back = _apply_frame(arr[keep], fr, n, inverse=True)
-                for i in np.where(((back.astype(np.int64) @ LS.T) % 2).any(1))[0]:
+                for i in np.where(_odd_against(back, LST))[0]:
                     wi = int(pauli_weight_rows(back[i][None, :], n)[0])
                     if wi < best and valid_pauli_logical(back[i], A, B):
                         best, out["P"] = wi, (wi, back[i].copy())

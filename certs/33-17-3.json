@@ -1,38 +1,62 @@
 {
- "d": 3,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[33,17,3]]",
- "sides": {
-  "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 3
+  "d": 3,
+  "d_exact": true,
+  "d_lower": 3,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": 300.0,
+    "start": 2
   },
-  "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "logical_classes": 17,
+  "name": "[[33,17,3]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 2,
+          "cnf_sha256": "6b7b3e4987321493f65fc8c418c8d3479997dd33665aa99b54a48fb4e8cfc9ab",
+          "proof": "verified",
+          "secs": 0.1,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 3 exists",
+      "proved_min": 3,
+      "secs": 0.1,
+      "status": "UNSAT",
+      "value": 3
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 2,
+          "cnf_sha256": "06343350668624cf44b1e7a0f34f4f07b12fba732a8591e13bf1116f702e65a2",
+          "proof": "verified",
+          "secs": 0.1,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 3 exists",
+      "proved_min": 3,
+      "secs": 0.1,
+      "status": "UNSAT",
+      "value": 3
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 3
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 600,
+  "verification": {
+    "checker": "drat-trim sha256:92f0aa9575ed519d",
+    "cnf_sha256": "X=6b7b3e4987321493f65fc8c418c8d3479997dd33665aa99b54a48fb4e8cfc9ab;Z=06343350668624cf44b1e7a0f34f4f07b12fba732a8591e13bf1116f702e65a2",
+    "level": "proof_log",
+    "note": "pure-CNF re-encoding refuted by kissat 4.0.4 and checked by drat-trim; the XOR path agrees. Confirms the CNF is unsatisfiable, not that it asks the distance question",
+    "replay": {
+      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+      "emit": "python verify/replay_proofs.py 33-17-3",
+      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
+    }
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "f557e3a14c944626361b4612aa8fd2290ae262548529fb19551e2fa9910b6a03",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
- }
 }

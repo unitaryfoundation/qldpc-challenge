@@ -83,6 +83,11 @@ Useful flags:
   names its parent as `codes/<slug>.json` in `provenance.construction`, or
   the base family or paper when the base is not a board entry, and carries
   the base's family when it only removed checks or qubits (issue #7959);
+- `--pr-title "Add [[50,34,3]]: C-DELETE-CHECK of 51-34-4"` the PR title and
+  commit message, when the default `Add [[n,k,d]] <family> code` hides the
+  rule and the parents a reviewer reads first; it must contain `[[n,k,d]]`, and
+  the bracket is rewritten to the parameters filed if the search lowers d. In
+  `submit-batch` a manifest entry can carry `pr_title` (issue #8375);
 - `--coords coords.npz --layers 2` a 2D layout; the verifier derives the locality
   class (single / bilayer / unrestricted) from it, you do not declare a track.
   `layers` is required alongside the coordinates (the CLI defaults it to 1);

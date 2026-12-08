@@ -104,6 +104,23 @@ def test_ler_frontier_gets_a_phone_cap_only_past_the_cap_rows():
     assert "lershow" not in html
 
 
+def test_ler_frontier_scrolls_in_a_box_on_wide_screens_only():
+    """A long frontier does not push the board down the page: the list is a
+    bounded scroller on wide screens, and the phone block, which caps the
+    rows instead, lifts the bound again. Both rules have one specificity, so
+    the phone one has to come second to win."""
+    build = load_site_build()
+    box = f".lerfront .latestlist{{max-height:{build.LER_BOX_HEIGHT};overflow-y:auto;"
+    lifted = ".lerfront .latestlist{max-height:none;overflow:hidden}"
+    assert box in build.CSS and lifted in build.CSS
+    phone = build.CSS.index("@media(max-width:820px){")
+    assert build.CSS.index(box) < phone < build.CSS.index(lifted)
+    assert build.CSS.index(lifted) < build.CSS.index(".lerfront:not(.open) .latestlist li:nth-child")
+    # no row is dropped from the markup to make the box: it scrolls to all of them
+    rows = [_ler_entry(i, 0.5 - 0.001 * i) for i in range(60)]
+    assert build.ler_frontier_panel(rows, set(range(60))).count("<li>") == 60
+
+
 def test_stabilizer_card_precedes_the_ler_frontier(tmp_path):
     _, index = _build_board(tmp_path, {"72-6-6": _with_ler(_fixture("72-6-6.json")), "5-1-3": _fixture("5-1-3.json")})
     card = index.index("<div class=xboard>")

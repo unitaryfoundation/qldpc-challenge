@@ -273,9 +273,10 @@
                   "frontier_advance",
                   "target_reached",
                   "candidates_found",
-                  "no_progress"
+                  "no_progress",
+                  "planned_complete"
                 ],
-                "description": "budget_exhausted: any budget field reached. frontier_advance: a validated candidate advanced its cell, which ends the campaign at the FIRST advance; that suits a probe and not a sweep. target_reached: objective.target met, read off the validated survivors, so a metric the ledger cannot compute from (n, k, d) is rejected with this condition. candidates_found: `count` validated survivors. no_progress: `experiments` consecutive experiments with no survivor."
+                "description": "budget_exhausted: any budget field reached. frontier_advance: a validated candidate advanced its cell, which ends the campaign at the FIRST advance; that suits a probe and not a sweep. target_reached: objective.target met, read off the validated survivors, so a metric the ledger cannot compute from (n, k, d) is rejected with this condition. candidates_found: `count` validated survivors. no_progress: `experiments` consecutive experiments with no survivor. planned_complete: `experiments` experiments ran to the end (aborted ones do not count), so a campaign that finishes its planned lanes with budget left is completed rather than paused (issue #8510)."
               },
               "count": {
                 "type": "integer",

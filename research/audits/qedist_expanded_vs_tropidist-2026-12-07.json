@@ -1,0 +1,491 @@
+{
+ "schema": "qldpc-certifier-bench/1",
+ "recorded": "2026-12-07",
+ "question": "Does QEDist 0.1 on its expanded-storage engine (cutoff > 64) prove more than tropidist on board entries with d > 65, at equal budget?",
+ "tools": {
+  "qedist": "QEDist 0.1 @ aeb7006 (github.com/yeon-lee/QEDist), one shard, one worker, single cutoff d - 1 (no ladder)",
+  "tropidist": "tropidist @ b03ec2d (github.com/Fanerst/tropidist), the commit certify-weekly pins; one kernel thread (no OpenMP on macOS)"
+ },
+ "adapters": "research/certs/qedist_certify.py, qedist_stabilizer_certify.py (cap lifted in process, as PR #8524 does on main), tropidist_certify.py",
+ "machine": "Apple M5, 10 cores, 16 GiB, macOS",
+ "budget": "tlim 300 s per entry: 300 s for a stabilizer entry, 150 s per side for a CSS entry, for both tools; both tools run at once on the same entry",
+ "controls": "claim raised by 10 and the stored witness removed, so a logical below the cutoff exists and must be found by search",
+ "rows": [
+  {
+   "entry": "codes/502-2-71.json",
+   "role": "gb css",
+   "n": 502,
+   "k": 2,
+   "d_board": 71,
+   "claim_asked": 71,
+   "code_type": "CSS",
+   "family": "generalized-bicycle",
+   "w": 24,
+   "load1_at_start": 52.5,
+   "qedist": {
+    "wall_s": 301.5,
+    "peak_rss_mib": 26.4,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     }
+    }
+   },
+   "tropidist": {
+    "wall_s": 301.0,
+    "peak_rss_mib": 47.8,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": 14
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": 14
+     }
+    }
+   }
+  },
+  {
+   "entry": "codes/620-4-74.json",
+   "role": "gb css",
+   "n": 620,
+   "k": 4,
+   "d_board": 74,
+   "claim_asked": 74,
+   "code_type": "CSS",
+   "family": "generalized-bicycle",
+   "w": 16,
+   "load1_at_start": 93.1,
+   "qedist": {
+    "wall_s": 302.0,
+    "peak_rss_mib": 26.2,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     }
+    }
+   },
+   "tropidist": {
+    "wall_s": 301.1,
+    "peak_rss_mib": 53.4,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": 16
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": 16
+     }
+    }
+   }
+  },
+  {
+   "entry": "codes/682-140-78.json",
+   "role": "gb css high k",
+   "n": 682,
+   "k": 140,
+   "d_board": 78,
+   "claim_asked": 78,
+   "code_type": "CSS",
+   "family": "generalized-bicycle",
+   "w": 30,
+   "load1_at_start": 62.8,
+   "qedist": {
+    "wall_s": 302.3,
+    "peak_rss_mib": 28.0,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     }
+    }
+   },
+   "tropidist": {
+    "wall_s": 302.8,
+    "peak_rss_mib": 54.8,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": 13
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": 13
+     }
+    }
+   }
+  },
+  {
+   "entry": "codes/690-12-84.json",
+   "role": "gb css",
+   "n": 690,
+   "k": 12,
+   "d_board": 84,
+   "claim_asked": 84,
+   "code_type": "CSS",
+   "family": "generalized-bicycle",
+   "w": 22,
+   "load1_at_start": 61.8,
+   "qedist": {
+    "wall_s": 302.3,
+    "peak_rss_mib": 27.1,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     }
+    }
+   },
+   "tropidist": {
+    "wall_s": 301.3,
+    "peak_rss_mib": 52.4,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": 15
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": 14
+     }
+    }
+   }
+  },
+  {
+   "entry": "codes/600-8-70.json",
+   "role": "bb css",
+   "n": 600,
+   "k": 8,
+   "d_board": 70,
+   "claim_asked": 70,
+   "code_type": "CSS",
+   "family": "bivariate-bicycle",
+   "w": 27,
+   "load1_at_start": 49.8,
+   "qedist": {
+    "wall_s": 302.0,
+    "peak_rss_mib": 27.4,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     }
+    }
+   },
+   "tropidist": {
+    "wall_s": 301.3,
+    "peak_rss_mib": 51.9,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": 13
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": 14
+     }
+    }
+   }
+  },
+  {
+   "entry": "codes/684-10-90.json",
+   "role": "2bga-coset css",
+   "n": 684,
+   "k": 10,
+   "d_board": 90,
+   "claim_asked": 90,
+   "code_type": "CSS",
+   "family": "2bga-coset",
+   "w": 12,
+   "load1_at_start": 10.8,
+   "qedist": {
+    "wall_s": 302.3,
+    "peak_rss_mib": 25.8,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     }
+    }
+   },
+   "tropidist": {
+    "wall_s": 300.7,
+    "peak_rss_mib": 50.2,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": 18
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": 18
+     }
+    }
+   }
+  },
+  {
+   "entry": "codes/684-18-72.json",
+   "role": "2bga-nonabelian css",
+   "n": 684,
+   "k": 18,
+   "d_board": 72,
+   "claim_asked": 72,
+   "code_type": "CSS",
+   "family": "2bga-nonabelian",
+   "w": 16,
+   "load1_at_start": 3.8,
+   "qedist": {
+    "wall_s": 301.9,
+    "peak_rss_mib": 26.0,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     }
+    }
+   },
+   "tropidist": {
+    "wall_s": 300.7,
+    "peak_rss_mib": 53.0,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": 18
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": 17
+     }
+    }
+   }
+  },
+  {
+   "entry": "codes/337-22-71.json",
+   "role": "stabilizer",
+   "n": 337,
+   "k": 22,
+   "d_board": 71,
+   "claim_asked": 71,
+   "code_type": "stabilizer",
+   "family": "other",
+   "w": 12,
+   "load1_at_start": 6.7,
+   "qedist": {
+    "wall_s": 302.1,
+    "peak_rss_mib": 31.5,
+    "error": null,
+    "sides": {
+     "P": {
+      "status": "TIMEOUT",
+      "lower_bound": 1,
+      "vector_weight": 71
+     }
+    }
+   },
+   "tropidist": {
+    "wall_s": 300.5,
+    "peak_rss_mib": 66.1,
+    "error": null,
+    "sides": {
+     "P": {
+      "status": "TIMEOUT",
+      "lower_bound": 14
+     }
+    }
+   }
+  },
+  {
+   "entry": "codes/341-71-67.json",
+   "role": "stabilizer w32",
+   "n": 341,
+   "k": 71,
+   "d_board": 67,
+   "claim_asked": 67,
+   "code_type": "stabilizer",
+   "family": "other",
+   "w": 32,
+   "load1_at_start": 4.6,
+   "qedist": {
+    "wall_s": 303.4,
+    "peak_rss_mib": 42.0,
+    "error": null,
+    "sides": {
+     "P": {
+      "status": "TIMEOUT",
+      "lower_bound": 1,
+      "vector_weight": 67
+     }
+    }
+   },
+   "tropidist": {
+    "wall_s": 301.1,
+    "peak_rss_mib": 94.7,
+    "error": null,
+    "sides": {
+     "P": {
+      "status": "TIMEOUT",
+      "lower_bound": 10
+     }
+    }
+   }
+  },
+  {
+   "entry": "codes/662-122-86.json",
+   "role": "stabilizer gb, largest",
+   "n": 662,
+   "k": 122,
+   "d_board": 86,
+   "claim_asked": 86,
+   "code_type": "stabilizer",
+   "family": "generalized-bicycle",
+   "w": 32,
+   "load1_at_start": 5.8,
+   "qedist": {
+    "wall_s": 310.7,
+    "peak_rss_mib": 67.7,
+    "error": null,
+    "sides": {
+     "P": {
+      "status": "TIMEOUT",
+      "lower_bound": 1,
+      "vector_weight": 86
+     }
+    }
+   },
+   "tropidist": {
+    "wall_s": 304.0,
+    "peak_rss_mib": 137.8,
+    "error": null,
+    "sides": {
+     "P": {
+      "status": "TIMEOUT",
+      "lower_bound": 8
+     }
+    }
+   }
+  },
+  {
+   "entry": "codes/502-2-71.json",
+   "role": "control: css claimed d+10",
+   "n": 502,
+   "k": 2,
+   "d_board": 71,
+   "claim_asked": 81,
+   "code_type": "CSS",
+   "family": "generalized-bicycle",
+   "w": 24,
+   "load1_at_start": 5.7,
+   "qedist": {
+    "wall_s": 301.6,
+    "peak_rss_mib": 26.0,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": null
+     }
+    }
+   },
+   "tropidist": {
+    "wall_s": 300.8,
+    "peak_rss_mib": 57.7,
+    "error": null,
+    "sides": {
+     "X": {
+      "status": "TIMEOUT",
+      "lower_bound": 14
+     },
+     "Z": {
+      "status": "TIMEOUT",
+      "lower_bound": 14
+     }
+    }
+   }
+  },
+  {
+   "entry": "codes/341-71-67.json",
+   "role": "control: stabilizer claimed d+10",
+   "n": 341,
+   "k": 71,
+   "d_board": 67,
+   "claim_asked": 77,
+   "code_type": "stabilizer",
+   "family": "other",
+   "w": 32,
+   "load1_at_start": 3.3,
+   "qedist": {
+    "wall_s": 301.3,
+    "peak_rss_mib": 42.0,
+    "error": null,
+    "sides": {
+     "P": {
+      "status": "TIMEOUT",
+      "lower_bound": 1,
+      "vector_weight": 120
+     }
+    }
+   },
+   "tropidist": {
+    "wall_s": 300.4,
+    "peak_rss_mib": 93.2,
+    "error": null,
+    "sides": {
+     "P": {
+      "status": "TIMEOUT",
+      "lower_bound": 10
+     }
+    }
+   }
+  }
+ ]
+}

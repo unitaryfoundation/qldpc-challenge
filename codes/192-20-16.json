@@ -2771,5 +2771,63 @@
    "date": "2026-10-09",
    "method": "Simulated annealing of qubit sites on a unit triangular lattice (2 per site) with a hinge cost on checks above the cap; same approach as the board's research/local2d/hinge_anneal.py and fold_layout.py, separate implementation. Search driven by Claude Opus 5.5 (Claude Code)."
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 16,
+    "confidence": "upper_bound",
+    "witness": [
+     233859,
+     233861,
+     233873,
+     233876,
+     233883,
+     233884,
+     233891,
+     233892,
+     233917,
+     233919,
+     233923,
+     233951,
+     233969,
+     234007,
+     234018,
+     234020
+    ]
+   },
+   "X": {
+    "value": 16,
+    "confidence": "upper_bound",
+    "witness": [
+     233888,
+     233894,
+     233925,
+     233944,
+     233947,
+     233955,
+     233964,
+     233965,
+     233967,
+     233968,
+     233988,
+     233992,
+     233994,
+     233995,
+     234012,
+     234046
+    ]
+   }
+  },
+  "rounds": 16,
+  "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 2-flag-coil+1span flags on disjoint qubits in both memory_x.stim and memory_z.stim (14 CX layers, 16 layers/round, 960 qubits total (192 data, 96 X-ancilla, 96 Z-ancilla, 288 X-flag, 288 Z-flag)); full X and Z stabilizer difference detectors and all flag detectors.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+  }
  }
 }

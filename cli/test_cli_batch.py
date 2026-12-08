@@ -894,3 +894,24 @@ def test_the_family_choices_are_the_vocabulary():
 
     assert set(qldpc.FAMILY_CHOICES) == set(family_rules.FAMILIES)
     assert "pair-partition-cpm" in qldpc.FAMILY_CHOICES
+
+
+def test_the_prose_preflight_diffs_against_the_base_the_scope_check_uses(tmp_path):
+    """--base-ref reaches check_prose.py, not just the scope check (issue #8374)."""
+    root = tmp_path / "repo"
+    (root / "verify").mkdir(parents=True)
+    (root / "codes").mkdir()
+    (root / "codes" / "7-1-3.json").write_text("{}")
+    body = root / "body.md"
+    body.write_text("body\n")
+    seen = root / "argv.txt"
+    (root / "verify" / "check_prose.py").write_text(
+        f"import sys\nopen({str(seen)!r}, 'w').write(' '.join(sys.argv[1:]))\nraise SystemExit(1)\n"
+    )
+    for base_ref, want in (("upstream/main", "--base upstream/main"), (None, "--base origin/main")):
+        res = {}
+        rc = qldpc.open_pr(
+            "7-1-3", str(root / "codes" / "7-1-3.json"), body_file=str(body), root=str(root), base_ref=base_ref, res=res
+        )
+        assert rc == 1 and res["error"]["stage"] == "prose-preflight"
+        assert want in seen.read_text()

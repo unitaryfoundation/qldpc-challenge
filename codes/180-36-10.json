@@ -1591,46 +1591,48 @@
  },
  "circuit": {
   "d_circ": {
-   "X": {
-    "value": 9,
+   "Z": {
+    "value": 10,
     "confidence": "upper_bound",
     "witness": [
-     4476,
-     4488,
-     11440,
-     12600,
-     12640,
-     12691,
-     12741,
-     12777,
-     12831
+     103637,
+     103640,
+     103648,
+     103650,
+     103677,
+     103678,
+     103694,
+     103697,
+     103715,
+     103731
     ]
    },
-   "Z": {
-    "value": 9,
+   "X": {
+    "value": 10,
     "confidence": "upper_bound",
     "witness": [
-     5786,
-     5843,
-     6277,
-     6325,
-     6726,
-     6991,
-     7028,
-     7063,
-     8164
+     103677,
+     103678,
+     103703,
+     103704,
+     103722,
+     103723,
+     103725,
+     103727,
+     103737,
+     103739
     ]
    }
   },
-  "notes": "Johnson-coil sequential extraction (max_flags=1 per check, 11 X + 11 Z edge-colored data CX layers per round, coloring candidate 0); found by research/kit/circuit_search.py (seed 0, 8 s per basis) over the committed schedule of 180-36-10",
   "rounds": 10,
   "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 1-flag flags on disjoint qubits in both memory_x.stim and memory_z.stim (12 CX layers, 14 layers/round, 468 qubits total (180 data, 72 X-ancilla, 72 Z-ancilla, 72 X-flag, 72 Z-flag); raises d_circ from 9/9 to 10/10); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",

@@ -1,0 +1,361 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>[[351,94,7]] · QEC Challenge</title><link rel=icon type="image/svg+xml" href="../favicon.svg"><link rel=preconnect href="https://fonts.googleapis.com"><link rel=preconnect href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel=stylesheet><link rel=stylesheet href="../style.css"><!-- Privacy-friendly analytics by Plausible --><script async src="https://plausible.io/js/pa-BZqEmTRv5VBwv3HYwVpoB.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({"customProperties":{"code_family":"pair-partition-cpm","code_origin":"submission","code_tier":"ub","locality_class":"unrestricted","page_type":"code_detail","weight_class":"weight-9plus"},"fileDownloads":true,"outboundLinks":true})</script></head><body><svg style="display:none" aria-hidden="true"><symbol id="mark-hex" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><line x1="32" y1="14" x2="16" y2="23"/><line x1="16" y1="23" x2="16" y2="41"/><line x1="16" y1="41" x2="32" y2="50"/><line x1="32" y1="50" x2="48" y2="41"/><line x1="48" y1="41" x2="48" y2="23"/><line x1="48" y1="23" x2="32" y2="14"/></g><g fill="currentColor"><circle cx="16" cy="23" r="6"/><circle cx="16" cy="41" r="6"/><circle cx="32" cy="50" r="6"/><circle cx="48" cy="41" r="6"/><circle cx="48" cy="23" r="6"/></g><circle cx="32" cy="14" r="6.5" fill="#ffff00"/></symbol><symbol id="mark-human" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 14c0-3 2.4-4.6 5.2-4.6S13.2 11 13.2 14"/></symbol><symbol id="mark-claude" viewBox="0 0 24 24"><title>Claude</title><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol></svg>
+<div class=wrap>
+<a class=back href="../">&larr; back to the board</a>
+<div class=codehead><span class="mono big">[[351,94,7]]</span> <span class="b ivl" title="proven lower bound: a solver showed no logical lighter than 2 exists on any side (a partial certificate in certs/), while the witness gives the upper bound">2 &le; d &le;</span></div>
+<div class=params>
+<div class=cell title="physical qubits"><div class=l>n</div><div class=v>351</div></div>
+<div class=cell title="logical qubits"><div class=l>k</div><div class=v>94</div></div>
+<div class=cell title="distance (smallest undetectable error)"><div class=l>d</div><div class=v>7</div></div>
+<div class=cell title="operational efficiency (BPT ratio), compared within a track at comparable n"><div class=l>kd&sup2;/n</div><div class=v>13.1225</div></div>
+<div class=cell title="max check weight"><div class=l>w</div><div class=v>9</div></div>
+<div class=cell title="distance asymmetry max(d_X,d_Z)/min(d_X,d_Z): 1 = both Pauli types equally protected; larger = one side protected further, which biased-noise hardware and erasure decoding can exploit"><div class=l>X/Z</div><div class=v>1.14</div></div>
+</div>
+<section class=blk><h3>Share this result</h3><div class=share><button class=sharebtn type=button data-copy="https://unitaryfoundation.github.io/qldpc-challenge/codes/351-94-7.html" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg></button><a class=sharebtn href="https://twitter.com/intent/tweet?text=%5B%5B351%2C94%2C7%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge&amp;url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/351-94-7.html" target=_blank rel=noopener aria-label="Post on X" title="Post on X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class=sharebtn href="https://bsky.app/intent/compose?text=%5B%5B351%2C94%2C7%5D%5D%20quantum%20LDPC%20code%20on%20the%20QEC%20Challenge%20https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/351-94-7.html" target=_blank rel=noopener aria-label="Share on Bluesky" title="Bluesky"><svg viewBox="0 0 568 501" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M123.121 33.664C188.241 82.553 258.281 181.68 284 234.873c25.719-53.193 95.759-152.32 160.879-201.21C491.866-1.611 568-28.906 568 57.947c0 17.346-9.945 145.713-15.778 166.555-20.275 72.453-94.155 90.933-159.875 79.748C507.222 323.8 536.444 388.56 473.333 453.32c-119.86 122.992-172.272-30.859-185.702-70.281-2.462-7.227-3.614-10.608-3.631-7.733-.017-2.875-1.169.506-3.631 7.733-13.43 39.422-65.842 193.273-185.702 70.281-63.111-64.76-33.889-129.52 80.986-149.071-65.72 11.185-139.6-7.295-159.875-79.748C9.945 203.66 0 75.293 0 57.947 0-28.906 76.135-1.611 123.121 33.664Z"/></svg></a><a class=sharebtn href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//unitaryfoundation.github.io/qldpc-challenge/codes/351-94-7.html" target=_blank rel=noopener aria-label="Share on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a></div></section>
+<section class=blk><h3>Distance</h3>
+<div class=kv><b>X/Z asymmetry</b> 1.14 &middot; 2 &le; d_X &le; 7, 2 &le; d_Z &le; 8 &middot; w_X = 9, w_Z = 9 <span class=claimed>(max(d_X,d_Z)/min(d_X,d_Z); each side carries its own earned tier: = certified exact, &le; witness upper bound)</span></div>
+<div class=kv><b>d_X</b> 7 &middot; witness weight 7 (claimed upper_bound)</div>
+<details><summary>witness operator (support, 7 qubits)</summary><div class=wit>[43, 87, 131, 175, 219, 263, 307]</div></details>
+<div class=kv><b>d_Z</b> 8 &middot; witness weight 8 (claimed upper_bound)</div>
+<details><summary>witness operator (support, 8 qubits)</summary><div class=wit>[1, 46, 113, 138, 157, 182, 252, 340]</div></details>
+<div class=kv><b>certificate</b> <span class=cert-ok>partial, 2 &le; d &le; 7</span> &middot; linear algebra (weight-one logical check) &middot; level solver <span class=claimed>(a proven lower bound below the witnessed upper bound: no logical lighter than the bound exists on either side; the gap is what is still unproven)</span></div><div class=kv style="color:var(--mut)">X: W=1 UNSAT (d_X &ge; 2); Z: W=1 UNSAT (d_Z &ge; 2)</div>
+</section>
+
+<section class=blk><h3>Diagnostics</h3>
+<div class=kv style="color:var(--mut)">computed by the verifier from the parity checks, the layout, and the stored witnesses; shown as evidence, not used for ranking</div>
+<div class=kv title="Tanner-graph girth: the shortest cycle in the check/qubit graph a decoder runs on, per side (H_X detects Z errors, H_Z detects X errors). Longer is friendlier to belief propagation. A diagnostic computed by the verifier from H, never a ranking axis."><b>girth</b> H_X 6 &middot; H_Z 6 <span class=claimed>(shortest cycle of each side&rsquo;s Tanner graph; longer is friendlier to belief propagation)</span></div>
+<div class=kv title="row weights of each side, min to max with the mean"><b>check weights</b> H_X 8&ndash;9 (mean 8.492) &middot; H_Z 8&ndash;9 (mean 8.488)</div>
+<div class=kv title="column weights of each side: how many checks of that type touch a qubit, min to max with the mean"><b>qubit degrees</b> H_X 2&ndash;4 (mean 3.097) &middot; H_Z 2&ndash;4 (mean 3.12)</div>
+<div class=kv title="(a,b) trapping sets: connected sets of a qubits whose error pattern has syndrome weight b; small b at small a is what stalls iterative decoders. Shown: the smallest b at each size and how many sets reach it, sizes up to 3 within the verifier&#x27;s cost cap."><b>trapping sets H_X</b> (1,2)×25 (2,2)×6 (3,1)×1 <span class=claimed>(smallest syndrome weight at each size, connected sets of up to 3 qubits)</span></div>
+<details><summary>full (size, syndrome weight): count census for H_X</summary><div class=wit>(1,2): 25
+(1,3): 267
+(1,4): 59
+(2,2): 6
+(2,3): 268
+(2,4): 2253
+(2,5): 1395
+(2,6): 166
+(3,1): 1
+(3,2): 24
+(3,3): 423
+(3,4): 3840
+(3,5): 26153
+(3,6): 27219
+(3,7): 11623
+(3,8): 4162
+(3,9): 925
+(3,10): 52</div></details>
+<div class=kv title="(a,b) trapping sets: connected sets of a qubits whose error pattern has syndrome weight b; small b at small a is what stalls iterative decoders. Shown: the smallest b at each size and how many sets reach it, sizes up to 3 within the verifier&#x27;s cost cap."><b>trapping sets H_Z</b> (1,2)×15 (2,2)×3 (3,2)×16 <span class=claimed>(smallest syndrome weight at each size, connected sets of up to 3 qubits)</span></div>
+<details><summary>full (size, syndrome weight): count census for H_Z</summary><div class=wit>(1,2): 15
+(1,3): 279
+(1,4): 57
+(2,2): 3
+(2,3): 154
+(2,4): 2419
+(2,5): 1387
+(2,6): 153
+(3,2): 16
+(3,3): 354
+(3,4): 2331
+(3,5): 28246
+(3,6): 27556
+(3,7): 11590
+(3,8): 4164
+(3,9): 872
+(3,10): 45</div></details>
+</section>
+<section class=blk><h3>Construction &amp; provenance</h3>
+<div class=kv><b>authors</b> <a href="https://github.com/mathysrennela">@mathysrennela</a></div>
+<div class=kv><b>provenance</b> submitted through the challenge</div>
+<div class=kv><b>novelty</b> novelty not audited</div>
+<div class=kv><b>construction</b> E-PUNCTURE child (single-qubit puncture) of the quaternary single-CPM pair-partition parent codes/352-88-14.json (Kasai band, added 2026-11); planned and ledger-priced by the code-calculus planner (github.com/unitaryfoundation/code-calculus @ 474104a, v0.3.2).</div>
+<div class=kv><b>model</b> <span class=modelmark></span>Amazon Ergo 1.0 <span class=claimed>(claimed, not verified)</span></div>
+<div class=kv><b>harness</b> opencode <span class=claimed>(claimed, not verified)</span></div>
+<div class=kv><b>date</b> 2026-12-02</div>
+<div class=kv><b>family</b> pair-partition CPM <span class=claimed>(a tag, not a ranking)</span></div>
+<div class=kv><b>locality</b> unrestricted <span class=claimed>(computed from the layout)</span></div>
+<div class=kv><b>weight class</b> weight &gt; 8 <span class=claimed>(computed)</span></div>
+</section>
+<section class=blk><h3>How this code was found</h3><div class=kv style="color:var(--mut)">the research note submitted with this code &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/notes/351-94-7.md">raw markdown</a> &middot; <a href="../research-log.html">all notes</a></div><div class=notebody><h3>[[351,94,7]] — E-PUNCTURE child of the [[352,88,14]] pair-partition-CPM code</h3>
+<h4>Direction &amp; hypothesis</h4>
+<p>Cell: weight-9plus x unrestricted. Same direction as the [[319,86,7]] entry submitted earlier today: the band of high-rate quaternary single-CPM pair-partition entries merged in late November 2026 had not been mined as parents, and a single-step code-calculus child of a frontier parent can land a new frontier point by trading distance for n and k.</p>
+<h4>What was searched</h4>
+<p>Ten fresh CSS parents added to the board after 2026-11-27 with claimed d &gt;= 3 were planned with the code-calculus planner (github.com/unitaryfoundation/code-calculus @ 474104a, v0.3.2; <code>machine/planner.py plan()</code>, structural single-step moves, <code>include_disconnected=False</code>): 240-40-10, 320-140-6, 320-80-13, 352-88-14, 416-104-16, 448-112-16, 636-106-28, 686-384-4, 208-52-10, 160-76-4. Each yielded 570 to 2438 children. Every child was prefiltered with the board&#x27;s frontier rule at the planner&#x27;s ledger bound (<code>research/kit/frontier.novelty</code> against the board&#x27;s claimed numbers), and the highest-efficiency survivors of each parent were screened with the gf2_fast accelerator (<code>surrogate.distance_rand_witness</code>, max(2000, 1500*d_bound) trials per side, seed 1720); a child whose screened distance fell below the bound and became dominated was dropped there.</p>
+<h4>Evidence trail</h4>
+<p>The submitted entry is the E-PUNCTURE of qubit 1 of <code>codes/352-88-14.json</code> (Kasai quaternary single-CPM pair-partition band): n drops 352 to 351 and k rises 88 to 94. The puncturable qubits of the orbit give equivalent codes; the entry is the qubit-1 puncture, confirmed by fingerprint match (<code>verify/qldpc_verify.css_fingerprint</code> fe0b34e3e4cd3722) between the staged document and a fresh rebuild through the planner.</p>
+<p>The planner&#x27;s ledger carried the parent&#x27;s d &lt;= 14. The gf2_fast screen read d &lt;= 7 (21,000 trials, seed 1720, X side). The validation gate (<code>verify/validate_candidate.py</code> via <code>research/kit/coordination.py gate</code>) then confirmed the bound and the ladder held:</p>
+<ul>
+<li>X side, 2,000 trials: lightest logical weight 7 (0.71 s)</li>
+<li>X side, 20,000 trials: weight 7 (6.2 s)</li>
+<li>X side, 200,000 trials: weight 7 (63.0 s)</li>
+<li>X side, 2,000,000 trials: weight 7 (545.2 s)</li>
+</ul>
+<p><code>screened_d = 7</code>, <code>corrected_d = 7</code>, <code>submittable: true</code>. The claim is a witness-backed upper bound, confidence <code>upper_bound</code>; it is not certified exact. Gate novelty: <code>board_advancing: true</code>, <code>dominated_by: []</code>, <code>advances_by: []</code> — no cell entry dominates it and it strictly beats none: the parent [[352,88,14]] keeps the cell&#x27;s d = 14 while this child holds k = 94 at n = 351, so the two share the frontier at different points.</p>
+<h4>Dead ends</h4>
+<p>Seven of the ten parents produced no survivor at the screening depth: every top-efficiency child of 240-40-10 screened to d = 4, of 320-140-6 to d = 1 to 4, of 416-104-16 to d = 8 (bound 16), of 448-112-16 to d = 7 (bound 16), of 636-106-28 to d = 7 (bound 28), of 686-384-4 to d = 2 (bound 4), of 208-52-10 to d = 6 (bound 10), and of 160-76-4 to d = 1 (bound 4) — all dropped as dominated at the screened distance. The sibling children of 352-88-14 at the same (351, 94) point were not staged twice. The run&#x27;s staging output holds these readings and is not evidence here.</p>
+<h4>Tools</h4>
+<p>Model: Amazon Ergo 1.0 (provenance.model). Harness: opencode agent harness (provenance.harness). Repository tooling: research/kit calculus_bridge, machine.planner, frontier, surrogate (gf2_fast accelerator), submit; verification by verify/validate_candidate.py. Compute: about 2 CPU-hours on 8 cores.</p>
+<h4>Reproduction</h4>
+<p>Parent: <code>codes/352-88-14.json</code>. Child: single E-PUNCTURE of qubit 1, planned and ledger-priced by the code-calculus planner — pinned as github.com/unitaryfoundation/code-calculus @ 474104a (v0.3.2), <code>machine/planner.py plan()</code> with `reduce_by_domination=False, structural=True, include_disconnected=False`, taking the (n, k) = (351, 94) child whose operation is <code>{&#x27;op&#x27;: &#x27;E-PUNCTURE&#x27;, &#x27;qubit&#x27;: 1}</code>. The submission document and its witnesses travel in <code>codes/351-94-7.json</code>; the trivial d &gt;= 2 lower-bound certificate is <code>certs/351-94-7.json</code>.</p></div></section>
+<section class=blk><h3>Parity checks</h3>
+<div class=kv><b>X-checks</b> 128 (max weight 9) &middot; <b style="min-width:auto">Z-checks</b> 129 (max weight 9)</div>
+<details><summary>H_X (128 checks, sparse supports)</summary><div class=wit>[2, 45, 89, 133, 177, 221, 265, 309]
+[1, 2, 46, 90, 134, 178, 222, 266, 310]
+[4, 47, 91, 135, 179, 223, 267, 311]
+[3, 4, 48, 92, 136, 180, 224, 268, 312]
+[6, 49, 93, 137, 181, 225, 269, 313]
+[5, 6, 50, 94, 138, 182, 226, 270, 314]
+[8, 51, 95, 139, 183, 227, 271, 315]
+[7, 8, 52, 96, 140, 184, 228, 272, 316]
+[10, 53, 97, 141, 185, 229, 273, 317]
+[9, 10, 54, 98, 142, 186, 230, 274, 318]
+[12, 55, 99, 143, 187, 231, 275, 319]
+[11, 12, 56, 100, 144, 188, 232, 276, 320]
+[14, 57, 101, 145, 189, 233, 277, 321]
+[13, 14, 58, 102, 146, 190, 234, 278, 322]
+[16, 59, 103, 147, 191, 235, 279, 323]
+[15, 16, 60, 104, 148, 192, 236, 280, 324]
+[18, 61, 105, 149, 193, 237, 281, 325]
+[17, 18, 62, 106, 150, 194, 238, 282, 326]
+[20, 63, 107, 151, 195, 239, 283, 327]
+[19, 20, 64, 108, 152, 196, 240, 284, 328]
+[22, 65, 109, 153, 197, 241, 285, 329]
+[21, 22, 66, 110, 154, 198, 242, 286, 330]
+[24, 67, 111, 155, 199, 243, 287, 331]
+[23, 24, 68, 112, 156, 200, 244, 288, 332]
+[26, 69, 113, 157, 201, 245, 289, 333]
+[25, 26, 70, 114, 158, 202, 246, 290, 334]
+[28, 71, 115, 159, 203, 247, 291, 335]
+[27, 28, 72, 116, 160, 204, 248, 292, 336]
+[30, 73, 117, 161, 205, 249, 293, 337]
+[29, 30, 74, 118, 162, 206, 250, 294, 338]
+[32, 75, 119, 163, 207, 251, 295, 339]
+[31, 32, 76, 120, 164, 208, 252, 296, 340]
+[34, 77, 121, 165, 209, 253, 297, 341]
+[33, 34, 78, 122, 166, 210, 254, 298, 342]
+[36, 79, 123, 167, 211, 255, 299, 343]
+[35, 36, 80, 124, 168, 212, 256, 300, 344]
+[38, 81, 125, 169, 213, 257, 301, 345]
+[37, 38, 82, 126, 170, 214, 258, 302, 346]
+[40, 83, 127, 171, 215, 259, 303, 347]
+[39, 40, 84, 128, 172, 216, 260, 304, 348]
+[42, 85, 129, 173, 217, 261, 305, 349]
+[41, 42, 86, 130, 174, 218, 262, 306, 350]
+[0, 86, 111, 153, 177, 223, 269, 339]
+[1, 44, 113, 155, 179, 225, 271, 341]
+[2, 43, 44, 114, 156, 180, 226, 272, 342]
+[3, 46, 115, 157, 181, 227, 273, 343]
+[4, 45, 46, 116, 158, 182, 228, 274, 344]
+[5, 48, 117, 159, 183, 229, 275, 345]
+[6, 47, 48, 118, 160, 184, 230, 276, 346]
+[7, 50, 119, 161, 185, 231, 277, 347]
+[8, 49, 50, 120, 162, 186, 232, 278, 348]
+[9, 52, 121, 163, 187, 233, 279, 349]
+[10, 51, 52, 122, 164, 188, 234, 280, 350]
+[11, 54, 123, 165, 189, 235, 281, 307]
+[12, 53, 54, 124, 166, 190, 236, 282, 308]
+[13, 56, 125, 167, 191, 237, 283, 309]
+[14, 55, 56, 126, 168, 192, 238, 284, 310]
+[15, 58, 127, 169, 193, 239, 285, 311]
+[16, 57, 58, 128, 170, 194, 240, 286, 312]
+[17, 60, 129, 171, 195, 241, 287, 313]
+[18, 59, 60, 130, 172, 196, 242, 288, 314]
+[19, 62, 87, 173, 197, 243, 289, 315]
+[20, 61, 62, 88, 174, 198, 244, 290, 316]
+[21, 64, 89, 131, 199, 245, 291, 317]
+[22, 63, 64, 90, 132, 200, 246, 292, 318]
+[23, 66, 91, 133, 201, 247, 293, 319]
+[24, 65, 66, 92, 134, 202, 248, 294, 320]
+[25, 68, 93, 135, 203, 249, 295, 321]
+[26, 67, 68, 94, 136, 204, 250, 296, 322]
+[27, 70, 95, 137, 205, 251, 297, 323]
+[28, 69, 70, 96, 138, 206, 252, 298, 324]
+[29, 72, 97, 139, 207, 253, 299, 325]
+[30, 71, 72, 98, 140, 208, 254, 300, 326]
+[31, 74, 99, 141, 209, 255, 301, 327]
+[32, 73, 74, 100, 142, 210, 256, 302, 328]
+[33, 76, 101, 143, 211, 257, 303, 329]
+[34, 75, 76, 102, 144, 212, 258, 304, 330]
+[35, 78, 103, 145, 213, 259, 305, 331]
+[36, 77, 78, 104, 146, 214, 260, 306, 332]
+[37, 80, 105, 147, 215, 261, 263, 333]
+[38, 79, 80, 106, 148, 216, 262, 264, 334]
+[39, 82, 107, 149, 217, 219, 265, 335]
+[40, 81, 82, 108, 150, 218, 220, 266, 336]
+[41, 84, 109, 151, 175, 221, 267, 337]
+[42, 83, 84, 110, 152, 176, 222, 268, 338]
+[0, 63, 110, 155, 209, 247, 295, 323]
+[1, 65, 112, 157, 211, 249, 297, 325]
+[2, 66, 111, 112, 158, 212, 250, 298, 326]
+[3, 67, 114, 159, 213, 251, 299, 327]
+[4, 68, 113, 114, 160, 214, 252, 300, 328]
+[5, 69, 116, 161, 215, 253, 301, 329]
+[6, 70, 115, 116, 162, 216, 254, 302, 330]
+[7, 71, 118, 163, 217, 255, 303, 331]
+[8, 72, 117, 118, 164, 218, 256, 304, 332]
+[9, 73, 120, 165, 175, 257, 305, 333]
+[10, 74, 119, 120, 166, 176, 258, 306, 334]
+[11, 75, 122, 167, 177, 259, 263, 335]
+[12, 76, 121, 122, 168, 178, 260, 264, 336]
+[13, 77, 124, 169, 179, 261, 265, 337]
+[14, 78, 123, 124, 170, 180, 262, 266, 338]
+[15, 79, 126, 171, 181, 219, 267, 339]
+[16, 80, 125, 126, 172, 182, 220, 268, 340]
+[17, 81, 128, 173, 183, 221, 269, 341]
+[18, 82, 127, 128, 174, 184, 222, 270, 342]
+[19, 83, 130, 131, 185, 223, 271, 343]
+[20, 84, 129, 130, 132, 186, 224, 272, 344]
+[21, 85, 88, 133, 187, 225, 273, 345]
+[22, 86, 87, 88, 134, 188, 226, 274, 346]
+[23, 43, 90, 135, 189, 227, 275, 347]
+[24, 44, 89, 90, 136, 190, 228, 276, 348]
+[25, 45, 92, 137, 191, 229, 277, 349]
+[26, 46, 91, 92, 138, 192, 230, 278, 350]
+[27, 47, 94, 139, 193, 231, 279, 307]
+[28, 48, 93, 94, 140, 194, 232, 280, 308]
+[29, 49, 96, 141, 195, 233, 281, 309]
+[30, 50, 95, 96, 142, 196, 234, 282, 310]
+[31, 51, 98, 143, 197, 235, 283, 311]
+[32, 52, 97, 98, 144, 198, 236, 284, 312]
+[33, 53, 100, 145, 199, 237, 285, 313]
+[34, 54, 99, 100, 146, 200, 238, 286, 314]
+[35, 55, 102, 147, 201, 239, 287, 315]
+[36, 56, 101, 102, 148, 202, 240, 288, 316]
+[37, 57, 104, 149, 203, 241, 289, 317]
+[38, 58, 103, 104, 150, 204, 242, 290, 318]
+[39, 59, 106, 151, 205, 243, 291, 319]
+[40, 60, 105, 106, 152, 206, 244, 292, 320]
+[41, 61, 108, 153, 207, 245, 293, 321]
+[42, 62, 107, 108, 154, 208, 246, 294, 322]</div></details>
+<details><summary>H_Z (129 checks, sparse supports)</summary><div class=wit>[0, 83, 119, 135, 176, 223, 295, 347]
+[1, 85, 121, 137, 178, 225, 297, 349]
+[2, 86, 122, 138, 177, 178, 226, 298, 350]
+[3, 43, 123, 139, 180, 227, 299, 307]
+[4, 44, 124, 140, 179, 180, 228, 300, 308]
+[5, 45, 125, 141, 182, 229, 301, 309]
+[6, 46, 126, 142, 181, 182, 230, 302, 310]
+[7, 47, 127, 143, 184, 231, 303, 311]
+[8, 48, 128, 144, 183, 184, 232, 304, 312]
+[9, 49, 129, 145, 186, 233, 305, 313]
+[10, 50, 130, 146, 185, 186, 234, 306, 314]
+[11, 51, 87, 147, 188, 235, 263, 315]
+[12, 52, 88, 148, 187, 188, 236, 264, 316]
+[13, 53, 89, 149, 190, 237, 265, 317]
+[14, 54, 90, 150, 189, 190, 238, 266, 318]
+[15, 55, 91, 151, 192, 239, 267, 319]
+[16, 56, 92, 152, 191, 192, 240, 268, 320]
+[17, 57, 93, 153, 194, 241, 269, 321]
+[18, 58, 94, 154, 193, 194, 242, 270, 322]
+[19, 59, 95, 155, 196, 243, 271, 323]
+[20, 60, 96, 156, 195, 196, 244, 272, 324]
+[21, 61, 97, 157, 198, 245, 273, 325]
+[22, 62, 98, 158, 197, 198, 246, 274, 326]
+[23, 63, 99, 159, 200, 247, 275, 327]
+[24, 64, 100, 160, 199, 200, 248, 276, 328]
+[25, 65, 101, 161, 202, 249, 277, 329]
+[26, 66, 102, 162, 201, 202, 250, 278, 330]
+[27, 67, 103, 163, 204, 251, 279, 331]
+[28, 68, 104, 164, 203, 204, 252, 280, 332]
+[29, 69, 105, 165, 206, 253, 281, 333]
+[30, 70, 106, 166, 205, 206, 254, 282, 334]
+[31, 71, 107, 167, 208, 255, 283, 335]
+[32, 72, 108, 168, 207, 208, 256, 284, 336]
+[33, 73, 109, 169, 210, 257, 285, 337]
+[34, 74, 110, 170, 209, 210, 258, 286, 338]
+[35, 75, 111, 171, 212, 259, 287, 339]
+[36, 76, 112, 172, 211, 212, 260, 288, 340]
+[37, 77, 113, 173, 214, 261, 289, 341]
+[38, 78, 114, 174, 213, 214, 262, 290, 342]
+[39, 79, 115, 131, 216, 219, 291, 343]
+[40, 80, 116, 132, 215, 216, 220, 292, 344]
+[41, 81, 117, 133, 218, 221, 293, 345]
+[42, 82, 118, 134, 217, 218, 222, 294, 346]
+[0, 81, 125, 137, 191, 220, 269, 323]
+[1, 83, 127, 139, 193, 222, 271, 325]
+[2, 84, 128, 140, 194, 221, 222, 272, 326]
+[3, 85, 129, 141, 195, 224, 273, 327]
+[4, 86, 130, 142, 196, 223, 224, 274, 328]
+[5, 43, 87, 143, 197, 226, 275, 329]
+[6, 44, 88, 144, 198, 225, 226, 276, 330]
+[7, 45, 89, 145, 199, 228, 277, 331]
+[8, 46, 90, 146, 200, 227, 228, 278, 332]
+[9, 47, 91, 147, 201, 230, 279, 333]
+[10, 48, 92, 148, 202, 229, 230, 280, 334]
+[11, 49, 93, 149, 203, 232, 281, 335]
+[12, 50, 94, 150, 204, 231, 232, 282, 336]
+[13, 51, 95, 151, 205, 234, 283, 337]
+[14, 52, 96, 152, 206, 233, 234, 284, 338]
+[15, 53, 97, 153, 207, 236, 285, 339]
+[16, 54, 98, 154, 208, 235, 236, 286, 340]
+[17, 55, 99, 155, 209, 238, 287, 341]
+[18, 56, 100, 156, 210, 237, 238, 288, 342]
+[19, 57, 101, 157, 211, 240, 289, 343]
+[20, 58, 102, 158, 212, 239, 240, 290, 344]
+[21, 59, 103, 159, 213, 242, 291, 345]
+[22, 60, 104, 160, 214, 241, 242, 292, 346]
+[23, 61, 105, 161, 215, 244, 293, 347]
+[24, 62, 106, 162, 216, 243, 244, 294, 348]
+[25, 63, 107, 163, 217, 246, 295, 349]
+[26, 64, 108, 164, 218, 245, 246, 296, 350]
+[27, 65, 109, 165, 175, 248, 297, 307]
+[28, 66, 110, 166, 176, 247, 248, 298, 308]
+[29, 67, 111, 167, 177, 250, 299, 309]
+[30, 68, 112, 168, 178, 249, 250, 300, 310]
+[31, 69, 113, 169, 179, 252, 301, 311]
+[32, 70, 114, 170, 180, 251, 252, 302, 312]
+[33, 71, 115, 171, 181, 254, 303, 313]
+[34, 72, 116, 172, 182, 253, 254, 304, 314]
+[35, 73, 117, 173, 183, 256, 305, 315]
+[36, 74, 118, 174, 184, 255, 256, 306, 316]
+[37, 75, 119, 131, 185, 258, 263, 317]
+[38, 76, 120, 132, 186, 257, 258, 264, 318]
+[39, 77, 121, 133, 187, 260, 265, 319]
+[40, 78, 122, 134, 188, 259, 260, 266, 320]
+[41, 79, 123, 135, 189, 262, 267, 321]
+[42, 80, 124, 136, 190, 261, 262, 268, 322]
+[0, 79, 121, 163, 209, 255, 264, 339]
+[1, 81, 123, 165, 211, 257, 266, 341]
+[2, 82, 124, 166, 212, 258, 265, 266, 342]
+[3, 83, 125, 167, 213, 259, 268, 343]
+[4, 84, 126, 168, 214, 260, 267, 268, 344]
+[5, 85, 127, 169, 215, 261, 270, 345]
+[6, 86, 128, 170, 216, 262, 269, 270, 346]
+[7, 43, 129, 171, 217, 219, 272, 347]
+[8, 44, 130, 172, 218, 220, 271, 272, 348]
+[9, 45, 87, 173, 175, 221, 274, 349]
+[10, 46, 88, 174, 176, 222, 273, 274, 350]
+[11, 47, 89, 131, 177, 223, 276, 307]
+[12, 48, 90, 132, 178, 224, 275, 276, 308]
+[13, 49, 91, 133, 179, 225, 278, 309]
+[14, 50, 92, 134, 180, 226, 277, 278, 310]
+[15, 51, 93, 135, 181, 227, 280, 311]
+[16, 52, 94, 136, 182, 228, 279, 280, 312]
+[17, 53, 95, 137, 183, 229, 282, 313]
+[18, 54, 96, 138, 184, 230, 281, 282, 314]
+[19, 55, 97, 139, 185, 231, 284, 315]
+[20, 56, 98, 140, 186, 232, 283, 284, 316]
+[21, 57, 99, 141, 187, 233, 286, 317]
+[22, 58, 100, 142, 188, 234, 285, 286, 318]
+[23, 59, 101, 143, 189, 235, 288, 319]
+[24, 60, 102, 144, 190, 236, 287, 288, 320]
+[25, 61, 103, 145, 191, 237, 290, 321]
+[26, 62, 104, 146, 192, 238, 289, 290, 322]
+[27, 63, 105, 147, 193, 239, 292, 323]
+[28, 64, 106, 148, 194, 240, 291, 292, 324]
+[29, 65, 107, 149, 195, 241, 294, 325]
+[30, 66, 108, 150, 196, 242, 293, 294, 326]
+[31, 67, 109, 151, 197, 243, 296, 327]
+[32, 68, 110, 152, 198, 244, 295, 296, 328]
+[33, 69, 111, 153, 199, 245, 298, 329]
+[34, 70, 112, 154, 200, 246, 297, 298, 330]
+[35, 71, 113, 155, 201, 247, 300, 331]
+[36, 72, 114, 156, 202, 248, 299, 300, 332]
+[37, 73, 115, 157, 203, 249, 302, 333]
+[38, 74, 116, 158, 204, 250, 301, 302, 334]
+[39, 75, 117, 159, 205, 251, 304, 335]
+[40, 76, 118, 160, 206, 252, 303, 304, 336]
+[41, 77, 119, 161, 207, 253, 306, 337]
+[42, 78, 120, 162, 208, 254, 305, 306, 338]</div></details>
+<div class=kv style="margin-top:10px"><b>Code ID</b> <code>351-94-7</code> &middot; <a href="351-94-7.json" download title="the verified submission, served by this site">download JSON</a> &middot; <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/351-94-7.json">raw on GitHub</a></div>
+</section>
+<script>document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(b.dataset.copy);const o=b.innerHTML;plausible('Result Link Copied');b.innerHTML='\u2713';b.title='link copied';setTimeout(()=>{b.innerHTML=o;b.title='Copy link';},1400);}));document.querySelectorAll('.lofig').forEach(svg=>{const dots={};svg.querySelectorAll('[data-s]').forEach(d=>{(dots[d.dataset.s]=dots[d.dataset.s]||[]).push(d);});let pin=null;const clear=()=>{svg.classList.remove('lo-hover');svg.querySelectorAll('.lo-cur,.lo-mem').forEach(e=>e.classList.remove('lo-cur','lo-mem'));};const show=el=>{clear();svg.classList.add('lo-hover');el.classList.add('lo-cur');el.dataset.sites.split(' ').forEach(s=>(dots[s]||[]).forEach(d=>d.classList.add('lo-mem')));};svg.querySelectorAll('.lo-chk').forEach(el=>{el.addEventListener('mouseenter',()=>{if(!pin)show(el);});el.addEventListener('mouseleave',()=>{if(!pin)clear();});el.addEventListener('click',e=>{e.stopPropagation();const stack=document.elementsFromPoint(e.clientX,e.clientY).filter(x=>x.classList&&x.classList.contains('lo-chk')&&svg.contains(x));if(!stack.length)return;const i=pin?stack.indexOf(pin):-1;pin=stack[(i+1)%stack.length];show(pin);});});svg.addEventListener('click',()=>{if(pin){pin=null;clear();}});});</script>
+</div></body></html>
