@@ -473,6 +473,39 @@ def test_inflated_distance_is_refuted():
         assert H.valid_pauli_logical(np.concatenate([x, z]), A, B)
         assert Q.pauli_weight(x, z) == 7
 
+    # Contract check: stabilizer _fast_refute keeps full-slice search (never
+    # passes stop_below, never exits on the first sub-claim slice) and returns
+    # the lightest validated Pauli logical across all slices.
+    n = doc["n"]
+    v11 = heavy_pauli_witness(doc, 11)
+    bad11 = copy.deepcopy(doc)
+    bad11["distance"]["d"] = 11
+    bad11["distance"]["P"] = {"value": 11, "confidence": "upper_bound", "witness": H.pauli_witness(v11, n)}
+    v9 = v  # weight-9 Pauli logical from above
+    v7 = np.concatenate(Q.witness_pauli(doc["distance"]["P"]["witness"], n))
+    # In doubled form for side="X", _pauli_from_doubled returns v unchanged.
+    sup9 = list(np.nonzero(v9)[0])
+    sup7 = list(np.nonzero(v7)[0])
+    calls = []
+
+    class FakeStabGF:
+        @staticmethod
+        def distance_rand_witness(HX, HZ, trials, seed, pair_depth, threads, **kwargs):
+            calls.append(kwargs)
+            sup = sup9 if len(calls) == 1 else sup7
+            return len(sup), "X", sup
+
+    old_gf = G.GF
+    try:
+        G.GF = FakeStabGF
+        refuted, d_found, wit, done = G._fast_refute(bad11, 3, 20000)
+    finally:
+        G.GF = old_gf
+    assert calls == [{}, {}]
+    assert refuted and d_found == 7 and done == 20000
+    x, z = Q.witness_pauli(wit, n)
+    assert H.valid_pauli_logical(np.concatenate([x, z]), A, B) and Q.pauli_weight(x, z) == 7
+
 
 def test_estimate_reports_one_side():
     doc = xzzx(3)

@@ -971,10 +971,29 @@ def _fast_refute(doc, seed, trials, max_seconds=None):
     deadline = (t0 + max_seconds) if max_seconds else None
     done, proposals = 0, []  # proposals: (w, side, support)
     last_report = t0
+    use_stop_below = not stab
+    best_below = claimed
     for i, t in enumerate(fast_slices(trials)):
-        w, side, support = GF.distance_rand_witness(
-            HX, HZ, trials=t, seed=seed + i * 1_000_003, pair_depth=8, threads=FAST_THREADS
-        )
+        if use_stop_below:
+            try:
+                w, side, support = GF.distance_rand_witness(
+                    HX,
+                    HZ,
+                    trials=t,
+                    seed=seed + i * 1_000_003,
+                    pair_depth=8,
+                    threads=FAST_THREADS,
+                    stop_below=best_below,
+                )
+            except TypeError:
+                use_stop_below = False
+                w, side, support = GF.distance_rand_witness(
+                    HX, HZ, trials=t, seed=seed + i * 1_000_003, pair_depth=8, threads=FAST_THREADS
+                )
+        else:
+            w, side, support = GF.distance_rand_witness(
+                HX, HZ, trials=t, seed=seed + i * 1_000_003, pair_depth=8, threads=FAST_THREADS
+            )
         done += t
         if side and stab:
             v = np.zeros(2 * n, dtype=np.int8)
@@ -984,7 +1003,18 @@ def _fast_refute(doc, seed, trials, max_seconds=None):
             wp = int(H.pauli_weight_rows(v[None, :], n)[0])
             proposals.append((wp, "P", tuple(int(q) for q in np.nonzero(v)[0])))
         elif side:
-            proposals.append((int(w), side, tuple(sorted(int(q) for q in support))))
+            wi = int(w)
+            sup = tuple(sorted(int(q) for q in support))
+            if use_stop_below and wi < best_below:
+                if _validated_logical(HX, HZ, n, wi, side, sup):
+                    # Tighten stop_below for subsequent slices while continuing to
+                    # collect proposals across the full slice schedule so we still
+                    # report the lightest validated witness.
+                    best_below = wi
+                else:
+                    # A bogus sub-claim proposal must never stop later slices early.
+                    use_stop_below = False
+            proposals.append((wi, side, sup))
         now = time.monotonic()
         if deadline and now >= deadline:
             break

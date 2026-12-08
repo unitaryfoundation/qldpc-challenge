@@ -347,3 +347,76 @@ def test_distance_rand_witness_replays_the_pinned_witnesses():
             w, side, support = gf2_fast.distance_rand_witness(HX, HZ, trials[name], seed, 8, threads)
             got = (int(w), str(side), [int(q) for q in support])
             assert got == want, (name, seed, threads, got, want)
+
+
+def test_distance_rand_witness_stop_below_exits_early_with_valid_logical():
+    HX, HZ = _hgp(_HAMMING)  # [[58, 16, 3]]
+    w, side, support = gf2_fast.distance_rand_witness(
+        HX, HZ, trials=200_000, seed=7, pair_depth=8, threads=4, stop_below=6
+    )
+    assert side in ("X", "Z") and 1 <= int(w) < 6 and len(support) == int(w)
+    v = np.zeros(HX.shape[1], dtype=np.int8)
+    v[list(support)] = 1
+    Hcheck = HZ if side == "X" else HX
+    Hown = HX if side == "X" else HZ
+    assert gf2.commutes(v, Hcheck) and not gf2.in_rowspace(v, Hown)
+
+
+def test_setup_compile_args_default_portable_and_opt_in_march(monkeypatch):
+    import setup_gf2_fast
+
+    monkeypatch.delenv("QLDPC_GF2_MARCH", raising=False)
+    assert setup_gf2_fast._compile_args() == ["-O3"]
+
+    monkeypatch.setenv("QLDPC_GF2_MARCH", "baseline")
+    assert setup_gf2_fast._compile_args() == ["-O3"]
+
+    monkeypatch.setenv("QLDPC_GF2_MARCH", "x86-64-v3")
+    assert setup_gf2_fast._compile_args() == ["-O3", "-march=x86-64-v3"]
+
+
+def test_fast_refute_tightens_stop_below_and_reports_lightest_across_slices(monkeypatch):
+    import gate_changed as GC
+
+    # Steane [[7, 1, 3]] over-claimed as d=8: slice 0 finds a valid weight-7
+    # logical, so slice 1 is called with stop_below=7 and finds a weight-3
+    # logical; _fast_refute must traverse all slices and report the lightest (3).
+    steane = {
+        "n": 7,
+        "k": 1,
+        "checks": {
+            "X": [[0, 2, 4, 6], [1, 2, 5, 6], [3, 4, 5, 6]],
+            "Z": [[0, 2, 4, 6], [1, 2, 5, 6], [3, 4, 5, 6]],
+        },
+        "distance": {"d": 8},
+    }
+    w7 = [0, 1, 2, 3, 4, 5, 6]
+    w3 = [0, 1, 2]
+    seen_stop_below = []
+    returns = [(7, "X", w7), (3, "X", w3)]
+
+    class FakeGF:
+        @staticmethod
+        def distance_rand_witness(HX, HZ, trials, seed, pair_depth, threads, stop_below=0):
+            seen_stop_below.append(stop_below)
+            return returns[len(seen_stop_below) - 1]
+
+    monkeypatch.setattr(GC, "GF", FakeGF)
+    refuted, d_found, wit, done = GC._fast_refute(steane, seed=1, trials=20_000)
+    assert seen_stop_below == [8, 7]
+    assert refuted is True and d_found == 3 and wit == w3 and done == 20_000
+
+    # A bogus sub-claim proposal disables stop_below for subsequent slices.
+    seen_stop_below.clear()
+    bad_returns = [(2, "X", [0, 1]), (3, "X", w3)]
+
+    class FakeBadGF:
+        @staticmethod
+        def distance_rand_witness(HX, HZ, trials, seed, pair_depth, threads, stop_below=0):
+            seen_stop_below.append(stop_below)
+            return bad_returns[len(seen_stop_below) - 1]
+
+    monkeypatch.setattr(GC, "GF", FakeBadGF)
+    refuted, d_found, wit, done = GC._fast_refute(steane, seed=1, trials=20_000)
+    assert seen_stop_below == [8, 0]
+    assert refuted is True and d_found == 3 and wit == w3 and done == 20_000
