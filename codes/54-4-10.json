@@ -548,47 +548,47 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "confidence": "upper_bound",
     "value": 10,
+    "confidence": "upper_bound",
     "witness": [
-     43915,
-     43918,
-     43922,
-     43925,
-     43926,
-     43929,
-     43931,
-     43934,
-     43938,
-     43949
+     40783,
+     40786,
+     40790,
+     40793,
+     40794,
+     40797,
+     40799,
+     40802,
+     40806,
+     40817
     ]
    },
    "Z": {
-    "confidence": "upper_bound",
     "value": 10,
+    "confidence": "upper_bound",
     "witness": [
-     43924,
-     43926,
-     43929,
-     43932,
-     43936,
-     43937,
-     43945,
-     43946,
-     43947,
-     43948
+     40765,
+     40767,
+     40770,
+     40773,
+     40777,
+     40778,
+     40786,
+     40787,
+     40788,
+     40789
     ]
    }
   },
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=4 per check, 9 data CX slots per round, X-check term slots [1, 7, 8, 4, 5, 3, 2, 6], Z-check term slots [7, 1, 0, 2, 6, 4, 5, 3] over terms A_0..A_2, B_0..B_4); found by research/kit/circuit_search.py (seed 0, 8 s per basis) over the committed schedule of 54-4-10",
   "rounds": 10,
   "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled bell-rung-3f-opt(S=9,P=12) extraction circuit identical in memory_x.stim and memory_z.stim (12 layers/round, 122 total layers over 10 rounds, 324 qubits; replaces 21 layers/round, 324 qubits at d_circ=10/10); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-12-08",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",
