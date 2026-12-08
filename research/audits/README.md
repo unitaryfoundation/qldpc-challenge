@@ -290,19 +290,19 @@ and `research/kit/promote.py` refuse `refuted` always and `implausible` unless
 
 ```
 # the board's entries at suspect or worse, most serious first: the audit queue
-uv run python research/audits/bound_screen.py board --out research/audits/bound_screen-<date>.json
+uv run python research/audits/bound_screen.py board --out <file>
 
 # candidates, before a search is spent on them; exits 1 on refuted or implausible
 uv run python research/audits/bound_screen.py check <candidate.json> ...
 
 # how the levels read the claims the board later revised (the thresholds' source)
-uv run python research/audits/bound_screen.py backtest --out research/audits/bound_backtest-<date>.json
+uv run python research/audits/bound_screen.py backtest --out <file>
 ```
 
 The thresholds come from that backtest. On 2026-12-07 the history held 294
 distance revisions, all at `n >= 100`. Of their original claims, 18 read
 `implausible` and 98 read `suspect` or worse, against none and 35 of the 2,857
-non-exact entries then standing at `n >= 100` (`bound_backtest-2026-12-07.json`).
+non-exact entries then standing at `n >= 100`.
 The ratio misses most revisions, which take off a few percent where a
 counting bound cannot see. What it catches are the large ones: `[[668,336,87]]`
 (1.71x, revised to 64 and then 29) and `[[692,347,90]]` (1.70x, revised to 44
