@@ -84,6 +84,57 @@ on:
 # earlier run that already passed on these bytes (issue #2615).
 
 jobs:
+  # Decides once which of the fan-out jobs below a run needs. A job skipped by
+  # its `if:` bills no minutes; a job that boots and then exits inside a step
+  # still bills the one-minute minimum, which is what every no-op shard used to
+  # cost on a pull request. Pull requests only: push, schedule and dispatch get
+  # every output set to run the job, so their behaviour is unchanged. Every
+  # output fails closed: a diff that cannot be computed means "needed".
+  detect:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      data_only: ${{ steps.decide.outputs.data_only }}
+      closure_changed: ${{ steps.decide.outputs.closure_changed }}
+      ris_changed: ${{ steps.decide.outputs.ris_changed }}
+    steps:
+      - name: check out submitted tree
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0          # the diffs below are against the base branch
+          filter: blob:none
+      - name: decide which jobs this run needs
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          data_only=false
+          closure_changed=true
+          ris_changed=true
+          if [ "$EVENT" = pull_request ]; then
+            # The data-only rule of `verify`'s `detect changed code submissions`,
+            # as the self-tests shards make it: the data changed and nothing else did.
+            outside=""
+            for d in $DATA_SURFACE; do outside="$outside :(exclude)$d"; done
+            if ! git diff --quiet "$BASE"...HEAD -- $DATA_SURFACE && git diff --quiet "$BASE"...HEAD -- $outside; then
+              data_only=true
+            fi
+            if git diff --quiet "$BASE"...HEAD -- $CLOSURE; then
+              closure_changed=false
+            fi
+            if git diff --quiet "$BASE"...HEAD -- verify/ris_gpu.cu .github/workflows/verify.yml; then
+              ris_changed=false
+            fi
+          fi
+          echo "data_only=$data_only" >> "$GITHUB_OUTPUT"
+          echo "closure_changed=$closure_changed" >> "$GITHUB_OUTPUT"
+          echo "ris_changed=$ris_changed" >> "$GITHUB_OUTPUT"
+          echo "event=$EVENT data_only=$data_only closure_changed=$closure_changed ris_changed=$ris_changed" | tee -a "$GITHUB_STEP_SUMMARY"
+
   # Compile-only coverage for the optional CUDA accelerator.  This deliberately
   # does not require a GPU.  On pull requests, skip installing CUDA when neither
   # verify/ris_gpu.cu nor this workflow changed (fail closed when the diff
@@ -97,7 +148,8 @@ jobs:
   # and whose default Python 3.14 has no pycryptosat wheel, so every run on
   # main and on PRs failed before any entry was checked.
   ris-compile:
-    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
+    needs: detect
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (needs.detect.outputs.ris_changed == 'true')
     concurrency:
       group: verify-ris-compile-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -896,7 +948,8 @@ jobs:
   # did; the trusted tree judges entries, not tests. verify/test_data_surface.py
   # and verify/test_workflow_paths.py read this job back.
   self-tests:
-    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
+    needs: detect
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (needs.detect.outputs.data_only != 'true')
     concurrency:
       group: verify-self-tests-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -980,16 +1033,22 @@ jobs:
   # unless every shard completed clean, and it is the name to require of a
   # pull request (cli/merge_eligible_prs.py lists it).
   self-tests-summary:
-    needs: self-tests
+    needs: [detect, self-tests]
     if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always())
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: every shard completed clean
         env:
+          DETECT: ${{ needs.detect.result }}
+          DATA_ONLY: ${{ needs.detect.outputs.data_only }}
           RESULT: ${{ needs.self-tests.result }}
         run: |
+          [ "$DETECT" = success ] || { echo "change detection did not finish: $DETECT"; exit 1; }
           echo "self-test shards: $RESULT"
+          if [ "$RESULT" = skipped ] && [ "$DATA_ONLY" = true ]; then
+            echo "data-only pull request: the suite is skipped by design"; exit 0
+          fi
           [ "$RESULT" = success ]
 
   # The compatibility sweep (issue #5578 finding 5 and change E, issue
@@ -1021,7 +1080,8 @@ jobs:
   # the `verify` job used to measure. verify/test_verify_all.py reads these
   # conditions and this script back.
   compat-sweep:
-    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (github.event_name == 'pull_request')
+    needs: detect
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (github.event_name == 'pull_request' && needs.detect.outputs.closure_changed == 'true')
     concurrency:
       group: verify-compat-sweep-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: true
@@ -1089,14 +1149,20 @@ jobs:
   # One check for the shards, as refute-weekly.yml has: it fails unless every
   # shard completed clean, and it is the name to require of a pull request.
   compat-summary:
-    needs: compat-sweep
+    needs: [detect, compat-sweep]
     if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: every shard completed clean
         env:
+          DETECT: ${{ needs.detect.result }}
+          CLOSURE_CHANGED: ${{ needs.detect.outputs.closure_changed }}
           RESULT: ${{ needs.compat-sweep.result }}
         run: |
+          [ "$DETECT" = success ] || { echo "change detection did not finish: $DETECT"; exit 1; }
           echo "compatibility sweep shards: $RESULT"
+          if [ "$RESULT" = skipped ] && [ "$CLOSURE_CHANGED" = false ]; then
+            echo "the validator closure is unchanged; no compatibility sweep to run"; exit 0
+          fi
           [ "$RESULT" = success ]
