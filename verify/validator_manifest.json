@@ -1,11 +1,10 @@
 {
   "_comment": "Pinned SHA-256 of the repo-local production validation and policy-gate execution closure. CI (check_validator_integrity.py) fails if any of these files drifts from this pin. Re-pin deliberately with `python verify/check_validator_integrity.py --update` and get the diff reviewed.",
   "files": {
-    ".github/workflows/codes-format.yml": "1eb1a925a2835f77a3bc22abc3557e9b65166afa0f5e847d9a35829fb980b116",
-    ".github/workflows/prose.yml": "4a0645755d2fbeb78534117f8dd48293b97be67efd0aa290b1e62a510a417bb7",
+    ".github/workflows/pr-checks.yml": "92dd9471d8a4931860eeb9c7db4c141d985c8cabb0a34396449c48ee0cad7aed",
     ".github/workflows/proof-replay.yml": "2cdbb2cc6b77019569d061b6bec16c39696c440d68fe334f49f1ecef32225c4d",
     ".github/workflows/refute-weekly.yml": "e65fe07828a8569cc928ba5f1882c4d302747b294ddd9bc35d595ed3f4cca6c6",
-    ".github/workflows/verify.yml": "0873e80e7114f49d9e822062d2efc3c616db723d6b96de00a226f02ac34accde",
+    ".github/workflows/verify.yml": "fa0cedc39cbe9615e8897a4e02598c62326270dc0ba13bca53e82ae044ad3317",
     "Makefile": "30f2d73d7fc62cb05171a603d899bc27cd4f1b4bbdc3bf59bfdf98b8d8b4bc56",
     "pyproject.toml": "a364fdf8a5d930596002a2cb7f1ab5f160d604a3712bfc8bbb1d582f833fba00",
     "uv.lock": "9115c5eeedb554d2ad58ea53004e4872f93add696c3510691d9e25d38ac84c5d",
@@ -22,7 +21,7 @@
     "verify/check_prose.py": "478d11ddc9dc395f4b46beac47458d1ad002cab23dace855dbcc9d16930e0392",
     "verify/check_submission_scope.py": "3b98866f31c1d5f4a6a9546dc472df7a1f672c384ba74a46f5d1f8d62cd97e3a",
     "verify/check_tree_consistency.py": "c7dbb65399845158c2ad50aae44dc3b82f69f3b1e7892268d6d1c7398af8464e",
-    "verify/check_validator_integrity.py": "813da5a41aa55e2c71a10febbe521ee11f023e67786809aee3e2a730a1eba2f4",
+    "verify/check_validator_integrity.py": "f60774f50fb6b90b7a15c0ce8d8a2398d9cee0f584c2804adddf7aae34e44f7a",
     "verify/circuit_tools.py": "5dd0a2747508ec18425e56fbf42b2ca0f9a5b85bfedb4471a51cd1f56b402073",
     "verify/circuit_verify.py": "bfbccb4f5d53b1760cc5ad7623d262878305d31e6964d27f7a3bf5658d55a790",
     "verify/family_rules.py": "19d5fd7dbae05b32ba1c8c21a6abc6d48e55fb76b492404ea2858e8096063fd4",

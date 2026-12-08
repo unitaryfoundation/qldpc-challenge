@@ -1,0 +1,129 @@
+name: pr-checks
+
+# The cheap checks every pull request runs, in one job: one runner, one clone,
+# one trusted worktree of the base branch. They replace the separate prose,
+# codes-format, lint and hygiene pull-request workflows, which each booted a
+# runner and cloned the repository for seconds of work.
+#
+# Every audit runs the base branch's copy of its script against the submitted
+# tree (--root), so a pull request cannot weaken the check that judges it.
+# Ruff runs from the submitted tree, as it did before, and only when the pull
+# request changes Python, pyproject.toml or uv.lock.
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    # `edited` is in the set for the prose check: it reads the PR body, and an
+    # edit that fixes a cited path must rerun it (issue #897).
+    types: [opened, synchronize, reopened, edited]
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # One clone, history without blobs, and the trusted tree as a worktree of
+      # it at the base branch (issue #5578, change F).
+      - name: check out submitted tree
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          path: submitted
+      - name: check out trusted tree (base branch)
+        working-directory: submitted
+        run: git worktree add --detach ../trusted "origin/${{ github.base_ref }}"
+      # The PR body is untrusted input: it reaches the checker as a FILE via the
+      # environment, never interpolated into a shell command.
+      - name: capture PR body
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr_body.md"
+      - name: prose check (cited paths must resolve; no scaffolding left in)
+        working-directory: trusted
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          if [ -f verify/check_prose.py ]; then
+            python3 verify/check_prose.py \
+              --root ../submitted \
+              --base origin/${{ github.base_ref }} \
+              --body-file "$RUNNER_TEMP/pr_body.md" \
+              --pr-author "$PR_AUTHOR"
+          else
+            echo "base branch has no verify/check_prose.py yet; skipping"
+          fi
+      - name: tree consistency (an artifact may not outlive its entry)
+        working-directory: trusted
+        run: |
+          if [ -f verify/check_tree_consistency.py ]; then
+            python3 verify/check_tree_consistency.py --root ../submitted
+          else
+            echo "base branch has no verify/check_tree_consistency.py yet; skipping"
+          fi
+      - name: codes format (board JSON is json.dumps(doc, indent=1) plus a newline)
+        working-directory: trusted
+        run: |
+          if [ -f verify/check_codes_format.py ]; then
+            python3 verify/check_codes_format.py --root ../submitted --base origin/${{ github.base_ref }}
+          else
+            echo "base branch has no verify/check_codes_format.py yet; skipping"
+          fi
+      - name: orphan audit
+        working-directory: trusted
+        run: python3 verify/check_orphans.py --root ../submitted
+      - name: size budget audit
+        working-directory: trusted
+        run: python3 verify/check_size_budget.py --root ../submitted
+      - name: "added blobs: no .dem anywhere, no file over the cap (issue #8064)"
+        working-directory: trusted
+        run: python3 verify/check_added_blobs.py --root ../submitted --base "origin/${{ github.base_ref }}"
+      - name: does this pull request change Python or its locked dependencies
+        id: python
+        working-directory: submitted
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          if git diff --quiet "origin/$BASE"...HEAD -- '*.py' pyproject.toml uv.lock; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "no Python, pyproject.toml or uv.lock change; ruff skipped" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        if: steps.python.outputs.changed == 'true'
+      - name: repo-wide Ruff baseline (advisory)
+        if: steps.python.outputs.changed == 'true'
+        working-directory: submitted
+        shell: bash
+        run: |
+          uv run --frozen --only-group dev ruff check --output-format github . > ruff-check.txt || true
+          lint_count=$(grep -c "::error" ruff-check.txt || true)
+          format_count=$(uv run --frozen --only-group dev ruff format --check --quiet . 2>/dev/null | wc -l || true)
+          echo "## Ruff (repo-wide baseline; advisory)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Ruff check: **${lint_count}** finding(s)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Ruff format check: **${format_count}** file(s) would be reformatted" >> "$GITHUB_STEP_SUMMARY"
+          cat ruff-check.txt
+          uv run --frozen --only-group dev ruff format --check . || true
+      - name: blocking Ruff check on added Python files
+        if: steps.python.outputs.changed == 'true'
+        working-directory: submitted
+        shell: bash
+        run: |
+          git diff --name-only --no-renames --diff-filter=A -z \
+            "$GITHUB_SHA^1" "$GITHUB_SHA" -- '*.py' > "$RUNNER_TEMP/added-python-files"
+          mapfile -d '' -t files < "$RUNNER_TEMP/added-python-files"
+          if ((${#files[@]} == 0)); then
+            echo "No added Python files to lint."
+            exit 0
+          fi
+          printf 'Linting %s added Python file(s):\n' "${#files[@]}"
+          printf '  %s\n' "${files[@]}"
+          uv run --frozen --only-group dev ruff check "${files[@]}"
+          uv run --frozen --only-group dev ruff format --check "${files[@]}"

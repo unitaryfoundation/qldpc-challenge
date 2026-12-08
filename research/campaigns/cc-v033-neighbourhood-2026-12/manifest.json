@@ -1,0 +1,596 @@
+{
+ "manifest_version": 1,
+ "campaign_id": "cc-v033-neighbourhood-2026-12",
+ "started_at": "2026-12-07T03:50:15.402296+00:00",
+ "written_at": "2026-12-07T03:50:16.006348+00:00",
+ "snapshot": {
+  "head": "d8263365b17d07c92c7a9749d159e9faf6ef4cb6",
+  "branch": "HEAD",
+  "dirty": false,
+  "diff_sha256": null,
+  "untracked_count": 52
+ },
+ "params": {},
+ "seeds": [
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  0,
+  0,
+  0,
+  1,
+  1,
+  2,
+  2
+ ],
+ "experiments": 20,
+ "consumed": {
+  "cpu_hours": 4.775,
+  "walltime_hours": 0.117,
+  "candidates_screened": 216
+ },
+ "negative_results": [
+  {
+   "detail": "refuted (over-claimed distance): found weight-26 logical < claimed 28 (seed 101); witness=[0, 3, 4, 16, 20, 39, 45, 74, 77, 81, 82, 87, 92, 97, 98, 99, 100, 102, 105, 110, 129, 143, 179, 189, 193, 194] advances the weight-9plus x unrestricted board literature novelty UNVERIFIED",
+   "family": "generalized-bicycle",
+   "params": {
+    "move": {
+     "added": [
+      11
+     ],
+     "move": "one-term replacement",
+     "removed": [
+      3
+     ],
+     "side": "a"
+    },
+    "parent": "codes/210-12-26.json"
+   },
+   "what": "gated",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[252,6,30]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [7]}",
+    "parent": "codes/252-22-24.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[254,2,34]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [23]}",
+    "parent": "codes/254-44-21.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[210,4,28]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [3], \"added\": [14]}",
+    "parent": "codes/210-12-26.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[252,4,30]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [3]}",
+    "parent": "codes/252-22-24.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[254,2,33]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [25]}",
+    "parent": "codes/254-44-21.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[210,4,28]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [3], \"added\": [11]}",
+    "parent": "codes/210-12-26.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[252,6,30]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [7]}",
+    "parent": "codes/252-22-24.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[254,2,34]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [12]}",
+    "parent": "codes/254-44-21.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[320,4,32]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": 26, \"added\": 14}",
+    "parent": "codes/320-2-32.json",
+    "per_round": 6,
+    "reach_d_star": 31,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[368,4,35]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [177], \"added\": [8]}",
+    "parent": "codes/368-2-35.json",
+    "per_round": 6,
+    "reach_d_star": 33,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[320,4,32]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": 26, \"added\": 14}",
+    "parent": "codes/320-2-32.json",
+    "per_round": 6,
+    "reach_d_star": 31,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[368,4,35]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [177], \"added\": [8]}",
+    "parent": "codes/368-2-35.json",
+    "per_round": 6,
+    "reach_d_star": 33,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "detail": "the deep ladder lightened [[368,4,33]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [177], \"added\": [0]}",
+    "parent": "codes/368-2-35.json",
+    "per_round": 6,
+    "reach_d_star": 33,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "what": "gate ladder refuted a staged candidate",
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ]
+  },
+  {
+   "what": "frontier-0: neighbours removed before the gate",
+   "detail": "Of 3928 one-term neighbours enumerated, 1417 had k=0, 8 were disconnected, 0 were off-target, and 2443 were cut by a validated reachability witness; 36 were kept and searched. A reachability survivor is still only a prediction, not a lower bound.",
+   "family": "other",
+   "params": {
+    "mode": "frontier",
+    "seed": 0,
+    "chunk": 32,
+    "gap_tables": false
+   },
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "two-block frontier parents only",
+    "GAP tables disabled"
+   ],
+   "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are rebuilt, or the board snapshot changes"
+  },
+  {
+   "what": "frontier-1: neighbours removed before the gate",
+   "detail": "Of 3928 one-term neighbours enumerated, 1417 had k=0, 8 were disconnected, 0 were off-target, and 2447 were cut by a validated reachability witness; 36 were kept and searched. A reachability survivor is still only a prediction, not a lower bound.",
+   "family": "other",
+   "params": {
+    "mode": "frontier",
+    "seed": 1,
+    "chunk": 32,
+    "gap_tables": false
+   },
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "two-block frontier parents only",
+    "GAP tables disabled"
+   ],
+   "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are rebuilt, or the board snapshot changes"
+  },
+  {
+   "what": "frontier-2: neighbours removed before the gate",
+   "detail": "Of 3928 one-term neighbours enumerated, 1417 had k=0, 8 were disconnected, 0 were off-target, and 2445 were cut by a validated reachability witness; 36 were kept and searched. A reachability survivor is still only a prediction, not a lower bound.",
+   "family": "other",
+   "params": {
+    "mode": "frontier",
+    "seed": 2,
+    "chunk": 32,
+    "gap_tables": false
+   },
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "two-block frontier parents only",
+    "GAP tables disabled"
+   ],
+   "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are rebuilt, or the board snapshot changes"
+  },
+  {
+   "what": "same-d-0: neighbours removed before the gate",
+   "detail": "Of 9471 one-term neighbours enumerated, 3036 had k=0, 50 were disconnected, 6193 were off-target, and 156 were cut by a validated reachability witness; 36 were kept and searched. A reachability survivor is still only a prediction, not a lower bound.",
+   "family": "other",
+   "params": {
+    "mode": "same-d",
+    "seed": 0,
+    "chunk": 32,
+    "gap_tables": false
+   },
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "two-block frontier parents only",
+    "GAP tables disabled"
+   ],
+   "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are rebuilt, or the board snapshot changes"
+  },
+  {
+   "what": "same-d-1: neighbours removed before the gate",
+   "detail": "Of 9471 one-term neighbours enumerated, 3036 had k=0, 50 were disconnected, 6193 were off-target, and 156 were cut by a validated reachability witness; 36 were kept and searched. A reachability survivor is still only a prediction, not a lower bound.",
+   "family": "other",
+   "params": {
+    "mode": "same-d",
+    "seed": 1,
+    "chunk": 32,
+    "gap_tables": false
+   },
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "two-block frontier parents only",
+    "GAP tables disabled"
+   ],
+   "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are rebuilt, or the board snapshot changes"
+  },
+  {
+   "what": "same-d-2: neighbours removed before the gate",
+   "detail": "Of 9471 one-term neighbours enumerated, 3036 had k=0, 50 were disconnected, 6193 were off-target, and 156 were cut by a validated reachability witness; 36 were kept and searched. A reachability survivor is still only a prediction, not a lower bound.",
+   "family": "other",
+   "params": {
+    "mode": "same-d",
+    "seed": 2,
+    "chunk": 32,
+    "gap_tables": false
+   },
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "two-block frontier parents only",
+    "GAP tables disabled"
+   ],
+   "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are rebuilt, or the board snapshot changes"
+  },
+  {
+   "what": "a ladder hold did not survive a second ladder seed",
+   "detail": "`[[320,4,32]]` (6ea638f06c) was submittable under one gate seed and cut to d=30 under another. The lighter witness is authoritative; the code must be re-staged at the corrected distance before any filing.",
+   "family": "other",
+   "params": {
+    "code": "[[320,4,32]]",
+    "checks_sha256": "6ea638f06c0200067c8181234b1225415763640b22490abe0fe679e436339618"
+   },
+   "assumptions": [
+    "the deep ladder is stochastic in its sampling seed",
+    "a validated lighter logical bounds d from above"
+   ],
+   "revisit_if": "the code is re-staged at the corrected distance and a matched-depth run finds no lighter logical"
+  }
+ ],
+ "errors": [],
+ "aborted_experiments": 0,
+ "survivor_verdicts": [
+  {
+   "n": 252,
+   "k": 2,
+   "d": 27,
+   "fingerprint": "f14cc373f34a37e3"
+  },
+  {
+   "n": 252,
+   "k": 6,
+   "d": 28,
+   "fingerprint": "9fc4348329b0384c"
+  },
+  {
+   "n": 392,
+   "k": 10,
+   "d": 36,
+   "fingerprint": "b88f191cc1e7af0f"
+  }
+ ],
+ "logs": [],
+ "authority": "this manifest records what ran; what a run is allowed to claim is still decided by verify/validate_candidate.py"
+}
