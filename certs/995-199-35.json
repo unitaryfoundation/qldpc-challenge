@@ -1,8 +1,8 @@
 {
- "d": 36,
+ "d": 35,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[995,199,36]] reversed mirror-fold pair-partition CPM stabilizer candidate",
+ "name": "[[995,199,35]] reversed mirror-fold pair-partition CPM stabilizer candidate",
  "sides": {
   "P": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 36
+   "value": 35
   }
  },
  "solver": "linear algebra (weight-one logical check)",

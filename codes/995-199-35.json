@@ -1,7 +1,7 @@
 {
  "schema_version": "0.4",
  "code_type": "stabilizer",
- "name": "[[995,199,36]] reversed mirror-fold pair-partition CPM stabilizer candidate",
+ "name": "[[995,199,35]] reversed mirror-fold pair-partition CPM stabilizer candidate",
  "n": 995,
  "k": 199,
  "checks": {
@@ -11153,54 +11153,69 @@
   ]
  },
  "distance": {
-  "d": 36,
+  "d": 35,
   "P": {
-   "value": 36,
+   "value": 35,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     10,
-     13,
-     23,
-     152,
-     168,
-     178,
-     179,
-     192,
-     200,
-     240,
-     328,
-     366,
-     367,
-     369,
-     370,
-     372,
-     411,
-     421,
-     422,
-     424,
-     484,
-     494,
-     594,
-     596
+     275,
+     324,
+     332,
+     397,
+     452,
+     513,
+     523,
+     529,
+     615,
+     651,
+     686,
+     714,
+     749,
+     787,
+     812,
+     870,
+     872,
+     883,
+     921,
+     929,
+     994
     ],
     "Z": [
-     10,
-     21,
-     48,
-     150,
-     160,
-     179,
-     189,
-     192,
-     225,
-     227,
-     241,
-     255,
-     257,
-     269,
-     367,
-     397
+     161,
+     163,
+     275,
+     351,
+     395,
+     397,
+     450,
+     452,
+     529,
+     575,
+     613,
+     663,
+     686,
+     728,
+     749,
+     791,
+     799,
+     809,
+     812,
+     870,
+     885,
+     992,
+     994
+    ]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-08",
+    "found_at_samples": 1,
+    "tool": "verify/gf2_fast distance_rand_witness, pair depth None",
+    "seeds": [
+     753250035
     ]
    }
   }
@@ -11224,6 +11239,6 @@
    "https://github.com/unitaryfoundation/qldpc-challenge/pull/7776"
   ],
   "model": "GPT-6.2",
-  "notes": "Private provisional candidate. Independently verified stabilizer commutation, rank, check weight, connectivity and explicit weight-36 logical witness. Completed paired-orbit, seeded annealing and restricted-kernel searches found no lighter logical. No exact distance, local-Clifford classification, or official acceptance claimed. Source construction and template credited to @MicheldeMessieres (995-199-32), @MinboGaoTHU (485-97-25), and @metaspartan (PR #7776); pair-partition rule and halving methods credited to the cited literature. Our contribution is the modified commutation pairing and coefficient point, not the original mirror-fold architecture. Sydney, Australia. Official preflight pending."
+  "notes": "Private provisional candidate. Independently verified stabilizer commutation, rank, check weight, connectivity and explicit weight-36 logical witness. Completed paired-orbit, seeded annealing and restricted-kernel searches found no lighter logical. No exact distance, local-Clifford classification, or official acceptance claimed. Source construction and template credited to @MicheldeMessieres (995-199-32), @MinboGaoTHU (485-97-25), and @metaspartan (PR #7776); pair-partition rule and halving methods credited to the cited literature. Our contribution is the modified commutation pairing and coefficient point, not the original mirror-fold architecture. Sydney, Australia. Official preflight pending. Distance revision 2026-12-08 (witness by @FarLab): P side 36 -> 35 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth None), 1 trials per side, seed 753250035)."
  }
 }
