@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[288,24,20]] weight-8 non-abelian 2BGA CSS code over C_6 x SL(2, 3)",
  "code_type": "CSS",
  "n": 288,
@@ -2958,5 +2958,71 @@
   ],
   "model": "Claude Opus 5.5, Gemini 4 Neon"
  },
- "family": "2bga-nonabelian"
+ "family": "2bga-nonabelian",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 20,
+    "confidence": "upper_bound",
+    "witness": [
+     2546,
+     2548,
+     2562,
+     2563,
+     2595,
+     2608,
+     2611,
+     2635,
+     2651,
+     2679,
+     2682,
+     2695,
+     2720,
+     2727,
+     2734,
+     2748,
+     2789,
+     2796,
+     2801,
+     2850
+    ]
+   },
+   "X": {
+    "value": 20,
+    "confidence": "upper_bound",
+    "witness": [
+     2387,
+     2388,
+     2397,
+     2432,
+     2494,
+     2496,
+     2536,
+     2572,
+     2607,
+     2614,
+     2622,
+     2636,
+     2637,
+     2653,
+     2655,
+     2664,
+     2672,
+     2698,
+     2748,
+     2763
+    ]
+   }
+  },
+  "rounds": 20,
+  "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 2-flag-coil+cegar2 co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (16 CX layers, 18.1 TICKs/round, 888 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }
