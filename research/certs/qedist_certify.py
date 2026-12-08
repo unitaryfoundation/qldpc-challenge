@@ -39,7 +39,13 @@ from qedist import challenge_to_qedist, find_qedist, solver_string  # noqa: E402
 
 QEDIST_REPO = "github.com/yeon-lee/QEDist"
 LEVEL = "solver"
-MAX_CUTOFF = 64
+# QEDist 0.1 runs a cutoff up to 64 on its fixed-storage ("fast") engines and selects
+# expanded storage above that, which takes any cutoff that fits a signed 32-bit integer
+# (docs/native-profiles.md at github.com/yeon-lee/QEDist @ aeb7006). Expanded storage is slower, and
+# research/certs/routed_certify.py still routes d - 1 > FAST_CUTOFF to tropidist, which the
+# 2026-11-15 benchmark measured against an earlier QEDist build that refused cutoffs above 64.
+FAST_CUTOFF = 64
+MAX_CUTOFF = 2**31 - 1
 # QEDist's exit codes that carry a result: 0 a complete search, 10 a witness lighter than the
 # cutoff, 75 an incomplete search (the budget ran out; result.json holds what was proved).
 # Anything else is a failure with no result to read. Shared with qedist_stabilizer_certify.py.

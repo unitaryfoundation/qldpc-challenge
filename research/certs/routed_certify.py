@@ -3,7 +3,10 @@ r"""Routed exact-distance certifier: QEDist when it can handle the entry, else t
 
 Implements the follow-up described in
 fieldnotes/2026-11-15-qedist-vs-tropidist-benchmark.md: QEDist for CSS (and
-stabilizer) entries with d <= 64, tropidist otherwise.  Neither replaces the
+stabilizer) entries with d <= 65, tropidist otherwise. The boundary is QEDist's
+fixed-storage engine limit (cutoff d - 1 <= 64, ``qedist_certify.FAST_CUTOFF``); the
+adapters themselves accept higher cutoffs, which QEDist runs on expanded storage, but
+that engine has not been benchmarked against tropidist, so routing stays where it was.  Neither replaces the
 trusted verifier; both file solver-level certificates.
 """
 
@@ -36,7 +39,7 @@ def _d(doc):
 def certify(doc, *, qedist_root=None, tropidist_root=None, tlim=60.0, threads=4, shards=1, ladder=None, kmin=None):
     d = _d(doc)
     ctype = doc.get("code_type")
-    use_qedist = d <= 65  # QEDist cutoff cap is d-1 <= 64
+    use_qedist = d - 1 <= qedist_certify.FAST_CUTOFF  # QEDist's fast engines; see the docstring
     if ctype == "stabilizer":
         if use_qedist:
             return qedist_stabilizer_certify.certify(doc, root=qedist_root, tlim=tlim, threads=threads, shards=shards)
@@ -56,7 +59,7 @@ def certify(doc, *, qedist_root=None, tropidist_root=None, tlim=60.0, threads=4,
     if tropidist_root is None:
         tropidist_root = os.environ.get("TROPIDIST_ROOT")
     if not tropidist_root:
-        raise RuntimeError("entry needs tropidist (d > 64) but no --tropidist root given")
+        raise RuntimeError("entry needs tropidist (d > 65) but no --tropidist root given")
     return tropidist_certify.certify(doc, root=tropidist_root, tlim=tlim, threads=threads)
 
 
