@@ -877,6 +877,45 @@ def recheck(path):
     return failures
 
 
+def _load_pair_input(spec):
+    """Load one CSS code from a JSON/NPZ path or a board slug under ``codes/``."""
+    path = spec
+    if not os.path.exists(path):
+        slug = spec[:-5] if spec.endswith(".json") else spec
+        candidate = os.path.join(ROOT, "codes", slug + ".json")
+        if os.path.exists(candidate):
+            path = candidate
+        else:
+            raise SystemExit(f"code file not found: {spec}")
+    label = os.path.splitext(os.path.basename(path))[0]
+    if path.endswith(".npz"):
+        z = np.load(path)
+        hx = z["HX"] if "HX" in z else z["hx"]
+        hz = z["HZ"] if "HZ" in z else z["hz"]
+        code = code_from_matrices(label, hx, hz)
+        doc = {"n": code.n, "code_type": "CSS", "checks": {"X": code.X, "Z": code.Z}}
+        return code, doc
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    if doc.get("code_type") == "stabilizer" or "X" not in (doc.get("checks") or {}):
+        raise SystemExit(f"{path}: permutation audit supports CSS codes only (not stabilizer codes)")
+    return code_from_doc(label, doc), doc
+
+
+def audit_pair(first, second, *, budget=DEFAULT_BUDGET, as_json=False):
+    """Decide permutation equivalence for two CSS codes (paths or board slugs)."""
+    a, doc_a = _load_pair_input(first)
+    b, doc_b = _load_pair_input(second)
+    rec = decide(a, b, doc_a, doc_b, budget=budget)
+    rec["enum_budget"] = int(budget)
+    if as_json:
+        print(json.dumps(rec, indent=1, sort_keys=True, default=str))
+    else:
+        detail = rec.get("reason") or rec.get("found_by") or ""
+        print(f"{rec['verdict']}  {rec['first']} / {rec['second']}  {detail}".rstrip())
+    return rec
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -893,11 +932,24 @@ def main(argv=None):
         default=DEFAULT_BUDGET,
         help="row sums the light-vector enumeration may plan per row space (default %(default)s)",
     )
+    p = sub.add_parser("pair", help="decide permutation equivalence for one pair of CSS codes (JSON/NPZ paths or slugs)")
+    p.add_argument("first", help="first code path (.json/.npz) or board slug")
+    p.add_argument("second", help="second code path (.json/.npz) or board slug")
+    p.add_argument(
+        "--enum-budget",
+        type=float,
+        default=DEFAULT_BUDGET,
+        help="row sums the light-vector enumeration may plan per row space (default %(default)s)",
+    )
+    p.add_argument("--json", action="store_true", help="print the full pair record as JSON")
     c = sub.add_parser("recheck", help="re-verify the permutations a record carries")
     c.add_argument("record")
     args = ap.parse_args(argv)
     if args.cmd == "run":
         run(args.out, all_literature=args.all_literature, budget=int(args.enum_budget))
+        return 0
+    if args.cmd == "pair":
+        audit_pair(args.first, args.second, budget=int(args.enum_budget), as_json=args.json)
         return 0
     return 1 if recheck(args.record) else 0
 
