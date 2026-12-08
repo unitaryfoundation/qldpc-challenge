@@ -38,14 +38,43 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 
 TICK = re.compile(r"^\s*TICK\b", re.M)
+_REPEAT_OPEN = re.compile(r"^\s*REPEAT\s+(\d+)\s*\{\s*(?:#.*)?$")
+_REPEAT_CLOSE = re.compile(r"^\s*\}\s*(?:#.*)?$")
+
+
+def _count_ticks(text):
+    """Count TICK instructions in Stim text, expanding REPEAT blocks."""
+    if "REPEAT" not in text:
+        return len(TICK.findall(text))
+    try:
+        import stim
+
+        return sum(1 for inst in stim.Circuit(text).flattened() if inst.name == "TICK")
+    except ImportError:
+        pass
+    total = 0
+    mult = 1
+    stack = []
+    for line in text.splitlines():
+        m = _REPEAT_OPEN.match(line)
+        if m:
+            k = int(m.group(1))
+            stack.append(k)
+            mult *= k
+        elif _REPEAT_CLOSE.match(line) and stack:
+            mult //= stack.pop()
+        elif TICK.match(line):
+            total += mult
+    return total
 
 
 def ticks_per_round(path, rounds):
     """TICK layers per round of one memory circuit file, the measure of issue #6834.
 
-    A count over the text (``TICK`` lines divided by ``rounds``), so it needs
-    no stim and agrees with the issue's table; one decimal. None when the
-    file is missing or ``rounds`` is not positive.
+    Expands ``REPEAT`` blocks when present (via ``stim`` when installed, else
+    a line-level multiplier stack) and counts ``TICK`` lines over the text on
+    unrolled files without importing stim; one decimal. None when the file is
+    missing or ``rounds`` is not positive.
     """
     try:
         with open(path, encoding="utf-8") as fh:
@@ -54,7 +83,7 @@ def ticks_per_round(path, rounds):
         return None
     if not rounds or int(rounds) <= 0:
         return None
-    return round(len(TICK.findall(text)) / int(rounds), 1)
+    return round(_count_ticks(text) / int(rounds), 1)
 
 
 def ler_points(circuit):
