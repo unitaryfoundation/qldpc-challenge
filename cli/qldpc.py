@@ -1605,6 +1605,43 @@ def custom_pr_title(title, n, k, d):
     return _TITLE_PARAMS.sub(f"[[{n},{k},{d}]]", title.strip(), count=1)
 
 
+def reconcile_note_distance(text, n, k, d):
+    """Rewrite a note's first ``[[n,k,d]]`` to measured ``d`` when ``(n, k)`` matches (issue #8475).
+
+    ``verify/check_prose.py`` checks the note's first ``[[n,k,d]]`` against
+    its filename ``notes/<n>-<k>-<d>*.md``. A note drafted before the gate
+    often carries the shallow screen's ``d``, which the gate or accelerator
+    then lowers. When ``--note-file`` is paired with ``--auto-slug``, updating
+    only that first bracket keeps the filename and header in agreement without
+    touching later mentions of the screened distance in the body. If ``n`` or
+    ``k`` disagrees (a note written for another code), nothing is rewritten.
+
+    Returns ``(new_text, change)`` where ``change`` is ``None`` when no edit
+    was made, or ``{"old", "new", "line", "old_line", "new_line"}``.
+    """
+    m = _TITLE_PARAMS.search(text)
+    if m is None:
+        return text, None
+    fn, fk, fd = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if (fn, fk) != (int(n), int(k)) or fd == int(d):
+        return text, None
+    replacement = f"[[{n},{k},{d}]]"
+    new_text = text[: m.start()] + replacement + text[m.end() :]
+    line_start = text.rfind("\n", 0, m.start()) + 1
+    old_end = text.find("\n", m.end())
+    old_line = text[line_start:] if old_end == -1 else text[line_start:old_end]
+    new_end = new_text.find("\n", line_start)
+    new_line = new_text[line_start:] if new_end == -1 else new_text[line_start:new_end]
+    line_no = text.count("\n", 0, m.start()) + 1
+    return new_text, {
+        "old": m.group(0),
+        "new": replacement,
+        "line": line_no,
+        "old_line": old_line,
+        "new_line": new_line,
+    }
+
+
 def pr_body(doc, report, args, out, note_out=None):
     n, k, d = doc["n"], doc["k"], doc["distance"]["d"]
     comp = report.get("computed", {})
@@ -2918,6 +2955,17 @@ def cmd_submit(args):
                         return 1
 
     if args.dry_run:
+        if args.note_file and getattr(args, "auto_slug", False):
+            with open(args.note_file, encoding="utf-8") as f:
+                _, note_change = reconcile_note_distance(f.read(), n, k, d)
+            if note_change is not None:
+                res["note_reconciled"] = note_change
+                print(
+                    f"  note (--dry-run): would reconcile first [[n,k,d]] to measured d={d} "
+                    f"({note_change['old']} -> {note_change['new']} on line {note_change['line']}):\n"
+                    f"    - {note_change['old_line']}\n"
+                    f"    + {note_change['new_line']}"
+                )
         print(f"\n--dry-run: would write {out}" + (f" and {circuits_dir}/" if circuit_files else ""))
         res.update(
             stage="dry-run",
@@ -2959,6 +3007,16 @@ def cmd_submit(args):
     if args.note_file:
         with open(args.note_file, encoding="utf-8") as f:
             note_md = f.read()
+        if getattr(args, "auto_slug", False):
+            note_md, note_change = reconcile_note_distance(note_md, n, k, d)
+            if note_change is not None:
+                res["note_reconciled"] = note_change
+                print(
+                    f"  note: reconciled first [[n,k,d]] to measured d={d} "
+                    f"({note_change['old']} -> {note_change['new']} on line {note_change['line']}):\n"
+                    f"    - {note_change['old_line']}\n"
+                    f"    + {note_change['new_line']}"
+                )
         if len(note_md.encode()) > 10 * 1024:
             print(f"\n{args.note_file} exceeds the 10 KiB note cap; trim it.")
             res["error"] = {"stage": "note", "message": f"{args.note_file} exceeds the 10 KiB note cap"}
@@ -3386,6 +3444,7 @@ _BATCH_SUBMIT_KEYS = (
     "earned_distance",
     "code_path",
     "note_path",
+    "note_reconciled",
     "note_stub",
     "circuits_dir",
     "body_file",
