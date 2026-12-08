@@ -25,8 +25,8 @@ name: refute-weekly
 # claimed distance, with the seeds and budget. The raw lines are a workflow
 # artifact (about 13 MB per sweep, too much to commit weekly); the summary job
 # folds them into the incidence table, the per-logical count of runs it was
-# found in, and publishes that to the recapture-data branch as a single commit
-# (the table is too large for main). Nothing under verify/ reads it;
+# found in, and commits that to the recapture-data branch as plain JSON, one
+# file per entry (one file is too large for GitHub). Nothing under verify/ reads it;
 # research/audits/recapture.py estimates the census from it.
 
 permissions:
@@ -102,8 +102,8 @@ jobs:
         # the coverage this table exists to keep. The census is advisory and
         # goes to the step summary; only the data branch is written. --seed is
         # the last commit of main that held the table, read once, while the
-        # branch does not exist yet. A failed pull stops the step, so the
-        # branch is never replaced by a table that lost its history.
+        # branch does not exist yet. A failed pull stops the step, and the push
+        # is never forced, so earlier commits are never rewritten.
         run: |
           shopt -s nullglob
           files=(reports/refute-shard-*.jsonl)

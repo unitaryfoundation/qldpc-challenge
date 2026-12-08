@@ -17,13 +17,13 @@ it. ``fold`` adds a sweep's records to the table (the same run folded twice
 counts once), and the census reads the table; ``census(records)`` on raw
 records is the same computation through a throwaway table.
 
-The table is not on ``main``. As indented JSON it reached 99.7 MB in eight
-weeks, against GitHub's limit of 100 MiB a file. It is now gzip JSON on the
-``recapture-data`` branch, a single commit that each sweep replaces (the table
-is cumulative, so older copies hold nothing the newest does not). On disk the
-ids of a class are grouped by count, each group one string; a censored class
-keeps only the floor on its count, since no estimate is ever made for it.
-``pull`` fetches the table and ``push`` publishes it.
+The table is not on ``main``. As one JSON file it reached 99.7 MB in eight
+weeks, against GitHub's limit of 100 MiB a file. It is now one plain JSON file
+per entry, plus ``_table.json`` for the totals, on the ``recapture-data``
+branch, which each sweep adds a commit to. Nothing is compressed, so every
+change can be read and diffed. A censored class keeps only the floor on its
+count, since no estimate is ever made for it. ``pull`` fetches the table and
+``push`` publishes it.
 
 For each weight class with captures the census reports ``S_obs`` (distinct
 logicals seen), ``f1`` (seen in exactly one run), ``f2`` (seen in exactly
@@ -70,7 +70,8 @@ Usage:
   uv run python research/audits/recapture.py push [--remote R]
 
 RECORDS are ``.jsonl`` or ``.jsonl.gz`` files; T defaults to
-``research/audits/recapture/incidence.json.gz``, which git ignores.
+``research/audits/recapture/``, which git ignores. T is a directory, or a
+single ``.json`` file.
 """
 
 import argparse
@@ -81,18 +82,16 @@ import math
 import os
 import subprocess
 import sys
+import tempfile
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DEFAULT_TABLE = os.path.join(ROOT, "research", "audits", "recapture", "incidence.json.gz")
+DEFAULT_TABLE = os.path.join(ROOT, "research", "audits", "recapture")
 TABLE_VERSION = 2
 # the branch that holds the published table, and where version 1 lived on main
 DATA_BRANCH = "recapture-data"
-DATA_FILE = "incidence.json.gz"
+META_FILE = "_table.json"
 V1_PATH = "research/audits/recapture/incidence.json"
-# Hex digits of an id the table keeps. Records carry 12; at 10 two of MAX_IDS
-# distinct ids collide with probability about 1e-5.
-ID_WIDTH = 10
 UNITS = ("op", "cls")
 Z95 = 1.959964
 # Mean number of runs each observed logical was found in, below which the
@@ -148,10 +147,6 @@ def new_table():
     return {"table_version": TABLE_VERSION, "updated": None, "folded_records": 0, "entries": {}}
 
 
-def _opener(path):
-    return gzip.open if path.endswith(".gz") else open
-
-
 def _classes(table):
     for sides in table["entries"].values():
         for batteries in sides.values():
@@ -168,79 +163,63 @@ def _censor(cls):
         cls[unit] = {}
 
 
+def _read_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _write_json(doc, path):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(doc, f, indent=1, sort_keys=True)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
 def load_table(path):
     """Return the table at ``path``, or a new one when there is none yet.
 
-    In memory every open class maps id to count. A version 1 table is
-    converted as it is read.
+    ``path`` is a directory of one file per entry, or a single ``.json`` file.
+    A version 1 table is converted as it is read.
     """
+    single = path.endswith(".json")
     try:
-        with _opener(path)(path, "rt", encoding="utf-8") as f:
-            table = json.load(f)
+        table = _read_json(path if single else os.path.join(path, META_FILE))
     except FileNotFoundError:
         return new_table()
+    if not single:
+        names = sorted(f for f in os.listdir(path) if f.endswith(".json") and f != META_FILE)
+        table["entries"] = {f[:-5]: _read_json(os.path.join(path, f)) for f in names}
     version = table.get("table_version")
     if version == 1:
         for cls in _classes(table):
-            for unit in UNITS:
-                cls[unit] = {i[:ID_WIDTH]: n for i, n in cls[unit].items()}
             if cls["censored"]:
                 _censor(cls)
         table["table_version"] = TABLE_VERSION
-    elif version == TABLE_VERSION:
-        for cls in _classes(table):
-            for unit in UNITS:
-                cls[unit] = {
-                    ids[at : at + ID_WIDTH]: int(n)
-                    for n, ids in cls[unit].items()
-                    for at in range(0, len(ids), ID_WIDTH)
-                }
-    else:
+    elif version != TABLE_VERSION:
         raise ValueError(f"{path}: table_version {version!r}, want {TABLE_VERSION}")
     return table
 
 
-def _packed(cls):
-    """``cls`` as written: each unit's ids grouped by the number of runs they were in."""
-    out = dict(cls)
-    for unit in UNITS:
-        groups = defaultdict(list)
-        for i, n in cls[unit].items():
-            if len(i) != ID_WIDTH:
-                raise ValueError(f"id {i!r} is not {ID_WIDTH} characters")
-            groups[str(n)].append(i)
-        out[unit] = {n: "".join(sorted(ids)) for n, ids in groups.items()}
-    return out
-
-
 def save_table(table, path):
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    entries = {
-        slug: {
-            side: {
-                key: {**st, "classes": {w: _packed(c) for w, c in st["classes"].items()}}
-                for key, st in batteries.items()
-            }
-            for side, batteries in sides.items()
-        }
-        for slug, sides in table["entries"].items()
-    }
-    text = json.dumps({**table, "entries": entries}, separators=(",", ":"), sort_keys=True) + "\n"
-    data = text.encode()
-    if path.endswith(".gz"):
-        data = gzip.compress(data, 9, mtime=0)
-    tmp = path + ".tmp"
-    with open(tmp, "wb") as f:
-        f.write(data)
-    os.replace(tmp, path)
+    """Write ``table`` to ``path``, a directory or a single ``.json`` file."""
+    if path.endswith(".json"):
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        _write_json(table, path)
+        return path
+    os.makedirs(path, exist_ok=True)
+    for slug, sides in table["entries"].items():
+        _write_json(sides, os.path.join(path, f"{slug}.json"))
+    _write_json({k: v for k, v in table.items() if k != "entries"}, os.path.join(path, META_FILE))
     return path
 
 
 # -- publishing ------------------------------------------------------------------
 
 
-def _git(repo, *args, data=None):
-    return subprocess.run(["git", "-C", repo, *args], input=data, capture_output=True, check=True).stdout
+def _git(repo, *args, index=None):
+    env = {**os.environ, "GIT_INDEX_FILE": index} if index else None
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, check=True, env=env).stdout
 
 
 def pull(path, remote="origin", seed=None, repo=ROOT):
@@ -250,47 +229,53 @@ def pull(path, remote="origin", seed=None, repo=ROOT):
     empty table. ``seed`` is a commit that still holds the version 1 file; it
     is used only while the data branch does not exist.
     """
+    path = os.path.abspath(path)
     ref = f"refs/heads/{DATA_BRANCH}"
     listed = _git(repo, "ls-remote", remote, ref).decode().split()
-    if listed:
-        base = listed[0]
-        _git(repo, "fetch", "--no-tags", remote, ref)
-        data = _git(repo, "cat-file", "blob", f"{base}:{DATA_FILE}")
-        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-        with open(path, "wb") as f:
-            f.write(data)
-    elif seed:
-        base = ""
-        try:
-            _git(repo, "cat-file", "-e", f"{seed}^{{commit}}")
-        except subprocess.CalledProcessError:
-            _git(repo, "fetch", "--no-tags", "--depth", "1", remote, seed)
-        v1 = path + ".v1.json"
-        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-        with open(v1, "wb") as f:
-            f.write(_git(repo, "cat-file", "blob", f"{seed}:{V1_PATH}"))
-        save_table(load_table(v1), path)
-        os.remove(v1)
-    else:
+    if not listed and not seed:
         raise ValueError(f"{remote} has no {DATA_BRANCH} branch and no seed commit was given")
+    os.makedirs(path, exist_ok=True)
+    for name in os.listdir(path):
+        if name.endswith(".json"):
+            os.remove(os.path.join(path, name))
+    with tempfile.TemporaryDirectory() as tmp:
+        if listed:
+            base = listed[0]
+            _git(repo, "fetch", "--no-tags", remote, ref)
+            index = os.path.join(tmp, "index")
+            _git(repo, "read-tree", base, index=index)
+            _git(repo, f"--work-tree={path}", "checkout-index", "--all", "--force", index=index)
+        else:
+            base = ""
+            try:
+                _git(repo, "cat-file", "-e", f"{seed}^{{commit}}")
+            except subprocess.CalledProcessError:
+                _git(repo, "fetch", "--no-tags", "--depth", "1", remote, seed)
+            v1 = os.path.join(tmp, "v1.json")
+            with open(v1, "wb") as f:
+                f.write(_git(repo, "cat-file", "blob", f"{seed}:{V1_PATH}"))
+            save_table(load_table(v1), path)
     with open(path + ".base", "w", encoding="utf-8") as f:
         f.write(base)
     return base
 
 
 def push(path, remote="origin", repo=ROOT):
-    """Replace the data branch with one commit holding the table at ``path``.
+    """Add a commit holding the table at ``path`` to the data branch.
 
-    The push is leased on the commit ``pull`` read, so a table published in
-    between is refused rather than overwritten.
+    The commit follows the one ``pull`` read and the push is never forced, so
+    a table published in between is refused rather than overwritten.
     """
+    path = os.path.abspath(path)
     with open(path + ".base", encoding="utf-8") as f:
         base = f.read().strip()
-    blob = _git(repo, "hash-object", "-w", "--", os.path.abspath(path)).decode().strip()
-    tree = _git(repo, "mktree", data=f"100644 blob {blob}\t{DATA_FILE}\n".encode()).decode().strip()
-    commit = _git(repo, "commit-tree", tree, "-m", "Recapture incidence table").decode().strip()
-    ref = f"refs/heads/{DATA_BRANCH}"
-    _git(repo, "push", f"--force-with-lease={ref}:{base}", remote, f"{commit}:{ref}")
+    with tempfile.TemporaryDirectory() as tmp:
+        index = os.path.join(tmp, "index")
+        _git(repo, f"--work-tree={path}", "add", "--all", "--force", ".", index=index)
+        tree = _git(repo, "write-tree", index=index).decode().strip()
+    parent = ["-p", base] if base else []
+    commit = _git(repo, "commit-tree", tree, *parent, "-m", "Recapture incidence table").decode().strip()
+    _git(repo, "push", remote, f"{commit}:refs/heads/{DATA_BRANCH}")
     return commit
 
 
@@ -337,7 +322,7 @@ def fold(table, records):
                 for unit in UNITS:
                     ids = block.get(unit) or []
                     if i < len(ids) and ids[i] is not None:
-                        per_w[w][unit].add(ids[i][:ID_WIDTH])
+                        per_w[w][unit].add(ids[i])
             for w, found in per_w.items():
                 cls = st["classes"].setdefault(str(w), {"runs_with": 0, "censored": False, "op": {}, "cls": {}})
                 cls["runs_with"] += 1

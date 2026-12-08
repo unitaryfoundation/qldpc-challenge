@@ -68,3 +68,4 @@ talks/
 
 # the recapture incidence table, fetched from the recapture-data branch
 research/audits/recapture/
+research/audits/recapture.base

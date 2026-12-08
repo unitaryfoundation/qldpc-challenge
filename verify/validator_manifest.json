@@ -4,7 +4,7 @@
     ".github/workflows/codes-format.yml": "1eb1a925a2835f77a3bc22abc3557e9b65166afa0f5e847d9a35829fb980b116",
     ".github/workflows/prose.yml": "4a0645755d2fbeb78534117f8dd48293b97be67efd0aa290b1e62a510a417bb7",
     ".github/workflows/proof-replay.yml": "2cdbb2cc6b77019569d061b6bec16c39696c440d68fe334f49f1ecef32225c4d",
-    ".github/workflows/refute-weekly.yml": "330e53bf9f6c6062b631e5dc28b343c685977243c7f1363135a06f827ce900bc",
+    ".github/workflows/refute-weekly.yml": "5be29bddbdf0e1a30db252162954f6cc18e3ae8b0b1795f875304aacd3dc34b0",
     ".github/workflows/verify.yml": "222391532d7f1b41d089068e8f743755e7fd9d6bac2a489fecfc5592a18d8363",
     "Makefile": "30f2d73d7fc62cb05171a603d899bc27cd4f1b4bbdc3bf59bfdf98b8d8b4bc56",
     "pyproject.toml": "a364fdf8a5d930596002a2cb7f1ab5f160d604a3712bfc8bbb1d582f833fba00",

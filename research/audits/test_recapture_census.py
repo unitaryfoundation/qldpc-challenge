@@ -331,7 +331,7 @@ def test_a_table_from_another_version_is_refused(tmp_path):
         est.load_table(str(tmp_path / "t.json"))
 
 
-def test_the_table_is_packed_censored_ids_are_dropped_and_v1_is_read(tmp_path):
+def test_the_table_is_plain_files_censored_ids_are_dropped_and_v1_is_read(tmp_path):
     recs = _runs(2, range(6))
     recs[2]["sides"]["X"]["overflow"] = 4
     table = est.new_table()
@@ -339,8 +339,9 @@ def test_the_table_is_packed_censored_ids_are_dropped_and_v1_is_read(tmp_path):
     cls = table["entries"]["50-2-5"]["X"]["ris/py/10s"]["classes"]["5"]
     assert cls["censored"] and cls["op"] == cls["cls"] == {} and cls["floor"]["op"] > 0
 
-    path = str(tmp_path / "incidence.json.gz")
+    path = str(tmp_path / "recapture")
     est.save_table(table, path)
+    assert sorted(os.listdir(path)) == ["50-2-5.json", "_table.json"]
     assert est.load_table(path) == table
 
     old = {"table_version": 1, "updated": None, "folded_records": 1, "entries": {"a": {"X": {"k": {
@@ -350,10 +351,10 @@ def test_the_table_is_packed_censored_ids_are_dropped_and_v1_is_read(tmp_path):
     v1 = tmp_path / "v1.json"
     v1.write_text(json.dumps(old))
     read = est.load_table(str(v1))
-    assert read["entries"]["a"]["X"]["k"]["classes"]["3"]["op"] == {"0123456789": 2}
+    assert read["entries"]["a"]["X"]["k"]["classes"]["3"]["op"] == {"0123456789ab": 2}
 
 
-def test_pull_and_push_keep_one_commit_and_refuse_a_stale_base(tmp_path, monkeypatch):
+def test_pull_and_push_append_commits_and_refuse_a_stale_base(tmp_path, monkeypatch):
     for var in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
         monkeypatch.setenv(var, "t")
     for var in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
@@ -361,25 +362,26 @@ def test_pull_and_push_keep_one_commit_and_refuse_a_stale_base(tmp_path, monkeyp
     remote, repo = str(tmp_path / "remote.git"), str(tmp_path / "repo")
     subprocess.run(["git", "init", "-q", "--bare", remote], check=True)
     subprocess.run(["git", "init", "-q", repo], check=True)
-    a, b = str(tmp_path / "a.json.gz"), str(tmp_path / "b.json.gz")
+    a, b = str(tmp_path / "a"), str(tmp_path / "b")
 
     with pytest.raises(ValueError):  # no branch, no seed: not an empty table
         est.pull(a, remote, repo=repo)
     with pytest.raises(subprocess.CalledProcessError):  # unreadable remote
         est.pull(a, str(tmp_path / "missing.git"), repo=repo)
 
-    for path in (a, b):  # two first runs that both saw no branch
-        est.save_table(est.new_table(), path)
+    for folded, path in enumerate((a, b)):  # two first runs that both saw no branch
+        est.save_table({**est.new_table(), "folded_records": folded}, path)
         with open(path + ".base", "w") as f:
             f.write("")
-    est.save_table({**est.new_table(), "folded_records": 1}, b)
     est.push(a, remote, repo=repo)
     with pytest.raises(subprocess.CalledProcessError):
         est.push(b, remote, repo=repo)
 
     est.pull(b, remote, repo=repo)
+    assert est.load_table(b)["folded_records"] == 0
+    est.save_table({**est.new_table(), "folded_records": 2}, b)
     est.push(b, remote, repo=repo)
     count = subprocess.run(
         ["git", "-C", remote, "rev-list", "--count", est.DATA_BRANCH], capture_output=True, text=True, check=True
     )
-    assert count.stdout.strip() == "1"
+    assert count.stdout.strip() == "2"

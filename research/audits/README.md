@@ -396,10 +396,10 @@ file seed, the trials, the battery, and every logical as an operator id (the
 vector) and a class id (its coset modulo the side's own checks), with its
 weight. The raw records are a workflow artifact; what is kept is the incidence
 table, the per-logical count of runs it was found in, per entry, side, battery,
-and weight, which the summary job folds each sweep's records into. It lives
-gzipped on the `recapture-data` branch, not on `main`; `pull` fetches it into
-`recapture/`, which git ignores (add `--remote` if the canonical repository is
-not `origin`).
+and weight, which the summary job folds each sweep's records into. It lives as
+plain JSON, one file per entry, on the `recapture-data` branch, not on `main`;
+`pull` fetches it into `recapture/`, which git ignores (add `--remote` if the
+canonical repository is not `origin`).
 
 `recapture.py` estimates the census from that table:
 
