@@ -2668,5 +2668,63 @@
   "novelty": "known_parameters",
   "notes": "Literature baseline: a reproduction of a code published with arXiv:2609.30069, rebuilt from the authors' data repository (https://github.com/ultra-high-rate-qec/design-principles-data/blob/306b31d/codes/reverse_fold/j4l10/parents/reverse_j4l10_p27.cpm). Not a new construction. The authors report d = 16 as exact. Their lower-bound search output is not in the repository, so this entry carries an upper bound backed by their weight-16 X and Z logicals, stored as the witness."
  },
- "family": "pair-partition-cpm"
+ "family": "pair-partition-cpm",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 16,
+    "confidence": "upper_bound",
+    "witness": [
+     10421,
+     10441,
+     10575,
+     10583,
+     11044,
+     11064,
+     11281,
+     11282,
+     11501,
+     11522,
+     11646,
+     11665,
+     11824,
+     11830,
+     12031,
+     12052
+    ]
+   },
+   "X": {
+    "value": 16,
+    "confidence": "upper_bound",
+    "witness": [
+     10053,
+     10064,
+     10204,
+     10218,
+     10373,
+     10374,
+     10526,
+     10534,
+     10678,
+     10686,
+     11206,
+     11219,
+     11337,
+     11371,
+     11945,
+     11960
+    ]
+   }
+  },
+  "rounds": 16,
+  "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 1-flag co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (12 CX layers, 14.1 TICKs/round, 702 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-07",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }
