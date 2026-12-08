@@ -2476,5 +2476,67 @@
    "tool": "research/kit/search.py + gf2_fast on Brev n2d-highcpu-64"
   }
  },
- "family": "bivariate-bicycle"
+ "family": "bivariate-bicycle",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 18,
+    "confidence": "upper_bound",
+    "witness": [
+     276723,
+     276726,
+     276753,
+     276754,
+     276822,
+     276830,
+     276862,
+     276863,
+     276866,
+     276868,
+     276870,
+     276874,
+     276905,
+     276923,
+     276929,
+     276940,
+     276941,
+     276942
+    ]
+   },
+   "X": {
+    "value": 18,
+    "confidence": "upper_bound",
+    "witness": [
+     276743,
+     276745,
+     276763,
+     276768,
+     276770,
+     276787,
+     276800,
+     276803,
+     276806,
+     276815,
+     276837,
+     276841,
+     276843,
+     276869,
+     276921,
+     276935,
+     276938,
+     276939
+    ]
+   }
+  },
+  "rounds": 18,
+  "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 1-flag flags on disjoint qubits in both memory_x.stim and memory_z.stim (10 CX layers, 12 layers/round, 720 qubits total (240 data, 120 X-ancilla, 120 Z-ancilla, 120 X-flag, 120 Z-flag)); full X and Z stabilizer difference detectors and all flag detectors.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }
