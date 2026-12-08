@@ -9,6 +9,8 @@ that comments are only ever posted in --merge mode.
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+import pytest
+
 from cli import merge_eligible_prs
 
 
@@ -61,6 +63,11 @@ def _pr():
         "head": {"sha": "abc123"},
         "base": {"ref": "main"},
     }
+
+
+@pytest.fixture(autouse=True)
+def _no_workflow_runs(monkeypatch):
+    monkeypatch.setattr(merge_eligible_prs, "list_workflow_runs", lambda _repo, _sha: [])
 
 
 def test_metadata_requires_model_and_declared_authors():
@@ -370,6 +377,41 @@ def test_pr_checks_must_succeed_for_merge_eligibility():
     pr_checks = next(run for run in runs if run["name"] == "pr-checks")
     pr_checks["conclusion"] = "failure"
     assert merge_eligible_prs.check_failures(runs, "abc123") == ["pr-checks is completed/failure"]
+
+
+def test_a_head_checked_before_pr_checks_is_held_to_the_three_it_replaced():
+    older = [run for run in _successful_checks() if run["name"] != "pr-checks"]
+    assert merge_eligible_prs.check_failures(older, "abc123") == ["missing pr-checks check on current head"]
+    trio = [dict(older[0], name=name, id=900 + i) for i, name in enumerate(("prose", "codes-format", "ruff"))]
+    assert merge_eligible_prs.check_failures(older + trio, "abc123") == []
+    assert merge_eligible_prs.check_failures(older + trio[:2], "abc123") == ["missing ruff check on current head"]
+
+
+def _workflow_run(path, conclusion, started, status="completed"):
+    return {
+        "head_sha": "abc123",
+        "path": path,
+        "name": path,
+        "status": status,
+        "conclusion": conclusion,
+        "run_started_at": started,
+    }
+
+
+def test_the_latest_run_of_every_workflow_must_pass():
+    failures = merge_eligible_prs.workflow_failures
+    passed = _workflow_run("proof-replay.yml", "success", "2")
+    assert failures([passed, _workflow_run("reproduce.yml", "skipped", "1")], "abc123") == []
+    # a job name two workflows share cannot hide one behind the other
+    assert failures([_workflow_run("formal-replay.yml", "failure", "1"), passed], "abc123") == [
+        "workflow formal-replay.yml is completed/failure"
+    ]
+    # a rerun supersedes the run before it, either way
+    cancelled = _workflow_run("proof-replay.yml", "cancelled", "1")
+    assert failures([cancelled, passed], "abc123") == []
+    running = _workflow_run("proof-replay.yml", None, "3", status="in_progress")
+    assert failures([passed, running], "abc123") == ["workflow proof-replay.yml is in_progress/no conclusion"]
+    assert failures([cancelled], "another-sha") == []
 
 
 def test_pr_eligibility_requires_changed_code_metadata_and_required_checks(monkeypatch):
