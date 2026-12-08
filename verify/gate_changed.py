@@ -972,6 +972,7 @@ def _fast_refute(doc, seed, trials, max_seconds=None):
     done, proposals = 0, []  # proposals: (w, side, support)
     last_report = t0
     use_stop_below = not stab
+    best_below = claimed
     for i, t in enumerate(fast_slices(trials)):
         if use_stop_below:
             try:
@@ -982,7 +983,7 @@ def _fast_refute(doc, seed, trials, max_seconds=None):
                     seed=seed + i * 1_000_003,
                     pair_depth=8,
                     threads=FAST_THREADS,
-                    stop_below=claimed,
+                    stop_below=best_below,
                 )
             except TypeError:
                 use_stop_below = False
@@ -1000,17 +1001,19 @@ def _fast_refute(doc, seed, trials, max_seconds=None):
             v = H._pauli_from_doubled(v, side, n)
             # Pauli weight, not the accelerator's Hamming weight over 2n bits
             wp = int(H.pauli_weight_rows(v[None, :], n)[0])
-            if wp < claimed and H.valid_pauli_logical(v, A, B):
-                return True, wp, H.pauli_witness(v, n), done
             proposals.append((wp, "P", tuple(int(q) for q in np.nonzero(v)[0])))
         elif side:
             wi = int(w)
             sup = tuple(sorted(int(q) for q in support))
-            if wi < claimed:
+            if use_stop_below and wi < best_below:
                 if _validated_logical(HX, HZ, n, wi, side, sup):
-                    return True, wi, list(sup), done
-                # A bogus sub-claim proposal must never stop later slices early.
-                use_stop_below = False
+                    # Tighten stop_below for subsequent slices while continuing to
+                    # collect proposals across the full slice schedule so we still
+                    # report the lightest validated witness.
+                    best_below = wi
+                else:
+                    # A bogus sub-claim proposal must never stop later slices early.
+                    use_stop_below = False
             proposals.append((wi, side, sup))
         now = time.monotonic()
         if deadline and now >= deadline:
