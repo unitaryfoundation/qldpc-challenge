@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[210,24,20]] weight-10 cyclic GB, N=105",
  "code_type": "CSS",
  "n": 210,
@@ -2599,5 +2599,71 @@
   "model": "Claude Fable 5",
   "origin": "submission"
  },
- "family": "generalized-bicycle"
+ "family": "generalized-bicycle",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 20,
+    "confidence": "upper_bound",
+    "witness": [
+     63004,
+     63005,
+     63023,
+     63025,
+     63030,
+     63034,
+     63046,
+     63050,
+     63055,
+     63064,
+     63066,
+     63075,
+     63095,
+     63099,
+     63164,
+     63167,
+     63168,
+     63180,
+     63197,
+     63206
+    ]
+   },
+   "X": {
+    "value": 20,
+    "confidence": "upper_bound",
+    "witness": [
+     63000,
+     63007,
+     63020,
+     63025,
+     63026,
+     63029,
+     63033,
+     63038,
+     63045,
+     63046,
+     63052,
+     63069,
+     63085,
+     63105,
+     63147,
+     63152,
+     63174,
+     63184,
+     63186,
+     63188
+    ]
+   }
+  },
+  "rounds": 20,
+  "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 1-flag+cegar2 co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (19 CX layers, 21.1 TICKs/round, 840 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-07",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }
