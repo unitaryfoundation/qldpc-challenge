@@ -117,7 +117,10 @@ def test_the_workflow_runs_the_shards_it_declares():
     assert matrix and shards, "the self-tests job no longer declares a shard matrix and SHARDS"
     assert [int(x) for x in matrix.group(1).split(",")] == list(range(int(shards.group(1))))
     assert 'run_tests.py --shard "$SHARD/$SHARDS"' in job
-    assert "\n  self-tests-summary:\n" in text and "needs: self-tests" in text
+    # the summary waits for the shards, and for the detect job that decides
+    # whether skipping them was intended
+    summary = text[text.index("\n  self-tests-summary:\n") :]
+    assert "needs: [detect, self-tests]" in summary[: summary.index("steps:")]
     # the blobless checkout gets the blobs of codes/ history in bulk before the
     # replay tests read them one at a time (issue #7801)
     assert "backfill --sparse" in job and job.index("backfill --sparse") < job.index("run_tests.py --shard")
