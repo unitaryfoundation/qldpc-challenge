@@ -5310,7 +5310,7 @@ def screening_rows(family="", params=None, verdicts=()):
                     "params": exp.get("params") or {},
                     "screened_d": screened.get("d"),
                     "trials": screened.get("trials"),
-                    "backend": screened.get("backend") or "",
+                    "backend": screened.get("tool") or screened.get("backend") or "",
                     "rung": screened.get("rung"),
                     "verdict": exp.get("verdict") or "",
                     "mode": exp.get("mode") or "",

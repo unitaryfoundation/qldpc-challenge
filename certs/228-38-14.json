@@ -1,0 +1,33 @@
+{
+ "name": "[[228,38,14]] CSS code (228-38-14)",
+ "d": 14,
+ "d_exact": true,
+ "d_lower": 14,
+ "solver": "QEC-pages/dist-m4ri v0.17.5 (commit 012e294, method=2 connected-cluster, zero symmetry, no dmax hint) + independent GF(2) witness and layout verification",
+ "symmetry": false,
+ "logical_classes": 38,
+ "encoding": "Connected-cluster exact search (dist-m4ri method=2, zero symmetry, no dmax hint) cross-checked independently.",
+ "sides": {
+  "X": {
+   "value": 14,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 1.213,
+   "proved_min": 14,
+   "note": "No nontrivial X-logical of weight <= 13: dist-m4ri method=2 returned exact dmin=dmax=14 in 1.2130s without symmetry."
+  },
+  "Z": {
+   "value": 14,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 1.723,
+   "proved_min": 14,
+   "note": "No nontrivial Z-logical of weight <= 13: dist-m4ri method=2 returned exact dmin=dmax=14 in 1.7230s without symmetry."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "152bc02c62814e1916f9c1dabae62635bdb0d79554f7f384b29306876a9d3c9f",
+  "note": "Certified exact d_X=d_Z=14 by QEC-pages/dist-m4ri v0.17.5 (method=2, zero symmetry, 1.213s X / 1.723s Z) and independent GF(2) witness and layout verification; witnesses verified in GF(2)."
+ }
+}

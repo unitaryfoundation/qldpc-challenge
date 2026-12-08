@@ -1,0 +1,41 @@
+{
+ "name": "[[160,8,14]] CSS code (160-8-14-w6)",
+ "d": 14,
+ "d_exact": true,
+ "d_lower": 14,
+ "solver": "Lean 4 v4.36.0 pure kernel (CampaignQldpcW6.Cert160Exact.cert160_exact_css_certificate) + QEC-pages/dist-m4ri v0.17.5 (commit 012e294, method=2 connected-cluster, zero symmetry, no dmax hint) + independent sym=0 C++23 B&B w6_exact_cert1024 --no-sym (0.054s)",
+ "symmetry": false,
+ "logical_classes": 8,
+ "encoding": "Connected-cluster exact search (dist-m4ri method=2, zero symmetry, no dmax hint) cross-checked independently.",
+ "sides": {
+  "X": {
+   "value": 14,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.1698,
+   "proved_min": 14,
+   "note": "No nontrivial X-logical of weight <= 13: dist-m4ri method=2 returned exact dmin=dmax=14 in 0.1698s without symmetry."
+  },
+  "Z": {
+   "value": 14,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.1716,
+   "proved_min": 14,
+   "note": "No nontrivial Z-logical of weight <= 13: dist-m4ri method=2 returned exact dmin=dmax=14 in 0.1716s without symmetry."
+  }
+ },
+ "verification": {
+  "level": "formal",
+  "checker": "Lean 4 v4.36.0 pure kernel (zero native_decide/bv_decide; strictly propext, Classical.choice, Quot.sound) + leanchecker -v",
+  "checks_sha256": "908c988350b457b7748cc2c3dcd8b2023b29a37d62a5b4125126c46f6879864c",
+  "replay": {
+   "repo": "https://github.com/Ajwebdevs/qldpc-w6-formal-frontier",
+   "commit": "4a02e8103e549179e3c97b0f94138f6b488f7136",
+   "theorem": "CampaignQldpcW6.Cert160Exact.cert160_exact_css_certificate",
+   "toolchain": "leanprover/lean4:v4.36.0",
+   "build": "python3 scripts/check_binding.py && lake build CampaignQldpcW6.AuditGate && python3 scripts/replay_lean.py --modules CampaignQldpcW6.Cert160Exact CampaignQldpcW6.AuditGate --workers 4"
+  },
+  "note": "Pure-kernel Lean 4 theorem CampaignQldpcW6.Cert160Exact.cert160_exact_css_certificate proves exact GF(2) ranks (k=8) and exact two-sided distance d_X=d_Z=14 with zero native_decide/bv_decide, bound via checks_sha256 and replayed by leanchecker -v."
+ }
+}
