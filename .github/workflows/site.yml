@@ -33,6 +33,13 @@ on:
       - "refs.bib"
       - "pyproject.toml"
       - "uv.lock"
+  # ler-weekly.yml commits new receipts with the job token, and such a push
+  # starts no workflow, so the site rebuild it needs comes from here instead
+  # (issue #8063: it used to rebuild and commit the site itself).
+  workflow_run:
+    workflows: [ler-weekly]
+    types: [completed]
+    branches: [main]
 
 # Serialize builds so two quick merges deploy in order; the later run deploys
 # the later state of main.
