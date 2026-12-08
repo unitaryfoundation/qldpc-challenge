@@ -1231,11 +1231,10 @@ def test_the_closure_covers_the_stack_and_the_manifest():
 PINNED_SAMPLE = ["s04-1-1", "s05-1-1", "s11-1-1"]
 
 
-# The board memo (issue #5578): on a code submission the sweep and the gate
-# are two processes that each need the whole board, and the job hands them one
-# directory so the second does not verify it again. What makes that safe is
-# where the directory comes from and what can touch it, which is this file's
-# to say, so read it back.
+# The board memo (issue #5578): the runs on main carry one between them, and
+# site.yml and reproduce.yml hand one to a step. A code submission has none:
+# its sweep and gate each read the unchanged board lightly. Which step may
+# name the directory is this file's to say, so read it back.
 
 _CODE_SWEEP = _PR_SWEEPS[0]
 _GATE = "distance refutation gate (trusted verifier for code changes)"
@@ -1259,18 +1258,18 @@ def _every_workflow():
     return code
 
 
-def test_the_board_memo_is_handed_to_one_sweep_and_its_gate():
-    """On a pull request: filled by the trusted sweep, read by the trusted gate, named nowhere else.
+def test_no_pull_request_step_of_verify_is_handed_a_board_memo():
+    """A code submission reads the base board lightly, so its sweep and gate share nothing.
 
     The two sweeps that run on main carry a memo of their own between runs
-    (issue #7253), under a workspace path the next test pins; the pull
-    request steps keep the job-local directory under the runner's temp.
+    (issue #7253), under a workspace path the next test pins. The sweep of a
+    code submission verifies what changed (--board-base) and the gate reads
+    the base board's keys for itself (qldpc_verify.board_for_comparison).
     """
     steps = _workflow_steps()
     users = [name for name, lines in steps.items() if any("QLDPC_BOARD_CACHE" in ln for ln in _code(lines))]
-    assert users == [_CODE_SWEEP, _PUSH_SWEEP, _FULL_SWEEP, _GATE], users
+    assert users == [_PUSH_SWEEP, _FULL_SWEEP], users
     for name in (_CODE_SWEEP, _GATE):
-        assert _MEMO in steps[name], name
         assert "        working-directory: trusted" in steps[name], name
         assert not any("continue-on-error" in ln for ln in _code(steps[name])), name
 
@@ -1292,12 +1291,9 @@ def test_the_board_memo_is_handed_to_one_sweep_and_its_gate():
         ("reproduce.yml", _MEMO.strip()),
         ("reproduce.yml", 'rm -rf "$QLDPC_BOARD_CACHE"'),
         ("site.yml", _MAIN_MEMO.strip()),
-        ("verify.yml", _MEMO.strip()),
-        ("verify.yml", 'rm -rf "$QLDPC_BOARD_CACHE"'),
         ("verify.yml", _MAIN_MEMO.strip()),
         ("verify.yml", _MAIN_MEMO.strip()),
         ("verify.yml", 'rm -rf "$QLDPC_BOARD_CACHE"'),
-        ("verify.yml", _MEMO.strip()),
     ], mentions
     reproduce = workflows["reproduce.yml"]
     env_at = next(i for i, ln in enumerate(reproduce) if ln == _MEMO)
@@ -1306,10 +1302,9 @@ def test_the_board_memo_is_handed_to_one_sweep_and_its_gate():
     assert not any(("runner.temp" in ln or "board-memo" in ln) and ln != _MEMO for ln in reproduce), (
         "reproduce.yml names the memo directory only in that env line"
     )
-    # The pull request memo lives under the runner's temp directory, which
-    # no cache or artifact path names, so no run reads what another wrote.
+    # verify.yml keeps no memo under the runner's temp directory.
     temp = [ln for ln in workflows["verify.yml"] if "runner.temp" in ln or "RUNNER_TEMP" in ln or "_temp" in ln]
-    assert temp == [_MEMO, _MEMO], temp
+    assert temp == [], temp
 
     # No pull request step names the carried memo: the steps that do are
     # the two main sweeps and the two cache steps.
@@ -1389,15 +1384,11 @@ def test_the_site_build_reads_and_saves_the_carried_memo():
     assert "github.ref == 'refs/heads/main'" in save_if and "hashFiles('board-memo/**')" in save_if
 
 
-def test_the_sweep_empties_the_board_memo_before_filling_it(tmp_path):
-    """Whatever an earlier step left in the directory is gone before the first report is written."""
-    script = _script(_workflow_steps()[_CODE_SWEEP])
-    assert script.splitlines()[0] == 'rm -rf "$QLDPC_BOARD_CACHE"'
-    memo = tmp_path / "board-memo"
-    (memo / "ab").mkdir(parents=True)
-    (memo / "ab" / "planted.json").write_text("{}")
-    _verify_all_argv(script, tmp_path, QLDPC_BOARD_CACHE=str(memo))
-    assert not memo.exists()
+def test_the_code_submission_sweep_verifies_what_changed(tmp_path):
+    """--board-base on the trusted sweep; verify_all voids it if the stack differs from the base."""
+    argv = _verify_all_argv(_script(_workflow_steps()[_CODE_SWEEP]), tmp_path, BASE_REF="origin/main")
+    assert argv[argv.index("--board-base") + 1] == "origin/main", argv
+    assert argv[argv.index("--root") + 1] == "../submitted", argv
 
 
 def _cannot_run_on_a_code_submission(cond):
@@ -1414,7 +1405,7 @@ def _cannot_run_on_a_code_submission(cond):
 
 
 def test_only_the_search_cache_restore_runs_between_the_sweep_and_its_gate():
-    """The gate reads what the sweep wrote, so what runs between them is pinned.
+    """What runs between the trusted sweep and the trusted gate is pinned.
 
     On a code submission that is one step: the restore of the search cache,
     which a contributor can write. It is handed the path search-cache in the

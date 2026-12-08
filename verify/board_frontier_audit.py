@@ -81,6 +81,21 @@ def main():
             bad.append(f"{slug}: _locality_rank={got}, verifier={want}")
     check("_locality_rank == verifier (every entry)", bad)
 
+    # the light read the gate uses where it has no memo, against full reports
+    bad = []
+    for slug, e in sorted(reports.items()):
+        doc, rep = e["doc"], e["report"]
+        if doc is None or rep is None or not rep["ok"]:
+            continue  # reported by verify_all
+        light = qldpc_verify.comparison_report(doc)
+        # the identity sets are what the gate matches on; a full report's
+        # css_equivalent also carries descriptive fields the gate never reads
+        differ = [] if V._identity_sets(light) == V._identity_sets(rep) else ["identity"]
+        differ += [k for k, v in light["computed"].items() if rep["computed"].get(k) != v]
+        if differ:
+            bad.append(f"{slug}: {differ}")
+    check("comparison_report == verifier (every entry)", bad)
+
     # 2. the rendered star against the refutation budget's record set
     gate_records = G.board_record_slugs(ROOT)
     only_site = sorted(site_records - gate_records)
