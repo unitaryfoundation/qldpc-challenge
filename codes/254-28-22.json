@@ -3153,5 +3153,75 @@
   "origin": "submission",
   "model": "Gemini 4 Argon"
  },
- "family": "generalized-bicycle"
+ "family": "generalized-bicycle",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 22,
+    "confidence": "upper_bound",
+    "witness": [
+     1718,
+     1730,
+     1818,
+     1821,
+     1835,
+     1839,
+     2003,
+     2150,
+     2239,
+     2304,
+     2305,
+     2368,
+     2407,
+     2409,
+     2428,
+     2493,
+     2526,
+     2531,
+     2608,
+     2677,
+     2755,
+     2786
+    ]
+   },
+   "X": {
+    "value": 22,
+    "confidence": "upper_bound",
+    "witness": [
+     1651,
+     1655,
+     1713,
+     1731,
+     1751,
+     1802,
+     1907,
+     2032,
+     2097,
+     2139,
+     2163,
+     2177,
+     2182,
+     2196,
+     2265,
+     2308,
+     2360,
+     2364,
+     2455,
+     2479,
+     2570,
+     2731
+    ]
+   }
+  },
+  "rounds": 22,
+  "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 1-flag+cegar1 co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (15 CX layers, 17.0 TICKs/round, 762 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-07",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }
