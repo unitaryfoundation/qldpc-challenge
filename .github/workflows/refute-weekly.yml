@@ -24,9 +24,10 @@ name: refute-weekly
 # --recapture, issue #2897): every logical the search found at weight <= the
 # claimed distance, with the seeds and budget. The raw lines are a workflow
 # artifact (about 13 MB per sweep, too much to commit weekly); the summary job
-# folds them into research/audits/recapture/incidence.json, the per-logical
-# count of runs it was found in, and commits that. Nothing under verify/ reads
-# it; research/audits/recapture.py estimates the census from it.
+# folds them into the incidence table, the per-logical count of runs it was
+# found in, and publishes that to the recapture-data branch as a single commit
+# (the table is too large for main). Nothing under verify/ reads it;
+# research/audits/recapture.py estimates the census from it.
 
 permissions:
   contents: read
@@ -86,7 +87,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
-      contents: write     # the incidence table under research/audits/recapture/ (#2897)
+      contents: write     # the incidence table on the recapture-data branch (#2897)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
@@ -95,38 +96,37 @@ jobs:
           pattern: refute-shard-*
           merge-multiple: true
           path: reports
-      - name: fold the recapture records into the incidence table and commit it (race-safe)
+      - name: fold the recapture records into the incidence table and publish it (race-safe)
         # Runs whatever the shards' verdicts were: a shard that stopped at its
         # budget still wrote a record for every entry it checked, and that is
         # the coverage this table exists to keep. The census is advisory and
-        # goes to the step summary; the table is the only thing committed.
+        # goes to the step summary; only the data branch is written. --seed is
+        # the last commit of main that held the table, read once, while the
+        # branch does not exist yet. A failed pull stops the step, so the
+        # branch is never replaced by a table that lost its history.
         run: |
           shopt -s nullglob
           files=(reports/refute-shard-*.jsonl)
           if [ ${#files[@]} -eq 0 ]; then
             echo "no recapture records in the shard artifacts"; exit 0
           fi
-          uv run --frozen python research/audits/recapture.py fold "${files[@]}"
-          {
-            echo "## recapture census (advisory, issue #2897)"
-            echo
-            uv run --frozen python research/audits/recapture.py report
-          } >> "$GITHUB_STEP_SUMMARY"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/audits/recapture/incidence.json
-          if git diff --cached --quiet; then
-            echo "the table did not change"; exit 0
-          fi
-          git commit -m "Weekly recapture incidence table [skip ci]"
+          recapture() { uv run --frozen python research/audits/recapture.py "$@"; }
           for attempt in 1 2 3 4 5; do
-            if git push origin HEAD:main; then
-              echo "pushed on attempt $attempt"; exit 0
+            recapture pull --seed acf7e1204bbfe19eb27b2358b15c9a2732c58e76
+            recapture fold "${files[@]}"
+            if recapture push; then
+              {
+                echo "## recapture census (advisory, issue #2897)"
+                echo
+                recapture report
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
             fi
-            echo "push raced; rebasing and retrying ($attempt)"
-            git fetch origin main && git rebase origin/main || exit 1
+            echo "push raced; pulling again ($attempt)"
           done
-          echo "failed to push the table after 5 attempts"; exit 1
+          echo "failed to publish the table after 5 attempts"; exit 1
       - name: coverage across shards (fails unless every shard completed clean)
         run: >
           uv run --frozen --extra research python verify/refute_board.py

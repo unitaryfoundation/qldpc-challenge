@@ -394,18 +394,21 @@ most the claimed distance, not only the one that beat the claim
 (`verify/recapture.py`, issue #2897). Each entry's record carries the run and
 file seed, the trials, the battery, and every logical as an operator id (the
 vector) and a class id (its coset modulo the side's own checks), with its
-weight. The raw records are a workflow artifact; what the repository keeps is
-`recapture/incidence.json`, the per-logical count of runs it was found in, per
-entry, side, battery, and weight, which the summary job folds each sweep's
-records into and commits.
+weight. The raw records are a workflow artifact; what is kept is the incidence
+table, the per-logical count of runs it was found in, per entry, side, battery,
+and weight, which the summary job folds each sweep's records into. It lives
+gzipped on the `recapture-data` branch, not on `main`; `pull` fetches it into
+`recapture/`, which git ignores (add `--remote` if the canonical repository is
+not `origin`).
 
 `recapture.py` estimates the census from that table:
 
 ```
+uv run python research/audits/recapture.py pull                         # fetch the table
 uv run python research/audits/recapture.py report                       # every entry with captures
 uv run python research/audits/recapture.py report --slug 72-12-6 --unit cls
 uv run python research/audits/recapture.py report shard-0.jsonl shard-1.jsonl   # from raw records
-uv run python research/audits/recapture.py fold --table recapture/incidence.json shard-*.jsonl
+uv run python research/audits/recapture.py fold shard-*.jsonl           # add records to a local copy
 ```
 
 Per weight class with captures it reports the distinct logicals seen, how many
