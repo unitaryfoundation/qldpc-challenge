@@ -3133,5 +3133,79 @@
   "origin": "submission",
   "model": "Gemini 4 Argon"
  },
- "family": "generalized-bicycle"
+ "family": "generalized-bicycle",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 24,
+    "confidence": "upper_bound",
+    "witness": [
+     63519,
+     63522,
+     63561,
+     63562,
+     63579,
+     63580,
+     63593,
+     63596,
+     63597,
+     63602,
+     63606,
+     63607,
+     63612,
+     63613,
+     63623,
+     63626,
+     63629,
+     63631,
+     63639,
+     63664,
+     63665,
+     63679,
+     63685,
+     63739
+    ]
+   },
+   "X": {
+    "value": 24,
+    "confidence": "upper_bound",
+    "witness": [
+     63517,
+     63522,
+     63525,
+     63530,
+     63535,
+     63538,
+     63547,
+     63548,
+     63563,
+     63564,
+     63567,
+     63572,
+     63579,
+     63609,
+     63629,
+     63631,
+     63641,
+     63646,
+     63653,
+     63675,
+     63693,
+     63697,
+     63700,
+     63726
+    ]
+   }
+  },
+  "rounds": 24,
+  "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 1-flag co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (13 CX layers, 15.0 TICKs/round, 630 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-07",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }
