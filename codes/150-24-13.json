@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[150,24,13]] two-block code over C15 x C5 (Lee, arXiv:2610.13880)",
  "code_type": "CSS",
  "n": 150,
@@ -1715,5 +1715,57 @@
    "arXiv:2610.13880"
   ]
  },
- "family": "bivariate-bicycle"
+ "family": "bivariate-bicycle",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 13,
+    "confidence": "upper_bound",
+    "witness": [
+     142202,
+     142204,
+     142206,
+     142207,
+     142209,
+     142214,
+     142231,
+     142265,
+     142299,
+     142302,
+     142310,
+     142318,
+     142333
+    ]
+   },
+   "X": {
+    "value": 13,
+    "confidence": "upper_bound",
+    "witness": [
+     142215,
+     142217,
+     142236,
+     142241,
+     142260,
+     142261,
+     142283,
+     142309,
+     142310,
+     142314,
+     142325,
+     142332,
+     142345
+    ]
+   }
+  },
+  "rounds": 13,
+  "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 1-flag flags on disjoint qubits in both memory_x.stim and memory_z.stim (11 CX layers, 13 layers/round, 450 qubits total (150 data, 75 X-ancilla, 75 Z-ancilla, 75 X-flag, 75 Z-flag)); full X and Z stabilizer difference detectors and all flag detectors.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }
