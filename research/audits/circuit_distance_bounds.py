@@ -59,6 +59,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "verify"))
+import check_codes_format  # noqa: E402
 import circuit_tools as CT  # noqa: E402
 
 CODES = os.path.join(ROOT, "codes")
@@ -481,8 +482,8 @@ def write_tightenings(record, out_dir, *, by, record_name):
         new = tightened_doc(doc, e, by=by, date=record["date"], record_name=record_name)
         if new is None:
             continue
-        with open(os.path.join(out_dir, e["slug"] + ".json"), "w", encoding="utf-8") as f:
-            f.write(json.dumps(new, indent=1) + "\n")  # the board's canonical form (verify/check_codes_format.py)
+        with open(os.path.join(out_dir, e["slug"] + ".json"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(check_codes_format.canonical(new))  # the board's canonical form (verify/check_codes_format.py)
         written.append(e["slug"])
     return written
 

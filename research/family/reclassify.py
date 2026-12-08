@@ -58,6 +58,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "verify"))
 
+import check_codes_format  # noqa: E402
 import test_family_tag_consistency as consistency  # noqa: E402
 from qldpc_verify import _FAMILIES  # noqa: E402
 
@@ -246,11 +247,15 @@ def rewrite(body, old_doc, new_doc):
     """Return ``body`` with ``new_doc`` in the file's own JSON form."""
     stripped = body[:-1] if body.endswith("\n") else body
     nl = "\n" if body.endswith("\n") else ""
+    if stripped == check_codes_format.canonical(old_doc, ensure_ascii=True)[:-1]:
+        return check_codes_format.canonical(new_doc, ensure_ascii=True)[:-1] + nl
+    if stripped == check_codes_format.canonical(old_doc, ensure_ascii=False)[:-1]:
+        return check_codes_format.canonical(new_doc, ensure_ascii=False)[:-1] + nl
     if stripped == json.dumps(old_doc, indent=1):
         return json.dumps(new_doc, indent=1) + nl
     if stripped == json.dumps(old_doc, indent=1, ensure_ascii=False):
         return json.dumps(new_doc, indent=1, ensure_ascii=False) + nl
-    return json.dumps(new_doc, indent=1) + "\n"
+    return check_codes_format.canonical(new_doc)
 
 
 def apply(codes_dir, board, bodies, proposed):

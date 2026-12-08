@@ -58,6 +58,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "verify"))
+import check_codes_format  # noqa: E402
 import fold_layout as fl  # noqa: E402
 import hinge_anneal as ha  # noqa: E402
 import torus_grid as tg  # noqa: E402
@@ -112,8 +113,8 @@ def append_jsonl(path, row):
 
 
 def canonical(doc):
-    """Return the board's one format for codes/*.json (verify/check_codes_format.py)."""
-    return json.dumps(doc, indent=1) + "\n"
+    """Return the board's canonical format for codes/*.json (verify/check_codes_format.py)."""
+    return check_codes_format.canonical(doc)
 
 
 def layoutless(codes_dir=CODES):

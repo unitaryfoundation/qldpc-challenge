@@ -78,6 +78,7 @@ import heuristic_distance as hd  # noqa: E402
 import peer_audit  # noqa: E402
 from campaign import curve_from_summary, write_curve  # noqa: E402
 from check_authorship import HANDLE  # noqa: E402
+from check_codes_format import canonical as canonical_code_json  # noqa: E402
 from qldpc_verify import is_css_up_to_local_clifford, verify  # noqa: E402
 
 from build import LOCALITY_LABEL, WEIGHT_LABEL, cells, pareto  # noqa: E402
@@ -2432,8 +2433,7 @@ def _peer_audit_check(doc, report, args, res, slug):
         # refusal names a path that exists
         staged = coordination.unique_path(os.path.join(coordination.staging_dir(), f"{slug}.json"), doc)
         with open(staged, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(doc, f, indent=1)
-            f.write("\n")
+            f.write(canonical_code_json(doc))
     problems = peer_audit.blockers(
         peers,
         audit,
@@ -3130,8 +3130,7 @@ def cmd_submit(args):
     res["stage"] = "write"
     os.makedirs(args.out, exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(doc, f, indent=1)
-        f.write("\n")
+        f.write(canonical_code_json(doc))
     print(f"  wrote {out}")
     res["code_path"] = out
     res["cert_path"] = None
