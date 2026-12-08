@@ -1675,7 +1675,8 @@ def side_tiers(cert, doc):
 def cert_lower_bounds(cert, doc, slug=None):
     """Return the proven lower bounds a certificate earns: {"d": lb, "X": lb_X, "Z": lb_Z, "P": lb_P}.
 
-    An honored exact certificate proves d on every side. A partial
+    An honored exact certificate proves d on every side, except that a bound
+    of 1 is not shown for a side it marks ``"exact": false``. A partial
     certificate (issue #4230) proves ``d_lower`` overall and ``proved_min``
     per side, and is honored by its binding hash rather than by the claim
     it was made against: ``verification.checks_sha256`` must be this entry's
@@ -1693,7 +1694,9 @@ def cert_lower_bounds(cert, doc, slug=None):
     names = ("P",) if is_stabilizer(doc) else ("X", "Z")
     d = doc["distance"]["d"]
     if cert.get("d_exact") and cert_consistent(cert, doc):
-        return dict(out, d=d, **{side: d for side in names})
+        sides = cert.get("sides") or {}
+        unproved = {side for side in names if d < 2 and (sides.get(side) or {}).get("exact") is False}
+        return dict(out, d=d, **{side: d for side in names if side not in unproved})
     lb = cert.get("d_lower")
     if not isinstance(lb, int) or lb < 2 or cert.get("d_exact"):
         return out
