@@ -33,8 +33,7 @@ _ROOT = os.path.dirname(_HERE)
 # verdict dependencies. validator_manifest.json cannot hash itself without recursion.
 TRUSTED = (
     # CI orchestration: selects the trusted checkout, commands, and arguments.
-    ".github/workflows/codes-format.yml",
-    ".github/workflows/prose.yml",
+    ".github/workflows/pr-checks.yml",
     ".github/workflows/proof-replay.yml",
     ".github/workflows/refute-weekly.yml",
     ".github/workflows/verify.yml",

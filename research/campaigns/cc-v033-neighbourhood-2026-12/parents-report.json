@@ -1,0 +1,77 @@
+{
+ "generalized-bicycle": {
+  "considered": 639,
+  "rebuilt": 319,
+  "exact": 305,
+  "by_presentation": {
+   "cyclic": 290,
+   "bivariate-bicycle": 21,
+   "metacyclic": 5,
+   "affine": 3
+  },
+  "skipped": {
+   "no supports in construction text, checks not an abelian orbit": 81,
+   "no group of order n/2 named in construction text": 77,
+   "rebuilt (n, k, w) does not match the entry": 67,
+   "odd n: not a two-block code": 95
+  }
+ },
+ "2bga-nonabelian": {
+  "considered": 59,
+  "rebuilt": 4,
+  "exact": 4,
+  "by_presentation": {
+   "metacyclic": 3,
+   "affine": 1
+  },
+  "skipped": {
+   "no group of order n/2 named in construction text": 50,
+   "rebuilt (n, k, w) does not match the entry": 2,
+   "no supports in construction text, checks not an abelian orbit": 1,
+   "odd n: not a two-block code": 2
+  }
+ },
+ "bivariate-bicycle": {
+  "considered": 224,
+  "rebuilt": 180,
+  "exact": 173,
+  "by_presentation": {
+   "abelian": 29,
+   "bivariate-bicycle": 148,
+   "cyclic": 3
+  },
+  "skipped": {
+   "odd n: not a two-block code": 12,
+   "rebuilt (n, k, w) does not match the entry": 25,
+   "no supports in construction text, checks not an abelian orbit": 6,
+   "no presentation rebuilt": 1
+  }
+ },
+ "2bga-coset": {
+  "considered": 35,
+  "rebuilt": 5,
+  "exact": 5,
+  "by_presentation": {
+   "metacyclic": 2,
+   "cyclic": 1,
+   "affine": 1,
+   "bivariate-bicycle": 1
+  },
+  "skipped": {
+   "no supports in construction text, checks not an abelian orbit": 22,
+   "no presentation rebuilt": 2,
+   "odd n: not a two-block code": 1,
+   "no group of order n/2 named in construction text": 3,
+   "rebuilt (n, k, w) does not match the entry": 2
+  }
+ },
+ "multivariate-bicycle": {
+  "considered": 1,
+  "rebuilt": 1,
+  "exact": 1,
+  "by_presentation": {
+   "bivariate-bicycle": 1
+  },
+  "skipped": {}
+ }
+}
