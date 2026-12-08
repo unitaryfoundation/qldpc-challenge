@@ -193,3 +193,57 @@ def test_require_accepts_the_checkout_on_its_own_line():
     calculus = CB.load()
     line = ".".join(calculus.version["release"].split(".")[:2])
     assert CB.require(line).root == calculus.root
+
+
+def test_board_d_min_and_evaluate_matrices_prune_and_reject():
+    import numpy as np
+
+    board = [{"n": 10, "k": 2, "d": 4, "w": 6, "code_type": "CSS"}]
+    assert CB.board_d_min(12, 2, 6, board) == 5
+    assert CB.board_d_min(12, 4, 6, board) == 2
+
+    # Disconnected direct sum of two Steane codes is rejected before witness search
+    steane = np.array([[0, 0, 0, 1, 1, 1, 1], [0, 1, 1, 0, 0, 1, 1], [1, 0, 1, 0, 1, 0, 1]], dtype=np.int8)
+    dbl = np.block([[steane, np.zeros_like(steane)], [np.zeros_like(steane), steane]])
+    r_disc = CB.evaluate_matrices(dbl, dbl, trials=10)
+    assert r_disc["status"] == "rejected" and "disconnected" in r_disc["reason"]
+
+    # Connected Steane code pruned when board bar requires d >= 4
+    r_pruned = CB.evaluate_matrices(
+        steane, steane, board_entries=[{"n": 7, "k": 1, "d": 3, "w": 4}], trials=200, seed=1
+    )
+    assert r_pruned["status"] == "pruned" and r_pruned["d_upper"] == 3 and r_pruned["d_min"] == 4
+
+    # Connected Steane code admissible when board bar is 3
+    r_ok = CB.evaluate_matrices(steane, steane, board_entries=[], trials=200, seed=1, stop_below=3)
+    assert r_ok["status"] == "admissible" and r_ok["d_upper"] == 3
+
+
+def test_derivation_metadata_validates_parents_and_family():
+    meta = CB.derivation_metadata("A-PRODUCT", ["12-4-2", "codes/7-1-3.json"], family="other", root=ROOT)
+    assert meta["parents"] == ["codes/12-4-2.json", "codes/7-1-3.json"]
+    assert "`codes/12-4-2.json`" in meta["construction"]
+    assert meta["title_suffix"] == "A-PRODUCT (12-4-2, 7-1-3)"
+    with pytest.raises(ValueError, match="does not exist"):
+        CB.derivation_metadata("A-PRODUCT", ["999999-1-1"], root=ROOT)
+
+
+def test_restage_tightened_writes_corrected_candidate(tmp_path):
+    import coordination
+
+    doc = _entry("12-4-2")
+    doc = json.loads(json.dumps(doc))
+    doc["name"] = "[[12,4,4]] test"
+    doc["distance"]["d"] = 4
+    doc["distance"]["X"]["value"] = 4
+    cand = tmp_path / "12-4-4.json"
+    cand.write_text(json.dumps(doc), encoding="utf-8")
+    reading = {
+        "corrected_d": 2,
+        "witness": {"side": "X", "weight": 2, "support": doc["distance"]["X"]["witness"]},
+    }
+    dest = coordination.restage_tightened(str(cand), doc, reading)
+    assert dest is not None and os.path.isfile(dest)
+    out = json.loads(open(dest, encoding="utf-8").read())
+    assert out["distance"]["d"] == 2 and out["distance"]["X"]["value"] == 2
+    assert out["name"].startswith("[[12,4,2]]")
