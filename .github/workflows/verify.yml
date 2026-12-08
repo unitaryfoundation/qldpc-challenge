@@ -97,6 +97,7 @@ jobs:
   # and whose default Python 3.14 has no pycryptosat wheel, so every run on
   # main and on PRs failed before any entry was checked.
   ris-compile:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     concurrency:
       group: verify-ris-compile-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -135,6 +136,7 @@ jobs:
         run: nvcc -O3 -arch=sm_75 -c verify/ris_gpu.cu -o /dev/null
 
   verify:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     concurrency:
       group: verify-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -894,6 +896,7 @@ jobs:
   # did; the trusted tree judges entries, not tests. verify/test_data_surface.py
   # and verify/test_workflow_paths.py read this job back.
   self-tests:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     concurrency:
       group: verify-self-tests-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -978,7 +981,7 @@ jobs:
   # pull request (cli/merge_eligible_prs.py lists it).
   self-tests-summary:
     needs: self-tests
-    if: always()
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always())
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -1018,7 +1021,7 @@ jobs:
   # the `verify` job used to measure. verify/test_verify_all.py reads these
   # conditions and this script back.
   compat-sweep:
-    if: github.event_name == 'pull_request'
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (github.event_name == 'pull_request')
     concurrency:
       group: verify-compat-sweep-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: true
@@ -1087,7 +1090,7 @@ jobs:
   # shard completed clean, and it is the name to require of a pull request.
   compat-summary:
     needs: compat-sweep
-    if: always() && github.event_name == 'pull_request'
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

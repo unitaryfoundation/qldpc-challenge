@@ -85,6 +85,7 @@ concurrency:
 
 jobs:
   sweep:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     runs-on: ubuntu-24.04
     # job_minutes is when the sweep stops opening entries; the entry it is on
     # may run to the tool's two runs of tlim and then six SAT solves of tlim

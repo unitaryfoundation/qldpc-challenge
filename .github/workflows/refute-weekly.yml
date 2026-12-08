@@ -48,6 +48,7 @@ env:
 
 jobs:
   refute-board:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -76,7 +77,7 @@ jobs:
 
   summary:
     needs: refute-board
-    if: always()
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always())
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

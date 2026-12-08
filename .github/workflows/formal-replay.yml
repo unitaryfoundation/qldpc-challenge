@@ -40,6 +40,7 @@ env:
 
 jobs:
   replay:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     runs-on: ubuntu-24.04
     # per-certificate cap is --timeout below; this is for a hang
     timeout-minutes: 240
