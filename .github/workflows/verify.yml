@@ -106,6 +106,9 @@ jobs:
         with:
           fetch-depth: 0          # the diffs below are against the base branch
           filter: blob:none
+          sparse-checkout: |
+            .github/workflows/verify.yml
+          sparse-checkout-cone-mode: false
       - name: decide which jobs this run needs
         id: decide
         env:
@@ -226,6 +229,9 @@ jobs:
         working-directory: submitted
         run: git worktree add --detach ../trusted HEAD
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
       # The early exit (issue #2615). The gate and verify_all read the
       # submitted tree's codes/, circuits/, schema/ and decode/ and the trusted
       # tree's verifier stack; a digest over exactly those tree objects names
@@ -514,15 +520,40 @@ jobs:
       # run unchanged without it, so a failed build only costs the extra depth.
       # For code PRs the gate runs from the trusted tree, so the extension is
       # compiled from BASE-BRANCH source -- a PR cannot alter the C++ it is gated by.
-      - name: build optional refutation accelerator (trusted tree)
+      - name: cache optional refutation accelerator (trusted tree)
         if: github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true'
+        id: accel_trusted
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: trusted/verify/gf2_fast*.so
+          key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('trusted/.python-version', 'trusted/verify/gf2_fast.cpp', 'trusted/verify/setup_gf2_fast.py', 'trusted/Makefile') }}
+      - name: build optional refutation accelerator (trusted tree)
+        if: github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true' && steps.accel_trusted.outputs.cache-hit != 'true'
         working-directory: trusted
         continue-on-error: true
         run: make fast
+      - name: cache optional refutation accelerator (submitted tree)
+        id: accel_submitted
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: submitted/verify/gf2_fast*.so
+          key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('submitted/.python-version', 'submitted/verify/gf2_fast.cpp', 'submitted/verify/setup_gf2_fast.py', 'submitted/Makefile') }}
       - name: build optional refutation accelerator (submitted tree)
+        if: steps.accel_submitted.outputs.cache-hit != 'true'
         working-directory: submitted
         continue-on-error: true
-        run: make fast
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ] && git diff --quiet "origin/${{ github.base_ref }}"...HEAD -- .python-version verify/gf2_fast.cpp verify/setup_gf2_fast.py Makefile && ls ../trusted/verify/gf2_fast*.so >/dev/null 2>&1; then
+            cp ../trusted/verify/gf2_fast*.so verify/
+          else
+            make fast
+          fi
+      - name: cache Sisyphus Numba kernels (proposer-only; witnesses are re-validated by pinned Python)
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/numba
+          key: numba-sisyphus-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('trusted/.python-version', 'trusted/uv.lock') }}
       - name: reconcile derived provenance table (top-up, issue #4023)
         # research/provenance/derived.json lags the board between weekly
         # top-ups, and a code PR is never asked to update it. Reconcile it
@@ -944,6 +975,9 @@ jobs:
           filter: blob:none
           path: submitted
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
       - name: detect a data-only pull request
         id: changes
         working-directory: submitted
@@ -966,29 +1000,43 @@ jobs:
           if [ "$data_only" = true ]; then
             echo "data-only pull request: the suite is skipped; verify runs the board-marked tests and the tests naming a changed entry" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
-      - name: fetch the blobs of codes/ history (the replay tests read every landing)
+      - name: fetch the blobs of codes/ history (only shards with history-replaying tests)
         if: steps.changes.outputs.data_only != 'true'
         working-directory: submitted
+        env:
+          SHARD: ${{ matrix.shard }}
         # The checkout is blobless, so a blob is fetched from GitHub the first
-        # time something reads it. research/audits/test_frontier_history.py
-        # replays the first-parent history of codes/ and reads one blob per
-        # landing through `git cat-file --batch`, one round trip each: 31
-        # minutes in the first sharded run, and before that 1,243 s inside
-        # `verify`, where test_cli_targets's staleness replay paid the same
-        # fetches first. `git backfill --sparse` fetches the missing blobs
-        # under the sparse pattern in bulk: 8,747 blobs of codes/ history,
-        # 39 MB, 8 s against GitHub. The pattern file is written by hand so
-        # that the working tree is not checked out sparse, and removed after.
+        # time something reads it. research/audits/test_frontier_history.py and
+        # verify/test_cli_targets.py replay codes/ history; other shards never
+        # touch historical blobs, so skip the 39 MB backfill on those shards.
         run: |
-          printf '/codes/\n' > .git/info/sparse-checkout
-          git -c core.sparseCheckout=true -c core.sparseCheckoutCone=true backfill --sparse --min-batch-size=100000
-          rm -f .git/info/sparse-checkout
-          echo "missing blobs of codes/ history after the backfill: $(git rev-list --objects --missing=print --first-parent HEAD -- codes/ | grep -c '^?' || true)"
+          need=$(python3 - "$SHARD" "$SHARDS" <<'PY'
+          import sys, run_tests
+          idx, count = int(sys.argv[1]), int(sys.argv[2])
+          paths, _ = run_tests.shard_plan(count)[idx]
+          print("1" if any(p.endswith(("test_frontier_history.py", "test_cli_targets.py")) for p in paths) else "0")
+          PY
+          )
+          if [ "$need" = "1" ]; then
+            printf '/codes/\n' > .git/info/sparse-checkout
+            git -c core.sparseCheckout=true -c core.sparseCheckoutCone=true backfill --sparse --min-batch-size=100000
+            rm -f .git/info/sparse-checkout
+            echo "missing blobs of codes/ history after the backfill: $(git rev-list --objects --missing=print --first-parent HEAD -- codes/ | grep -c '^?' || true)"
+          else
+            echo "shard $SHARD/$SHARDS runs no history-replaying test; skipping codes/ backfill"
+          fi
       # The optional RIS accelerator, best effort as in `verify`: the python
       # passes are the baseline and the tests that need the extension skip
       # or shorten without it.
-      - name: build optional refutation accelerator
+      - name: cache optional refutation accelerator
         if: steps.changes.outputs.data_only != 'true'
+        id: accel
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: submitted/verify/gf2_fast*.so
+          key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('submitted/.python-version', 'submitted/verify/gf2_fast.cpp', 'submitted/verify/setup_gf2_fast.py', 'submitted/Makefile') }}
+      - name: build optional refutation accelerator
+        if: steps.changes.outputs.data_only != 'true' && steps.accel.outputs.cache-hit != 'true'
         working-directory: submitted
         continue-on-error: true
         run: make fast
@@ -1076,6 +1124,9 @@ jobs:
           filter: blob:none
           path: submitted
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
       - name: detect a verifier closure change
         id: closure
         working-directory: submitted
@@ -1100,8 +1151,15 @@ jobs:
           if [ "$closure_changed" != true ]; then
             echo "the validator closure is unchanged; no compatibility sweep to run" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
-      - name: build optional refutation accelerator (submitted tree)
+      - name: cache optional refutation accelerator (submitted tree)
         if: steps.closure.outputs.closure_changed == 'true'
+        id: accel
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: submitted/verify/gf2_fast*.so
+          key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('submitted/.python-version', 'submitted/verify/gf2_fast.cpp', 'submitted/verify/setup_gf2_fast.py', 'submitted/Makefile') }}
+      - name: build optional refutation accelerator (submitted tree)
+        if: steps.closure.outputs.closure_changed == 'true' && steps.accel.outputs.cache-hit != 'true'
         working-directory: submitted
         continue-on-error: true
         run: make fast
