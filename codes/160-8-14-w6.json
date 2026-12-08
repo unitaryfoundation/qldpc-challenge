@@ -1340,7 +1340,7 @@
   ],
   "date": "2026-12-01",
   "origin": "submission",
-  "model": "Human-first approach with GPT / Gemini (closed models)",
+  "model": "Gemini 4 Neon, GPT-6 Astra",
   "construction": "Non-normal 1x1-over-2x2 Coset Lifted Product on TwistedN2(5,4) (|G|=200, |H|=5, m=40, |Q|=20), following the CLP framework of Rajpurohit-Lalitha-Garani (arXiv:2610.12782) and building on the earliest board 2bga-coset / CLP entries by @vprusso (codes/240-12-12.json), @MathysRennela (notes/112-12-10.md, notes/168-10-14.md), and @rajendrarajpurohit (notes/576-16-30.md, notes/588-18-28.md); sym=0 C++ B&B and third-party dist-m4ri v0.17.5 (method=2) exact d_X=d_Z=14, 0 4-cycles; witnesses and parameters verified by pure-Python GF(2) oracle; beats 162-8-14. (system=TN2_5_4_a1_q1_c0_0, a=[0, 79, 120], B=[17, 8, 18]).",
   "references": [
    "arXiv:2610.12782"
