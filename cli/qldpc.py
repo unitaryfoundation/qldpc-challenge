@@ -6064,12 +6064,39 @@ def cmd_reproduce(args):
     return 1 if failed else 0
 
 
+def _warn_if_hooks_unset(root=_ROOT, stream=None):
+    """Emit a one-line warning when local .githooks are not configured for this clone."""
+    import subprocess as _sp
+
+    stream = sys.stderr if stream is None else stream
+    try:
+        r = _sp.run(
+            ["git", "config", "--get", "core.hooksPath"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return False
+    val = (r.stdout or "").strip() if r.returncode == 0 else ""
+    if val != ".githooks":
+        print(
+            "warning: local git hooks are not enabled (run: git config core.hooksPath .githooks)",
+            file=stream,
+        )
+        return True
+    return False
+
+
 def cmd_preflight(args):
     """Run the cheap pre-submission checks and exit non-zero on the first failure.
 
     The checks are: submission scope, ruff, family tag, board tests, prose.
     """
     import subprocess as _sp
+
+    _warn_if_hooks_unset(_ROOT)
 
     base = args.base_ref or ""
     if not base:
