@@ -1767,6 +1767,12 @@ def pr_body(doc, report, args, out, note_out=None):
             f"peer audit (`research/audits/leader_audit.py pair`): "
             f"{peer_audit.summary(audit)}"
         )
+    depth = getattr(args, "_search_depth", None)
+    if depth:
+        import validate_candidate as vc
+
+        text = vc.depth_sentence(depth)
+        lines.append(f"- {text[0].upper()}{text[1:]}.")
     dominated_by = getattr(args, "_non_frontier", None) or []
     if dominated_by:
         # --allow-non-frontier: the dominators, where the reviewer reads the
@@ -2350,6 +2356,27 @@ def _claim_depth(args):
     return trials, None
 
 
+def _tied_depth(doc, report, args):
+    """Return the gate's depth comparison with the entries this claim ties on d, or None."""
+    import validate_candidate as vc
+
+    me = _entry_for(doc, report)
+    if me.get("w") is None or me["d"] <= 1:
+        return None
+    tied = []
+    for b in _load_board_entries():
+        if not (b.get("w") is not None and frontier.in_cell(me, b) and b["d"] == me["d"]):
+            continue
+        no_worse = b["n"] >= me["n"] and b["k"] <= me["k"] and b["w"] >= me["w"]
+        if no_worse and (b["n"], b["k"], b["w"]) != (me["n"], me["k"], me["w"]):
+            try:
+                with open(os.path.join(_ROOT, "codes", b["slug"] + ".json"), encoding="utf-8") as f:
+                    tied.append((b["slug"], json.load(f)))
+            except OSError:
+                continue
+    return vc.depth_comparison(doc, tied, vc.search_depth(doc) or _claim_depth(args)[0] or None)
+
+
 def _peer_audit_check(doc, report, args, res, slug):
     """Refuse a d-only gain that carries no matched-depth peer audit (issue #4236).
 
@@ -2361,6 +2388,11 @@ def _peer_audit_check(doc, report, args, res, slug):
     run reports what the real run would refuse and proceeds, since the dry
     run is how the document to audit is obtained.
     """
+    args._search_depth = res["search_depth"] = _tied_depth(doc, report, args)
+    if args._search_depth:
+        import validate_candidate as vc
+
+        print(f"  {vc.depth_sentence(args._search_depth)}")
     peers = peer_audit.d_only_peers(_entry_for(doc, report), _load_board_entries())
     audit = None
     path = getattr(args, "peer_audit", "") or ""
