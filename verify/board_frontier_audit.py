@@ -64,7 +64,9 @@ def main():
     # one memoized structural pass over codes/, shared by every check below
     build = load_site_build()
     entries = build.load_entries()
-    reports = {e["slug"]: e for e in qldpc_verify.board_reports(os.path.join(ROOT, "codes"))}
+    # jobs=0: the structural pass over codes/ runs one process per CPU (the
+    # verdicts are the serial ones; see qldpc_verify.board_reports)
+    reports = {e["slug"]: e for e in qldpc_verify.board_reports(os.path.join(ROOT, "codes"), jobs=0)}
     site_records = {entries[i]["slug"] for i in build.compute_records(entries)}
     print(f"{len(entries)} entries, {len(site_records)} site records")
 
