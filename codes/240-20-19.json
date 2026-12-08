@@ -3452,5 +3452,69 @@
    "date": "2026-11-17",
    "method": "tri_hinge_anneal.py: hex lattice, T 6.95, seed 1, 2000000 iterations (research/local2d/layout_sweep.py)"
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 19,
+    "confidence": "upper_bound",
+    "witness": [
+     1367,
+     1369,
+     1467,
+     1469,
+     1534,
+     1540,
+     1602,
+     1618,
+     1620,
+     1640,
+     1653,
+     1656,
+     1740,
+     1991,
+     2029,
+     2036,
+     2054,
+     2073,
+     2173
+    ]
+   },
+   "X": {
+    "value": 19,
+    "confidence": "upper_bound",
+    "witness": [
+     1203,
+     1216,
+     1297,
+     1302,
+     1310,
+     1316,
+     1329,
+     1342,
+     1357,
+     1371,
+     1373,
+     1461,
+     1694,
+     1775,
+     1778,
+     1820,
+     1827,
+     1873,
+     2015
+    ]
+   }
+  },
+  "rounds": 19,
+  "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 1-flag+cegar2 co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (12 CX layers, 14.1 TICKs/round, 720 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+  }
  }
 }
