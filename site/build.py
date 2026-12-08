@@ -2290,18 +2290,29 @@ def pareto(te):
     beats it on all four axes (n and w lower-is-better, k and d higher-is-
     better) with at least one strict. Check weight w is a ranking axis now that
     it is a plain code property rather than a track.
+
+    The scan visits the codes in the order (n, -k, -d, w), in which every code
+    that dominates another sorts strictly before it, so a code is on the
+    frontier exactly when no frontier member found so far dominates it: a
+    dominated earlier code has a dominator on the frontier, and dominance is
+    transitive. That compares each code with the frontier rather than with the
+    whole cell, the same set as the all-pairs scan in a fraction of the time
+    (issue #9070: the all-pairs form was a third of the site build). Codes with
+    equal (n, k, d, w) do not dominate each other and are all kept, as before.
     """
+    order = sorted(range(len(te)), key=lambda i: (te[i]["n"], -te[i]["k"], -te[i]["d"], te[i]["w"]))
+    kept = []
     front = set()
-    for i, a in enumerate(te):
-        if not any(
-            i != j
-            and b["n"] <= a["n"]
-            and b["k"] >= a["k"]
-            and b["d"] >= a["d"]
-            and b["w"] <= a["w"]
-            and (b["n"] < a["n"] or b["k"] > a["k"] or b["d"] > a["d"] or b["w"] < a["w"])
-            for j, b in enumerate(te)
-        ):
+    for i in order:
+        a = te[i]
+        an, ak, ad, aw = a["n"], a["k"], a["d"], a["w"]
+        dominated = False
+        for bn, bk, bd, bw in kept:
+            if bn <= an and bk >= ak and bd >= ad and bw <= aw and (bn < an or bk > ak or bd > ad or bw < aw):
+                dominated = True
+                break
+        if not dominated:
+            kept.append((an, ak, ad, aw))
             front.add(i)
     return front
 
