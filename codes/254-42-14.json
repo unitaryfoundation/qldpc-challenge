@@ -3117,5 +3117,59 @@
    "notes": "One sweep over BCH-designed divisor ideals on Z_127 and Z_337 (29 records staged, 10 on the mutual Pareto frontier); per-code deep confirm at 100k RIS trials/side; wall clock shared across the batch and inflated by concurrent campaigns on this machine."
   }
  },
- "family": "generalized-bicycle"
+ "family": "generalized-bicycle",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 14,
+    "confidence": "upper_bound",
+    "witness": [
+     290083,
+     290087,
+     290175,
+     290231,
+     290236,
+     290245,
+     290250,
+     290255,
+     290267,
+     290281,
+     290282,
+     290293,
+     290294,
+     290305
+    ]
+   },
+   "X": {
+    "value": 14,
+    "confidence": "upper_bound",
+    "witness": [
+     290081,
+     290086,
+     290088,
+     290096,
+     290107,
+     290149,
+     290222,
+     290255,
+     290281,
+     290287,
+     290301,
+     290308,
+     290314,
+     290319
+    ]
+   }
+  },
+  "rounds": 14,
+  "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 1-flag flags on disjoint qubits in both memory_x.stim and memory_z.stim (13 CX layers, 15 layers/round, 762 qubits total (254 data, 127 X-ancilla, 127 Z-ancilla, 127 X-flag, 127 Z-flag)); full X and Z stabilizer difference detectors and all flag detectors.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }
