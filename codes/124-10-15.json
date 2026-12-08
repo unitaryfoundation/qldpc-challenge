@@ -1460,50 +1460,58 @@
  "family": "generalized-bicycle",
  "circuit": {
   "d_circ": {
-   "X": {
-    "value": 11,
+   "Z": {
+    "value": 15,
     "confidence": "upper_bound",
     "witness": [
-     116464,
-     116494,
-     116804,
-     116936,
-     118009,
-     118078,
-     118413,
-     119544,
-     119927,
-     120639,
-     120846
+     141743,
+     141747,
+     141753,
+     141756,
+     141761,
+     141764,
+     141780,
+     141784,
+     141788,
+     141797,
+     141799,
+     141801,
+     141810,
+     141820,
+     141834
     ]
    },
-   "Z": {
-    "value": 11,
+   "X": {
+    "value": 15,
     "confidence": "upper_bound",
     "witness": [
-     123286,
-     123289,
-     123325,
-     123327,
-     123350,
-     123353,
-     123396,
-     123416,
-     123419,
-     123488,
-     123498
+     141112,
+     141115,
+     141134,
+     141136,
+     141143,
+     141169,
+     141171,
+     141172,
+     141188,
+     141198,
+     141201,
+     141205,
+     141213,
+     141219,
+     141231
     ]
    }
   },
   "rounds": 15,
   "stim_version": "1.16.0",
-  "notes": "Local-ASC depth-10 cycle-aligned schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by d_circ (dist_m4ri). Per round: RX on X-check ancillas shares the first CX layer, M on Z-check ancillas shares the last, then one layer of MX on X-check ancillas and R on Z-check ancillas; 11 layers per round, 248 qubits. d_circ by dist_m4ri: the claimed values are random-window upper bounds with stored witnesses; connected-cluster lower bounds X 8, Z 8.",
+  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 1-flag+cegar1 flags on disjoint qubits in both memory_x.stim and memory_z.stim (13 CX layers, 15 layers/round, 434 qubits total (124 data, 62 X-ancilla, 62 Z-ancilla, 124 X-flag, 62 Z-flag); raises d_circ from 11/11 to 15/15); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@0hsuanyin"
+    "@FarLab"
    ],
-   "date": "2026-12-04",
-   "method": "Local-ASC depth-10 cycle-aligned schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by d_circ (dist_m4ri)"
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
   }
  },
  "locality": {
