@@ -73,7 +73,7 @@ concurrency:
 jobs:
   sweep:
     # The schedule waits for the credit setting; a manual run may pass it as an input.
-    if: github.event_name == 'workflow_dispatch' || vars.SWEEP_CREDIT != ''
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (github.event_name == 'workflow_dispatch' || vars.SWEEP_CREDIT != '')
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     env:
