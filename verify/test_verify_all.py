@@ -1204,8 +1204,8 @@ def test_the_compatibility_sweep_shards_and_samples_a_stack_change(tmp_path):
     listed = [int(x) for x in shards.group(1).split(",")]
     assert listed == list(range(int(count.group(1)))), (listed, count.group(1))
     # the job runs on pull requests only, and its summary waits on every shard
-    assert "\n  compat-sweep:\n    if: github.event_name == 'pull_request'\n" in text
-    summary = "\n  compat-summary:\n    needs: compat-sweep\n    if: always() && github.event_name == 'pull_request'\n"
+    assert "\n  compat-sweep:\n    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (github.event_name == 'pull_request')\n" in text
+    summary = "\n  compat-summary:\n    needs: compat-sweep\n    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && github.event_name == 'pull_request')\n"
     assert summary in text
 
 
