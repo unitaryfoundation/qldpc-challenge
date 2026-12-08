@@ -100,10 +100,9 @@ jobs:
         # Runs whatever the shards' verdicts were: a shard that stopped at its
         # budget still wrote a record for every entry it checked, and that is
         # the coverage this table exists to keep. The census is advisory and
-        # goes to the step summary; only the data branch is written. --seed is
-        # the last commit of main that held the table, read once, while the
-        # branch does not exist yet. A failed pull stops the step, and the push
-        # is never forced, so earlier commits are never rewritten.
+        # goes to the step summary; only the data branch is written. A failed
+        # pull, a missing branch included, stops the step, and the push is
+        # never forced, so earlier commits are never rewritten.
         run: |
           shopt -s nullglob
           files=(reports/refute-shard-*.jsonl)
@@ -114,7 +113,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           recapture() { uv run --frozen python research/audits/recapture.py "$@"; }
           for attempt in 1 2 3 4 5; do
-            recapture pull --seed acf7e1204bbfe19eb27b2358b15c9a2732c58e76
+            recapture pull
             recapture fold "${files[@]}"
             if recapture push; then
               {

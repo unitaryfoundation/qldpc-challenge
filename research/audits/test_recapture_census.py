@@ -331,7 +331,7 @@ def test_a_table_from_another_version_is_refused(tmp_path):
         est.load_table(str(tmp_path / "t.json"))
 
 
-def test_the_table_is_plain_files_censored_ids_are_dropped_and_v1_is_read(tmp_path):
+def test_the_table_is_plain_files_censored_ids_are_dropped(tmp_path):
     recs = _runs(2, range(6))
     recs[2]["sides"]["X"]["overflow"] = 4
     table = est.new_table()
@@ -344,15 +344,6 @@ def test_the_table_is_plain_files_censored_ids_are_dropped_and_v1_is_read(tmp_pa
     assert sorted(os.listdir(path)) == ["50-2-5.json", "_table.json"]
     assert est.load_table(path) == table
 
-    old = {"table_version": 1, "updated": None, "folded_records": 1, "entries": {"a": {"X": {"k": {
-        "runs": ["1:1"], "trials": 1, "claimed_d": 3, "refuted_runs": 0,
-        "classes": {"3": {"runs_with": 1, "censored": False, "op": {"0123456789ab": 2}, "cls": {}}},
-    }}}}}  # fmt: skip
-    v1 = tmp_path / "v1.json"
-    v1.write_text(json.dumps(old))
-    read = est.load_table(str(v1))
-    assert read["entries"]["a"]["X"]["k"]["classes"]["3"]["op"] == {"0123456789ab": 2}
-
 
 def test_pull_and_push_append_commits_and_refuse_a_stale_base(tmp_path, monkeypatch):
     for var in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
@@ -364,23 +355,28 @@ def test_pull_and_push_append_commits_and_refuse_a_stale_base(tmp_path, monkeypa
     subprocess.run(["git", "init", "-q", repo], check=True)
     a, b = str(tmp_path / "a"), str(tmp_path / "b")
 
-    with pytest.raises(ValueError):  # no branch, no seed: not an empty table
+    with pytest.raises(ValueError):  # a missing branch is not an empty table
         est.pull(a, remote, repo=repo)
     with pytest.raises(subprocess.CalledProcessError):  # unreadable remote
         est.pull(a, str(tmp_path / "missing.git"), repo=repo)
 
-    for folded, path in enumerate((a, b)):  # two first runs that both saw no branch
-        est.save_table({**est.new_table(), "folded_records": folded}, path)
-        with open(path + ".base", "w") as f:
-            f.write("")
-    est.push(a, remote, repo=repo)
-    with pytest.raises(subprocess.CalledProcessError):
-        est.push(b, remote, repo=repo)
+    # the branch as the first sweep left it
+    first = tmp_path / "first"
+    est.save_table(est.new_table(), str(first))
+    git = ["git", "-C", repo, f"--work-tree={first}"]
+    subprocess.run([*git, "add", "--all", "--force", "."], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "first"], check=True)
+    subprocess.run([*git, "push", "-q", remote, f"HEAD:refs/heads/{est.DATA_BRANCH}"], check=True)
 
+    est.pull(a, remote, repo=repo)
     est.pull(b, remote, repo=repo)
-    assert est.load_table(b)["folded_records"] == 0
+    est.save_table({**est.new_table(), "folded_records": 1}, a)
     est.save_table({**est.new_table(), "folded_records": 2}, b)
-    est.push(b, remote, repo=repo)
+    est.push(a, remote, repo=repo)
+    with pytest.raises(subprocess.CalledProcessError):  # published in between
+        est.push(b, remote, repo=repo)
+    est.pull(b, remote, repo=repo)
+    assert est.load_table(b)["folded_records"] == 1
     count = subprocess.run(
         ["git", "-C", remote, "rev-list", "--count", est.DATA_BRANCH], capture_output=True, text=True, check=True
     )
