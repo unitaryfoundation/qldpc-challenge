@@ -1081,6 +1081,50 @@ def deep_verify(doc, *, trials=None, seed=None, threads=DEEP_THREADS):
     return out
 
 
+def restage_tightened(path, doc, reading):
+    """Build and stage a tightened candidate document when the ladder beat ``doc``'s claim.
+
+    Preserves the lighter witness, updates ``distance[side]`` and ``distance.d``
+    (and updates a leading ``[[n,k,old_d]]`` prefix in ``name``), saves to a
+    non-colliding path beside ``path`` via :func:`unique_path`, and returns the
+    written path (or None when ``reading`` holds no lighter witness).
+    """
+    wit = (reading or {}).get("witness")
+    if not wit or not wit.get("side") or not wit.get("support"):
+        return None
+    side = str(wit["side"])
+    weight = int(wit["weight"])
+    support = sorted(int(q) for q in wit["support"])
+    updated = json.loads(json.dumps(doc))
+    dist = updated.get("distance") or {}
+    if side not in dist or not isinstance(dist[side], dict):
+        return None
+    old_d = int(dist.get("d", weight))
+    dist[side]["value"] = weight
+    dist[side]["witness"] = support
+    dist[side]["confidence"] = "upper_bound"
+    other = "Z" if side == "X" else "X"
+    other_val = int((dist.get(other) or {}).get("value", weight))
+    new_d = min(weight, other_val)
+    dist["d"] = new_d
+    updated["distance"] = dist
+    name = str(updated.get("name") or "")
+    prefix = f"[[{updated['n']},{updated['k']},{old_d}]]"
+    if name.startswith(prefix):
+        updated["name"] = f"[[{updated['n']},{updated['k']},{new_d}]]" + name[len(prefix) :]
+    stem = f"{updated['n']}-{updated['k']}-{new_d}.json"
+    dest = unique_path(os.path.join(os.path.dirname(os.path.abspath(path)), stem), updated)
+    _write_atomic(dest, updated)
+    # Preserve sibling recipe manifest if one traveled with the candidate.
+    src_recipe = os.path.splitext(path)[0] + ".recipe.json"
+    if os.path.isfile(src_recipe):
+        dst_recipe = os.path.splitext(dest)[0] + ".recipe.json"
+        if not os.path.exists(dst_recipe):
+            with open(src_recipe, encoding="utf-8") as rf:
+                _write_atomic(dst_recipe, json.load(rf))
+    return dest
+
+
 def gate_and_record(
     path,
     *,
@@ -1092,6 +1136,7 @@ def gate_and_record(
     deep=True,
     trials=None,
     threads=DEEP_THREADS,
+    restage_on_tighten=False,
 ):
     """Run the gate on the candidate at ``path`` and keep the verdict beside it.
 
@@ -1152,6 +1197,25 @@ def gate_and_record(
     submittable = bool(verdict.get("passed"))
     if deep and submittable:
         reading = deep_verify(doc, trials=trials, seed=seed, threads=threads)
+        if restage_on_tighten and not reading.get("submittable", True):
+            restaged = restage_tightened(path, doc, reading)
+            if restaged is not None:
+                reading["restaged_path"] = restaged
+                if int(reading["corrected_d"]) >= 2:
+                    t_verdict, t_out = gate_and_record(
+                        restaged,
+                        seed=seed,
+                        refute=refute,
+                        cache=cache,
+                        validator=validator,
+                        preflight=preflight,
+                        deep=False,
+                        restage_on_tighten=False,
+                    )
+                    reading["restaged_verdict_path"] = t_out
+                    reading["restaged_board_advancing"] = bool(
+                        (t_verdict.get("gates") or {}).get("novelty", {}).get("board_advancing")
+                    )
         record["deep_verify"] = reading
         submittable = submittable and bool(reading.get("submittable", True))
     elif submittable:
@@ -1185,13 +1249,24 @@ def _main(argv):
         ap.add_argument("candidate")
         ap.add_argument("--trials", type=int, default=None, help="cap the deep-verify ladder at this many trials")
         ap.add_argument("--no-deep", action="store_true", help="skip the deep-verify ladder")
+        ap.add_argument(
+            "--restage-on-tighten",
+            action="store_true",
+            help="if the deep ladder finds a lighter logical, auto-stage the tightened candidate and re-check novelty",
+        )
         ap.add_argument("--seed", type=int, default=None)
         try:
             a = ap.parse_args(argv[1:])
         except SystemExit:
             return 2
         try:
-            verdict, out = gate_and_record(a.candidate, seed=a.seed, deep=not a.no_deep, trials=a.trials)
+            verdict, out = gate_and_record(
+                a.candidate,
+                seed=a.seed,
+                deep=not a.no_deep,
+                trials=a.trials,
+                restage_on_tighten=a.restage_on_tighten,
+            )
         except PreflightFailure as e:
             print(json.dumps(e.result, indent=2))
             print(e, file=sys.stderr)

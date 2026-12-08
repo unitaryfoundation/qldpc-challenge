@@ -399,6 +399,214 @@ def describe(doc=None, *, calculus=None):
     return out
 
 
+# --- reachability-pruned evaluation & canonical derivation metadata ----------
+
+
+def board_d_min(n, k, w, board_entries):
+    """Smallest distance ``d >= 2`` at which ``(n, k, w)`` is not dominated by ``board_entries``.
+
+    Each element of ``board_entries`` is a dict with ``n``, ``k``, ``d``, ``w``
+    (CSS unrestricted entries). Returns the minimum integer ``d >= 2`` that
+    strictly beats every board entry with ``e.n <= n``, ``e.k >= k``, and
+    ``e.w <= w`` (so any witness below ``d_min`` proves the candidate cannot
+    advance the board).
+    """
+    best_dom_d = 1
+    for e in board_entries or ():
+        if e.get("code_type", "CSS") != "CSS":
+            continue
+        if int(e["n"]) <= int(n) and int(e["k"]) >= int(k) and int(e["w"]) <= int(w):
+            ed = int(e["d"])
+            best_dom_d = max(best_dom_d, ed)
+    return max(2, best_dom_d + 1)
+
+
+def evaluate_matrices(
+    HX,
+    HZ,
+    *,
+    board_entries=None,
+    board_hashes=None,
+    trials=2000,
+    seed=0,
+    threads=4,
+    stop_below=None,
+):
+    """Fast structural + reachability-pruned screen for a CSS code ``(HX, HZ)``.
+
+    Drops structurally inadmissible codes (``n > MAX_N``, ``w > MAX_CHECK_WEIGHT``,
+    ``k < 1``, non-commuting, disconnected stabilizer group, or ``checks_sha256``
+    already on the board) in microseconds before spending any witness trials.
+    Then computes ``d_min = board_d_min(n, k, w, board_entries)`` (unless
+    ``stop_below`` is given) and runs ``gf2_fast.distance_rand_witness`` with
+    ``stop_below=d_min`` when supported, exiting immediately if a logical below
+    ``d_min`` proves the candidate cannot advance the board.
+    """
+    import numpy as np
+
+    HX = np.asarray(HX, dtype=np.int8) & 1
+    HZ = np.asarray(HZ, dtype=np.int8) & 1
+    n = int(HX.shape[1]) if HX.ndim == 2 else 0
+    checks_x = [[int(q) for q in np.nonzero(row)[0]] for row in HX]
+    checks_z = [[int(q) for q in np.nonzero(row)[0]] for row in HZ]
+    w = max((len(r) for r in checks_x + checks_z), default=0)
+    if n < 2 or n > qldpc_verify.MAX_N:
+        return {"status": "rejected", "reason": f"n={n} outside [2, {qldpc_verify.MAX_N}]", "n": n, "w": w}
+    if w == 0 or w > qldpc_verify.MAX_CHECK_WEIGHT:
+        return {
+            "status": "rejected",
+            "reason": f"max check weight {w} outside [1, {qldpc_verify.MAX_CHECK_WEIGHT}]",
+            "n": n,
+            "w": w,
+        }
+    if (np.rint(HX.astype(np.float64) @ HZ.astype(np.float64).T).astype(np.int64) & 1).any():
+        return {"status": "rejected", "reason": "H_X H_Z^T != 0 (non-commuting)", "n": n, "w": w}
+    import gf2
+
+    rx = gf2.rank(HX)
+    rz = gf2.rank(HZ)
+    k = n - rx - rz
+    if k < 1:
+        return {"status": "rejected", "reason": f"k={k} < 1", "n": n, "k": k, "w": w}
+    nblocks, _ = qldpc_verify._stabilizer_block_count(HX, HZ, n)
+    if nblocks != 1:
+        return {
+            "status": "rejected",
+            "reason": f"disconnected stabilizer group ({nblocks} blocks)",
+            "n": n,
+            "k": k,
+            "w": w,
+        }
+    pres = {"n": n, "k": k, "checks": {"X": checks_x, "Z": checks_z}}
+    digest = qldpc_verify.checks_sha256(pres)
+    if board_hashes and digest in board_hashes:
+        return {
+            "status": "rejected",
+            "reason": "duplicate checks_sha256 already on board",
+            "n": n,
+            "k": k,
+            "w": w,
+            "checks_sha256": digest,
+        }
+
+    d_min = board_d_min(n, k, w, board_entries) if stop_below is None else int(stop_below)
+    if not qldpc_verify.admissible(n, w, d_min):
+        return {
+            "status": "rejected",
+            "reason": f"n={n}, w={w}, d_min={d_min} exceeds extended admissibility cap",
+            "n": n,
+            "k": k,
+            "w": w,
+            "d_min": d_min,
+            "checks_sha256": digest,
+        }
+
+    witness = None
+    d_upper = None
+    backend = "numpy"
+    try:
+        import gf2_fast
+
+        backend = "fast"
+        try:
+            wt, side, sup = gf2_fast.distance_rand_witness(
+                HX, HZ, trials=int(trials), seed=int(seed), pair_depth=8, threads=int(threads), stop_below=d_min
+            )
+        except TypeError:
+            wt, side, sup = gf2_fast.distance_rand_witness(
+                HX, HZ, trials=int(trials), seed=int(seed), pair_depth=8, threads=int(threads)
+            )
+        if side:
+            d_upper = int(wt)
+            witness = {"side": str(side), "weight": int(wt), "support": [int(q) for q in sup]}
+    except ImportError:
+        if _HERE not in sys.path:
+            sys.path.insert(0, _HERE)
+        import surrogate
+
+        found = surrogate.distance_rand_witness(HX, HZ, trials=int(trials), seed=int(seed), backend="numpy")
+        if found and found.weight != float("inf"):
+            d_upper = int(found.weight)
+            witness = {"side": found.side, "weight": int(found.weight), "support": [int(q) for q in found.support]}
+
+    if d_upper is not None and d_upper < d_min:
+        return {
+            "status": "pruned",
+            "reason": f"witness weight {d_upper} < board bar d_min={d_min}",
+            "n": n,
+            "k": k,
+            "w": w,
+            "d_min": d_min,
+            "d_upper": d_upper,
+            "witness": witness,
+            "backend": backend,
+            "checks_sha256": digest,
+        }
+    return {
+        "status": "admissible",
+        "reason": f"no logical < d_min={d_min} in {trials} {backend} trials",
+        "n": n,
+        "k": k,
+        "w": w,
+        "d_min": d_min,
+        "d_upper": d_upper,
+        "witness": witness,
+        "backend": backend,
+        "checks_sha256": digest,
+    }
+
+
+def evaluate_state(state, **kwargs):
+    """Run :func:`evaluate_matrices` directly on a code-calculus ``CodeState``."""
+    HX, HZ = matrices_from_state(state)
+    return evaluate_matrices(HX, HZ, **kwargs)
+
+
+def derivation_metadata(rule, parents, *, family=None, detail=None, root=_ROOT):
+    """Build canonical, family-consistent provenance metadata for a code-calculus derivation.
+
+    Validates that every parent slug resolves to ``codes/<slug>.json`` under
+    ``root``, checks/infers ``family`` against ``verify/family_rules.py`` so
+    submissions never trip ``test_family_tag_consistency.py``, and formats a
+    rule-and-parents PR title fragment.
+    """
+    import family_rules
+
+    norm_parents = []
+    for p in parents or ():
+        slug = p.strip()
+        if slug.startswith("codes/"):
+            slug = slug[len("codes/") :]
+        if slug.endswith(".json"):
+            slug = slug[: -len(".json")]
+        rel = f"codes/{slug}.json"
+        if not os.path.isfile(os.path.join(root, rel)):
+            raise ValueError(f"derivation parent {rel} does not exist on the board")
+        norm_parents.append(rel)
+
+    parent_phrase = " and ".join(f"`{p}`" for p in norm_parents) if norm_parents else "base constructor"
+    construction = f"Derived via code-calculus rule {rule} from {parent_phrase}."
+    if detail:
+        construction = f"{construction} {detail.strip()}"
+
+    inferred = family_rules.expected_family(construction) if hasattr(family_rules, "expected_family") else None
+    chosen = family or inferred or "other"
+    if chosen not in family_rules.FAMILIES:
+        raise ValueError(f"unknown family tag {chosen!r}; expected one of {sorted(family_rules.FAMILIES)}")
+    if inferred and chosen != inferred:
+        raise ValueError(
+            f"family tag {chosen!r} conflicts with construction text (verify/family_rules expects {inferred!r})"
+        )
+    return {
+        "family": chosen,
+        "parents": norm_parents,
+        "construction": construction,
+        "title_suffix": f"{rule} ({', '.join(os.path.basename(p)[:-5] for p in norm_parents)})"
+        if norm_parents
+        else str(rule),
+    }
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Report where code-calculus is and how an entry loads into it.")
     ap.add_argument("entry", nargs="?", help="codes/<slug>.json to load as a CodeState")
