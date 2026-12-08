@@ -1778,7 +1778,9 @@ def apply_certificate(sector, doc, cert):
     certificate (certs/<slug>.json) proves for this entry (issue #6812).
 
     An exact certificate consistent with the entry proves each side's upper
-    bound, so lower = upper and exact is set. A partial certificate (issue
+    bound, so lower = upper and exact is set, except on a side it marks
+    ``"exact": false``: there it proves only that no logical is lighter than
+    d, the minimum over sides (issue #8461). A partial certificate (issue
     #4230) proves ``d_lower`` overall and ``sides.<side>.proved_min`` per
     side; it is honored by its binding hash (``verification.checks_sha256``
     must be this entry's canonical checks), never above the verified witness
@@ -1797,7 +1799,12 @@ def apply_certificate(sector, doc, cert):
             up = out[key]["upper"]
             val = doc["distance"]["d"] if key == "d" else (doc["distance"].get(key) or {}).get("value")
             if up is not None and val is not None and up == val:
-                out[key].update(lower=int(val), exact=True)
+                if ((cert.get("sides") or {}).get(key) or {}).get("exact") is False:
+                    d = int(doc["distance"]["d"])
+                    if d >= 2:  # a bound of 1 is the trivial one and stays None
+                        out[key].update(lower=d, exact=(d == up))
+                else:
+                    out[key].update(lower=int(val), exact=True)
         return out
     lb = cert.get("d_lower")
     if not isinstance(lb, int) or lb < 2:

@@ -511,6 +511,23 @@
                   "trials"
                 ]
               }
+            },
+            {
+              "if": {
+                "properties": {
+                  "backend": {
+                    "const": "external"
+                  }
+                },
+                "required": [
+                  "backend"
+                ]
+              },
+              "then": {
+                "required": [
+                  "tool"
+                ]
+              }
             }
           ],
           "properties": {
@@ -535,10 +552,16 @@
                 "gpu",
                 "sat",
                 "structural",
+                "external",
                 "mixed",
                 "unknown"
               ],
-              "description": "Which implementation produced the reading. NumPy iterations, fast-RIS samples, and GPU trials are not comparable screening budgets (AUTORESEARCH.md section 3), so the count alone does not identify the depth. sat and structural name a reading that did not come from sampling at all: a solver verdict, or a bound read off the construction."
+              "description": "Which implementation produced the reading. NumPy iterations, fast-RIS samples, and GPU trials are not comparable screening budgets (AUTORESEARCH.md section 3), so the count alone does not identify the depth. sat and structural name a reading that did not come from sampling at all: a solver verdict, or a bound read off the construction. external names a search outside this repository, identified by `tool`; its trial count is recorded only when the tool has one, and is not comparable with the others."
+            },
+            "tool": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The external tool and version that produced the reading, for backend external."
             },
             "kd2_over_n": {
               "type": [
