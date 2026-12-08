@@ -65,13 +65,18 @@ def source_sha256():
         return hashlib.sha256(f.read()).hexdigest()
 
 
+# Processes for the board read; gate_changed.py, a guarded script, sets 0 (one per CPU).
+BOARD_JOBS = 1
+
+
 def _board_entries():
     """Trusted read of the current board via verify/, memoized per board state
-    (qldpc_verify.board_reports) so validating many candidates in a session --
-    or the site build and the tests in the same process -- rescans once.
+    (qldpc_verify.board_for_comparison) so validating many candidates in a
+    session -- or the site build and the tests in the same process -- rescans
+    once while codes/ is unchanged.
     """
     out = []
-    for e in qldpc_verify.board_reports(_CODES):
+    for e in qldpc_verify.board_for_comparison(_CODES, jobs=BOARD_JOBS):
         doc, rep = e["doc"], e["report"]
         if doc is None or rep is None:
             continue  # a broken board file never blocks a candidate

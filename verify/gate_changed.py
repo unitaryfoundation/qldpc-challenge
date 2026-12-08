@@ -116,6 +116,7 @@ import family_rules
 import gf2
 import heuristic_distance as H
 import refutation_cache as RC
+import validate_candidate as _validator
 from build_receipt import make_receipt, write_receipt
 from circuit_verify import MAX_DEM_MECHANISMS, SIDE_FILES
 from qldpc_verify import file_size_error, generator_supports, is_stabilizer, sides
@@ -1446,6 +1447,7 @@ def main(argv):
         i = rest.index("--seed")
         seed = int(rest[i + 1])
         rest = rest[:i] + rest[i + 2 :]
+    _validator.BOARD_JOBS = 0
     files = [a for a in argv if a.endswith(".json")]
     base = next((a for a in rest), "origin/main")
     if base_sha is None:

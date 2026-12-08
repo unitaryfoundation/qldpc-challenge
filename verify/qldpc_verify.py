@@ -1619,6 +1619,73 @@ def trapping_sets(checks, n, max_size=TS_MAX_SIZE, max_candidates=TS_MAX_CANDIDA
     return {"complete_through_size": 3, "counts": counts}
 
 
+# Layer-1 locality classes, tightest first: (name, max layers, max interaction radius).
+LOCALITY_CLASSES = [
+    ("local-2d-single", 1, 4.0),
+    ("local-2d-bilayer", 2, 7.0),
+]
+
+
+def weight_class_of(wmax):
+    """Return the Layer-1 weight class of a maximum check weight."""
+    return "weight-4" if wmax <= 4 else "weight-6" if wmax <= 6 else "weight-8" if wmax <= 8 else "weight-9plus"
+
+
+def layout_measures(coords, supports):
+    """Return (interaction radius, {site: qubits}, minimum distinct-site spacing)."""
+    from collections import Counter
+
+    def diam(sup):
+        ps = [coords[q] for q in sup]
+        return max((math.dist(a, b) for a in ps for b in ps), default=0.0)
+
+    radius = max((diam(s) for s in supports), default=0.0)
+    mult = Counter(tuple(c) for c in coords)
+    sites = sorted(mult)
+    min_spacing = min((math.dist(a, b) for i, a in enumerate(sites) for b in sites[i + 1 :]), default=float("inf"))
+    return radius, mult, min_spacing
+
+
+def locality_class_for(dim, layers, radius, max_mult, min_spacing):
+    """Return the locality class of a measured layout; "unrestricted" unless honest, planar and within a cap."""
+    if dim == 2 and max_mult <= layers and min_spacing >= 1.0 - 1e-9:
+        for cls, max_layers, cap in LOCALITY_CLASSES:
+            if layers <= max_layers and radius <= cap + 1e-9:
+                return cls
+    return "unrestricted"
+
+
+def comparison_report(doc):
+    """Return what the novelty gate reads about a board entry, without verifying it.
+
+    The identity keys plus ``computed.{max_check_weight, weight_class,
+    locality_class}``, from the functions verify() itself calls, so for an
+    entry that passes verification the values are the ones a full report
+    carries. It judges nothing: there is no ``ok``. It is for entries whose
+    verdict is already the base branch's.
+    """
+    n = doc["n"]
+    supports = generator_supports(doc)
+    wmax = max((len(s) for s in supports), default=0)
+    locality_class = "unrestricted"
+    loc = doc.get("locality")
+    if loc is not None:
+        coords = loc["coordinates"]
+        dims = {len(c) for c in coords}
+        if len(coords) == n and len(dims) == 1:
+            radius, mult, min_spacing = layout_measures(coords, supports)
+            locality_class = locality_class_for(
+                next(iter(dims)), loc.get("layers", 1), radius, max(mult.values()), min_spacing
+            )
+    report = identity_keys(doc)
+    report["computed"] = {
+        "max_check_weight": wmax,
+        "weight_class": weight_class_of(wmax),
+        "locality_class": locality_class,
+    }
+    return report
+
+
 def support_diameter(coords, support):
     """Return the largest Euclidean distance between two qubits of `support`.
 
@@ -1914,9 +1981,7 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
     # Layer-1 weight class (computed, nested: weight-4 < weight-6 < weight-8).
     # The tightest cap the max check weight fits under; ">8" for anything heavier
     # so every code still has a home on the weight axis.
-    report["computed"]["weight_class"] = (
-        "weight-4" if wmax <= 4 else "weight-6" if wmax <= 6 else "weight-8" if wmax <= 8 else "weight-9plus"
-    )
+    report["computed"]["weight_class"] = weight_class_of(wmax)
     # Sparsity backstop: LDPC means a bounded, small check weight. The cap is far
     # above any plausible qLDPC code on this board (weights run to ~10), so it
     # only rejects a dense matrix submitted as a "code", not a real entry.
@@ -2355,10 +2420,6 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
     #    checked the same way, reported with dimension 3, and lands in
     #    `unrestricted`, where the site prices it by the D = 3 geometric
     #    efficiency (TRACKS.md).
-    LOCALITY_CLASSES = [  # tightest first
-        ("local-2d-single", 1, 4.0),
-        ("local-2d-bilayer", 2, 7.0),
-    ]
     locality_class = "unrestricted"
     loc = doc.get("locality")
     if loc is not None:
@@ -2378,23 +2439,10 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
             )
         if cover and dim in (2, 3):
             pts = [tuple(c) for c in coords]
-
-            def diam(sup):
-                ps = [coords[q] for q in sup]
-                return max((math.dist(a, b) for a in ps for b in ps), default=0.0)
-
             # radius over the generator supports (X and Z rows of a CSS
             # code, the qubit support of each stabilizer generator otherwise)
-            radius = max((diam(s) for s in supports), default=0.0)
-
-            from collections import Counter
-
-            mult = Counter(pts)
+            radius, mult, min_spacing = layout_measures(coords, supports)
             max_mult = max(mult.values())
-            sites = sorted(mult)
-            min_spacing = min(
-                (math.dist(a, b) for i, a in enumerate(sites) for b in sites[i + 1 :]), default=float("inf")
-            )
             bbox = [round(max(axis) - min(axis), 4) for axis in zip(*pts)]
             extent = math.prod(bbox)
             density_key = "qubits_per_unit_area" if dim == 2 else "qubits_per_unit_volume"
@@ -2454,10 +2502,7 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
                     "lattice_step": round(step, 4),
                 }
             if honest and dim == 2:
-                for cls, max_layers, cap in LOCALITY_CLASSES:
-                    if layers <= max_layers and radius <= cap + 1e-9:
-                        locality_class = cls
-                        break
+                locality_class = locality_class_for(dim, layers, radius, max_mult, min_spacing)
                 caps = ", ".join(f"{c} <= {cap} at <= {ml} layer(s)" for c, ml, cap in LOCALITY_CLASSES)
                 record(
                     "locality_class_computed",
@@ -2892,6 +2937,27 @@ def _memo_write(cache_dir, data, entry):
 _BOARD_MEMO_VERSION = 2  # 2: partner bytes in the key (issue #7253)
 
 
+def _read_board(code_dir):
+    """Return ``([(path, bytes)], key)`` for <code_dir>/*.json.
+
+    The key is a digest of the file names and the bytes read, what both
+    in-process board memos are keyed on. An oversize file is not read and has
+    None for its bytes.
+    """
+    import hashlib
+
+    raw, h = [], hashlib.sha256()
+    for p in sorted(glob.glob(os.path.join(code_dir, "*.json"))):
+        data = None
+        if not file_size_error(p):  # never read an oversize file
+            with open(p, "rb") as f:
+                data = f.read()
+        h.update(os.path.basename(p).encode())
+        h.update(b"\0" + (data if data is not None else b"<oversize>") + b"\0")
+        raw.append((p, data))
+    return raw, h.hexdigest()
+
+
 def board_reports(code_dir, jobs=1):
     """Verify every <code_dir>/*.json structurally, memoized on the bytes read.
 
@@ -2940,19 +3006,8 @@ def board_reports(code_dir, jobs=1):
     load_error (a parse or verify exception, recorded as text) is set. The
     entries are SHARED between callers: treat doc and report as read-only.
     """
-    import hashlib
-
     code_dir = os.path.abspath(code_dir)
-    raw, h = [], hashlib.sha256()
-    for p in sorted(glob.glob(os.path.join(code_dir, "*.json"))):
-        data = None
-        if not file_size_error(p):  # never read an oversize file
-            with open(p, "rb") as f:
-                data = f.read()
-        h.update(os.path.basename(p).encode())
-        h.update(b"\0" + (data if data is not None else b"<oversize>") + b"\0")
-        raw.append((p, data))
-    key = h.hexdigest()
+    raw, key = _read_board(code_dir)
     if _BOARD_CACHE.get("dir") == code_dir and _BOARD_CACHE.get("key") == key:
         return _BOARD_CACHE["reports"]
     cache_dir = board_cache_dir()
@@ -3003,6 +3058,60 @@ def board_reports(code_dir, jobs=1):
     _BOARD_CACHE.clear()
     _BOARD_CACHE.update(dir=code_dir, key=key, reports=reports)
     return reports
+
+
+_COMPARISON_CACHE = {}
+
+
+def _comparison_entry(path, data):
+    """Like _board_entry, with comparison_report() for the report.
+
+    An entry the light read cannot handle is verified in full, so the failure
+    mode costs time and never drops an entry from the duplicate scan.
+    """
+    if data is not None and not file_size_error(path):
+        try:
+            doc = json.loads(data)
+            report = comparison_report(doc)
+        except Exception:  # noqa: BLE001 -- fail closed: verify it
+            pass
+        else:
+            slug = os.path.splitext(os.path.basename(path))[0]
+            return {"path": path, "slug": slug, "doc": doc, "report": report, "size_error": None, "load_error": None}
+    return _board_entry(path, data)
+
+
+def board_for_comparison(code_dir, jobs=1):
+    """Return the board as the novelty gate reads it: board_reports entries, or lighter ones.
+
+    Where full reports are to hand (a disk memo, or a pass this process has
+    made) this is board_reports. Where they are not, as on a pull request's
+    runner, each report is comparison_report() instead: the entries here are
+    the base branch's, which verified them when they merged.
+
+    Memoized on the bytes read, as board_reports is, so an entry added,
+    changed or removed is seen by the next call. ``jobs`` is as for
+    board_reports, and reaches it: a cold full pass made through here uses as
+    many processes as the light read would.
+    """
+    code_dir = os.path.abspath(code_dir)
+    if board_cache_dir() or _BOARD_CACHE.get("dir") == code_dir:
+        return board_reports(code_dir, jobs=jobs)
+    raw, key = _read_board(code_dir)
+    if _COMPARISON_CACHE.get("dir") == code_dir and _COMPARISON_CACHE.get("key") == key:
+        return _COMPARISON_CACHE["entries"]
+    paths, blobs = [p for p, _ in raw], [data for _, data in raw]
+    workers = (os.cpu_count() or 1) if jobs == 0 else int(jobs)
+    if workers > 1 and len(paths) > 1:
+        import concurrent.futures
+
+        with concurrent.futures.ProcessPoolExecutor(max_workers=min(workers, len(paths))) as pool:
+            entries = tuple(pool.map(_comparison_entry, paths, blobs, chunksize=16))
+    else:
+        entries = tuple(_comparison_entry(p, d) for p, d in raw)
+    _COMPARISON_CACHE.clear()
+    _COMPARISON_CACHE.update(dir=code_dir, key=key, entries=entries)
+    return entries
 
 
 def main(path):
