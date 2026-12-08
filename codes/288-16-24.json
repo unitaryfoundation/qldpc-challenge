@@ -4126,5 +4126,79 @@
   "date": "2026-08-23",
   "model": "Ox Alpha 1.0"
  },
- "family": "generalized-bicycle"
+ "family": "generalized-bicycle",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 24,
+    "confidence": "upper_bound",
+    "witness": [
+     86413,
+     86418,
+     86426,
+     86428,
+     86429,
+     86431,
+     86439,
+     86445,
+     86448,
+     86451,
+     86459,
+     86478,
+     86483,
+     86488,
+     86490,
+     86492,
+     86501,
+     86505,
+     86521,
+     86571,
+     86606,
+     86627,
+     86665,
+     86671
+    ]
+   },
+   "X": {
+    "value": 24,
+    "confidence": "upper_bound",
+    "witness": [
+     86401,
+     86410,
+     86444,
+     86447,
+     86456,
+     86469,
+     86476,
+     86501,
+     86503,
+     86510,
+     86530,
+     86531,
+     86572,
+     86573,
+     86618,
+     86636,
+     86640,
+     86641,
+     86645,
+     86652,
+     86653,
+     86657,
+     86681,
+     86687
+    ]
+   }
+  },
+  "rounds": 24,
+  "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 1-flag co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (18 CX layers, 20.0 TICKs/round, 720 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }
