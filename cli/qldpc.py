@@ -450,6 +450,107 @@ def _no_deep_requirement(args, draft, sides):
     args.reuse_witnesses = True  # the witnesses are the draft's; nothing is searched for
 
 
+_ACCEL_SOURCES = ("verify/gf2_fast.cpp", "verify/setup_gf2_fast.py")
+_ACCEL_BUILD_ARGV = (
+    "uv",
+    "run",
+    "--frozen",
+    "--with",
+    "pybind11",
+    "--with",
+    "setuptools",
+    "python",
+    "verify/setup_gf2_fast.py",
+    "build_ext",
+    "--build-lib",
+    "verify",
+    "--build-temp",
+    "build/gf2_fast",
+)
+
+
+def _accel_source_hash(root=None):
+    """Return a SHA-256 hex digest of the accelerator C++ and setup sources, or None."""
+    root = root or _ROOT
+    h = hashlib.sha256()
+    for rel in _ACCEL_SOURCES:
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            return None
+        h.update(rel.encode("utf-8") + b"\0")
+        with open(path, "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()
+
+
+def _accel_cache_dir(root=None):
+    """Return the shared cache directory for compiled gf2_fast binaries across worktrees."""
+    override = os.environ.get("QLDPC_ACCEL_CACHE", "").strip()
+    if override:
+        return override
+    root = root or _ROOT
+    proc = subprocess.run(
+        ["git", "rev-parse", "--git-common-dir"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode == 0 and proc.stdout.strip():
+        common = proc.stdout.strip()
+        if not os.path.isabs(common):
+            common = os.path.abspath(os.path.join(root, common))
+        return os.path.join(common, "gf2_fast-cache")
+    return os.path.join(os.path.expanduser("~"), ".cache", "qldpc", "gf2_fast-cache")
+
+
+def _accel_cache_path(root=None):
+    """Return the source-hash- and ABI-keyed cache path for ``verify/gf2_fast``, or None."""
+    import sysconfig
+
+    src_hash = _accel_source_hash(root)
+    if not src_hash:
+        return None
+    here = sysconfig.get_config_var("EXT_SUFFIX") or ".so"
+    return os.path.join(_accel_cache_dir(root), src_hash[:16], f"gf2_fast{here}")
+
+
+def _accelerator_stale_source(root=None):
+    """Return the relative path of an accelerator source newer than the built ``.so``, or ""."""
+    import sysconfig
+
+    root = root or _ROOT
+    here = sysconfig.get_config_var("EXT_SUFFIX") or ""
+    so_path = os.path.join(root, "verify", f"gf2_fast{here}")
+    if not here or not os.path.isfile(so_path):
+        return ""
+    so_mtime = os.path.getmtime(so_path)
+    newer = ""
+    for rel in _ACCEL_SOURCES:
+        src = os.path.join(root, rel)
+        if os.path.isfile(src) and os.path.getmtime(src) > so_mtime + 1e-6:
+            newer = rel
+            break
+    if not newer:
+        return ""
+    # A git checkout can touch gf2_fast.cpp's mtime without changing its bytes;
+    # if the built .so matches the hash-keyed cache for the current source, it is fresh.
+    cached = _accel_cache_path(root)
+    if cached and os.path.isfile(cached):
+        try:
+            with open(so_path, "rb") as a, open(cached, "rb") as b:
+                if a.read() == b.read():
+                    return ""
+        except OSError:
+            pass
+    return newer
+
+
+def _accelerator_build_hint():
+    """Return the exact local build commands for ``verify/gf2_fast`` (issue #8477)."""
+    return f"`./qldpc build-accel` or `make fast` (`{shell_words(_ACCEL_BUILD_ARGV)}`)"
+
+
 def _accelerator_requirement(args):
     """Refuse to skip the accelerator pass silently.
 
@@ -462,14 +563,68 @@ def _accelerator_requirement(args):
     the PR body then records.
     """
     fast = int(getattr(args, "fast_trials", 0) or 0)
-    if fast > 0 and hd._fast is None:
+    if fast <= 0:
+        return
+    if hd._fast is None:
+        mismatch = _accelerator_abi_mismatch()
         raise SystemExit(
             "the C++ accelerator (verify/gf2_fast) is not "
-            + ("loadable here: " + _accelerator_abi_mismatch() if _accelerator_abi_mismatch() else "built")
+            + ("loadable here: " + mismatch if mismatch else "built")
             + f", so the --fast-trials {fast:,} pass would not run and the claim would "
-            "rest on the RIS pass alone; build it (make fast) or pass "
+            f"rest on the RIS pass alone; build it with {_accelerator_build_hint()}, or pass "
             "--fast-trials 0 to file without it, which the PR body then says"
         )
+    stale = _accelerator_stale_source(_ROOT)
+    if stale:
+        raise SystemExit(
+            f"the C++ accelerator (verify/gf2_fast) is stale ({stale} is newer than the built extension); "
+            f"rebuild it with {_accelerator_build_hint()}, or pass --fast-trials 0 to file without it"
+        )
+
+
+def cmd_build_accel(args):
+    """Build (or reuse from the worktree cache) ``verify/gf2_fast`` for this Python (issue #8477)."""
+    import shutil
+    import sysconfig
+
+    res = _result(args)
+    here = sysconfig.get_config_var("EXT_SUFFIX") or ".so"
+    so_path = os.path.join(_ROOT, "verify", f"gf2_fast{here}")
+    src_hash = _accel_source_hash(_ROOT)
+    cache_path = None if args.no_cache else _accel_cache_path(_ROOT)
+    res.update(
+        path=so_path,
+        source_hash=src_hash,
+        cache_path=cache_path,
+        command=shell_words(_ACCEL_BUILD_ARGV),
+    )
+
+    if cache_path and not args.rebuild and os.path.isfile(cache_path):
+        os.makedirs(os.path.dirname(so_path), exist_ok=True)
+        shutil.copyfile(cache_path, so_path)
+        res["reused_cache"] = True
+        print(f"reused cached {os.path.relpath(so_path, _ROOT)} (source hash {src_hash[:16]})", flush=True)
+        return 0
+
+    print(f"$ {shell_words(_ACCEL_BUILD_ARGV)}", flush=True)
+    proc = subprocess.run(list(_ACCEL_BUILD_ARGV), cwd=_ROOT, check=False)
+    if proc.returncode != 0:
+        res["error"] = {
+            "stage": "build-accel",
+            "returncode": proc.returncode,
+            "message": f"accelerator build failed (exit {proc.returncode})",
+        }
+        return proc.returncode
+    res["reused_cache"] = False
+    if cache_path and os.path.isfile(so_path):
+        try:
+            os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+            shutil.copyfile(so_path, cache_path)
+            res["cached"] = True
+        except OSError:
+            res["cached"] = False
+    print(f"built {os.path.relpath(so_path, _ROOT)}", flush=True)
+    return 0
 
 
 def _accelerator_abi_mismatch():
@@ -6457,6 +6612,23 @@ def build_parser():
     b.add_argument("--limit", type=int, default=8, help="rows per section (default 8)")
     b.add_argument("--json", action="store_true", help="print one JSON record instead")
     b.set_defaults(func=cmd_brief)
+
+    ba = sub.add_parser(
+        "build-accel",
+        help="build verify/gf2_fast for this checkout's Python (reusing a source-hash cache across worktrees)",
+    )
+    ba.add_argument(
+        "--rebuild",
+        action="store_true",
+        help="compile freshly even if a source-hash-matched cached build exists",
+    )
+    ba.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="neither read from nor write to the shared worktree cache",
+    )
+    ba.add_argument("--json", action="store_true", help="print one JSON record instead")
+    ba.set_defaults(func=cmd_build_accel)
 
     p.epilog = _json_epilog(sub)
     return p
