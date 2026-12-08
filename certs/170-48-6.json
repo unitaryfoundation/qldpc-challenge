@@ -1,38 +1,58 @@
 {
- "d": 6,
- "d_exact": false,
- "d_lower": 2,
  "name": "[[170,48,6]] amplifier swap of 16-6-3",
+ "d": 6,
+ "d_exact": true,
+ "d_lower": 6,
+ "solver": "QB1 exhaustive split search f8285fb9a247 and independent connected-support DFS",
+ "encoding": "Syndrome and stabilizer cosets over GF(2). X and Z assessed separately on all labeled qubits.",
+ "symmetry": false,
  "sides": {
   "X": {
-   "exact": false,
+   "value": 6,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 6,
+   "witness": [
+    30,
+    35,
+    60,
+    65,
+    70,
+    75
+   ],
    "ladder": [
     {
-     "W": 1,
+     "W": 5,
      "status": "UNSAT"
     }
    ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 6
+   "note": "Exhaustive split search and DFS excluded all nontrivial logical supports through weight 5. The original weight-6 logical witness was verified."
   },
   "Z": {
-   "exact": false,
+   "value": 6,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 6,
+   "witness": [
+    63,
+    67,
+    73,
+    77,
+    113,
+    117
+   ],
    "ladder": [
     {
-     "W": 1,
+     "W": 5,
      "status": "UNSAT"
     }
    ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 6
+   "note": "Exhaustive split search and DFS excluded all nontrivial logical supports through weight 5. The original weight-6 logical witness was verified."
   }
  },
- "solver": "linear algebra (weight-one logical check)",
  "verification": {
-  "checks_sha256": "b1611390c5f4549ddc901b7443280f156e7e469ab47e7e361d09a5031a872ae8",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  "checks_sha256": "b1611390c5f4549ddc901b7443280f156e7e469ab47e7e361d09a5031a872ae8",
+  "note": "The fieldnote 2026-12-09-five-css-distance-certificates.md explains and replays exhaustive exclusion through weight d-1 on both sides, then checks the listed weight-d witnesses."
  }
 }
