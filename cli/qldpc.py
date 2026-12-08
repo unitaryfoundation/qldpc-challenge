@@ -798,6 +798,60 @@ def _provenance(args, draft=None):
     return prov
 
 
+def _effective_construction(args, draft=None):
+    """Return the construction text ``submit`` will write into ``provenance.construction``."""
+    given = (getattr(args, "construction", "") or "").strip()
+    if given:
+        return given
+    reuse = getattr(args, "reuse_witnesses", False) or getattr(args, "no_deep", False)
+    if reuse and isinstance(draft, dict):
+        return str((draft.get("provenance") or {}).get("construction") or "").strip()
+    return ""
+
+
+def _apply_family(doc, args):
+    """Set ``doc['family']`` from ``--family`` or infer it from the construction opening (issue #8399).
+
+    When ``--family`` is omitted and ``provenance.construction`` names an
+    unambiguous family under ``verify/family_rules.RULES``, take that tag so
+    the entry does not land with a missing or contradicting tag in CI. Derived
+    constructions that name no family keep whatever the caller gave (or none).
+    """
+    if args.family:
+        doc["family"] = args.family
+        return
+    con = (doc.get("provenance") or {}).get("construction") or ""
+    inferred = family_rules.infer_family(con)
+    if inferred:
+        doc["family"] = inferred
+        print(f"  family: inferred {inferred!r} from construction", flush=True)
+
+
+def _family_contradiction_error(label, doc):
+    """Return an error dict when ``doc['family']`` contradicts ``provenance.construction`` (issue #8399).
+
+    Uses ``verify/family_rules.contradictions``, the exact rule CI runs in
+    ``verify/test_family_tag_consistency.py``. Returns ``None`` when there is
+    no contradiction.
+    """
+    problems = family_rules.contradictions(label, doc)
+    if not problems:
+        return None
+    con = (doc.get("provenance") or {}).get("construction") or ""
+    expected = family_rules.infer_family(con)
+    hint = (
+        f"re-run with --family {expected} (or omit --family to infer it from provenance.construction)"
+        if expected
+        else "align --family with provenance.construction"
+    )
+    return {
+        "stage": "family",
+        "message": "family tag contradicts provenance.construction:\n" + "\n".join(problems),
+        "expected": expected,
+        "hint": hint,
+    }
+
+
 def _reuse_witness_provenance(draft, side):
     """Return the draft's witness_provenance for `side`, if it has one.
 
@@ -959,8 +1013,7 @@ def build_stabilizer_submission(A, B, args):
         "distance": dist,
         "provenance": prov,
     }
-    if args.family:
-        doc["family"] = args.family
+    _apply_family(doc, args)
     _attach_layout(doc, args, n)
     return doc
 
@@ -1089,8 +1142,7 @@ def build_submission(HX, HZ, args):
     # Layer-2 family tag (optional). Track membership is computed by the verifier
     # from H and the layout, so the CLI no longer writes a self-declared tracks
     # field; provide a layout below and the locality class is derived.
-    if args.family:
-        doc["family"] = args.family
+    _apply_family(doc, args)
     _attach_layout(doc, args, n)
     return doc
 
@@ -1426,8 +1478,9 @@ def pr_body(doc, report, args, out, note_out=None):
             f"`circuits/{slug}/`"
         )
     lines.append("")
-    if args.family:
-        lines += [f"Family tag: {args.family} (a self-declared filter, never used for ranking).", ""]
+    family_tag = doc.get("family") or args.family
+    if family_tag:
+        lines += [f"Family tag: {family_tag} (a self-declared filter, never used for ranking).", ""]
     # Checklist boxes are ticked only when the tool can vouch for them. The
     # construction box reflects whether --construction was given; the
     # equivalence box reflects the board dedup `qldpc submit` ran (see
@@ -2577,6 +2630,16 @@ def cmd_submit(args):
             file=sys.stderr,
             flush=True,
         )
+    if args.family:
+        fam_probe = {
+            "family": args.family,
+            "provenance": {"construction": _effective_construction(args, _draft)},
+        }
+        fam_err = _family_contradiction_error(getattr(args, "slug", "") or os.path.basename(args.code), fam_probe)
+        if fam_err:
+            print(f"\n{fam_err['message']}\n  {fam_err['hint']}")
+            res["error"] = fam_err
+            return 1
     if getattr(args, "no_deep", False):
         sides = ("P",) if (_draft or {}).get("code_type") == "stabilizer" else ("X", "Z")
         _no_deep_requirement(args, _draft, sides)
@@ -2608,6 +2671,13 @@ def cmd_submit(args):
     else:
         doc = build_submission(HX, HZ, args)
         print("  verifying (CSS / k / weight / witnesses / locality)...", flush=True)
+    fam_err = _family_contradiction_error(
+        getattr(args, "slug", "") or f"{doc['n']}-{doc['k']}-{doc['distance']['d']}", doc
+    )
+    if fam_err:
+        print(f"\n{fam_err['message']}\n  {fam_err['hint']}")
+        res["error"] = fam_err
+        return 1
     res["stage"] = "verify"
     report = verify(doc, refute=True)
     for c in report["checks"]:
@@ -3151,6 +3221,13 @@ def validate_batch_flags(args):
         raise SystemExit(
             f"--family {args.family!r} is not a family tag submit accepts; allowed: {', '.join(FAMILY_CHOICES)}"
         )
+    if args.family and (getattr(args, "construction", "") or "").strip():
+        fam_err = _family_contradiction_error(
+            "submit-batch",
+            {"family": args.family, "provenance": {"construction": args.construction}},
+        )
+        if fam_err:
+            raise SystemExit(f"{fam_err['message']}\n  {fam_err['hint']}")
     model_error = _model_flag_error(args.model, batch=True)
     if model_error:
         raise SystemExit(model_error)
@@ -3174,7 +3251,7 @@ def shell_words(argv):
 
 BATCH_DROPPED = ("duplicate", "parameter-tie", "placeholder", "dominated")
 BATCH_OK = ("filed", "written", "dry-run") + BATCH_DROPPED
-_BATCH_REFUSAL_STAGES = ("verify", "frontier", "peer-audit", "revision", "structure")
+_BATCH_REFUSAL_STAGES = ("verify", "frontier", "peer-audit", "revision", "structure", "family")
 _BATCH_SUBMIT_KEYS = (
     "stage",
     "slug",
@@ -3827,6 +3904,15 @@ def cmd_submit_batch(args):
         row["fingerprint"] = ident.get("fingerprint")
         if isinstance(draft, dict):
             row["claimed"] = {"k": claim["k"], "d": claim["d"], "w": claim["w"]}
+        merged = _batch_args_for(args, path)
+        if merged.family:
+            fam_err = _family_contradiction_error(
+                os.path.basename(path),
+                {"family": merged.family, "provenance": {"construction": _effective_construction(merged, draft)}},
+            )
+            if fam_err:
+                row.update(status="refused", error=fam_err)
+                continue
         loaded.append((row, ident, claim, (HX, HZ)))
     say(
         f"submit-batch: {len(paths)} candidate(s), {len(loaded)} loaded"
