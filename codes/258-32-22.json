@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[258,32,22]] weight-10 cyclic GB, N=129",
  "code_type": "CSS",
  "n": 258,
@@ -3179,5 +3179,75 @@
   "model": "Claude Fable 5",
   "origin": "submission"
  },
- "family": "generalized-bicycle"
+ "family": "generalized-bicycle",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 22,
+    "confidence": "upper_bound",
+    "witness": [
+     59623,
+     59625,
+     59691,
+     59695,
+     59710,
+     59717,
+     59721,
+     59734,
+     59752,
+     59756,
+     59763,
+     59767,
+     59769,
+     59778,
+     59782,
+     59793,
+     59801,
+     59814,
+     59839,
+     59844,
+     59845,
+     59847
+    ]
+   },
+   "X": {
+    "value": 22,
+    "confidence": "upper_bound",
+    "witness": [
+     59670,
+     59671,
+     59706,
+     59709,
+     59737,
+     59742,
+     59743,
+     59756,
+     59766,
+     59776,
+     59792,
+     59797,
+     59798,
+     59815,
+     59818,
+     59820,
+     59829,
+     59830,
+     59838,
+     59844,
+     59851,
+     59854
+    ]
+   }
+  },
+  "rounds": 22,
+  "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 1-flag co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (13 CX layers, 15.0 TICKs/round, 645 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-07",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }
