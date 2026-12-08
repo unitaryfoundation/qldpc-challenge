@@ -1204,8 +1204,8 @@ def test_the_compatibility_sweep_shards_and_samples_a_stack_change(tmp_path):
     listed = [int(x) for x in shards.group(1).split(",")]
     assert listed == list(range(int(count.group(1)))), (listed, count.group(1))
     # the job runs on pull requests only, and its summary waits on every shard
-    assert "\n  compat-sweep:\n    if: github.event_name == 'pull_request'\n" in text
-    summary = "\n  compat-summary:\n    needs: compat-sweep\n    if: always() && github.event_name == 'pull_request'\n"
+    assert "\n  compat-sweep:\n    needs: detect\n    if: github.event_name == 'pull_request' && needs.detect.outputs.closure_changed == 'true'\n" in text
+    summary = "\n  compat-summary:\n    needs: [detect, compat-sweep]\n    if: always() && github.event_name == 'pull_request'\n"
     assert summary in text
 
 
@@ -1225,7 +1225,8 @@ def test_the_closure_covers_the_stack_and_the_manifest():
 
     uncovered = sorted(rel for rel in set(VA.CIRCUIT_STACK) | pinned if not covered(rel))
     assert not uncovered, f"CLOSURE in verify.yml does not cover {uncovered}"
-    assert text.count("...HEAD -- $CLOSURE; then") == 2, "both jobs diff the closure the same way"
+    # detect decides for the fan-out jobs, and verify and compat-sweep make the same diff themselves
+    assert text.count("...HEAD -- $CLOSURE; then") == 3, "every job that diffs the closure does it the same way"
 
 
 PINNED_SAMPLE = ["s04-1-1", "s05-1-1", "s11-1-1"]
