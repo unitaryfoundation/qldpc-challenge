@@ -9082,7 +9082,6 @@
   ],
   "date": "2026-12-02",
   "origin": "submission",
-  "model": "Gemini 4 Neon, GPT-6 Astra",
   "construction": "4-corner 45-degree staircase-clipped split-boundary planar CSS surface code on 25x48 Z^2 lattice (split_x=12, depth=2 period-4 staircase clip on all 4 corners), w=4, rho=1, r=sqrt(2), n=984, k=114, d=4; building on the split-boundary planar surface-code progression of @vaibhav-baj (codes/957-105-4.json) and @bargainlandz-code (codes/982-113-4.json).",
   "references": [
    "arXiv:quant-ph/9707021",
