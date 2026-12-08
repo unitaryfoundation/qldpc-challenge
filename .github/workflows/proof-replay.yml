@@ -48,7 +48,7 @@ env:
 
 jobs:
   subset:
-    if: github.event_name == 'pull_request'
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     # The per-PR subset is seconds; the cap is for a hang.
     timeout-minutes: 60
@@ -70,7 +70,7 @@ jobs:
       - name: replay a rotating subset
         run: uv run --frozen --extra certify python verify/replay_proofs.py --sample 12 --seed ${{ github.event.pull_request.number }}
   replay:
-    if: github.event_name != 'pull_request'
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (github.event_name != 'pull_request')
     runs-on: ubuntu-24.04
     # A 330-minute replay budget leaves a 30-minute margin under the runner cap.
     timeout-minutes: 360

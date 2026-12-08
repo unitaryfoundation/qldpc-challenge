@@ -91,6 +91,7 @@ jobs:
   # every output set to run the job, so their behaviour is unchanged. Every
   # output fails closed: a diff that cannot be computed means "needed".
   detect:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -148,7 +149,7 @@ jobs:
   # main and on PRs failed before any entry was checked.
   ris-compile:
     needs: detect
-    if: needs.detect.outputs.ris_changed == 'true'
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (needs.detect.outputs.ris_changed == 'true')
     concurrency:
       group: verify-ris-compile-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -187,6 +188,7 @@ jobs:
         run: nvcc -O3 -arch=sm_75 -c verify/ris_gpu.cu -o /dev/null
 
   verify:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     concurrency:
       group: verify-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -947,7 +949,7 @@ jobs:
   # and verify/test_workflow_paths.py read this job back.
   self-tests:
     needs: detect
-    if: needs.detect.outputs.data_only != 'true'
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (needs.detect.outputs.data_only != 'true')
     concurrency:
       group: verify-self-tests-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -1032,7 +1034,7 @@ jobs:
   # pull request (cli/merge_eligible_prs.py lists it).
   self-tests-summary:
     needs: [detect, self-tests]
-    if: always()
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always())
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -1079,7 +1081,7 @@ jobs:
   # conditions and this script back.
   compat-sweep:
     needs: detect
-    if: github.event_name == 'pull_request' && needs.detect.outputs.closure_changed == 'true'
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (github.event_name == 'pull_request' && needs.detect.outputs.closure_changed == 'true')
     concurrency:
       group: verify-compat-sweep-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: true
@@ -1148,7 +1150,7 @@ jobs:
   # shard completed clean, and it is the name to require of a pull request.
   compat-summary:
     needs: [detect, compat-sweep]
-    if: always() && github.event_name == 'pull_request'
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

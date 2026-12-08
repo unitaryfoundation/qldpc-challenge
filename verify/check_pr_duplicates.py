@@ -128,7 +128,8 @@ def fetch_heads(root, numbers):
     """Fetch refs/pull/<n>/head of each PR into the checkout at `root`."""
     if numbers:
         specs = [f"+refs/pull/{n}/head:{_REF_PREFIX}{n}" for n in numbers]
-        _run(["git", "fetch", "--quiet", "--no-tags", "origin", *specs], cwd=root)
+        # depth 1: only the head commit and its trees are needed to read a document
+        _run(["git", "fetch", "--quiet", "--no-tags", "--depth=1", "origin", *specs], cwd=root)
 
 
 def drop_heads(root, numbers):
@@ -227,10 +228,13 @@ def main(argv=None):
         print("no board entry added or changed; nothing to compare")
         return 0
     mine = {}
+    sizes = set()  # the (n, k) of this PR's entries; only same-(n, k) entries can collide
     for path in changed:
         try:
             with open(os.path.join(args.root, path), encoding="utf-8") as f:
-                mine[path] = identities(json.load(f))
+                doc = json.load(f)
+            mine[path] = identities(doc)
+            sizes.add((doc.get("n"), doc.get("k")))
         except Exception as e:  # verify_all reports the entry's own defects
             print(f"note: {path} has no identity to compare ({type(e).__name__}: {e})")
     if not any(fps or sigs for fps, sigs in mine.values()):
@@ -267,13 +271,27 @@ def main(argv=None):
         )
         return 0
     others = []
+    skipped = 0
     try:
         for number in sorted(files):
             for path in files[number]:
                 try:
-                    others.append((number, path, identities(pr_doc(args.root, number, path))))
+                    doc = pr_doc(args.root, number, path)
                 except Exception as e:
                     print(f"note: #{number} {path} has no identity to compare ({type(e).__name__}: {e})")
+                    continue
+                # Identities carry n and k, so an entry of another (n, k) cannot
+                # collide with this PR's. The (n, k) comes from the document, not
+                # the file name, so a misnamed file is still compared.
+                if (doc.get("n"), doc.get("k")) not in sizes:
+                    skipped += 1
+                    continue
+                try:
+                    others.append((number, path, identities(doc)))
+                except Exception as e:
+                    print(f"note: #{number} {path} has no identity to compare ({type(e).__name__}: {e})")
+        if skipped:
+            print(f"{skipped} entr{'y' if skipped == 1 else 'ies'} of other open PR(s) skipped: different (n, k)")
     finally:
         drop_heads(args.root, sorted(files))
 

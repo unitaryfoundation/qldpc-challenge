@@ -348,32 +348,32 @@
     "value": 4,
     "confidence": "upper_bound",
     "witness": [
-     3097,
-     3107,
-     3368,
-     3894
+     3402,
+     3403,
+     3409,
+     3418
     ]
    },
    "Z": {
     "value": 4,
     "confidence": "upper_bound",
     "witness": [
-     150,
-     155,
-     576,
-     2429
+     3396,
+     3399,
+     3406,
+     3414
     ]
    }
   },
   "rounds": 4,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=3 per check, 7 data CX slots per round, X-check term slots [6, 3, 5, 4, 2, 1], Z-check term slots [0, 3, 2, 1, 5, 4] over terms A_0..A_1, B_0..B_3); verified against stim 1.16.0; RIS DEM search found nothing lighter than the claimed d_circ (generator: seed 0xC18C, 12 s per basis; independent re-check: seeds 0x5EED01 and 0x5EED02 at 1.5x the gate's trial budget, 180 s cap per basis)",
+  "notes": "Shared SAT-scheduled orb-cat-mixft0(P=8,s=0) extraction circuit identical in memory_x.stim and memory_z.stim (8 layers/round, 34 total layers over 4 rounds, 48 qubits; replaces 17 layers/round, 120 qubits at d_circ=4/4); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-10-30",
-   "method": "Johnson-coil flagged interleaved two-block extraction (max_flags=3 per check, 7 data CX slots per round, X-check term slots [6, 3, 5, 4, 2, 1], Z-check term slots [0, 3, 2, 1, 5, 4] over terms A_0..A_1, B_0..B_3)"
+   "date": "2026-12-08",
+   "method": "Shared interleaved SAT / pipelined / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
