@@ -76,16 +76,12 @@ on:
     - cron: "0 8 * * 1"
   workflow_dispatch: {}
 
-# Superseded runs of the `verify` job queue rather than cancel (issue #2615).
-# Cancelling `verify` threw away a gate that was about to come back clean
-# whenever a push touched only a note or the PR body, and the replacement run
-# paid the whole search again from a fresh seed, which the search cache cannot
-# help with because a clean result is never stored. The `verify` job instead
-# exits early below when nothing the gate reads has changed since a run that
-# already passed on these bytes (a re-push of identical gated bytes after the
-# earlier run completed). Cheap / pure-delay jobs (`ris-compile`, `self-tests`,
-# `compat-sweep`) use job-level `cancel-in-progress: true` on pull_request
-# events so superseded runs do not queue behind stale shards (issue #7800).
+# On pull_request events, superseded runs of every job (`ris-compile`, `verify`,
+# `self-tests`, `compat-sweep`) cancel in-progress so obsolete pushes do not
+# keep billing full runs (issue #7800, issue #8613). Pushes to main, scheduled
+# runs, and manual dispatches keep `cancel-in-progress: false`. The `verify` job
+# still exits early below when nothing the gate reads has changed since an
+# earlier run that already passed on these bytes (issue #2615).
 
 jobs:
   # Compile-only coverage for the optional CUDA accelerator.  This deliberately
@@ -141,7 +137,7 @@ jobs:
   verify:
     concurrency:
       group: verify-${{ github.event.pull_request.number || github.ref }}
-      cancel-in-progress: false
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     # 90 min fast-pass cap (gate_changed.FAST_SECONDS) + ~30 min of fixed steps
     # + margin. Hitting this means a hang or a bug, not a large code.
