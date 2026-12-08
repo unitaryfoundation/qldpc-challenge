@@ -2582,7 +2582,7 @@
   ],
   "date": "2026-12-02",
   "origin": "submission",
-  "model": "Human-first approach with GPT / Gemini (closed models)",
+  "model": "Gemini 4 Neon, GPT-6 Astra",
   "construction": "Irregular 5x12 pair-partition CPM CSS code (Okada-Kasai arXiv:2607.14091; 5x12 base template by @MicheldeMessieres, PR #4045, codes/996-166-32.json; pairing by @jacksongquera, PR #4102, codes/972-166-34.json) at cyclic lift P=17, H^1 coeffs=[6, 10, 11, 13, 16, 6], n=204, k=34, w=8; unit triangular-lattice bilayer layout (layers=2, r=6.9283).",
   "references": [
    "arXiv:2607.14091"
