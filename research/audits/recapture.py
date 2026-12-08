@@ -11,12 +11,19 @@ side, per weight class that has captures.
 Two forms of input. The raw records are one JSON line per entry per run and
 weigh about 13 MB per sweep of the board's records (measured on a 40-entry
 sample, 2026-10-17), so they are kept as workflow artifacts and not committed.
-What the repository keeps is the incidence table, ``incidence.json`` in this
-directory: per entry, side, battery, and weight, how many runs each logical
-was found in, plus the runs, trials, and seeds behind it. ``fold`` adds a
-sweep's records to the table (the same run folded twice counts once), and the
-census reads the table; ``census(records)`` on raw records is the same
-computation through a throwaway table.
+What is kept is the incidence table: per entry, side, battery, and weight, how
+many runs each logical was found in, plus the runs, trials, and seeds behind
+it. ``fold`` adds a sweep's records to the table (the same run folded twice
+counts once), and the census reads the table; ``census(records)`` on raw
+records is the same computation through a throwaway table.
+
+The table is not on ``main``. As one JSON file it reached 99.7 MB in eight
+weeks, against GitHub's limit of 100 MiB a file. It is now one plain JSON file
+per entry, plus ``_table.json`` for the totals, on the ``recapture-data``
+branch, which each sweep adds a commit to. Nothing is compressed, so every
+change can be read and diffed. A censored class keeps only the floor on its
+count, since no estimate is ever made for it. ``pull`` fetches the table and
+``push`` publishes it.
 
 For each weight class with captures the census reports ``S_obs`` (distinct
 logicals seen), ``f1`` (seen in exactly one run), ``f2`` (seen in exactly
@@ -56,12 +63,15 @@ a decision for after the calibration above has held up on more than one
 small code.
 
 Usage:
+  uv run python research/audits/recapture.py pull [--remote R]
   uv run python research/audits/recapture.py report [--table T] [--slug S ...] [--unit op|cls] [--json OUT]
   uv run python research/audits/recapture.py report RECORDS ... [--unit op|cls] [--json OUT]
-  uv run python research/audits/recapture.py fold --table T RECORDS ...
+  uv run python research/audits/recapture.py fold [--table T] RECORDS ...
+  uv run python research/audits/recapture.py push [--remote R]
 
 RECORDS are ``.jsonl`` or ``.jsonl.gz`` files; T defaults to
-``research/audits/recapture/incidence.json``.
+``research/audits/recapture/``, which git ignores. T is a directory, or a
+single ``.json`` file.
 """
 
 import argparse
@@ -70,12 +80,18 @@ import gzip
 import json
 import math
 import os
+import subprocess
 import sys
+import tempfile
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DEFAULT_TABLE = os.path.join(ROOT, "research", "audits", "recapture", "incidence.json")
-TABLE_VERSION = 1
+DEFAULT_TABLE = os.path.join(ROOT, "research", "audits", "recapture")
+TABLE_VERSION = 2
+# the branch that holds the published table, and where version 1 lived on main
+DATA_BRANCH = "recapture-data"
+META_FILE = "_table.json"
+V1_PATH = "research/audits/recapture/incidence.json"
 UNITS = ("op", "cls")
 Z95 = 1.959964
 # Mean number of runs each observed logical was found in, below which the
@@ -131,26 +147,136 @@ def new_table():
     return {"table_version": TABLE_VERSION, "updated": None, "folded_records": 0, "entries": {}}
 
 
+def _classes(table):
+    for sides in table["entries"].values():
+        for batteries in sides.values():
+            for st in batteries.values():
+                yield from st["classes"].values()
+
+
+def _censor(cls):
+    """Mark ``cls`` censored: keep the floor on each unit's count and drop the ids."""
+    cls["censored"] = True
+    floor = cls.setdefault("floor", {unit: 0 for unit in UNITS})
+    for unit in UNITS:
+        floor[unit] = max(floor[unit], len(cls[unit]))
+        cls[unit] = {}
+
+
+def _read_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _write_json(doc, path):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(doc, f, indent=1, sort_keys=True)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
 def load_table(path):
-    """Return the table at ``path``, or a new one when there is none yet."""
+    """Return the table at ``path``, or a new one when there is none yet.
+
+    ``path`` is a directory of one file per entry, or a single ``.json`` file.
+    A version 1 table is converted as it is read.
+    """
+    single = path.endswith(".json")
     try:
-        with open(path, encoding="utf-8") as f:
-            table = json.load(f)
+        table = _read_json(path if single else os.path.join(path, META_FILE))
     except FileNotFoundError:
         return new_table()
-    if table.get("table_version") != TABLE_VERSION:
-        raise ValueError(f"{path}: table_version {table.get('table_version')!r}, want {TABLE_VERSION}")
+    if not single:
+        names = sorted(f for f in os.listdir(path) if f.endswith(".json") and f != META_FILE)
+        table["entries"] = {f[:-5]: _read_json(os.path.join(path, f)) for f in names}
+    version = table.get("table_version")
+    if version == 1:
+        for cls in _classes(table):
+            if cls["censored"]:
+                _censor(cls)
+        table["table_version"] = TABLE_VERSION
+    elif version != TABLE_VERSION:
+        raise ValueError(f"{path}: table_version {version!r}, want {TABLE_VERSION}")
     return table
 
 
 def save_table(table, path):
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(table, f, indent=1, sort_keys=True)
-        f.write("\n")
-    os.replace(tmp, path)
+    """Write ``table`` to ``path``, a directory or a single ``.json`` file."""
+    if path.endswith(".json"):
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        _write_json(table, path)
+        return path
+    os.makedirs(path, exist_ok=True)
+    for slug, sides in table["entries"].items():
+        _write_json(sides, os.path.join(path, f"{slug}.json"))
+    _write_json({k: v for k, v in table.items() if k != "entries"}, os.path.join(path, META_FILE))
     return path
+
+
+# -- publishing ------------------------------------------------------------------
+
+
+def _git(repo, *args, index=None):
+    env = {**os.environ, "GIT_INDEX_FILE": index} if index else None
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, check=True, env=env).stdout
+
+
+def pull(path, remote="origin", seed=None, repo=ROOT):
+    """Write the published table to ``path`` and remember which commit it came from.
+
+    A remote that cannot be read raises, so a failed fetch never reads as an
+    empty table. ``seed`` is a commit that still holds the version 1 file; it
+    is used only while the data branch does not exist.
+    """
+    path = os.path.abspath(path)
+    ref = f"refs/heads/{DATA_BRANCH}"
+    listed = _git(repo, "ls-remote", remote, ref).decode().split()
+    if not listed and not seed:
+        raise ValueError(f"{remote} has no {DATA_BRANCH} branch and no seed commit was given")
+    os.makedirs(path, exist_ok=True)
+    for name in os.listdir(path):
+        if name.endswith(".json"):
+            os.remove(os.path.join(path, name))
+    with tempfile.TemporaryDirectory() as tmp:
+        if listed:
+            base = listed[0]
+            _git(repo, "fetch", "--no-tags", remote, ref)
+            index = os.path.join(tmp, "index")
+            _git(repo, "read-tree", base, index=index)
+            _git(repo, f"--work-tree={path}", "checkout-index", "--all", "--force", index=index)
+        else:
+            base = ""
+            try:
+                _git(repo, "cat-file", "-e", f"{seed}^{{commit}}")
+            except subprocess.CalledProcessError:
+                _git(repo, "fetch", "--no-tags", "--depth", "1", remote, seed)
+            v1 = os.path.join(tmp, "v1.json")
+            with open(v1, "wb") as f:
+                f.write(_git(repo, "cat-file", "blob", f"{seed}:{V1_PATH}"))
+            save_table(load_table(v1), path)
+    with open(path + ".base", "w", encoding="utf-8") as f:
+        f.write(base)
+    return base
+
+
+def push(path, remote="origin", repo=ROOT):
+    """Add a commit holding the table at ``path`` to the data branch.
+
+    The commit follows the one ``pull`` read and the push is never forced, so
+    a table published in between is refused rather than overwritten.
+    """
+    path = os.path.abspath(path)
+    with open(path + ".base", encoding="utf-8") as f:
+        base = f.read().strip()
+    with tempfile.TemporaryDirectory() as tmp:
+        index = os.path.join(tmp, "index")
+        _git(repo, f"--work-tree={path}", "add", "--all", "--force", ".", index=index)
+        tree = _git(repo, "write-tree", index=index).decode().strip()
+    parent = ["-p", base] if base else []
+    commit = _git(repo, "commit-tree", tree, *parent, "-m", "Recapture incidence table").decode().strip()
+    _git(repo, "push", remote, f"{commit}:refs/heads/{DATA_BRANCH}")
+    return commit
 
 
 def _run_key(rec):
@@ -200,8 +326,9 @@ def fold(table, records):
             for w, found in per_w.items():
                 cls = st["classes"].setdefault(str(w), {"runs_with": 0, "censored": False, "op": {}, "cls": {}})
                 cls["runs_with"] += 1
-                if block.get("overflow"):
-                    cls["censored"] = True
+                censor = bool(block.get("overflow"))
+                if cls["censored"]:
+                    continue  # no ids are kept; the floor stays as it was when censored
                 for unit in UNITS:
                     counts = cls[unit]
                     for i in found[unit]:
@@ -210,7 +337,9 @@ def fold(table, records):
                         elif len(counts) < MAX_IDS:
                             counts[i] = 1
                         else:
-                            cls["censored"] = True
+                            censor = True
+                if censor:
+                    _censor(cls)
         if new_run:
             added += 1
     table["folded_records"] += added
@@ -296,19 +425,21 @@ def census_from_table(table, *, unit="op", min_runs=2, slugs=None):
                     for w_key in sorted(st["classes"], key=int):
                         cls = st["classes"][w_key]
                         counts = list(cls[unit].values())
-                        s_obs = len(counts)
+                        s_obs = cls["floor"][unit] if cls["censored"] else len(counts)
                         if s_obs == 0:
                             continue
                         f1 = sum(1 for c in counts if c == 1)
                         f2 = sum(1 for c in counts if c == 2)
                         incidences = sum(counts)
                         mean_inc = incidences / s_obs
+                        if cls["censored"]:
+                            f1 = f2 = incidences = mean_inc = None
                         row = {
                             "S_obs": s_obs,
                             "f1": f1,
                             "f2": f2,
                             "incidences": incidences,
-                            "mean_incidence": round(mean_inc, 2),
+                            "mean_incidence": None if mean_inc is None else round(mean_inc, 2),
                             "runs_with_captures": cls["runs_with"],
                             "censored": bool(cls["censored"]),
                             "calibrated": False,
@@ -360,8 +491,7 @@ def render(result, unit="op"):
                         censored = True
                         lines.append(
                             f"| `{slug}` | {side} | {key} | {st['runs']} | {w} | >= {c['S_obs']} "
-                            f"(censored) | {c['f1']} | {c['f2']} | {c['mean_incidence']} | "
-                            "withheld | | |"
+                            "(censored) | | | | withheld | | |"
                         )
                         continue
                     ci = f"[{c['ci95'][0]}, {c['ci95'][1]}]"
@@ -408,7 +538,25 @@ def main(argv=None):
     fo = sub.add_parser("fold", help="add raw record files to the table")
     fo.add_argument("records", nargs="+", help="raw record files (.jsonl or .jsonl.gz)")
     fo.add_argument("--table", default=DEFAULT_TABLE, help="the incidence table (default: %(default)s)")
+    for name, text in (("pull", "fetch the published table"), ("push", "publish the table")):
+        p = sub.add_parser(name, help=text)
+        p.add_argument("--table", default=DEFAULT_TABLE, help="the incidence table (default: %(default)s)")
+        p.add_argument("--remote", default="origin", help="remote of the data branch (default: %(default)s)")
+        if name == "pull":
+            p.add_argument("--seed", help="commit holding the version 1 table, used while the branch does not exist")
     args = ap.parse_args(argv)
+
+    if args.cmd in ("pull", "push"):
+        try:
+            if args.cmd == "pull":
+                base = pull(args.table, args.remote, args.seed)
+                print(f"wrote {args.table} from {base[:12] or 'the seed commit'}")
+            else:
+                print(f"published {push(args.table, args.remote)[:12]} to {DATA_BRANCH}")
+        except subprocess.CalledProcessError as e:
+            print(e.stderr.decode(errors="replace").strip(), file=sys.stderr)
+            return 1
+        return 0
 
     if args.cmd == "fold":
         table = load_table(args.table)
