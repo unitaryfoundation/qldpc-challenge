@@ -32,6 +32,13 @@ import os
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def _support(check):
+    """Qubits one check acts on: a CSS row, or a stabilizer ``{"X", "Z"}`` generator."""
+    if isinstance(check, dict):
+        return len(set(check.get("X", ())) | set(check.get("Z", ())))  # a Y counts once (TRACKS.md)
+    return len(check)
+
+
 def load_board(root=None):
     """``[(n, k, d, w, code_type, name)]`` for every entry in ``codes/``."""
     root = root or _ROOT
@@ -48,7 +55,7 @@ def load_board(root=None):
                 (v.get("value") for v in dist.values() if isinstance(v, dict) and v.get("value")), default=None
             )
         checks = doc.get("checks") or {}
-        w = max((len(s) for arr in checks.values() for s in arr), default=0)
+        w = max((_support(s) for arr in checks.values() for s in arr), default=0)
         if n is None or k is None or dist is None:
             continue
         out.append((int(n), int(k), int(dist), int(w), doc.get("code_type", "CSS"), doc.get("name", "")))
