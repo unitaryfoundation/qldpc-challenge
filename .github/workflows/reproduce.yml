@@ -32,6 +32,7 @@ concurrency:
 
 jobs:
   reproduce:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:

@@ -40,12 +40,55 @@ env:
 
 jobs:
   replay:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     runs-on: ubuntu-24.04
     # per-certificate cap is --timeout below; this is for a hang
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # the pull-request diff needs the base commit; blobs stay lazy
+          fetch-depth: 0
+          filter: blob:none
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      - name: choose what to replay
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          SLUGS: ${{ github.event.inputs.slugs }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          emit() { echo "run=$1" >> "$GITHUB_OUTPUT"; echo "args=$2" >> "$GITHUB_OUTPUT"; }
+          valid() { case "$1" in *[!A-Za-z0-9._-]*|"") echo "invalid slug: $1"; exit 1;; esac; }
+          if [ -n "$SLUGS" ]; then
+            for s in $SLUGS; do valid "$s"; done
+            emit true "$SLUGS"; exit 0
+          fi
+          if [ "$EVENT" != "pull_request" ]; then
+            emit true "--all"; exit 0
+          fi
+          # A replayer or workflow change re-runs everything. A diff that cannot be
+          # computed also falls back to everything (git exits non-zero).
+          if ! git diff --quiet "$BASE"...HEAD -- verify/replay_formal.py .github/workflows/formal-replay.yml; then
+            emit true "--all"; exit 0
+          fi
+          slugs=""
+          for f in $(git diff --name-only --diff-filter=AMR "$BASE"...HEAD -- 'certs/*.json'); do
+            [ -f "$f" ] || continue
+            name=$(basename "$f" .json)
+            valid "$name"
+            if python3 -c 'import json, sys; sys.exit(0 if (json.load(open(sys.argv[1])).get("verification") or {}).get("level") == "formal" else 1)' "$f"; then
+              slugs="$slugs $name"
+            fi
+          done
+          if [ -z "$slugs" ]; then
+            echo "no changed formal certificate in this pull request; nothing to replay"
+            emit false ""
+          else
+            echo "replaying changed formal certificate(s):$slugs"
+            emit true "${slugs# }"
+          fi
       - name: skip when there is nothing at the formal tier
         id: have
         run: |
@@ -58,7 +101,7 @@ jobs:
           echo "count=$n" >> "$GITHUB_OUTPUT"
           echo "$n formal certificate(s)"
       - name: install elan and git-lfs
-        if: steps.have.outputs.count != '0'
+        if: steps.have.outputs.count != '0' && steps.select.outputs.run == 'true'
         run: |
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq git-lfs >/dev/null
@@ -66,33 +109,23 @@ jobs:
           curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /tmp
           /tmp/elan-init -y --default-toolchain none >/dev/null
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: replay every recorded recipe
-        if: steps.have.outputs.count != '0'
+      - name: replay the chosen recipes
+        if: steps.have.outputs.count != '0' && steps.select.outputs.run == 'true'
         id: replay
         continue-on-error: true
         env:
-          SLUGS: ${{ github.event.inputs.slugs }}
+          ARGS: ${{ steps.select.outputs.args }}
         run: |
-          if [ -n "$SLUGS" ]; then
-            for s in $SLUGS; do
-              case "$s" in *[!A-Za-z0-9._-]*) echo "invalid slug: $s"; exit 1;; esac
-            done
-          fi
-          uv run --frozen python verify/replay_formal.py --all --timeout 2400 --json formal-replay.json \
-            ${SLUGS} | tee formal-replay.txt
+          uv run --frozen python verify/replay_formal.py $ARGS --timeout 2400 --json formal-replay.json \
+            | tee formal-replay.txt
       - name: advisory replay at the repository's current default branch
-        if: steps.have.outputs.count != '0' && github.event_name != 'pull_request'
+        if: steps.have.outputs.count != '0' && steps.select.outputs.run == 'true' && github.event_name != 'pull_request'
         continue-on-error: true
         env:
-          SLUGS: ${{ github.event.inputs.slugs }}
+          ARGS: ${{ steps.select.outputs.args }}
         run: |
-          if [ -n "$SLUGS" ]; then
-            for s in $SLUGS; do
-              case "$s" in *[!A-Za-z0-9._-]*) echo "invalid slug: $s"; exit 1;; esac
-            done
-          fi
-          uv run --frozen python verify/replay_formal.py --all --head --timeout 2400 --json formal-replay-head.json \
-            ${SLUGS} | tee formal-replay-head.txt
+          uv run --frozen python verify/replay_formal.py $ARGS --head --timeout 2400 --json formal-replay-head.json \
+            | tee formal-replay-head.txt
       - name: report to the tracking issue
         if: steps.have.outputs.count != '0' && github.event_name != 'pull_request'
         env:
@@ -155,7 +188,7 @@ jobs:
           } > comment.md
           gh issue comment "$TRACKING_ISSUE" --body-file comment.md
       - name: fail the run if a recipe did not replay
-        if: steps.have.outputs.count != '0' && steps.replay.outcome != 'success'
+        if: steps.have.outputs.count != '0' && steps.select.outputs.run == 'true' && steps.replay.outcome != 'success'
         run: |
           echo "at least one formal certificate did not replay; see formal-replay.txt above"
           exit 1
