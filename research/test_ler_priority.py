@@ -127,3 +127,11 @@ def test_ticks_per_round_handles_missing_files_and_bad_rounds(tmp_path):
     assert LP.ticks_per_round(str(f), 3) == 3.0
     assert LP.ticks_per_round(str(f), 0) is None
     assert LP.ticks_per_round(str(f), None) is None
+
+
+def test_ticks_per_round_expands_repeat_blocks(tmp_path):
+    unrolled = tmp_path / "unrolled.stim"
+    folded = tmp_path / "folded.stim"
+    unrolled.write_text("R 0 1\n" + "TICK\nH 0\nTICK\nCX 0 1\n" * 6 + "TICK\nM 0 1\n")
+    folded.write_text("R 0 1\nREPEAT 6 {\n    TICK\n    H 0\n    TICK\n    CX 0 1\n}\nTICK\nM 0 1\n")
+    assert LP.ticks_per_round(str(folded), 6) == LP.ticks_per_round(str(unrolled), 6) == 2.2
