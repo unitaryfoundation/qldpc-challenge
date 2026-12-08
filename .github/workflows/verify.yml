@@ -435,12 +435,12 @@ jobs:
         #
         # The base branch's copy of the checker, run against the submitted
         # tree: a PR that edits this file and re-pins the manifest must not be
-        # judged by its own weakened copy. That is the rule prose.yml and the
+        # judged by its own weakened copy. That is the rule pr-checks.yml and the
         # scope check above already follow; check_certs.py still runs the
         # submitted copy, which this deliberately does not repeat.
         #
         # PRs that touch only prose do not reach this workflow at all (the
-        # paths filter in `on:` skips *.md), so prose.yml runs the same sweep
+        # paths filter in `on:` skips *.md), so pr-checks.yml runs the same sweep
         # from its own trusted checkout; this one covers push and schedule.
         run: |
           if [ -f verify/check_tree_consistency.py ]; then
