@@ -1,0 +1,41 @@
+{
+ "name": "[[252,36,12]] CSS code (252-36-12)",
+ "d": 12,
+ "d_exact": true,
+ "d_lower": 12,
+ "solver": "Lean 4 v4.36.0 pure kernel (CampaignQldpcW6.Cert252Top1Exact.cert252Top1_exact_css_certificate) + QEC-pages/dist-m4ri v0.17.5 (commit 012e294, method=2 connected-cluster, zero symmetry, no dmax hint) + independent sym=0 C++23 B&B json_exact_certify512 --no-sym",
+ "symmetry": false,
+ "logical_classes": 36,
+ "encoding": "Connected-cluster exact search (dist-m4ri method=2, zero symmetry, no dmax hint) cross-checked independently.",
+ "sides": {
+  "X": {
+   "value": 12,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.087,
+   "proved_min": 12,
+   "note": "No nontrivial X-logical of weight <= 11: dist-m4ri method=2 returned exact dmin=dmax=12 in 0.0870s without symmetry."
+  },
+  "Z": {
+   "value": 12,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.072,
+   "proved_min": 12,
+   "note": "No nontrivial Z-logical of weight <= 11: dist-m4ri method=2 returned exact dmin=dmax=12 in 0.0720s without symmetry."
+  }
+ },
+ "verification": {
+  "level": "formal",
+  "checker": "Lean 4 v4.36.0 pure kernel (zero native_decide/bv_decide; strictly propext, Classical.choice, Quot.sound) + leanchecker -v",
+  "checks_sha256": "3fa51eb1854be2f71b8bae45e22e8d2f41c814cd9aa7f018e6f1228ee54bc7c0",
+  "replay": {
+   "repo": "https://github.com/Ajwebdevs/qldpc-w6-formal-frontier",
+   "commit": "4a02e8103e549179e3c97b0f94138f6b488f7136",
+   "theorem": "CampaignQldpcW6.Cert252Top1Exact.cert252Top1_exact_css_certificate",
+   "toolchain": "leanprover/lean4:v4.36.0",
+   "build": "python3 scripts/check_binding.py && lake build CampaignQldpcW6.AuditGate && python3 scripts/replay_lean.py --modules CampaignQldpcW6.Cert252Top1Exact CampaignQldpcW6.AuditGate --workers 4"
+  },
+  "note": "Pure-kernel Lean 4 theorem CampaignQldpcW6.Cert252Top1Exact.cert252Top1_exact_css_certificate proves exact GF(2) ranks (k=36) and exact two-sided distance d_X=d_Z=12 with zero native_decide/bv_decide, bound via checks_sha256 and replayed by leanchecker -v."
+ }
+}
