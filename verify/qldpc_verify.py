@@ -87,9 +87,11 @@ try:
 
     with open(_SCHEMA_PATH) as _f:
         _SCHEMA = json.load(_f)
+    _VALIDATOR = jsonschema.Draft202012Validator(_SCHEMA)
 except Exception:
     jsonschema = None
     _SCHEMA = None
+    _VALIDATOR = None
 
 # minimal required structure, used when jsonschema is unavailable
 _REQUIRED = ["schema_version", "name", "code_type", "n", "k", "checks", "distance", "provenance"]
@@ -489,7 +491,6 @@ def _lc_restrict(row, component):
 def _lc_preserving_equations(g, pivots, n):
     nonpivots = [j for j in range(2 * n) if j not in set(pivots)]
     contributors = [[p for row, p in zip(g, pivots) if (row >> j) & 1] for j in nonpivots]
-    eqs = []
     for row in g:
         gp = []
         for i in range(n):
@@ -501,12 +502,11 @@ def _lc_preserving_equations(g, pivots, n):
             equation = gp[j]
             for p in used:
                 equation ^= gp[p]
-            eqs.append(equation)
-    return eqs
+            yield equation
 
 
-def _lc_solve(equations, width):
-    piv = {}
+def _lc_reduce(equations, width, piv=None):
+    piv = {} if piv is None else dict(piv)
     mask = (1 << width) - 1
     for value in equations:
         while value & mask:
@@ -517,12 +517,23 @@ def _lc_solve(equations, width):
             value ^= piv[p]
         else:
             if (value >> width) & 1:
-                return None, len(piv)
+                return None
+    return piv
+
+
+def _lc_backsub(piv, width):
     answer = 0
     for p in sorted(piv, reverse=True):
         rhs = ((piv[p] >> width) & 1) ^ ((piv[p] & answer).bit_count() & 1)
         answer |= rhs << p
-    return answer, len(piv)
+    return answer
+
+
+def _lc_solve(equations, width):
+    piv = _lc_reduce(equations, width)
+    if piv is None:
+        return None, 0
+    return _lc_backsub(piv, width), len(piv)
 
 
 def _lc_witness(a, b, c):
@@ -552,16 +563,23 @@ def _lc_act(rows, qs):
 
 
 def _lc_recognize(rows, n):
-    g, _ = _lc_rref(rows, 2 * n)
+    g, g_pivots = _lc_rref(rows, 2 * n)
     qs = [None] * n
-    for component in _lc_factors(g, n):
+    components = _lc_factors(g, n)
+    for component in components:
         size = len(component)
-        local, pivots = _lc_rref([_lc_restrict(row, component) for row in g], 2 * size)
-        equations = _lc_preserving_equations(local, pivots, size)
+        if size == n and component == list(range(n)):
+            local, pivots = g, g_pivots
+        else:
+            local, pivots = _lc_rref([_lc_restrict(row, component) for row in g], 2 * size)
+        base_piv = _lc_reduce(_lc_preserving_equations(local, pivots, size), 3 * size)
+        if base_piv is None:
+            return None
         answer = None
         for anchor in (1, 2):
-            answer, _ = _lc_solve(itertools.chain(equations, [1 << anchor]), 3 * size)
-            if answer is not None:
+            piv = _lc_reduce((1 << anchor,), 3 * size, piv=base_piv)
+            if piv is not None:
+                answer = _lc_backsub(piv, 3 * size)
                 break
         if answer is None:
             return None
@@ -750,11 +768,13 @@ def css_local_hadamard_images(doc, max_images=1024):
     return out, capped
 
 
-def css_fingerprint(HX, HZ):
+def css_fingerprint(HX, HZ, *, rref_x=None, rref_z=None):
     """Exact-duplicate fingerprint of a CSS code (see _verify_semantic)."""
     import hashlib
 
-    fp = gf2.rref(HX)[0].tobytes() + b"|" + gf2.rref(HZ)[0].tobytes()
+    rx_mat = gf2.rref(HX)[0] if rref_x is None else rref_x
+    rz_mat = gf2.rref(HZ)[0] if rref_z is None else rref_z
+    fp = rx_mat.tobytes() + b"|" + rz_mat.tobytes()
     return hashlib.sha256(fp).hexdigest()[:16]
 
 
@@ -1085,11 +1105,10 @@ def structure_errors(doc):
     """
     if not isinstance(doc, dict):
         return ["top-level value is not a JSON object"]
-    if jsonschema is not None and _SCHEMA is not None:
-        v = jsonschema.Draft202012Validator(_SCHEMA)
+    if _VALIDATOR is not None:
         errs = [
             f"{'/'.join(str(p) for p in e.path) or '<root>'}: {e.message}"
-            for e in sorted(v.iter_errors(doc), key=lambda e: list(e.path))
+            for e in sorted(_VALIDATOR.iter_errors(doc), key=lambda e: list(e.path))
         ]
     else:
         errs = [f"missing field: {k}" for k in _REQUIRED if k not in doc]
@@ -1148,7 +1167,7 @@ def _computed_k(doc):
     return n - gf2.rank(HX) - gf2.rank(HZ)
 
 
-def signature(doc):
+def signature(doc, *, computed_k=None):
     """Permutation-invariant fingerprint via Weisfeiler-Leman color refinement
     on the Tanner graph (qubits + X-checks + Z-checks). Two codes equal up to a
     qubit permutation must share this hash; differing hashes are provably
@@ -1195,7 +1214,8 @@ def signature(doc):
     # since WL refinement on a regular Tanner graph is close to trivial and the
     # claim was doing most of the separating.
     weights = sorted(collections.Counter(len(set(r)) for r in X + Z).items())
-    payload = json.dumps([n, _computed_k(doc), weights, cert])
+    k_val = _computed_k(doc) if computed_k is None else computed_k
+    payload = json.dumps([n, k_val, weights, cert])
     return {"hash": hashlib.sha256(payload.encode()).hexdigest()[:16], "n": n, "k": doc["k"], "d": doc["distance"]["d"]}
 
 
@@ -1289,7 +1309,7 @@ def _tanner_component_count(checks, n):
     return components
 
 
-def _stabilizer_block_count(HX, HZ, n):
+def _stabilizer_block_count(HX, HZ, n, *, rref_x=None, rref_z=None):
     """Count the disjoint qubit blocks the stabilizer GROUP splits into.
 
     ``_tanner_component_count`` looks at the submitted rows, so one linearly
@@ -1303,20 +1323,20 @@ def _stabilizer_block_count(HX, HZ, n):
     Returns (block_count, sorted block sizes, descending).
     """
     rows = []
-    for H in (HX, HZ):
-        R, _ = gf2.rref(H)
+    for H, pre in ((HX, rref_x), (HZ, rref_z)):
+        R = gf2.rref(H)[0] if pre is None else pre
         rows.extend([int(q) for q in np.nonzero(r)[0]] for r in np.asarray(R))
     return _block_count_from_rows(rows, n)
 
 
-def _symplectic_block_count(S, n):
+def _symplectic_block_count(S, n, *, rref_s=None):
     """Count the disjoint qubit blocks of a general stabilizer group.
 
     _stabilizer_block_count for S = (A | B): the RREF of the symplectic
     matrix is canonical for the stabilizer group, and a row's qubit support
     is the union of its X and Z halves.
     """
-    R, _ = gf2.rref(S)
+    R = gf2.rref(S)[0] if rref_s is None else rref_s
     R = np.asarray(R)
     rows = [[int(q) for q in np.nonzero(r[:n] | r[n:])[0]] for r in R]
     return _block_count_from_rows(rows, n)
@@ -1864,7 +1884,6 @@ def verify(doc, refute=False, seed=None, cert=None):
     if not in_range:
         return report
     try:
-        report["signature"] = signature(doc)
         return _verify_semantic(doc, report, record, refute, seed, cert)
     except Exception as e:  # never crash on a hostile submission
         record("verifier_ran", False, f"{type(e).__name__}: {e}")
@@ -1884,9 +1903,18 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
         A, B = stabilizer_matrices(doc)
         S = np.concatenate([A, B], axis=1)  # m x 2n, S = (A | B)
         HX = HZ = None
+        R_S, piv_S = gf2.rref(S)
+        rs = len(piv_S)
+        k_computed = n - rs
+        report["signature"] = signature(doc)
     else:
         HX = _matrix(doc["checks"]["X"], n)
         HZ = _matrix(doc["checks"]["Z"], n)
+        R_X, piv_X = gf2.rref(HX)
+        R_Z, piv_Z = gf2.rref(HZ)
+        rx, rz = len(piv_X), len(piv_Z)
+        k_computed = n - rx - rz
+        report["signature"] = signature(doc, computed_k=k_computed)
 
     # exact-duplicate fingerprint: the reduced row echelon forms pin the
     # stabilizer GROUP (invariant to row recombination/reordering, sensitive
@@ -1896,9 +1924,9 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
     import hashlib
 
     if stab:
-        report["fingerprint"] = hashlib.sha256(gf2.rref(S)[0].tobytes()).hexdigest()[:16]
+        report["fingerprint"] = hashlib.sha256(R_S.tobytes()).hexdigest()[:16]
     else:
-        report["fingerprint"] = css_fingerprint(HX, HZ)
+        report["fingerprint"] = css_fingerprint(HX, HZ, rref_x=R_X, rref_z=R_Z)
 
     # checks have distinct supports per row (no repeated qubit within a row
     #    would have been XORed away; flag any that collapsed). For a
@@ -1924,9 +1952,9 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
     # frozen by a weight-1 stabilizer hiding in the row space, has a connected
     # Tanner graph but is still not one code.
     if stab:
-        nblocks, block_sizes = _symplectic_block_count(S, n)
+        nblocks, block_sizes = _symplectic_block_count(S, n, rref_s=R_S)
     else:
-        nblocks, block_sizes = _stabilizer_block_count(HX, HZ, n)
+        nblocks, block_sizes = _stabilizer_block_count(HX, HZ, n, rref_x=R_X, rref_z=R_Z)
     shown = ", ".join(map(str, block_sizes[:6])) + (", ..." if nblocks > 6 else "")
     record(
         "stabilizer_group_connected",
@@ -1939,7 +1967,9 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
     #    which is exactly the CSS commutation of the doubled code
     #    H'_X = (A | B), H'_Z = (B | A) of arXiv:2609.30069, Sec. IV.A.
     if stab:
-        css = not bool(((A @ B.T + B @ A.T) % 2).any())
+        Af = A.astype(np.float64, copy=False)
+        Bf = B.astype(np.float64, copy=False)
+        css = not bool((np.rint(Af @ Bf.T + Bf @ Af.T).astype(np.int64) & 1).any())
         record("stabilizer_commutation", css, "A B^T + B A^T = 0 over GF(2) (every pair of generators commutes)")
         # A stabilizer submission must genuinely need the general format. If
         # every generator is pure X or pure Z the code is CSS, and typing it
@@ -1957,17 +1987,15 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
             f"{len(doc['checks']['S'])} generators mix X and Z",
         )
     else:
-        css = not bool(((HX @ HZ.T) % 2).any())
+        css = not bool(
+            (np.rint(HX.astype(np.float64, copy=False) @ HZ.astype(np.float64, copy=False).T).astype(np.int64) & 1).any()
+        )
         record("css_commutation", css, "H_X H_Z^T = 0 over GF(2)")
 
     # 4. logical dimension k
     if stab:
-        rs = gf2.rank(S)
-        k_computed = n - rs
         report["computed"].update(n=n, rank_S=rs, k=k_computed)
     else:
-        rx, rz = gf2.rank(HX), gf2.rank(HZ)
-        k_computed = n - rx - rz
         report["computed"].update(n=n, rank_HX=rx, rank_HZ=rz, k=k_computed)
     record("k_matches_claim", k_computed == doc["k"], f"computed k={k_computed}, claimed {doc['k']}")
     # A code must encode at least one logical qubit; k<=0 is degenerate (nothing
@@ -2005,7 +2033,7 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
         "trapping_sets": {"max_size": TS_MAX_SIZE, "candidate_cap": TS_MAX_CANDIDATES},
     }
     if not stab:
-        diag["row_space_intersection_dimension"] = css_row_space_intersection_dimension(HX, HZ, rx, rz)
+        diag["row_space_intersection_dimension"] = css_row_space_intersection_dimension(R_X, R_Z, rx, rz)
     diag_sides = (("S", supports),) if stab else (("X", doc["checks"]["X"]), ("Z", doc["checks"]["Z"]))
     for side, rows in diag_sides:
         g = tanner_girth(rows, n)
@@ -2137,14 +2165,15 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
             x, z = witness_pauli(sd["witness"], n)
             wt = pauli_weight(x, z)
             in_ker = symplectic_commutes(x, z, A, B)
-            nontrivial = not gf2.in_rowspace(np.concatenate([x, z]), S)
+            nontrivial = not gf2.in_rowspace_rref(np.concatenate([x, z]), R_S, piv_S)
             hamming = int(x.sum() + z.sum())
             extra = f", hamming={hamming} (Y factors: {hamming - wt})" if hamming != wt else ""
         else:
             v = _vec(sd["witness"], n)
             wt = int(v.sum())
             in_ker = gf2.commutes(v, opp_H)  # commutes with opposite checks
-            nontrivial = not gf2.in_rowspace(v, own_H)  # not a stabilizer product
+            own_R, own_piv = (R_X, piv_X) if side == "X" else (R_Z, piv_Z)
+            nontrivial = not gf2.in_rowspace_rref(v, own_R, own_piv)  # not a stabilizer product
             extra = ""
         good = (wt == sd["value"]) and in_ker and nontrivial
         record(
@@ -2308,14 +2337,17 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
         # widens what the gate recognises, never fails an entry.
         images, capped = css_local_hadamard_images(doc)
         if images:
+            def _css_image_fp(im):
+                if im["checks"]["X"] == doc["checks"]["Z"] and im["checks"]["Z"] == doc["checks"]["X"]:
+                    return css_fingerprint(HZ, HX, rref_x=R_Z, rref_z=R_X)
+                return css_fingerprint(_matrix(im["checks"]["X"], n), _matrix(im["checks"]["Z"], n))
+
             report["css_equivalent"] = {
                 "of": "css",
                 "images": len(images),
                 "enumeration_capped": capped,
-                "fingerprints": [
-                    css_fingerprint(_matrix(im["checks"]["X"], n), _matrix(im["checks"]["Z"], n)) for im in images
-                ],
-                "signatures": [signature(im)["hash"] for im in images],
+                "fingerprints": [_css_image_fp(im) for im in images],
+                "signatures": [signature(im, computed_k=k_computed)["hash"] for im in images],
             }
             record(
                 "local_hadamard_css_images",
@@ -2381,9 +2413,9 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
             side_found = "P"
         elif isinstance(wit, list):
             v = _vec(wit, n)
-            if gf2.commutes(v, HZ) and not gf2.in_rowspace(v, HX):
+            if gf2.commutes(v, HZ) and not gf2.in_rowspace_rref(v, R_X, piv_X):
                 side_found = "X"
-            elif gf2.commutes(v, HX) and not gf2.in_rowspace(v, HZ):
+            elif gf2.commutes(v, HX) and not gf2.in_rowspace_rref(v, R_Z, piv_Z):
                 side_found = "Z"
         refutation = {"side": side_found, "weight": int(d_found), "witness": wit}
     report["computed"]["sector_distances"] = sector_distances(doc, report["earned_distance"], refutation)
@@ -2642,27 +2674,40 @@ def identity_keys(doc):
     import hashlib
 
     n = doc["n"]
-    sig = signature(doc)
     if is_stabilizer(doc):
+        sig = signature(doc)
         A, B = stabilizer_matrices(doc)
         S = np.concatenate([A, B], axis=1)
-        fp = hashlib.sha256(gf2.rref(S)[0].tobytes()).hexdigest()[:16]
+        R_S, _ = gf2.rref(S)
+        fp = hashlib.sha256(R_S.tobytes()).hexdigest()[:16]
         images = []
         found = is_css_up_to_local_clifford(A, B)
         if found is not None and found[1]:
             images = clifford_css_images(doc, found[0])
+        k_val = None
     else:
         HX = _matrix(doc["checks"]["X"], n)
         HZ = _matrix(doc["checks"]["Z"], n)
-        fp = css_fingerprint(HX, HZ)
+        R_X, piv_X = gf2.rref(HX)
+        R_Z, piv_Z = gf2.rref(HZ)
+        k_val = n - len(piv_X) - len(piv_Z)
+        sig = signature(doc, computed_k=k_val)
+        fp = css_fingerprint(HX, HZ, rref_x=R_X, rref_z=R_Z)
         images, _capped = css_local_hadamard_images(doc)
     ceq = None
     if images:
+        def _img_fp(im):
+            if (
+                not is_stabilizer(doc)
+                and im["checks"]["X"] == doc["checks"]["Z"]
+                and im["checks"]["Z"] == doc["checks"]["X"]
+            ):
+                return css_fingerprint(HZ, HX, rref_x=R_Z, rref_z=R_X)
+            return css_fingerprint(_matrix(im["checks"]["X"], n), _matrix(im["checks"]["Z"], n))
+
         ceq = {
-            "fingerprints": [
-                css_fingerprint(_matrix(im["checks"]["X"], n), _matrix(im["checks"]["Z"], n)) for im in images
-            ],
-            "signatures": [signature(im)["hash"] for im in images],
+            "fingerprints": [_img_fp(im) for im in images],
+            "signatures": [signature(im, computed_k=k_val)["hash"] for im in images],
         }
     return {"fingerprint": fp, "signature": sig, "css_equivalent": ceq}
 

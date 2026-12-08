@@ -17,42 +17,57 @@ def rref(M):
     """Reduced row echelon form over GF(2). Returns (R, pivot_columns) where R
     holds only the nonzero reduced rows.
     """
-    A = _as_gf2(M).copy()
+    A = _as_gf2(M)
     if A.ndim != 2 or A.size == 0:
-        return A.reshape(0, A.shape[-1] if A.ndim == 2 else 0), []
+        return A.reshape(0, A.shape[-1] if A.ndim == 2 else 0).copy(), []
     rows, cols = A.shape
+    nbytes = (cols + 7) // 8
+    nwords = (cols + 63) // 64
+    packed = np.zeros((rows, nwords * 8), dtype=np.uint8)
+    packed[:, :nbytes] = np.packbits(A, axis=1, bitorder="little")
+    W = packed.view(np.uint64)
     r = 0
     pivots = []
     for c in range(cols):
         if r >= rows:
             break
-        sel = np.nonzero(A[r:, c])[0]
+        w = c >> 6
+        bit = np.uint64(1) << np.uint64(c & 63)
+        sel = np.nonzero(W[r:, w] & bit)[0]
         if sel.size == 0:
             continue
         i = r + int(sel[0])
         if i != r:
-            A[[r, i]] = A[[i, r]]
-        mask = A[:, c].astype(bool).copy()
+            W[[r, i]] = W[[i, r]]
+        mask = (W[:, w] & bit) != 0
         mask[r] = False
         if mask.any():
-            A[mask] ^= A[r]
+            W[mask] ^= W[r]
         pivots.append(c)
         r += 1
-    return A[:r], pivots
+    if r == 0:
+        return np.zeros((0, cols), dtype=np.int8), pivots
+    R = np.unpackbits(W[:r].view(np.uint8), axis=1, bitorder="little")[:, :cols]
+    return np.ascontiguousarray(R, dtype=np.int8), pivots
 
 
 def rank(M):
     return len(rref(M)[1])
 
 
-def in_rowspace(v, M):
-    """Is the vector v in the GF(2) rowspace of M?"""
-    R, piv = rref(M)
+def in_rowspace_rref(v, R, piv):
+    """Is the vector v in the GF(2) rowspace given precomputed (R, piv) = rref(M)?"""
     v = _as_gf2(v).copy()
     for i, c in enumerate(piv):
         if v[c]:
             v = (v ^ R[i]).astype(np.int8)
     return not bool(v.any())
+
+
+def in_rowspace(v, M):
+    """Is the vector v in the GF(2) rowspace of M?"""
+    R, piv = rref(M)
+    return in_rowspace_rref(v, R, piv)
 
 
 def commutes(v, H):
