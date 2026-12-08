@@ -21,9 +21,20 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def canonical(doc):
-    """Return the form the writers emit: indent 1, one key per line, trailing newline."""
-    return json.dumps(doc, indent=1) + "\n"
+_FLAT_NUM_LIST = re.compile(r"\[\n( +)(-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?(?:,\n\1-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)*)\n *\]")
+
+
+def _compact_num_lists(text):
+    """Collapse flat indented arrays of JSON numbers onto single lines."""
+    return _FLAT_NUM_LIST.sub(
+        lambda m: "[" + re.sub(r",\n +", ", ", m.group(2)) + "]",
+        text,
+    )
+
+
+def canonical(doc, *, ensure_ascii=True):
+    """Return the compact-row canonical board form: indent 1, one check/witness row per line, trailing newline."""
+    return _compact_num_lists(json.dumps(doc, indent=1, ensure_ascii=ensure_ascii)) + "\n"
 
 
 def changed_codes(base, root):
@@ -39,7 +50,7 @@ def changed_codes(base, root):
 
 
 def check_text(text):
-    """None when ``text`` is canonical, else a short reason.
+    """None when ``text`` is canonical (compact-row or legacy indent-1), else a short reason.
 
     The trailing newline is optional: the writers emit one, but many entries
     on the board predate that and the point here is the line structure.
@@ -49,14 +60,20 @@ def check_text(text):
     except json.JSONDecodeError as e:
         return f"not valid JSON ({e})"
     body = text[:-1] if text.endswith("\n") else text
-    if body in (json.dumps(doc, indent=1), json.dumps(doc, indent=1, ensure_ascii=False)):
+    valid = (
+        canonical(doc, ensure_ascii=True)[:-1],
+        canonical(doc, ensure_ascii=False)[:-1],
+        json.dumps(doc, indent=1),
+        json.dumps(doc, indent=1, ensure_ascii=False),
+    )
+    if body in valid:
         return None
     if "\n" not in body.strip():
         return "written on one line"
     m = re.match(r"[\[{]\n( +)", body)
     if m and len(m.group(1)) != 1:
         return f"indent {len(m.group(1))}"
-    return "whitespace differs from json.dumps(doc, indent=1)"
+    return "whitespace differs from canonical indent-1 / compact-row JSON"
 
 
 def check_file(path):

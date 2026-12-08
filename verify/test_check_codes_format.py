@@ -16,7 +16,10 @@ DOC = {"schema_version": "0.3", "name": "[[4,1,1]] fixture", "n": 4, "k": 1, "ch
 
 
 def test_canonical_text_passes_with_or_without_the_trailing_newline():
-    assert ccf.check_text(ccf.canonical(DOC)) is None
+    canon = ccf.canonical(DOC)
+    assert "[0, 1]" in canon and "[2, 3]" in canon
+    assert json.loads(canon) == DOC
+    assert ccf.check_text(canon) is None
     assert ccf.check_text(json.dumps(DOC, indent=1)) is None
     assert ccf.check_text(json.dumps(DOC, indent=1, ensure_ascii=False) + "\n") is None
 
