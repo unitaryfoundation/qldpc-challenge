@@ -1,4 +1,4 @@
-"""Run one lane of the v0.3.3 board-seeded neighbourhood campaign.
+r"""Run one lane of the v0.3.3 board-seeded neighbourhood campaign.
 
 The search is the released code-calculus v0.3.3 consumer (public tag
 ``v0.3.3``, 87b8067): a board-seeded one-term neighbourhood of two-block
@@ -11,8 +11,8 @@ document, and every staged witness is taken from the consumer's own ledger.
 Search control only. No file under ``verify/`` is touched, nothing is
 written to ``codes/``, and nothing is committed or submitted.
 
-    CODE_CALCULUS_PATH=<v0.3.3 checkout> .venv/bin/python \\
-      research/campaigns/cc-v033-neighbourhood-2026-12/run.py \\
+    CODE_CALCULUS_PATH=<v0.3.3 checkout> .venv/bin/python \
+      research/campaigns/cc-v033-neighbourhood-2026-12/run.py \
       --seed 0 --mode frontier --rounds 8 --per-round 8
 """
 
@@ -40,8 +40,11 @@ from coordination import (  # noqa: E402
 )
 from submit import make_submission, save_submission  # noqa: E402
 
-CALCULUS = os.environ.get("CODE_CALCULUS_PATH") or "/tmp/opencode/code-calculus-v033"
-sys.path.insert(0, CALCULUS)
+CODE_CALCULUS_RELEASE = "0.3"  # the code-calculus consumer line this script was checked against (issue #7551)
+import calculus_bridge  # noqa: E402
+
+# fails fast on a missing or other-line checkout (CODE_CALCULUS_PATH names it)
+CALCULUS = calculus_bridge.require(CODE_CALCULUS_RELEASE).root
 
 from machine.board import board_entries  # noqa: E402
 from machine.challenge_gate import (  # noqa: E402
@@ -77,7 +80,7 @@ def family_tag(parent_family):
 
 
 def witness_pair(state, ledger):
-    """The lightest validated witness on each side, in kit-matrix labels.
+    """Return the lightest validated witness on each side, in kit-matrix labels.
 
     ``matrices_from_state`` compacts ``state.Q`` onto ``0..n-1`` in its own
     order; the same relabeling has to be applied to the witness supports or
@@ -134,9 +137,7 @@ def stage_find(find, seed, gate_trials):
         "path": os.path.relpath(path, _ROOT),
         "verdict_path": os.path.relpath(vpath, _ROOT),
         "passed": bool(verdict.get("passed")),
-        "board_advancing": bool(
-            ((verdict.get("gates") or {}).get("novelty") or {}).get("board_advancing")
-        ),
+        "board_advancing": bool(((verdict.get("gates") or {}).get("novelty") or {}).get("board_advancing")),
         "submittable": bool(record.get("submittable")),
         "labels": verdict.get("labels") or [],
         "deep_verify": record.get("deep_verify"),
@@ -213,8 +214,11 @@ def run_lane(args, led, report):
         except (PreflightFailure, ValueError, OSError) as exc:
             outcome = {"status": "packaging-failed", "reason": "%s: %s" % (type(exc).__name__, exc)}
         except Exception as exc:  # a gate subprocess or witness transport error
-            outcome = {"status": "error", "reason": "%s: %s" % (type(exc).__name__, exc),
-                       "traceback": traceback.format_exc(limit=4)}
+            outcome = {
+                "status": "error",
+                "reason": "%s: %s" % (type(exc).__name__, exc),
+                "traceback": traceback.format_exc(limit=4),
+            }
         report.setdefault("staged", []).append(outcome)
         if outcome["status"] == "gated" and outcome["passed"]:
             led.record_verdict("passed")
@@ -229,10 +233,15 @@ def run_lane(args, led, report):
                 )
         else:
             labels = " ".join(outcome.get("labels") or [])
-            kind = ("duplicate" if "duplicate" in labels.lower() else
-                    "dominated" if "domina" in labels.lower() else
-                    "refuted" if "refut" in labels.lower() or outcome["status"] == "error" else
-                    "not_run")
+            kind = (
+                "duplicate"
+                if "duplicate" in labels.lower()
+                else "dominated"
+                if "domina" in labels.lower()
+                else "refuted"
+                if "refut" in labels.lower() or outcome["status"] == "error"
+                else "not_run"
+            )
             led.record_negative(
                 outcome["status"],
                 outcome.get("reason") or labels or "the gate did not accept this neighbour",
@@ -262,10 +271,16 @@ def main(argv=None):
     led = Ledger(
         camp,
         journal=os.path.join(_HERE, "journal-%s-%d.jsonl" % (args.mode, args.seed)),
-        params={"seed": args.seed, "mode": args.mode, "rounds": args.rounds,
-                "per_round": args.per_round, "chunk": args.chunk,
-                "gate_trials": args.gate_trials, "calculus": CALCULUS,
-                "gap_tables": False},
+        params={
+            "seed": args.seed,
+            "mode": args.mode,
+            "rounds": args.rounds,
+            "per_round": args.per_round,
+            "chunk": args.chunk,
+            "gate_trials": args.gate_trials,
+            "calculus": CALCULUS,
+            "gap_tables": False,
+        },
     )
     report = {"seed": args.seed, "mode": args.mode, "started_at": led.started_at}
     try:
@@ -280,12 +295,19 @@ def main(argv=None):
         json.dump(report, fh, indent=1, default=str)
     summary = led.summary(report=base + ".json")
     write_summary(summary, os.path.join(_HERE, "summary-%s-%d.json" % (args.mode, args.seed)))
-    with open(os.path.join(_HERE, "manifest-%s-%d.json" % (args.mode, args.seed)), "w",
-              encoding="utf-8") as fh:
+    with open(os.path.join(_HERE, "manifest-%s-%d.json" % (args.mode, args.seed)), "w", encoding="utf-8") as fh:
         json.dump(led.manifest(), fh, indent=1, default=str)
-    print("%s seed %d: %d finds, %d staged, %d errors, spent %s"
-          % (args.mode, args.seed, len(report.get("search", {}).get("promising", [])),
-             len(report.get("staged", [])), len(led.errors), led.spent))
+    print(
+        "%s seed %d: %d finds, %d staged, %d errors, spent %s"
+        % (
+            args.mode,
+            args.seed,
+            len(report.get("search", {}).get("promising", [])),
+            len(report.get("staged", [])),
+            len(led.errors),
+            led.spent,
+        )
+    )
     return 0
 
 

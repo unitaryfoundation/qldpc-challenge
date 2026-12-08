@@ -20,8 +20,8 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_HERE)))
 sys.path[:0] = [os.path.join(_ROOT, "research", "kit"), os.path.join(_ROOT, "verify")]
 
-from campaign import Ledger, load_campaign, write_summary  # noqa: E402
 import qldpc_verify as qv  # noqa: E402
+from campaign import Ledger, load_campaign, write_summary  # noqa: E402
 
 CAMP = os.path.join(_HERE, "campaign.json")
 
@@ -42,10 +42,17 @@ def reconcile(lanes):
             if not path or not os.path.isfile(full):
                 continue
             digest = qv.checks_sha256(json.load(open(full, encoding="utf-8")))
-            row = groups.setdefault(digest, {
-                "n": item.get("n"), "k": item.get("k"), "d": item.get("d"),
-                "held": False, "corrected": None, "paths": [],
-            })
+            row = groups.setdefault(
+                digest,
+                {
+                    "n": item.get("n"),
+                    "k": item.get("k"),
+                    "d": item.get("d"),
+                    "held": False,
+                    "corrected": None,
+                    "paths": [],
+                },
+            )
             row["paths"].append(path)
             dv = item.get("deep_verify") or {}
             if item.get("passed") and item.get("submittable"):
@@ -65,7 +72,7 @@ def collect():
     """
     lanes = []
     for journal in sorted(glob.glob(os.path.join(_HERE, "journal-*.jsonl"))):
-        base = os.path.basename(journal)[len("journal-"):-len(".jsonl")]
+        base = os.path.basename(journal)[len("journal-") : -len(".jsonl")]
         report = os.path.join(_HERE, "report-" + base + ".json")
         if not os.path.isfile(report):
             continue
@@ -87,8 +94,7 @@ def merged_ledger(lanes, camp):
             # tool, so it is reported as numpy work with the real tool named
             # beside it in the experiment's params.
             screened = exp.get("screened") or {}
-            if screened.get("backend") not in (None, "numpy", "fast", "gpu", "sat",
-                                               "structural", "mixed", "unknown"):
+            if screened.get("backend") not in (None, "numpy", "fast", "gpu", "sat", "structural", "mixed", "unknown"):
                 exp.setdefault("params", {})["witness_backend"] = screened["backend"]
                 screened["backend"] = "numpy"
         out.experiments.extend(led.experiments)
@@ -96,8 +102,9 @@ def merged_ledger(lanes, camp):
         out.negative_results.extend(led.negative_results)
         out.errors.extend(led.errors)
         if report.get("error"):
-            out.errors.append({"what": "lane writer failed after the search",
-                               "detail": report["error"].strip().splitlines()[-1]})
+            out.errors.append(
+                {"what": "lane writer failed after the search", "detail": report["error"].strip().splitlines()[-1]}
+            )
         spent = report.get("spent") or {}
         if report.get("spend_mode") == "slices+tail":
             cpu = float(spent.get("cpu_hours") or 0)
@@ -105,59 +112,82 @@ def merged_ledger(lanes, camp):
             # The first three lanes were started before the double-count fix:
             # their reported cpu_hours is slices + the whole lane, so their
             # journal slices are the conservative accounting.
-            cpu = sum(float((e.get("spent") or {}).get("cpu_hours") or 0)
-                      for e in led.experiments)
+            cpu = sum(float((e.get("spent") or {}).get("cpu_hours") or 0) for e in led.experiments)
         out.spent["cpu_hours"] += cpu
         # The ledger's candidate count only covers staged finds. The search
         # report's `evaluated` count is what the screen actually paid for.
-        evaluated = sum(int(s.get("evaluated") or 0)
-                        for s in (report.get("search") or {}).get("sources", {}).values())
+        evaluated = sum(int(s.get("evaluated") or 0) for s in (report.get("search") or {}).get("sources", {}).values())
         out.spent["candidates_screened"] += evaluated
     for base, _, report in lanes:
         families = ((report.get("search") or {}).get("source_diagnostics") or {}).get("per_family") or {}
-        totals = {"enumerated": 0, "k_zero": 0, "disconnected": 0, "off_target": 0,
-                  "screened": 0, "pruned": 0, "kept": 0}
+        totals = {
+            "enumerated": 0,
+            "k_zero": 0,
+            "disconnected": 0,
+            "off_target": 0,
+            "screened": 0,
+            "pruned": 0,
+            "kept": 0,
+        }
         for stats in families.values():
             for key in totals:
                 totals[key] += int(stats.get(key) or 0)
-        out.negative_results.append({
-            "what": "%s: neighbours removed before the gate" % base,
-            "detail": ("Of %d one-term neighbours enumerated, %d had k=0, %d were disconnected, "
-                       "%d were off-target, and %d were cut by a validated reachability witness; "
-                       "%d were kept and searched. A reachability survivor is still only a "
-                       "prediction, not a lower bound."
-                       % (totals["enumerated"], totals["k_zero"], totals["disconnected"],
-                          totals["off_target"], totals["pruned"], totals["kept"])),
-            "family": "other",
-            "params": {"mode": report.get("mode"), "seed": report.get("seed"),
-                       "chunk": 32, "gap_tables": False},
-            "assumptions": ["board snapshot d8263365b", "code-calculus v0.3.3 released tag",
-                            "two-block frontier parents only", "GAP tables disabled"],
-            "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are "
-                          "rebuilt, or the board snapshot changes",
-        })
+        out.negative_results.append(
+            {
+                "what": "%s: neighbours removed before the gate" % base,
+                "detail": (
+                    "Of %d one-term neighbours enumerated, %d had k=0, %d were disconnected, "
+                    "%d were off-target, and %d were cut by a validated reachability witness; "
+                    "%d were kept and searched. A reachability survivor is still only a "
+                    "prediction, not a lower bound."
+                    % (
+                        totals["enumerated"],
+                        totals["k_zero"],
+                        totals["disconnected"],
+                        totals["off_target"],
+                        totals["pruned"],
+                        totals["kept"],
+                    )
+                ),
+                "family": "other",
+                "params": {"mode": report.get("mode"), "seed": report.get("seed"), "chunk": 32, "gap_tables": False},
+                "assumptions": [
+                    "board snapshot d8263365b",
+                    "code-calculus v0.3.3 released tag",
+                    "two-block frontier parents only",
+                    "GAP tables disabled",
+                ],
+                "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are "
+                "rebuilt, or the board snapshot changes",
+            }
+        )
     for digest, row in reconcile(lanes).items():
         if row["held"] and row["corrected"] is not None:
-            out.negative_results.append({
-                "what": "a ladder hold did not survive a second ladder seed",
-                "detail": ("`[[%d,%d,%d]]` (%s) was submittable under one gate seed and cut to "
-                           "d=%d under another. The lighter witness is authoritative; the code "
-                           "must be re-staged at the corrected distance before any filing."
-                           % (row["n"], row["k"], row["d"], digest[:10], row["corrected"])),
-                "family": "other",
-                "params": {"code": "[[%d,%d,%d]]" % (row["n"], row["k"], row["d"]),
-                           "checks_sha256": digest},
-                "assumptions": ["the deep ladder is stochastic in its sampling seed",
-                                "a validated lighter logical bounds d from above"],
-                "revisit_if": "the code is re-staged at the corrected distance and a matched-depth "
-                              "run finds no lighter logical",
-            })
+            out.negative_results.append(
+                {
+                    "what": "a ladder hold did not survive a second ladder seed",
+                    "detail": (
+                        "`[[%d,%d,%d]]` (%s) was submittable under one gate seed and cut to "
+                        "d=%d under another. The lighter witness is authoritative; the code "
+                        "must be re-staged at the corrected distance before any filing."
+                        % (row["n"], row["k"], row["d"], digest[:10], row["corrected"])
+                    ),
+                    "family": "other",
+                    "params": {"code": "[[%d,%d,%d]]" % (row["n"], row["k"], row["d"]), "checks_sha256": digest},
+                    "assumptions": [
+                        "the deep ladder is stochastic in its sampling seed",
+                        "a validated lighter logical bounds d from above",
+                    ],
+                    "revisit_if": "the code is re-staged at the corrected distance and a matched-depth "
+                    "run finds no lighter logical",
+                }
+            )
     out._recount()
     return out
 
 
 def report_markdown(lanes, led, camp):
-    """A citable, compact account of the run: what ran, what it found, what it did not."""
+    """Return a citable, compact account of the run: what ran, what it found, what it did not."""
     lines = [
         "# v0.3.3 board-seeded neighbourhood sweep — 2026-12-07",
         "",
@@ -198,11 +228,17 @@ def report_markdown(lanes, led, camp):
         staged = report.get("staged") or []
         lines.append(
             "| %s | %s | %s | %d | %d | %.1f | %d | %d | %d |"
-            % (base, search.get("mode", "?"), report.get("seed", "?"),
-               stats.get("evaluated", 0), stats.get("promising", 0),
-               stats.get("seconds", 0.0),
-               int((report.get("spent") or {}).get("candidates_screened") or 0),
-               len(staged), sum(1 for s in staged if s.get("passed") and s.get("submittable")))
+            % (
+                base,
+                search.get("mode", "?"),
+                report.get("seed", "?"),
+                stats.get("evaluated", 0),
+                stats.get("promising", 0),
+                stats.get("seconds", 0.0),
+                int((report.get("spent") or {}).get("candidates_screened") or 0),
+                len(staged),
+                sum(1 for s in staged if s.get("passed") and s.get("submittable")),
+            )
         )
     lines += [
         "",
@@ -218,17 +254,20 @@ def report_markdown(lanes, led, camp):
     if held:
         lines += ["", "Reconciled ladder-held finds (one row per staged code, keyed by its checks hash):", ""]
         for h, g in sorted(held.items(), key=lambda kv: -kv[1]["k"]):
-            lines.append("- **find**: `[[%s,%s,%s]]` (`%s`) — gate passed and the ladder held under"
-                         " every seed that staged it." % (g["n"], g["k"], g["d"], h[:10]))
+            lines.append(
+                "- **find**: `[[%s,%s,%s]]` (`%s`) — gate passed and the ladder held under"
+                " every seed that staged it." % (g["n"], g["k"], g["d"], h[:10])
+            )
     else:
         lines.append("- No ladder-held board-advancing survivor was staged in this budget.")
     if cut:
         lines += ["", "Gate-passing codes with a validated lighter logical:", ""]
         for h, g in sorted(cut.items(), key=lambda kv: (kv[1]["n"], kv[1]["k"])):
-            note = ("; held under a different ladder seed, which does not override a refutation"
-                    if g["held"] else "")
-            lines.append("- `[[%s,%s,%s]]` (`%s`) cut to d=%s%s. Lightest witness kept in `%s`."
-                         % (g["n"], g["k"], g["d"], h[:10], g["corrected"], note, g["paths"][0]))
+            note = "; held under a different ladder seed, which does not override a refutation" if g["held"] else ""
+            lines.append(
+                "- `[[%s,%s,%s]]` (`%s`) cut to d=%s%s. Lightest witness kept in `%s`."
+                % (g["n"], g["k"], g["d"], h[:10], g["corrected"], note, g["paths"][0])
+            )
     all_staged = [s for _, _, report in lanes for s in (report.get("staged") or [])]
     if all_staged:
         lines += [
@@ -244,12 +283,19 @@ def report_markdown(lanes, led, camp):
             if key in seen:
                 continue
             seen.add(key)
-            lines.append("| `[[%s,%s,%s]]` | %s | %s | `%s` |"
-                         % (s.get("n"), s.get("k"), s.get("d"),
-                            "passed" if s.get("passed") else "not passed",
-                            "held" if s.get("submittable") else
-                            ("cut to %s" % ((s.get("deep_verify") or {}).get("corrected_d"))),
-                            s.get("path")))
+            lines.append(
+                "| `[[%s,%s,%s]]` | %s | %s | `%s` |"
+                % (
+                    s.get("n"),
+                    s.get("k"),
+                    s.get("d"),
+                    "passed" if s.get("passed") else "not passed",
+                    "held"
+                    if s.get("submittable")
+                    else ("cut to %s" % ((s.get("deep_verify") or {}).get("corrected_d"))),
+                    s.get("path"),
+                )
+            )
     lines += [
         "",
         "## What did not work",
@@ -305,12 +351,13 @@ def main():
         if row["corrected"] is None:
             continue
         ident = {"n": row["n"], "k": row["k"], "d": row["d"]}
-        while any(s.get("n") == ident["n"] and s.get("k") == ident["k"]
-                  and s.get("d") == ident["d"] for s in led.survivors):
+        while any(
+            s.get("n") == ident["n"] and s.get("k") == ident["k"] and s.get("d") == ident["d"] for s in led.survivors
+        ):
             led.retract_survivor(
                 ident,
                 reason="the deep ladder found a logical of weight %d, below the claimed d=%d"
-                       % (row["corrected"], row["d"]),
+                % (row["corrected"], row["d"]),
                 recorded={"checks_sha256": digest, "witness_path": row["paths"][0]},
                 d=row["corrected"],
             )
@@ -319,8 +366,7 @@ def main():
     seen = set()
     unique = []
     for survivor in led.survivors:
-        key = (survivor.get("fingerprint"), survivor.get("n"),
-               survivor.get("k"), survivor.get("d"))
+        key = (survivor.get("fingerprint"), survivor.get("n"), survivor.get("k"), survivor.get("d"))
         if key in seen:
             continue
         seen.add(key)
@@ -328,28 +374,30 @@ def main():
     led.survivors = unique
     led._recount()
     for negative in led.negative_results:
-        negative.setdefault("assumptions", [
-            "board snapshot d8263365b",
-            "code-calculus v0.3.3 released tag",
-            "witness upper bounds, not proven distances",
-            "the trusted gate and its staged trial ladder decide every claim",
-        ])
+        negative.setdefault(
+            "assumptions",
+            [
+                "board snapshot d8263365b",
+                "code-calculus v0.3.3 released tag",
+                "witness upper bounds, not proven distances",
+                "the trusted gate and its staged trial ladder decide every claim",
+            ],
+        )
     lines = report_markdown(lanes, led, camp)
     with open(os.path.join(_HERE, "REPORT.md"), "w", encoding="utf-8") as fh:
         fh.write(lines)
-    summary = led.summary(status="completed",
-                          report="research/campaigns/cc-v033-neighbourhood-2026-12/REPORT.md")
+    summary = led.summary(status="completed", report="research/campaigns/cc-v033-neighbourhood-2026-12/REPORT.md")
     summary["stopped_by"] = {
         "type": "planned_lanes_complete",
-        "detail": "all six planned lanes (frontier and same-d, seeds 0-2) finished; "
-                  "the budget was not exhausted",
+        "detail": "all six planned lanes (frontier and same-d, seeds 0-2) finished; the budget was not exhausted",
     }
     write_summary(summary, os.path.join(_HERE, "summary.json"))
     with open(os.path.join(_HERE, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(led.manifest(), fh, indent=1, default=str)
-    print("merged %d lanes: %d experiments, %d survivors, %d negatives, %d errors; spend %s"
-          % (len(lanes), len(led.experiments), len(led.survivors),
-             len(led.negative_results), len(led.errors), led.spent))
+    print(
+        "merged %d lanes: %d experiments, %d survivors, %d negatives, %d errors; spend %s"
+        % (len(lanes), len(led.experiments), len(led.survivors), len(led.negative_results), len(led.errors), led.spent)
+    )
 
 
 if __name__ == "__main__":
