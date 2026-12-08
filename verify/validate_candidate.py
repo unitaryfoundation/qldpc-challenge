@@ -70,10 +70,10 @@ BOARD_JOBS = 1
 
 
 def _board_entries():
-    """Trusted read of the current board via verify/, memoized per process
+    """Trusted read of the current board via verify/, memoized per board state
     (qldpc_verify.board_for_comparison) so validating many candidates in a
     session -- or the site build and the tests in the same process -- rescans
-    once.
+    once while codes/ is unchanged.
     """
     out = []
     for e in qldpc_verify.board_for_comparison(_CODES, jobs=BOARD_JOBS):

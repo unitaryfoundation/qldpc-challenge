@@ -2937,6 +2937,27 @@ def _memo_write(cache_dir, data, entry):
 _BOARD_MEMO_VERSION = 2  # 2: partner bytes in the key (issue #7253)
 
 
+def _read_board(code_dir):
+    """Return ``([(path, bytes)], key)`` for <code_dir>/*.json.
+
+    The key is a digest of the file names and the bytes read, what both
+    in-process board memos are keyed on. An oversize file is not read and has
+    None for its bytes.
+    """
+    import hashlib
+
+    raw, h = [], hashlib.sha256()
+    for p in sorted(glob.glob(os.path.join(code_dir, "*.json"))):
+        data = None
+        if not file_size_error(p):  # never read an oversize file
+            with open(p, "rb") as f:
+                data = f.read()
+        h.update(os.path.basename(p).encode())
+        h.update(b"\0" + (data if data is not None else b"<oversize>") + b"\0")
+        raw.append((p, data))
+    return raw, h.hexdigest()
+
+
 def board_reports(code_dir, jobs=1):
     """Verify every <code_dir>/*.json structurally, memoized on the bytes read.
 
@@ -2985,19 +3006,8 @@ def board_reports(code_dir, jobs=1):
     load_error (a parse or verify exception, recorded as text) is set. The
     entries are SHARED between callers: treat doc and report as read-only.
     """
-    import hashlib
-
     code_dir = os.path.abspath(code_dir)
-    raw, h = [], hashlib.sha256()
-    for p in sorted(glob.glob(os.path.join(code_dir, "*.json"))):
-        data = None
-        if not file_size_error(p):  # never read an oversize file
-            with open(p, "rb") as f:
-                data = f.read()
-        h.update(os.path.basename(p).encode())
-        h.update(b"\0" + (data if data is not None else b"<oversize>") + b"\0")
-        raw.append((p, data))
-    key = h.hexdigest()
+    raw, key = _read_board(code_dir)
     if _BOARD_CACHE.get("dir") == code_dir and _BOARD_CACHE.get("key") == key:
         return _BOARD_CACHE["reports"]
     cache_dir = board_cache_dir()
@@ -3077,31 +3087,30 @@ def board_for_comparison(code_dir, jobs=1):
     Where full reports are to hand (a disk memo, or a pass this process has
     made) this is board_reports. Where they are not, as on a pull request's
     runner, each report is comparison_report() instead: the entries here are
-    the base branch's, which verified them when they merged. ``jobs`` is as
-    for board_reports.
+    the base branch's, which verified them when they merged.
+
+    Memoized on the bytes read, as board_reports is, so an entry added,
+    changed or removed is seen by the next call. ``jobs`` is as for
+    board_reports, and reaches it: a cold full pass made through here uses as
+    many processes as the light read would.
     """
     code_dir = os.path.abspath(code_dir)
     if board_cache_dir() or _BOARD_CACHE.get("dir") == code_dir:
         return board_reports(code_dir, jobs=jobs)
-    if code_dir in _COMPARISON_CACHE:
-        return _COMPARISON_CACHE[code_dir]
-    paths = sorted(glob.glob(os.path.join(code_dir, "*.json")))
-    raw = []
-    for p in paths:
-        data = None
-        if not file_size_error(p):  # never read an oversize file
-            with open(p, "rb") as f:
-                data = f.read()
-        raw.append(data)
+    raw, key = _read_board(code_dir)
+    if _COMPARISON_CACHE.get("dir") == code_dir and _COMPARISON_CACHE.get("key") == key:
+        return _COMPARISON_CACHE["entries"]
+    paths, blobs = [p for p, _ in raw], [data for _, data in raw]
     workers = (os.cpu_count() or 1) if jobs == 0 else int(jobs)
     if workers > 1 and len(paths) > 1:
         import concurrent.futures
 
         with concurrent.futures.ProcessPoolExecutor(max_workers=min(workers, len(paths))) as pool:
-            entries = tuple(pool.map(_comparison_entry, paths, raw, chunksize=16))
+            entries = tuple(pool.map(_comparison_entry, paths, blobs, chunksize=16))
     else:
-        entries = tuple(_comparison_entry(p, d) for p, d in zip(paths, raw))
-    _COMPARISON_CACHE[code_dir] = entries
+        entries = tuple(_comparison_entry(p, d) for p, d in raw)
+    _COMPARISON_CACHE.clear()
+    _COMPARISON_CACHE.update(dir=code_dir, key=key, entries=entries)
     return entries
 
 

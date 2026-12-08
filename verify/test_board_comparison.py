@@ -48,6 +48,34 @@ def test_without_a_memo_the_board_is_read_lightly_and_the_gate_sees_the_same(tmp
     assert validate_candidate._board_entries() == light
 
 
+def test_the_light_read_follows_the_board_as_entries_come_and_go(tmp_path, monkeypatch):
+    first, second, third = _sample()[:3]
+    for path in (first, second):
+        shutil.copy(path, tmp_path)
+    monkeypatch.setattr(qldpc_verify, "board_cache_dir", lambda: None)
+    monkeypatch.setattr(qldpc_verify, "_BOARD_CACHE", {})
+    monkeypatch.setattr(qldpc_verify, "_COMPARISON_CACHE", {})
+
+    def read():
+        return sorted(os.path.basename(e["path"]) for e in qldpc_verify.board_for_comparison(str(tmp_path)))
+
+    def names(*paths):
+        return sorted(os.path.basename(p) for p in paths)
+
+    assert read() == names(first, second)
+    assert qldpc_verify.board_for_comparison(str(tmp_path)) is qldpc_verify.board_for_comparison(str(tmp_path))
+    shutil.copy(third, tmp_path)
+    assert read() == names(first, second, third)
+    os.remove(tmp_path / os.path.basename(first))
+    assert read() == names(second, third)
+    # same name, other bytes
+    shutil.copyfile(first, tmp_path / os.path.basename(second))
+    with open(first, encoding="utf-8") as f:
+        want = json.load(f)
+    entries = {os.path.basename(e["path"]): e["doc"] for e in qldpc_verify.board_for_comparison(str(tmp_path))}
+    assert entries[os.path.basename(second)] == want
+
+
 def test_an_entry_the_light_read_cannot_handle_is_verified_in_full(tmp_path):
     bad = tmp_path / "bad.json"
     bad.write_text("{}")
