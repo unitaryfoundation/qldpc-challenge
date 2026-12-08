@@ -791,7 +791,7 @@ class Ledger:
         self._mark = (len(self.survivors), len(self.negative_results), len(self.errors))
         return self._current
 
-    def record_screen(self, *, trials, d=None, backend=None, rung=None, n=None, k=None):
+    def record_screen(self, *, trials, d=None, backend=None, rung=None, n=None, k=None, tool=None):
         """Record what the cheap screen read on the open experiment.
 
         ``d`` is the lightest logical weight the screen found, which is an
@@ -801,12 +801,22 @@ class Ledger:
         iterations and fast-RIS samples are not comparable budgets
         (AUTORESEARCH.md section 3), so the count alone does not identify
         the depth.
+
+        A reading from a search outside this repository is ``backend="external"``
+        with ``tool`` naming it (issue #8508). Pass ``trials=None`` when the tool
+        has no trial count.
         """
         if self._current is None:
             raise CampaignError("record_screen without start_experiment")
-        if int(trials) < 1:
+        if (backend == "external") != bool(tool):
+            raise CampaignError('record_screen: backend="external" and tool= go together')
+        if not (trials is None and backend == "external") and (trials is None or int(trials) < 1):
             raise CampaignError("record_screen: trials must be at least 1")
-        screened = {"trials": int(trials), "d": None if d is None else int(d)}
+        screened = {"d": None if d is None else int(d)}
+        if trials is not None:
+            screened = {"trials": int(trials), **screened}
+        if tool:
+            screened["tool"] = str(tool)
         # The efficiency the reading implies, carried rather than left to be
         # recomputed: a later session plotting the campaign should not have
         # to guess which n the screen was reading against.

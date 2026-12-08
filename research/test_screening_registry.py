@@ -223,3 +223,21 @@ def test_every_committed_summary_validates():
             validate_summary(json.load(f))
         found += 1
     assert found, "no committed campaign summary to validate"
+
+
+def test_an_external_tool_is_named_rather_than_borrowed_from_a_backend():
+    """Issue #8508: a witness search outside this repository records what it was."""
+    led = Ledger(_campaign())
+    led.start_experiment("bivariate-bicycle")
+    assert led.record_screen(trials=None, d=8, backend="external", tool="code-calculus v0.3.3") == {
+        "d": 8,
+        "tool": "code-calculus v0.3.3",
+        "backend": "external",
+    }
+    validate_summary(led.summary(status="completed"))
+    assert led.record_screen(trials=50, d=8, backend="external", tool="x")["trials"] == 50
+    for kwargs in ({"backend": "external"}, {"backend": "numpy", "tool": "x"}):
+        with pytest.raises(CampaignError):
+            led.record_screen(trials=50, d=8, **kwargs)
+    with pytest.raises(CampaignError):
+        led.record_screen(trials=None, d=8, backend="numpy")
