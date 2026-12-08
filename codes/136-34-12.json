@@ -1495,40 +1495,51 @@
  "circuit": {
   "d_circ": {
    "Z": {
-    "value": 7,
+    "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     23450,
-     23526,
-     23776,
-     24583,
-     24608,
-     25310,
-     25366
+     135981,
+     135984,
+     135992,
+     135995,
+     136003,
+     136005,
+     136016,
+     136017,
+     136022,
+     136086,
+     136091,
+     136098
     ]
    },
    "X": {
-    "value": 6,
+    "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     110120,
-     110162,
-     110313,
-     110486,
-     110623,
-     110629
+     135913,
+     135916,
+     135924,
+     135927,
+     135935,
+     135937,
+     135948,
+     135949,
+     135954,
+     136018,
+     136023,
+     136030
     ]
    }
   },
   "rounds": 12,
   "stim_version": "1.16.0",
-  "notes": "Sequential two-block edge-coloring CSS memory extraction (one ancilla per check, X checks then Z checks each round, sched_seed=0, 386 TICK layers across 12 rounds, 238 total qubits). Achieves full circuit-level distance d_circ_X = d_circ_Z = 12 (kd_circ^2/n = 36.00). Verified via verify/circuit_verify.py.",
+  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 2-flag-coil+1span flags on disjoint qubits in both memory_x.stim and memory_z.stim (18 CX layers, 20 layers/round, 544 qubits total (136 data, 51 X-ancilla, 51 Z-ancilla, 153 X-flag, 153 Z-flag); raises d_circ from 6/7 to 12/12); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@metaspartan"
+    "@FarLab"
    ],
-   "date": "2026-11-24",
-   "method": "Sequential two-block edge_coloring schedule (sched_seed=0) verified by verify/circuit_verify.py (Gemini 4 Neon / Cybara)"
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
   }
  },
  "locality": {
