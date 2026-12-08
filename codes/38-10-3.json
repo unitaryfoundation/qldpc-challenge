@@ -393,34 +393,34 @@
  },
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 3,
-    "confidence": "upper_bound",
-    "witness": [
-     1381,
-     1391,
-     1549
-    ]
-   },
    "X": {
     "value": 3,
     "confidence": "upper_bound",
     "witness": [
-     1316,
-     1330,
-     1476
+     1857,
+     1858,
+     1877
+    ]
+   },
+   "Z": {
+    "value": 3,
+    "confidence": "upper_bound",
+    "witness": [
+     1834,
+     1836,
+     1859
     ]
    }
   },
   "rounds": 3,
   "stim_version": "1.16.0",
-  "notes": "Generic sequential two-block extraction: one ancilla per check, X checks then Z checks each round with joint reset and measurement layers; the CX layer assignment (6 X + 6 Z CX layers per round) was chosen by a schedule-synthesis PPO agent (autoqec-sim schedule_env, seed 0, update 67 of 120) rewarded by the exact circuit fault distance of this memory experiment at 2 rounds, replacing the edge-coloring schedule whose fault distance was 2; the exact search (autoqec_sim.memory_objective.exact_dcirc, weight <= 4) and a 200,000-trial RIS pass at rounds = 3 read Z 3 X 3 and Z 3 X 3; witnesses from RIS on the committed DEMs at twice the gate's trial budget, validated in GF(2)",
+  "notes": "Shared SAT-scheduled sync-0flag(T=8) extraction circuit identical in memory_x.stim and memory_z.stim (10 layers/round, 32 total layers over 3 rounds, 66 qubits; replaces 14 layers/round, 66 qubits at d_circ=3/3); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@vprusso"
+    "@FarLab"
    ],
-   "date": "2026-10-16",
-   "method": "schedule-synthesis PPO over CX layer assignments (autoqec-sim schedule_env) with the exact circuit fault distance as reward, verified by verify/circuit_verify.py before writing"
+   "date": "2026-12-08",
+   "method": "Shared interleaved SAT / pipelined / Bell-rung flag-ladder / adaptive bounded-degree tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
