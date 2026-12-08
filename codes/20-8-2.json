@@ -319,28 +319,28 @@
     "value": 2,
     "confidence": "upper_bound",
     "witness": [
-     19,
-     22
+     1546,
+     1547
     ]
    },
    "Z": {
     "value": 2,
     "confidence": "upper_bound",
     "witness": [
-     20,
-     38
+     1543,
+     1545
     ]
    }
   },
   "rounds": 2,
   "stim_version": "1.16.0",
-  "notes": "Data-to-data contraction/uncontraction morphing extraction (1 morphed block pairs [(0, 0)], 20 data-to-data CX/round, w_eff=6 ancilla CNOT steps/check, max_flags=0, span_flags=0, pos=end); verified against stim 1.16.0 and RIS DEM search (seed 0xC18C)",
+  "notes": "Shared SAT-scheduled sync-0flag(T=7) extraction circuit identical in memory_x.stim and memory_z.stim (9 layers/round, 20 total layers over 2 rounds, 40 qubits; replaces 15 layers/round, 40 qubits at d_circ=2/2); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-11-09",
-   "method": "Data-to-data contraction/uncontraction morphing extraction (1 morphed block pairs [(0, 0)], 20 data-to-data CX/round, w_eff=6 ancilla CNOT steps/check, max_flags=0, span_flags=0, pos=end)"
+   "date": "2026-12-08",
+   "method": "Shared interleaved SAT / pipelined / verified-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
