@@ -1,13 +1,22 @@
-#!/bin/sh
-# Advisory pre-push hook: report the size of what is about to be pushed so that
-# oversized (often generated) files are visible before they land. Never blocks
-# the push; it only prints. See AGENTS.md "Compact by default".
+#!/usr/bin/env bash
+# Blocking fast-gate pre-push hook (<10s) plus added-file size report.
+# Mirrors the cheap blocking checks of .github/workflows/pr-checks.yml so
+# broken formatting, banned blobs (.dem / oversize), orphan artifacts, broken
+# note citations, validator pin drift, and unlinted new Python files fail
+# locally before pushing.
 #
 # Enable once per clone: git config core.hooksPath .githooks
+# Escape hatch:          QLDPC_SKIP_PREPUSH=1 git push   (or: git push --no-verify)
+set -euo pipefail
+
+if [ "${QLDPC_SKIP_PREPUSH:-0}" = "1" ]; then
+    echo "[pre-push] skipped (QLDPC_SKIP_PREPUSH=1)" >&2
+    exit 0
+fi
 
 # Resolve the base we are pushing against.
 # A fork's origin/main may be stale, so an upstream remote wins when present.
-if [ -z "$BASE" ]; then
+if [ -z "${BASE:-}" ]; then
     if git remote get-url upstream >/dev/null 2>&1; then
         BASE=upstream/main
     else
@@ -15,36 +24,101 @@ if [ -z "$BASE" ]; then
     fi
 fi
 
-# Only report when there is a base to diff against.
-if ! git rev-parse --verify "$BASE" >/dev/null 2>&1; then
+# Only run diff-based checks when the base ref exists.
+if ! git rev-parse --verify --quiet "$BASE" >/dev/null 2>&1; then
     exit 0
 fi
 
-# Files added in this push (vs base), with sizes.
-ADDED=$(git diff --name-only --diff-filter=A "$BASE"...HEAD 2>/dev/null)
-if [ -z "$ADDED" ]; then
-    exit 0
-fi
-
-BIG=""
-TOTAL=0
-for f in $ADDED; do
-    if [ -f "$f" ]; then
-        sz=$(wc -c < "$f" 2>/dev/null | tr -d ' ')
-        TOTAL=$((TOTAL + sz))
-        if [ "$sz" -gt 102400 ]; then
-            BIG="$BIG  $f ($sz bytes)\n"
+# 1. Advisory size report on added files vs base.
+ADDED=$(git diff --name-only --diff-filter=A "$BASE"...HEAD 2>/dev/null || true)
+if [ -n "$ADDED" ]; then
+    BIG=""
+    TOTAL=0
+    COUNT=0
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        COUNT=$((COUNT + 1))
+        if [ -f "$f" ]; then
+            sz=$(wc -c < "$f" 2>/dev/null | tr -d ' ')
+            TOTAL=$((TOTAL + sz))
+            if [ "$sz" -gt 102400 ]; then
+                BIG="${BIG}  ${f} (${sz} bytes)\n"
+            fi
         fi
+    done <<< "$ADDED"
+    LINES=$(git diff --shortstat "$BASE"...HEAD 2>/dev/null | grep -oE '[0-9]+ insertion' | grep -oE '^[0-9]+' || echo 0)
+    if [ -n "$BIG" ]; then
+        printf '\n[pre-push size report] added files over 100 KB:\n'
+        printf '%b' "$BIG"
     fi
-done
-
-LINES=$(git diff --shortstat "$BASE"...HEAD 2>/dev/null | grep -oE '[0-9]+ insertion' | grep -oE '^[0-9]+' || echo 0)
-
-if [ -n "$BIG" ]; then
-    printf '\n[pre-push size report] added files over 100 KB:\n'
-    printf '%b' "$BIG"
+    printf '[pre-push size report] %s added files, %s bytes, %s insertions (base %s)\n' \
+        "$COUNT" "$TOTAL" "${LINES:-0}" "$BASE"
 fi
-printf '[pre-push size report] %s added files, %s bytes, %s insertions (base %s)\n\n' \
-    "$(echo "$ADDED" | wc -l | tr -d ' ')" "$TOTAL" "${LINES:-0}" "$BASE"
+
+# 2. Blocking fast-gate checks (<10s total).
+PY="${QLDPC_PYTHON:-python3}"
+
+changed_codes=$(git diff --name-only --diff-filter=AMR "$BASE"...HEAD -- 'codes/*.json' 2>/dev/null || true)
+if [ -n "$changed_codes" ]; then
+    "$PY" verify/check_codes_format.py --base "$BASE"
+fi
+
+if [ -f verify/check_added_blobs.py ]; then
+    "$PY" verify/check_added_blobs.py --base "$BASE"
+fi
+
+if [ -f verify/check_tree_consistency.py ] && [ -d codes ]; then
+    if [ -d notes ] && [ -d certs/heuristic ] && [ -d receipts/ler ] && [ -d circuits ]; then
+        "$PY" verify/check_tree_consistency.py
+    else
+        # Sparse checkouts intentionally omit circuits/; still check the
+        # artifact directories that are present against codes/.
+        "$PY" -c '
+import os, sys
+sys.path.insert(0, "verify")
+import check_tree_consistency as ctc
+codes = ctc.code_slugs(".")
+bad = []
+for name, kind in ctc.KINDS.items():
+    d = kind["prefix"].rstrip("/")
+    if not os.path.isdir(d):
+        continue
+    for s in ctc.orphan_slugs(".", kind, codes):
+        bad.append(kind["prefix"] + s + kind["suffix"])
+if bad:
+    print("FAIL: orphan artifacts with no codes/<slug>.json:", file=sys.stderr)
+    for b in bad[:20]:
+        print(f"  {b}", file=sys.stderr)
+    sys.exit(1)
+'
+    fi
+fi
+
+changed_md=$(git diff --name-only --diff-filter=AMR "$BASE"...HEAD -- 'notes/*.md' 'fieldnotes/*.md' 2>/dev/null || true)
+if [ -n "$changed_md" ] && [ -f verify/check_prose.py ]; then
+    # shellcheck disable=SC2086
+    "$PY" verify/check_prose.py --files $changed_md
+fi
+
+if [ -d .github/workflows ] && [ -f verify/check_validator_integrity.py ]; then
+    "$PY" verify/check_validator_integrity.py
+fi
+
+added_py=()
+while IFS= read -r -d '' f; do
+    [ -f "$f" ] && added_py+=("$f")
+done < <(git diff --name-only --no-renames --diff-filter=A -z "$BASE"...HEAD -- '*.py' 2>/dev/null || true)
+
+if [ "${#added_py[@]}" -gt 0 ]; then
+    if command -v ruff >/dev/null 2>&1; then
+        ruff check "${added_py[@]}"
+        ruff format --check "${added_py[@]}"
+    elif command -v uv >/dev/null 2>&1; then
+        uv run --frozen --only-group dev ruff check "${added_py[@]}"
+        uv run --frozen --only-group dev ruff format --check "${added_py[@]}"
+    else
+        echo "[pre-push] warning: ruff/uv not found; skipping lint check on added Python files" >&2
+    fi
+fi
 
 exit 0
