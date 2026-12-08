@@ -2144,5 +2144,55 @@
    "date": "2026-11-17",
    "method": "tri_hinge_anneal.py: hex lattice, T 6.95, seed 1, 2000000 iterations (research/local2d/layout_sweep.py)"
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     134436,
+     134441,
+     134453,
+     134455,
+     134474,
+     134476,
+     134496,
+     134499,
+     134522,
+     134526,
+     134534,
+     134538
+    ]
+   },
+   "X": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     134216,
+     134221,
+     134233,
+     134235,
+     134254,
+     134256,
+     134276,
+     134279,
+     134302,
+     134306,
+     134314,
+     134318
+    ]
+   }
+  },
+  "rounds": 12,
+  "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 1-flag+cegar2 flags on disjoint qubits in both memory_x.stim and memory_z.stim (16 CX layers, 18 layers/round, 396 qubits total (132 data, 55 X-ancilla, 55 Z-ancilla, 99 X-flag, 55 Z-flag)); full X and Z stabilizer difference detectors and all flag detectors.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+  }
  }
 }
