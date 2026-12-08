@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[224,14,22]] weight-8 bivariate-bicycle CSS code over Z_14 x Z_8",
  "code_type": "CSS",
  "n": 224,
@@ -2323,5 +2323,75 @@
   ],
   "model": "Claude Opus 5.5, Gemini 4 Neon"
  },
- "family": "bivariate-bicycle"
+ "family": "bivariate-bicycle",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 22,
+    "confidence": "upper_bound",
+    "witness": [
+     56674,
+     56677,
+     56690,
+     56694,
+     56701,
+     56702,
+     56706,
+     56710,
+     56728,
+     56730,
+     56737,
+     56779,
+     56781,
+     56783,
+     56827,
+     56850,
+     56851,
+     56865,
+     56868,
+     56869,
+     56876,
+     56891
+    ]
+   },
+   "X": {
+    "value": 22,
+    "confidence": "upper_bound",
+    "witness": [
+     56672,
+     56675,
+     56680,
+     56682,
+     56684,
+     56685,
+     56728,
+     56734,
+     56741,
+     56768,
+     56786,
+     56808,
+     56809,
+     56817,
+     56840,
+     56841,
+     56860,
+     56862,
+     56865,
+     56872,
+     56879,
+     56880
+    ]
+   }
+  },
+  "rounds": 22,
+  "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 2-flag-coil+cegar2 co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (16 CX layers, 18.0 TICKs/round, 784 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }
