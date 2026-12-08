@@ -6,6 +6,11 @@ pull requests, so it needs `gh` auth with merge rights on the repository and
 should only be run by a maintainer. Report-only by default. Every merge is
 pinned to the head SHA that was rechecked immediately beforehand.
 
+CI has to have passed on that head in two senses: the checks in
+REQUIRED_CHECKS are there and green, and no workflow that ran for the pull
+request has a latest run that failed or is unfinished. The second needs no
+list of names, so a workflow added later is covered.
+
 Scope is one entry per PR: the unit the board files under a slug is
 `codes/<slug>.json` plus `notes/<slug>.md`, so a PR carrying several code
 records is a batch to read rather than one to merge, and it is reported and
@@ -35,6 +40,9 @@ DEFAULT_REPO = "unitaryfoundation/qldpc-challenge"
 DEFAULT_BASE = "main"
 PAGE_SIZE = 100
 REQUIRED_CHECKS = ("verify", "self-tests-summary", "pr-checks")
+# A head checked before pr-checks existed (issue #8813) has these three instead.
+# They are accepted only where there is no pr-checks run at all.
+SUPERSEDED_BY_PR_CHECKS = ("prose", "codes-format", "ruff")
 # One entry per PR. Everything the board files for an entry hangs off its slug
 # (`notes/<slug>.md`, `circuits/<slug>/`, `certs/<slug>.json`), so a PR touching
 # two records is a batch whose provenance has to be read one entry at a time.
@@ -113,6 +121,11 @@ def list_pr_files(repo: str, number: int) -> list[dict[str, Any]]:
 def list_check_runs(repo: str, head_sha: str) -> list[dict[str, Any]]:
     endpoint = f"repos/{repo}/commits/{quote(head_sha, safe='')}/check-runs"
     return _api_pages(endpoint, collection="check_runs")
+
+
+def list_workflow_runs(repo: str, head_sha: str) -> list[dict[str, Any]]:
+    params = {"head_sha": head_sha, "event": "pull_request"}
+    return _api_pages(f"repos/{repo}/actions/runs?{urlencode(params)}", collection="workflow_runs")
 
 
 def _claim_paths(files: list[dict[str, Any]]) -> list[str]:
@@ -225,7 +238,13 @@ def metadata_error(document: Any) -> str | None:
 def check_failures(runs: list[dict[str, Any]], head_sha: str) -> list[str]:
     """Require the latest validation, self-test, and pr-checks runs on this SHA."""
     failures: list[str] = []
-    for check_name in REQUIRED_CHECKS:
+    required = list(REQUIRED_CHECKS)
+    if not any(run.get("name") == "pr-checks" and run.get("head_sha") == head_sha for run in runs):
+        older = {run.get("name") for run in runs if run.get("head_sha") == head_sha}
+        if older.intersection(SUPERSEDED_BY_PR_CHECKS):
+            required.remove("pr-checks")
+            required.extend(SUPERSEDED_BY_PR_CHECKS)
+    for check_name in required:
         matching = [run for run in runs if run.get("name") == check_name and run.get("head_sha") == head_sha]
         if not matching:
             failures.append(f"missing {check_name} check on current head")
@@ -238,6 +257,25 @@ def check_failures(runs: list[dict[str, Any]], head_sha: str) -> list[str]:
             status = latest.get("status", "unknown")
             conclusion = latest.get("conclusion") or "no conclusion"
             failures.append(f"{check_name} is {status}/{conclusion}")
+    return failures
+
+
+def workflow_failures(runs: list[dict[str, Any]], head_sha: str) -> list[str]:
+    """Name each workflow whose latest run on this SHA did not pass.
+
+    Runs are grouped by workflow file, not by job name: two workflows have a
+    job called ``replay``, and one passing must not hide the other failing.
+    """
+    latest: dict[str, dict[str, Any]] = {}
+    for run in sorted(runs, key=lambda r: (r.get("run_started_at") or "", r.get("id") or 0)):
+        if run.get("head_sha") == head_sha:
+            latest[str(run.get("path") or run.get("name"))] = run
+    failures = []
+    for _, run in sorted(latest.items()):
+        if run.get("status") != "completed" or run.get("conclusion") not in ("success", "skipped", "neutral"):
+            status = run.get("status", "unknown")
+            conclusion = run.get("conclusion") or "no conclusion"
+            failures.append(f"workflow {run.get('name')} is {status}/{conclusion}")
     return failures
 
 
@@ -450,6 +488,7 @@ def evaluate_pr(repo: str, pr: dict[str, Any], base: str) -> Evaluation:
 
         runs = list_check_runs(repo, head_sha)
         result.reasons.extend(check_failures(runs, head_sha))
+        result.reasons.extend(workflow_failures(list_workflow_runs(repo, head_sha), head_sha))
     except (GitHubCLIError, KeyError, ValueError) as exc:
         result.reasons.append(f"could not verify PR: {exc}")
 
@@ -584,7 +623,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
             "Maintainer tool: report eligible code PRs. Report-only unless --merge is "
-            "given; only current-head verify, self-tests-summary, and pr-checks successes are accepted."
+            "given; the current head needs verify, self-tests-summary, and pr-checks (or the checks it "
+            "replaced) green, and no failed or unfinished workflow."
         )
     )
     parser.add_argument("--repo", default=DEFAULT_REPO, help="GitHub owner/repo")
