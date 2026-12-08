@@ -40,7 +40,7 @@ import re
 import sys
 
 import numpy as np
-from coordination import CandidateCollision, PreflightFailure, holds_same_candidate, quarantine
+from coordination import CandidateCollision, PreflightFailure, holds_same_candidate, is_staged, quarantine
 from css import commutes, compute_k, in_rowspace, verify_css
 from prescreen import block_structure, describe_structure
 from prescreen import preflight as run_preflight
@@ -237,6 +237,9 @@ def make_submission(
         asks for it to be honest: ``"human"`` only for a code a person
         produced, ``"unspecified"`` when the exact model is not known, and
         omitted otherwise (issue #7740). Empty/whitespace values are dropped.
+        ``save_submission`` refuses ``"human"`` on a candidate staged under
+        ``research/candidates/`` (``prescreen.model_attribution``, issue
+        #7554): a campaign or an agent produced it.
 
     Returns
     -------
@@ -427,7 +430,7 @@ def save_submission(doc, path, *, on_collision="error", preflight=True, spec=Non
             "on_collision='overwrite' if replacing it is what you mean."
         )
     if preflight:
-        result = run_preflight(doc)
+        result = run_preflight(doc, staged=is_staged(path))
         if not result["ok"]:
             raise PreflightFailure(result, quarantine(path, doc, result), path=path)
     errs = validate(doc)
