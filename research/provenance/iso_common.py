@@ -34,7 +34,6 @@ import sys
 from dataclasses import dataclass, field
 from typing import Iterable, Sequence
 
-import networkx as nx
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -206,11 +205,13 @@ class Code:
 # --------------------------------------------------------------------------
 
 
-def tanner_graph(code: Code, swap: bool = False) -> nx.Graph:
+def tanner_graph(code: Code, swap: bool = False) -> "nx.Graph":
     """Typed Tanner graph on the normalized generating sets. Node attribute
     `t` is 'q' (qubit), 'x' (X-check) or 'z' (Z-check). With swap=True the
     X and Z rows exchange types (used to test equivalence up to X/Z swap).
     """
+    import networkx as nx
+
     X, Z = code.normalized()
     if swap:
         X, Z = Z, X
@@ -231,6 +232,8 @@ def tanner_graph(code: Code, swap: bool = False) -> nx.Graph:
 
 
 def wl_hash(code: Code, swap: bool = False, iterations: int = 4) -> str:
+    import networkx as nx
+
     G = tanner_graph(code, swap)
     return nx.weisfeiler_lehman_graph_hash(G, node_attr="t", iterations=iterations)
 
@@ -328,6 +331,8 @@ def tanner_isomorphic(a: Code, b: Code, swap: bool = False):
     """Exact typed Tanner-graph isomorphism (VF2). Returns the qubit
     permutation as a dict a_qubit -> b_qubit, or None.
     """
+    import networkx as nx
+
     Ga = tanner_graph(a)
     Gb = tanner_graph(b, swap)
     nm = nx.algorithms.isomorphism.categorical_node_match("t", None)

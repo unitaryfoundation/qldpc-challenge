@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[224,28,16]] weight-8 bivariate-bicycle CSS code over Z_28 x Z_4",
  "code_type": "CSS",
  "n": 224,
@@ -2311,5 +2311,63 @@
   ],
   "model": "Claude Opus 5.5, Gemini 4 Neon"
  },
- "family": "bivariate-bicycle"
+ "family": "bivariate-bicycle",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 16,
+    "confidence": "upper_bound",
+    "witness": [
+     267067,
+     267068,
+     267069,
+     267071,
+     267075,
+     267076,
+     267134,
+     267135,
+     267147,
+     267152,
+     267159,
+     267187,
+     267230,
+     267232,
+     267256,
+     267258
+    ]
+   },
+   "X": {
+    "value": 16,
+    "confidence": "upper_bound",
+    "witness": [
+     267064,
+     267065,
+     267072,
+     267079,
+     267098,
+     267104,
+     267110,
+     267115,
+     267204,
+     267205,
+     267207,
+     267209,
+     267260,
+     267261,
+     267263,
+     267265
+    ]
+   }
+  },
+  "rounds": 16,
+  "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 2-flag-coil+cegar1 flags on disjoint qubits in both memory_x.stim and memory_z.stim (16 CX layers, 18 layers/round, 1064 qubits total (224 data, 112 X-ancilla, 112 Z-ancilla, 336 X-flag, 280 Z-flag)); full X and Z stabilizer difference detectors and all flag detectors.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }

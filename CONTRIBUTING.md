@@ -83,6 +83,11 @@ Useful flags:
   names its parent as `codes/<slug>.json` in `provenance.construction`, or
   the base family or paper when the base is not a board entry, and carries
   the base's family when it only removed checks or qubits (issue #7959);
+- `--pr-title "Add [[50,34,3]]: C-DELETE-CHECK of 51-34-4"` the PR title and
+  commit message, when the default `Add [[n,k,d]] <family> code` hides the
+  rule and the parents a reviewer reads first; it must contain `[[n,k,d]]`, and
+  the bracket is rewritten to the parameters filed if the search lowers d. In
+  `submit-batch` a manifest entry can carry `pr_title` (issue #8375);
 - `--coords coords.npz --layers 2` a 2D layout; the verifier derives the locality
   class (single / bilayer / unrestricted) from it, you do not declare a track.
   `layers` is required alongside the coordinates (the CLI defaults it to 1);
@@ -337,8 +342,11 @@ pass with no python RIS seed beside it, and one that is not a frontier claim
 gets it at the python seed's own trial count; the receipt says so in
 `fast_alone`. A stabilizer (non-CSS) claim keeps its python seed, the search
 that scores Pauli weight, and so does any claim when the accelerator is not
-built (`_fast_ris_alone` in the same file). The cap is raise-only and rises as
-the tooling improves.
+built (`_fast_ris_alone` in the same file). A frontier CSS claim under 12 at
+200 qubits or more gets this pass at 250,000 trials per side instead of 8M,
+or at what a model of the search asks for when that is more (`_fast_target`;
+the receipt's `fast_target` is the figure used). The cap is raise-only and
+rises as the tooling improves.
 
 ## Correcting a distance already on the board
 

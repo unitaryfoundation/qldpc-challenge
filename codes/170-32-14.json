@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[170,32,14]]",
  "code_type": "CSS",
  "n": 170,
@@ -2105,7 +2105,61 @@
   "construction": "Free-action lifted product over Z_85 with the published A and B supports from arXiv:2608.08996v1.",
   "model": "human",
   "date": "2026-08-28",
-  "notes": "Reconstructed from the paper Supplementary Information; 20,000 pure-Python RIS trials per side at seed 20260828 found no lighter logical. Checked against the board before submission: exact_duplicate_of null, wl_equivalent_of null, dominated_by [] — not equivalent to any existing entry."
+  "notes": "Reconstructed from the paper Supplementary Information; 20,000 pure-Python RIS trials per side at seed 20260828 found no lighter logical. Checked against the board before submission: exact_duplicate_of null, wl_equivalent_of null, dominated_by [] \u2014 not equivalent to any existing entry."
  },
- "family": "lifted-product"
+ "family": "lifted-product",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 14,
+    "confidence": "upper_bound",
+    "witness": [
+     208989,
+     208991,
+     209006,
+     209007,
+     209011,
+     209014,
+     209023,
+     209061,
+     209062,
+     209075,
+     209078,
+     209085,
+     209088,
+     209098
+    ]
+   },
+   "X": {
+    "value": 14,
+    "confidence": "upper_bound",
+    "witness": [
+     208985,
+     208986,
+     208993,
+     208999,
+     209037,
+     209039,
+     209044,
+     209056,
+     209075,
+     209076,
+     209082,
+     209084,
+     209087,
+     209093
+    ]
+   }
+  },
+  "rounds": 14,
+  "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 1-flag+cegar1 flags on disjoint qubits in both memory_x.stim and memory_z.stim (15 CX layers, 17 layers/round, 680 qubits total (170 data, 85 X-ancilla, 85 Z-ancilla, 170 X-flag, 170 Z-flag)); full X and Z stabilizer difference detectors and all flag detectors.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-08",
+   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+  }
+ }
 }

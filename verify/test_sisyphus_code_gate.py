@@ -14,7 +14,11 @@ What is pinned here:
   * where the battery runs, a CSS code with the accelerator built gets the
     fast pass with no python seed, at the python seed's own budget when the
     claim is standard; a stabilizer code keeps its python seed, and so does
-    any code without the accelerator.
+    any code without the accelerator;
+  * a deep CSS claim under SISYPHUS_ALONE_MIN_D at SISYPHUS_ALONE_MIN_N
+    qubits or more gets the fast pass at FAST_LOW_D_TRIALS, or at what the
+    single-codeword model asks for when that is more, and never above the
+    deep target.
 
 Every fixture is synthetic: a toric code built here. A test that asserted a
 live board entry is over-stated would break the day the entry is corrected.
@@ -24,6 +28,7 @@ that an earlier hit means this search is not started.
 """
 
 import json
+import math
 import os
 import subprocess
 
@@ -725,3 +730,106 @@ def test_main_stabilizer_code_keeps_its_python_seed(tmp_path, monkeypatch, deep,
         assert gate["deep"] and fast_calls == [(7 + 7, min(8_000_000, 150 * trials), gc.fast_seconds_for(doc["n"]))]
     else:
         assert fast_calls == [] and gate["fast_trials"] == 0
+
+
+# --- the fast pass's target on a deep CSS claim under 12 at 200+ qubits -------
+#
+# There the target is FAST_LOW_D_TRIALS, raised to what the single-codeword
+# model asks for and never above the deep target every other deep claim has.
+
+WIDE = 10  # the toric code of this size has SISYPHUS_ALONE_MIN_N qubits
+
+
+def _deep_target(n):
+    """Return the fast pass's deep trial target at n qubits, as it is everywhere else."""
+    return min(8_000_000, 150 * gc._budget(n, True, fast=True)[0])
+
+
+def _sparse_doc(rows, claim, n=200):
+    """Return what _fast_target reads of a code with `rows` disjoint weight-4 checks on each side."""
+    checks = [list(range(4 * i, 4 * i + 4)) for i in range(rows)]
+    return {"n": n, "code_type": "CSS", "checks": {"X": checks, "Z": checks}, "distance": {"d": claim}}
+
+
+def _model_trials(n, r, d):
+    """Return the model's trials from the binomials themselves, for one kernel of dimension r."""
+    p = min(w * math.comb(n - w, r - 1) / math.comb(n, r) for w in range(1, d))
+    return math.log(1 / gc.FAST_LOW_D_MISS) / p
+
+
+def test_the_model_counts_what_its_formula_says():
+    """The worst weight under the claim in the larger kernel, and infinity where no reduced row can hold it."""
+    assert gc.SISYPHUS_ALONE_MIN_N == 2 * WIDE * WIDE
+    assert gc._ris_trials_for_one_codeword(200, [101, 101], 10) == pytest.approx(_model_trials(200, 101, 10), rel=1e-9)
+    assert gc._ris_trials_for_one_codeword(200, [120, 170], 9) == pytest.approx(_model_trials(200, 170, 9), rel=1e-9)
+    assert gc._ris_trials_for_one_codeword(200, [170, 120], 9) == pytest.approx(_model_trials(200, 170, 9), rel=1e-9)
+    assert gc._ris_trials_for_one_codeword(200, [170, 170], 9) > gc._ris_trials_for_one_codeword(200, [170, 170], 8)
+    assert gc._ris_trials_for_one_codeword(10, [10, 5], 3) == math.inf
+
+
+@pytest.mark.parametrize(
+    "doc, deep, expected",
+    [
+        (_doc(WIDE, size=WIDE), True, gc.FAST_LOW_D_TRIALS),
+        (_doc(WIDE, size=WIDE), False, None),
+        (_doc(gc.SISYPHUS_ALONE_MIN_D, size=WIDE), True, _deep_target(200)),
+        (_doc(L), True, _deep_target(N)),
+        (dict(_doc(WIDE, size=WIDE), code_type="stabilizer"), True, _deep_target(200)),
+        (_sparse_doc(10, 11), True, _deep_target(200)),
+    ],
+    ids=[
+        "css-200-qubits-claiming-10",
+        "standard-claim",
+        "claiming-12",
+        "128-qubits",
+        "stabilizer",
+        "model-asks-for-more-than-the-deep-target",
+    ],
+)
+def test_where_the_fast_pass_gets_the_low_d_target(doc, deep, expected):
+    """CSS, 200 qubits or more, a deep claim under 12, and the model content with it; the deep target elsewhere."""
+    trials = gc._budget(doc["n"], deep, fast=True)[0]
+    assert gc._fast_target(doc, deep, trials) == (trials if expected is None else expected)
+
+
+def test_the_model_raises_the_low_d_target_where_it_asks_for_more():
+    """A high-rate code claiming 9: more than FAST_LOW_D_TRIALS, in whole slices, under the deep target."""
+    doc = _sparse_doc(30, 9)
+    need = _model_trials(200, 170, 9)
+    assert gc.FAST_LOW_D_TRIALS < need < _deep_target(200), "the fixture sits between the two targets"
+    target = gc._fast_target(doc, True, gc._budget(200, True, fast=True)[0])
+    assert target == math.ceil(need / gc.FAST_SLICE_MIN) * gc.FAST_SLICE_MIN
+    assert target % gc.FAST_SLICE_MIN == 0 and need <= target < need + gc.FAST_SLICE_MIN
+
+
+def test_main_deep_css_claim_under_12_at_200_qubits_gets_the_low_d_target(tmp_path, monkeypatch, capsys):
+    """Stage 1c runs, then the fast pass at FAST_LOW_D_TRIALS under its usual wall cap, and no python seed."""
+    calls, fast_calls = [], []
+    doc = _doc(WIDE, size=WIDE)
+    rc, battery, gate, verdict = _gate(
+        tmp_path, monkeypatch, doc, _by_seed({}, calls), accel=True, fast_calls=fast_calls
+    )
+    out = capsys.readouterr().out
+    assert rc == 0 and battery == ["RIS-fast"] and gate["deep"] and not gate["ris_replaced"]
+    assert [c[3] for c in calls] == [7 + 17, 7 + 17], "stage 1c searched both sides first"
+    assert fast_calls == [(7 + 7, gc.FAST_LOW_D_TRIALS, gc.fast_seconds_for(doc["n"]))]
+    assert gate["fast_alone"] and gate["fast_trials"] == gate["fast_target"] == gc.FAST_LOW_D_TRIALS
+    assert gc.FAST_LOW_D_TRIALS < _deep_target(doc["n"])
+    assert f"deep, fast x {gc.FAST_LOW_D_TRIALS} (no python RIS seed)" in out
+    assert verdict["passed"]
+
+
+def test_main_fast_pass_at_the_low_d_target_still_refutes(tmp_path, monkeypatch, capsys):
+    """The smaller target changes how long the pass searches, not what a find of it does.
+
+    The toric fixture claims 10 on 128 qubits with a weight-8 logical under
+    it, so the qubit bound is lowered to put it where the low-d target applies.
+    """
+    monkeypatch.setattr(gc, "SISYPHUS_ALONE_MIN_N", N)
+    x = _toric()[2]["X"]
+    rc, battery, gate, verdict = _gate(tmp_path, monkeypatch, _doc(10), _by_seed({}, []), accel=True, fast_hit=(L, x))
+    out = capsys.readouterr().out
+    assert rc == 1 and battery == ["RIS-fast"] and gate["deep"]
+    assert f"REFUTED  codes/{N}-2-10.json [RIS-fast]: weight-{L} logical < claimed distance 10" in out
+    assert gate["fast_target"] == gc.FAST_LOW_D_TRIALS
+    assert gate["refuted"] and not verdict["passed"]

@@ -3228,5 +3228,55 @@
    "date": "2026-09-12",
    "method": "De-stacked from this entry's own bilayer layout by the map (site (i,j), slot c) -> (i+j, j-i+c), injective since a collision needs 2j = 2j'+1. Which qubit at a site takes slot 0 decides whether a check pair clears the radius cap, asymmetrically in the sign of the slot difference, so the choice is 2-SAT per site: implication graph and Tarjan SCC, clauses re-verified."
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     6322,
+     6341,
+     6472,
+     6490,
+     6702,
+     6952,
+     7014,
+     7513,
+     8037,
+     8062,
+     8522,
+     8580
+    ]
+   },
+   "X": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     16842,
+     16851,
+     17059,
+     17064,
+     17098,
+     17136,
+     17192,
+     17428,
+     17718,
+     17830,
+     18354,
+     18558
+    ]
+   }
+  },
+  "rounds": 12,
+  "stim_version": "1.16.0",
+  "notes": "SAT-scheduled interleaved X+Z extraction with 2-flag-coil co-scheduled into idle ancilla slots (11 CX layers, 13.1 TICKs/round, 988 qubits total; replaces 32.1-TICK/round schedule); confirmed by RIS and Sisyphus on the derived DEM.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-07",
+   "method": "SAT interleaved X+Z + co-scheduled minimal-flag schedule search, verified by verify/circuit_verify.py"
+  }
  }
 }

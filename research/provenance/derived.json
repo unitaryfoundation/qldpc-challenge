@@ -2,12 +2,16 @@
  "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs",
  "counts": {
   "literature": 493,
-  "no_match": 2727,
-  "not_derived": 405,
-  "parameters_only": 482
+  "no_match": 2698,
+  "not_derived": 757,
+  "parameters_only": 481
  },
  "derivation_version": 1,
  "entries": {
+  "10-1-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "10-2-3-b": {
    "bucket": "parameters_only",
    "matches": [
@@ -98,6 +102,10 @@
   },
   "10-8-1": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "10-8-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "100-2-10": {
@@ -249,6 +257,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "100-78-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "100-8-14": {
    "bucket": "no_match",
    "matches": []
@@ -264,6 +276,10 @@
     }
    ]
   },
+  "1000-125-16": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "1000-200-29": {
    "bucket": "no_match",
    "matches": []
@@ -278,6 +294,10 @@
   },
   "1000-502-6": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "101-44-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "101-5-5": {
@@ -350,6 +370,10 @@
   },
   "102-6-13": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "102-64-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "102-68-2": {
@@ -829,6 +853,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "11-1-5": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "11-3-3": {
    "bucket": "no_match",
    "matches": []
@@ -1212,6 +1240,10 @@
     }
    ]
   },
+  "114-48-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "114-59-5": {
    "bucket": "not_derived",
    "matches": []
@@ -1287,6 +1319,10 @@
      "xz_swapped": false
     }
    ]
+  },
+  "116-40-4": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "116-58-2": {
    "bucket": "no_match",
@@ -1424,6 +1460,10 @@
   },
   "12-10-1-cc": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "12-10-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "12-2-3": {
@@ -1809,6 +1849,10 @@
     }
    ]
   },
+  "120-36-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "120-37-4": {
    "bucket": "no_match",
    "matches": []
@@ -2032,6 +2076,10 @@
   },
   "122-40-2": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "122-80-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "123-10-9": {
@@ -2364,6 +2412,10 @@
     }
    ]
   },
+  "126-42-3-b": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "126-46-3": {
    "bucket": "literature",
    "matches": [
@@ -2377,6 +2429,10 @@
   },
   "126-54-3": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "126-56-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "126-6-14": {
@@ -2488,6 +2544,10 @@
      "xz_swapped": false
     }
    ]
+  },
+  "128-20-12": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "128-20-14": {
    "bucket": "parameters_only",
@@ -3093,6 +3153,10 @@
     }
    ]
   },
+  "136-7-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "136-70-2": {
    "bucket": "literature",
    "matches": [
@@ -3151,6 +3215,10 @@
   },
   "14-10-1": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "14-12-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "14-2-3": {
@@ -3286,6 +3354,10 @@
     }
    ]
   },
+  "140-42-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "140-58-7": {
    "bucket": "not_derived",
    "matches": []
@@ -3377,6 +3449,10 @@
   },
   "142-84-2": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "142-96-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "143-13-8": {
@@ -3831,6 +3907,10 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "146-100-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "146-18-14": {
    "bucket": "parameters_only",
    "matches": [
@@ -3927,6 +4007,10 @@
     }
    ]
   },
+  "148-48-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "148-74-2": {
    "bucket": "no_match",
    "matches": []
@@ -4014,6 +4098,10 @@
     }
    ]
   },
+  "150-30-8": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "150-32-6": {
    "bucket": "no_match",
    "matches": []
@@ -4032,6 +4120,10 @@
   },
   "150-4-13": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "150-44-6": {
+   "bucket": "not_derived",
    "matches": []
   },
   "150-53-11": {
@@ -4144,6 +4236,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "154-48-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "154-6-11": {
    "bucket": "parameters_only",
    "matches": [
@@ -4199,6 +4295,10 @@
    "matches": []
   },
   "155-5-11": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "155-50-3": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -4322,6 +4422,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "158-56-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "159-36-5": {
    "bucket": "no_match",
    "matches": []
@@ -4332,6 +4436,14 @@
   },
   "159-40-3": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "159-45-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "159-81-3": {
+   "bucket": "not_derived",
    "matches": []
   },
   "16-10-1": {
@@ -4348,6 +4460,14 @@
   },
   "16-11-2": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "16-12-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "16-14-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "16-2-4": {
@@ -4635,6 +4755,10 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "160-76-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "160-8-14": {
    "bucket": "literature",
    "matches": [
@@ -4685,6 +4809,10 @@
   },
   "161-8-8": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "162-112-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "162-12-17": {
@@ -4838,12 +4966,20 @@
    "bucket": "no_match",
    "matches": []
   },
+  "165-34-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "165-36-17": {
    "bucket": "not_derived",
    "matches": []
   },
   "165-43-3": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "165-88-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "166-2-18": {
@@ -4947,6 +5083,10 @@
     }
    ]
   },
+  "168-16-12": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "168-16-15": {
    "bucket": "parameters_only",
    "matches": [
@@ -5022,6 +5162,10 @@
   },
   "168-24-8": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "168-24-9": {
+   "bucket": "not_derived",
    "matches": []
   },
   "168-28-10": {
@@ -5102,6 +5246,10 @@
      "xz_swapped": false
     }
    ]
+  },
+  "168-8-16": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "168-8-5": {
    "bucket": "parameters_only",
@@ -5231,6 +5379,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "170-120-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "170-16-10": {
    "bucket": "parameters_only",
    "matches": [
@@ -5287,6 +5439,14 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "170-48-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "170-48-8": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "170-52-3": {
    "bucket": "parameters_only",
    "matches": [
@@ -5296,6 +5456,10 @@
      "source": "codetables"
     }
    ]
+  },
+  "170-60-3": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "170-70-8": {
    "bucket": "not_derived",
@@ -5349,12 +5513,20 @@
    "bucket": "no_match",
    "matches": []
   },
+  "172-86-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "173-1-23": {
    "bucket": "not_derived",
    "matches": []
   },
   "173-4-17": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "174-29-9": {
+   "bucket": "not_derived",
    "matches": []
   },
   "174-4-18": {
@@ -5366,6 +5538,10 @@
      "source": "codetables"
     }
    ]
+  },
+  "174-54-3": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "175-12-7": {
    "bucket": "parameters_only",
@@ -5461,6 +5637,10 @@
     }
    ]
   },
+  "176-60-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "176-66-2": {
    "bucket": "literature",
    "matches": [
@@ -5474,6 +5654,10 @@
   },
   "176-8-9": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "176-80-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "176-88-2": {
@@ -5585,6 +5769,18 @@
   },
   "18-12-2": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "18-13-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "18-14-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "18-16-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "18-2-5": {
@@ -5853,6 +6049,10 @@
     }
    ]
   },
+  "180-6-20": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "180-60-2": {
    "bucket": "literature",
    "matches": [
@@ -5903,8 +6103,16 @@
    "bucket": "no_match",
    "matches": []
   },
+  "182-128-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "182-32-9": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "182-56-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "182-6-12": {
@@ -6008,6 +6216,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "185-70-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "185-76-8": {
    "bucket": "not_derived",
    "matches": []
@@ -6089,6 +6301,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "186-6-21": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "186-64-6": {
    "bucket": "no_match",
    "matches": []
@@ -6121,6 +6337,14 @@
    "matches": []
   },
   "188-49-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "188-70-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "188-94-2": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -6273,6 +6497,10 @@
     }
    ]
   },
+  "192-12-17": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "192-12-8": {
    "bucket": "parameters_only",
    "matches": [
@@ -6319,6 +6547,10 @@
     }
    ]
   },
+  "192-16-18": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "192-16-8": {
    "bucket": "no_match",
    "matches": []
@@ -6333,6 +6565,10 @@
      "xz_swapped": false
     }
    ]
+  },
+  "192-2-23": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "192-20-16": {
    "bucket": "parameters_only",
@@ -6618,6 +6854,10 @@
     }
    ]
   },
+  "192-26-14": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "192-33-8": {
    "bucket": "no_match",
    "matches": []
@@ -6756,6 +6996,10 @@
     }
    ]
   },
+  "192-72-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "192-8-16": {
    "bucket": "parameters_only",
    "matches": [
@@ -6765,6 +7009,10 @@
      "source": "codetables"
     }
    ]
+  },
+  "192-8-21": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "192-8-8": {
    "bucket": "literature",
@@ -6783,6 +7031,10 @@
     }
    ]
   },
+  "194-140-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "195-39-8": {
    "bucket": "parameters_only",
    "matches": [
@@ -6794,6 +7046,10 @@
    ]
   },
   "195-42-19": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "196-10-21": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -6914,6 +7170,18 @@
     }
    ]
   },
+  "196-66-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "196-84-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "197-110-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "197-26-8": {
    "bucket": "no_match",
    "matches": []
@@ -6938,12 +7206,20 @@
     }
    ]
   },
+  "198-144-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "198-22-7": {
    "bucket": "no_match",
    "matches": []
   },
   "198-24-18": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "198-4-26": {
+   "bucket": "not_derived",
    "matches": []
   },
   "198-8-9": {
@@ -6988,6 +7264,18 @@
   },
   "20-14-2": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "20-15-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "20-16-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "20-18-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "20-2-5": {
@@ -7130,6 +7418,10 @@
     }
    ]
   },
+  "200-72-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "200-8-10": {
    "bucket": "literature",
    "matches": [
@@ -7225,6 +7517,14 @@
     }
    ]
   },
+  "202-60-8": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "202-88-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "203-3-9": {
    "bucket": "parameters_only",
    "matches": [
@@ -7251,6 +7551,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "204-2-24": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "204-22-17": {
    "bucket": "no_match",
    "matches": []
@@ -7275,6 +7579,10 @@
   },
   "204-72-3": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "204-72-6": {
+   "bucket": "not_derived",
    "matches": []
   },
   "205-12-12": {
@@ -7309,12 +7617,32 @@
    "bucket": "no_match",
    "matches": []
   },
+  "206-60-8": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "206-72-8": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "207-8-10": {
    "bucket": "no_match",
    "matches": []
   },
+  "208-2-24": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "208-26-6": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "208-4-23": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "208-52-10": {
+   "bucket": "not_derived",
    "matches": []
   },
   "208-52-2": {
@@ -7362,6 +7690,10 @@
    "matches": []
   },
   "21-1-7": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "21-12-2": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -7467,6 +7799,10 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "21-9-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "210-10-16": {
    "bucket": "no_match",
    "matches": []
@@ -7495,12 +7831,28 @@
     }
    ]
   },
+  "210-12-21": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "210-12-26": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "210-122-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "210-14-16": {
    "bucket": "not_derived",
    "matches": []
   },
   "210-14-20": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "210-16-19": {
+   "bucket": "not_derived",
    "matches": []
   },
   "210-24-20": {
@@ -7535,6 +7887,10 @@
   },
   "210-28-16": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "210-4-24": {
+   "bucket": "not_derived",
    "matches": []
   },
   "210-42-12": {
@@ -7595,6 +7951,10 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "212-64-8": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "213-2-24": {
    "bucket": "no_match",
    "matches": []
@@ -7652,6 +8012,10 @@
   },
   "216-4-18": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "216-4-21": {
+   "bucket": "not_derived",
    "matches": []
   },
   "216-6-23": {
@@ -7722,8 +8086,20 @@
     }
    ]
   },
+  "217-31-11": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "217-35-1": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "218-160-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "218-84-6": {
+   "bucket": "not_derived",
    "matches": []
   },
   "219-31-3": {
@@ -7752,8 +8128,20 @@
    "bucket": "no_match",
    "matches": []
   },
+  "22-16-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "22-17-1": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "22-18-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "22-18-2-b": {
+   "bucket": "not_derived",
    "matches": []
   },
   "22-2-5": {
@@ -7789,6 +8177,10 @@
      "xz_swapped": false
     }
    ]
+  },
+  "22-20-2": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "220-44-10": {
    "bucket": "parameters_only",
@@ -7826,6 +8218,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "221-68-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "221-79-2": {
    "bucket": "no_match",
    "matches": []
@@ -7844,6 +8240,10 @@
   },
   "222-76-6": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "222-76-6-b": {
+   "bucket": "not_derived",
    "matches": []
   },
   "223-112-1": {
@@ -7868,6 +8268,10 @@
   },
   "224-12-21": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "224-14-22": {
+   "bucket": "not_derived",
    "matches": []
   },
   "224-18-12": {
@@ -7898,6 +8302,14 @@
   },
   "224-24-16": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "224-28-16": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "224-4-24": {
+   "bucket": "not_derived",
    "matches": []
   },
   "224-52-6": {
@@ -7943,6 +8355,10 @@
    ]
   },
   "225-48-21": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "226-168-4": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -8004,6 +8420,10 @@
   },
   "228-87-9": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "228-96-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "23-1-7": {
@@ -8175,6 +8595,10 @@
     }
    ]
   },
+  "234-4-22": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "234-52-4": {
    "bucket": "no_match",
    "matches": []
@@ -8273,6 +8697,10 @@
      "source": "qecdb"
     }
    ]
+  },
+  "24-10-2": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "24-10-4": {
    "bucket": "parameters_only",
@@ -8390,6 +8818,14 @@
      "xz_swapped": false
     }
    ]
+  },
+  "24-20-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "24-22-2": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "24-4-4": {
    "bucket": "literature",
@@ -8663,6 +9099,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "240-4-26": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "240-40-10": {
    "bucket": "no_match",
    "matches": []
@@ -8777,6 +9217,10 @@
     }
    ]
   },
+  "240-8-23": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "240-82-6": {
    "bucket": "no_match",
    "matches": []
@@ -8787,6 +9231,10 @@
   },
   "240-90-4": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "241-100-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "241-121-3": {
@@ -8808,6 +9256,10 @@
      "source": "codetables"
     }
    ]
+  },
+  "242-180-4": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "242-8-10": {
    "bucket": "no_match",
@@ -8839,7 +9291,7 @@
    "bucket": "no_match",
    "matches": []
   },
-  "245-52-23": {
+  "245-52-22": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -8905,6 +9357,10 @@
     }
    ]
   },
+  "248-100-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "248-126-2": {
    "bucket": "no_match",
    "matches": []
@@ -8925,12 +9381,20 @@
    "bucket": "no_match",
    "matches": []
   },
+  "248-6-26": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "248-62-4": {
    "bucket": "no_match",
    "matches": []
   },
   "248-66-12": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "248-98-6": {
+   "bucket": "not_derived",
    "matches": []
   },
   "249-42-6": {
@@ -9085,6 +9549,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "252-10-23": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "252-108-3": {
    "bucket": "no_match",
    "matches": []
@@ -9155,6 +9623,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "252-18-22": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "252-20-10": {
    "bucket": "no_match",
    "matches": []
@@ -9189,6 +9661,10 @@
   },
   "252-32-16": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "252-4-26": {
+   "bucket": "not_derived",
    "matches": []
   },
   "252-8-23": {
@@ -9246,6 +9722,10 @@
      "source": "codetables"
     }
    ]
+  },
+  "254-192-4": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "254-28-22": {
    "bucket": "no_match",
@@ -9337,6 +9817,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "256-109-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "256-110-16": {
    "bucket": "no_match",
    "matches": []
@@ -9397,6 +9881,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "258-196-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "258-32-22": {
    "bucket": "no_match",
    "matches": []
@@ -9437,6 +9925,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "26-18-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "26-19-1": {
    "bucket": "no_match",
    "matches": []
@@ -9462,8 +9954,16 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "26-22-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "26-23-1": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "26-24-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "26-7-2": {
@@ -9568,8 +10068,16 @@
    "bucket": "no_match",
    "matches": []
   },
+  "264-8-26": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "264-88-4": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "264-90-6": {
+   "bucket": "not_derived",
    "matches": []
   },
   "264-91-19": {
@@ -9578,6 +10086,10 @@
   },
   "265-8-12": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "266-112-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "266-117-15": {
@@ -9745,6 +10257,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "270-8-24": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "270-90-3": {
    "bucket": "no_match",
    "matches": []
@@ -9767,6 +10283,10 @@
   },
   "272-152-4": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "272-96-6": {
+   "bucket": "not_derived",
    "matches": []
   },
   "273-43-1": {
@@ -9941,6 +10461,10 @@
     }
    ]
   },
+  "28-12-3-b": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "28-14-2": {
    "bucket": "literature",
    "matches": [
@@ -10018,8 +10542,16 @@
    "bucket": "no_match",
    "matches": []
   },
+  "28-24-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "28-25-1": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "28-26-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "28-3-6": {
@@ -10191,7 +10723,15 @@
    "bucket": "no_match",
    "matches": []
   },
+  "282-104-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "282-143-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "282-216-4": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -10316,6 +10856,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "288-24-20": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "288-28-18": {
    "bucket": "no_match",
    "matches": []
@@ -10414,6 +10958,10 @@
   },
   "288-8-12": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "288-8-12-b": {
+   "bucket": "not_derived",
    "matches": []
   },
   "288-8-15": {
@@ -10515,6 +11063,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "290-224-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "290-61-18": {
    "bucket": "not_derived",
    "matches": []
@@ -10565,6 +11117,10 @@
   },
   "294-100-6": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "294-100-6-b": {
+   "bucket": "not_derived",
    "matches": []
   },
   "294-12-14": {
@@ -10782,6 +11338,10 @@
     }
    ]
   },
+  "30-15-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "30-16-2": {
    "bucket": "literature",
    "matches": [
@@ -10861,8 +11421,20 @@
    "bucket": "no_match",
    "matches": []
   },
+  "30-24-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "30-26-1": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "30-26-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "30-28-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "30-4-3": {
@@ -11068,6 +11640,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "300-12-23": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "300-12-25": {
    "bucket": "no_match",
    "matches": []
@@ -11102,6 +11678,10 @@
   },
   "300-20-17": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "300-28-18": {
+   "bucket": "not_derived",
    "matches": []
   },
   "300-28-8": {
@@ -11240,6 +11820,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "309-108-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "31-1-7": {
    "bucket": "parameters_only",
    "matches": [
@@ -11294,6 +11878,10 @@
     }
    ]
   },
+  "31-10-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "31-15-3": {
    "bucket": "parameters_only",
    "matches": [
@@ -11344,7 +11932,15 @@
     }
    ]
   },
+  "31-16-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "31-16-5": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "31-20-4": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -11389,8 +11985,16 @@
    "bucket": "no_match",
    "matches": []
   },
+  "31-5-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "310-10-22": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "310-10-25": {
+   "bucket": "not_derived",
    "matches": []
   },
   "310-12-26": {
@@ -11455,6 +12059,10 @@
   },
   "312-208-2": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "312-27-8": {
+   "bucket": "not_derived",
    "matches": []
   },
   "312-8-22": {
@@ -11547,6 +12155,10 @@
   },
   "319-67-1": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "319-86-7": {
+   "bucket": "not_derived",
    "matches": []
   },
   "319-87-9": {
@@ -11790,6 +12402,14 @@
    "bucket": "no_match",
    "matches": []
   },
+  "32-28-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "32-30-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "32-4-7": {
    "bucket": "not_derived",
    "matches": []
@@ -11870,6 +12490,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "320-140-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "320-16-24": {
    "bucket": "no_match",
    "matches": []
@@ -11884,6 +12508,10 @@
   },
   "320-36-16": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "320-36-16-b": {
+   "bucket": "not_derived",
    "matches": []
   },
   "320-6-28": {
@@ -11914,6 +12542,14 @@
    "bucket": "no_match",
    "matches": []
   },
+  "320-80-10": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "320-80-13": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "320-80-14": {
    "bucket": "no_match",
    "matches": []
@@ -11926,8 +12562,16 @@
    "bucket": "no_match",
    "matches": []
   },
+  "322-252-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "322-46-12": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "322-46-12-b": {
+   "bucket": "not_derived",
    "matches": []
   },
   "323-43-3": {
@@ -11989,12 +12633,20 @@
    "bucket": "no_match",
    "matches": []
   },
+  "326-256-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "326-44-3": {
    "bucket": "no_match",
    "matches": []
   },
   "328-2-29": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "328-88-8": {
+   "bucket": "not_derived",
    "matches": []
   },
   "329-17-5": {
@@ -12098,6 +12750,10 @@
      "source": "qecdb"
     }
    ]
+  },
+  "33-17-3": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "33-2-7": {
    "bucket": "not_derived",
@@ -12243,6 +12899,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "330-8-27": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "331-47-3": {
    "bucket": "no_match",
    "matches": []
@@ -12252,6 +12912,10 @@
    "matches": []
   },
   "332-85-14": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "334-120-4": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -12335,7 +12999,7 @@
    "bucket": "no_match",
    "matches": []
   },
-  "337-22-82": {
+  "337-22-71": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -12343,7 +13007,7 @@
    "bucket": "not_derived",
    "matches": []
   },
-  "337-43-79": {
+  "337-43-72": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -12351,12 +13015,20 @@
    "bucket": "not_derived",
    "matches": []
   },
-  "337-85-62": {
+  "337-85-60": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "338-10-6": {
    "bucket": "not_derived",
    "matches": []
   },
   "338-104-4": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "338-104-4-b": {
+   "bucket": "not_derived",
    "matches": []
   },
   "338-8-16": {
@@ -12385,6 +13057,10 @@
   },
   "34-17-3-b": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "34-18-3": {
+   "bucket": "not_derived",
    "matches": []
   },
   "34-19-1": {
@@ -12438,12 +13114,20 @@
    "bucket": "no_match",
    "matches": []
   },
+  "34-26-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "34-28-1": {
    "bucket": "no_match",
    "matches": []
   },
   "34-29-2": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "34-30-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "34-4-3": {
@@ -12520,8 +13204,16 @@
    "bucket": "no_match",
    "matches": []
   },
+  "341-31-65": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "341-40-33": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "341-51-71": {
+   "bucket": "not_derived",
    "matches": []
   },
   "341-56-19": {
@@ -12532,16 +13224,20 @@
    "bucket": "no_match",
    "matches": []
   },
-  "341-71-46": {
+  "341-71-44": {
    "bucket": "not_derived",
    "matches": []
   },
-  "341-71-69": {
+  "341-71-67": {
    "bucket": "not_derived",
    "matches": []
   },
   "342-118-3": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "342-144-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "342-40-32": {
@@ -12907,6 +13603,10 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "350-50-13": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "350-6-17": {
    "bucket": "no_match",
    "matches": []
@@ -12979,12 +13679,20 @@
    "bucket": "no_match",
    "matches": []
   },
+  "351-94-7": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "351-95-9": {
    "bucket": "no_match",
    "matches": []
   },
   "352-6-32": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "352-88-14": {
+   "bucket": "not_derived",
    "matches": []
   },
   "352-88-16": {
@@ -13278,6 +13986,14 @@
   },
   "36-30-1": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "36-32-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "36-32-2-b": {
+   "bucket": "not_derived",
    "matches": []
   },
   "36-4-3": {
@@ -13595,6 +14311,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "360-28-22": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "360-38-8": {
    "bucket": "no_match",
    "matches": []
@@ -13643,6 +14363,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "360-8-15": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "360-8-17": {
    "bucket": "no_match",
    "matches": []
@@ -13688,6 +14412,10 @@
      "xz_swapped": false
     }
    ]
+  },
+  "362-288-4": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "364-112-4": {
    "bucket": "no_match",
@@ -13867,6 +14595,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "372-10-28": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "372-10-30": {
    "bucket": "no_match",
    "matches": []
@@ -13893,6 +14625,10 @@
   },
   "372-34-24": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "372-4-30": {
+   "bucket": "not_derived",
    "matches": []
   },
   "372-44-18": {
@@ -13965,6 +14701,10 @@
   },
   "377-4-44": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "378-10-29": {
+   "bucket": "not_derived",
    "matches": []
   },
   "378-10-44": {
@@ -14075,6 +14815,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "38-16-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "38-17-1": {
    "bucket": "no_match",
    "matches": []
@@ -14083,11 +14827,19 @@
    "bucket": "no_match",
    "matches": []
   },
+  "38-18-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "38-2-10": {
    "bucket": "not_derived",
    "matches": []
   },
   "38-2-8": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "38-20-3": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -14123,6 +14875,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "38-33-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "38-34-1": {
    "bucket": "no_match",
    "matches": []
@@ -14137,6 +14893,10 @@
   },
   "382-36-10": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "383-102-7": {
+   "bucket": "not_derived",
    "matches": []
   },
   "383-199-3": {
@@ -14171,8 +14931,16 @@
    "bucket": "no_match",
    "matches": []
   },
+  "384-4-30": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "384-52-3": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "384-96-13": {
+   "bucket": "not_derived",
    "matches": []
   },
   "384-96-15": {
@@ -14304,6 +15072,10 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "39-20-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "39-21-2": {
    "bucket": "no_match",
    "matches": []
@@ -14380,8 +15152,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "390-54-37": {
-   "bucket": "no_match",
+  "390-54-36": {
+   "bucket": "not_derived",
    "matches": []
   },
   "390-6-47": {
@@ -14932,7 +15704,7 @@
    "bucket": "no_match",
    "matches": []
   },
-  "402-137-22": {
+  "402-137-20": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -14964,6 +15736,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "406-140-6": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "406-180-14": {
    "bucket": "no_match",
    "matches": []
@@ -14974,6 +15750,10 @@
   },
   "406-8-35": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "407-136-6": {
+   "bucket": "not_derived",
    "matches": []
   },
   "407-216-4": {
@@ -15126,6 +15906,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "416-104-16": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "416-104-17": {
    "bucket": "no_match",
    "matches": []
@@ -15140,6 +15924,10 @@
   },
   "416-4-50": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "416-8-37": {
+   "bucket": "not_derived",
    "matches": []
   },
   "417-10-6": {
@@ -15315,6 +16103,10 @@
   },
   "42-28-2": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "42-30-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "42-4-7": {
@@ -15701,6 +16493,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "438-4-30": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "44-10-6": {
    "bucket": "not_derived",
    "matches": []
@@ -15772,6 +16568,10 @@
   },
   "44-26-2": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "44-35-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "44-4-7": {
@@ -15899,6 +16699,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "448-112-16": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "448-112-18": {
    "bucket": "no_match",
    "matches": []
@@ -15913,6 +16717,14 @@
   },
   "448-64-14": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "448-8-38": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "448-8-52": {
+   "bucket": "not_derived",
    "matches": []
   },
   "449-61-3": {
@@ -15953,6 +16765,14 @@
     }
    ]
   },
+  "450-10-33": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "450-10-49": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "450-100-4": {
    "bucket": "no_match",
    "matches": []
@@ -15963,6 +16783,10 @@
   },
   "450-12-6": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "450-14-45": {
+   "bucket": "not_derived",
    "matches": []
   },
   "450-182-13": {
@@ -16146,16 +16970,16 @@
    "bucket": "no_match",
    "matches": []
   },
-  "465-134-39": {
-   "bucket": "no_match",
+  "465-134-29": {
+   "bucket": "not_derived",
    "matches": []
   },
-  "465-144-35": {
-   "bucket": "no_match",
+  "465-144-29": {
+   "bucket": "not_derived",
    "matches": []
   },
-  "465-146-37": {
-   "bucket": "no_match",
+  "465-146-29": {
+   "bucket": "not_derived",
    "matches": []
   },
   "465-76-17": {
@@ -16164,6 +16988,10 @@
   },
   "466-118-41": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "466-152-6": {
+   "bucket": "not_derived",
    "matches": []
   },
   "466-2-65": {
@@ -16324,12 +17152,20 @@
    "bucket": "no_match",
    "matches": []
   },
-  "474-161-24": {
+  "472-60-15": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "474-161-20": {
    "bucket": "not_derived",
    "matches": []
   },
   "474-18-18": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "475-75-12": {
+   "bucket": "not_derived",
    "matches": []
   },
   "476-274-9": {
@@ -16685,6 +17521,18 @@
    "bucket": "no_match",
    "matches": []
   },
+  "48-36-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "48-37-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "48-39-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "48-4-4": {
    "bucket": "parameters_only",
    "matches": [
@@ -16854,6 +17702,10 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "480-14-35": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "480-16-26": {
    "bucket": "no_match",
    "matches": []
@@ -16900,6 +17752,10 @@
   },
   "482-98-48": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "483-16-11": {
+   "bucket": "not_derived",
    "matches": []
   },
   "483-282-3": {
@@ -17072,6 +17928,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "496-123-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "496-126-18": {
    "bucket": "not_derived",
    "matches": []
@@ -17194,8 +18054,24 @@
    "bucket": "no_match",
    "matches": []
   },
+  "50-24-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "50-26-3": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "50-34-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "50-37-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "50-40-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "50-6-3": {
@@ -17329,6 +18205,10 @@
   },
   "504-36-8": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "504-4-34": {
+   "bucket": "not_derived",
    "matches": []
   },
   "506-2-71": {
@@ -17538,11 +18418,11 @@
    "bucket": "no_match",
    "matches": []
   },
-  "514-64-60-b": {
-   "bucket": "no_match",
+  "514-64-60": {
+   "bucket": "not_derived",
    "matches": []
   },
-  "514-64-62": {
+  "514-64-60-b": {
    "bucket": "no_match",
    "matches": []
   },
@@ -17554,8 +18434,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "514-96-56": {
-   "bucket": "no_match",
+  "514-96-54": {
+   "bucket": "not_derived",
    "matches": []
   },
   "514-98-50": {
@@ -17688,6 +18568,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "52-38-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "52-4-9": {
    "bucket": "literature",
    "matches": [
@@ -17809,6 +18693,10 @@
   },
   "534-24-28": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "536-133-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "54-12-5": {
@@ -17971,6 +18859,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "54-38-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "54-4-10": {
    "bucket": "no_match",
    "matches": []
@@ -17985,6 +18877,10 @@
      "xz_swapped": false
     }
    ]
+  },
+  "54-42-2": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "54-6-7": {
    "bucket": "literature",
@@ -18099,8 +18995,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "544-8-74": {
-   "bucket": "no_match",
+  "544-8-64": {
+   "bucket": "not_derived",
    "matches": []
   },
   "545-73-3": {
@@ -18511,6 +19407,10 @@
     }
    ]
   },
+  "56-44-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "56-6-7": {
    "bucket": "literature",
    "matches": [
@@ -18717,8 +19617,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "570-2-49": {
-   "bucket": "no_match",
+  "570-2-47": {
+   "bucket": "not_derived",
    "matches": []
   },
   "570-38-9": {
@@ -18825,6 +19725,10 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "576-48-16": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "576-8-32": {
    "bucket": "no_match",
    "matches": []
@@ -18897,7 +19801,7 @@
    "bucket": "no_match",
    "matches": []
   },
-  "582-197-59": {
+  "582-197-20": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -18935,6 +19839,10 @@
   },
   "588-98-22": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "589-93-12": {
+   "bucket": "not_derived",
    "matches": []
   },
   "59-22-3": {
@@ -18985,12 +19893,16 @@
    "bucket": "no_match",
    "matches": []
   },
+  "596-148-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "597-81-3": {
    "bucket": "no_match",
    "matches": []
   },
-  "598-2-91": {
-   "bucket": "no_match",
+  "598-2-86": {
+   "bucket": "not_derived",
    "matches": []
   },
   "598-25-4": {
@@ -19295,8 +20207,28 @@
    "bucket": "no_match",
    "matches": []
   },
+  "60-42-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "60-42-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "60-43-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "60-44-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "60-45-1": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "60-48-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "60-6-10": {
@@ -19514,8 +20446,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "612-4-66": {
-   "bucket": "no_match",
+  "612-4-64": {
+   "bucket": "not_derived",
    "matches": []
   },
   "615-15-7": {
@@ -19700,6 +20632,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "62-32-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "62-33-7": {
    "bucket": "not_derived",
    "matches": []
@@ -19748,8 +20684,12 @@
    "bucket": "no_match",
    "matches": []
   },
-  "620-20-70": {
-   "bucket": "no_match",
+  "620-20-64": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "620-248-14": {
+   "bucket": "not_derived",
    "matches": []
   },
   "620-4-74": {
@@ -19764,8 +20704,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "622-2-53": {
-   "bucket": "no_match",
+  "622-2-51": {
+   "bucket": "not_derived",
    "matches": []
   },
   "624-384-6": {
@@ -19874,6 +20814,10 @@
     }
    ]
   },
+  "63-29-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "63-3-5": {
    "bucket": "parameters_only",
    "matches": [
@@ -19896,8 +20840,20 @@
    "bucket": "no_match",
    "matches": []
   },
+  "63-39-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "63-41-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "63-42-3": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "63-43-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "63-48-3": {
@@ -20170,6 +21126,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "636-106-28": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "636-2-81": {
    "bucket": "no_match",
    "matches": []
@@ -20180,6 +21140,10 @@
   },
   "636-6-11": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "638-44-16": {
+   "bucket": "not_derived",
    "matches": []
   },
   "639-91-3": {
@@ -20405,6 +21369,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "64-28-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "64-32-2": {
    "bucket": "literature",
    "matches": [
@@ -20495,6 +21463,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "64-53-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "64-6-8": {
    "bucket": "literature",
    "matches": [
@@ -20520,6 +21492,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "640-129-8": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "640-132-7": {
    "bucket": "no_match",
    "matches": []
@@ -20530,6 +21506,10 @@
   },
   "640-16-40": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "640-160-19": {
+   "bucket": "not_derived",
    "matches": []
   },
   "640-20-32": {
@@ -20568,8 +21548,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "646-2-97": {
-   "bucket": "no_match",
+  "646-2-96": {
+   "bucket": "not_derived",
    "matches": []
   },
   "646-350-8": {
@@ -20660,6 +21640,10 @@
   },
   "651-51-4": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "652-162-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "653-114-3": {
@@ -20835,8 +21819,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "662-60-92": {
-   "bucket": "no_match",
+  "662-60-88": {
+   "bucket": "not_derived",
    "matches": []
   },
   "662-60-92-b": {
@@ -20883,19 +21867,23 @@
    "bucket": "no_match",
    "matches": []
   },
-  "666-6-69": {
-   "bucket": "no_match",
+  "666-6-57": {
+   "bucket": "not_derived",
    "matches": []
   },
   "667-7-11": {
    "bucket": "no_match",
    "matches": []
   },
+  "668-166-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "668-335-19": {
    "bucket": "not_derived",
    "matches": []
   },
-  "668-336-98": {
+  "668-336-29": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -20987,6 +21975,14 @@
    "bucket": "no_match",
    "matches": []
   },
+  "672-86-18": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "672-96-16": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "674-126-80": {
    "bucket": "no_match",
    "matches": []
@@ -21005,6 +22001,10 @@
   },
   "674-168-48-b": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "674-168-73": {
+   "bucket": "not_derived",
    "matches": []
   },
   "674-170-51": {
@@ -21027,16 +22027,16 @@
    "bucket": "no_match",
    "matches": []
   },
-  "674-42-87": {
-   "bucket": "no_match",
+  "674-42-58": {
+   "bucket": "not_derived",
    "matches": []
   },
   "674-44-53": {
    "bucket": "no_match",
    "matches": []
   },
-  "674-44-87": {
-   "bucket": "no_match",
+  "674-44-82": {
+   "bucket": "not_derived",
    "matches": []
   },
   "674-84-44": {
@@ -21115,7 +22115,7 @@
    "bucket": "not_derived",
    "matches": []
   },
-  "678-226-32": {
+  "678-226-21": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -21211,8 +22211,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "682-102-88": {
-   "bucket": "no_match",
+  "682-102-84": {
+   "bucket": "not_derived",
    "matches": []
   },
   "682-122-44": {
@@ -21239,8 +22239,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "682-140-82": {
-   "bucket": "no_match",
+  "682-140-78": {
+   "bucket": "not_derived",
    "matches": []
   },
   "682-142-50": {
@@ -21267,8 +22267,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "682-172-52": {
-   "bucket": "no_match",
+  "682-172-48-c": {
+   "bucket": "not_derived",
    "matches": []
   },
   "682-182-42": {
@@ -21279,8 +22279,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "682-2-104": {
-   "bucket": "no_match",
+  "682-2-99": {
+   "bucket": "not_derived",
    "matches": []
   },
   "682-20-22": {
@@ -21307,20 +22307,20 @@
    "bucket": "no_match",
    "matches": []
   },
-  "682-62-82": {
-   "bucket": "no_match",
+  "682-62-76": {
+   "bucket": "not_derived",
    "matches": []
   },
-  "682-62-92": {
-   "bucket": "no_match",
+  "682-62-88": {
+   "bucket": "not_derived",
    "matches": []
   },
   "682-82-35": {
    "bucket": "no_match",
    "matches": []
   },
-  "682-92-64": {
-   "bucket": "no_match",
+  "682-92-62": {
+   "bucket": "not_derived",
    "matches": []
   },
   "682-92-64-b": {
@@ -21339,16 +22339,16 @@
    "bucket": "no_match",
    "matches": []
   },
-  "684-12-49": {
-   "bucket": "no_match",
+  "684-12-47": {
+   "bucket": "not_derived",
    "matches": []
   },
   "684-12-99": {
    "bucket": "no_match",
    "matches": []
   },
-  "684-14-54": {
-   "bucket": "no_match",
+  "684-14-49": {
+   "bucket": "not_derived",
    "matches": []
   },
   "684-14-81": {
@@ -21391,8 +22391,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "684-6-55": {
-   "bucket": "no_match",
+  "684-6-50": {
+   "bucket": "not_derived",
    "matches": []
   },
   "684-8-106": {
@@ -21403,8 +22403,20 @@
    "bucket": "no_match",
    "matches": []
   },
-  "684-8-53": {
-   "bucket": "no_match",
+  "684-8-49": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "686-383-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "686-384-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "686-98-16": {
+   "bucket": "not_derived",
    "matches": []
   },
   "686-98-24": {
@@ -21447,15 +22459,19 @@
    "bucket": "no_match",
    "matches": []
   },
-  "692-347-97": {
+  "692-172-2": {
    "bucket": "not_derived",
    "matches": []
   },
-  "692-348-106": {
+  "692-347-21": {
    "bucket": "not_derived",
    "matches": []
   },
-  "692-348-96": {
+  "692-348-25": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "692-348-26": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -21499,8 +22515,8 @@
    "bucket": "no_match",
    "matches": []
   },
-  "698-2-59": {
-   "bucket": "no_match",
+  "698-2-56": {
+   "bucket": "not_derived",
    "matches": []
   },
   "7-1-3": {
@@ -21693,6 +22709,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "700-100-16": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "700-140-22": {
    "bucket": "no_match",
    "matches": []
@@ -21763,6 +22783,10 @@
   },
   "700-85-3": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "704-175-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "708-24-24": {
@@ -21898,6 +22922,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "714-102-16": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "714-102-25": {
    "bucket": "no_match",
    "matches": []
@@ -21908,6 +22936,10 @@
   },
   "715-19-7": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "716-178-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "717-8-25": {
@@ -22234,6 +23266,18 @@
    "bucket": "no_match",
    "matches": []
   },
+  "72-54-3": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "72-56-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "72-58-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "72-6-6": {
    "bucket": "parameters_only",
    "matches": [
@@ -22361,6 +23405,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "720-92-17": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "721-18-24": {
    "bucket": "no_match",
    "matches": []
@@ -22377,8 +23425,20 @@
    "bucket": "no_match",
    "matches": []
   },
+  "724-180-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "726-38-5": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "728-104-16": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "728-16-13": {
+   "bucket": "not_derived",
    "matches": []
   },
   "729-1-27": {
@@ -22428,8 +23488,20 @@
    "bucket": "no_match",
    "matches": []
   },
+  "732-182-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "735-39-5": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "735-94-17": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "736-183-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "738-4-31": {
@@ -22465,12 +23537,28 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "74-40-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "740-184-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "742-106-15": {
    "bucket": "no_match",
    "matches": []
   },
+  "742-106-16": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "744-374-4": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "748-186-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "749-155-3": {
@@ -22507,6 +23595,18 @@
   },
   "750-153-5": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "752-187-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "752-96-17": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "756-108-16": {
+   "bucket": "not_derived",
    "matches": []
   },
   "756-24-34": {
@@ -22606,6 +23706,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "768-98-18": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "769-169-2": {
    "bucket": "no_match",
    "matches": []
@@ -22616,6 +23720,10 @@
   },
   "769-41-5": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "769-98-18": {
+   "bucket": "not_derived",
    "matches": []
   },
   "77-10-2": {
@@ -22639,6 +23747,14 @@
    "matches": []
   },
   "77-32-10": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "770-110-16": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "772-192-2": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -22773,6 +23889,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "784-112-17": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "784-2-28": {
    "bucket": "no_match",
    "matches": []
@@ -22799,6 +23919,10 @@
   },
   "787-8-21": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "788-196-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "789-21-7": {
@@ -22875,8 +23999,16 @@
    "bucket": "no_match",
    "matches": []
   },
+  "798-114-16": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "798-8-27": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "799-102-17": {
+   "bucket": "not_derived",
    "matches": []
   },
   "799-8-27": {
@@ -23232,6 +24364,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "80-60-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "80-8-12": {
    "bucket": "parameters_only",
    "matches": [
@@ -23347,6 +24483,14 @@
    "bucket": "no_match",
    "matches": []
   },
+  "816-104-18": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "816-203-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "817-129-13": {
    "bucket": "no_match",
    "matches": []
@@ -23400,6 +24544,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "828-206-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "83-10-8": {
    "bucket": "no_match",
    "matches": []
@@ -23430,6 +24578,10 @@
   },
   "830-146-8": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "832-106-18": {
+   "bucket": "not_derived",
    "matches": []
   },
   "832-68-10": {
@@ -23800,6 +24952,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "840-146-26": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "840-214-20": {
    "bucket": "no_match",
    "matches": []
@@ -23814,6 +24970,10 @@
   },
   "841-1-29": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "844-210-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "845-169-3": {
@@ -23887,6 +25047,10 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "852-212-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "853-25-10": {
    "bucket": "no_match",
    "matches": []
@@ -23905,6 +25069,10 @@
   },
   "856-218-20": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "86-48-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "860-130-10": {
@@ -23931,6 +25099,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "864-110-18": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "864-146-8": {
    "bucket": "no_match",
    "matches": []
@@ -23949,6 +25121,10 @@
   },
   "866-128-12": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "868-216-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "869-169-3": {
@@ -23995,6 +25171,10 @@
   },
   "875-8-22": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "876-218-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "88-15-9": {
@@ -24114,6 +25294,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "884-220-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "886-46-5": {
    "bucket": "no_match",
    "matches": []
@@ -24183,6 +25367,14 @@
    "bucket": "no_match",
    "matches": []
   },
+  "892-222-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "896-114-18": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "896-194-6": {
    "bucket": "no_match",
    "matches": []
@@ -24248,30 +25440,9 @@
     }
    ]
   },
-  "9-1-3-s": {
-   "bucket": "parameters_only",
-   "matches": [
-    {
-     "id": "qecdb:6705224a4315521360862354",
-     "ref": "https://qecdb.org",
-     "source": "qecdb"
-    },
-    {
-     "id": "qecdb:6705224a4315521360862354",
-     "ref": "https://qecdb.org",
-     "source": "qecdb"
-    },
-    {
-     "id": "qecdb:6706708a18cd4e494951ec1d",
-     "ref": "https://qecdb.org",
-     "source": "qecdb"
-    },
-    {
-     "id": "qecdb:6706708a18cd4e494951ec1d",
-     "ref": "https://qecdb.org",
-     "source": "qecdb"
-    }
-   ]
+  "9-1-3-c": {
+   "bucket": "not_derived",
+   "matches": []
   },
   "9-2-2": {
    "bucket": "no_match",
@@ -24592,6 +25763,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "908-226-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "909-13-9": {
    "bucket": "no_match",
    "matches": []
@@ -24642,6 +25817,10 @@
   },
   "914-18-30": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "916-228-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "918-14-9": {
@@ -24732,6 +25911,14 @@
    "bucket": "no_match",
    "matches": []
   },
+  "924-132-17": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "924-160-32": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "924-18-31": {
    "bucket": "no_match",
    "matches": []
@@ -24742,6 +25929,10 @@
   },
   "925-173-3": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "928-107-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "928-238-22": {
@@ -24788,6 +25979,10 @@
   },
   "931-7-13": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "932-232-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "935-15-9": {
@@ -24855,6 +26050,10 @@
    "bucket": "no_match",
    "matches": []
   },
+  "940-234-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "943-8-23": {
    "bucket": "no_match",
    "matches": []
@@ -24911,8 +26110,20 @@
    "bucket": "not_derived",
    "matches": []
   },
+  "952-237-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "952-56-20": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "955-51-5": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "956-238-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "957-105-4": {
@@ -25337,6 +26548,10 @@
     }
    ]
   },
+  "96-77-2": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "96-8-11": {
    "bucket": "literature",
    "matches": [
@@ -25350,6 +26565,10 @@
   },
   "96-8-12": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "960-122-18": {
+   "bucket": "not_derived",
    "matches": []
   },
   "960-198-8": {
@@ -25366,6 +26585,10 @@
   },
   "960-258-6": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "960-32-32": {
+   "bucket": "not_derived",
    "matches": []
   },
   "960-390-6": {
@@ -25386,6 +26609,10 @@
   },
   "961-169-3": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "964-111-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "964-52-5": {
@@ -25420,15 +26647,19 @@
    "bucket": "no_match",
    "matches": []
   },
+  "975-111-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "976-250-22": {
    "bucket": "no_match",
    "matches": []
   },
-  "978-163-34": {
+  "978-163-33": {
    "bucket": "not_derived",
    "matches": []
   },
-  "978-163-36": {
+  "978-163-34": {
    "bucket": "not_derived",
    "matches": []
   },
@@ -25458,6 +26689,10 @@
     }
    ]
   },
+  "98-14-9": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "98-18-10": {
    "bucket": "no_match",
    "matches": []
@@ -25468,6 +26703,10 @@
   },
   "98-54-2": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "98-56-4": {
+   "bucket": "not_derived",
    "matches": []
   },
   "98-6-12": {
@@ -25523,6 +26762,10 @@
     }
    ]
   },
+  "980-140-17": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "980-196-3": {
    "bucket": "no_match",
    "matches": []
@@ -25535,8 +26778,16 @@
    "bucket": "no_match",
    "matches": []
   },
+  "982-113-4": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "984-494-4": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "988-246-2": {
+   "bucket": "not_derived",
    "matches": []
   },
   "989-53-5": {
@@ -25567,6 +26818,18 @@
    "bucket": "no_match",
    "matches": []
   },
+  "995-199-31": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "995-199-32": {
+   "bucket": "not_derived",
+   "matches": []
+  },
+  "995-199-36": {
+   "bucket": "not_derived",
+   "matches": []
+  },
   "996-166-32": {
    "bucket": "no_match",
    "matches": []
@@ -25577,6 +26840,10 @@
   },
   "996-166-36": {
    "bucket": "no_match",
+   "matches": []
+  },
+  "996-166-36-b": {
+   "bucket": "not_derived",
    "matches": []
   },
   "996-166-38": {

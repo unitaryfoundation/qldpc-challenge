@@ -1,0 +1,98 @@
+{
+ "schema_version": "0.1",
+ "name": "[[20,15,2]]",
+ "code_type": "CSS",
+ "n": 20,
+ "k": 15,
+ "checks": {
+  "X": [
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   [
+    12,
+    14,
+    15,
+    16,
+    17,
+    19
+   ],
+   [
+    0,
+    5,
+    13,
+    16,
+    17,
+    18
+   ]
+  ],
+  "Z": [
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   [
+    0,
+    5,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [
+    1,
+    9
+   ]
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [
+    1,
+    9
+   ]
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "code-calculus frontier search: A-PUSHOUT of codes/12-10-2.json and codes/10-7-2.json (seed 1)",
+  "origin": "submission",
+  "date": "2026-12-05",
+  "model": "Claude Haiku 5.5"
+ },
+ "family": "other"
+}

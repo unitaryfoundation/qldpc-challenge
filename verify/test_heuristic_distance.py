@@ -445,3 +445,15 @@ def test_orbit_fold_stabilizer_path():
         assert ref and found == doc["distance"]["d"] and set(wit) == {"X", "Z"}
         res = H.estimate(over, trials=20, seed=0, fast_trials=0, max_seconds=20)
         assert res["verdict"] == "refuted" and "orbit-fold" in res["method"]
+
+
+def test_float_parity_product_matches_the_integer_one():
+    # issue #7452: the BLAS product must give exactly the integer parities
+    rng = np.random.default_rng(7)
+    for n, k, rows in ((7, 1, 3), (144, 12, 78), (680, 163, 426), (1000, 40, 5)):
+        L = rng.integers(0, 2, size=(k, n), dtype=np.int8)
+        R = rng.integers(0, 2, size=(rows, n), dtype=np.int8)
+        R[0] = 1  # an all-ones row: the largest count
+        want = ((R.astype(np.int64) @ L.T.astype(np.int64)) % 2).any(1)
+        got = H._odd_against(R, H._parity_operand(L))
+        assert got.dtype == bool and (got == want).all()

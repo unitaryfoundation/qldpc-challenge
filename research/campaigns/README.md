@@ -241,6 +241,11 @@ else:
 
 An aborted experiment neither resets nor advances the `no_progress` streak,
 so a campaign cannot stop for lack of progress on the strength of a crash.
+A campaign that plans a fixed run, for example six lanes of a few experiments
+each, declares `{"type": "planned_complete", "experiments": N}` among its
+`stopping` conditions; once N experiments have run to the end (aborted ones do
+not count) the summary says `completed`, stopped by `planned_complete`, with
+the unspent budget in its detail, instead of `paused` (issue #8510).
 `summary.json` reports `aborted_experiments` beside `experiments`, and the
 `errors` list carries the index of the experiment each one belongs to.
 

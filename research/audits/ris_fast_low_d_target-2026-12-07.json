@@ -1,0 +1,168 @@
+{
+ "kind": "trials the accelerated RIS needs on CSS claims under 12 at 200 qubits or more",
+ "source": "every CSS entry under codes/ at `commit` with n >= 200 and 2 <= d <= 11",
+ "commit": "ff985e1fe7fc1783b4fbf1cb61c9e8f3d1d03cf4",
+ "region": {
+  "code_type": "CSS",
+  "min_n": 200,
+  "min_d": 2,
+  "max_d": 11
+ },
+ "measurement": {
+  "search": "gf2_fast.distance_rand_witness, pair_depth 8, 4 threads, both sides per call",
+  "seeds": 3,
+  "slices": "16, 16, 32, 64, ... doubling; a seed stops at the first slice whose proposal has weight <= d and passes gate_changed._validated_logical",
+  "cap_per_seed": 200000,
+  "hit": "trials spent when that slice ended, so the true count lies in the last slice"
+ },
+ "model": {
+  "function": "gate_changed._ris_trials_for_one_codeword",
+  "miss_probability": 0.001,
+  "FAST_LOW_D_TRIALS": 250000
+ },
+ "summary": {
+  "entries": 727,
+  "cell_records": 446,
+  "n": [
+   200,
+   1000
+  ],
+  "measured_trials_until_every_seed_reached_the_claim": {
+   "at_most_16": 666,
+   "at_most_256": 710,
+   "at_most_1024": 720,
+   "at_most_4096": 725,
+   "at_most_16384": 727,
+   "max": 16384,
+   "seeds_that_missed_within_the_cap": 0
+  },
+  "model_trials": {
+   "at_most_1000": 631,
+   "at_most_10000": 706,
+   "at_most_100000": 725,
+   "max": 121411
+  },
+  "target_per_side": {
+   "before_sum": 5791342000,
+   "after_sum": 181750000,
+   "entries_above_FAST_LOW_D_TRIALS": 0
+  },
+  "by_claimed_d": {
+   "2": {
+    "entries": 74,
+    "measured_max": 16,
+    "model_median": 12,
+    "model_max": 14
+   },
+   "3": {
+    "entries": 134,
+    "measured_max": 16,
+    "model_median": 14,
+    "model_max": 31
+   },
+   "4": {
+    "entries": 95,
+    "measured_max": 16,
+    "model_median": 31,
+    "model_max": 250
+   },
+   "5": {
+    "entries": 71,
+    "measured_max": 128,
+    "model_median": 31,
+    "model_max": 176
+   },
+   "6": {
+    "entries": 83,
+    "measured_max": 512,
+    "model_median": 182,
+    "model_max": 1306
+   },
+   "7": {
+    "entries": 55,
+    "measured_max": 512,
+    "model_median": 159,
+    "model_max": 2325
+   },
+   "8": {
+    "entries": 73,
+    "measured_max": 32,
+    "model_median": 432,
+    "model_max": 19509
+   },
+   "9": {
+    "entries": 49,
+    "measured_max": 4096,
+    "model_median": 351,
+    "model_max": 5834
+   },
+   "10": {
+    "entries": 61,
+    "measured_max": 16384,
+    "model_median": 1428,
+    "model_max": 121411
+   },
+   "11": {
+    "entries": 32,
+    "measured_max": 8192,
+    "model_median": 1062,
+    "model_max": 70156
+   }
+  }
+ },
+ "history": {
+  "source": "commit subjects on main of the form [[n,k,d]] -> [[n,k,d']] or [[n,k,d]] to [[n,k,d']]",
+  "revisions_read": 404,
+  "in_region_by_n_and_old_d": 1,
+  "css_in_region": 0,
+  "the_one": {
+   "commit": "b24f84375",
+   "entry": "355-144-7 -> 355-144-6",
+   "code_type": "stabilizer",
+   "found_by": "orbit fold"
+  }
+ },
+ "ci_timing": {
+  "run": 47593221004,
+  "entry": "342-144-4",
+  "progress_line": {
+   "trials": 4110000,
+   "target": 8000000,
+   "seconds": 309
+  }
+ },
+ "entries_listed": "those where a seed took more than 256 trials or the model asks for more than 10,000",
+ "entries": [
+  {"slug":"663-351-10","n":663,"k":351,"d":10,"record":true,"kernels":[507,507],"hits":[16,16,16],"need":121411},
+  {"slug":"680-360-10","n":680,"k":360,"d":10,"record":true,"kernels":[520,520],"hits":[16,16,16],"need":121015},
+  {"slug":"576-296-10","n":576,"k":296,"d":10,"record":true,"kernels":[436,436],"hits":[16384,1024,16384],"need":95843},
+  {"slug":"696-352-10","n":696,"k":352,"d":10,"record":true,"kernels":[524,524],"hits":[128,16,64],"need":82075},
+  {"slug":"469-192-11","n":469,"k":192,"d":11,"record":true,"kernels":[331,330],"hits":[128,128,64],"need":70156},
+  {"slug":"257-121-10","n":257,"k":121,"d":10,"record":true,"kernels":[189,189],"hits":[16,16,16],"need":57840},
+  {"slug":"256-120-10","n":256,"k":120,"d":10,"record":false,"kernels":[188,188],"hits":[16,16,16],"need":56112},
+  {"slug":"371-136-11","n":371,"k":136,"d":11,"record":true,"kernels":[254,253],"hits":[512,2048,8192],"need":39667},
+  {"slug":"256-150-8","n":256,"k":150,"d":8,"record":true,"kernels":[203,203],"hits":[16,16,16],"need":19509},
+  {"slug":"560-224-10","n":560,"k":224,"d":10,"record":true,"kernels":[392,392],"hits":[16,16,16],"need":18554},
+  {"slug":"276-104-10","n":276,"k":104,"d":10,"record":true,"kernels":[191,189],"hits":[256,256,256],"need":16870},
+  {"slug":"228-84-10","n":228,"k":84,"d":10,"record":false,"kernels":[155,157],"hits":[256,128,512],"need":16171},
+  {"slug":"228-85-10","n":228,"k":85,"d":10,"record":false,"kernels":[156,157],"hits":[256,128,512],"need":16171},
+  {"slug":"228-86-10","n":228,"k":86,"d":10,"record":true,"kernels":[157,157],"hits":[32,128,128],"need":16171},
+  {"slug":"276-103-10","n":276,"k":103,"d":10,"record":false,"kernels":[190,189],"hits":[2048,512,256],"need":15381},
+  {"slug":"658-380-8","n":658,"k":380,"d":8,"record":true,"kernels":[519,519],"hits":[16,16,16],"need":15211},
+  {"slug":"276-101-10","n":276,"k":101,"d":10,"record":false,"kernels":[188,189],"hits":[2048,2048,1024],"need":14041},
+  {"slug":"276-102-10","n":276,"k":102,"d":10,"record":false,"kernels":[189,189],"hits":[2048,1024,1024],"need":14041},
+  {"slug":"231-62-11","n":231,"k":62,"d":11,"record":true,"kernels":[146,147],"hits":[16,32,128],"need":12491},
+  {"slug":"279-74-11","n":279,"k":74,"d":11,"record":true,"kernels":[177,176],"hits":[16,256,64],"need":11399},
+  {"slug":"510-278-8","n":510,"k":278,"d":8,"record":true,"kernels":[394,394],"hits":[16,16,16],"need":10095},
+  {"slug":"228-87-9","n":228,"k":87,"d":9,"record":true,"kernels":[158,157],"hits":[512,256,16],"need":5834},
+  {"slug":"228-85-9","n":228,"k":85,"d":9,"record":false,"kernels":[156,157],"hits":[512,256,4096],"need":5292},
+  {"slug":"228-86-9","n":228,"k":86,"d":9,"record":false,"kernels":[157,157],"hits":[512,256,4096],"need":5292},
+  {"slug":"371-137-9","n":371,"k":137,"d":9,"record":true,"kernels":[254,254],"hits":[1024,32,512],"need":4524},
+  {"slug":"591-309-7","n":591,"k":309,"d":7,"record":true,"kernels":[450,450],"hits":[128,512,32],"need":2049},
+  {"slug":"483-16-11","n":483,"k":16,"d":11,"record":true,"kernels":[258,241],"hits":[256,128,512],"need":1340},
+  {"slug":"275-8-11","n":275,"k":8,"d":11,"record":false,"kernels":[141,142],"hits":[64,1024,1024],"need":1033},
+  {"slug":"350-71-9","n":350,"k":71,"d":9,"record":false,"kernels":[210,211],"hits":[256,16,1024],"need":989},
+  {"slug":"255-132-6","n":255,"k":132,"d":6,"record":true,"kernels":[194,193],"hits":[64,512,128],"need":589},
+  {"slug":"576-298-6","n":576,"k":298,"d":6,"record":true,"kernels":[437,437],"hits":[512,256,32],"need":551}
+ ]
+}

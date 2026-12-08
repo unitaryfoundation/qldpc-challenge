@@ -450,6 +450,107 @@ def _no_deep_requirement(args, draft, sides):
     args.reuse_witnesses = True  # the witnesses are the draft's; nothing is searched for
 
 
+_ACCEL_SOURCES = ("verify/gf2_fast.cpp", "verify/setup_gf2_fast.py")
+_ACCEL_BUILD_ARGV = (
+    "uv",
+    "run",
+    "--frozen",
+    "--with",
+    "pybind11",
+    "--with",
+    "setuptools",
+    "python",
+    "verify/setup_gf2_fast.py",
+    "build_ext",
+    "--build-lib",
+    "verify",
+    "--build-temp",
+    "build/gf2_fast",
+)
+
+
+def _accel_source_hash(root=None):
+    """Return a SHA-256 hex digest of the accelerator C++ and setup sources, or None."""
+    root = root or _ROOT
+    h = hashlib.sha256()
+    for rel in _ACCEL_SOURCES:
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            return None
+        h.update(rel.encode("utf-8") + b"\0")
+        with open(path, "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()
+
+
+def _accel_cache_dir(root=None):
+    """Return the shared cache directory for compiled gf2_fast binaries across worktrees."""
+    override = os.environ.get("QLDPC_ACCEL_CACHE", "").strip()
+    if override:
+        return override
+    root = root or _ROOT
+    proc = subprocess.run(
+        ["git", "rev-parse", "--git-common-dir"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode == 0 and proc.stdout.strip():
+        common = proc.stdout.strip()
+        if not os.path.isabs(common):
+            common = os.path.abspath(os.path.join(root, common))
+        return os.path.join(common, "gf2_fast-cache")
+    return os.path.join(os.path.expanduser("~"), ".cache", "qldpc", "gf2_fast-cache")
+
+
+def _accel_cache_path(root=None):
+    """Return the source-hash- and ABI-keyed cache path for ``verify/gf2_fast``, or None."""
+    import sysconfig
+
+    src_hash = _accel_source_hash(root)
+    if not src_hash:
+        return None
+    here = sysconfig.get_config_var("EXT_SUFFIX") or ".so"
+    return os.path.join(_accel_cache_dir(root), src_hash[:16], f"gf2_fast{here}")
+
+
+def _accelerator_stale_source(root=None):
+    """Return the relative path of an accelerator source newer than the built ``.so``, or ""."""
+    import sysconfig
+
+    root = root or _ROOT
+    here = sysconfig.get_config_var("EXT_SUFFIX") or ""
+    so_path = os.path.join(root, "verify", f"gf2_fast{here}")
+    if not here or not os.path.isfile(so_path):
+        return ""
+    so_mtime = os.path.getmtime(so_path)
+    newer = ""
+    for rel in _ACCEL_SOURCES:
+        src = os.path.join(root, rel)
+        if os.path.isfile(src) and os.path.getmtime(src) > so_mtime + 1e-6:
+            newer = rel
+            break
+    if not newer:
+        return ""
+    # A git checkout can touch gf2_fast.cpp's mtime without changing its bytes;
+    # if the built .so matches the hash-keyed cache for the current source, it is fresh.
+    cached = _accel_cache_path(root)
+    if cached and os.path.isfile(cached):
+        try:
+            with open(so_path, "rb") as a, open(cached, "rb") as b:
+                if a.read() == b.read():
+                    return ""
+        except OSError:
+            pass
+    return newer
+
+
+def _accelerator_build_hint():
+    """Return the exact local build commands for ``verify/gf2_fast`` (issue #8477)."""
+    return f"`./qldpc build-accel` or `make fast` (`{shell_words(_ACCEL_BUILD_ARGV)}`)"
+
+
 def _accelerator_requirement(args):
     """Refuse to skip the accelerator pass silently.
 
@@ -462,14 +563,68 @@ def _accelerator_requirement(args):
     the PR body then records.
     """
     fast = int(getattr(args, "fast_trials", 0) or 0)
-    if fast > 0 and hd._fast is None:
+    if fast <= 0:
+        return
+    if hd._fast is None:
+        mismatch = _accelerator_abi_mismatch()
         raise SystemExit(
             "the C++ accelerator (verify/gf2_fast) is not "
-            + ("loadable here: " + _accelerator_abi_mismatch() if _accelerator_abi_mismatch() else "built")
+            + ("loadable here: " + mismatch if mismatch else "built")
             + f", so the --fast-trials {fast:,} pass would not run and the claim would "
-            "rest on the RIS pass alone; build it (make fast) or pass "
+            f"rest on the RIS pass alone; build it with {_accelerator_build_hint()}, or pass "
             "--fast-trials 0 to file without it, which the PR body then says"
         )
+    stale = _accelerator_stale_source(_ROOT)
+    if stale:
+        raise SystemExit(
+            f"the C++ accelerator (verify/gf2_fast) is stale ({stale} is newer than the built extension); "
+            f"rebuild it with {_accelerator_build_hint()}, or pass --fast-trials 0 to file without it"
+        )
+
+
+def cmd_build_accel(args):
+    """Build (or reuse from the worktree cache) ``verify/gf2_fast`` for this Python (issue #8477)."""
+    import shutil
+    import sysconfig
+
+    res = _result(args)
+    here = sysconfig.get_config_var("EXT_SUFFIX") or ".so"
+    so_path = os.path.join(_ROOT, "verify", f"gf2_fast{here}")
+    src_hash = _accel_source_hash(_ROOT)
+    cache_path = None if args.no_cache else _accel_cache_path(_ROOT)
+    res.update(
+        path=so_path,
+        source_hash=src_hash,
+        cache_path=cache_path,
+        command=shell_words(_ACCEL_BUILD_ARGV),
+    )
+
+    if cache_path and not args.rebuild and os.path.isfile(cache_path):
+        os.makedirs(os.path.dirname(so_path), exist_ok=True)
+        shutil.copyfile(cache_path, so_path)
+        res["reused_cache"] = True
+        print(f"reused cached {os.path.relpath(so_path, _ROOT)} (source hash {src_hash[:16]})", flush=True)
+        return 0
+
+    print(f"$ {shell_words(_ACCEL_BUILD_ARGV)}", flush=True)
+    proc = subprocess.run(list(_ACCEL_BUILD_ARGV), cwd=_ROOT, check=False)
+    if proc.returncode != 0:
+        res["error"] = {
+            "stage": "build-accel",
+            "returncode": proc.returncode,
+            "message": f"accelerator build failed (exit {proc.returncode})",
+        }
+        return proc.returncode
+    res["reused_cache"] = False
+    if cache_path and os.path.isfile(so_path):
+        try:
+            os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+            shutil.copyfile(so_path, cache_path)
+            res["cached"] = True
+        except OSError:
+            res["cached"] = False
+    print(f"built {os.path.relpath(so_path, _ROOT)}", flush=True)
+    return 0
 
 
 def _accelerator_abi_mismatch():
@@ -798,6 +953,60 @@ def _provenance(args, draft=None):
     return prov
 
 
+def _effective_construction(args, draft=None):
+    """Return the construction text ``submit`` will write into ``provenance.construction``."""
+    given = (getattr(args, "construction", "") or "").strip()
+    if given:
+        return given
+    reuse = getattr(args, "reuse_witnesses", False) or getattr(args, "no_deep", False)
+    if reuse and isinstance(draft, dict):
+        return str((draft.get("provenance") or {}).get("construction") or "").strip()
+    return ""
+
+
+def _apply_family(doc, args):
+    """Set ``doc['family']`` from ``--family`` or infer it from the construction opening (issue #8399).
+
+    When ``--family`` is omitted and ``provenance.construction`` names an
+    unambiguous family under ``verify/family_rules.RULES``, take that tag so
+    the entry does not land with a missing or contradicting tag in CI. Derived
+    constructions that name no family keep whatever the caller gave (or none).
+    """
+    if args.family:
+        doc["family"] = args.family
+        return
+    con = (doc.get("provenance") or {}).get("construction") or ""
+    inferred = family_rules.infer_family(con)
+    if inferred:
+        doc["family"] = inferred
+        print(f"  family: inferred {inferred!r} from construction", flush=True)
+
+
+def _family_contradiction_error(label, doc):
+    """Return an error dict when ``doc['family']`` contradicts ``provenance.construction`` (issue #8399).
+
+    Uses ``verify/family_rules.contradictions``, the exact rule CI runs in
+    ``verify/test_family_tag_consistency.py``. Returns ``None`` when there is
+    no contradiction.
+    """
+    problems = family_rules.contradictions(label, doc)
+    if not problems:
+        return None
+    con = (doc.get("provenance") or {}).get("construction") or ""
+    expected = family_rules.infer_family(con)
+    hint = (
+        f"re-run with --family {expected} (or omit --family to infer it from provenance.construction)"
+        if expected
+        else "align --family with provenance.construction"
+    )
+    return {
+        "stage": "family",
+        "message": "family tag contradicts provenance.construction:\n" + "\n".join(problems),
+        "expected": expected,
+        "hint": hint,
+    }
+
+
 def _reuse_witness_provenance(draft, side):
     """Return the draft's witness_provenance for `side`, if it has one.
 
@@ -959,8 +1168,7 @@ def build_stabilizer_submission(A, B, args):
         "distance": dist,
         "provenance": prov,
     }
-    if args.family:
-        doc["family"] = args.family
+    _apply_family(doc, args)
     _attach_layout(doc, args, n)
     return doc
 
@@ -1089,8 +1297,7 @@ def build_submission(HX, HZ, args):
     # Layer-2 family tag (optional). Track membership is computed by the verifier
     # from H and the layout, so the CLI no longer writes a self-declared tracks
     # field; provide a layout below and the locality class is derived.
-    if args.family:
-        doc["family"] = args.family
+    _apply_family(doc, args)
     _attach_layout(doc, args, n)
     return doc
 
@@ -1285,16 +1492,29 @@ def audit_wl_match(doc, dedup, *, root=None):
     ``equivalence.decide_pair`` against the entry it names; the record is
     attached as ``dedup["audit"]`` and written under
     ``research/candidates/equivalence/<slug>.equivalence.json`` (gitignored
-    working output, never part of the PR). Any other dedup is returned as is.
+    working output, never part of the PR). When the audit cannot run (missing
+    optional dependency, unsupported stabilizer code, or runtime error), the
+    reason is recorded on ``dedup["audit_error"]`` so refusal messages say
+    why it did not run (issue #8476). Any other dedup is returned as is.
     """
     if not (dedup and dedup.get("match") and dedup.get("kind") == "WL signature"):
         return dedup
+    if doc.get("code_type") == "stabilizer":
+        reason = "unsupported code type (stabilizer; permutation audit supports CSS codes only)"
+        print(f"  note: permutation audit against {dedup['match']} skipped ({reason})")
+        return dict(dedup, audit_error=reason)
     root = root or _ROOT
     try:
         record = equivalence.decide_pair(doc, dedup["match"], root=root)
+    except ModuleNotFoundError as e:
+        pkg = e.name or str(e)
+        reason = f"missing optional dependency {pkg!r} (run under `uv run --extra research`)"
+        print(f"  note: permutation audit against {dedup['match']} skipped ({reason})")
+        return dict(dedup, audit_error=reason)
     except Exception as e:  # noqa: BLE001 - the box falls back to the human rule
-        print(f"  note: permutation audit against {dedup['match']} skipped ({e})")
-        return dedup
+        reason = f"{type(e).__name__}: {e}"
+        print(f"  note: permutation audit against {dedup['match']} skipped ({reason})")
+        return dict(dedup, audit_error=reason)
     dedup = dict(dedup, audit=record)
     try:
         out_dir = os.path.join(root, "research", "candidates", "equivalence")
@@ -1308,6 +1528,54 @@ def audit_wl_match(doc, dedup, *, root=None):
     except OSError as e:
         print(f"  note: equivalence record not written ({e})")
     return dedup
+
+
+def _wl_tie_refusal_detail(entry, dedup, code_path=None):
+    """Build the refusal message and pair-audit command for an occupied WL tie (issue #8476)."""
+    pt = f"[[{entry['n']},{entry['k']},{entry['d']}]] w={entry['w']}"
+    match = str(dedup["match"])
+    match_file = match if match.endswith(".json") else f"{match}.json"
+    match_path = match_file if os.path.dirname(match_file) else os.path.join("codes", match_file)
+    cand_arg = str(code_path) if code_path else "<candidate.json>"
+    audit = dedup.get("audit") or {}
+    verdict = audit.get("verdict")
+    audit_cmd = shell_words(
+        ["uv", "run", "--extra", "research", "python", "research/audits/permutation_audit.py", "pair", cand_arg, match_path]
+    )
+    if verdict == "equivalent":
+        how = audit.get("found_by") or "permutation audit"
+        reason = (
+            f"the permutation audit exhibited an equivalence with {match} ({how}); "
+            "this is a duplicate to withdraw (last resort: --keep-wl-matches skips the equivalence check)"
+        )
+        return f"occupied point with a probable equivalent: ties {pt}; {reason}", audit_cmd
+    if verdict == "undecided":
+        why = audit.get("reason") or "budget exhausted"
+        full_cmd = f"{audit_cmd} --enum-budget 1000000000"
+        reason = (
+            f"WL match {match} could not be separated by the permutation audit ({why}); "
+            f"run `{full_cmd}` to decide the pair at full budget "
+            "(last resort: explain why it is distinct in provenance.notes and pass "
+            "--keep-wl-matches, which skips the equivalence check)"
+        )
+        return f"occupied point with a probable equivalent: ties {pt}; {reason}", full_cmd
+    if verdict == "gb_family_no":
+        why = audit.get("reason") or "no cyclic two-block map found"
+        full_cmd = f"{audit_cmd} --enum-budget 1000000000"
+        reason = (
+            f"WL match {match} was not separated for general permutations ({why}); "
+            f"run `{full_cmd}` to test general permutations "
+            "(last resort: explain why it is distinct in provenance.notes and pass "
+            "--keep-wl-matches, which skips the equivalence check)"
+        )
+        return f"occupied point with a probable equivalent: ties {pt}; {reason}", full_cmd
+    why = dedup.get("audit_error") or "unknown reason"
+    reason = (
+        f"the permutation audit against WL match {match} did not run ({why}); "
+        f"run `{audit_cmd}` to decide whether the pair is equivalent or distinct "
+        "(last resort: --keep-wl-matches skips the equivalence check and files without auditing)"
+    )
+    return f"occupied point with a probable equivalent: ties {pt}; {reason}", audit_cmd
 
 
 def _equivalence_box(dedup):
@@ -1362,6 +1630,70 @@ def pr_title(n, k, d, descriptor):
     return f"{head} {descriptor}" if descriptor else head
 
 
+_TITLE_PARAMS = re.compile(r"\[\[\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\]\]")
+
+
+def pr_title_problem(title):
+    """Return why a --pr-title is refused, or None (issue #8375).
+
+    The title must carry the code's parameters as [[n,k,d]], so a search by
+    parameters still finds the PR; the rest is free, for the rule and the
+    parents a reviewer reads first.
+    """
+    if not str(title or "").strip():
+        return "--pr-title is empty"
+    if not _TITLE_PARAMS.search(title):
+        return f"--pr-title {title!r} does not name the code as [[n,k,d]]; the PR is found by its parameters"
+    return None
+
+
+def custom_pr_title(title, n, k, d):
+    """Return ``title`` with its [[n,k,d]] set to the parameters the run filed.
+
+    The search can lower the claimed d after the title was written, so the
+    bracket is rewritten to what the entry carries rather than refused; any
+    other text is kept as given.
+    """
+    return _TITLE_PARAMS.sub(f"[[{n},{k},{d}]]", title.strip(), count=1)
+
+
+def reconcile_note_distance(text, n, k, d):
+    """Rewrite a note's first ``[[n,k,d]]`` to measured ``d`` when ``(n, k)`` matches (issue #8475).
+
+    ``verify/check_prose.py`` checks the note's first ``[[n,k,d]]`` against
+    its filename ``notes/<n>-<k>-<d>*.md``. A note drafted before the gate
+    often carries the shallow screen's ``d``, which the gate or accelerator
+    then lowers. When ``--note-file`` is paired with ``--auto-slug``, updating
+    only that first bracket keeps the filename and header in agreement without
+    touching later mentions of the screened distance in the body. If ``n`` or
+    ``k`` disagrees (a note written for another code), nothing is rewritten.
+
+    Returns ``(new_text, change)`` where ``change`` is ``None`` when no edit
+    was made, or ``{"old", "new", "line", "old_line", "new_line"}``.
+    """
+    m = _TITLE_PARAMS.search(text)
+    if m is None:
+        return text, None
+    fn, fk, fd = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if (fn, fk) != (int(n), int(k)) or fd == int(d):
+        return text, None
+    replacement = f"[[{n},{k},{d}]]"
+    new_text = text[: m.start()] + replacement + text[m.end() :]
+    line_start = text.rfind("\n", 0, m.start()) + 1
+    old_end = text.find("\n", m.end())
+    old_line = text[line_start:] if old_end == -1 else text[line_start:old_end]
+    new_end = new_text.find("\n", line_start)
+    new_line = new_text[line_start:] if new_end == -1 else new_text[line_start:new_end]
+    line_no = text.count("\n", 0, m.start()) + 1
+    return new_text, {
+        "old": m.group(0),
+        "new": replacement,
+        "line": line_no,
+        "old_line": old_line,
+        "new_line": new_line,
+    }
+
+
 def pr_body(doc, report, args, out, note_out=None):
     n, k, d = doc["n"], doc["k"], doc["distance"]["d"]
     comp = report.get("computed", {})
@@ -1399,8 +1731,9 @@ def pr_body(doc, report, args, out, note_out=None):
             f"`circuits/{slug}/`"
         )
     lines.append("")
-    if args.family:
-        lines += [f"Family tag: {args.family} (a self-declared filter, never used for ranking).", ""]
+    family_tag = doc.get("family") or args.family
+    if family_tag:
+        lines += [f"Family tag: {family_tag} (a self-declared filter, never used for ranking).", ""]
     # Checklist boxes are ticked only when the tool can vouch for them. The
     # construction box reflects whether --construction was given; the
     # equivalence box reflects the board dedup `qldpc submit` ran (see
@@ -2504,6 +2837,10 @@ def _mint_trivial_cert(doc, slug, certs_dir=None):
 
 
 def cmd_submit(args):
+    # refused before anything is read or searched (issue #8375)
+    title_error = pr_title_problem(args.pr_title) if getattr(args, "pr_title", "") else None
+    if title_error:
+        raise SystemExit(title_error)
     res = _result(args)
     res["stage"] = "build"
     args.authors = validate_authors(args.authors, args.anonymous)
@@ -2546,6 +2883,16 @@ def cmd_submit(args):
             file=sys.stderr,
             flush=True,
         )
+    if args.family:
+        fam_probe = {
+            "family": args.family,
+            "provenance": {"construction": _effective_construction(args, _draft)},
+        }
+        fam_err = _family_contradiction_error(getattr(args, "slug", "") or os.path.basename(args.code), fam_probe)
+        if fam_err:
+            print(f"\n{fam_err['message']}\n  {fam_err['hint']}")
+            res["error"] = fam_err
+            return 1
     if getattr(args, "no_deep", False):
         sides = ("P",) if (_draft or {}).get("code_type") == "stabilizer" else ("X", "Z")
         _no_deep_requirement(args, _draft, sides)
@@ -2577,6 +2924,13 @@ def cmd_submit(args):
     else:
         doc = build_submission(HX, HZ, args)
         print("  verifying (CSS / k / weight / witnesses / locality)...", flush=True)
+    fam_err = _family_contradiction_error(
+        getattr(args, "slug", "") or f"{doc['n']}-{doc['k']}-{doc['distance']['d']}", doc
+    )
+    if fam_err:
+        print(f"\n{fam_err['message']}\n  {fam_err['hint']}")
+        res["error"] = fam_err
+        return 1
     res["stage"] = "verify"
     report = verify(doc, refute=True)
     for c in report["checks"]:
@@ -2658,35 +3012,30 @@ def cmd_submit(args):
                 _entry = res.get("entry") or _entry_for(doc, report)
                 _ties = frontier.ties(_entry, _load_board_entries())
                 if _ties and any(_dedup_now["match"] in t for t in _ties):
-                    _pt = f"[[{_entry['n']},{_entry['k']},{_entry['d']}]] w={_entry['w']}"
-                    if _verdict == "equivalent":
-                        _reason = (
-                            "the permutation audit exhibited an equivalence with "
-                            f"{_dedup_now['match']} "
-                            "(this is a duplicate to withdraw; re-run with --keep-wl-matches only if overriding)"
-                        )
-                    elif _verdict == "undecided":
-                        _reason = (
-                            "WL match "
-                            f"{_dedup_now['match']} could not be separated by the permutation audit "
-                            "(explain why it is a different code in provenance.notes, "
-                            "then re-run with --keep-wl-matches)"
-                        )
-                    else:
-                        _reason = (
-                            f"the permutation audit against WL match {_dedup_now['match']} did not run "
-                            "(re-run with --keep-wl-matches to file it anyway)"
-                        )
-                    _msg = f"occupied point with a probable equivalent: ties {_pt}; {_reason}"
+                    _msg, _audit_cmd = _wl_tie_refusal_detail(_entry, _dedup_now, code_path=args.code)
                     if args.dry_run:
                         res.setdefault("would_refuse", []).append(_msg)
                         print(f"\n--dry-run: would be refused: {_msg}")
                     else:
                         print(f"\nsubmission refused; nothing written to the board:\n  {_msg}")
-                        res["error"] = {"stage": "wl-tie", "message": _msg}
+                        _err = {"stage": "wl-tie", "message": _msg, "audit_command": _audit_cmd}
+                        if _dedup_now.get("audit_error"):
+                            _err["audit_error"] = _dedup_now["audit_error"]
+                        res["error"] = _err
                         return 1
 
     if args.dry_run:
+        if args.note_file and getattr(args, "auto_slug", False):
+            with open(args.note_file, encoding="utf-8") as f:
+                _, note_change = reconcile_note_distance(f.read(), n, k, d)
+            if note_change is not None:
+                res["note_reconciled"] = note_change
+                print(
+                    f"  note (--dry-run): would reconcile first [[n,k,d]] to measured d={d} "
+                    f"({note_change['old']} -> {note_change['new']} on line {note_change['line']}):\n"
+                    f"    - {note_change['old_line']}\n"
+                    f"    + {note_change['new_line']}"
+                )
         print(f"\n--dry-run: would write {out}" + (f" and {circuits_dir}/" if circuit_files else ""))
         res.update(
             stage="dry-run",
@@ -2728,6 +3077,16 @@ def cmd_submit(args):
     if args.note_file:
         with open(args.note_file, encoding="utf-8") as f:
             note_md = f.read()
+        if getattr(args, "auto_slug", False):
+            note_md, note_change = reconcile_note_distance(note_md, n, k, d)
+            if note_change is not None:
+                res["note_reconciled"] = note_change
+                print(
+                    f"  note: reconciled first [[n,k,d]] to measured d={d} "
+                    f"({note_change['old']} -> {note_change['new']} on line {note_change['line']}):\n"
+                    f"    - {note_change['old_line']}\n"
+                    f"    + {note_change['new_line']}"
+                )
         if len(note_md.encode()) > 10 * 1024:
             print(f"\n{args.note_file} exceeds the 10 KiB note cap; trim it.")
             res["error"] = {"stage": "note", "message": f"{args.note_file} exceeds the 10 KiB note cap"}
@@ -2781,7 +3140,8 @@ def cmd_submit(args):
     # carries this code, and the file this run just added is not an answer to it.
     if getattr(args, "_dedup", None) is None:
         args._dedup = audit_wl_match(doc, board_dedup(report, exclude=_self_entry_name(args.out, out)))
-    title = pr_title(n, k, d, _descriptor(args))
+    given = getattr(args, "pr_title", "") or ""
+    title = custom_pr_title(given, n, k, d) if given else pr_title(n, k, d, _descriptor(args))
     body_file = write_pr_body(slug, pr_body(doc, report, args, out, note_out))
     branch = f"submit-{slug}"
     pr_author = next((a.lstrip("@") for a in args.authors if isinstance(a, str) and a.startswith("@")), None)
@@ -2949,6 +3309,11 @@ def open_pr(
             ]
             if pr_author:
                 cmd += ["--pr-author", pr_author]
+            # The base the scope check below diffs against, so both read one
+            # base: check_prose.py defaults to origin/main, which in an unsynced
+            # fork is behind upstream, and every fieldnote added upstream since
+            # then read as added by this PR with an author mismatch (issue #8374).
+            cmd += ["--base", base_ref or "origin/main"]
             # Captured, not inherited: the checker's report goes where this
             # process's prose goes (stderr under --json, so the one record on
             # stdout stays parseable) and into the error record (issue #7559).
@@ -3114,6 +3479,13 @@ def validate_batch_flags(args):
         raise SystemExit(
             f"--family {args.family!r} is not a family tag submit accepts; allowed: {', '.join(FAMILY_CHOICES)}"
         )
+    if args.family and (getattr(args, "construction", "") or "").strip():
+        fam_err = _family_contradiction_error(
+            "submit-batch",
+            {"family": args.family, "provenance": {"construction": args.construction}},
+        )
+        if fam_err:
+            raise SystemExit(f"{fam_err['message']}\n  {fam_err['hint']}")
     model_error = _model_flag_error(args.model, batch=True)
     if model_error:
         raise SystemExit(model_error)
@@ -3137,7 +3509,7 @@ def shell_words(argv):
 
 BATCH_DROPPED = ("duplicate", "parameter-tie", "placeholder", "dominated")
 BATCH_OK = ("filed", "written", "dry-run") + BATCH_DROPPED
-_BATCH_REFUSAL_STAGES = ("verify", "frontier", "peer-audit", "revision", "structure")
+_BATCH_REFUSAL_STAGES = ("verify", "frontier", "peer-audit", "revision", "structure", "family")
 _BATCH_SUBMIT_KEYS = (
     "stage",
     "slug",
@@ -3149,6 +3521,7 @@ _BATCH_SUBMIT_KEYS = (
     "earned_distance",
     "code_path",
     "note_path",
+    "note_reconciled",
     "note_stub",
     "circuits_dir",
     "body_file",
@@ -3197,7 +3570,18 @@ def _batch_paths(items, skipped=None):
 # What a manifest entry may set for its own candidate (issue #7571): the
 # submit flags that describe one code rather than the run. Anything the batch
 # shares (authors, trials, --open-pr, --base-ref) stays a command-line flag.
-MANIFEST_KEYS = ("note_file", "slug", "name", "notes", "construction", "family", "model", "harness", "peer_audit")
+MANIFEST_KEYS = (
+    "note_file",
+    "slug",
+    "name",
+    "notes",
+    "construction",
+    "family",
+    "model",
+    "harness",
+    "peer_audit",
+    "pr_title",
+)
 _MANIFEST_FILE_KEYS = ("note_file", "peer_audit")  # resolved against the manifest's own directory
 
 
@@ -3448,7 +3832,7 @@ def _batch_submit_argv(args, path):
         argv.append("--stub-note")
     if getattr(args, "min_fast_trials", None) is not None:
         argv += ["--min-fast-trials", str(args.min_fast_trials)]
-    for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit"):
+    for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit", "pr_title"):
         value = getattr(args, flag, "")
         if value:
             argv += ["--" + flag.replace("_", "-"), value]
@@ -3779,6 +4163,15 @@ def cmd_submit_batch(args):
         row["fingerprint"] = ident.get("fingerprint")
         if isinstance(draft, dict):
             row["claimed"] = {"k": claim["k"], "d": claim["d"], "w": claim["w"]}
+        merged = _batch_args_for(args, path)
+        if merged.family:
+            fam_err = _family_contradiction_error(
+                os.path.basename(path),
+                {"family": merged.family, "provenance": {"construction": _effective_construction(merged, draft)}},
+            )
+            if fam_err:
+                row.update(status="refused", error=fam_err)
+                continue
         loaded.append((row, ident, claim, (HX, HZ)))
     say(
         f"submit-batch: {len(paths)} candidate(s), {len(loaded)} loaded"
@@ -6007,6 +6400,12 @@ def build_parser():
     )
     s.add_argument("--open-pr", action="store_true", help="create the branch, commit, push, and open the PR")
     s.add_argument(
+        "--pr-title",
+        default="",
+        help="the PR title (and commit message) instead of 'Add [[n,k,d]] <descriptor>'; it must contain "
+        "[[n,k,d]], which is rewritten to the parameters the run files if the search lowers d (issue #8375)",
+    )
+    s.add_argument(
         "--base-ref",
         default="",
         help="start the submission branch from this ref (e.g. "
@@ -6403,6 +6802,23 @@ def build_parser():
     b.add_argument("--limit", type=int, default=8, help="rows per section (default 8)")
     b.add_argument("--json", action="store_true", help="print one JSON record instead")
     b.set_defaults(func=cmd_brief)
+
+    ba = sub.add_parser(
+        "build-accel",
+        help="build verify/gf2_fast for this checkout's Python (reusing a source-hash cache across worktrees)",
+    )
+    ba.add_argument(
+        "--rebuild",
+        action="store_true",
+        help="compile freshly even if a source-hash-matched cached build exists",
+    )
+    ba.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="neither read from nor write to the shared worktree cache",
+    )
+    ba.add_argument("--json", action="store_true", help="print one JSON record instead")
+    ba.set_defaults(func=cmd_build_accel)
 
     p.epilog = _json_epilog(sub)
     return p
