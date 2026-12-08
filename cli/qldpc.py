@@ -1285,16 +1285,29 @@ def audit_wl_match(doc, dedup, *, root=None):
     ``equivalence.decide_pair`` against the entry it names; the record is
     attached as ``dedup["audit"]`` and written under
     ``research/candidates/equivalence/<slug>.equivalence.json`` (gitignored
-    working output, never part of the PR). Any other dedup is returned as is.
+    working output, never part of the PR). When the audit cannot run (missing
+    optional dependency, unsupported stabilizer code, or runtime error), the
+    reason is recorded on ``dedup["audit_error"]`` so refusal messages say
+    why it did not run (issue #8476). Any other dedup is returned as is.
     """
     if not (dedup and dedup.get("match") and dedup.get("kind") == "WL signature"):
         return dedup
+    if doc.get("code_type") == "stabilizer":
+        reason = "unsupported code type (stabilizer; permutation audit supports CSS codes only)"
+        print(f"  note: permutation audit against {dedup['match']} skipped ({reason})")
+        return dict(dedup, audit_error=reason)
     root = root or _ROOT
     try:
         record = equivalence.decide_pair(doc, dedup["match"], root=root)
+    except ModuleNotFoundError as e:
+        pkg = e.name or str(e)
+        reason = f"missing optional dependency {pkg!r} (run under `uv run --extra research`)"
+        print(f"  note: permutation audit against {dedup['match']} skipped ({reason})")
+        return dict(dedup, audit_error=reason)
     except Exception as e:  # noqa: BLE001 - the box falls back to the human rule
-        print(f"  note: permutation audit against {dedup['match']} skipped ({e})")
-        return dedup
+        reason = f"{type(e).__name__}: {e}"
+        print(f"  note: permutation audit against {dedup['match']} skipped ({reason})")
+        return dict(dedup, audit_error=reason)
     dedup = dict(dedup, audit=record)
     try:
         out_dir = os.path.join(root, "research", "candidates", "equivalence")
@@ -1308,6 +1321,54 @@ def audit_wl_match(doc, dedup, *, root=None):
     except OSError as e:
         print(f"  note: equivalence record not written ({e})")
     return dedup
+
+
+def _wl_tie_refusal_detail(entry, dedup, code_path=None):
+    """Build the refusal message and pair-audit command for an occupied WL tie (issue #8476)."""
+    pt = f"[[{entry['n']},{entry['k']},{entry['d']}]] w={entry['w']}"
+    match = str(dedup["match"])
+    match_file = match if match.endswith(".json") else f"{match}.json"
+    match_path = match_file if os.path.dirname(match_file) else os.path.join("codes", match_file)
+    cand_arg = str(code_path) if code_path else "<candidate.json>"
+    audit = dedup.get("audit") or {}
+    verdict = audit.get("verdict")
+    audit_cmd = shell_words(
+        ["uv", "run", "--extra", "research", "python", "research/audits/permutation_audit.py", "pair", cand_arg, match_path]
+    )
+    if verdict == "equivalent":
+        how = audit.get("found_by") or "permutation audit"
+        reason = (
+            f"the permutation audit exhibited an equivalence with {match} ({how}); "
+            "this is a duplicate to withdraw (last resort: --keep-wl-matches skips the equivalence check)"
+        )
+        return f"occupied point with a probable equivalent: ties {pt}; {reason}", audit_cmd
+    if verdict == "undecided":
+        why = audit.get("reason") or "budget exhausted"
+        full_cmd = f"{audit_cmd} --enum-budget 1000000000"
+        reason = (
+            f"WL match {match} could not be separated by the permutation audit ({why}); "
+            f"run `{full_cmd}` to decide the pair at full budget "
+            "(last resort: explain why it is distinct in provenance.notes and pass "
+            "--keep-wl-matches, which skips the equivalence check)"
+        )
+        return f"occupied point with a probable equivalent: ties {pt}; {reason}", full_cmd
+    if verdict == "gb_family_no":
+        why = audit.get("reason") or "no cyclic two-block map found"
+        full_cmd = f"{audit_cmd} --enum-budget 1000000000"
+        reason = (
+            f"WL match {match} was not separated for general permutations ({why}); "
+            f"run `{full_cmd}` to test general permutations "
+            "(last resort: explain why it is distinct in provenance.notes and pass "
+            "--keep-wl-matches, which skips the equivalence check)"
+        )
+        return f"occupied point with a probable equivalent: ties {pt}; {reason}", full_cmd
+    why = dedup.get("audit_error") or "unknown reason"
+    reason = (
+        f"the permutation audit against WL match {match} did not run ({why}); "
+        f"run `{audit_cmd}` to decide whether the pair is equivalent or distinct "
+        "(last resort: --keep-wl-matches skips the equivalence check and files without auditing)"
+    )
+    return f"occupied point with a probable equivalent: ties {pt}; {reason}", audit_cmd
 
 
 def _equivalence_box(dedup):
@@ -2689,32 +2750,16 @@ def cmd_submit(args):
                 _entry = res.get("entry") or _entry_for(doc, report)
                 _ties = frontier.ties(_entry, _load_board_entries())
                 if _ties and any(_dedup_now["match"] in t for t in _ties):
-                    _pt = f"[[{_entry['n']},{_entry['k']},{_entry['d']}]] w={_entry['w']}"
-                    if _verdict == "equivalent":
-                        _reason = (
-                            "the permutation audit exhibited an equivalence with "
-                            f"{_dedup_now['match']} "
-                            "(this is a duplicate to withdraw; re-run with --keep-wl-matches only if overriding)"
-                        )
-                    elif _verdict == "undecided":
-                        _reason = (
-                            "WL match "
-                            f"{_dedup_now['match']} could not be separated by the permutation audit "
-                            "(explain why it is a different code in provenance.notes, "
-                            "then re-run with --keep-wl-matches)"
-                        )
-                    else:
-                        _reason = (
-                            f"the permutation audit against WL match {_dedup_now['match']} did not run "
-                            "(re-run with --keep-wl-matches to file it anyway)"
-                        )
-                    _msg = f"occupied point with a probable equivalent: ties {_pt}; {_reason}"
+                    _msg, _audit_cmd = _wl_tie_refusal_detail(_entry, _dedup_now, code_path=args.code)
                     if args.dry_run:
                         res.setdefault("would_refuse", []).append(_msg)
                         print(f"\n--dry-run: would be refused: {_msg}")
                     else:
                         print(f"\nsubmission refused; nothing written to the board:\n  {_msg}")
-                        res["error"] = {"stage": "wl-tie", "message": _msg}
+                        _err = {"stage": "wl-tie", "message": _msg, "audit_command": _audit_cmd}
+                        if _dedup_now.get("audit_error"):
+                            _err["audit_error"] = _dedup_now["audit_error"]
+                        res["error"] = _err
                         return 1
 
     if args.dry_run:
