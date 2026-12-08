@@ -34,11 +34,14 @@ on:
       - "pyproject.toml"
       - "uv.lock"
 
-# Serialize builds so two quick merges deploy in order; the later run deploys
-# the later state of main.
+# Only the newest build matters: each build reads main at its own start, and
+# deploy needs the build to succeed. A run superseded by a newer merge is
+# cancelled, so a merge burst runs one build per burst rather than one per
+# merge (77-82% of runs in a burst were superseded before they finished).
+# Deploy-pages serialises the deployments that do complete.
 concurrency:
   group: site-build
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
