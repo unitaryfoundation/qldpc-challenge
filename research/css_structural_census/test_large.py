@@ -2,7 +2,7 @@ import json
 import random
 from pathlib import Path
 
-from css import analyze, apply, mask
+from structural_census_core import analyze, apply, mask
 
 d = json.load(open(Path(__file__).resolve().parents[2] / "codes" / "144-12-12.json"))
 n = d["n"]

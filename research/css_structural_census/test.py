@@ -4,7 +4,7 @@ from collections import defaultdict
 from itertools import combinations
 from pathlib import Path
 
-from css import analyze, apply, basis, census, mask, rem
+from structural_census_core import analyze, apply, basis, census, mask, rem
 
 
 def brute(n, A, B, limit):
