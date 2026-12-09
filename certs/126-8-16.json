@@ -1,33 +1,32 @@
 {
  "d": 16,
- "d_exact": false,
- "d_lower": 15,
+ "d_exact": true,
+ "d_lower": 16,
  "encoding": "css-sides",
  "logical_classes": 8,
  "name": "[[126,8,16]]",
+ "raised_from": 15,
  "sides": {
   "X": {
-   "exact": false,
-   "note": "lower bound 15 after 1800.0 s",
-   "proved_min": 15,
-   "secs": 1800.0,
-   "status": "TIMEOUT",
+   "exact": true,
+   "note": "no logical < 16 exists",
+   "secs": 1744.0,
+   "status": "UNSAT",
    "value": 16
   },
   "Z": {
-   "exact": false,
-   "note": "lower bound 15 after 1800.0 s",
-   "proved_min": 15,
-   "secs": 1800.0,
-   "status": "TIMEOUT",
+   "exact": true,
+   "note": "no logical < 16 exists",
+   "secs": 1725.9,
+   "status": "UNSAT",
    "value": 16
   }
  },
  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
- "tlim_per_solve": 1800.0,
+ "tlim_per_solve": 7200.0,
  "verification": {
   "checks_sha256": "9e206bc5394043aa8b70a6ea4aa4dae338ce932eda730772d35f269ee647def4",
   "level": "solver",
-  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py; this run resumed at the filed bound (tropidist kmin=15), so weights below 15 rest on the earlier solver verdict recorded in this file's previous version"
  }
 }
