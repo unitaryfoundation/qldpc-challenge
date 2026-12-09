@@ -2956,6 +2956,11 @@
    "@haonanren888"
   ],
   "date": "2026-12-09",
+  "model": [
+   "OpenAI GPT-6.2-Astra",
+   "Claude Opus 5.5",
+   "OpenAI GPT-6.1-Terra"
+  ],
   "harness": "Codex and Claude Code",
   "construction": "Bivariate bicycle CSS code over Z_12 x Z_12. l=12, m=12; A=x^{5}y^{3} + x^{4}y^{8} + x^{2}y^{4} + x^{7}y^{6}; B=x^{10}y + x^{8}y + x^{11}y^{4} + x^{5}y^{5}. H_X=[A|B], H_Z=[B^T|A^T].",
   "references": [
