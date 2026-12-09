@@ -1,0 +1,79 @@
+{
+ "name": "[[288,20,22]]",
+ "d": 22,
+ "d_lower": 22,
+ "d_exact": true,
+ "logical_classes": 20,
+ "symmetry": true,
+ "solver": "Local exhaustive lower-bound implementation plus independently implemented two-sector syndrome-driven DFS",
+ "encoding": "The first syndrome-search implementation excluded every even logical weight through d-2; both check row spaces contain the all-ones vector, which excludes all odd logical weights.",
+ "sides": {
+  "X": {
+   "value": 22,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 22,
+   "note": "Complete exclusion through weight 21 with 16,022,771,730 DFS nodes.",
+   "witness": [
+    17,
+    32,
+    34,
+    42,
+    69,
+    74,
+    103,
+    105,
+    113,
+    137,
+    142,
+    153,
+    161,
+    177,
+    193,
+    212,
+    235,
+    239,
+    254,
+    263,
+    270,
+    271
+   ]
+  },
+  "Z": {
+   "value": 22,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 22,
+   "note": "Complete exclusion through weight 21 with 16,466,285,798 DFS nodes.",
+   "witness": [
+    3,
+    29,
+    30,
+    37,
+    46,
+    61,
+    65,
+    88,
+    107,
+    123,
+    139,
+    158,
+    163,
+    187,
+    195,
+    197,
+    226,
+    231,
+    258,
+    266,
+    268,
+    283
+   ]
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "fc223a9a350257f6e93f90be449698ba94728721f947b3ccbfe9f91c3163e04d",
+  "note": "Both complete exclusions are solver-level evidence. Explicit X/Z witnesses reach the shared bound."
+ }
+}
