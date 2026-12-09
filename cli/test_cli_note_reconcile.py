@@ -89,7 +89,6 @@ def test_submit_auto_slug_reconciles_staged_note_and_prints_diff(tmp_path, monke
             "0",
             "--no-structural",
             "--no-trivial-cert",
-            "--allow-non-frontier",
             "--out",
             str(repo / "codes"),
         ]
@@ -137,7 +136,6 @@ def test_submit_without_auto_slug_leaves_note_unchanged(tmp_path, monkeypatch):
             "0",
             "--no-structural",
             "--no-trivial-cert",
-            "--allow-non-frontier",
             "--out",
             str(repo / "codes"),
         ]
@@ -176,7 +174,6 @@ def test_submit_dry_run_previews_note_reconciliation(tmp_path, monkeypatch, caps
             "--fast-trials",
             "0",
             "--no-structural",
-            "--allow-non-frontier",
             "--out",
             str(repo / "codes"),
         ]

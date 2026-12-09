@@ -74,7 +74,6 @@ def test_the_batch_forwards_the_opt_out():
         dry_run=False,
         base_ref="",
         anonymous=False,
-        allow_non_frontier=False,
         force=False,
         no_trivial_cert=True,
         model="",

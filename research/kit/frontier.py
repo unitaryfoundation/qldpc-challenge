@@ -15,10 +15,10 @@ lives where the frontier claim gets written into a PR body, in the two packaging
 paths. ``research/kit/promote.py`` reads the gate's own ``dominated_by``;
 ``./qldpc submit`` runs the verifier rather than the gate and computes the same
 list from the board the site sees with :func:`dominators`. Both refuse a
-dominated candidate with its dominators named, and both accept it again with
-``--allow-non-frontier``, which files it as a non-frontier record and says so in
-the PR body. :func:`within_batch` is the same rule over the candidates of one
-batch, for a driver that is about to open several PRs at once.
+dominated candidate with its dominators named. There is no opt-in: filing a
+dominated code as a non-frontier record is a maintainer's decision, made outside
+these packaging paths. :func:`within_batch` is the same rule over the candidates
+of one batch, for a driver that is about to open several PRs at once.
 
 Rows are shaped like ``site/build.load_entries`` and ``cli/qldpc._entry_for``:
 ``n``, ``k``, ``d``, ``w``, ``code_type``, ``weight_class``, ``locality_class``,
@@ -37,7 +37,6 @@ if _VERIFY not in sys.path:
 from validate_candidate import _LOCAL_ORDER, _WEIGHT_ORDER  # noqa: E402
 
 RULE = "AGENTS.md, The motto"
-FLAG = "--allow-non-frontier"
 
 
 def weight_class(w):
@@ -174,20 +173,15 @@ def dominators(candidate, board):
     return novelty(candidate, board)["dominated_by"]
 
 
-def blockers(dominated_by, board_advancing, *, allowed=False, attach=""):
+def blockers(dominated_by, board_advancing):
     """Return why the candidate may not be packaged as a frontier submission.
 
     An empty list means it may. ``dominated_by`` and ``board_advancing`` are
-    the gate's (``gates.novelty``) or :func:`dominators`'s reading. ``allowed``
-    is the ``--allow-non-frontier`` opt-in: it clears a dominated code, whose
-    caller then records it as a non-frontier result, and nothing else. A
-    verdict that never answered the frontier question (no label at all) is
-    refused either way, because the opt-in is a decision about a known
-    dominator and not a way past a missing one. ``attach`` names what the
-    caller's path takes to opt in.
+    the gate's (``gates.novelty``) or :func:`dominators`'s reading. A dominated
+    code is always refused, and so is a verdict that never answered the
+    frontier question (no label at all).
     """
     doms = list(dominated_by or [])
-    tail = f"; {attach}" if attach else ""
     if board_advancing is None and not doms:
         return [
             "the verdict carries no gates.novelty.board_advancing, so whether "
@@ -196,28 +190,12 @@ def blockers(dominated_by, board_advancing, *, allowed=False, attach=""):
         ]
     if board_advancing is True and not doms:
         return []
-    if allowed:
-        return []
     named = f"dominated in its track cell by {', '.join(doms)}" if doms else "the gate reports board_advancing: false"
     return [
         f"not board-advancing: {named}. {RULE}: a dominated code passes the "
-        f"gate and is a non-frontier result, recorded and not submitted as a "
-        f"frontier code{tail}"
+        f"gate and is a non-frontier result, not submitted as a frontier code; "
+        f"packaging refuses it and there is no opt-in"
     ]
-
-
-def body_line(dominated_by):
-    """Return the PR-body line for an entry filed with ``--allow-non-frontier``.
-
-    One sentence, the same in both packaging paths: who dominates the entry,
-    and that it is a record of a valid code rather than a frontier claim.
-    """
-    names = ", ".join(dominated_by) or "an entry in its track cell"
-    return (
-        f"- Non-frontier result: dominated in its track cell by {names}. "
-        f"Filed with {FLAG} as a record of a valid code, not as a frontier "
-        f"claim ({RULE})."
-    )
 
 
 def within_batch(rows):

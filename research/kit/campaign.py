@@ -1161,7 +1161,7 @@ class Ledger:
         Valid codes and non-frontier results (AGENTS.md, The motto): each row
         carries ``dominated_by`` in the gate's words. They belong in the
         summary and the fieldnote, never in a PR; ``kit/promote.py`` and
-        ``./qldpc submit`` refuse them without ``--allow-non-frontier``.
+        ``./qldpc submit`` refuse them, with no opt-in.
         """
         return [r for r in self.survivors if not r.get("advanced_frontier")]
 

@@ -41,10 +41,9 @@ What it does NOT do, on purpose:
   novelty and never refuses on it: ``passed`` certifies a valid code, and
   ``gates.novelty.board_advancing`` says whether any entry in its track cell
   dominates it. The bundle is refused when that label is false, with the
-  dominators named, unless ``allow_non_frontier`` (``--allow-non-frontier``)
-  files it as a non-frontier record, in which case the PR body says so. The
-  rule is ``research/kit/frontier.py``'s, shared with ``./qldpc submit``
-  (issue #5700).
+  dominators named, and there is no opt-in: a dominated code is not packaged
+  here. The rule is ``research/kit/frontier.py``'s, shared with
+  ``./qldpc submit`` (issue #5700).
 * **It never files a distance counting rules out.** Before the gate runs, the
   claim is held against the quantum Singleton and nondegenerate Hamming
   bounds and the Gilbert-Varshamov reference (``research/kit/bounds.py``,
@@ -614,7 +613,6 @@ def pr_body(
     repro_rel=None,
     reproducible=False,
     repro_reason=None,
-    frontier_record=None,
     equivalence_record=None,
 ):
     """Render the PR body from the verified document and the gate's own verdict.
@@ -661,10 +659,6 @@ def pr_body(
     front = cli.frontier_summary(doc, report)
     if front:
         lines += [""] + front
-    if (frontier_record or {}).get("filed_as_non_frontier"):
-        # The gate's own dominators, where the reviewer reads the claim: this
-        # entry is a record of a valid code and claims no frontier advance.
-        lines += ["", frontier.body_line(frontier_record["dominated_by"])]
     lines += [
         "",
         f"Score kd^2/n = {round(k * d * d / n, 3)}, max check weight "
@@ -950,7 +944,6 @@ def promote(
     seed=None,
     base="main",
     recipe=None,
-    allow_non_frontier=False,
     allow_implausible_distance=False,
     slug=None,
 ):
@@ -968,10 +961,8 @@ def promote(
     without a ``{constructor, params}`` recipe gives a manifest whose
     construction stage says ``not_reproducible`` (issue #2955, item 3).
 
-    ``allow_non_frontier`` files a candidate the gate labels dominated
-    (``board_advancing: false``) as a non-frontier record instead of refusing
-    it; ``report["frontier"]`` carries the label, the dominators, and whether
-    the opt-in was used, and the PR body names the dominators (issue #5700).
+    A candidate the gate labels dominated (``board_advancing: false``) is
+    refused with its dominators named; there is no opt-in (issue #5700).
 
     ``allow_implausible_distance`` packages a claim ``research/kit/bounds.py``
     rates implausible (past the nondegenerate Hamming bound, or far above the
@@ -1083,18 +1074,9 @@ def promote(
         "board_advancing": advancing,
         "dominated_by": dominated_by,
         "advances_by": list(novelty.get("advances_by") or []),
-        "filed_as_non_frontier": bool(allow_non_frontier) and advancing is False,
         "ties": list(_ties),
     }
-    blocked.extend(
-        frontier.blockers(
-            dominated_by,
-            advancing,
-            allowed=allow_non_frontier,
-            attach=f"pass allow_non_frontier=True ({frontier.FLAG}) to file it as a "
-            f"non-frontier record, which the PR body then says",
-        )
-    )
+    blocked.extend(frontier.blockers(dominated_by, advancing))
     wl_peer = ((verdict.get("gates") or {}).get("dedup") or {}).get("wl_equivalent_of")
     audit = equivalence.decide_pair(doc, wl_peer, root=root) if wl_peer else None
     if audit is not None:
@@ -1175,7 +1157,6 @@ def promote(
         repro_rel=repro_rel,
         reproducible=construction_stage(recipe)["status"] == "applicable" if recipe is not None else False,
         repro_reason=construction_stage(recipe).get("reason") if recipe is not None else None,
-        frontier_record=report["frontier"],
         equivalence_record=audit,
     )
     report["title"] = bundle_title(doc, evidence)
@@ -1221,7 +1202,6 @@ def promote(
         verdict,
         body_file if write else None,
         evidence=evidence,
-        frontier_record=report["frontier"],
         equivalence_record=audit,
     )
     for line in bounds.warnings(bound_rec):
@@ -1233,7 +1213,7 @@ def promote(
     return report
 
 
-def needs_human(doc, verdict, body_file, evidence=None, frontier_record=None, equivalence_record=None):
+def needs_human(doc, verdict, body_file, evidence=None, equivalence_record=None):
     """List what this bundle still needs a person for, and why."""
     items = [
         {
@@ -1265,18 +1245,6 @@ def needs_human(doc, verdict, body_file, evidence=None, frontier_record=None, eq
                 "signature and the permutation audit did not "
                 "decide the pair; provenance.notes records a "
                 "judgment that only a person can make",
-            }
-        )
-    if (frontier_record or {}).get("filed_as_non_frontier"):
-        doms = ", ".join(frontier_record.get("dominated_by") or []) or "a cell entry"
-        items.append(
-            {
-                "item": "the non-frontier filing",
-                "why": f"the gate reports this code is dominated by {doms}; "
-                f"it was packaged with allow_non_frontier, so the "
-                f"body calls it a record and not a frontier "
-                f"advance; confirm that a record is what is wanted "
-                f"before opening the PR",
             }
         )
     gates = verdict.get("gates") or {}
@@ -1362,16 +1330,6 @@ def main(argv=None):
     ap.add_argument("--base", default="main")
     ap.add_argument("--force", action="store_true", help="overwrite an existing codes/<slug>.json or note")
     ap.add_argument(
-        "--allow-non-frontier",
-        action="store_true",
-        help="package a candidate the gate labels dominated "
-        "(gates.novelty.board_advancing false) as a "
-        "non-frontier record; without it such a candidate is "
-        "refused with its dominators named, and with it the "
-        "PR body names them and claims no frontier advance "
-        "(AGENTS.md, The motto; issue #5700)",
-    )
-    ap.add_argument(
         bounds.FLAG,
         action="store_true",
         help="package a claim research/kit/bounds.py rates implausible (past the "
@@ -1397,7 +1355,6 @@ def main(argv=None):
         force=args.force,
         seed=args.seed,
         base=args.base,
-        allow_non_frontier=args.allow_non_frontier,
         allow_implausible_distance=args.allow_implausible_distance,
     )
     text = json.dumps(reports, indent=1)

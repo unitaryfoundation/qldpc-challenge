@@ -1774,11 +1774,6 @@ def pr_body(doc, report, args, out, note_out=None):
 
         text = vc.depth_sentence(depth)
         lines.append(f"- {text[0].upper()}{text[1:]}.")
-    dominated_by = getattr(args, "_non_frontier", None) or []
-    if dominated_by:
-        # --allow-non-frontier: the dominators, where the reviewer reads the
-        # claim, and that the entry is a record and not a frontier advance.
-        lines.append(frontier.body_line(dominated_by))
     lines += [
         f"Score kd^2/n = {round(k * d * d / n, 3)}, max check weight {wmax}, "
         f"locality class {comp.get('locality_class', 'unknown')}.",
@@ -2191,12 +2186,7 @@ def dry_run_summary(doc, report, out, novelty=None):
             + (
                 "board-advancing: no entry in its track cell dominates it"
                 if not doms
-                else f"NOT board-advancing: dominated by {', '.join(doms)}"
-                + (
-                    " (filed as a non-frontier record)"
-                    if novelty.get("filed_as_non_frontier")
-                    else "; the real run refuses this without --allow-non-frontier"
-                )
+                else f"NOT board-advancing: dominated by {', '.join(doms)}; the real run refuses this"
             )
         )
     circ = doc.get("circuit")
@@ -2667,42 +2657,26 @@ def _frontier_check(doc, report, args, res):
     (issue #5700). The rule is ``research/kit/frontier.py``'s, shared with
     ``research/kit/promote.py``; the board is the one the site sees, the same
     rows the peer audit and the body's frontier section read, and a tie on
-    all of (n, k, d, w) is not dominance. ``--allow-non-frontier`` files the
-    entry anyway, and the body then names the dominators and calls it a
-    record. Returns an exit code; 0 means proceed. A dry run reports what the
-    real run would refuse and proceeds, as the peer audit's does.
+    all of (n, k, d, w) is not dominance. There is no opt-in: a dominated code
+    is refused, and filing one as a non-frontier record is a maintainer's
+    decision made outside this path. Returns an exit code; 0 means proceed. A
+    dry run reports what the real run would refuse and proceeds, as the peer
+    audit's does.
     """
     entry = _entry_for(doc, report)
     res["entry"] = entry  # the row the rule read: n, k, d, w, and the cell (submit-batch reads it back)
     board = _load_board_entries()
     doms = frontier.dominators(entry, board)
     ties_list = frontier.ties(entry, board)
-    allowed = bool(getattr(args, "allow_non_frontier", False))
-    args._non_frontier = list(doms) if (doms and allowed) else []
     args._ties = list(ties_list)
     res["novelty"] = {
         "board_advancing": not doms,
         "dominated_by": list(doms),
-        "filed_as_non_frontier": bool(doms and allowed),
         "ties": list(ties_list),
     }
     if not doms:
-        if allowed:
-            print(
-                "  note: --allow-non-frontier given, but no entry in its track "
-                "cell dominates this code; the flag is not needed"
-            )
         return 0
-    if allowed:
-        print(
-            f"  note: not board-advancing: dominated in its track cell by "
-            f"{', '.join(doms)}; filed as a non-frontier record "
-            f"(--allow-non-frontier), which the PR body says"
-        )
-        return 0
-    problems = frontier.blockers(
-        doms, False, attach="re-run submit with --allow-non-frontier to file it as a non-frontier record"
-    )
+    problems = frontier.blockers(doms, False)
     if args.dry_run:
         res.setdefault("would_refuse", []).extend(problems)
         print("\n--dry-run: the real run would be refused as not board-advancing:")
@@ -2715,7 +2689,7 @@ def _frontier_check(doc, report, args, res):
     res["error"] = {
         "stage": "frontier",
         "message": "; ".join(problems),
-        "hint": "re-run submit with --allow-non-frontier to file it as a non-frontier record",
+        "hint": "a dominated code is refused; there is no opt-in",
     }
     return 1
 
@@ -3804,8 +3778,7 @@ def _batch_prescreen(row, claim, args, board):
     cannot end up one the board ranks. A declared point an entry in the
     candidate's cell dominates is refused as ``submit`` would refuse the
     gated code, because n, k, and w are the matrices' own and a lower earned
-    d only widens the dominance; ``--allow-non-frontier`` asks for dominated
-    codes as records, so it leaves the decision to ``submit``. A candidate
+    d only widens the dominance; there is no opt-in for dominated codes. A candidate
     whose cell is not yet known (one that brings coordinates) waits for the
     verifier's layout (issue #7564).
     """
@@ -3819,13 +3792,13 @@ def _batch_prescreen(row, claim, args, board):
             "and the gate can only lower a distance",
         )
         return True
-    if args.allow_non_frontier or claim["locality_class"] is None or claim["k"] < 1 or not board:
+    if claim["locality_class"] is None or claim["k"] < 1 or not board:
         return False
     doms = frontier.dominators(claim, board)
     if not doms:
         return False
-    hint = "re-run submit with --allow-non-frontier to file it as a non-frontier record"
-    problems = frontier.blockers(doms, False, attach=hint)
+    hint = "a dominated code is refused; there is no opt-in"
+    problems = frontier.blockers(doms, False)
     row.update(
         status="refused",
         error={
@@ -3900,7 +3873,6 @@ def _batch_submit_argv(args, path):
         argv += ["--base-ref", args.base_ref]
     for flag in (
         "anonymous",
-        "allow_non_frontier",
         "allow_implausible_distance",
         "force",
         "no_trivial_cert",
@@ -6448,17 +6420,6 @@ def build_parser():
         "is refused; a claim past the quantum Singleton bound is refused regardless",
     )
     s.add_argument(
-        "--allow-non-frontier",
-        action="store_true",
-        help="submit a code that an entry in its track cell dominates "
-        "on (n, k, d, w). Without it such a code is refused with "
-        "the entry named: it passes the gate and is a non-frontier "
-        "result (AGENTS.md, The motto), and the greedy campaigns of "
-        "issue #5700 filed dozens of them as frontier advances. "
-        "With it the PR body names the dominators and calls the "
-        "entry a record, not an advance",
-    )
-    s.add_argument(
         "--keep-wl-matches",
         action="store_true",
         help="file a candidate whose point is occupied by a board entry "
@@ -6652,7 +6613,6 @@ def build_parser():
     sb.add_argument(
         "--min-fast-trials", type=int, default=None, help="as for submit; the floor --no-deep holds each ladder to"
     )
-    sb.add_argument("--allow-non-frontier", action="store_true", help="as for submit")
     sb.add_argument("--allow-implausible-distance", action="store_true", help="as for submit")
     sb.add_argument(
         "--keep-wl-matches",

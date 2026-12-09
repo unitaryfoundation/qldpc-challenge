@@ -78,31 +78,21 @@ def test_describe_matches_the_gates_wording_and_names_an_unslugged_row():
     assert F.describe({"n": 9, "k": 1, "d": 3, "w": 4}) == "[[9,1,3]] w=4 9-1-3.json"
 
 
-def test_blockers_name_the_dominators_the_rule_and_the_opt_in():
+def test_blockers_name_the_dominators_and_the_rule():
     doms = ["[[72,12,7]] w=6 72-12-7.json"]
-    (block,) = F.blockers(doms, False, attach="re-run with --allow-non-frontier")
+    (block,) = F.blockers(doms, False)
     assert block.startswith("not board-advancing: dominated in its track cell by [[72,12,7]] w=6 72-12-7.json")
-    assert F.RULE in block and "non-frontier result" in block
-    assert block.endswith("; re-run with --allow-non-frontier")
+    assert F.RULE in block and "non-frontier result" in block and "no opt-in" in block
     (block,) = F.blockers([], False)
     assert "board_advancing: false" in block
 
 
-def test_the_opt_in_clears_a_dominated_code_and_not_a_missing_label():
+def test_a_dominated_code_is_never_cleared_and_a_missing_label_is_blocked():
     doms = ["[[72,12,7]] w=6 72-12-7.json"]
-    assert F.blockers(doms, False, allowed=True) == []
-    (block,) = F.blockers([], None, allowed=True)
+    assert F.blockers(doms, True) != []
+    (block,) = F.blockers([], None)
     assert "never decided" in block and "re-run verify/validate_candidate.py" in block
-    assert F.blockers([], None) == F.blockers([], None, allowed=True)
-
-
-def test_the_body_line_names_the_dominators_and_the_flag():
-    line = F.body_line(["[[72,12,7]] w=6 72-12-7.json", "[[70,12,6]] w=6 70-12-6.json"])
-    assert line.startswith(
-        "- Non-frontier result: dominated in its track cell by "
-        "[[72,12,7]] w=6 72-12-7.json, [[70,12,6]] w=6 70-12-6.json."
-    )
-    assert F.FLAG in line and "not as a frontier claim" in line
+    assert F.blockers([], True) == []
 
 
 def test_within_batch_names_who_dominates_whom_and_keeps_ties():

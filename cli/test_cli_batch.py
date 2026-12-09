@@ -234,7 +234,6 @@ def test_submit_argv_carries_the_shared_flags_and_a_note_from_the_note_dir(tmp_p
             "bivariate-bicycle",
             "--note-dir",
             str(notes),
-            "--allow-non-frontier",
             "--circuit",
             "--base-ref",
             "",
@@ -246,7 +245,7 @@ def test_submit_argv_carries_the_shared_flags_and_a_note_from_the_note_dir(tmp_p
     assert argv[argv.index("--model") + 1] == "Claude Opus 4.8"
     assert argv[argv.index("--family") + 1] == "bivariate-bicycle"
     assert argv[argv.index("--note-file") + 1] == str(notes / "cand.md")
-    assert "--allow-non-frontier" in argv and "--json" in argv
+    assert "--allow-non-frontier" not in argv and "--json" in argv
     assert "--no-deep" not in argv and "--min-fast-trials" not in argv
     default = qldpc.build_parser().parse_args(["submit-batch", "x.npz", "--authors", "@me"])
     argv = qldpc._batch_submit_argv(default, "x.npz")
@@ -388,25 +387,11 @@ def test_a_declared_point_the_board_dominates_is_refused_before_its_search(tmp_p
     assert "10-4-2" in row["error"]["message"] and "declared distance 2" in row["error"]["message"]
     assert row["novelty"]["decided_at"] == "declared distance" and "submit" not in row
     assert "verifying" not in err and rc == 1 and not os.path.exists(out)  # no search was spent
-    # --allow-non-frontier asks for dominated codes as records, so the decision is submit's
-    rc = qldpc.main(
-        [
-            "submit-batch",
-            "--model",
-            "Beam 1.0",
-            bare,
-            "--authors",
-            "@me",
-            "--out",
-            out,
-            "--json",
-            "--allow-non-frontier",
-            *FAST,
-        ]
-    )
-    record, _ = _record(capsys)
-    row = record["candidates"][0]
-    assert rc == 0 and row["status"] == "written" and row["submit"]["novelty"]["filed_as_non_frontier"]
+    # there is no opt-in: the same dominated candidate stays refused, and no flag is accepted
+    with pytest.raises(SystemExit):
+        qldpc.main(
+            ["submit-batch", "--model", "Beam 1.0", bare, "--authors", "@me", "--out", out, "--allow-non-frontier"]
+        )
     # a candidate that brings coordinates waits for the verifier's layout: in its own (local) cell the
     # unrestricted [[10,4,2]] is no rival, so it is board-advancing and the pre-screen must not refuse it
     laid_out = _draft(tmp_path, "12-4-2", name="laid-out")

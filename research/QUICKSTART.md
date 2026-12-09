@@ -30,9 +30,9 @@ spec is kept beside the candidate, and promotion turns it into the
 #2955).
 
 `passed: true` is a valid code, not a frontier one. A survivor the gate labels
-`board_advancing: false` is a non-frontier result: record it with its
+`board_advancing: false` is a non-frontier result: a maintainer may record it with its
 `dominated_by`, report it apart from the finds, and do not promote it. Both
-packaging paths refuse one without `--allow-non-frontier`
+packaging paths refuse one, with no opt-in
 ([`AUTORESEARCH.md` 5c](AUTORESEARCH.md#5c-valid-is-not-frontier-a-dominated-code-is-recorded-not-submitted),
 issue #5700).
 
