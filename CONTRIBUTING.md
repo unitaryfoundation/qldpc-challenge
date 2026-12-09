@@ -764,9 +764,9 @@ extends the frontier even when it beats no existing entry, and it need not beat 
 cell's kd^2/n leader. Dominated codes pass the gate and are recorded as non-frontier
 results, but they do not sit on the frontier. See `TRACKS.md`. Both packaging paths
 hold that line: `./qldpc submit` and `research/kit/promote.py` refuse a code that an
-entry in its cell dominates on (n, k, d, w), naming the entry, unless
-`--allow-non-frontier` is passed, which files it as a non-frontier record and says so
-in the PR body (issue #5700). A dry run reports what the real run would refuse.
+entry in its cell dominates on (n, k, d, w), naming the entry. There is no opt-in;
+recording a dominated code as a non-frontier result is a maintainer's decision
+(issue #5700). A dry run reports what the real run would refuse.
 
 A board-advancing code whose only strict gain over an entry is d (same n, k and w)
 calls for caution, not rejection: both distances are upper bounds, so re-measure the

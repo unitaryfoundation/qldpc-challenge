@@ -67,13 +67,10 @@ def test_a_dominated_code_is_refused_before_anything_is_written(npz, capsys, tmp
     assert record["error"]["stage"] == "frontier" and record["error"]["class"] == "frontier"
     msg = record["error"]["message"]
     assert msg.startswith(f"not board-advancing: dominated in its track cell by {DOM}.")
-    assert "AGENTS.md" in msg and msg.endswith(
-        "re-run submit with --allow-non-frontier to file it as a non-frontier record"
-    )
+    assert "AGENTS.md" in msg and "there is no opt-in" in msg
     assert record["novelty"] == {
         "board_advancing": False,
         "dominated_by": [DOM],
-        "filed_as_non_frontier": False,
         "ties": ["[[12,4,2]] w=6 12-4-2-b.json"],
     }
     assert "submission refused; nothing written to the board" in err
@@ -97,28 +94,14 @@ def test_a_dry_run_summary_shows_the_frontier_verdict(npz, capsys, tmp_path):
     text = capsys.readouterr().out
     assert rc == 0
     assert f"frontier     NOT board-advancing: dominated by {DOM}" in text
-    assert "refuses this without --allow-non-frontier" in text
+    assert "NOT board-advancing" in text and "the real run refuses this" in text
 
 
-def test_the_opt_in_files_the_code_as_a_non_frontier_record(npz, capsys, tmp_path):
+def test_there_is_no_flag_to_file_a_dominated_code(npz, capsys, tmp_path):
     out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit", npz, "--authors", "@me", "--json", "--out", out, "--allow-non-frontier", *FAST])
-    record, err = _record(capsys)
-    assert rc == 0 and record["ok"], record.get("error")
-    assert record["novelty"] == {
-        "board_advancing": False,
-        "dominated_by": [DOM],
-        "filed_as_non_frontier": True,
-        "ties": ["[[12,4,2]] w=6 12-4-2-b.json"],
-    }
-    assert "filed as a non-frontier record" in err
-    assert os.path.exists(record["code_path"])
-    body = open(record["body_file"], encoding="utf-8").read()
-    assert (
-        f"- Non-frontier result: dominated in its track cell by {DOM}. Filed with "
-        f"--allow-non-frontier as a record of a valid code, not as a frontier "
-        f"claim (AGENTS.md, The motto)."
-    ) in body
+    with pytest.raises(SystemExit):
+        qldpc.main(["submit", npz, "--authors", "@me", "--json", "--out", out, "--allow-non-frontier", *FAST])
+    assert not os.path.exists(out)
 
 
 def test_a_board_that_does_not_dominate_it_lets_it_through(npz, capsys, tmp_path, monkeypatch):
@@ -129,18 +112,7 @@ def test_a_board_that_does_not_dominate_it_lets_it_through(npz, capsys, tmp_path
     assert rc == 0 and record["novelty"] == {
         "board_advancing": True,
         "dominated_by": [],
-        "filed_as_non_frontier": False,
         "ties": ["[[12,4,2]] w=6 12-4-2-b.json"],
     }
     body = open(record["body_file"], encoding="utf-8").read()
     assert "Non-frontier result" not in body
-
-
-def test_the_opt_in_on_an_advancing_code_is_noted_and_changes_nothing(npz, capsys, tmp_path, monkeypatch):
-    monkeypatch.setattr(qldpc, "_load_board_entries", lambda quiet=False: [dict(TWIN)])
-    out = str(tmp_path / "codes")
-    rc = qldpc.main(["submit", npz, "--authors", "@me", "--json", "--out", out, "--allow-non-frontier", *FAST])
-    record, err = _record(capsys)
-    assert rc == 0 and record["novelty"]["board_advancing"]
-    assert not record["novelty"]["filed_as_non_frontier"]
-    assert "the flag is not needed" in err

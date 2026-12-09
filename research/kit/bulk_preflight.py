@@ -37,7 +37,7 @@ One line per candidate, then the counts. Statuses, most to least settled:
     duplicate        the gate found an exact or Weisfeiler-Leman duplicate on the
                      board, or an earlier candidate of the batch sits at its point
     dominated        passed, but a board entry dominates it: a non-frontier result,
-                     filed only with --allow-non-frontier, never as a frontier code
+                     refused; a non-frontier record is a maintainer's decision, never a frontier code
     batch-dominated  passed, but another candidate of the batch dominates it
     needs-audit      passed and board-advancing, but the gain over a board entry is
                      on d alone and no credible matched-depth audit is on record
