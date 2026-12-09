@@ -17,6 +17,8 @@ import time
 
 import pytest
 
+import numpy as np
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, os.path.join(_HERE, "kit"))
@@ -1374,3 +1376,44 @@ def test_planned_complete_needs_its_number_and_ignores_aborted_experiments():
     led.experiments.append(dict(led._current, aborted=True))
     led._current = None
     assert led.stop_reason() is None  # an aborted experiment measured nothing
+
+
+# -- the point table (two-pass sweeps) --------------------------------------
+
+
+def test_write_points_round_trips_the_full_table(tmp_path):
+    from campaign import read_points, write_points
+
+    path = str(tmp_path / "points.jsonl")
+    rows = [
+        {"base": "shor", "s": 2, "n": 2144, "k": 1, "d_lb": 15, "bar": 40},
+        {"base": "steane", "s": 3, "n": 4032, "k": 1, "d_lb": 18, "bar": 42},
+    ]
+    write_points(path, rows, params={"family": "layer-code", "seed": 1})
+    params, back = read_points(path)
+    assert params == {"family": "layer-code", "seed": 1}
+    assert back == rows
+    # the header identifies the table and the count
+    with open(path, encoding="utf-8") as f:
+        head = json.loads(f.readline())
+    assert head["record_type"] == "points" and head["count"] == 2
+
+
+def test_write_points_coerces_numpy_instead_of_losing_the_row(tmp_path):
+    from campaign import read_points, write_points
+
+    path = str(tmp_path / "points.jsonl")
+    rows = [{"n": 224, "d_lb": np.int64(4), "margin": np.float64(-17.0),
+             "flags": np.array([1, 0, 1])}]
+    write_points(path, rows)
+    _, back = read_points(path)
+    assert back == [{"n": 224, "d_lb": 4, "margin": -17.0, "flags": [1, 0, 1]}]
+
+
+def test_write_points_tolerates_an_empty_table(tmp_path):
+    from campaign import read_points, write_points
+
+    path = str(tmp_path / "points.jsonl")
+    write_points(path, [], params={"note": "nothing evaluated"})
+    params, back = read_points(path)
+    assert back == [] and params == {"note": "nothing evaluated"}

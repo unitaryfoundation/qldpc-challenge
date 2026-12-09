@@ -197,6 +197,13 @@ What is isolated, and the mechanics this repository already has for each:
   orchestrator folds them with `Ledger.merge`, which keys experiments by `(family, seed)` so
   the same deterministic work is counted once, and unions survivors on the verifier's
   fingerprint so one code found twice is one survivor.
+- **The seeds.** A worker that seeds its RNGs with `abs(hash(label))` draws a different
+  candidate set on every rerun: `hash(str)` is salted per process (PYTHONHASHSEED), so the
+  same command on the same machine is not the same deterministic work, and
+  `Ledger.merge` cannot tell that two of its `(family, seed)` keys name the same intended
+  ladder. Seed from `coordination.stable_seed(label)` (sha256 of the label, 31 bits),
+  which is identical across processes and machines, so a rerun of one command is the same
+  deterministic work and a second pass can rank over the first pass's own points.
 - **The gate verdict.** A gate run is per candidate and its verdict is written beside that
   candidate (`<path>.verdict.json`). A worker reports candidates that passed, never a
   family that did.
