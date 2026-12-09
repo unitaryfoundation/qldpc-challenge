@@ -10,6 +10,12 @@ import json
 
 import qldpc
 
+# The preview is what these tests read, not the search behind it. Without this
+# `submit` first asks for a built, current C++ accelerator and exits when the
+# machine has none or has one older than its sources, so the tests passed or
+# failed on the state of verify/gf2_fast*.so (issue #9354).
+_NO_ACCEL = ["--fast-trials", "0"]
+
 
 def _doc():
     return {
@@ -55,7 +61,7 @@ def test_dry_run_prints_summary_naming_output_path(monkeypatch, capsys, tmp_path
     monkeypatch.setattr(qldpc, "verify", lambda _doc, refute: _report())
     out = str(tmp_path / "codes")
 
-    rc = qldpc.main(["submit", "x.npz", "--authors", "@me", "--dry-run", "--out", out])
+    rc = qldpc.main(["submit", "x.npz", "--authors", "@me", *_NO_ACCEL, "--dry-run", "--out", out])
 
     assert rc == 0
     text = capsys.readouterr().out
@@ -83,7 +89,7 @@ def test_dry_run_track_cells_are_labeled(monkeypatch, capsys, tmp_path):
     monkeypatch.setattr(qldpc, "verify", lambda _doc, refute: _report())
     out = str(tmp_path / "codes")
 
-    qldpc.main(["submit", "x.npz", "--authors", "@me", "--dry-run", "--out", out])
+    qldpc.main(["submit", "x.npz", "--authors", "@me", *_NO_ACCEL, "--dry-run", "--out", out])
 
     text = capsys.readouterr().out
     # weight-4 / unrestricted belongs to the nested grid: every weight class
@@ -98,7 +104,7 @@ def test_dry_run_json_flag_prints_full_document(monkeypatch, capsys, tmp_path):
     monkeypatch.setattr(qldpc, "verify", lambda _doc, refute: _report())
     out = str(tmp_path / "codes")
 
-    qldpc.main(["submit", "x.npz", "--authors", "@me", "--dry-run", "--json", "--out", out])
+    qldpc.main(["submit", "x.npz", "--authors", "@me", *_NO_ACCEL, "--dry-run", "--json", "--out", out])
 
     text = capsys.readouterr().out
     # stdout is exactly one JSON record; the full document sits under "doc"

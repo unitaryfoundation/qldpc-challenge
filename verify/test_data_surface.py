@@ -105,6 +105,8 @@ _BASE = {
     "research/audits/test_census.py": "SLUG = 'b-2-2'\n",
     "research/test_unrelated.py": "SLUG = 'z-9-9'\n",
     "research/audits/census.py": "SLUG = 'b-2-2'  # not a test file\n",
+    # Names 684-12-81 in both spellings, and so contains 84-12-8 and 84,12,8.
+    "verify/test_preview.py": "PATH = 'codes/684-12-81.json'  # [[684,12,81]]\n",
     # An entry the validation gate keeps a golden verdict for. Nothing under
     # test_*.py names it: the gate module lists the slug and the fixture is
     # named for it.
@@ -281,6 +283,19 @@ def test_a_test_in_a_subdirectory_is_not_dropped(tmp_path):
     """
     got = detect(tmp_path, {"codes/b-2-2.json": '{"n": 2}'})
     assert got["slug_tests"] == "research/audits/test_census.py"
+
+
+def test_a_slug_inside_a_longer_one_does_not_select_its_tests(tmp_path):
+    """84-12-8 is not 684-12-81 (issue #9354).
+
+    The search was for the slug as a substring, so a circuit update for
+    84-12-8 ran the one test that names 684-12-81. The longer entry still
+    selects it, by either spelling.
+    """
+    got = detect(tmp_path, {"codes/84-12-8.json": '{"n": 84}'})
+    assert got["data_only"] == "true" and got["slug_tests"] == ""
+    got = detect(tmp_path / "longer", {"circuits/684-12-81/memory_x.stim": "TICK\n"})
+    assert got["slug_tests"] == "verify/test_preview.py"
 
 
 def test_removing_an_entry_still_runs_the_tests_that_name_it(tmp_path):
