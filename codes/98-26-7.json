@@ -1184,41 +1184,41 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "confidence": "upper_bound",
     "value": 7,
+    "confidence": "upper_bound",
     "witness": [
-     71662,
-     71664,
-     71675,
-     71678,
-     71688,
-     71696,
-     71710
+     50984,
+     50986,
+     50997,
+     51000,
+     51010,
+     51018,
+     51032
     ]
    },
    "Z": {
-    "confidence": "upper_bound",
     "value": 7,
+    "confidence": "upper_bound",
     "witness": [
-     71593,
-     71597,
-     71625,
-     71632,
-     71640,
-     71679,
-     71684
+     50964,
+     50968,
+     50996,
+     51003,
+     51011,
+     51050,
+     51055
     ]
    }
   },
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=5 per check, 11 data CX slots per round, X-check term slots [1, 8, 2, 9, 3, 7, 6, 10, 5, 4], Z-check term slots [8, 1, 9, 2, 3, 5, 6, 0, 7, 4] over terms A_0..A_3, B_0..B_5); found by research/kit/circuit_search.py (seed 0, 8 s per basis) over the committed schedule of 98-26-7",
   "rounds": 7,
   "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled 2bga-relay-b3-0f(S=10,P=10) extraction circuit identical in memory_x.stim and memory_z.stim (10.43 layers/round, 75 total layers over 7 rounds, 392 qubits; replaces 25 layers/round, 686 qubits at d_circ=7/7); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",
