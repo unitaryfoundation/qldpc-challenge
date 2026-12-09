@@ -51,6 +51,30 @@ def test_locate_accepts_only_a_checkout_that_holds_the_consumer(tmp_path, monkey
     assert CB.locate(explicit=str(fake)).source == "explicit" and CB.locate(explicit=str(tmp_path)) is None
 
 
+def test_locate_warns_when_a_sibling_resolves_without_the_env(tmp_path, monkeypatch):
+    """The sibling preference silently picked the public release tree in the
+    calculus-smellcheck-2026-12-09 campaign while the run meant the pinned
+    development tree; a wrong-version search is worse than a failed import.
+    """
+    monkeypatch.setattr(CB, "_importable", lambda: False)
+    for name in ("code-calculus", "code-calculus-dev"):
+        (tmp_path / name / "machine").mkdir(parents=True)
+        (tmp_path / name / "machine" / "priced_calculus.py").write_text("")
+    with pytest.warns(UserWarning, match="sibling checkout"):
+        loc = CB.locate(environ={}, parent=str(tmp_path))
+    assert loc.source == "sibling"
+    import warnings as _warnings
+    with _warnings.catch_warnings():
+        _warnings.simplefilter("error")
+        loc_env = CB.locate(environ={CB.ENV: str(tmp_path / "code-calculus-dev")},
+                            parent=str(tmp_path))
+    assert loc_env.source == f"env:{CB.ENV}"
+    with _warnings.catch_warnings():
+        _warnings.simplefilter("error")
+        loc_quiet = CB.locate(environ={}, parent=str(tmp_path), _quiet=True)
+    assert loc_quiet.source == "sibling"
+
+
 def test_load_names_every_place_searched_when_nothing_is_found(tmp_path, monkeypatch):
     monkeypatch.setattr(CB, "_importable", lambda: False)
     with pytest.raises(CB.CalculusUnavailable) as err:

@@ -60,6 +60,7 @@ import os
 import re
 import subprocess
 import sys
+import warnings
 from dataclasses import dataclass, field
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -134,19 +135,39 @@ def _importable():
         return False
 
 
-def locate(explicit=None, *, environ=None, parent=None):
+def locate(explicit=None, *, environ=None, parent=None, _quiet=False):
     """Return the `Location` of code-calculus, or None.
 
     ``explicit`` is a checkout path given by the caller and is the only place
     looked at when present. Otherwise an importable ``machine`` package wins,
     then the places `candidates` lists, in order.
+
+    A resolution that fell through to a sibling checkout without either
+    environment variable set warns loudly (research/campaigns/
+    calculus-smellcheck-2026-12-09/RETRO.md, "calculus_bridge should be loud
+    about which checkout it loaded"): the sibling preference silently picked
+    the public release tree while a campaign meant the pinned development
+    tree, and a wrong-version search is worse than a failed import. Pass
+    ``_quiet=True`` to suppress the warning in a deliberate check.
     """
     if explicit:
         return Location(os.path.abspath(explicit), "explicit") if is_checkout(explicit) else None
     if _importable():
         return Location(None, "importable")
+    environ = os.environ if environ is None else environ
+    no_env = not any((environ.get(var) or "").strip() for var in (ENV, LEGACY_ENV))
     for path, source in candidates(environ, parent):
         if is_checkout(path):
+            if no_env and source == "sibling" and not _quiet:
+                warnings.warn(
+                    "code-calculus resolved to the sibling checkout %s without "
+                    "%s (or %s) set: a campaign that means a pinned development "
+                    "tree can silently load the public release instead. Set the "
+                    "environment variable, or pass the checkout explicitly, so "
+                    "the resolved version is the one the campaign pinned."
+                    % (path, ENV, LEGACY_ENV),
+                    stacklevel=2,
+                )
             return Location(path, source)
     return None
 

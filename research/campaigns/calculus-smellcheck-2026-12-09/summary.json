@@ -1,0 +1,151 @@
+{
+ "aborted_experiments": 0,
+ "authority": "candidates listed here passed verify/validate_candidate.py; nothing here is a board entry until a human reviews and submits it",
+ "budget": {
+  "consumed": {
+   "cpu_hours": 0.76
+  },
+  "declared": {
+   "cpu_hours": 2
+  },
+  "remaining": {
+   "cpu_hours": 1.24
+  }
+ },
+ "campaign_id": "calculus-smellcheck-2026-12-09",
+ "campaign_name": "Code-calculus smell checks for seven staged campaigns (#8885, #8511)",
+ "contract_hash": null,
+ "direction": {
+  "abandon_criterion": {
+   "flat_fresh_rungs": 2,
+   "note": "no ladder runs in this campaign; the formality values are the floor, and abandon means the dev checkout cannot load challenge entries or the accelerator",
+   "trials_cap": 2000
+  },
+  "bar": {
+   "axes": [
+    "k",
+    "d"
+   ],
+   "note": "the bar the later campaigns must clear: reach entries at least as good as the v0.3.3 held finds; this smell check only verifies the tooling can aim there",
+   "slug": "252-6-28"
+  },
+  "budget": {
+   "cpu_hours": 2,
+   "trials_per_candidate": 2000
+  },
+  "cell": "unrestricted~weight-any",
+  "expected_value": "Seven go/no-go decisions that prevent spending the long-campaign budgets (order 600 CPU-hours per issue #8885) on lanes that fail in the first minutes.",
+  "family": "other",
+  "feasibility": "Dev checkout pinned at code-calculus-dev 5fe5805; accelerator already built (verify/gf2_fast.cpython-313-x86_64-linux-gnu.so); held finds 252-6-28 and 252-2-27 and their parents are board entries.",
+  "hypothesis": "Each of the seven proposed campaigns A-G is feasible only if a specific new code-calculus capability exists and runs in the pinned dev tree; a 20-minute-or-less probe per capability is enough to tell go from no-go.",
+  "novelty": {
+   "against": "the v0.3.3 campaign records in issue #8511 and fieldnotes/2026-12-05-code-calculus-search-campaign.md",
+   "claim": "a per-lane feasibility record for the post-v0.3.3 calculus capabilities"
+  },
+  "what_a_negative_would_teach": "Which of the seven lanes is dead at the tooling layer rather than the search layer, and which unitaryfoundation/code-calculus-dev issue each blocker belongs to."
+ },
+ "errors": [
+  {
+   "detail": "raw presentation_candidates generator hung a 900 s cap at n=252 (O(n^2) dense row-space recomputation); rerun with the budget-qualified search_presentations API",
+   "what": "lane E first attempt exceeded its time cap"
+  }
+ ],
+ "experiments": [
+  {
+   "family": "other",
+   "note": "lane-A smell check; screening lane, no candidates staged by design",
+   "seed": 20261209,
+   "survivors": 0
+  },
+  {
+   "family": "other",
+   "note": "lane-B smell check; screening lane, no candidates staged by design",
+   "seed": 20261209,
+   "survivors": 0
+  },
+  {
+   "family": "other",
+   "note": "lane-C smell check; screening lane, no candidates staged by design",
+   "seed": 20261209,
+   "survivors": 0
+  },
+  {
+   "family": "other",
+   "note": "lane-D smell check; screening lane, no candidates staged by design",
+   "seed": 20261209,
+   "survivors": 0
+  },
+  {
+   "family": "other",
+   "note": "lane-E smell check; screening lane, no candidates staged by design",
+   "seed": 20261209,
+   "survivors": 0
+  },
+  {
+   "family": "other",
+   "note": "lane-F smell check; screening lane, no candidates staged by design",
+   "seed": 20261209,
+   "survivors": 0
+  },
+  {
+   "family": "other",
+   "note": "lane-G smell check; screening lane, no candidates staged by design",
+   "seed": 20261209,
+   "survivors": 0
+  }
+ ],
+ "frontier_advances": 0,
+ "negative_results": [
+  {
+   "assumptions": [
+    "one parent only",
+    "same-d mode",
+    "no accelerated deep check in the screen"
+   ],
+   "detail": "1567 enumerated, 8 k-zero, 0 disconnected, 1559 off-target, 0 kept on 392-8-33 in 250.5 s (lane-C.json); the 12-07 negative stands at this scale",
+   "revisit_if": "the full 509-parent sweep in frontier mode with accelerated deep-verify screening changes the funnel",
+   "what": "lane C: two-term same-d kept nothing at one parent/small budget"
+  },
+  {
+   "assumptions": [
+    "budget 60 presentations per entry"
+   ],
+   "detail": "search_presentations at budget 60 on 252-6-28, 252-2-27 and 392-8-33: no lower w at identical n,k; budget-qualified negatives only (lane-E.json)",
+   "revisit_if": "a higher budget on these three entries (~30 min) is the next rung",
+   "what": "lane E: no tighter presentation on any of the three targets"
+  },
+  {
+   "assumptions": [
+    "the planner is the only soundness-carrier; an empirical beam filter without it has no guarantee"
+   ],
+   "detail": "plan() has per-child guards but no path-level invariant; frontier_search.run/step carry no d>=t-everywhere constraint; open as unitaryfoundation/code-calculus-dev#911",
+   "revisit_if": "dev #911 lands a spec-level constrained-reachability feature",
+   "what": "lane G: no invariant planner"
+  }
+ ],
+ "non_frontier_survivors": 0,
+ "objective": {
+  "direction": "maximize",
+  "metric": "frontier_entries"
+ },
+ "params": {},
+ "report": "Smell-check screening of seven staged campaigns (issues #8885 and #8511) against code-calculus-dev at 5fe5805 (v0.3.3-68-g5fe5805) on the board at origin/main 377a8f6d827f. Six lanes go (A accelerated deep check, B cell targeting, C two-term samples, D calculus bridge, E presentation search, F layout radius transfer), one blocked (G invariant planner, open as unitaryfoundation/code-calculus-dev#911). No candidates staged. Full per-lane evidence in verdicts.json beside this summary; every lane ends in a lane-<key>.json the verdicts quote rather than re-type.",
+ "required_outputs": [],
+ "retracted": [],
+ "run_contract": null,
+ "screen_quality": [],
+ "snapshot": {
+  "branch": "main",
+  "diff_sha256": "061f801419a12e0036295efe0517c19c4393f33e6b5290230a318b30cd438217",
+  "dirty": true,
+  "head": "4860a659f8f5a7f65c0f1e588caf64a72013716e",
+  "untracked_count": 47
+ },
+ "status": "completed",
+ "stopped_by": {
+  "detail": "all 7 planned experiments ran; cpu_hours 1.24019 unspent",
+  "type": "planned_complete"
+ },
+ "summary_version": 1,
+ "survivors": []
+}

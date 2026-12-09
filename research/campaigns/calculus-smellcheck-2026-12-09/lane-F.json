@@ -1,0 +1,15 @@
+{
+ "autoprovision_seconds": 10.0,
+ "column_automorphism_scan": {
+  "found": false,
+  "scanned": 150,
+  "seconds": 48.7
+ },
+ "p_rebase_child": {
+  "derivation": "inherited",
+  "radius_recorded": 2.236068,
+  "radius_same_coords": 2.236068
+ },
+ "parent_r_autoprovisioned": 3.605551,
+ "parent_r_supplied": 1.414214
+}

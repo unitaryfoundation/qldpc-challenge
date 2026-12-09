@@ -259,6 +259,43 @@ def test_budget_exhaustion_fires_and_names_the_field():
     assert kind == "budget_exhausted" and "cpu_hours" in detail
 
 
+def test_spend_from_json_books_the_lane_files_measured_seconds(tmp_path):
+    (tmp_path / "lane-A.json").write_text(json.dumps(
+        {"slug": "252-6-28", "seconds": 355.8, "result": {"d": 28}}))
+    (tmp_path / "lane-C.json").write_text(json.dumps(
+        {"seconds": 250.5, "kept": 0}))
+    led = Ledger(Campaign(validate_campaign(camp())))
+    led.start_experiment("bivariate-bicycle", seed=1)
+    hours = led.spend_from_json(str(tmp_path / "lane-A.json"),
+                                str(tmp_path / "lane-C.json"))
+    assert abs(hours - (355.8 + 250.5) / 3600.0) < 1e-9
+    assert abs(led.spent["cpu_hours"] - hours) < 1e-9
+    exp = led.end_experiment()
+    assert abs(exp["spent"]["cpu_hours"] - hours) < 1e-9
+
+
+def test_spend_from_json_sums_nested_records_and_accepts_a_glob(tmp_path):
+    (tmp_path / "lane-E.json").write_text(json.dumps({
+        "252-6-28": {"seconds": 742.0}, "392-8-33": {"seconds": 723.0}}))
+    (tmp_path / "lane-F.json").write_text(json.dumps({"seconds": 35.0}))
+    led = Ledger(Campaign(validate_campaign(camp())))
+    led.start_experiment("bivariate-bicycle", seed=1)
+    hours = led.spend_from_json(str(tmp_path / "lane-*.json"))
+    assert abs(hours - 1500.0 / 3600.0) < 1e-9
+
+
+def test_spend_from_json_refuses_what_a_stub_would_have_hidden(tmp_path):
+    led = Ledger(Campaign(validate_campaign(camp())))
+    led.start_experiment("bivariate-bicycle", seed=1)
+    with pytest.raises(CampaignError, match="no file matches"):
+        led.spend_from_json(str(tmp_path / "does-not-exist-*.json"))
+    no_key = tmp_path / "lane-X.json"
+    no_key.write_text(json.dumps({"kept": 0}))
+    with pytest.raises(CampaignError, match="no numeric"):
+        led.spend_from_json(str(no_key))
+    led.end_experiment(empty_ok=True)
+
+
 def test_a_frontier_advance_fires_when_asked_for():
     c = Campaign(validate_campaign(camp(stopping=[{"type": "frontier_advance"}, {"type": "budget_exhausted"}])))
     led = Ledger(c)

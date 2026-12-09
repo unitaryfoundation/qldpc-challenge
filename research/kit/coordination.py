@@ -244,6 +244,31 @@ def read_run(path):
     return rec if isinstance(rec, dict) else None
 
 
+def save_lane(key, payload, *, directory):
+    """Write one lane's result file and return its path.
+
+    A lane under ``research/campaigns/<id>/`` ends in a machine-read file
+    next to its script: the campaign summary and the retro reference lane
+    files instead of restating their numbers by hand, which is how a
+    re-typed 723 s became "~19 min" in the calculus-smellcheck-2026-12-09
+    retro ("Every lane persists machine-read output"). The file is compact
+    (one-space indent, sorted keys) so a committed lane stays diffable, and
+    it is written through a temporary file so an interrupted lane cannot
+    leave half a JSON beside the run.
+
+    ``key`` is the lane name (``"A"``, ``"twoterm"``, ...); the file is
+    ``lane-<key>.json``. Pass the campaign folder as ``directory``.
+    """
+    name = "lane-%s.json" % _slug(key)
+    path = os.path.join(os.fspath(directory), name)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(payload, f, indent=1, sort_keys=True)
+        f.write("\n")
+    os.replace(tmp, path)
+    return path
+
+
 def register_run(path, *, campaign_id=None, note=None):
     """Write or update the ``run.json`` marker of the shelf at ``path``; return it.
 

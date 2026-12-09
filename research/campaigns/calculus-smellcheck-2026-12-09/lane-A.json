@@ -1,0 +1,34 @@
+{
+ "252-6-28": {
+  "slug": "252-6-28",
+  "trials": 60000,
+  "seed": 20261209,
+  "claimed_d": 28,
+  "seconds": 355.8,
+  "engine": "accelerated",
+  "result": {
+   "d": 28,
+   "verdict": "corroborated",
+   "witness_sides": [
+    "X",
+    "Z"
+   ]
+  }
+ },
+ "320-2-32": {
+  "slug": "320-2-32",
+  "trials": 60000,
+  "seed": 20261209,
+  "claimed_d": 32,
+  "seconds": 460.7,
+  "engine": "accelerated",
+  "result": {
+   "d": 32,
+   "verdict": "corroborated",
+   "witness_sides": [
+    "X",
+    "Z"
+   ]
+  }
+ }
+}

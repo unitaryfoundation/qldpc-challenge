@@ -1,0 +1,49 @@
+{
+ "binding_hash_agrees": "4c38937bfefbcd17e94bbf23928c066da39024c208ee146438fb452e08e689d5",
+ "board_d_min": {
+  "d_min": 29,
+  "k": 6,
+  "n": 252,
+  "w": 10
+ },
+ "board_entries": 4093,
+ "board_hashes": 0,
+ "evaluate_stop_below_2": {
+  "backend": "fast",
+  "d_min": 2,
+  "d_upper": 30,
+  "status": "admissible"
+ },
+ "evaluate_stop_below_29": {
+  "backend": "fast",
+  "d_min": 2,
+  "d_upper": 30,
+  "status": "admissible"
+ },
+ "evaluate_with_board_hashes": {
+  "d_min": 2,
+  "reason": "no logical < d_min=2 in 2000 fast trials",
+  "status": "admissible"
+ },
+ "ledger_upper": {
+  "d": 28,
+  "d_X": {
+   "lower": 0,
+   "upper": 28
+  },
+  "d_Z": {
+   "lower": 0,
+   "upper": 28
+  }
+ },
+ "located": {
+  "root": "/home/mathys/github/code-calculus-dev",
+  "source": "env:CODE_CALCULUS_PATH"
+ },
+ "note": "board_hashes dedup needs verifier-produced checks_sha256; committed entries carry none",
+ "seconds": 7.8,
+ "version": {
+  "git": "v0.3.3-68-g5fe5805",
+  "release": "0.3.3"
+ }
+}

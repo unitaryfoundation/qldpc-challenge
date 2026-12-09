@@ -1,0 +1,26 @@
+{
+ "kept": 0,
+ "points": [],
+ "report": {
+  "adopted": 0,
+  "mode": "same-d",
+  "moves": [
+   "replace",
+   "drop"
+  ],
+  "parents": 1,
+  "per_family": {
+   "bivariate-bicycle": {
+    "disconnected": 0,
+    "enumerated": 1567,
+    "k_zero": 8,
+    "kept": 0,
+    "off_target": 1559,
+    "pruned": 0,
+    "refused": 0,
+    "screened": 0
+   }
+  }
+ },
+ "seconds": 250.5
+}

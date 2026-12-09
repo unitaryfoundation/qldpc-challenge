@@ -1,0 +1,59 @@
+{
+  "campaign": {
+    "budget": {
+      "cpu_hours": 2
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "note": "no ladder runs in this campaign; the formality values are the floor, and abandon means the dev checkout cannot load challenge entries or the accelerator",
+        "trials_cap": 2000
+      },
+      "bar": {
+        "axes": [
+          "k",
+          "d"
+        ],
+        "note": "the bar the later campaigns must clear: reach entries at least as good as the v0.3.3 held finds; this smell check only verifies the tooling can aim there",
+        "slug": "252-6-28"
+      },
+      "budget": {
+        "cpu_hours": 2,
+        "trials_per_candidate": 2000
+      },
+      "cell": "unrestricted~weight-any",
+      "expected_value": "Seven go/no-go decisions that prevent spending the long-campaign budgets (order 600 CPU-hours per issue #8885) on lanes that fail in the first minutes.",
+      "family": "other",
+      "feasibility": "Dev checkout pinned at code-calculus-dev 5fe5805; accelerator already built (verify/gf2_fast.cpython-313-x86_64-linux-gnu.so); held finds 252-6-28 and 252-2-27 and their parents are board entries.",
+      "hypothesis": "Each of the seven proposed campaigns A-G is feasible only if a specific new code-calculus capability exists and runs in the pinned dev tree; a 20-minute-or-less probe per capability is enough to tell go from no-go.",
+      "novelty": {
+        "against": "the v0.3.3 campaign records in issue #8511 and fieldnotes/2026-12-05-code-calculus-search-campaign.md",
+        "claim": "a per-lane feasibility record for the post-v0.3.3 calculus capabilities"
+      },
+      "what_a_negative_would_teach": "Which of the seven lanes is dead at the tooling layer rather than the search layer, and which unitaryfoundation/code-calculus-dev issue each blocker belongs to."
+    },
+    "id": "calculus-smellcheck-2026-12-09",
+    "methods": {
+      "families": [
+        "other"
+      ]
+    },
+    "name": "Code-calculus smell checks for seven staged campaigns (#8885, #8511)",
+    "notes": "planned_complete = all seven lanes A-G carry a verdict. No single run over 20 minutes; no first-try runs inside this campaign. Grounded in issue #8885 (compute-scaled search) and issue #8511 (v0.3.3 umbrella). Dev tree changes since v0.3.3: #898 frontier-search stack on main, #906 accelerated deep-check engine, #892 glue lower endpoints, #899 GAP caching, #904 disconnected-children filtering, #793/#905/#912 subset-relative distance, #901 rebase carry. Board snapshot and calculus commit recorded in summary.json. If a search accidentally produces a candidate, persist via make_submission + save_submission.",
+    "objective": {
+      "direction": "maximize",
+      "metric": "frontier_entries"
+    },
+    "schema_version": 1,
+    "status": "draft",
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      },
+      {
+        "experiments": 7,
+        "type": "planned_complete"
+      }
+    ]
+  }
+}

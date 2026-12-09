@@ -1,0 +1,50 @@
+{
+ "board_entries": 4093,
+ "funnel": {
+  "cyclic": {
+   "disconnected": 0,
+   "enumerated": 1210,
+   "k_zero": 696,
+   "kept": 0,
+   "off_target": 514,
+   "pruned": 0,
+   "refused": 0,
+   "screened": 0
+  }
+ },
+ "inside_target_box": 0,
+ "load_report": {
+  "generalized-bicycle": {
+   "by_presentation": {
+    "cyclic": 1
+   },
+   "considered": 1,
+   "exact": 1,
+   "rebuilt": 1,
+   "skipped": {}
+  }
+ },
+ "parent": "252-22-24",
+ "points_inside": [],
+ "proposals_kept": 0,
+ "reach_thresholds": {
+  "n=240:320,k>=4,w<=9,d>=26": {
+   "reach_threshold_hi_n": 31,
+   "reach_threshold_lo_n": 27
+  },
+  "n=300:400,k>=8,w<=8,d>=33": {
+   "reach_threshold_hi_n": 34,
+   "reach_threshold_lo_n": 33
+  },
+  "n=480:600,k>=4,w<=8,d>=40": {
+   "reach_threshold_hi_n": 44,
+   "reach_threshold_lo_n": 40
+  }
+ },
+ "seconds": 146.6,
+ "targets": [
+  "n=240:320,k>=4,w<=9,d>=26",
+  "n=300:400,k>=8,w<=8,d>=33",
+  "n=480:600,k>=4,w<=8,d>=40"
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "252-2-27": {
+  "best_move": null,
+  "best_r": 15.524175,
+  "best_result": null,
+  "best_w": 8,
+  "budget": 60,
+  "candidates_dropped": 60,
+  "improved": false,
+  "note": "No tighter presentation found within budget=60 (60 presentations evaluated); this negative is budget-qualified and never a claim that no better presentation exists.",
+  "parent_r": 15.524175,
+  "parent_w": 8,
+  "presentations_evaluated": 60,
+  "seconds": 314.9,
+  "status": "budget-qualified-negative",
+  "truncated": true
+ },
+ "252-6-28": {
+  "best_move": null,
+  "best_r": 17.492856,
+  "best_result": null,
+  "best_w": 10,
+  "budget": 60,
+  "candidates_dropped": 60,
+  "improved": false,
+  "note": "No tighter presentation found within budget=60 (60 presentations evaluated); this negative is budget-qualified and never a claim that no better presentation exists.",
+  "parent_r": 17.492856,
+  "parent_w": 10,
+  "presentations_evaluated": 60,
+  "seconds": 427.3,
+  "status": "budget-qualified-negative",
+  "truncated": true
+ },
+ "392-8-33": {
+  "best_move": null,
+  "best_r": 19.723083,
+  "best_result": null,
+  "best_w": 8,
+  "budget": 60,
+  "candidates_dropped": 60,
+  "improved": false,
+  "note": "No tighter presentation found within budget=60 (60 presentations evaluated); this negative is budget-qualified and never a claim that no better presentation exists.",
+  "parent_r": 19.723083,
+  "parent_w": 8,
+  "presentations_evaluated": 60,
+  "seconds": 723.0,
+  "status": "budget-qualified-negative",
+  "truncated": true
+ }
+}

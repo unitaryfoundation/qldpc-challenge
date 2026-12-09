@@ -32,6 +32,7 @@ the board real entries before:
 """
 
 import copy
+import glob
 import hashlib
 import json
 import os
@@ -695,6 +696,34 @@ def stamp_shelf(journal, campaign_id):
         return None
 
 
+def _sum_numeric(doc, key, path):
+    """Every numeric ``doc[key]`` value, nested.
+
+    A lane result file may hold one record or a mapping of records, and a
+    timing field only counts when it is a real number (a bool is not).
+    """
+    found = 0.0
+
+    def walk(node):
+        nonlocal found
+        if isinstance(node, dict):
+            value = node.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                found += float(value)
+            for child in node.values():
+                walk(child)
+        elif isinstance(node, list):
+            for child in node:
+                walk(child)
+
+    walk(doc)
+    if found <= 0:
+        raise CampaignError(
+            f"spend_from_json: {path} records no numeric {key!r} value; a "
+            "timing the lane did not write must not be booked")
+    return found
+
+
 class Ledger:
     """The running record of one campaign: what was spent, tried and found.
 
@@ -1087,6 +1116,41 @@ class Ledger:
             self.spent[field] += amount
             if self._current is not None:
                 self._current["spent"][field] += amount
+
+    def spend_from_json(self, *paths, key="seconds", field="cpu_hours"):
+        """Spend the measured wall time the lane result files record.
+
+        Lane scripts under ``research/campaigns/<id>/`` write their timing as
+        a ``seconds`` field; the summary's consumed budget must be that
+        measurement, not a flat stub, so the ledger does not claim a budget
+        was unspent while the lane files next to it record the machine time
+        (the calculus-smellcheck-2026-12-09 retro, "Ledger.spend should
+        accept measured lane seconds").
+
+        ``paths`` are result JSON files or glob patterns; each is read, its
+        ``key`` values summed over every mapping in the document (a lane may
+        record one result per entry, or nest them), and the total is spent
+        as ``field`` hours on the open experiment and the campaign. Returns
+        the hours spent, so a caller can print what it booked.
+        """
+        if field not in BUDGET_FIELDS:
+            raise CampaignError(f"unknown budget field {field!r}")
+        total = 0.0
+        seen = 0
+        for pattern in paths:
+            matches = sorted(glob.glob(str(pattern)))
+            if not matches:
+                raise CampaignError(f"spend_from_json: no file matches {pattern!r}")
+            for path in matches:
+                with open(path, encoding="utf-8") as f:
+                    doc = json.load(f)
+                total += _sum_numeric(doc, key, path)
+                seen += 1
+        if seen == 0:
+            raise CampaignError("spend_from_json: no result file was read")
+        hours = total / 3600.0
+        self.spend(**{field: hours})
+        return hours
 
     def record_candidate(self, doc, verdict, *, advanced_frontier=None):
         """Record a validated survivor.
