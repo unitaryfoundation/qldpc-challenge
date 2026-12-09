@@ -1281,46 +1281,46 @@
  },
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 9,
-    "confidence": "upper_bound",
-    "witness": [
-     4360,
-     4376,
-     4396,
-     4397,
-     4468,
-     4488,
-     4638,
-     4703,
-     4907
-    ]
-   },
    "X": {
     "value": 9,
     "confidence": "upper_bound",
     "witness": [
-     4226,
-     4234,
-     4436,
-     4453,
-     4553,
-     4558,
-     4580,
-     4645,
-     4727
+     62183,
+     62187,
+     62200,
+     62202,
+     62205,
+     62208,
+     62217,
+     62224,
+     62232
+    ]
+   },
+   "Z": {
+    "value": 9,
+    "confidence": "upper_bound",
+    "witness": [
+     62180,
+     62184,
+     62196,
+     62199,
+     62219,
+     62221,
+     62239,
+     62240,
+     62257
     ]
    }
   },
   "rounds": 9,
   "stim_version": "1.16.0",
-  "notes": "SAT-scheduled interleaved X+Z extraction with 3-flag-coil+1span co-scheduled into idle ancilla slots (17 CX layers, 19.1 TICKs/round, 502 qubits total; replaces 66.1-TICK/round schedule); confirmed by RIS and Sisyphus on the derived DEM.",
+  "notes": "Shared SAT-scheduled konig-belluncomp-3f-opt(P=12) extraction circuit identical in memory_x.stim and memory_z.stim (12.44 layers/round, 114 total layers over 9 rounds, 502 qubits; replaces 19 layers/round, 502 qubits at d_circ=9/9); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-04",
-   "method": "SAT interleaved X+Z + co-scheduled minimal-flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
