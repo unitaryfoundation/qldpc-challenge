@@ -4,7 +4,7 @@
     ".github/workflows/pr-checks.yml": "431a35469ba32aa75d1a1786b96b778c820ce6471fd6ef37ea8400d8878b39ce",
     ".github/workflows/proof-replay.yml": "98027613253ee6ba78ac0ad8f19100846e34999a36771940ffffda5a94862caa",
     ".github/workflows/refute-weekly.yml": "23a021817399dd5da5b9af628d78552ba355f39b5b76e1983534630b2acde87a",
-    ".github/workflows/verify.yml": "58b7a1f7162b4242db0aa5adad15900aacb01559cae9896c4cbbb6a8decf8186",
+    ".github/workflows/verify.yml": "fb3818fc5d34b4dac31bb212d322f2fde7f378bfee42d1dbcde926292f1795b4",
     "Makefile": "30f2d73d7fc62cb05171a603d899bc27cd4f1b4bbdc3bf59bfdf98b8d8b4bc56",
     "pyproject.toml": "a364fdf8a5d930596002a2cb7f1ab5f160d604a3712bfc8bbb1d582f833fba00",
     "uv.lock": "9115c5eeedb554d2ad58ea53004e4872f93add696c3510691d9e25d38ac84c5d",
