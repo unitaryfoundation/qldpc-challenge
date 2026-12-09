@@ -235,3 +235,19 @@ code ensemble — matter only if layer codes land on the board; the finite-size
 outputs of their own ensemble (dense bases, extended layers, hence strictly
 larger than the swept family) fall under the same size-cap arithmetic this
 report documents.
+
+## Closing addendum: the small-base ceiling is now exhaustive through N = 9
+
+The kit census (`research/kit/census_css.py`, exhaustive over generator
+basis, qubit permutation and X/Z swap) enumerated all 50,566 CSS classes at
+n = 9; 24,479 are connected (direct sums dropped). Final count: **zero
+classes with mu >= 3 on both sides** (1,046 with mu >= 2). The best layer
+lower bound any connected N = 9 class can reach, at the maximally compressed
+s = 1 spacing, is **12** (k = 1, m_X = m_Z = 4, mu = (2, 3)); the best among
+k >= 2 classes is **8**. The weight-6/unrestricted bar at the corresponding
+output sizes is 21 or more. With N <= 8 already exhaustive in the probe and
+N = 9 now complete, the ceiling `d <= ((N+1)/2) * d_in` is closed on
+exhaustive data through N = 9: no small base exists that both sides of the
+construction can amplify past the bar. The remaining reopening conditions
+are unchanged: a subquadratic-size both-side-amplified realization, or a
+blocklength tier of order 1e4 or more.
