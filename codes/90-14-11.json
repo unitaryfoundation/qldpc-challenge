@@ -1150,46 +1150,46 @@
     "value": 11,
     "confidence": "upper_bound",
     "witness": [
-     104310,
-     104318,
-     104328,
-     104333,
-     104336,
-     104353,
-     104357,
-     104358,
-     104359,
-     104360,
-     104397
+     112050,
+     112058,
+     112068,
+     112073,
+     112076,
+     112093,
+     112097,
+     112098,
+     112099,
+     112100,
+     112137
     ]
    },
    "Z": {
     "value": 11,
     "confidence": "upper_bound",
     "witness": [
-     104339,
-     104340,
-     104345,
-     104346,
-     104353,
-     104356,
-     104374,
-     104380,
-     104384,
-     104387,
-     104396
+     112079,
+     112080,
+     112085,
+     112086,
+     112093,
+     112096,
+     112114,
+     112120,
+     112124,
+     112127,
+     112136
     ]
    }
   },
   "rounds": 11,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=5 per check, 11 data CX slots per round, X-check term slots [1, 8, 2, 9, 3, 7, 6, 10, 5, 4], Z-check term slots [8, 1, 9, 2, 3, 5, 6, 0, 7, 4] over terms A_0..A_3, B_0..B_5); verified against stim 1.16.0 and RIS DEM search (seed 0xC18C) at full gate budget",
+  "notes": "Shared SAT-scheduled 2bga-belluncomp-4f-uopt(S=10,P=14) extraction circuit identical in memory_x.stim and memory_z.stim (14 layers/round, 156 total layers over 11 rounds, 630 qubits; replaces 25 layers/round, 630 qubits at d_circ=11/11); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-11-12",
-   "method": "Johnson-coil flagged interleaved two-block extraction (max_flags=5 per check, 11 data CX slots per round, X-check term slots [1, 8, 2, 9, 3, 7, 6, 10, 5, 4], Z-check term slots [8, 1, 9, 2, 3, 5, 6, 0, 7, 4] over terms A_0..A_3, B_0..B_5)"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "locality": {
