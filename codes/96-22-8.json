@@ -1443,40 +1443,40 @@
     "value": 8,
     "confidence": "upper_bound",
     "witness": [
-     50928,
-     50930,
-     51453,
-     51462,
-     51468,
-     51479,
-     51499,
-     51509
+     51469,
+     51470,
+     51477,
+     51491,
+     51513,
+     51515,
+     51519,
+     51525
     ]
    },
    "Z": {
     "value": 8,
     "confidence": "upper_bound",
     "witness": [
-     49705,
-     49708,
-     49764,
-     49789,
-     50305,
-     50665,
-     51167,
-     51215
+     51456,
+     51460,
+     51487,
+     51495,
+     51500,
+     51506,
+     51510,
+     51523
     ]
    }
   },
   "rounds": 8,
   "stim_version": "1.16.0",
-  "notes": "Flag-protected sequential extraction: X checks then Z checks each round with joint reset and measurement layers; per check one ancilla and two flag qubits (flag A coupled after the 1st and 7th data CNOT, flag B after the 2nd and 6th), so a hook after the 3rd to 6th CNOT flips both flags and one after the 2nd or 7th flips one. Each check's CNOT order and the 12 CX layers per block were chosen by SAT so that no combination of hooks (single, same-ancilla pairs, and pairs to quadruples across checks) and data errors reaches an X- or Z-type logical with fewer than 8 faults, using the exact hook-cost oracle of fieldnotes/2026-09-18; the recorded witnesses realize one flagged hook plus the data errors that complete it, so d_circ = 8 = d is exact for this schedule's hook mechanisms.",
+  "notes": "Shared compacted base-schedule compact-orig-2f(P=24) extraction circuit identical in memory_x.stim and memory_z.stim (24.25 layers/round, 196 total layers over 8 rounds, 384 qubits; replaces 26 layers/round, 384 qubits at d_circ=8/8); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@willzeng"
+    "@FarLab"
    ],
-   "date": "2026-10-23",
-   "method": "hook-cost CNOT ordering by SAT with exact lazy multi-hook constraints, two flags per check (after fieldnotes/2026-09-18), witnesses constructed from the hook analysis and checked on the DEM"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
