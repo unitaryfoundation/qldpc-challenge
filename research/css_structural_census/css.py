@@ -41,14 +41,14 @@ def apply(s, p):
 
 def group(n, gens, A, B, cap=1000):
     if cap < 1:
-        raise ValueError('group cap')
+        raise ValueError("group cap")
     for p in gens:
         if sorted(p) != list(range(n)):
-            raise ValueError('not a permutation')
+            raise ValueError("not a permutation")
         for R in (A, B):
             b = basis(R)
             if any((rem(apply(s, p), b) for s in R)):
-                raise ValueError('not a CSS automorphism')
+                raise ValueError("not a CSS automorphism")
     e = tuple(range(n))
     G = {e}
     todo = [e]
@@ -58,7 +58,7 @@ def group(n, gens, A, B, cap=1000):
             t = tuple((q[i] for i in p))
             if t not in G:
                 if len(G) >= cap:
-                    raise ValueError('group cap exceeded')
+                    raise ValueError("group cap exceeded")
                 G.add(t)
                 todo.append(t)
     return sorted(G)
@@ -146,28 +146,23 @@ def sector(S, B, G):
 
 
 def analyze(n, X, Z, gens=(), limit=6, cap=2000000):
-    if (
-        n < 1
-        or limit < 1
-        or any(s < 0 or s >> n for s in X + Z)
-        or any((x & z).bit_count() % 2 for x in X for z in Z)
-    ):
-        raise ValueError('invalid CSS')
+    if n < 1 or limit < 1 or any(s < 0 or s >> n for s in X + Z) or any((x & z).bit_count() % 2 for x in X for z in Z):
+        raise ValueError("invalid CSS")
     k = n - len(basis(X)) - len(basis(Z))
     G = group(n, gens, X, Z)
-    out = {'k': k, 'group': len(G)}
+    out = {"k": k, "group": len(G)}
     if not k:
-        return dict(out, status='no logical qubits')
+        return dict(out, status="no logical qubits")
     Cs = []
-    for label, A, B in [('X', Z, X), ('Z', X, Z)]:
+    for label, A, B in [("X", Z, X), ("Z", X, Z)]:
         r, nn = census(n, A, B, limit, cap, G)
         if r is None:
-            return dict(out, status='incomplete', sector=label, nodes=nn)
+            return dict(out, status="incomplete", sector=label, nodes=nn)
         w, S = r
         v, C = sector(S, B, G)
         out[label] = dict(v, distance=w, nodes=nn)
         Cs.append(C)
     P = [mask((i for i, z in enumerate(Cs[1]) if (x & z).bit_count() % 2)) for x in Cs[0]]
-    out['pairing_rank'] = len(basis(P))
-    out['pairing_distinct_X'] = len(set(P))
-    return dict(out, status='complete within minimum-weight objective')
+    out["pairing_rank"] = len(basis(P))
+    out["pairing_distinct_X"] = len(set(P))
+    return dict(out, status="complete within minimum-weight objective")
