@@ -420,32 +420,32 @@
     "value": 4,
     "confidence": "upper_bound",
     "witness": [
-     5580,
-     5591,
-     6116,
-     6471
+     12574,
+     12577,
+     12616,
+     12617
     ]
    },
    "Z": {
     "value": 4,
     "confidence": "upper_bound",
     "witness": [
-     1040,
-     1144,
-     1552,
-     1567
+     12563,
+     12564,
+     12579,
+     12580
     ]
    }
   },
   "rounds": 4,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil + 4 span flags sequential extraction (max_flags=16 per check, 32 X + 32 Z edge-colored data CX layers per round); verified against stim 1.16.0; RIS DEM search found nothing lighter than the claimed d_circ (generator: seed 0xC18C, 12 s per basis; independent re-check: seeds 0x5EED01 and 0x5EED02 at 1.5x the gate's trial budget, 180 s cap per basis)",
+  "notes": "Shared SAT-scheduled sat-xquad-4f(T=8,P=16) extraction circuit identical in memory_x.stim and memory_z.stim (16 layers/round, 66 total layers over 4 rounds, 216 qubits; replaces 168 layers/round, 334 qubits at d_circ=4/4); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-11-02",
-   "method": "Johnson-coil + 4 span flags sequential extraction (max_flags=16 per check, 32 X + 32 Z edge-colored data CX layers per round)"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "locality": {
