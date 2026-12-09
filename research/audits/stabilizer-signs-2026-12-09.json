@@ -374,5 +374,32 @@
    "200-600": 26.6,
    "max_200_600": 281.2
   }
+ },
+ "repair": {
+  "date": "2026-12-09",
+  "issue": "https://github.com/unitaryfoundation/qldpc-challenge/issues/9539",
+  "shape": "remove and refile (CONTRIBUTING.md issue #5732 forbids an in-place checks replacement that is not a strict (n,k,d,w) improvement; one-code-one-entry forbids a suffixed duplicate while the original stands; removal+refile follows the PR #8082 precedent)",
+  "applied_to": {
+   "165-34-6": {
+    "removed": "codes/165-34-6.json",
+    "refiled_as": "codes/165-34-6-b.json",
+    "negate_generators": [
+     0
+    ],
+    "stored_form": "generator 0 dropped from checks.S; remaining 131 rows = full rank, same label space",
+    "cert": "certs/165-34-6.json deleted; certs/165-34-6-b.json re-recorded fresh from tropidist b03ec2d4077f against the repaired presentation (UNSAT below weight 6, d = 6 exact)"
+   },
+   "235-96-7": {
+    "removed": "codes/235-96-7.json",
+    "refiled_as": "codes/235-96-7-b.json",
+    "negate_generators": [
+     47
+    ],
+    "stored_form": "generator 47 dropped from checks.S; remaining 140 rows, rank 139 unchanged"
+   }
+  },
+  "justification": "The halving construction is label-level (arXiv:2609.30069 Definition 3, Eq. (12)): every valid sign assignment on this label space halves the same parent code, and the upstream instance file stores no phases either. The solver's particular solution is the deterministic minimal repair; the alternative valid assignments give code spaces the board does not distinguish (n, k, w, d and witnesses are label-space quantities).",
+  "verification": "verify/qldpc_verify.py passes all checks on both -b files (k recomputed 34 and 96); research/kit/stabilizer_signs.py screens both clean; lu_css @ c5f8778 accepts both repaired presentations at the claimed k after refusing the removed ones; the gate ran on both -b files in the PR tree with the removed entries already deleted.",
+  "derived_provenance": "codes/640-129-8.json and notes/640-129-8.md repointed at codes/165-34-6-b.json (the label space they derive from is unchanged); notes/165-34-6.md moved to notes/165-34-6-b.md with the narrative intact."
  }
 }
