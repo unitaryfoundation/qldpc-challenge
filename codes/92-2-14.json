@@ -1347,56 +1347,56 @@
  },
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 14,
-    "confidence": "upper_bound",
-    "witness": [
-     4834,
-     4841,
-     4855,
-     4863,
-     4954,
-     4988,
-     5138,
-     5145,
-     5209,
-     5437,
-     5476,
-     5512,
-     5878,
-     5907
-    ]
-   },
    "X": {
     "value": 14,
     "confidence": "upper_bound",
     "witness": [
-     4805,
-     4830,
-     4920,
-     4924,
-     5098,
-     5101,
-     5155,
-     5167,
-     5267,
-     5455,
-     5495,
-     5615,
-     5661,
-     5727
+     111216,
+     111217,
+     111228,
+     111230,
+     111233,
+     111236,
+     111256,
+     111260,
+     111261,
+     111262,
+     111268,
+     111282,
+     111284,
+     111286
+    ]
+   },
+   "Z": {
+    "value": 14,
+    "confidence": "upper_bound",
+    "witness": [
+     111208,
+     111210,
+     111214,
+     111215,
+     111217,
+     111226,
+     111230,
+     111251,
+     111256,
+     111259,
+     111266,
+     111270,
+     111273,
+     111287
     ]
    }
   },
   "rounds": 14,
   "stim_version": "1.16.0",
-  "notes": "SAT-scheduled interleaved X+Z extraction with 3-flag-coil+1span co-scheduled into idle ancilla slots (18 CX layers, 20.1 TICKs/round, 542 qubits total; replaces 63.1-TICK/round schedule); confirmed by RIS and Sisyphus on the derived DEM.",
+  "notes": "Shared SAT-scheduled konig-belluncomp-3f-opt(P=12) extraction circuit identical in memory_x.stim and memory_z.stim (12.29 layers/round, 174 total layers over 14 rounds, 542 qubits; replaces 20 layers/round, 542 qubits at d_circ=14/14); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-04",
-   "method": "SAT interleaved X+Z + co-scheduled minimal-flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
