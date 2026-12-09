@@ -1016,51 +1016,51 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "confidence": "upper_bound",
     "value": 12,
+    "confidence": "upper_bound",
     "witness": [
-     105930,
-     105931,
-     105938,
-     105939,
-     105956,
-     105958,
-     105961,
-     105963,
-     105971,
-     105976,
-     105993,
-     105996
+     99714,
+     99715,
+     99722,
+     99723,
+     99740,
+     99742,
+     99745,
+     99747,
+     99755,
+     99760,
+     99777,
+     99780
     ]
    },
    "Z": {
-    "confidence": "upper_bound",
     "value": 12,
+    "confidence": "upper_bound",
     "witness": [
-     105924,
-     105925,
-     105945,
-     105948,
-     105961,
-     105965,
-     105969,
-     105974,
-     105977,
-     105981,
-     105982,
-     106007
+     99708,
+     99709,
+     99729,
+     99732,
+     99745,
+     99749,
+     99753,
+     99758,
+     99761,
+     99765,
+     99766,
+     99791
     ]
    }
   },
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=5 per check, 11 data CX slots per round, X-check term slots [2, 8, 10, 9, 1, 6, 7, 3, 5, 4], Z-check term slots [9, 0, 1, 2, 8, 7, 4, 3, 6, 5] over terms A_0..A_4, B_0..B_4); found by research/kit/circuit_search.py (seed 0, 8 s per basis) over the committed schedule of 84-10-12",
   "rounds": 12,
   "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled bell-rung-4f-opt(S=11,P=13) extraction circuit identical in memory_x.stim and memory_z.stim (13.08 layers/round, 159 total layers over 12 rounds, 588 qubits; replaces 25 layers/round, 588 qubits at d_circ=12/12); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",
