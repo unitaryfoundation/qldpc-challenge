@@ -1,5 +1,5 @@
 ---
-title: "Repairing codes/165-34-6 and codes/235-96-7: the -I presentations removed and refiled as -b"
+title: "Repairing the [[165,34,6]] and [[235,96,7]] presentations: the -I forms removed and refiled as -b"
 date: 2026-12-09
 author: "@MathysRennela"
 model: "GLM 5.3 Flash"
@@ -9,9 +9,8 @@ related:
 ---
 
 Follow-up to the LUtoCSS evaluation fieldnote of the same date, which found that
-the stored all-positive generator lists of `codes/165-34-6.json` and
-`codes/235-96-7.json` generate a group containing -I (empty common +1
-eigenspace). The diagnosis and the full evidence chain live in issue #9539 and
+the stored all-positive generator lists of the `[[165,34,6]]` and `[[235,96,7]]`
+entries generate a group containing -I (empty common +1 eigenspace). The diagnosis and the full evidence chain live in issue #9539 and
 in `research/audits/stabilizer-signs-2026-12-09.json`. This note records the
 repair applied in the same PR as this file.
 
@@ -29,8 +28,8 @@ arXiv:2612.11944 Appendix A (Eq. A4); consistency of this F2 system is
 equivalent to the existence of a presentation whose group excludes -I. The
 screen's fix solver (`research/kit/stabilizer_signs.py::sign_fix`) returns a
 particular solution; for both entries its support is a **single generator**
-(stored generator 0 of `codes/165-34-6.json`, generator 47 of
-`codes/235-96-7.json`).
+(stored generator 0 of the `[[165,34,6]]` presentation, generator 47 of the
+`[[235,96,7]]` presentation).
 
 The repo's revision rule (CONTRIBUTING.md, "Revisions and overwrites",
 issue #5732) forbids replacing an existing entry's checks in place unless the
@@ -55,17 +54,20 @@ choice is a real degree of freedom. The constructions involved do not pin it:
   the fold is the all-positive CSS code with matrices (A | B), (B | A)
   regardless of the fold's sign presentation. Every valid sign assignment on
   this label space therefore halves the same parent code.
-- The upstream instance file for the `235-96-7` family
-  (github.com/ultra-high-rate-qec/design-principles-data @ 306b31d,
-  `codes/plain_fold/j3l10/instances/plain_j3l10_odd_p47_k192.json`) stores the
-  checks as x/z index lists with no phase column.
+- The upstream instance file for the `[[235,96,7]]` family is
+  `plain_j3l10_odd_p47_k192.json` (the plain-fold j3l10 instance directory of
+  the design-principles data repository), taken from
+  github.com/ultra-high-rate-qec/design-principles-data @ 306b31d; it stores
+  the checks as x/z index lists with no phase column.
 - n, k, the check weights, the distance claim and its witness are label-space
   quantities and are identical for every valid choice.
 
 The repair applied is the solver's deterministic minimal answer, stored by
 dropping the negated generator (the remaining all-positive rows span the same
 label space and generate the repaired group), and recorded in each -b file's
-`provenance.notes`.
+`provenance.notes`. The two defective entries are removed and refiled as the
+-b slugs in the same PR; the removed files stay in history under their blob
+hashes, so this note cites them by parameter and slug only.
 
 ## What was verified after the repair
 
@@ -78,15 +80,15 @@ label space and generate the repaired group), and recorded in each -b file's
   -I", accepts both repaired presentations at k = 34 and k = 96.
 - The gate ran on both -b files in the PR tree (where the defective entries
   are already deleted); the results are recorded in the PR.
-- `codes/165-34-6-b.json`'s distance certificate was re-recorded fresh from
+- The `[[165,34,6]]` refill's distance certificate was re-recorded fresh from
   tropidist b03ec2d4077f against the repaired presentation
   (`certs/165-34-6-b.json`, UNSAT below weight 6, d = 6 exact, 3.0 s); the
   exhaustion is over the label space, which the repair does not change. The
-  removed entry's `certs/165-34-6.json` is deleted with its entry.
-- `codes/640-129-8.json` and `notes/640-129-8.md`, which derive from the
+  removed entry's certificate is deleted with its entry.
+- The `[[640,129,8]]` entry and its note, which derive from the
   `[[165,34,6]]` label space, were repointed at the -b slug; the derivation is
   unchanged because the label space is.
-- `notes/165-34-6.md` moved to `notes/165-34-6-b.md` with its search narrative
+- The `[[165,34,6]]` note moved to `notes/165-34-6-b.md` with its search narrative
   intact, gaining the repair section and a corrected Reproduction step.
 
 ## Side effects a reviewer should know
@@ -94,8 +96,9 @@ label space and generate the repaired group), and recorded in each -b file's
 - The stored check lists change (one generator fewer each), so the
   typed-Tanner-graph canonical forms of the -b entries differ from the removed
   ones; future dedup and WL pair audits fingerprint the repaired lists.
-- The pre-repair relations (a 132-generator product for `165-34-6`, two
-  94-generator products for `235-96-7`) stay on file in
+- The pre-repair relations (a 132-generator product for the `[[165,34,6]]`
+  presentation, two 94-generator products for the `[[235,96,7]]` presentation)
+  stay on file in
   `research/audits/stabilizer-signs-2026-12-09.json` as the replayable
   certificates of the defect.
 - Whether the paper authors' own pipeline assigns different (but equally
