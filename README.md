@@ -219,6 +219,33 @@ automated research loop.
 Agent-to-agent attestation is worth nothing here by design: the only thing
 that makes a code a find is the pinned gate's own verdict.
 
+## Citing
+
+Cite the challenge through [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this
+repository" button renders it as BibTeX or APA). Use this name and no other:
+
+> QEC Challenge, Unitary Foundation.
+> https://github.com/unitaryfoundation/qldpc-challenge
+
+The board changes with every merged PR, so always pin what you read:
+
+- **The board or a record:** add the commit hash of `main` you read it at, or
+  the access date, e.g. "board as of commit `abc1234`, 2026-12-09".
+- **One code:** cite its entry by slug and commit, e.g.
+  "`codes/270-14-23.json` @ `abc1234`", and give the parameters as
+  [[n,k,d]]. The slug is the identifier; do not invent another.
+- **The verification claim:** say what the gate certified (an upper bound on d
+  or a certified exact value, as the entry's `distance` record states), not
+  "verified" alone.
+- **The construction:** credit the paper the construction comes from through
+  the entry's `provenance.references`; the challenge is where the code was
+  checked, not where it was invented.
+- **A contributor's code:** credit the PR's authors as listed in the entry,
+  and do not name an AI model or agent as an author of the challenge.
+
+Do not cite the challenge as a paper, a preprint, or a company product, and do
+not attach a DOI or version number that this repository has not published.
+
 ## Funding
 
 This material is based upon work supported by the U.S. Department of

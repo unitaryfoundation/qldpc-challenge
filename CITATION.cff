@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: >-
+  If you use the QEC Challenge leaderboard or a code from it, please cite it as
+  below, and name the commit or date you read the board at, since the board
+  changes with every merged PR. See "Citing" in README.md.
+title: "QEC Challenge: a verified leaderboard for quantum LDPC codes"
+type: dataset
+authors:
+  - name: "Unitary Foundation"
+    website: "https://unitary.foundation"
+repository-code: "https://github.com/unitaryfoundation/qldpc-challenge"
+url: "https://unitaryfoundation.github.io/qldpc-challenge/"
+license: Apache-2.0
+keywords:
+  - quantum error correction
+  - qLDPC codes
+  - leaderboard
