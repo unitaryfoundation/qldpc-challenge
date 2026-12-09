@@ -118,6 +118,30 @@ def list_pr_files(repo: str, number: int) -> list[dict[str, Any]]:
     return _api_pages(f"repos/{repo}/pulls/{number}/files")
 
 
+def list_reviews(repo: str, number: int) -> list[dict[str, Any]]:
+    return _api_pages(f"repos/{repo}/pulls/{number}/reviews")
+
+
+def changes_requested_reason(reviews: list[dict[str, Any]]) -> str | None:
+    """Name the reviewers whose latest decisive review still requests changes.
+
+    A reviewer's latest APPROVED, CHANGES_REQUESTED or DISMISSED review is what
+    counts; a plain comment neither requests nor clears changes, so a reviewer
+    who requested changes and then only commented is still blocking, as GitHub
+    treats it. Reviews are returned oldest first.
+    """
+    latest: dict[str, str] = {}
+    for review in reviews:
+        state = str(review.get("state") or "")
+        login = str((review.get("user") or {}).get("login") or "")
+        if state in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED") and login:
+            latest[login] = state
+    blocking = sorted(login for login, state in latest.items() if state == "CHANGES_REQUESTED")
+    if not blocking:
+        return None
+    return "changes requested by " + ", ".join(f"@{login}" for login in blocking) + " and not yet cleared"
+
+
 def list_check_runs(repo: str, head_sha: str) -> list[dict[str, Any]]:
     endpoint = f"repos/{repo}/commits/{quote(head_sha, safe='')}/check-runs"
     return _api_pages(endpoint, collection="check_runs")
@@ -485,6 +509,14 @@ def evaluate_pr(repo: str, pr: dict[str, Any], base: str) -> Evaluation:
                 regression = circuit_regression(repo, path, head_doc, files, base)
                 if regression:
                     result.reasons.append(regression)
+
+        # A review that requests changes blocks the merge until its author
+        # approves or it is dismissed, whatever the checks say: the merge is
+        # the maintainer's to hold, not only the gate's (PR 9480 merged after
+        # CHANGES_REQUESTED).
+        review_block = changes_requested_reason(list_reviews(repo, number))
+        if review_block:
+            result.reasons.append(review_block)
 
         runs = list_check_runs(repo, head_sha)
         result.reasons.extend(check_failures(runs, head_sha))

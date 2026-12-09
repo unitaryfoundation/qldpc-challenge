@@ -70,6 +70,11 @@ def _no_workflow_runs(monkeypatch):
     monkeypatch.setattr(merge_eligible_prs, "list_workflow_runs", lambda _repo, _sha: [])
 
 
+@pytest.fixture(autouse=True)
+def _no_reviews(monkeypatch):
+    monkeypatch.setattr(merge_eligible_prs, "list_reviews", lambda _repo, _number: [])
+
+
 def test_metadata_requires_model_and_declared_authors():
     assert merge_eligible_prs.metadata_error(_code_document()) is None
     assert merge_eligible_prs.metadata_error(_code_document(model="  ")) == ("missing or empty provenance.model")
@@ -718,3 +723,74 @@ def test_merges_run_in_the_order_the_queue_was_fetched(monkeypatch):
 
     assert merge_eligible_prs.main(["--merge"]) == 0
     assert merged == [10, 20]
+
+
+def _review(login, state):
+    return {"user": {"login": login}, "state": state}
+
+
+def test_changes_requested_blocks_until_the_reviewer_clears_it():
+    assert merge_eligible_prs.changes_requested_reason([]) is None
+    assert merge_eligible_prs.changes_requested_reason([_review("a", "APPROVED")]) is None
+    assert (
+        merge_eligible_prs.changes_requested_reason([_review("maint", "CHANGES_REQUESTED")])
+        == "changes requested by @maint and not yet cleared"
+    )
+    # approval after a change request clears it
+    assert (
+        merge_eligible_prs.changes_requested_reason(
+            [_review("maint", "CHANGES_REQUESTED"), _review("maint", "APPROVED")]
+        )
+        is None
+    )
+    # dismissal clears it too
+    assert (
+        merge_eligible_prs.changes_requested_reason(
+            [_review("maint", "CHANGES_REQUESTED"), _review("maint", "DISMISSED")]
+        )
+        is None
+    )
+    # a later comment does not clear a change request
+    assert merge_eligible_prs.changes_requested_reason(
+        [_review("maint", "CHANGES_REQUESTED"), _review("maint", "COMMENTED")]
+    )
+    # one reviewer's clearance does not clear another's request
+    assert (
+        merge_eligible_prs.changes_requested_reason([_review("a", "CHANGES_REQUESTED"), _review("b", "APPROVED")])
+        == "changes requested by @a and not yet cleared"
+    )
+
+
+def test_pr_with_changes_requested_is_not_eligible_even_with_green_checks(monkeypatch):
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_pr_files",
+        lambda _repo, _number: [{"filename": "codes/10-2-3.json", "status": "modified"}],
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_read_code_document", _reader(_code_document(), _code_document()))
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_reviews",
+        lambda _repo, _number: [_review("MathysRennela", "CHANGES_REQUESTED")],
+    )
+    result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
+    assert not result.eligible
+    assert "changes requested by @MathysRennela and not yet cleared" in result.reasons
+
+
+def test_a_failed_review_read_blocks_the_merge(monkeypatch):
+    def _fail(_repo, _number):
+        raise merge_eligible_prs.GitHubCLIError("rate limited")
+
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_pr_files",
+        lambda _repo, _number: [{"filename": "codes/10-2-3.json", "status": "modified"}],
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_read_code_document", _reader(_code_document(), _code_document()))
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+    monkeypatch.setattr(merge_eligible_prs, "list_reviews", _fail)
+    result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
+    assert not result.eligible
+    assert any("could not verify PR" in reason for reason in result.reasons)
