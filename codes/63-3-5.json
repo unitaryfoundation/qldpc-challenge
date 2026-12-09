@@ -641,34 +641,34 @@
     "value": 5,
     "confidence": "upper_bound",
     "witness": [
-     0,
-     1,
-     15,
-     29,
-     50
+     4523,
+     4525,
+     4533,
+     4540,
+     4548
     ]
    },
    "Z": {
     "value": 5,
     "confidence": "upper_bound",
     "witness": [
-     10,
-     19,
-     20,
-     21,
-     46
+     4563,
+     4564,
+     4565,
+     4566,
+     4567
     ]
    }
   },
   "rounds": 5,
   "stim_version": "1.16.0",
-  "notes": "Generic sequential two-block extraction: one ancilla per check, X checks then Z checks each round with joint reset/measure layers; CX layers are a proper edge coloring of each Tanner graph (4 X + 4 Z CX layers per round, schedule seed 0; hook-aware orders: every CNOT order suffix needs >= d-1 further data errors to complete a logical, layered by min-conflicts search). Screened by RIS on ker(H_dem) and an observable-constrained seeded BP+OSD search; witnesses validated in GF(2).",
+  "notes": "Shared SAT-scheduled sat-0flag(T=6,s0) extraction circuit identical in memory_x.stim and memory_z.stim (8 layers/round, 42 total layers over 5 rounds, 123 qubits; replaces 10 layers/round, 123 qubits at d_circ=5/5); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@vprusso"
+    "@FarLab"
    ],
-   "date": "2026-09-16",
-   "method": "generic CSS memory schedule: one ancilla per check, CX layers from a bipartite edge coloring, CNOT orders filtered by a hook-error criterion; screened by RIS on ker(H_dem) and an observable-constrained seeded BP+OSD search"
+   "date": "2026-12-08",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
