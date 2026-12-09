@@ -1088,51 +1088,51 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "confidence": "upper_bound",
     "value": 12,
+    "confidence": "upper_bound",
     "witness": [
-     107016,
-     107018,
-     107042,
-     107047,
-     107066,
-     107069,
-     107073,
-     107074,
-     107085,
-     107091,
-     107092,
-     107097
+     101166,
+     101168,
+     101192,
+     101197,
+     101216,
+     101219,
+     101223,
+     101224,
+     101235,
+     101241,
+     101242,
+     101247
     ]
    },
    "Z": {
-    "confidence": "upper_bound",
     "value": 12,
+    "confidence": "upper_bound",
     "witness": [
-     107022,
-     107023,
-     107024,
-     107025,
-     107026,
-     107027,
-     107064,
-     107066,
-     107067,
-     107070,
-     107086,
-     107090
+     101352,
+     101353,
+     101354,
+     101355,
+     101356,
+     101357,
+     101394,
+     101396,
+     101397,
+     101400,
+     101416,
+     101420
     ]
    }
   },
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=4 per check, 11 data CX slots per round, X-check term slots [2, 8, 10, 9, 1, 6, 7, 3, 5, 4], Z-check term slots [9, 0, 1, 2, 8, 7, 4, 3, 6, 5] over terms A_0..A_4, B_0..B_4); found by research/kit/circuit_search.py (seed 0, 8 s per basis) over the committed schedule of 90-12-12",
   "rounds": 12,
   "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled 2bga-ab-bell-3f(P=12) extraction circuit identical in memory_x.stim and memory_z.stim (12.08 layers/round, 147 total layers over 12 rounds, 540 qubits; replaces 23 layers/round, 540 qubits at d_circ=12/12); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",
