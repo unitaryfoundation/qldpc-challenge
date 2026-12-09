@@ -1,0 +1,210 @@
+{
+ "aborted_experiments": 0,
+ "authority": "candidates listed here passed verify/validate_candidate.py; nothing here is a board entry until a human reviews and submits it",
+ "budget": {
+  "consumed": {
+   "candidates_screened": 121905
+  },
+  "declared": {
+   "candidates_screened": 400,
+   "cpu_hours": 6
+  },
+  "remaining": {
+   "candidates_screened": -121505,
+   "cpu_hours": 6
+  }
+ },
+ "campaign_id": "layer-codes-2612-11822",
+ "campaign_name": "Layer-code construction sweep at the n<=1000 cap",
+ "contract_hash": null,
+ "direction": {
+  "abandon_criterion": {
+   "flat_fresh_rungs": 2,
+   "note": "Drop a base-code family when two independent order/s runs agree on a bound below the per-(n,k) bar; close negative if the exhaustive small-base enumeration yields no candidate whose mu-based distance lower bound meets the bar.",
+   "trials_cap": 200000
+  },
+  "bar": {
+   "axes": [
+    "n",
+    "k",
+    "d",
+    "w"
+   ],
+   "note": "bar slug is the smallest-n entry setting the per-(n,k) bars from research/board_bar.py over the reachable region (bar(n,k,6) = 1 + max d over n'<=n, k'>=k, w'<=6): 17-40 at n in [224,1000], k in [1,8]; other setters include [[318,4,26]], [[504,4,34]], [[676,2,39]].",
+   "slug": "202-2-21"
+  },
+  "budget": {
+   "candidates_screened": 400,
+   "cpu_hours": 6,
+   "trials_per_candidate": 20000
+  },
+  "cell": "unrestricted~weight-6",
+  "expected_value": "A nondominated weight-<=6 layer code at n<=1000 would be the first entry from a 3D-local optimal-bound construction; even a near-miss maps exactly which (n,k) the construction reaches under the MAX_N=1000 cap.",
+  "family": "topological",
+  "feasibility": "Constructor from SI.1 (sheets of edge surface codes on lattice planes, junction rules per incidence, wall coefficients solved per crossing line), calibrated against the paper's instances ([[4,2,2]] s=2 -> n=224, [[6,4,2]] -> 352, Steane -> 1792, Shor default -> 2144). Board caps n<=1000, w<=8, d<=40 leave only small base codes; distance lever d >= (L_x+1)*mu_X, mu_X >= ceil(d_in/eta).",
+  "hypothesis": "The explicit two-sheet layer-code realization (arXiv:2612.11822 SI.1; Williamson-Baspin layer codes) on small CSS base codes, with qubit orders compactifying check spans and maximizing piece number mu, yields weight<=6 codes at n<=1000 clearing the weight-6/unrestricted Pareto bar (d 17-40).",
+  "non_monotonic": {
+   "precondition": "a base CSS code small enough that n_out<=1000 yet with d_in/eta and piece number mu large enough that (L_x+1)*mu_X clears the bar",
+   "regresses_on": [
+    "n",
+    "k"
+   ],
+   "why_worth_starting": "Layer codes saturate kd=O(n) in 3D (asymptotically optimal), so finite-size instances could sit at the high-d/small-k corner the weight-6 cell leaves open."
+  },
+  "novelty": {
+   "against": "weight-6/unrestricted frontier, notably [[518,74,14]] w=6 (kd2/n 28) and the high-d corner setters [[202,2,21]], [[318,4,26]], [[504,4,34]], [[676,2,39]].",
+   "claim": "First layer-family entries on the board (no layer tag among 4434 entries); a survivor is the first 3D-local BPT-saturating construction represented."
+  },
+  "what_a_negative_would_teach": "At the board's n<=1000 cap the layer-code construction cannot reach the weight-6/unrestricted bar: output distance is bounded by (L+1)*mu with mu capped by small-base distances while the bar demands 17-40. Revisit only if MAX_N rises or a weight<=4 output variant appears."
+ },
+ "errors": [],
+ "experiments": [
+  {
+   "family": "topological",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "constructor": "layer_code.build_layer_code (arXiv:2612.11822 SI.1)",
+    "margin": 40,
+    "orders_per_base": 8,
+    "screen_top": 150,
+    "screen_trials": 8000
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 6,
+    "kd2_over_n": 0.11842105263157894,
+    "trials": 8000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "dominated"
+  },
+  {
+   "family": "topological",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "pass": "d_lb_ranked_screen",
+    "screen_trials": 20000,
+    "top": 60
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 10,
+    "kd2_over_n": 0.10183299389002037,
+    "trials": 20000
+   },
+   "seed": 1,
+   "survivors": 0,
+   "verdict": "dominated"
+  },
+  {
+   "family": "topological",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "n_cap": 700,
+    "pass": "compressed_probe",
+    "s_values": [
+     1,
+     2
+    ],
+    "screen_top": 120,
+    "screen_trials": 8000
+   },
+   "screened": {
+    "backend": "structural",
+    "d": 5,
+    "kd2_over_n": 0.14771048744460857,
+    "trials": 1
+   },
+   "seed": 4,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "topological",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "pass": "negative_record"
+   },
+   "seed": 2,
+   "survivors": 0
+  }
+ ],
+ "frontier_advances": 0,
+ "negative_results": [
+  {
+   "assumptions": [
+    "output check weight <= 6 forces the weight-6/unrestricted cell (no weight<=4/5 variant exists: any Z check gives interior data stars of weight 5, any X check gives A stars of weight >= 5)",
+    "MAX_N=1000, EXT_MAX_D=40 caps in verify/qldpc_verify.py",
+    "distance lower bound = piece-number bound of the paper's Theorem (tight on its own instances: [[4,2,2]] s=2 exact (5,4) = bound; Shor default d_X = 15 = 15*mu_X)",
+    "RIS upper bounds at 20k trials, fast backend"
+   ],
+   "detail": "1,473 small CSS base codes (the paper's own inputs plus 1,466 random sparse CSS with N<=12, m_X,m_Z<=4, w<=6) x ~18 qubit orders (identity, reverse, coprime interleaves, random) x s in {2,3,4}: 14,693 in-cap (n<=1000) points, all weight<=6 outputs. Piece number mu never exceeded 2 on either side (the paper's mu-boosting interleave orders do not transfer to these base sizes), so the distance lower bound min((L_x+1)*mu_X, L_z*mu_Z) peaked at 14. RIS screens at 8k-20k trials on the 150 best-margin and 60 best-d_lb candidates gave upper bounds d<=16 (best [[952,1,16]]-shaped point), every one dominated at its own upper bound; the per-(n,k,6) board bar is 21-40 over this region (set by [[202,2,21]], [[318,4,26]], [[504,4,34]], [[676,2,39]]). Best measured gap: bar - d_ub = 18.",
+   "family": "topological",
+   "params": {
+    "pass": "negative_record"
+   },
+   "revisit_if": "MAX_N rises well above 1000 (the construction is asymptotically optimal in 3D: kd=O(n), d=Theta(N^2) at n=Theta(N^3), so the crossing point where it beats the weight-6 board lies at n of order 10^4 or more), or a base-code family with mu>=4 at N<=12 appears (that would need d_lb ~ (L+1)*4 >= 28 with both (m_X+1),(m_Z+1) >= 5, which the quadratic n_out scaling forbids at the cap)",
+   "what": "explicit two-sheet layer codes (arXiv:2612.11822 SI.1) cannot advance weight-6/unrestricted at the board's n<=1000 cap"
+  },
+  {
+   "assumptions": [
+    "two-tier admissible() read from verify/qldpc_verify.py lines 136-157 (verified numerically)",
+    "output weight <=6 proved in every build (build_layer_code verify=True)",
+    "quantum Singleton caps mu <= d_in <= (N-K+2)/2 at the N the output-size quadratic forces",
+    "lifted-variant analysis is analytical (both L parities), not a swept construction"
+   ],
+   "detail": "admissible() is two-tier: n<=700 admits any check weight up to MAX_CHECK_WEIGHT=32 and any claimed d; the w<=8/d<=40 pair binds only for 700<n<=1000. Three checks under the corrected caps: (1) the explicit realization's output weight is <=6 for every input (sheet checks weight<=4; each junction and wall rule adds at most one qubit), so its outputs always sit in the weight-6 cell whose bar is unchanged (21-39 over n<=700); a heavier output can never help on the Pareto board (w is lower-is-better; the weight-any bar is >= the weight-6 bar). (2) Heavy base checks (up to weight 16, 1,611 bases sized for n<=700, ~18 orders, s in {2,3}): 7,176 in-cap points, max piece-number lower bound 10, best margin -17 vs the weight-6 bar; heavier base checks lower mu (their prefixes spell logicals more cheaply) and inflate spans. (3) The lifted heavy variant the weight-32 cap would unlock (one qubit-line of L planes per base qubit, n=N*L<=700, base checks as lifted rows of weight w*L<=32) loses the construction's amplification in both parities: for even L the output X space collapses to all of ker H_Z0 (base X stabilizers become logicals, d~1-2); for odd L single-plane copies c(x)e_t of base logicals survive at weight d_in. X-coherence and Z-coherence along one qubit line require X- and Z-type rep checks that pairwise anticommute; the 2D surface-code sheet is what carries both, and its area is the quadratic size cost. The paper's own SI (SIV.7) proves Omega(N^3) for side-by-side gauging grids and leaves single-block static compression open.",
+   "family": "topological",
+   "params": {
+    "pass": "negative_record"
+   },
+   "revisit_if": "a both-side-amplified layer-code realization with subquadratic size appears (the paper's open single-block compression question), or MAX_N/BASE_MAX_N rise so that n of order 10^4 is admissible",
+   "what": "heavy-check variants do not rescue the layer-code route under the corrected caps (weight<=32, n<=700 tier)"
+  },
+  {
+   "assumptions": [
+    "s=1 verified in the constructor: commutation, k=K, weight<=6 on every tested build",
+    "census classes are exhaustive over generator basis, qubit permutation and X/Z swap at n<=8 (kit census_css)",
+    "RIS upper bounds at 8k trials, fast backend",
+    "the n<=700 tier has no weight or claimed-d cap, so the bar used is the weight-6 cell's"
+   ],
+   "detail": "The SI's s>=2 is a locality requirement only; the unrestricted cell needs no layout, so s=1 is admissible and quarters the output size (verified: [[4,2,2]] 224->56, Steane 1792->448-shaped, with commutation, k=K and weight<=6 intact; the s>=2 constraint is not load-bearing for the code). Probe: exhaustive CSS census bases n in 4..8 (7,947 connected classes after direct-sum drop) plus 1,000+ sampled bases at n in 9..11, ~13 orders each (identity, reverse, coprime interleaves, random), s in {1,2}: 99,486 in-cap (n<=700) points, 0 clear the bar on the lower bound, max d_lb 12, max mu (8, 4). RIS screens at 8k trials on the 180 best builds (top-margin and top-d_lb): strongest outputs [[592..648, 1, <=14]] against bars 37-39; best gap bar - d_ub = 22. The d ~ (L_x+1)*mu ceiling with L <= (N+1)/2 (k = N - 2m >= 1) and n ~ N(N+1)^2/2 caps the family below the bar at every n <= 700 regardless of spacing.",
+   "family": "topological",
+   "params": {
+    "pass": "negative_record"
+   },
+   "revisit_if": "a both-side-amplified realization whose size grows subquadratically in (m_X+1)(m_Z+1) appears (the paper's open question), or the blocklength tiers rise so n of order 10^4 is admissible",
+   "what": "s=1 compressed spacing does not close the gap either (probe of the paper's open single-block compression question)"
+  }
+ ],
+ "non_frontier_survivors": 0,
+ "objective": {
+  "direction": "maximize",
+  "metric": "kd2_over_n"
+ },
+ "params": {},
+ "report": null,
+ "required_outputs": [],
+ "retracted": [],
+ "run_contract": null,
+ "screen_quality": [],
+ "snapshot": {
+  "branch": "submit-112-18-10",
+  "diff_sha256": null,
+  "dirty": false,
+  "head": "6747bd53a3e341dd22ee1c1b1c8d62ffb00cf3bf",
+  "untracked_count": 49
+ },
+ "status": "completed",
+ "stopped_by": {
+  "detail": "candidates_screened reached 121905 of 400",
+  "type": "budget_exhausted"
+ },
+ "summary_version": 1,
+ "survivors": []
+}

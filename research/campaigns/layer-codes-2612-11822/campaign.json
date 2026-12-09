@@ -1,0 +1,72 @@
+{
+  "campaign": {
+    "budget": {
+      "candidates_screened": 400,
+      "cpu_hours": 6
+    },
+    "constraints": {
+      "n": [
+        100,
+        1000
+      ]
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "note": "Drop a base-code family when two independent order/s runs agree on a bound below the per-(n,k) bar; close negative if the exhaustive small-base enumeration yields no candidate whose mu-based distance lower bound meets the bar.",
+        "trials_cap": 200000
+      },
+      "bar": {
+        "axes": [
+          "n",
+          "k",
+          "d",
+          "w"
+        ],
+        "note": "bar slug is the smallest-n entry setting the per-(n,k) bars from research/board_bar.py over the reachable region (bar(n,k,6) = 1 + max d over n'<=n, k'>=k, w'<=6): 17-40 at n in [224,1000], k in [1,8]; other setters include [[318,4,26]], [[504,4,34]], [[676,2,39]].",
+        "slug": "202-2-21"
+      },
+      "budget": {
+        "candidates_screened": 400,
+        "cpu_hours": 6,
+        "trials_per_candidate": 20000
+      },
+      "cell": "unrestricted~weight-6",
+      "expected_value": "A nondominated weight-<=6 layer code at n<=1000 would be the first entry from a 3D-local optimal-bound construction; even a near-miss maps exactly which (n,k) the construction reaches under the MAX_N=1000 cap.",
+      "family": "topological",
+      "feasibility": "Constructor from SI.1 (sheets of edge surface codes on lattice planes, junction rules per incidence, wall coefficients solved per crossing line), calibrated against the paper's instances ([[4,2,2]] s=2 -> n=224, [[6,4,2]] -> 352, Steane -> 1792, Shor default -> 2144). Board caps n<=1000, w<=8, d<=40 leave only small base codes; distance lever d >= (L_x+1)*mu_X, mu_X >= ceil(d_in/eta).",
+      "hypothesis": "The explicit two-sheet layer-code realization (arXiv:2612.11822 SI.1; Williamson-Baspin layer codes) on small CSS base codes, with qubit orders compactifying check spans and maximizing piece number mu, yields weight<=6 codes at n<=1000 clearing the weight-6/unrestricted Pareto bar (d 17-40).",
+      "non_monotonic": {
+        "precondition": "a base CSS code small enough that n_out<=1000 yet with d_in/eta and piece number mu large enough that (L_x+1)*mu_X clears the bar",
+        "regresses_on": [
+          "n",
+          "k"
+        ],
+        "why_worth_starting": "Layer codes saturate kd=O(n) in 3D (asymptotically optimal), so finite-size instances could sit at the high-d/small-k corner the weight-6 cell leaves open."
+      },
+      "novelty": {
+        "against": "weight-6/unrestricted frontier, notably [[518,74,14]] w=6 (kd2/n 28) and the high-d corner setters [[202,2,21]], [[318,4,26]], [[504,4,34]], [[676,2,39]].",
+        "claim": "First layer-family entries on the board (no layer tag among 4434 entries); a survivor is the first 3D-local BPT-saturating construction represented."
+      },
+      "what_a_negative_would_teach": "At the board's n<=1000 cap the layer-code construction cannot reach the weight-6/unrestricted bar: output distance is bounded by (L+1)*mu with mu capped by small-base distances while the bar demands 17-40. Revisit only if MAX_N rises or a weight<=4 output variant appears."
+    },
+    "id": "layer-codes-2612-11822",
+    "methods": {
+      "families": [
+        "topological"
+      ]
+    },
+    "name": "Layer-code construction sweep at the n<=1000 cap",
+    "objective": {
+      "direction": "maximize",
+      "metric": "kd2_over_n"
+    },
+    "schema_version": 1,
+    "status": "draft",
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      }
+    ]
+  }
+}
