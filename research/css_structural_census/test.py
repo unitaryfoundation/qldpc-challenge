@@ -31,6 +31,7 @@ def mitm(n, A, B):
         w = min((s.bit_count() for s in S))
         return (w, {s for s in S if s.bit_count() == w})
 
+
 rng = random.Random(7903)
 for _ in range(250):
     n = rng.randrange(2, 10)
