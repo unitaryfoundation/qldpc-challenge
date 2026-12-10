@@ -2300,5 +2300,43 @@
    "date": "2026-11-17",
    "method": "hinge_anneal.run_job: hinge cost at radius 7.0, lattice step 1.0, seed 0, 58599 of 150000 iterations from a fold_layout integer-grid start (research/local2d/layout_sweep.py)"
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 6,
+    "confidence": "upper_bound",
+    "witness": [
+     3440,
+     3442,
+     3458,
+     3460,
+     3533,
+     3534
+    ]
+   },
+   "Z": {
+    "value": 6,
+    "confidence": "upper_bound",
+    "witness": [
+     5618,
+     5633,
+     5836,
+     5851,
+     6029,
+     6036
+    ]
+   }
+  },
+  "rounds": 6,
+  "stim_version": "1.16.0",
+  "notes": "2-flag Chao-Reichardt CSS schedule (320 flag qubits); zero counterexamples across 14,286,848 (X) and 9,760,768 (Z) branch-and-bound nodes with exact-dcirc v1.2",
+  "contributed_by": {
+   "by": [
+    "@daanish-ashraf"
+   ],
+   "date": "2026-12-09",
+   "method": "2-flag Chao-Reichardt CSS schedule verified with exact-dcirc v1.2 under stim 1.16.0"
+  }
  }
 }
