@@ -38,6 +38,7 @@ import os
 import string
 import subprocess
 import time
+import warnings
 from datetime import datetime, timezone
 
 import numpy as np
@@ -51,6 +52,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
 SCHEMA_PATH = os.path.join(_ROOT, "schema", "campaign.schema.json")
 SUMMARY_SCHEMA_PATH = os.path.join(_ROOT, "schema", "campaign_summary.schema.json")
+CODE_SCHEMA_PATH = os.path.join(_ROOT, "schema", "code.schema.json")
 SUMMARY_VERSION = 1
 CURVE_VERSION = 1
 JOURNAL_VERSION = 2
@@ -282,6 +284,77 @@ def read_log_excerpt(path, *, limit=MAX_LOG_EXCERPT):
 def _schema(path=SCHEMA_PATH):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+# The submission-side hard caps, read from schema/code.schema.json at call
+# time so the two schemas cannot drift apart: what a code may be at all,
+# regardless of which track cell its campaign was pointed at.
+def submission_caps():
+    """(max blocklength, max check weight) the submission schema enforces."""
+    code = _schema(CODE_SCHEMA_PATH)
+    n_spec = code["properties"]["n"]
+    weight = code["$defs"]["supportList"]["items"]["maxItems"]
+    return n_spec["maximum"], weight
+
+
+# Declared weights and blocklengths in a card's prose, for the write-time
+# warning. Deliberately narrow: it must catch "w<=48" and "check weight 48"
+# declarations without crying wolf on the board's own cell vocabulary
+# ("weight-6", "weight-8"), where the numbers are class names under the cap.
+_WEIGHT_DECL = r"(?:\bw\b|check[- ]weight|weight)\s*(?:<=|=<|≥|>=|=>|≤|=|:)?\s*(\d+)"
+_N_DECL = r"\bn\b\s*(?:<=|=<|≥|>=|=>|≤|=|:)?\s*(\d+)"
+_PROSE_FIELDS = (
+    ("direction", ("hypothesis", "feasibility", "expected_value",
+                   "what_a_negative_would_teach")),
+    ("direction/bar", ("note",)),
+    ("direction/novelty", ("claim", "against")),
+    ("direction/abandon_criterion", ("note",)),
+    ("notes", None),
+)
+
+
+def card_weight_warnings(obj):
+    """Warnings for a card whose prose declares sizes the schema refuses.
+
+    The campaign schema caps ``constraints.max_check_weight`` at 32 and the
+    card's ``cell`` says which board the campaign aims at, but neither sees a
+    weight declared in prose (issue: the hurwitz-cubical-192 card declared
+    ``w<=48`` and nothing flagged it until a built code was refused at
+    staging). This reads the hard caps from schema/code.schema.json at call
+    time, so the two schemas cannot drift. A warning, not a refusal: prose
+    matching is heuristic, and a card legitimately discussing the cap should
+    still write.
+    """
+    import re
+
+    max_n, max_weight = submission_caps()
+    c = obj["campaign"]
+    out = []
+    if (c.get("constraints") or {}).get("max_check_weight", 0) > max_weight:
+        out.append(
+            f"constraints.max_check_weight {c['constraints']['max_check_weight']} "
+            f"exceeds the submission schema's check-weight cap {max_weight}"
+        )
+    texts = []
+    for key, fields in _PROSE_FIELDS:
+        src = c.get(key)
+        if src is None:
+            continue
+        for field in fields or (None,):
+            text = src if field is None else src.get(field)
+            if isinstance(text, str):
+                texts.append((f"{key}" + (f"/{field}" if field else ""), text))
+    for where, text in texts:
+        for pattern, cap, unit in ((_WEIGHT_DECL, max_weight, "check weight"),
+                                   (_N_DECL, max_n, "blocklength")):
+            for match in re.finditer(pattern, text):
+                value = int(match.group(1))
+                if value > cap:
+                    out.append(
+                        f"{where}: declares {unit} {value} over the submission "
+                        f"schema's cap of {cap}; no such code can be packaged"
+                    )
+    return out
 
 
 # The outcomes an experiment row may record, and the ones that say anything
@@ -537,6 +610,8 @@ def write_campaign(campaign, path, *, overwrite=False):
     """
     obj = campaign.to_dict() if isinstance(campaign, Campaign) else campaign
     validate_campaign(obj)
+    for warning in card_weight_warnings(obj):
+        warnings.warn(f"{obj['campaign']['id']}: {warning}")
     path = os.path.abspath(path)
     home = os.path.dirname(path)
     if os.path.basename(os.path.dirname(home)) == "campaigns" and os.path.basename(home) != obj["campaign"]["id"]:

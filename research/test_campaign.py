@@ -29,10 +29,13 @@ from campaign import (  # noqa: E402
     Campaign,
     CampaignError,
     Ledger,
+    card_weight_warnings,
     load_campaign,
     read_log_excerpt,
     repo_snapshot,
+    submission_caps,
     validate_campaign,
+    write_campaign,
     write_manifest,
     write_summary,
 )
@@ -178,6 +181,45 @@ def test_an_id_that_is_not_its_directory_is_rejected(tmp_path):
 def test_a_bad_schema_version_is_rejected():
     with pytest.raises(CampaignError):
         validate_campaign(camp(schema_version=2))
+
+
+# -- the write-time weight lint --------------------------------------------
+
+
+def test_the_caps_are_read_from_the_code_schema():
+    """The lint reads the submission caps at call time, not a copied constant."""
+    max_n, max_weight = submission_caps()
+    assert (max_n, max_weight) == (1000, 32)
+
+
+def test_a_card_declaring_an_over_cap_weight_warns():
+    """The hurwitz-cubical-192 slip: w<=48 in the hypothesis, nothing flagged."""
+    over = camp(direction={**CARD, "hypothesis": "the family reaches w<=48 in any characteristic"})
+    messages = card_weight_warnings(over)
+    assert any("48" in m and "check weight" in m for m in messages)
+
+
+def test_a_card_declaring_an_over_cap_blocklength_warns():
+    over = camp(direction={**CARD, "feasibility": "the family runs to n>=2000 cheaply"})
+    assert any("2000" in m and "blocklength" in m for m in card_weight_warnings(over))
+
+
+def test_the_cell_vocabulary_and_under_cap_declarations_do_not_warn():
+    """weight-6 and weight-8 are class names; a card must be able to use them."""
+    assert card_weight_warnings(camp(direction=dict(CARD))) == []
+    under = camp(direction={**CARD, "hypothesis": "the family reaches w<=32 at n<=1000"})
+    assert card_weight_warnings(under) == []
+
+
+def test_a_structured_over_cap_weight_is_refused_by_the_schema():
+    with pytest.raises(CampaignError, match="max_check_weight|32"):
+        validate_campaign(camp(constraints={"max_check_weight": 33}))
+
+
+def test_write_campaign_warns_on_an_over_cap_declaration(tmp_path):
+    over = camp(id="over-cap-card", direction={**CARD, "hypothesis": "w<=48"})
+    with pytest.warns(UserWarning, match="over the submission schema's cap"):
+        write_campaign(over, str(tmp_path / "over-cap-card" / "campaign.json"))
 
 
 # -- the search space -----------------------------------------------------
