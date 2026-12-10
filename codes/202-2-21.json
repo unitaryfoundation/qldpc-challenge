@@ -2515,5 +2515,73 @@
    "date": "2026-10-09",
    "method": "Simulated annealing over site assignments on an integer grid with the repo's own research/local2d/fold_layout.search_layout (max-diameter objective, several bounding boxes and seeds); single layer at radius 4 tried first, then two layers at 7. Radius and per-site occupancy re-measured with the verifier's rule."
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 21,
+    "confidence": "upper_bound",
+    "witness": [
+     4496,
+     4501,
+     4532,
+     4536,
+     4543,
+     4547,
+     4556,
+     4567,
+     4598,
+     4604,
+     4608,
+     4624,
+     4656,
+     4667,
+     4701,
+     4764,
+     4771,
+     4784,
+     4841,
+     4910,
+     4928
+    ]
+   },
+   "Z": {
+    "value": 21,
+    "confidence": "upper_bound",
+    "witness": [
+     6568,
+     6587,
+     6628,
+     6748,
+     6773,
+     6802,
+     6857,
+     6894,
+     7100,
+     7253,
+     7261,
+     7331,
+     7572,
+     7768,
+     8162,
+     8334,
+     8351,
+     8441,
+     8462,
+     8496,
+     8822
+    ]
+   }
+  },
+  "rounds": 21,
+  "stim_version": "1.16.0",
+  "notes": "2-flag Chao-Reichardt CSS schedule (404 flag qubits); zero counterexamples across 3,428,352 (X) and 4,599,808 (Z) branch-and-bound nodes with exact-dcirc v1.2",
+  "contributed_by": {
+   "by": [
+    "@daanish-ashraf"
+   ],
+   "date": "2026-12-09",
+   "method": "2-flag Chao-Reichardt CSS schedule verified with exact-dcirc v1.2 under stim 1.16.0"
+  }
  }
 }
