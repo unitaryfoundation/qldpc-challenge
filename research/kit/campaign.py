@@ -40,6 +40,8 @@ import subprocess
 import time
 from datetime import datetime, timezone
 
+import numpy as np
+
 try:
     import jsonschema
 except ImportError:  # pragma: no cover
@@ -1793,3 +1795,66 @@ def write_summary(summary, path, *, validate=True):
         json.dump(summary, f, indent=1, sort_keys=True)
         f.write("\n")
     return path
+
+
+def _json_default(obj):
+    """Coerce the sweep's numpy values so a point table never loses a row.
+
+    numpy scalars become their Python value, arrays become lists; anything
+    else falls back to str, which is honest about being a rendering and
+    keeps the write from dying on the row that mattered.
+    """
+    if isinstance(obj, np.integer):
+        return int(obj)
+    if isinstance(obj, np.floating):
+        return float(obj)
+    if isinstance(obj, np.bool_):
+        return bool(obj)
+    if isinstance(obj, np.ndarray):
+        return obj.tolist()
+    return str(obj)
+
+
+def write_points(path, rows, *, params=None):
+    """Persist a sweep's full evaluated-point table as JSONL beside the journal.
+
+    A two-pass campaign ranks the second pass over the first pass's points, so
+    the full table has to outlive the first pass's process; writing only the
+    top records forces pass two to copy the enumeration loop (seen in a
+    layer-code campaign whose second pass duplicated ~40 lines to re-rank a
+    different point set). The table lives under ``research/candidates/`` next
+    to the journal: gitignored working output, never citable, but enough for
+    the campaign's own passes to compose.
+
+    The first line is a header ``{"record_type": "points", "count": N,
+    "params": {...}}``; each following line is one evaluated point.
+    ``params`` should carry whatever identifies the sweep (family, depth,
+    seeds) so a later pass can tell which table it is reading. numpy scalars
+    and arrays are coerced; non-serializable values are rendered with ``str``.
+    """
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    rows = list(rows)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        header = {"record_type": "points", "count": len(rows)}
+        if params is not None:
+            header["params"] = params
+        f.write(json.dumps(header, default=_json_default, sort_keys=True) + "\n")
+        for row in rows:
+            f.write(json.dumps(row, default=_json_default, sort_keys=True) + "\n")
+    return path
+
+
+def read_points(path):
+    """Read back a table written by :func:`write_points`; returns (params, rows)."""
+    params, rows = {}, []
+    with open(path, encoding="utf-8") as f:
+        for i, line in enumerate(f):
+            line = line.strip()
+            if not line:
+                continue
+            obj = json.loads(line)
+            if i == 0 and obj.get("record_type") == "points":
+                params = obj.get("params") or {}
+                continue
+            rows.append(obj)
+    return params, rows

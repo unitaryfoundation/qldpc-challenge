@@ -266,6 +266,28 @@ budget is not charged twice, and survivors are unioned on the verifier's
 fingerprint. That is what turns two executors handed the same campaign file
 into one campaign rather than two results a human compares by hand.
 
+### The point table
+
+A two-pass campaign ranks its second pass over the first pass's points, so the
+full table has to outlive the first pass's process; writing only the top
+records forces pass two to copy the enumeration loop. `campaign.write_points`
+writes the evaluated points as JSONL beside the journal (gitignored working
+output, never citable), with a header row that names the sweep's identifying
+parameters, and `campaign.read_points` reads it back:
+
+```python
+from campaign import write_points, read_points
+
+write_points(f"{staging_dir()}/points.jsonl", rows,
+             params={"family": "layer-code", "trials": 8000, "seed": 1})
+params, rows = read_points(f"{staging_dir()}/points.jsonl")
+```
+
+Rows may carry numpy scalars and arrays; they are coerced rather than dropped.
+Pair it with `coordination.stable_seed` (see AUTORESEARCH.md, "The seeds") so
+the rerun that produces the table is the same deterministic work the summary
+records.
+
 `write_summary(led.summary(), ".../summary.json")` still overwrites in place
 whenever it is called, and the status it records is `paused` until a stopping
 condition fires.
