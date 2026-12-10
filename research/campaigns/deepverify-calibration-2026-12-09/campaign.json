@@ -1,0 +1,58 @@
+{
+ "campaign": {
+  "budget": {
+   "cpu_hours": 2
+  },
+  "direction": {
+   "abandon_criterion": {
+    "flat_fresh_rungs": 2,
+    "note": "if the accelerated result comes out heavier than the verdicts corrected d on any candidate, the engine missed a known witness and the adoption plan stops",
+    "trials_cap": 2000000
+   },
+   "bar": {
+    "axes": [
+     "d"
+    ],
+    "note": "the seed-disagreement case: one gate seed held d=32, another cut to 30; the accelerated result must not exceed the authoritative corrected d",
+    "slug": "320-4-32"
+   },
+   "budget": {
+    "cpu_hours": 2,
+    "trials_per_candidate": 2000000
+   },
+   "cell": "unrestricted~weight-any",
+   "expected_value": "Adopting the accelerated engine as the standard deep screen makes every later campaign about six times cheaper at depth; failing agreement kills that plan before any long campaign spends on it.",
+   "family": "other",
+   "feasibility": "All eight candidate JSONs with kept witnesses survive under research/candidates/cc-v033-*; the accelerator is built for the project interpreter; smell check lane A measured 356-461 s per code at 60k trials and #906 reports 303-404 s at 2M trials.",
+   "hypothesis": "The accelerated deep check (code-calculus-dev #906, engine=accelerated) reproduces the gate ladders authoritative cuts on the eight cut claims at 2,000,000 trials in about 400 s per code, so it can replace the pure-Python deep screen in later campaigns.",
+   "novelty": {
+    "against": "the pure-Python deep-ladder corrections recorded in the cc-v033 verdict files",
+    "claim": "a measured agreement record between the accelerated deep check and the gate ladder corrections"
+   },
+   "what_a_negative_would_teach": "The accelerated pass is a weaker search than the ladder at matched budget; later campaigns must keep a pure-Python deep check arm or run more seeds."
+  },
+  "id": "deepverify-calibration-2026-12-09",
+  "methods": {
+   "families": [
+    "other"
+   ]
+  },
+  "name": "Accelerated deep-check calibration on the eight v0.3.3 ladder-cut claims",
+  "notes": "Successor of research/campaigns/calculus-smellcheck-2026-12-09 lane A. Witnesses of the cut claims are the expensive data and stay in place; this campaign reads them, it does not edit them. Dev tree pinned at code-calculus-dev 5fe5805.",
+  "objective": {
+   "direction": "minimize",
+   "metric": "distance"
+  },
+  "schema_version": 1,
+  "status": "draft",
+  "stopping": [
+   {
+    "type": "budget_exhausted"
+   },
+   {
+    "experiments": 1,
+    "type": "planned_complete"
+   }
+  ]
+ }
+}

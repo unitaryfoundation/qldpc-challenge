@@ -1,0 +1,17 @@
+{
+ "accelerated_d": 26,
+ "accelerated_verdict": "refuted",
+ "agrees_with_correction": true,
+ "claimed_d": 28,
+ "corrected_d": 26,
+ "engine": "accelerated",
+ "missed_known_witness": false,
+ "seconds": 167.8,
+ "seed": 20261209,
+ "slug": "210-4-28",
+ "trials": 2100000,
+ "witness_sides": [
+  "X",
+  "Z"
+ ]
+}

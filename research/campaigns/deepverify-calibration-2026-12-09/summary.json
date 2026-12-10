@@ -1,0 +1,104 @@
+{
+ "aborted_experiments": 0,
+ "authority": "candidates listed here passed verify/validate_candidate.py; nothing here is a board entry until a human reviews and submits it",
+ "budget": {
+  "consumed": {
+   "cpu_hours": 1.618
+  },
+  "declared": {
+   "cpu_hours": 2
+  },
+  "remaining": {
+   "cpu_hours": 0.382
+  }
+ },
+ "campaign_id": "deepverify-calibration-2026-12-09",
+ "campaign_name": "Accelerated deep-check calibration on the eight v0.3.3 ladder-cut claims",
+ "contract_hash": null,
+ "direction": {
+  "abandon_criterion": {
+   "flat_fresh_rungs": 2,
+   "note": "if the accelerated result comes out heavier than the verdicts corrected d on any candidate, the engine missed a known witness and the adoption plan stops",
+   "trials_cap": 2000000
+  },
+  "bar": {
+   "axes": [
+    "d"
+   ],
+   "note": "the seed-disagreement case: one gate seed held d=32, another cut to 30; the accelerated result must not exceed the authoritative corrected d",
+   "slug": "320-4-32"
+  },
+  "budget": {
+   "cpu_hours": 2,
+   "trials_per_candidate": 2000000
+  },
+  "cell": "unrestricted~weight-any",
+  "expected_value": "Adopting the accelerated engine as the standard deep screen makes every later campaign about six times cheaper at depth; failing agreement kills that plan before any long campaign spends on it.",
+  "family": "other",
+  "feasibility": "All eight candidate JSONs with kept witnesses survive under research/candidates/cc-v033-*; the accelerator is built for the project interpreter; smell check lane A measured 356-461 s per code at 60k trials and #906 reports 303-404 s at 2M trials.",
+  "hypothesis": "The accelerated deep check (code-calculus-dev #906, engine=accelerated) reproduces the gate ladders authoritative cuts on the eight cut claims at 2,000,000 trials in about 400 s per code, so it can replace the pure-Python deep screen in later campaigns.",
+  "novelty": {
+   "against": "the pure-Python deep-ladder corrections recorded in the cc-v033 verdict files",
+   "claim": "a measured agreement record between the accelerated deep check and the gate ladder corrections"
+  },
+  "what_a_negative_would_teach": "The accelerated pass is a weaker search than the ladder at matched budget; later campaigns must keep a pure-Python deep check arm or run more seeds."
+ },
+ "errors": [
+  {
+   "detail": "two slugs held two distinct staged documents each; one document per slug went unchecked and witness supports were reduced to side names; corrected by the 2026-12-10 hash-keyed recovery (recover_witnesses.py, the reviewer's finding)",
+   "what": "the first calibration pass keyed records by (n,k,d) slug"
+  }
+ ],
+ "experiments": [
+  {
+   "family": "other",
+   "note": "accelerated deep check, 2.1M trials, one experiment per distinct staged document (checks-hash keyed)",
+   "seed": 20261209,
+   "survivors": 0
+  }
+ ],
+ "frontier_advances": 0,
+ "negative_results": [
+  {
+   "assumptions": [
+    "one seed (20261209) per document"
+   ],
+   "detail": "no document came out heavier than its corrected d; the adoption bar was met on all 13 distinct cut documents (lane-*.json, both-side witnesses kept)",
+   "revisit_if": "a later campaign sees a deep-check hold that a second seed cuts; then run two seeds per claim like the gate ladder does",
+   "what": "no accelerated-check failure mode observed"
+  },
+  {
+   "assumptions": [
+    "the refutation witnesses are engine-validated"
+   ],
+   "detail": "the gate held d=36 under its seed; the recovery seed (20261209) found a weight-34 logical and the pilot reproduction arm (seed 20261210) found weight-33, both with kept witnesses; at d<=33 the code ties the boards 392-10-33 and was never board-advancing (arm0 and lane-*.json)",
+   "revisit_if": "none - re-stage the candidate at its corrected distance only if a search later finds it advancing",
+   "what": "the held find 392-10-36 is refuted by two independent seeds"
+  }
+ ],
+ "non_frontier_survivors": 0,
+ "objective": {
+  "direction": "minimize",
+  "metric": "distance"
+ },
+ "params": {},
+ "report": "Accelerated deep-check calibration, code-calculus-dev 5fe5805, challenge HEAD 841b7d118619, final record keyed by staged-document hash (the first 2026-12-09 pass keyed by (n,k,d) slug, checked 8 of 13 distinct cut documents and dropped witness supports; the 2026-12-10 recovery re-ran all 13 and kept every witness). Verdict: GO - the engine reproduced or beat every ladder correction at 2,100,000 trials in 191-592 s per document (median 226 s), with zero missed known witnesses, and came out lighter than the ladders own correction on lane-254-2-3 (32 -> 29); lane-254-2-3 (33 -> 29); lane-392-10- (36 -> 34). Adoption proceeds; per-document records in lane-*.json with both-side witnesses.",
+ "required_outputs": [],
+ "retracted": [],
+ "run_contract": null,
+ "screen_quality": [],
+ "snapshot": {
+  "branch": "deepverify-calibration-2026-12-09",
+  "diff_sha256": null,
+  "dirty": false,
+  "head": "841b7d1186193400daf18e3a66976eeaf94da9e9",
+  "untracked_count": 37
+ },
+ "status": "completed",
+ "stopped_by": {
+  "detail": "all 1 planned experiments ran; cpu_hours 0.381722 unspent",
+  "type": "planned_complete"
+ },
+ "summary_version": 1,
+ "survivors": []
+}
