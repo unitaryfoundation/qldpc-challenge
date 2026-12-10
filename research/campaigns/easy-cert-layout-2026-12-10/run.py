@@ -31,7 +31,7 @@ CAMP = os.path.join(HERE, "campaign.json")
 OUT = os.path.join(HERE, "out")
 CERT_OUT = os.path.join(OUT, "certs")
 LAY_OUT = os.path.join(OUT, "layouts")
-TLIM = 120          # seconds per solve
+TLIM = 120  # seconds per solve
 ENTRY_SECONDS = 120  # wall clock per entry in the layout sweep
 CHUNKS_CERT = 3
 CHUNKS_LAYOUT = 2
@@ -40,7 +40,7 @@ BAND = json.load(open(os.path.join(OUT, "band_slugs.json")))
 
 def chunk(lst, n):
     k, m = divmod(len(lst), n)
-    return [lst[i * k + min(i, m):(i + 1) * k + min(i + 1, m)] for i in range(n)]
+    return [lst[i * k + min(i, m) : (i + 1) * k + min(i + 1, m)] for i in range(n)]
 
 
 def run_chunks(cmd_template, slugs, n, log_dir, tag):
@@ -68,25 +68,31 @@ def main():
         camp,
         journal=os.path.join(OUT, "ledger.jsonl"),
         manifest=os.path.join(OUT, "manifest.json"),
-        params={"tlim": TLIM, "entry_seconds": ENTRY_SECONDS,
-                "cert_processes": CHUNKS_CERT, "layout_processes": CHUNKS_LAYOUT,
-                "band_size": len(BAND)},
+        params={
+            "tlim": TLIM,
+            "entry_seconds": ENTRY_SECONDS,
+            "cert_processes": CHUNKS_CERT,
+            "layout_processes": CHUNKS_LAYOUT,
+            "band_size": len(BAND),
+        },
     )
 
     # ---- Phase A: certification --------------------------------------
     exp = led.start_experiment(
-        "other", seed=None,
+        "other",
+        seed=None,
         note=f"certification of the {len(BAND)}-entry band (queue band A records,"
-             " layoutless, no certificate), tropidist+sat",
+        " layoutless, no certificate), tropidist+sat",
         mode="novel_generation",
-        params={"backend": "tropidist+sat", "tlim": TLIM, "ladder": None,
-                "processes": CHUNKS_CERT, "slugs": BAND},
+        params={"backend": "tropidist+sat", "tlim": TLIM, "ladder": None, "processes": CHUNKS_CERT, "slugs": BAND},
     )
     t0 = time.monotonic()
-    tpl = (f"uv run --extra research python research/certs/certify_sweep.py run"
-           f" --slugs {{slugs}} --tlim {TLIM} --backend tropidist+sat"
-           f" --tropidist {os.path.expanduser('~')}/tropidist"
-           f" --job-seconds 3000 --attempts {{attempts}} --out-dir {{outdir}}")
+    tpl = (
+        f"uv run --extra research python research/certs/certify_sweep.py run"
+        f" --slugs {{slugs}} --tlim {TLIM} --backend tropidist+sat"
+        f" --tropidist {os.path.expanduser('~')}/tropidist"
+        f" --job-seconds 3000 --attempts {{attempts}} --out-dir {{outdir}}"
+    )
     procs = run_chunks(tpl, BAND, CHUNKS_CERT, CERT_OUT, "cert")
     rows = []
     for i, size, p, log in procs:
@@ -104,8 +110,10 @@ def main():
     if rows:
         exp["note"] += f"; outcomes {json.dumps(outcomes, sort_keys=True)}"
     else:
-        led.record_error("certification sweep produced no attempts",
-                         "all chunks exited without writing attempt rows; see out/certs/*.log")
+        led.record_error(
+            "certification sweep produced no attempts",
+            "all chunks exited without writing attempt rows; see out/certs/*.log",
+        )
     led.end_experiment()
     print("cert outcomes:", outcomes)
 
@@ -115,17 +123,24 @@ def main():
     refuted = {r["slug"] for r in rows if r.get("outcome") == "refuted"}
     lay_slugs = [s for s in BAND if s not in refuted]
     exp = led.start_experiment(
-        "other", seed=None,
+        "other",
+        seed=None,
         note=f"2D layout sweep over the {len(lay_slugs)}-entry band"
-             " (research/local2d/layout_sweep.py, cheap stages first)",
+        " (research/local2d/layout_sweep.py, cheap stages first)",
         mode="novel_generation",
-        params={"entry_seconds": ENTRY_SECONDS, "processes": CHUNKS_LAYOUT,
-                "stages": "scan fold hinge tri", "slugs": lay_slugs},
+        params={
+            "entry_seconds": ENTRY_SECONDS,
+            "processes": CHUNKS_LAYOUT,
+            "stages": "scan fold hinge tri",
+            "slugs": lay_slugs,
+        },
     )
     t0 = time.monotonic()
-    tpl = (f"uv run --extra research python research/local2d/layout_sweep.py run"
-           f" --slugs {{slugs}} --entry-seconds {ENTRY_SECONDS} --credit @MathysRennela"
-           f" --job-seconds 3000 --attempts {{attempts}} --out-dir {{outdir}}")
+    tpl = (
+        f"uv run --extra research python research/local2d/layout_sweep.py run"
+        f" --slugs {{slugs}} --entry-seconds {ENTRY_SECONDS} --credit @MathysRennela"
+        f" --job-seconds 3000 --attempts {{attempts}} --out-dir {{outdir}}"
+    )
     procs = run_chunks(tpl, lay_slugs, CHUNKS_LAYOUT, LAY_OUT, "lay")
     lrows = []
     for i, size, p, log in procs:
@@ -146,8 +161,10 @@ def main():
     if lrows:
         exp["note"] += f"; outcomes {json.dumps(lout, sort_keys=True)}; accepted {accepted}"
     else:
-        led.record_error("layout sweep produced no attempts",
-                         "both chunks exited without writing attempt rows; see out/layouts/*.log")
+        led.record_error(
+            "layout sweep produced no attempts",
+            "both chunks exited without writing attempt rows; see out/layouts/*.log",
+        )
     led.end_experiment()
     print("layout outcomes:", lout)
 
@@ -158,24 +175,30 @@ def main():
             f"{len(misses)} of {len(lrows)} band entries not placed at {ENTRY_SECONDS} s per entry",
             "the same cheap stages (torus scan, fold, hinge) that placed the rest ran their wall clock"
             " out on these; slugs in out/layouts/attempt rows",
-            assumptions=["band: queue band A records, layoutless, n <= 300, d <= 12",
-                         f"{ENTRY_SECONDS} s per entry, stages scan/fold/hinge/tri",
-                         "2 CPU workers on a 6-core laptop"],
+            assumptions=[
+                "band: queue band A records, layoutless, n <= 300, d <= 12",
+                f"{ENTRY_SECONDS} s per entry, stages scan/fold/hinge/tri",
+                "2 CPU workers on a 6-core laptop",
+            ],
             revisit_if="a longer per-entry budget, or the tri stage seeded differently",
         )
     timeouts = [r for r in rows if r.get("outcome") == "timeout"]
     errors = [r for r in rows if r.get("outcome") == "error"]
     if errors:
-        led.record_error(f"{len(errors)} certification attempts errored",
-                         "; ".join(f"{r['slug']}: {(r.get('note') or '')[:120]}" for r in errors[:5]))
+        led.record_error(
+            f"{len(errors)} certification attempts errored",
+            "; ".join(f"{r['slug']}: {(r.get('note') or '')[:120]}" for r in errors[:5]),
+        )
     if timeouts:
         led.record_negative(
             f"{len(timeouts)} of {len(rows)} band entries not certified at {TLIM} s per solve",
             "tropidist+sat ran its per-solve cap out; the queue's band A median is 0.1 s/side,"
             " so these are the band's own outliers",
-            assumptions=["band: queue band A records, layoutless, n <= 300, d <= 12",
-                         f"tlim {TLIM} s per solve, no ladder",
-                         "3 CPU workers on a 6-core laptop"],
+            assumptions=[
+                "band: queue band A records, layoutless, n <= 300, d <= 12",
+                f"tlim {TLIM} s per solve, no ladder",
+                "3 CPU workers on a 6-core laptop",
+            ],
             revisit_if="a larger tlim, or the SAT ladder at partial depths",
         )
 
