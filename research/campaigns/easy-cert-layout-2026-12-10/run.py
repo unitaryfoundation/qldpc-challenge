@@ -76,7 +76,8 @@ def main():
     # ---- Phase A: certification --------------------------------------
     exp = led.start_experiment(
         "other", seed=None,
-        note=f"certification of the {len(BAND)}-entry band (queue band A records, layoutless, no certificate), tropidist+sat",
+        note=f"certification of the {len(BAND)}-entry band (queue band A records,"
+             " layoutless, no certificate), tropidist+sat",
         mode="novel_generation",
         params={"backend": "tropidist+sat", "tlim": TLIM, "ladder": None,
                 "processes": CHUNKS_CERT, "slugs": BAND},
@@ -93,9 +94,8 @@ def main():
         log.close()
         af = os.path.join(CERT_OUT, f"attempts_cert_{i}.jsonl")
         if os.path.exists(af):
-            rows += [json.loads(l) for l in open(af)]
+            rows += [json.loads(row) for row in open(af)]
     wall = (time.monotonic() - t0) / 3600
-    closed = [r for r in rows if r.get("outcome") in ("exact", "partial", "closed")]
     outcomes = {}
     for r in rows:
         outcomes[r.get("outcome")] = outcomes.get(r.get("outcome"), 0) + 1
@@ -116,7 +116,8 @@ def main():
     lay_slugs = [s for s in BAND if s not in refuted]
     exp = led.start_experiment(
         "other", seed=None,
-        note=f"2D layout sweep over the {len(lay_slugs)}-entry band (research/local2d/layout_sweep.py, cheap stages first)",
+        note=f"2D layout sweep over the {len(lay_slugs)}-entry band"
+             " (research/local2d/layout_sweep.py, cheap stages first)",
         mode="novel_generation",
         params={"entry_seconds": ENTRY_SECONDS, "processes": CHUNKS_LAYOUT,
                 "stages": "scan fold hinge tri", "slugs": lay_slugs},
@@ -132,7 +133,7 @@ def main():
         log.close()
         af = os.path.join(LAY_OUT, f"attempts_lay_{i}.jsonl")
         if os.path.exists(af):
-            lrows += [json.loads(l) for l in open(af)]
+            lrows += [json.loads(row) for row in open(af)]
     wall = (time.monotonic() - t0) / 3600
     lout = {}
     accepted = []
@@ -155,7 +156,8 @@ def main():
     if misses:
         led.record_negative(
             f"{len(misses)} of {len(lrows)} band entries not placed at {ENTRY_SECONDS} s per entry",
-            "the same cheap stages (torus scan, fold, hinge) that placed the rest ran their wall clock out on these; slugs in out/layouts/attempt rows",
+            "the same cheap stages (torus scan, fold, hinge) that placed the rest ran their wall clock"
+            " out on these; slugs in out/layouts/attempt rows",
             assumptions=["band: queue band A records, layoutless, n <= 300, d <= 12",
                          f"{ENTRY_SECONDS} s per entry, stages scan/fold/hinge/tri",
                          "2 CPU workers on a 6-core laptop"],
@@ -169,7 +171,8 @@ def main():
     if timeouts:
         led.record_negative(
             f"{len(timeouts)} of {len(rows)} band entries not certified at {TLIM} s per solve",
-            "tropidist+sat ran its per-solve cap out; the queue's band A median is 0.1 s/side, so these are the band's own outliers",
+            "tropidist+sat ran its per-solve cap out; the queue's band A median is 0.1 s/side,"
+            " so these are the band's own outliers",
             assumptions=["band: queue band A records, layoutless, n <= 300, d <= 12",
                          f"tlim {TLIM} s per solve, no ladder",
                          "3 CPU workers on a 6-core laptop"],
