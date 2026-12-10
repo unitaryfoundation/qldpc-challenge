@@ -1,0 +1,36 @@
+{
+ "claimed_d": 2,
+ "engine": "ris",
+ "holds_8k": true,
+ "parent": [
+  "11-9-1-b",
+  "12-10-2"
+ ],
+ "point": [
+  134,
+  90,
+  2,
+  14
+ ],
+ "protocol": "8k-fast",
+ "seed1": {
+  "d": 2,
+  "seconds": 85.3,
+  "verdict": "corroborated",
+  "witnesses": {
+   "X": [
+    41,
+    44,
+    53,
+    56
+   ],
+   "Z": [
+    30,
+    36
+   ]
+  }
+ },
+ "source": "factor",
+ "steps": 1,
+ "trials": 8000
+}

@@ -1,0 +1,52 @@
+{
+ "claimed_d": 4,
+ "holds_two_seeds": true,
+ "parent": null,
+ "point": [
+  78,
+  11,
+  4,
+  5
+ ],
+ "seed1": {
+  "d": 4,
+  "seconds": 78.0,
+  "verdict": "corroborated",
+  "witnesses": {
+   "X": [
+    8,
+    11,
+    12,
+    15
+   ],
+   "Z": [
+    12,
+    14,
+    30,
+    48
+   ]
+  }
+ },
+ "seed2": {
+  "d": 4,
+  "seconds": 72.7,
+  "verdict": "corroborated",
+  "witnesses": {
+   "X": [
+    25,
+    28,
+    32,
+    35
+   ],
+   "Z": [
+    7,
+    27,
+    43,
+    47
+   ]
+  }
+ },
+ "source": "L-BALANCED",
+ "steps": 1,
+ "trials": 2100000
+}

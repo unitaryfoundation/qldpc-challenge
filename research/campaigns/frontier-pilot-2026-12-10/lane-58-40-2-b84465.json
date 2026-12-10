@@ -1,0 +1,44 @@
+{
+ "claimed_d": 2,
+ "holds_two_seeds": true,
+ "parent": null,
+ "point": [
+  58,
+  40,
+  2,
+  10
+ ],
+ "seed1": {
+  "d": 2,
+  "seconds": 69.5,
+  "verdict": "corroborated",
+  "witnesses": {
+   "X": [
+    0,
+    6
+   ],
+   "Z": [
+    29,
+    36
+   ]
+  }
+ },
+ "seed2": {
+  "d": 2,
+  "seconds": 76.5,
+  "verdict": "corroborated",
+  "witnesses": {
+   "X": [
+    14,
+    18
+   ],
+   "Z": [
+    2,
+    16
+   ]
+  }
+ },
+ "source": "L-BOOTSTRAP",
+ "steps": 1,
+ "trials": 2100000
+}

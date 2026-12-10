@@ -1,0 +1,668 @@
+{
+ "sources": {
+  "factor": {
+   "rounds": 1,
+   "proposed": 0,
+   "disconnected": 0,
+   "duplicate": 0,
+   "refused": 0,
+   "inadmissible": 0,
+   "evaluated": 0,
+   "unmeasured": 0,
+   "below_min_distance": 0,
+   "dominated": 0,
+   "occupied": 0,
+   "superseded": 0,
+   "lowered_on_confirm": 0,
+   "refuted_on_confirm": 0,
+   "rejected": 0,
+   "promising": 0,
+   "verified": 0,
+   "refuted": 0,
+   "seconds": 0.599,
+   "stopped": true,
+   "stop_reason": "proposed nothing",
+   "dry_rounds": 1,
+   "deep_checked": 0,
+   "lowered_on_deep_check": 0,
+   "refuted_on_deep_check": 0,
+   "promising_per_hour": 0.0
+  },
+  "unary": {
+   "rounds": 1,
+   "proposed": 0,
+   "disconnected": 0,
+   "duplicate": 0,
+   "refused": 0,
+   "inadmissible": 0,
+   "evaluated": 0,
+   "unmeasured": 0,
+   "below_min_distance": 0,
+   "dominated": 0,
+   "occupied": 0,
+   "superseded": 0,
+   "lowered_on_confirm": 0,
+   "refuted_on_confirm": 0,
+   "rejected": 0,
+   "promising": 0,
+   "verified": 0,
+   "refuted": 0,
+   "seconds": 0.0,
+   "stopped": true,
+   "stop_reason": "proposed nothing",
+   "dry_rounds": 1,
+   "deep_checked": 0,
+   "lowered_on_deep_check": 0,
+   "refuted_on_deep_check": 0,
+   "promising_per_hour": 0.0
+  },
+  "A-QUOTIENT": {
+   "rounds": 1,
+   "proposed": 0,
+   "disconnected": 0,
+   "duplicate": 0,
+   "refused": 0,
+   "inadmissible": 0,
+   "evaluated": 0,
+   "unmeasured": 0,
+   "below_min_distance": 0,
+   "dominated": 0,
+   "occupied": 0,
+   "superseded": 0,
+   "lowered_on_confirm": 0,
+   "refuted_on_confirm": 0,
+   "rejected": 0,
+   "promising": 0,
+   "verified": 0,
+   "refuted": 0,
+   "seconds": 19.01,
+   "stopped": true,
+   "stop_reason": "proposed nothing",
+   "dry_rounds": 1,
+   "deep_checked": 0,
+   "lowered_on_deep_check": 0,
+   "refuted_on_deep_check": 0,
+   "promising_per_hour": 0.0,
+   "diagnostics": {
+    "calls": 1,
+    "beam_empty": 0,
+    "parents_considered": 11,
+    "parent_too_large": 0,
+    "parent_already_tried": 0,
+    "parent_without_action": 0,
+    "actions_tried": 158,
+    "refused": 158,
+    "k_zero": 0,
+    "disconnected": 0,
+    "proposed": 0
+   }
+  },
+  "L-GROUP-ALGEBRA": {
+   "rounds": 4,
+   "proposed": 15,
+   "disconnected": 0,
+   "duplicate": 0,
+   "refused": 0,
+   "inadmissible": 0,
+   "evaluated": 0,
+   "unmeasured": 0,
+   "below_min_distance": 0,
+   "dominated": 0,
+   "occupied": 0,
+   "superseded": 0,
+   "lowered_on_confirm": 0,
+   "refuted_on_confirm": 0,
+   "rejected": 0,
+   "promising": 0,
+   "verified": 0,
+   "refuted": 0,
+   "seconds": 5.424,
+   "stopped": true,
+   "stop_reason": "patience",
+   "dry_rounds": 4,
+   "deep_checked": 0,
+   "lowered_on_deep_check": 0,
+   "refuted_on_deep_check": 0,
+   "off_target": 15,
+   "promising_per_hour": 0.0,
+   "diagnostics": {
+    "no_sample": 0,
+    "repeated": 0,
+    "refused": 0,
+    "out_of_range": 0,
+    "k_zero": 944,
+    "disconnected": 1,
+    "proposed": 15
+   }
+  },
+  "L-PAIR-PARTITION": {
+   "rounds": 4,
+   "proposed": 46,
+   "disconnected": 0,
+   "duplicate": 0,
+   "refused": 0,
+   "inadmissible": 0,
+   "evaluated": 0,
+   "unmeasured": 0,
+   "below_min_distance": 0,
+   "dominated": 0,
+   "occupied": 0,
+   "superseded": 0,
+   "lowered_on_confirm": 0,
+   "refuted_on_confirm": 0,
+   "rejected": 0,
+   "promising": 0,
+   "verified": 0,
+   "refuted": 0,
+   "seconds": 2.0,
+   "stopped": true,
+   "stop_reason": "patience",
+   "dry_rounds": 4,
+   "deep_checked": 0,
+   "lowered_on_deep_check": 0,
+   "refuted_on_deep_check": 0,
+   "off_target": 46,
+   "promising_per_hour": 0.0,
+   "diagnostics": {
+    "no_sample": 0,
+    "repeated": 0,
+    "refused": 0,
+    "out_of_range": 0,
+    "k_zero": 0,
+    "disconnected": 716,
+    "proposed": 46
+   }
+  },
+  "A-PUSHOUT": {
+   "rounds": 2,
+   "proposed": 19,
+   "disconnected": 0,
+   "duplicate": 0,
+   "refused": 0,
+   "inadmissible": 0,
+   "evaluated": 0,
+   "unmeasured": 0,
+   "below_min_distance": 0,
+   "dominated": 0,
+   "occupied": 0,
+   "superseded": 0,
+   "lowered_on_confirm": 0,
+   "refuted_on_confirm": 0,
+   "rejected": 0,
+   "promising": 0,
+   "verified": 0,
+   "refuted": 0,
+   "seconds": 0.965,
+   "stopped": true,
+   "stop_reason": "exhausted",
+   "dry_rounds": 2,
+   "deep_checked": 0,
+   "lowered_on_deep_check": 0,
+   "refuted_on_deep_check": 0,
+   "off_target": 19,
+   "promising_per_hour": 0.0,
+   "diagnostics": {
+    "k_zero": 0,
+    "too_large": 0,
+    "disconnected": 0,
+    "proposed": 19
+   }
+  },
+  "L-HGP": {
+   "rounds": 4,
+   "proposed": 48,
+   "disconnected": 0,
+   "duplicate": 0,
+   "refused": 0,
+   "inadmissible": 0,
+   "evaluated": 0,
+   "unmeasured": 0,
+   "below_min_distance": 0,
+   "dominated": 0,
+   "occupied": 0,
+   "superseded": 0,
+   "lowered_on_confirm": 0,
+   "refuted_on_confirm": 0,
+   "rejected": 0,
+   "promising": 0,
+   "verified": 0,
+   "refuted": 0,
+   "seconds": 1.589,
+   "stopped": true,
+   "stop_reason": "patience",
+   "dry_rounds": 4,
+   "deep_checked": 0,
+   "lowered_on_deep_check": 0,
+   "refuted_on_deep_check": 0,
+   "off_target": 48,
+   "promising_per_hour": 0.0,
+   "diagnostics": {
+    "no_sample": 1,
+    "repeated": 0,
+    "refused": 0,
+    "out_of_range": 0,
+    "k_zero": 0,
+    "disconnected": 1,
+    "proposed": 48
+   }
+  },
+  "L-LIFTED": {
+   "rounds": 4,
+   "proposed": 48,
+   "disconnected": 0,
+   "duplicate": 0,
+   "refused": 0,
+   "inadmissible": 0,
+   "evaluated": 0,
+   "unmeasured": 0,
+   "below_min_distance": 0,
+   "dominated": 0,
+   "occupied": 0,
+   "superseded": 0,
+   "lowered_on_confirm": 0,
+   "refuted_on_confirm": 0,
+   "rejected": 0,
+   "promising": 0,
+   "verified": 0,
+   "refuted": 0,
+   "seconds": 1.441,
+   "stopped": true,
+   "stop_reason": "patience",
+   "dry_rounds": 4,
+   "deep_checked": 0,
+   "lowered_on_deep_check": 0,
+   "refuted_on_deep_check": 0,
+   "off_target": 48,
+   "promising_per_hour": 0.0,
+   "diagnostics": {
+    "no_sample": 22,
+    "repeated": 0,
+    "refused": 0,
+    "out_of_range": 0,
+    "k_zero": 68,
+    "disconnected": 0,
+    "proposed": 48
+   }
+  },
+  "L-BALANCED": {
+   "rounds": 4,
+   "proposed": 48,
+   "disconnected": 0,
+   "duplicate": 0,
+   "refused": 0,
+   "inadmissible": 0,
+   "evaluated": 0,
+   "unmeasured": 0,
+   "below_min_distance": 0,
+   "dominated": 0,
+   "occupied": 0,
+   "superseded": 0,
+   "lowered_on_confirm": 0,
+   "refuted_on_confirm": 0,
+   "rejected": 0,
+   "promising": 0,
+   "verified": 0,
+   "refuted": 0,
+   "seconds": 2.201,
+   "stopped": true,
+   "stop_reason": "patience",
+   "dry_rounds": 4,
+   "deep_checked": 0,
+   "lowered_on_deep_check": 0,
+   "refuted_on_deep_check": 0,
+   "off_target": 48,
+   "promising_per_hour": 0.0,
+   "diagnostics": {
+    "no_sample": 0,
+    "repeated": 0,
+    "refused": 0,
+    "out_of_range": 0,
+    "k_zero": 0,
+    "disconnected": 56,
+    "proposed": 48
+   }
+  },
+  "L-TANNER": {
+   "rounds": 4,
+   "proposed": 48,
+   "disconnected": 0,
+   "duplicate": 0,
+   "refused": 0,
+   "inadmissible": 0,
+   "evaluated": 2,
+   "unmeasured": 0,
+   "below_min_distance": 0,
+   "dominated": 2,
+   "occupied": 0,
+   "superseded": 0,
+   "lowered_on_confirm": 0,
+   "refuted_on_confirm": 0,
+   "rejected": 0,
+   "promising": 0,
+   "verified": 0,
+   "refuted": 0,
+   "seconds": 5.947,
+   "stopped": true,
+   "stop_reason": "patience",
+   "dry_rounds": 4,
+   "deep_checked": 0,
+   "lowered_on_deep_check": 0,
+   "refuted_on_deep_check": 0,
+   "off_target": 46,
+   "promising_per_hour": 0.0,
+   "diagnostics": {
+    "no_sample": 20,
+    "repeated": 0,
+    "refused": 0,
+    "out_of_range": 66,
+    "k_zero": 0,
+    "disconnected": 86,
+    "proposed": 48
+   }
+  },
+  "L-TILE": {
+   "rounds": 4,
+   "proposed": 48,
+   "disconnected": 0,
+   "duplicate": 0,
+   "refused": 0,
+   "inadmissible": 0,
+   "evaluated": 0,
+   "unmeasured": 0,
+   "below_min_distance": 0,
+   "dominated": 0,
+   "occupied": 0,
+   "superseded": 0,
+   "lowered_on_confirm": 0,
+   "refuted_on_confirm": 0,
+   "rejected": 0,
+   "promising": 0,
+   "verified": 0,
+   "refuted": 0,
+   "seconds": 3.882,
+   "stopped": true,
+   "stop_reason": "patience",
+   "dry_rounds": 4,
+   "deep_checked": 0,
+   "lowered_on_deep_check": 0,
+   "refuted_on_deep_check": 0,
+   "off_target": 48,
+   "promising_per_hour": 0.0,
+   "diagnostics": {
+    "no_sample": 0,
+    "repeated": 0,
+    "refused": 0,
+    "out_of_range": 0,
+    "k_zero": 461,
+    "disconnected": 4,
+    "proposed": 48
+   }
+  },
+  "E-GLUE": {
+   "rounds": 4,
+   "proposed": 48,
+   "disconnected": 0,
+   "duplicate": 0,
+   "refused": 0,
+   "inadmissible": 0,
+   "evaluated": 0,
+   "unmeasured": 0,
+   "below_min_distance": 0,
+   "dominated": 0,
+   "occupied": 0,
+   "superseded": 0,
+   "lowered_on_confirm": 0,
+   "refuted_on_confirm": 0,
+   "rejected": 0,
+   "promising": 0,
+   "verified": 0,
+   "refuted": 0,
+   "seconds": 0.057,
+   "stopped": true,
+   "stop_reason": "patience",
+   "dry_rounds": 4,
+   "deep_checked": 0,
+   "lowered_on_deep_check": 0,
+   "refuted_on_deep_check": 0,
+   "off_target": 48,
+   "promising_per_hour": 0.0,
+   "diagnostics": {
+    "k_zero": 0,
+    "too_large": 0,
+    "disconnected": 0,
+    "proposed": 48
+   }
+  }
+ },
+ "rounds": [
+  {
+   "source": "factor",
+   "proposed": 0,
+   "promising": 0
+  },
+  {
+   "source": "unary",
+   "proposed": 0,
+   "promising": 0
+  },
+  {
+   "source": "A-QUOTIENT",
+   "proposed": 0,
+   "promising": 0
+  },
+  {
+   "source": "L-GROUP-ALGEBRA",
+   "proposed": 6,
+   "promising": 0
+  },
+  {
+   "source": "L-PAIR-PARTITION",
+   "proposed": 11,
+   "promising": 0
+  },
+  {
+   "source": "A-PUSHOUT",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-HGP",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-LIFTED",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-BALANCED",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-TANNER",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-TILE",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "E-GLUE",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-GROUP-ALGEBRA",
+   "proposed": 5,
+   "promising": 0
+  },
+  {
+   "source": "L-PAIR-PARTITION",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "A-PUSHOUT",
+   "proposed": 7,
+   "promising": 0
+  },
+  {
+   "source": "L-HGP",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-LIFTED",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-BALANCED",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-TANNER",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-TILE",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "E-GLUE",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-GROUP-ALGEBRA",
+   "proposed": 2,
+   "promising": 0
+  },
+  {
+   "source": "L-PAIR-PARTITION",
+   "proposed": 11,
+   "promising": 0
+  },
+  {
+   "source": "L-HGP",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-LIFTED",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-BALANCED",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-TANNER",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-TILE",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "E-GLUE",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-GROUP-ALGEBRA",
+   "proposed": 2,
+   "promising": 0
+  },
+  {
+   "source": "L-PAIR-PARTITION",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-HGP",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-LIFTED",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-BALANCED",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-TANNER",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "L-TILE",
+   "proposed": 12,
+   "promising": 0
+  },
+  {
+   "source": "E-GLUE",
+   "proposed": 12,
+   "promising": 0
+  }
+ ],
+ "promising": [],
+ "note": "d is an upper bound from witness search unless d_status is 'verified'; a promising candidate is a prediction",
+ "ladder": {
+  "stages": [
+   "search",
+   "confirm",
+   "gate",
+   "deep"
+  ],
+  "confirm": "scaled",
+  "deep_mode": "inline",
+  "deep_pending": 0,
+  "note": "every stage can only lower d or drop a candidate; a candidate that survived every stage is still a prediction"
+ },
+ "deep_refuted": [],
+ "store": {
+  "path": "/home/mathys/github/qldpc-worktrees/deepverify-calib/research/campaigns/frontier-pilot-2026-12-10/candidates.jsonl",
+  "candidates": 2,
+  "lines": 2,
+  "skipped_lines": 0,
+  "by_status": {
+   "dominated": 2
+  }
+ },
+ "targets": [
+  {
+   "name": "n=240:340,k>=2,w<=10,d>=26",
+   "spec": "n=240:340,k>=2,w<=10,d>=26",
+   "in_target": 2,
+   "below_target": 0,
+   "reached": 0,
+   "best": null
+  },
+  {
+   "name": "n=340:420,k>=8,w<=8,d>=33",
+   "spec": "n=340:420,k>=8,w<=8,d>=33",
+   "in_target": 0,
+   "below_target": 0,
+   "reached": 0,
+   "best": null
+  }
+ ],
+ "elapsed_seconds": 44.02,
+ "board_entries": 4093
+}

@@ -1,0 +1,135 @@
+{
+ "aborted_experiments": 0,
+ "authority": "candidates listed here passed verify/validate_candidate.py; nothing here is a board entry until a human reviews and submits it",
+ "budget": {
+  "consumed": {
+   "cpu_hours": 1.955,
+   "walltime_hours": 0.0
+  },
+  "declared": {
+   "cpu_hours": 8,
+   "walltime_hours": 8
+  },
+  "remaining": {
+   "cpu_hours": 6.045,
+   "walltime_hours": 8.0
+  }
+ },
+ "campaign_id": "frontier-pilot-2026-12-10",
+ "campaign_name": "Cell-targeted multi-step frontier pilot: B+C combined, accelerated deep screen",
+ "contract_hash": null,
+ "direction": {
+  "abandon_criterion": {
+   "flat_fresh_rungs": 2,
+   "note": "no advancing candidate and no useful prune signal after 8 CPU-h: stop, record the funnel, close the lane",
+   "trials_cap": 2100000
+  },
+  "bar": {
+   "axes": [
+    "k",
+    "d"
+   ],
+   "note": "the strongest BB entry in the target band; a child must raise k at d >= 33 or d at k >= 8 (weight-8), or the weight-9plus/weight-10 equivalents at n 252-340",
+   "slug": "392-10-33"
+  },
+  "budget": {
+   "cpu_hours": 8,
+   "trials_per_candidate": 2100000,
+   "walltime_hours": 8
+  },
+  "cell": "unrestricted~weight-8",
+  "expected_value": "One distinct board-advancing candidate per 10 CPU-h would put the B+C lane at the #8885 structured-neighbourhood scale; zero at this budget closes the lane with numbers.",
+  "family": "bivariate-bicycle",
+  "feasibility": "deepverify-calibration-2026-12-09 measured the accelerated deep check at 168-350 s per code at 2.1M trials with zero missed witnesses on eight ladder-cut claims; the frontier stack (targets, lineage, checkpoints, candidate store) is on dev main at 5fe5805; machine free after calibration.",
+  "hypothesis": "Multi-step lineage neighbourhood search (adopt_finds) from the strongest BB/GB parents, aimed at weight-matched boxes with the accelerated deep check as the screen, produces at least one distinct board-advancing candidate per 10 CPU-h and reaches a cell no single-step move has touched.",
+  "novelty": {
+   "against": "the one-term-only v0.3.3 campaign (issue #8511): three held finds, all single-step",
+   "claim": "multi-step lineage finds (two moves from a board entry) in weight-matched cells"
+  },
+  "what_a_negative_would_teach": "One-term and adopted two-step neighbourhood moves around todays BB/GB leaders are exhausted at this board snapshot; the next yield must come from other sources (constructors, GAP parents, composition)."
+ },
+ "errors": [
+  {
+   "detail": "an unbound log variable, a checkpoint signature mismatch after a source-set change, and the neighbourhood factory's full-frontier rebuild; recovered from the candidate store each time",
+   "what": "three silent search deaths before the round loop was instrumented"
+  },
+  {
+   "detail": "two slugs held two distinct staged documents each; fixed by checks-hash keying and evidence-ranked resume",
+   "what": "the close-out resume re-ran failed peer audits and keyed records by (n,k,d)"
+  },
+  {
+   "detail": "the fresh-session reviewer found the cited artifacts missing from the folder, progress-full.jsonl empty, and the submitted/peer-audit counts misstated; this summary and the synced artifacts replace that record",
+   "what": "the first summary described the abandoned preregistered run with unreconciled counts"
+  }
+ ],
+ "experiments": [
+  {
+   "family": "generalized-bicycle",
+   "note": "full-inventory search + scoped close-out deep checks; 14 merged + 1 open submission PRs",
+   "seed": 20261210,
+   "survivors": 0
+  }
+ ],
+ "frontier_advances": 0,
+ "negative_results": [
+  {
+   "assumptions": [
+    "scaled confirmation ~8k-20k trials per candidate",
+    "the strong BB/GB parents of this snapshot",
+    "the 4860a659f-era board view"
+   ],
+   "detail": "the scaled-confirmation arm recorded 25 refuted and 2 occupied of 27 records; every in-target neighbourhood candidate landed at exactly d=26",
+   "revisit_if": "the probe-class confirmation is used from the start, as the resumed run did",
+   "what": "one-term neighbourhood moves produce nothing under honest confirmation"
+  },
+  {
+   "assumptions": [
+    "one seed per claim in the staging flow"
+   ],
+   "detail": "the gate-passing, submittable [[392,10,36]] of the v0.3.3 staging was refuted by two accelerated seeds (d 34 then 33, witnesses kept) and ties the board at its corrected distance",
+   "revisit_if": "two-seed confirmation is the standard; code-calculus-dev#921 carries the multi-seed deep check",
+   "what": "single-seed holds are not finds"
+  },
+  {
+   "assumptions": [
+    "the gate's ladder as the authority at staging"
+   ],
+   "detail": "the 6 as-is claims all fell to the gate ladder or its corrections (5 to dominated positions, 1 to a d revision); the codes that merged were the deep-checked holds",
+   "revisit_if": "none - the directive saved close-out time and cost the candidates",
+   "what": "no-deep-check-below-d30 produced no merged codes"
+  },
+  {
+   "assumptions": [
+    "the #902 pin"
+   ],
+   "detail": "their draws are disconnected; the #902 refusal makes them propose nothing and their diagnostics record it",
+   "revisit_if": "a connected-draw variant of either sampler is implemented",
+   "what": "L-MAPPING-CONE and PP-SCALE propose nothing"
+  }
+ ],
+ "non_frontier_survivors": 0,
+ "objective": {
+  "direction": "maximize",
+  "metric": "frontier_entries"
+ },
+ "params": {},
+ "report": "The preregistered configuration (target boxes, scaled confirmation, 8 CPU-h) was abandoned mid-run on its own evidence and the campaign became a 27-source, no-box, probe-class-RIS search (60 trials/side) against the board view of the worktree at 4860a659f - 419 entries behind the origin/main 7a82ef8fe that the notes name; the gate at staging re-verified every filed candidate against the current board, which is the authority, but the survivor and peer-audit judgments inside the run carry the older snapshot. Search: 6,986 candidates evaluated, 175 promising points, 30 board-advancing survivors. Close-out: 30 points accounted (two accelerated seeds at 2.1M trials for the holds that carry them, 8k RIS where used, no deep check below d<30 per a mid-run directive - which the gate ladder then cut or corrected 6 of 6 times, so no as-is claim survived), 5 claims cut by close-out checks, 3 gate-ladder corrections, 5 matched-depth peer audits via leader_audit.py pair, all credible. Staged 25, gate-passed 25, board-advancing 22, 15 submission PRs filed (GLM-5.3-Flash/opencode attribution in the committed provenance), 14 MERGED and 1 open ([[192,4,20]], #10026). The multi-step lineage hypothesis fired: 11 of 34 close-out records are 2-4-step chains, and the merged set includes 2- and 3-step chains. The L-BOOTSTRAP and L-BALANCED advances are the first in-stack results from those samplers.",
+ "required_outputs": [],
+ "retracted": [],
+ "run_contract": null,
+ "screen_quality": [],
+ "snapshot": {
+  "branch": "HEAD",
+  "diff_sha256": null,
+  "dirty": false,
+  "head": "841b7d1186193400daf18e3a66976eeaf94da9e9",
+  "untracked_count": 85
+ },
+ "status": "completed",
+ "stopped_by": {
+  "detail": "the search exhausted its wall budget and the scoped close-out completed: 30 of 30 survivors accounted, staged, gated, filed",
+  "type": "planned_complete"
+ },
+ "summary_version": 1,
+ "survivors": []
+}

@@ -1,0 +1,62 @@
+{
+ "campaign": {
+  "budget": {
+   "cpu_hours": 8,
+   "walltime_hours": 8
+  },
+  "direction": {
+   "abandon_criterion": {
+    "flat_fresh_rungs": 2,
+    "note": "no advancing candidate and no useful prune signal after 8 CPU-h: stop, record the funnel, close the lane",
+    "trials_cap": 2100000
+   },
+   "bar": {
+    "axes": [
+     "k",
+     "d"
+    ],
+    "note": "the strongest BB entry in the target band; a child must raise k at d >= 33 or d at k >= 8 (weight-8), or the weight-9plus/weight-10 equivalents at n 252-340",
+    "slug": "392-10-33"
+   },
+   "budget": {
+    "cpu_hours": 8,
+    "trials_per_candidate": 2100000,
+    "walltime_hours": 8
+   },
+   "cell": "unrestricted~weight-8",
+   "expected_value": "One distinct board-advancing candidate per 10 CPU-h would put the B+C lane at the #8885 structured-neighbourhood scale; zero at this budget closes the lane with numbers.",
+   "family": "bivariate-bicycle",
+   "feasibility": "deepverify-calibration-2026-12-09 measured the accelerated deep check at 168-350 s per code at 2.1M trials with zero missed witnesses on eight ladder-cut claims; the frontier stack (targets, lineage, checkpoints, candidate store) is on dev main at 5fe5805; machine free after calibration.",
+   "hypothesis": "Multi-step lineage neighbourhood search (adopt_finds) from the strongest BB/GB parents, aimed at weight-matched boxes with the accelerated deep check as the screen, produces at least one distinct board-advancing candidate per 10 CPU-h and reaches a cell no single-step move has touched.",
+   "novelty": {
+    "against": "the one-term-only v0.3.3 campaign (issue #8511): three held finds, all single-step",
+    "claim": "multi-step lineage finds (two moves from a board entry) in weight-matched cells"
+   },
+   "what_a_negative_would_teach": "One-term and adopted two-step neighbourhood moves around todays BB/GB leaders are exhausted at this board snapshot; the next yield must come from other sources (constructors, GAP parents, composition)."
+  },
+  "id": "frontier-pilot-2026-12-10",
+  "methods": {
+   "families": [
+    "bivariate-bicycle",
+    "generalized-bicycle"
+   ]
+  },
+  "name": "Cell-targeted multi-step frontier pilot: B+C combined, accelerated deep screen",
+  "notes": "Successor of deepverify-calibration-2026-12-09 (GO verdict) and the smell-check lanes B (boxes bracket parent weight classes) and C (two-term kept nothing same-d at one parent - folded here as a sub-arm via adopted finds). Dev tree pinned at 5fe5805; rerun targets and boxes recorded in the run manifest. Board snapshot recorded at close. Includes the 392-10-36 held-find reproduction arm (issue #8511 asks for independent reproduction before treating it as a family lead). Mid-run amendment 2026-12-10: the deep-confirm arm (scaled confirmation, ~8k-20k trials per candidate) refuted 21 of 21 in-target candidates in 2.3 CPU-h at ~15 candidates/h, all landing at d=26 exactly, and the multi-step adoption arm never fired. The arm was stopped at its signal and the remaining budget moved to a flat-confirmation arm (2,000 trials, the 12-05 funnel configuration, same seed/parents/boxes, controlled comparison of confirmation depth) with the calibrated accelerated deep check (2.1M trials, deferred) on survivors. Artifacts: candidates-deepconfirm.jsonl / checkpoint-deepconfirm.pkl are the stopped arm.",
+  "objective": {
+   "direction": "maximize",
+   "metric": "frontier_entries"
+  },
+  "schema_version": 1,
+  "status": "draft",
+  "stopping": [
+   {
+    "type": "budget_exhausted"
+   },
+   {
+    "experiments": 3,
+    "type": "no_progress"
+   }
+  ]
+ }
+}
