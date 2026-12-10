@@ -1,38 +1,37 @@
 {
- "d": 6,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[248,98,6]] all-ones amplifier on 15-7-3-b",
- "sides": {
-  "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "d": 6,
+  "d_exact": true,
+  "encoding": "selector",
+  "logical_classes": 98,
+  "name": "[[248,98,6]] all-ones amplifier on 15-7-3-b",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no logical < 6 exists",
+      "secs": 4.7,
+      "status": "UNSAT",
+      "value": 6
+    },
+    "Z": {
+      "exact": true,
+      "note": "no logical < 6 exists",
+      "secs": 2.6,
+      "status": "UNSAT",
+      "value": 6
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 6
   },
-  "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 120,
+  "verification": {
+    "checker": "drat-trim sha256:b2bf5149abd57945",
+    "cnf_sha256": "X=6a67d613b6b8988f16b7c2380221cd72fec20a679ae2f30aa9ca1e7b91688f61;Z=7956971d1d2f8d611a0e28f4d10c4d6968a6e5afc5bb434205ac86073ffaa9cb",
+    "level": "proof_log",
+    "note": "pure-CNF re-encoding refuted by kissat 4.0.4 and checked by drat-trim; the XOR path agrees. Confirms the CNF is unsatisfiable, not that it asks the distance question",
+    "replay": {
+      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+      "emit": "python verify/replay_proofs.py 248-98-6",
+      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 6
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "fc8f0ee981cd7a0a67b312fa7d610e549d3fab7d8d7c741b9291df2f0a596cff",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
- }
 }
