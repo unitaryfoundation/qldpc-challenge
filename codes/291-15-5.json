@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[291,15,5]] multi-band dense-packed code",
  "code_type": "CSS",
  "n": 291,
@@ -2758,5 +2758,41 @@
   ],
   "interaction_radius": 1.4142135623730951,
   "layers": 1
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 5,
+    "confidence": "upper_bound",
+    "witness": [
+     5,
+     7,
+     1876,
+     1887,
+     1901
+    ]
+   },
+   "Z": {
+    "value": 5,
+    "confidence": "upper_bound",
+    "witness": [
+     3,
+     6,
+     8,
+     11,
+     2916
+    ]
+   }
+  },
+  "rounds": 5,
+  "stim_version": "1.16.0",
+  "notes": "1flag Chao-Reichardt CSS schedule (212 flag qubits); exact d_circ=5 certified on both X (14.9s, 35,681,506 nodes) and Z (13.1s, 33,171,302 nodes) with exact-dcirc v1.2",
+  "contributed_by": {
+   "by": [
+    "@daanish-ashraf"
+   ],
+   "date": "2026-12-09",
+   "method": "1flag Chao-Reichardt CSS schedule verified with exact-dcirc v1.2 under stim 1.16.0"
+  }
  }
 }
