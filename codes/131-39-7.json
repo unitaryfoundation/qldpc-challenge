@@ -1368,37 +1368,37 @@
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     75782,
-     75788,
-     75794,
-     75798,
-     75855,
-     75856,
-     75864
+     72706,
+     72712,
+     72718,
+     72722,
+     72779,
+     72780,
+     72788
     ]
    },
    "Z": {
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     75782,
-     75788,
-     75794,
-     75798,
-     75855,
-     75856,
-     75864
+     72706,
+     72712,
+     72718,
+     72722,
+     72779,
+     72780,
+     72788
     ]
    }
   },
   "rounds": 7,
   "stim_version": "1.16.0",
-  "notes": "Shared konig-bell-5f-opt(P=15) extraction circuit identical in memory_x.stim and memory_z.stim (15.86 layers/round, 113 total layers over 7 rounds, 775 qubits; replaces 70 layers/round, 959 qubits at d_circ=7/7); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared SAT-scheduled sat-cat-uncomp(T=10,P=11) extraction circuit identical in memory_x.stim and memory_z.stim (11.71 layers/round, 84 total layers over 7 rounds, 499 qubits; replaces 15.86 layers/round, 775 qubits at d_circ=7/7); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-10",
+   "date": "2026-12-11",
    "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
