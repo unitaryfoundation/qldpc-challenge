@@ -137,12 +137,6 @@ Both must exit 0. In a fork, add `upstream` first:
 4. Note present at `notes/<slug>.md` (or deliberately omitted).
 5. `certs/<slug>.json` with the trivial lower bound d >= 2 is minted by `submit` for a d > 1 entry and travels with the PR (`--no-trivial-cert` skips it; `python research/certs/trivial_bound.py --only-missing` fills gaps later).
 
-## Citing the challenge in notes and PR bodies
-
-Name it "QEC Challenge" and cite it as `README.md` ("Citing") and `CITATION.cff`
-say: pin a commit, cite a code by its `codes/<slug>.json` path, and invent no
-paper, DOI or version. Refer to a code in prose by its slug and [[n,k,d]].
-
 ## Anti-patterns (do not do)
 
 - Do not write your own distance/quality check; use the gate.

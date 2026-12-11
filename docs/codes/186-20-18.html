@@ -55,6 +55,17 @@
 (3,12): 3720
 (3,13): 930</div></details>
 </section>
+<section class=blk><h3>Circuit tier</h3>
+<div class=kv style="color:var(--mut)">syndrome-extraction memory circuits committed under <a href="https://github.com/unitaryfoundation/qldpc-challenge/blob/main/circuits/186-20-18">circuits/186-20-18/</a> &middot; canonical noise recipe, 18 rounds, stim 1.16.0</div>
+<div class=kv style="color:var(--mut)">circuit contributed by <a href="https://github.com/FarLab">@FarLab</a> &middot; Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py &middot; 2026-12-08</div>
+<div class=kv title="schedule of the committed memory circuits, computed at build time and never ranked: qubits is every qubit the circuit addresses (data, ancilla, and flag), layers is the number of TICK-delimited parallel gate layers in the whole memory experiment, layers per round divides the layers between the data preparation and the final readout by the rounds, 2q layers and 2q gates per round are the two-qubit-gate layers and gates of one extraction round, 2q gates per layer is their mean over the two-qubit layers (the parallelism), and qubit-layers is qubits times layers, a spacetime volume"><b>schedule</b> <span class=claimed>(computed from the committed circuits; displayed, never ranked)</span></div><table class="lerpts sched"><thead><tr><th>basis</th><th>qubits</th><th>layers</th><th>layers / round</th><th>2q layers / round</th><th>2q gates / round</th><th>2q gates / layer</th><th>qubit-layers</th></tr></thead><tbody><tr><td>X, Z</td><td class=num>558</td><td class=num>236</td><td class=num>13</td><td class=num>11</td><td class=num>2,046</td><td class=num>186.0</td><td class=num>131,688</td></tr></tbody></table>
+<div class=kv><b>d_circ</b> &le; 18 <span class=claimed>(min over bases; penalty-only, each basis clamped to the distance of the logical it protects, so the min is &le; d)</span> &middot; 13 layers per round <span class=claimed>(the deeper basis; computed, never ranked)</span></div>
+<div class=kv><b>d_circ^X</b> 18 &middot; fault-set witness of 18 mechanisms (claimed upper_bound)</div>
+<details><summary>witness fault set (mechanism indices in the DEM derived from the committed .stim, 18)</summary><div class=wit>[245157, 245159, 245168, 245179, 245187, 245192, 245204, 245232, 245237, 245254, 245261, 245265, 245272, 245275, 245280, 245300, 245306, 245315]</div></details>
+<div class=kv><b>d_circ^Z</b> 18 &middot; fault-set witness of 18 mechanisms (claimed upper_bound)</div>
+<details><summary>witness fault set (mechanism indices in the DEM derived from the committed .stim, 18)</summary><div class=wit>[245157, 245160, 245169, 245179, 245183, 245191, 245196, 245219, 245227, 245237, 245241, 245244, 245251, 245258, 245277, 245300, 245324, 245330]</div></details>
+<div class=kv style="color:var(--mut)">no measured logical error rate yet; d_circ is a floor, and the measured tier records the prefactor it cannot see</div>
+</section>
 <section class=blk><h3>Construction &amp; provenance</h3>
 <div class=kv><b>authors</b> Lee, Gideon</div>
 <div class=kv><b>provenance</b> literature baseline</div>
