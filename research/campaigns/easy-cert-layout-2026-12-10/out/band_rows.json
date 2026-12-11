@@ -1,0 +1,233 @@
+[
+ {
+  "slug": "80-44-5-b",
+  "n": 80,
+  "k": 44,
+  "d": 5,
+  "w": 16,
+  "band": "A",
+  "position": 17,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "90-40-6",
+  "n": 90,
+  "k": 40,
+  "d": 6,
+  "w": 10,
+  "band": "A",
+  "position": 19,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "107-33-7",
+  "n": 107,
+  "k": 33,
+  "d": 7,
+  "w": 26,
+  "band": "A",
+  "position": 20,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "252-84-12",
+  "n": 252,
+  "k": 84,
+  "d": 12,
+  "w": 12,
+  "band": "A",
+  "position": 24,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "270-90-10",
+  "n": 270,
+  "k": 90,
+  "d": 10,
+  "w": 10,
+  "band": "A",
+  "position": 25,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "276-92-10",
+  "n": 276,
+  "k": 92,
+  "d": 10,
+  "w": 10,
+  "band": "A",
+  "position": 26,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "252-84-10",
+  "n": 252,
+  "k": 84,
+  "d": 10,
+  "w": 10,
+  "band": "A",
+  "position": 30,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "176-92-7",
+  "n": 176,
+  "k": 92,
+  "d": 7,
+  "w": 16,
+  "band": "A",
+  "position": 31,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "220-92-8",
+  "n": 220,
+  "k": 92,
+  "d": 8,
+  "w": 10,
+  "band": "A",
+  "position": 33,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "224-112-7",
+  "n": 224,
+  "k": 112,
+  "d": 7,
+  "w": 14,
+  "band": "A",
+  "position": 34,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "112-18-10",
+  "n": 112,
+  "k": 18,
+  "d": 10,
+  "w": 8,
+  "band": "A",
+  "position": 36,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "120-20-10",
+  "n": 120,
+  "k": 20,
+  "d": 10,
+  "w": 8,
+  "band": "A",
+  "position": 37,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "170-72-8",
+  "n": 170,
+  "k": 72,
+  "d": 8,
+  "w": 10,
+  "band": "A",
+  "position": 38,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "144-36-12",
+  "n": 144,
+  "k": 36,
+  "d": 12,
+  "w": 12,
+  "band": "A",
+  "position": 44,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "208-52-10",
+  "n": 208,
+  "k": 52,
+  "d": 10,
+  "w": 9,
+  "band": "A",
+  "position": 45,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "204-68-10",
+  "n": 204,
+  "k": 68,
+  "d": 10,
+  "w": 12,
+  "band": "A",
+  "position": 47,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "154-44-10",
+  "n": 154,
+  "k": 44,
+  "d": 10,
+  "w": 10,
+  "band": "A",
+  "position": 48,
+  "record": true,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "204-72-6",
+  "n": 204,
+  "k": 72,
+  "d": 6,
+  "w": 17,
+  "band": "A",
+  "position": 687,
+  "record": false,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "218-84-6",
+  "n": 218,
+  "k": 84,
+  "d": 6,
+  "w": 18,
+  "band": "A",
+  "position": 688,
+  "record": false,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "248-98-6",
+  "n": 248,
+  "k": 98,
+  "d": 6,
+  "w": 20,
+  "band": "A",
+  "position": 689,
+  "record": false,
+  "bound_source": "trivial"
+ },
+ {
+  "slug": "221-68-6",
+  "n": 221,
+  "k": 68,
+  "d": 6,
+  "w": 11,
+  "band": "A",
+  "position": 690,
+  "record": false,
+  "bound_source": "trivial"
+ }
+]

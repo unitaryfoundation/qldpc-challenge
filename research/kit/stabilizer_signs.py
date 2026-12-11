@@ -95,11 +95,10 @@ def zero_label_relations(gens, n):
     row i the characteristic vector of one independent zero-label combination.
     """
     m = len(gens)
-    labels = np.array(
-        [_bits(x, n) + _bits(z, n) for x, z in gens], dtype=np.int8)
+    labels = np.array([_bits(x, n) + _bits(z, n) for x, z in gens], dtype=np.int8)
     coeff = np.eye(m, dtype=np.int8)
     work, r = gf2_rref(np.hstack([labels, coeff]), ncols=2 * n)
-    relations = work[r:, 2 * n:].copy()
+    relations = work[r:, 2 * n :].copy()
     return relations, r
 
 
@@ -138,7 +137,7 @@ def minus_i_relations(gens, n):
 
 
 def sign_fix(gens, n):
-    """Does a sign assignment on this label space avoid -I?  Which one?
+    """Find a sign assignment on this label space that avoids -I, if one exists.
 
     Returns (fixable, negate) where negate is a sorted list of generator
     indices whose stored sign must flip. The system is
@@ -220,9 +219,12 @@ def main(argv):
     else:
         for r in results:
             if r["verdict"] != "ok":
-                print(f"{r['name']}: {r['verdict']} "
-                      f"({len(r['minus_i_relations'])} relations; "
-                      f"fixable={r.get('fixable')})", flush=True)
+                print(
+                    f"{r['name']}: {r['verdict']} "
+                    f"({len(r['minus_i_relations'])} relations; "
+                    f"fixable={r.get('fixable')})",
+                    flush=True,
+                )
         print(f"{len(results)} stabilizer docs screened, {len(flagged)} flagged")
     return 1 if flagged else 0
 
