@@ -3985,56 +3985,56 @@
  },
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 14,
-    "confidence": "upper_bound",
-    "witness": [
-     53183,
-     53188,
-     53199,
-     53211,
-     53419,
-     53422,
-     53586,
-     53624,
-     53865,
-     53875,
-     54071,
-     54112,
-     54124,
-     54264
-    ]
-   },
    "X": {
     "value": 14,
     "confidence": "upper_bound",
     "witness": [
-     19640,
-     19662,
-     28606,
-     28616,
-     28913,
-     29124,
-     29414,
-     29459,
-     29703,
-     29706,
-     29915,
-     30355,
-     30539,
-     30761
+     293826,
+     293827,
+     293838,
+     293848,
+     293854,
+     293888,
+     293897,
+     293905,
+     293906,
+     293909,
+     293912,
+     293926,
+     293929,
+     293930
+    ]
+   },
+   "Z": {
+    "value": 14,
+    "confidence": "upper_bound",
+    "witness": [
+     293717,
+     293721,
+     293723,
+     293732,
+     293782,
+     293783,
+     293811,
+     293821,
+     293858,
+     293861,
+     293894,
+     293900,
+     293904,
+     293936
     ]
    }
   },
   "rounds": 14,
   "stim_version": "1.16.0",
-  "notes": "SAT-scheduled interleaved X+Z extraction with 3-flag-coil co-scheduled into idle ancilla slots (17 CX layers, 19.1 TICKs/round, 1295 qubits total; raises d_circ from 8/9 to full 14/14); confirmed by RIS and Sisyphus on the derived DEM.",
+  "notes": "Shared SAT-scheduled sat-ghz3-uncomp(T=13,P=17) extraction circuit identical in memory_x.stim and memory_z.stim (17 layers/round, 240 total layers over 14 rounds, 1295 qubits; replaces 19 layers/round, 1295 qubits at d_circ=14/14); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-07",
-   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-11",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
