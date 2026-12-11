@@ -1,0 +1,22 @@
+{
+  "name": "[[140,20,10]] weight-six signed reflection lift",
+  "d": 10,
+  "d_lower": 10,
+  "d_exact": true,
+  "encoding": "binary symplectic stabilizer with one occupation bit per physical site",
+  "solver": "CaDiCaL 1.9.5 with complete minimum-Pauli prefix cover and DRAT-trim 2e3b2dc",
+  "sides": {
+    "P": {
+      "value": 10,
+      "exact": true,
+      "proved_min": 10,
+      "status": "UNSAT",
+      "note": "No nontrivial logical Pauli of site weight at most nine. An explicit witness has weight ten."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "9bc7854fd6cfe55840eefd4848c945943c047370e735c4e7977a6ac650e7fc1c",
+    "note": "Solver-level exact lower bound: exhaustive minimum-Pauli prefix cover plus CaDiCaL 1.9.5 residual CNF refuted and replayed with drat-trim (Pauli weight, Y counted once)."
+  }
+}

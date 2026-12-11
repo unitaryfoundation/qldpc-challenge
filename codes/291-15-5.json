@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[291,15,5]] multi-band dense-packed code",
  "code_type": "CSS",
  "n": 291,
@@ -2758,5 +2758,41 @@
   ],
   "interaction_radius": 1.4142135623730951,
   "layers": 1
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 5,
+    "confidence": "upper_bound",
+    "witness": [
+     35017,
+     35018,
+     35022,
+     35024,
+     35028
+    ]
+   },
+   "Z": {
+    "value": 5,
+    "confidence": "upper_bound",
+    "witness": [
+     35020,
+     35021,
+     35027,
+     35034,
+     35041
+    ]
+   }
+  },
+  "rounds": 5,
+  "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled sat-cat-uncomp(T=6,P=6) extraction circuit identical in memory_x.stim and memory_z.stim (6.60 layers/round, 35 total layers over 5 rounds, 779 qubits; replaces 16 layers/round, 779 qubits at d_circ=5/5); full X and Z stabilizer difference detectors and all flag detectors.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-10",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
+  }
  }
 }

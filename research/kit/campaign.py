@@ -35,10 +35,14 @@ import copy
 import hashlib
 import json
 import os
+import shutil
 import string
 import subprocess
+import tempfile
 import time
 from datetime import datetime, timezone
+
+import numpy as np
 
 try:
     import jsonschema
@@ -135,6 +139,93 @@ def repo_snapshot(root=_ROOT):
         "diff_sha256": hashlib.sha256(diff.encode()).hexdigest() if diff else None,
         "untracked_count": len([x for x in untracked.splitlines() if x]),
     }
+
+
+def board_tree(root=_ROOT):
+    """Return the git tree id of ``codes/`` as it is on disk under ``root``, or None.
+
+    This is the board a run actually reads: every novelty, domination and
+    peer-audit judgment a driver makes loads ``codes/`` from the working tree,
+    not from whichever commit the notes later name. Hashing that view as a git
+    tree (through a throwaway index, so the checkout's own index is untouched)
+    makes it directly comparable with ``git rev-parse <commit>:codes``: equal
+    ids mean the same board, entry for entry, and an edited or untracked entry
+    makes them differ (issue #10055).
+    """
+    head = _git(root, "rev-parse", "HEAD")
+    if head is None:
+        return None
+    fd, index = tempfile.mkstemp(prefix="board-index-")
+    os.close(fd)
+    # A copy of the checkout's own index keeps git's stat cache, so only the
+    # entries edited since the last `git add` are rehashed; without one (a
+    # fresh clone), the codes/ tree of HEAD is the starting point.
+    own = _git(root, "rev-parse", "--path-format=absolute", "--git-path", "index")
+    try:
+        shutil.copyfile(own, index)
+        steps = ()
+    except (OSError, TypeError):
+        os.unlink(index)  # git wants to create the index itself
+        steps = (("read-tree", "--prefix=codes/", f"{head}:codes"),)
+    env = dict(os.environ, GIT_INDEX_FILE=index)
+    try:
+        for args in steps + (("add", "-A", "--", "codes"), ("write-tree", "--prefix=codes/")):
+            out = subprocess.run(
+                ("git", "-C", root) + args, capture_output=True, text=True, env=env, timeout=300, check=False
+            )
+            if out.returncode:
+                return None
+        return out.stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):  # pragma: no cover
+        return None
+    finally:
+        if os.path.exists(index):
+            os.unlink(index)
+
+
+def commit_board_tree(commit, root=_ROOT):
+    """Return the git tree id of ``codes/`` at ``commit``, or None when git cannot resolve it."""
+    return _git(root, "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}:codes")
+
+
+def board_snapshot(root=_ROOT):
+    """Identify the board (``codes/``) a run reads, for the summary and the manifest.
+
+    ``codes_tree`` is :func:`board_tree`; ``head`` the commit checked out;
+    ``matches_head`` whether the on-disk board is exactly ``head``'s. When it
+    is not, no commit names the board this run judged against, and a note that
+    asserts one is wrong (the frontier-pilot campaign judged against a board
+    419 entries behind the commit its notes named). :func:`board_claim_problems`
+    is the check.
+    """
+    head = _git(root, "rev-parse", "HEAD")
+    tree = board_tree(root) if head else None
+    return {
+        "head": head,
+        "codes_tree": tree,
+        "matches_head": (tree is not None and tree == commit_board_tree(head, root)) if head else None,
+    }
+
+
+def board_claim_problems(board, commit, *, root=_ROOT):
+    """Return why ``commit`` is not the board recorded in ``board``, empty when it is.
+
+    ``board`` is a :func:`board_snapshot` record (or just its ``codes_tree``).
+    The comparison is on the ``codes/`` tree, not the commit id: a claim of any
+    commit whose board is byte-identical to the one the run read is true.
+    """
+    tree = board.get("codes_tree") if isinstance(board, dict) else board
+    if not tree:
+        return ["no board tree was recorded for this run"]
+    claimed = commit_board_tree(commit, root)
+    if claimed is None:
+        return [f"board commit {str(commit)[:12]} is not in this checkout's history (fetch it to check the claim)"]
+    if claimed != tree:
+        return [
+            f"board commit {str(commit)[:12]} has codes/ tree {claimed[:12]}, but the run read codes/ tree "
+            f"{tree[:12]}: the judgments were made against a different board than the one claimed"
+        ]
+    return []
 
 
 def _git_bytes(root, *args):
@@ -727,6 +818,10 @@ class Ledger:
         # campaign file asked for.
         self.params = dict(params or {})
         self.snapshot = repo_snapshot()
+        # The board the run's judgments read, as a codes/ tree id, so a note
+        # or a discovery block that names a board commit can be checked
+        # against what was actually read (issue #10055).
+        self.snapshot["board"] = board_snapshot()
         self.started_at = datetime.now(timezone.utc).isoformat()
         self.log_excerpts = []
         self.spent = dict.fromkeys(BUDGET_FIELDS, 0)
@@ -1305,8 +1400,21 @@ class Ledger:
     record_restate = restate_survivor
 
     def record_discovery(self, block):
-        """Attach the ``discovery`` block (:func:`discovery_block`) to this campaign's summary."""
-        self.discovery = validate_discovery(dict(block))
+        """Attach the ``discovery`` block (:func:`discovery_block`) to this campaign's summary.
+
+        The block's ``board_commit`` is the board the campaign says it worked
+        from; it is refused when its ``codes/`` differs from the board this
+        run reads, because every survivor, novelty and peer-audit judgment the
+        run makes is against the latter (issue #10055). Run from a checkout of
+        the board you mean to claim, or claim the board you are on.
+        """
+        block = validate_discovery(dict(block))
+        board = (self.snapshot or {}).get("board") or {}
+        if board.get("codes_tree"):
+            problems = board_claim_problems(board, block["board_commit"])
+            if problems:
+                raise CampaignError("record_discovery: " + "; ".join(problems))
+        self.discovery = block
         return self.discovery
 
     def record_negative(self, what, detail, *, assumptions=None, revisit_if=None, family=None, params=None):
@@ -1793,3 +1901,66 @@ def write_summary(summary, path, *, validate=True):
         json.dump(summary, f, indent=1, sort_keys=True)
         f.write("\n")
     return path
+
+
+def _json_default(obj):
+    """Coerce the sweep's numpy values so a point table never loses a row.
+
+    numpy scalars become their Python value, arrays become lists; anything
+    else falls back to str, which is honest about being a rendering and
+    keeps the write from dying on the row that mattered.
+    """
+    if isinstance(obj, np.integer):
+        return int(obj)
+    if isinstance(obj, np.floating):
+        return float(obj)
+    if isinstance(obj, np.bool_):
+        return bool(obj)
+    if isinstance(obj, np.ndarray):
+        return obj.tolist()
+    return str(obj)
+
+
+def write_points(path, rows, *, params=None):
+    """Persist a sweep's full evaluated-point table as JSONL beside the journal.
+
+    A two-pass campaign ranks the second pass over the first pass's points, so
+    the full table has to outlive the first pass's process; writing only the
+    top records forces pass two to copy the enumeration loop (seen in a
+    layer-code campaign whose second pass duplicated ~40 lines to re-rank a
+    different point set). The table lives under ``research/candidates/`` next
+    to the journal: gitignored working output, never citable, but enough for
+    the campaign's own passes to compose.
+
+    The first line is a header ``{"record_type": "points", "count": N,
+    "params": {...}}``; each following line is one evaluated point.
+    ``params`` should carry whatever identifies the sweep (family, depth,
+    seeds) so a later pass can tell which table it is reading. numpy scalars
+    and arrays are coerced; non-serializable values are rendered with ``str``.
+    """
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    rows = list(rows)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        header = {"record_type": "points", "count": len(rows)}
+        if params is not None:
+            header["params"] = params
+        f.write(json.dumps(header, default=_json_default, sort_keys=True) + "\n")
+        for row in rows:
+            f.write(json.dumps(row, default=_json_default, sort_keys=True) + "\n")
+    return path
+
+
+def read_points(path):
+    """Read back a table written by :func:`write_points`; returns (params, rows)."""
+    params, rows = {}, []
+    with open(path, encoding="utf-8") as f:
+        for i, line in enumerate(f):
+            line = line.strip()
+            if not line:
+                continue
+            obj = json.loads(line)
+            if i == 0 and obj.get("record_type") == "points":
+                params = obj.get("params") or {}
+                continue
+            rows.append(obj)
+    return params, rows
