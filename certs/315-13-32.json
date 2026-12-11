@@ -1,8 +1,8 @@
 {
- "d": 35,
+ "d": 32,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[315,13,35]]",
+ "name": "[[315,13,32]]",
  "sides": {
   "P": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 35
+   "value": 32
   }
  },
  "solver": "linear algebra (weight-one logical check)",
