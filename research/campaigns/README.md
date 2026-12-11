@@ -192,8 +192,10 @@ what the prose allowed.
 ## Ending one
 
 A campaign owes its ledger and its negative results whether or not it found
-anything. Zero submissions is a complete, reportable outcome, and the closed
-family is the finding. `summary.json` is the machine-readable half;
+anything: write them, and report them to the person who ran it. Zero submissions
+is a complete, reportable outcome. Writing is not committing: these are local
+files, and `../../AGENTS.md` ("A campaign commits nothing by default") says what
+may go further. `summary.json` is the machine-readable half;
 `TEMPLATE_report.md` is the human half. A committed `summary.json` is what
 `./qldpc recent` lists under campaign summaries (status, experiments,
 survivors, frontier advances, negative results, families), and
@@ -317,8 +319,8 @@ closes a campaign with `RETRO.md`: what happened, and suggested improvements to
 this repository and to the code calculus. It is a folder with a `SKILL.md` and a
 standard-library script, so any agent harness, or a person, can follow it. The
 script tracks the campaigns it `start`ed, in each one's `review.json`; `check`
-fails while one that ended has no valid review. A committed `review.json`
-therefore needs its `RETRO.md` in the same change.
+fails while one that ended has no valid review. Both files stay local. If a human
+asks for `review.json` to be committed, its `RETRO.md` goes in the same change.
 
 ## The run manifest
 
@@ -366,9 +368,9 @@ nobody can connect to an assertion is weight without evidence.
 
 ### When a manifest is required
 
-Any campaign whose numbers appear in `notes/` or `fieldnotes/` commits its
-manifest beside the note, and the note cites it. A campaign that submits
-nothing does not need one.
+Every campaign writes one; none is committed by default. A note or fieldnote
+states the numbers, depth and seeds it rests on in its own text. Commit a
+manifest, and cite it, only when a human asks for that.
 
 ## Code-discovery campaigns: the discovery block
 
@@ -428,9 +430,10 @@ report is `autoresearch-2026-11-27-cc-children-and-local-sat/`.
 ## The screening registry
 
 `research/candidates/` is gitignored, so a family screened and discarded
-leaves nothing behind and the next session pays for it again. The committed
-record is the summary, and the registry is what the summaries add up to
-(issue #2726).
+leaves nothing behind in the repository. The registry is what the committed
+summaries add up to (issue #2726). It holds only the summaries a human chose to
+commit, so an absence there does not show a family was never tried; check the
+fieldnotes too.
 
 Three fields on each experiment row carry the outcome rather than the tally,
 and `research/kit/campaign.py` writes them:
