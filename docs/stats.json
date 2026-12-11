@@ -1,28 +1,28 @@
 {
-  "verified_codes": 4494,
-  "css_codes": 3964,
+  "verified_codes": 4495,
+  "css_codes": 3965,
   "stabilizer_codes": 530,
   "certified_exact": 3114,
   "tracks": 12,
   "best_kd2_over_n": 1352.13,
   "best_geometric_efficiency": 1.856,
   "provenance": {
-    "not_derived": 565,
     "no_match": 2481,
-    "parameters_only": 425,
     "literature": 493,
+    "not_derived": 566,
+    "parameters_only": 425,
     "method": "isomorphism against the literature index",
     "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs"
   },
   "novelty": {
-    "unknown": 3415,
+    "unknown": 3416,
     "known_parameters": 972,
     "new_parameters": 107
   },
   "novelty_audited": 1079,
   "board_screen": {
-    "not_screened": 1554,
     "distinct": 2373,
+    "not_screened": 1555,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
@@ -401,7 +401,7 @@
         "top1_share": 0.278,
         "top2_share": 0.457,
         "hhi": 0.151,
-        "members": 2599,
+        "members": 2600,
         "leader": {
           "slug": "996-166-38",
           "family": "pair-partition-cpm",
@@ -434,7 +434,7 @@
         "top1_share": 0.313,
         "top2_share": 0.462,
         "hhi": 0.148,
-        "members": 3964,
+        "members": 3965,
         "leader": {
           "slug": "670-170-73",
           "family": "other",
