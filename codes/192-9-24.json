@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[192,9,27]]",
+ "name": "[[192,9,24]]",
  "code_type": "stabilizer",
  "n": 192,
  "k": 9,
@@ -741,13 +741,22 @@
   ]
  },
  "distance": {
-  "d": 27,
+  "d": 24,
   "P": {
-   "value": 27,
+   "value": 24,
    "confidence": "upper_bound",
    "witness": {
-    "X": [11, 17, 44, 57, 63, 72, 88, 128, 134, 138, 187, 191],
-    "Z": [24, 46, 57, 70, 76, 79, 86, 109, 114, 115, 116, 128, 138, 155, 166, 173, 176, 190]
+    "X": [2, 8, 20, 36, 42, 82, 98, 104, 116, 132, 138, 178],
+    "Z": [2, 10, 20, 21, 26, 36, 48, 55, 71, 82, 98, 106, 116, 117, 122, 132, 144, 151, 167, 178]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-11",
+    "found_at_samples": 1,
+    "tool": "verify/gf2_fast distance_rand_witness, pair depth None",
+    "seeds": [1165433314]
    }
   }
  },
@@ -759,7 +768,8 @@
   "origin": "submission",
   "date": "2026-12-11",
   "model": "Muse Ember 1.1 (free)",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2026-12-11 (witness by @FarLab): P side 27 -> 24 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth None), 1 trials per side, seed 1165433314)."
  },
  "family": "other"
 }
