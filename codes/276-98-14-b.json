@@ -2654,56 +2654,56 @@
  "family": "pair-partition-cpm",
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 14,
-    "confidence": "upper_bound",
-    "witness": [
-     53795,
-     53797,
-     53833,
-     53834,
-     53892,
-     53898,
-     54000,
-     54011,
-     54193,
-     54196,
-     54258,
-     54264,
-     54409,
-     54412
-    ]
-   },
    "X": {
     "value": 14,
     "confidence": "upper_bound",
     "witness": [
-     11126,
-     11135,
-     11446,
-     11487,
-     11713,
-     11731,
-     11782,
-     11790,
-     11808,
-     11816,
-     12298,
-     12307,
-     12491,
-     12492
+     275143,
+     275146,
+     275178,
+     275183,
+     275194,
+     275196,
+     275231,
+     275233,
+     275247,
+     275254,
+     275266,
+     275267,
+     275283,
+     275292
+    ]
+   },
+   "Z": {
+    "value": 14,
+    "confidence": "upper_bound",
+    "witness": [
+     274853,
+     274859,
+     274914,
+     274916,
+     274935,
+     274937,
+     274987,
+     274988,
+     275058,
+     275059,
+     275070,
+     275071,
+     275092,
+     275100
     ]
    }
   },
   "rounds": 14,
   "stim_version": "1.16.0",
-  "notes": "SAT-scheduled interleaved X+Z extraction with 1-flag+cegar1 co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (16 CX layers, 18.1 TICKs/round, 736 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "notes": "Shared SAT-scheduled sat-belluncomp-0f(T=12,P=16) extraction circuit identical in memory_x.stim and memory_z.stim (16 layers/round, 226 total layers over 14 rounds, 644 qubits; replaces 18 layers/round, 736 qubits at d_circ=14/14); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-07",
-   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-10",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
