@@ -1,8 +1,8 @@
 {
- "d": 86,
+ "d": 85,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[337,43,86]]",
+ "name": "[[337,43,85]]",
  "sides": {
   "P": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 86
+   "value": 85
   }
  },
  "solver": "linear algebra (weight-one logical check)",
