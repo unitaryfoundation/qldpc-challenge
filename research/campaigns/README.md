@@ -171,6 +171,24 @@ a candidate `verify/validate_candidate.py` did not accept. A campaign never
 opens a PR: unattended runs stage for review, and publication follows
 `../../AGENTS.md` unchanged.
 
+## The hard caps behind the cell vocabulary
+
+The track cells a card aims at are not the only size limits. Two caps come
+from the submission schema itself (`schema/code.schema.json`) and hold for
+every code regardless of cell: blocklength `n <= 1000` and check weight
+`<= 32`. The cell vocabulary's `weight-any` is a board class — the ranking
+cell that uncapped-class codes compete in — not an absence of that cap, and
+`weight-4`/`weight-6`/`weight-8` likewise name classes, with the cap on top.
+`constraints.max_check_weight` is schema-checked against 32, but a weight
+declared only in the card's prose is not, so `write_campaign` warns when the
+card's prose (hypothesis, feasibility, expected value, negative-value field,
+novelty claim, notes) declares a weight or blocklength above the caps. The
+warning reads the caps from `schema/code.schema.json` at call time, so the
+two schemas cannot drift. Declare the sizes a card promises inside
+`constraints` when they are meant as filters; prose declarations are for the
+reader, and the warning is the reminder that the packaging gate will refuse
+what the prose allowed.
+
 ## Ending one
 
 A campaign owes its ledger and its negative results whether or not it found

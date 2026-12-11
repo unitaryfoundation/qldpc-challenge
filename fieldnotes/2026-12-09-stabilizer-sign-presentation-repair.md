@@ -1,5 +1,5 @@
 ---
-title: "Repairing the [[165,34,6]] and [[235,96,7]] presentations: the -I forms removed and refiled as -b"
+title: "Repairing the [[165,34,6]] presentation: the -I form removed and refiled as -b"
 date: 2026-12-09
 author: "@MathysRennela"
 model: "GLM 5.3 Flash"
@@ -12,7 +12,8 @@ Follow-up to the LUtoCSS evaluation fieldnote of the same date, which found that
 the stored all-positive generator lists of the `[[165,34,6]]` and `[[235,96,7]]`
 entries generate a group containing -I (empty common +1 eigenspace). The diagnosis and the full evidence chain live in issue #9539 and
 in `research/audits/stabilizer-signs-2026-12-09.json`. This note records the
-repair applied in the same PR as this file.
+repair applied to the `[[165,34,6]]` entry; the `[[235,96,7]]` entry gets the
+same repair in a follow-up PR, one new code per PR.
 
 ## The shape of the repair, and why
 
@@ -36,12 +37,11 @@ issue #5732) forbids replacing an existing entry's checks in place unless the
 new version strictly improves on `(n, k, d, w)` — a presentation repair does
 not — and the one-code-one-entry rule forbids filing the same code again under
 a suffixed slug while the original stands. The shape that fits both rules and
-the removal precedent (PR #8082) is remove and refile: the two defective
-entries are deleted and the repaired presentations are filed as
-`codes/165-34-6-b.json` and `codes/235-96-7-b.json` in the same PR, with the
-originals' credit carried (the -b files keep the originals' authors, origin,
-novelty, references and construction, and their provenance notes name the
-removed entries and the repair).
+the removal precedent (PR #8082) is remove and refile: the defective entry is
+deleted and the repaired presentation is filed as `codes/165-34-6-b.json` in
+the same PR, with the original's credit carried (the -b file keeps the
+original's authors, origin, novelty, references and construction, and its
+provenance notes name the removed entry and the repair).
 
 ## Why the choice of valid sign assignment is not pinned, and why that is acceptable
 
@@ -64,22 +64,21 @@ choice is a real degree of freedom. The constructions involved do not pin it:
 
 The repair applied is the solver's deterministic minimal answer, stored by
 dropping the negated generator (the remaining all-positive rows span the same
-label space and generate the repaired group), and recorded in each -b file's
-`provenance.notes`. The two defective entries are removed and refiled as the
--b slugs in the same PR; the removed files stay in history under their blob
-hashes, so this note cites them by parameter and slug only.
+label space and generate the repaired group), and recorded in the -b file's
+`provenance.notes`. The removed file stays in history under its blob hash, so
+this note cites it by parameter and slug only.
 
 ## What was verified after the repair
 
-- `verify/qldpc_verify.py` passes every structural check on both -b files and
-  recomputes k = 34 and k = 96, exactly as claimed; the distance witnesses are
-  unchanged and still valid.
-- `research/kit/stabilizer_signs.py` screens both -b files clean.
+- `verify/qldpc_verify.py` passes every structural check on the -b file and
+  recomputes k = 34, exactly as claimed; the distance witness is unchanged and
+  still valid.
+- `research/kit/stabilizer_signs.py` screens the -b file clean.
 - The lu_css constructor (github.com/Mingyuan1231/LUtoCSS @ c5f8778), which
   refuses the removed presentations with "The signed stabilizer group contains
-  -I", accepts both repaired presentations at k = 34 and k = 96.
-- The gate ran on both -b files in the PR tree (where the defective entries
-  are already deleted); the results are recorded in the PR.
+  -I", accepts the repaired presentation at k = 34.
+- The gate ran on the -b file in the PR tree (where the defective entry is
+  already deleted); the results are recorded in the PR.
 - The `[[165,34,6]]` refill's distance certificate was re-recorded fresh from
   tropidist b03ec2d4077f against the repaired presentation
   (`certs/165-34-6-b.json`, UNSAT below weight 6, d = 6 exact, 3.0 s); the
@@ -93,9 +92,9 @@ hashes, so this note cites them by parameter and slug only.
 
 ## Side effects a reviewer should know
 
-- The stored check lists change (one generator fewer each), so the
-  typed-Tanner-graph canonical forms of the -b entries differ from the removed
-  ones; future dedup and WL pair audits fingerprint the repaired lists.
+- The stored check list changes (one generator fewer), so the
+  typed-Tanner-graph canonical form of the -b entry differs from the removed
+  one; future dedup and WL pair audits fingerprint the repaired lists.
 - The pre-repair relations (a 132-generator product for the `[[165,34,6]]`
   presentation, two 94-generator products for the `[[235,96,7]]` presentation)
   stay on file in
