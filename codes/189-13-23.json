@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[189,13,24]]",
+ "name": "[[189,13,23]]",
  "code_type": "stabilizer",
  "n": 189,
  "k": 13,
@@ -713,30 +713,21 @@
   ]
  },
  "distance": {
-  "d": 24,
+  "d": 23,
   "P": {
-   "value": 24,
+   "value": 23,
    "confidence": "upper_bound",
    "witness": {
-    "X": [13, 33, 35, 38, 41, 44, 46, 52, 85, 105, 113, 130, 141, 152, 155],
-    "Z": [2, 22, 51, 62, 64, 111, 130, 141, 159, 170, 188]
-   },
-   "witness_provenance": {
-    "found_by": [
-     "@MathysRennela"
-    ],
-    "date": "2026-12-10",
-    "found_at_samples": 1,
-    "tool": "folded parent Z witness",
-    "survived_samples": 8000
+    "X": [1, 4, 7, 9, 12, 51, 71, 79, 96, 107, 109, 121, 168, 181, 188],
+    "Z": [4, 15, 33, 36, 56, 85, 96, 107, 145, 164, 175]
    }
   }
  },
  "provenance": {
   "authors": [
-   "@mathysrennela"
+   "@MathysRennela"
   ],
-  "construction": "Symplectic halving (mirror fold) of the board's CSS entry codes/378-26-26.json ([[n,k,26]] w=8). The parent carries an abelian two-block group-algebra structure on Z_21 x Z_9 (index i*m+j, detected as matrix translation invariance of both H_X blocks). With the parent's X-checks [A|B], the 189 child generators are the folds of their translates: X on the left block shifted by r, Z on the mirror -g of the right block shifted by r, for r in Z_21 x Z_9. They commute by the parent's CSS condition; their rank is 176, so k_child = k/2 = 13, and generator weight is at most the parent's row weight (here 8). The parent's Z logical maps through the fold to a valid child Pauli of weight 24 (X=[13, 33, 35, 38, 41, 44, 46, 52, 85, 105, 113, 130, 141, 152, 155], Z=[2, 22, 51, 62, 64, 111, 130, 141, 159, 170, 188]). Distance is this witness-backed upper bound; a lighter logical may exist. The child is not CSS under any single-qubit Clifford. Symplectic halving of abelian two-block codes is from arXiv:2609.30069; the parent is a board entry and its own attribution is unchanged.",
+  "construction": "Symplectic halving (mirror fold) of the board's CSS entry codes/378-26-26.json ([[n,k,26]] w=8). The parent carries an abelian two-block group-algebra structure on Z_21 x Z_9 (index i*m+j, detected as matrix translation invariance of both H_X blocks). With the parent's X-checks [A|B], the 189 child generators are the folds of their translates: X on the left block shifted by r, Z on the mirror -g of the right block shifted by r, for r in Z_21 x Z_9. They commute by the parent's CSS condition; their rank is 176, so k_child = k/2 = 13, and generator weight is at most the parent's row weight (here 8). The parent's Z logical maps through the fold to a valid child Pauli of weight 24. Later searches found lighter logicals; the distance claim is the weight of the witness stored in the entry, an upper bound. The child is not CSS under any single-qubit Clifford. Symplectic halving of abelian two-block codes is from arXiv:2609.30069; the parent is a board entry and its own attribution is unchanged.",
   "origin": "submission",
   "date": "2026-12-11",
   "model": "Muse Ember 1.1 (free)",
