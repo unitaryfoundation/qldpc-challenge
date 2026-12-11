@@ -1351,37 +1351,37 @@
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     34678,
-     34679,
-     34690,
-     34699,
-     34700,
-     34730,
-     34740
+     34691,
+     34692,
+     34703,
+     34712,
+     34713,
+     34743,
+     34753
     ]
    },
    "Z": {
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     34605,
-     34607,
-     34635,
-     34660,
-     34695,
-     34713,
-     34714
+     34589,
+     34591,
+     34619,
+     34644,
+     34679,
+     34697,
+     34698
     ]
    }
   },
   "rounds": 7,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled sat-ghz3-uncomp(T=7,P=11) extraction circuit identical in memory_x.stim and memory_z.stim (11 layers/round, 79 total layers over 7 rounds, 383 qubits; replaces 12 layers/round, 420 qubits at d_circ=7/7); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared SAT-scheduled sat-ghz3-uncomp(T=7,P=10) extraction circuit identical in memory_x.stim and memory_z.stim (10.14 layers/round, 73 total layers over 7 rounds, 383 qubits; replaces 11 layers/round, 383 qubits at d_circ=7/7); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-09",
+   "date": "2026-12-11",
    "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
