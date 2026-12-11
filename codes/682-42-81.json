@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[682,42,85]]",
+ "name": "[[682,42,81]]",
  "code_type": "CSS",
  "n": 682,
  "k": 42,
@@ -693,11 +693,20 @@
   ]
  },
  "distance": {
-  "d": 85,
+  "d": 81,
   "X": {
-   "value": 87,
+   "value": 81,
    "confidence": "upper_bound",
-   "witness": [8, 10, 11, 21, 22, 34, 36, 38, 49, 63, 64, 74, 77, 85, 100, 114, 132, 134, 147, 163, 167, 174, 179, 184, 188, 197, 201, 207, 210, 248, 261, 268, 275, 283, 285, 303, 308, 314, 315, 329, 330, 343, 346, 347, 365, 369, 381, 407, 414, 431, 432, 438, 441, 449, 469, 475, 495, 497, 499, 501, 503, 511, 515, 516, 522, 523, 526, 530, 548, 549, 551, 552, 567, 573, 575, 589, 593, 599, 601, 609, 610, 613, 615, 626, 640, 649, 668]
+   "witness": [5, 33, 36, 54, 116, 163, 175, 176, 205, 209, 220, 252, 291, 301, 304, 309, 335, 337, 356, 358, 368, 369, 392, 393, 395, 413, 416, 421, 424, 426, 430, 438, 439, 441, 446, 447, 449, 461, 468, 469, 472, 474, 477, 479, 483, 487, 488, 494, 498, 499, 502, 505, 507, 512, 513, 515, 516, 519, 520, 521, 524, 532, 536, 538, 540, 542, 544, 546, 548, 552, 553, 556, 560, 561, 564, 631, 632, 639, 653, 667, 676],
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-11",
+    "found_at_samples": 1,
+    "tool": "verify/gf2_fast distance_rand_witness, pair depth None",
+    "seeds": [2129234070]
+   }
   },
   "Z": {
    "value": 85,
@@ -723,7 +732,7 @@
   "date": "2026-12-10",
   "model": "Gemini 4 Neon",
   "harness": "Gemini CLI",
-  "notes": "Distance revision 2026-12-10 (witness by @FarLab): Z side 87 -> 85 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth None), 1 trials per side, seed 1644013747)."
+  "notes": "Distance revision 2026-12-10 (witness by @FarLab): Z side 87 -> 85 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth None), 1 trials per side, seed 1644013747). Distance revision 2026-12-11 (witness by @FarLab): X side 87 -> 81 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth None), 1 trials per side, seed 2129234070)."
  },
  "family": "generalized-bicycle"
 }
