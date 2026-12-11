@@ -1210,33 +1210,33 @@
     "value": 5,
     "confidence": "upper_bound",
     "witness": [
-     19831,
-     19833,
-     19859,
-     19863,
-     19907
+     18244,
+     18246,
+     18272,
+     18276,
+     18320
     ]
    },
    "Z": {
     "value": 5,
     "confidence": "upper_bound",
     "witness": [
-     19886,
-     19888,
-     19899,
-     19901,
-     19914
+     18346,
+     18348,
+     18359,
+     18361,
+     18374
     ]
    }
   },
   "rounds": 5,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled sat-ghz3-uncomp(T=6,P=10) extraction circuit identical in memory_x.stim and memory_z.stim (10 layers/round, 52 total layers over 5 rounds, 326 qubits; replaces 12 layers/round, 374 qubits at d_circ=5/5); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared SAT-scheduled sat-cat-uncomp(T=6,P=7) extraction circuit identical in memory_x.stim and memory_z.stim (7.60 layers/round, 40 total layers over 5 rounds, 289 qubits; replaces 10 layers/round, 326 qubits at d_circ=5/5); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-09",
+   "date": "2026-12-11",
    "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
