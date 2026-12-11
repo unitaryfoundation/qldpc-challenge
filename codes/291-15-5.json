@@ -2765,34 +2765,34 @@
     "value": 5,
     "confidence": "upper_bound",
     "witness": [
-     5,
-     7,
-     1876,
-     1887,
-     1901
+     35017,
+     35018,
+     35022,
+     35024,
+     35028
     ]
    },
    "Z": {
     "value": 5,
     "confidence": "upper_bound",
     "witness": [
-     3,
-     6,
-     8,
-     11,
-     2916
+     35020,
+     35021,
+     35027,
+     35034,
+     35041
     ]
    }
   },
   "rounds": 5,
   "stim_version": "1.16.0",
-  "notes": "1flag Chao-Reichardt CSS schedule (212 flag qubits); exact d_circ=5 certified on both X (14.9s, 35,681,506 nodes) and Z (13.1s, 33,171,302 nodes) with exact-dcirc v1.2",
+  "notes": "Shared SAT-scheduled sat-cat-uncomp(T=6,P=6) extraction circuit identical in memory_x.stim and memory_z.stim (6.60 layers/round, 35 total layers over 5 rounds, 779 qubits; replaces 16 layers/round, 779 qubits at d_circ=5/5); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@daanish-ashraf"
+    "@FarLab"
    ],
-   "date": "2026-12-09",
-   "method": "1flag Chao-Reichardt CSS schedule verified with exact-dcirc v1.2 under stim 1.16.0"
+   "date": "2026-12-10",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
