@@ -10,6 +10,11 @@ codes; read a section of them when `SUBMIT.md` points at it (issue #7692). The `
 stack machine-checks submissions; `research/` is a starter kit for constructing and
 searching for new codes.
 
+**Citing the challenge** (in a note, a paper draft, or any answer to a user): follow
+the "Citing" section of [`README.md`](README.md) and [`CITATION.cff`](CITATION.cff).
+Use the name "QEC Challenge", pin a commit, cite a code by its `codes/<slug>.json`
+path, and never invent a paper, DOI, version or author list.
+
 ## The motto
 
 Any board-advancing code is worth submitting: a code that passes the gate and is

@@ -17,6 +17,8 @@ import time
 
 import pytest
 
+import numpy as np
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, os.path.join(_HERE, "kit"))
@@ -1411,3 +1413,112 @@ def test_planned_complete_needs_its_number_and_ignores_aborted_experiments():
     led.experiments.append(dict(led._current, aborted=True))
     led._current = None
     assert led.stop_reason() is None  # an aborted experiment measured nothing
+
+
+# -- the point table (two-pass sweeps) --------------------------------------
+
+
+def test_write_points_round_trips_the_full_table(tmp_path):
+    from campaign import read_points, write_points
+
+    path = str(tmp_path / "points.jsonl")
+    rows = [
+        {"base": "shor", "s": 2, "n": 2144, "k": 1, "d_lb": 15, "bar": 40},
+        {"base": "steane", "s": 3, "n": 4032, "k": 1, "d_lb": 18, "bar": 42},
+    ]
+    write_points(path, rows, params={"family": "layer-code", "seed": 1})
+    params, back = read_points(path)
+    assert params == {"family": "layer-code", "seed": 1}
+    assert back == rows
+    # the header identifies the table and the count
+    with open(path, encoding="utf-8") as f:
+        head = json.loads(f.readline())
+    assert head["record_type"] == "points" and head["count"] == 2
+
+
+def test_write_points_coerces_numpy_instead_of_losing_the_row(tmp_path):
+    from campaign import read_points, write_points
+
+    path = str(tmp_path / "points.jsonl")
+    rows = [{"n": 224, "d_lb": np.int64(4), "margin": np.float64(-17.0),
+             "flags": np.array([1, 0, 1])}]
+    write_points(path, rows)
+    _, back = read_points(path)
+    assert back == [{"n": 224, "d_lb": 4, "margin": -17.0, "flags": [1, 0, 1]}]
+
+
+def test_write_points_tolerates_an_empty_table(tmp_path):
+    from campaign import read_points, write_points
+
+    path = str(tmp_path / "points.jsonl")
+    write_points(path, [], params={"note": "nothing evaluated"})
+    params, back = read_points(path)
+    assert back == [] and params == {"note": "nothing evaluated"}
+
+
+# -- the board a run reads (issue #10055) --------------------------------------
+
+from campaign import board_claim_problems, board_snapshot, board_tree, commit_board_tree  # noqa: E402
+
+
+def _git_repo_with_two_boards(root):
+    import subprocess
+
+    def git(*args):
+        subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+        return subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=False
+        ).stdout.strip()
+
+    git("init", "-q")
+    git("config", "user.email", "t@example.invalid")
+    git("config", "user.name", "t")
+    (root / "codes").mkdir()
+    (root / "codes" / "7-1-3.json").write_text("{}", encoding="utf-8")
+    git("add", "-A")
+    old = git("commit", "-qm", "old")
+    (root / "codes" / "9-1-3.json").write_text("{}", encoding="utf-8")
+    git("add", "-A")
+    new = git("commit", "-qm", "new")
+    return old, new
+
+
+def test_the_board_tree_is_the_codes_view_on_disk(tmp_path):
+    old, new = _git_repo_with_two_boards(tmp_path)
+    root = str(tmp_path)
+    assert board_tree(root) == commit_board_tree(new, root) != commit_board_tree(old, root)
+    snap = board_snapshot(root)
+    assert snap == {"head": new, "codes_tree": commit_board_tree(new, root), "matches_head": True}
+    assert board_claim_problems(snap, new, root=root) == []
+    (problem,) = board_claim_problems(snap, old, root=root)
+    assert "different board than the one claimed" in problem
+    assert "not in this checkout's history" in board_claim_problems(snap, "f" * 40, root=root)[0]
+    # an untracked entry is part of the board the run reads, so no commit names it
+    (tmp_path / "codes" / "11-1-5.json").write_text("{}", encoding="utf-8")
+    snap = board_snapshot(root)
+    assert snap["matches_head"] is False and board_claim_problems(snap, new, root=root)
+    # and the checkout's own index is untouched
+    import subprocess
+
+    status = subprocess.run(
+        ["git", "-C", root, "status", "--porcelain"], capture_output=True, text=True, check=True
+    ).stdout
+    assert status.strip() == "?? codes/11-1-5.json"
+
+
+def test_the_ledger_records_its_board_and_refuses_a_discovery_block_for_another(monkeypatch):
+    head = _board_head()
+    if not head:
+        pytest.skip("not a git checkout")
+    led = Ledger(Campaign(validate_campaign(camp())))
+    board = led.snapshot["board"]
+    assert board["head"] == head and board["codes_tree"]
+    summary = led.summary(status="abandoned")
+    assert summary["snapshot"]["board"] == board and led.manifest()["snapshot"]["board"] == board
+    validate_summary(summary)
+    block = discovery_block(["7-1-3"], board_commit=head, root=_ROOT)
+    # a board other than the one read: what the frontier-pilot notes claimed
+    led.snapshot["board"] = dict(board, codes_tree="0" * 40)
+    with pytest.raises(CampaignError, match="different board than the one claimed"):
+        led.record_discovery(block)
+    assert led.discovery is None

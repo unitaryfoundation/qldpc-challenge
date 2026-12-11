@@ -1,0 +1,41 @@
+{
+ "schema_version": "0.1",
+ "name": "[[14,10,2]]",
+ "code_type": "CSS",
+ "n": 14,
+ "k": 10,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 4, 5],
+   [6, 7, 8, 9, 10, 11, 12, 13]
+  ],
+  "Z": [
+   [3, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+   [0, 1, 2, 4]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [8, 12]
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [8, 12]
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "contributed via qldpc submit",
+  "origin": "submission",
+  "date": "2026-12-10",
+  "model": "GLM-5.3-Flash",
+  "harness": "opencode"
+ },
+ "family": "other"
+}
