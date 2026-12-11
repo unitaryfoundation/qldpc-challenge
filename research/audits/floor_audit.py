@@ -20,9 +20,22 @@ Exclusions, each with the argument that justifies it:
   space, and the same with X and Z swapped, so a*w + b >= n and b*w + a >= n
   must hold for some split. No split satisfying both excludes the point.
 
-The rescue condition is necessary, not sufficient: [[6,3]] at w = 4 passes it
-and is unresolved. So an open point may still be unachievable; tightening the
-bound means adding an exclusion here with its argument, never editing a list.
+* ``projection``: a sharper form of the rescue count. Let a and b be the X and
+  Z ranks (a + b = n - k). The X rows span a rowspace with a basis of a rows,
+  so they touch at most a*w qubits, and the u >= n - a*w qubits they miss each
+  need a unit vector in the Z rowspace (u <= b). Projecting the Z rowspace off
+  those u qubits leaves dimension at most b - u, spanned by projected rows of
+  weight <= w, so the Z rows touch at most (b - u)*w further qubits. Each of
+  the other n - u - (b - u)*w qubits needs its own unit vector in the X
+  rowspace, so that count is at most a. The count only grows with u, so the
+  least u is the one to test, and the same holds with X and Z swapped. For
+  n - k = 3 it reduces to w >= n - 1, the rank-3 rule MathysRennela proved on
+  PR #10165, and it excludes [[6,3]] at w = 4 and [[34,31]] at w = 32. It
+  excludes no board entry.
+
+These conditions are necessary, not sufficient, so an open point may still be
+unachievable; tightening the bound means adding an exclusion here with its
+argument, never editing a list.
 
     python research/audits/floor_audit.py                      # the working tree
     python research/audits/floor_audit.py --ref 273e34509      # a pinned board commit
@@ -92,7 +105,15 @@ def exclusion(n, k, w):
         return None if (n % 2 == 0 and w >= n) else "trivial_corner"
     if not any(a * w + (m - a) >= n and (m - a) * w + a >= n for a in range(1, m)):
         return "rescue"
+    if not any(_side_ok(n, a, m - a, w) and _side_ok(n, m - a, a, w) for a in range(1, m)):
+        return "projection"
     return None
+
+
+def _side_ok(n, a, b, w):
+    """Check the projection count for X rank a and Z rank b (module docstring)."""
+    u = max(0, n - a * w)
+    return u <= b and n - u - (b - u) * w <= a
 
 
 def pareto_corners(points, max_n=MAX_N, max_w=MAX_W):
@@ -157,8 +178,12 @@ def audit(rows, max_n=MAX_N, max_w=MAX_W):
         "open": len(opn),
         "corners": [list(c) for c in sorted(corners, key=lambda c: (-c[2], c[0], -c[1]))],
         "first_n_below_bound_by_weight": first_short,
-        "bound": "trivial corner (n - k <= 2) plus the rescue condition; necessary, not sufficient",
-        "proofs": {"trivial_corner": FIELDNOTE, "rescue": "research/audits/floor_audit.py, module docstring"},
+        "bound": "trivial corner (n - k <= 2), rescue condition, projection count; necessary, not sufficient",
+        "proofs": {
+            "trivial_corner": FIELDNOTE,
+            "rescue": "research/audits/floor_audit.py, module docstring",
+            "projection": "research/audits/floor_audit.py, module docstring",
+        },
     }
 
 
