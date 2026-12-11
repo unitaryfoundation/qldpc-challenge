@@ -392,6 +392,14 @@ led.record_discovery(block)
 | `collisions` | candidates that were something already present: a board entry by bytes or by Weisfeiler-Leman equivalence, a sibling of the batch at a better point, a sibling at the same point |
 | `refusals` | what a stage refused outright rather than screened out: a direct sum at packaging, a document the prescreen refused, a gate refusal |
 
+`board_commit` must be the board the run read. The `Ledger` records that
+board as `snapshot.board.codes_tree`, the git tree of `codes/` on disk, and
+`record_discovery` refuses a block whose commit has a different `codes/` tree.
+A campaign judged against a stale or edited board cannot claim the current one
+(issue #10055). The campaign-review skill's `audit` applies the same check to
+every board snapshot named in the summary and in the notes that cite the
+campaign.
+
 The block is validated when it is built and again with the summary.
 `research/test_campaign.py` validates every committed `summary.json` against
 the schema and, for each one that carries a discovery block, checks that the
