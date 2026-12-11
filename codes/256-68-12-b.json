@@ -1983,52 +1983,52 @@
  "family": "pair-partition-cpm",
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 12,
-    "confidence": "upper_bound",
-    "witness": [
-     186706,
-     186709,
-     186712,
-     186715,
-     186729,
-     186730,
-     186741,
-     186743,
-     186762,
-     186766,
-     186769,
-     186771
-    ]
-   },
    "X": {
     "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     187146,
-     187147,
-     187161,
-     187163,
-     187190,
-     187191,
-     187192,
-     187196,
-     187305,
-     187306,
-     187312,
-     187313
+     201546,
+     201547,
+     201561,
+     201563,
+     201590,
+     201591,
+     201592,
+     201596,
+     201705,
+     201706,
+     201712,
+     201713
+    ]
+   },
+   "Z": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     201490,
+     201493,
+     201496,
+     201499,
+     201513,
+     201514,
+     201525,
+     201527,
+     201546,
+     201550,
+     201553,
+     201555
     ]
    }
   },
   "rounds": 12,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 3-flag-coil+cegar2 flags on disjoint qubits in both memory_x.stim and memory_z.stim (18 CX layers, 20 layers/round, 1216 qubits total (256 data, 96 X-ancilla, 96 Z-ancilla, 352 X-flag, 416 Z-flag)); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared SAT-scheduled sat-belluncomp-3f-opt(T=16,P=16) extraction circuit identical in memory_x.stim and memory_z.stim (16.33 layers/round, 198 total layers over 12 rounds, 1216 qubits; replaces 20 layers/round, 1216 qubits at d_circ=12/12); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-08",
-   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-10",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }

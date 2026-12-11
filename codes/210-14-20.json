@@ -2183,68 +2183,68 @@
  "family": "bivariate-bicycle",
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 20,
-    "confidence": "upper_bound",
-    "witness": [
-     281426,
-     281430,
-     281472,
-     281476,
-     281481,
-     281483,
-     281496,
-     281499,
-     281522,
-     281523,
-     281533,
-     281535,
-     281554,
-     281557,
-     281571,
-     281577,
-     281595,
-     281596,
-     281598,
-     281606
-    ]
-   },
    "X": {
     "value": 20,
     "confidence": "upper_bound",
     "witness": [
-     281406,
-     281407,
-     281424,
-     281431,
-     281442,
-     281443,
-     281489,
-     281490,
-     281496,
-     281500,
-     281505,
-     281507,
-     281515,
-     281517,
-     281525,
-     281527,
-     281530,
-     281568,
-     281572,
-     281590
+     257256,
+     257257,
+     257274,
+     257281,
+     257292,
+     257293,
+     257339,
+     257340,
+     257346,
+     257350,
+     257355,
+     257357,
+     257365,
+     257367,
+     257375,
+     257377,
+     257380,
+     257418,
+     257422,
+     257440
+    ]
+   },
+   "Z": {
+    "value": 20,
+    "confidence": "upper_bound",
+    "witness": [
+     256856,
+     256860,
+     256902,
+     256906,
+     256911,
+     256913,
+     256926,
+     256929,
+     256952,
+     256953,
+     256963,
+     256965,
+     256984,
+     256987,
+     257001,
+     257007,
+     257025,
+     257026,
+     257028,
+     257036
     ]
    }
   },
   "rounds": 20,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 1-flag+cegar1 flags on disjoint qubits in both memory_x.stim and memory_z.stim (12 CX layers, 14 layers/round, 735 qubits total (210 data, 105 X-ancilla, 105 Z-ancilla, 105 X-flag, 210 Z-flag)); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared bell-rung-10f-end(S=8,P=11) extraction circuit identical in memory_x.stim and memory_z.stim (11 layers/round, 222 total layers over 20 rounds, 735 qubits; replaces 14 layers/round, 735 qubits at d_circ=20/20); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-08",
-   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-10",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }

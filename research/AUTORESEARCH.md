@@ -101,9 +101,9 @@ end the run. It cannot weaken the gate. Without one, nothing below changes.
 6. **Stage** survivors for review; loop until the budget is spent, then report.
 
 Recording is not step 7, it is what happens *during* the loop: `kit/campaign.py`'s
-`record_screen` is the only thing that writes a screening depth, and without a `summary.json` at
-the end none of it reaches `codes/`-adjacent committed state, so the next session repeats the
-search. See [`campaigns/README.md`](campaigns/README.md) and the `kit/campaign.py` row below.
+`record_screen` is the only thing that writes a screening depth, so without a `summary.json` at
+the end the depth is lost even locally. The summary is not committed by default
+(`../AGENTS.md`, "A campaign commits nothing by default"). See [`campaigns/README.md`](campaigns/README.md) and the `kit/campaign.py` row below.
 
 To watch the whole loop run once (build → package → the real verifier in-process):
 
@@ -1122,8 +1122,9 @@ something the next one should not have to re-learn.
     `../CONTRIBUTING.md`, "Contribute with an LLM"): draft the **research note**
     (`notes/TEMPLATE.md` format) beside the candidate, because that path submits.
 
-  Findings not attached to any candidate (blocked routes, calibration results) belong
-  in a drafted `fieldnotes/` entry in either mode. Record the ladder as rungs rather
+  A finding not attached to any candidate (blocked route, calibration result) that would
+  change what a later search does belongs in one drafted `fieldnotes/` entry in either
+  mode; committing it is the human's call. Record the ladder as rungs rather
   than as prose.
 - Write each surviving candidate's **submission JSON + its full validator verdict** to a staging
   folder (`coordination.staging_dir()` gives this run its own one under the staging root;

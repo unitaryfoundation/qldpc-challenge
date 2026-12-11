@@ -59,7 +59,7 @@ jobs:
             --budget 1800 --seeds 3 --job-seconds 18000 \
             --head-sha "${{ github.sha }}" \
             ${SLUGS:+--slugs $SLUGS}
-      - name: commit the receipts and the rebuilt site (race-safe)
+      - name: commit the receipts (race-safe)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -75,24 +75,10 @@ jobs:
             echo "push raced; rebasing and retrying ($attempt)"
             git fetch origin main && git rebase origin/main || exit 1
           done
-          # The receipts change what the site shows, and the [skip ci]
-          # commit above does not trigger site.yml, so rebuild here with
-          # the same loop site.yml uses.
-          for attempt in 1 2 3 4 5; do
-            git fetch origin main
-            git reset --hard origin/main
-            make build
-            git add docs/*.html docs/codes docs/stats.json docs/style.css docs/favicon.svg
-            if git diff --cached --quiet; then
-              echo "site already up to date"; exit 0
-            fi
-            git commit -m "Rebuild leaderboard site [skip ci]"
-            if git push origin main; then
-              echo "site pushed on attempt $attempt"; exit 0
-            fi
-            echo "push raced; retrying ($attempt)"
-          done
-          echo "failed to push the site after 5 attempts"; exit 1
+          # The receipts change what the site shows. The site is not
+          # committed (issue #8063): site.yml rebuilds and deploys it when
+          # this workflow completes (its workflow_run trigger), since a push
+          # made with this job's token does not start another workflow.
       - name: keep the tracking issue of failed and unverifiable points current (issue #2820)
         # Reads the receipts this run committed and keeps one issue listing
         # every failed or unverifiable point: opened when the list is first

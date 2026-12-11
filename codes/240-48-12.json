@@ -2178,52 +2178,52 @@
  "family": "balanced-product",
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 12,
-    "confidence": "upper_bound",
-    "witness": [
-     180591,
-     180592,
-     180627,
-     180629,
-     180649,
-     180651,
-     180655,
-     180659,
-     180681,
-     180682,
-     180683,
-     180686
-    ]
-   },
    "X": {
     "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     180355,
-     180358,
-     180361,
-     180364,
-     180366,
-     180371,
-     180382,
-     180400,
-     180411,
-     180412,
-     180419,
-     180429
+     166423,
+     166426,
+     166429,
+     166432,
+     166434,
+     166439,
+     166450,
+     166468,
+     166479,
+     166480,
+     166487,
+     166497
+    ]
+   },
+   "Z": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     165219,
+     165220,
+     165255,
+     165257,
+     165277,
+     165279,
+     165283,
+     165287,
+     165309,
+     165310,
+     165311,
+     165314
     ]
    }
   },
   "rounds": 12,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 2-flag-coil flags on disjoint qubits in both memory_x.stim and memory_z.stim (14 CX layers, 16 layers/round, 816 qubits total (240 data, 96 X-ancilla, 96 Z-ancilla, 192 X-flag, 192 Z-flag)); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared SAT-scheduled sat-bell-1f-end(T=12,P=13) extraction circuit identical in memory_x.stim and memory_z.stim (13.17 layers/round, 160 total layers over 12 rounds, 816 qubits; replaces 16 layers/round, 816 qubits at d_circ=12/12); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-08",
-   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-10",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
