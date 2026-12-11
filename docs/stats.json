@@ -1,7 +1,7 @@
 {
-  "verified_codes": 4497,
+  "verified_codes": 4499,
   "css_codes": 3966,
-  "stabilizer_codes": 531,
+  "stabilizer_codes": 533,
   "certified_exact": 3114,
   "tracks": 12,
   "best_kd2_over_n": 1352.13,
@@ -11,18 +11,19 @@
     "literature": 493,
     "parameters_only": 425,
     "not_derived": 567,
+    "parameters_only": 425,
     "method": "isomorphism against the literature index",
     "caveat": "no_match means the index holds no match, not that the code is unpublished: two sparse generating sets of one stabilizer group can have non-isomorphic Tanner graphs"
   },
   "novelty": {
-    "unknown": 3418,
+    "unknown": 3420,
     "known_parameters": 972,
     "new_parameters": 107
   },
   "novelty_audited": 1079,
   "board_screen": {
-    "distinct": 2373,
     "not_screened": 1556,
+    "distinct": 2373,
     "review": 37,
     "reference_entries": 771,
     "method": "fingerprint and Weisfeiler-Leman signature against the board's seeded and literature entries",
