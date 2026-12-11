@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[341,10,35]]",
+ "name": "[[341,10,33]]",
  "code_type": "stabilizer",
  "n": 341,
  "k": 10,
@@ -1333,22 +1333,22 @@
   ]
  },
  "distance": {
-  "d": 35,
+  "d": 33,
   "P": {
-   "value": 35,
+   "value": 33,
    "confidence": "upper_bound",
    "witness": {
-    "X": [4, 9, 16, 21, 57, 81, 105, 129, 134, 182, 194, 208, 268, 285, 297, 307, 309],
-    "Z": [8, 11, 27, 38, 57, 62, 79, 98, 128, 174, 210, 215, 240, 256, 281, 286, 291, 297, 332, 338]
+    "X": [77, 86, 136, 157, 163, 169, 175, 181, 213, 219, 234, 240, 296, 305, 308, 317, 320, 323, 329, 332, 338],
+    "Z": [11, 59, 82, 86, 139, 148, 154, 157, 169, 194, 210, 234, 235, 240, 276, 281, 305, 306, 317, 323]
    },
    "witness_provenance": {
     "found_by": [
-     "@MathysRennela"
+     "@FarLab"
     ],
-    "date": "2026-12-10",
+    "date": "2026-12-11",
     "found_at_samples": 1,
-    "tool": "folded parent Z witness",
-    "survived_samples": 8000
+    "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
+    "seeds": [1047559596]
    }
   }
  },
@@ -1360,7 +1360,8 @@
   "origin": "submission",
   "date": "2026-12-11",
   "model": "Muse Ember 1.1 (free)",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2026-12-11 (witness by @FarLab): P side 35 -> 33 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, one run (step count not recorded), seed 1047559596)."
  },
  "family": "other"
 }
