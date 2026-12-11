@@ -63,7 +63,7 @@ implementation was written with OpenAI Codex assistance.
 
 ## The unplanned finding: two entries with broken stored sign structure
 
-`codes/165-34-6.json` and `codes/235-96-7.json` are refused by the tool with
+`codes/165-34-6.json` and the `[[235,96,7]]` entry are refused by the tool with
 "The signed stabilizer group contains -I". That refusal looked like a
 robustness failure until it was checked, because with all-positive stored
 generators a -I relation looked impossible. It is not: the product of the
@@ -82,7 +82,7 @@ witness labels) cannot see it. Three independent computations agree:
    `research/audits/stabilizer-signs-2026-12-09.json`.
 
 `codes/165-34-6.json` has one -I relation (a product of 132 of its stored
-generators), `codes/235-96-7.json` two (94 generators each). A group
+generators), the `[[235,96,7]]` entry two (94 generators each). A group
 containing -I has an empty common +1 eigenspace, so the stored
 "+1 eigenvalue for every listed check" presentation defines no code.
 
@@ -91,7 +91,7 @@ solver (negating a stored generator flips the sign of every relation
 containing it; solvability of the resulting F2 system is exactly the existence
 of a valid presentation) finds a **single-generator** repair for each entry:
 negate generator 0 of `codes/165-34-6.json`, generator 47 of
-`codes/235-96-7.json`. With those signs applied, the lu_css constructor
+the `[[235,96,7]]` entry. With those signs applied, the lu_css constructor
 accepts both and reports k = 34 and k = 96 exactly as claimed, so the entries'
 n, k and label-space distances survive under the corrected presentation. The
 likely cause is a lost sign when the fold constructions serialized their
