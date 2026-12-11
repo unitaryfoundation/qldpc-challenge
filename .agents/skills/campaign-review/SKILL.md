@@ -6,7 +6,9 @@ description: Run a search campaign under research/campaigns/ and finish it with 
 # Campaign review
 
 Every campaign ends with `RETRO.md`: what happened, and what would make the
-next run better. The script beside this file keeps track of which campaigns
+next run better. It is a local file, like the rest of the campaign folder: do not
+commit it or open a PR for it unless the user asks (`AGENTS.md`, "A campaign
+commits nothing by default"). The script beside this file keeps track of which campaigns
 still owe one. Run every command from the repository root.
 
 This adds a closing step to a campaign. The campaign contract
