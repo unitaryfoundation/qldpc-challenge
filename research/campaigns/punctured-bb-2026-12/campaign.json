@@ -1,0 +1,99 @@
+{
+  "campaign": {
+    "budget": {
+      "cpu_hours": 8,
+      "walltime_hours": 8
+    },
+    "constraints": {
+      "k": [
+        20,
+        400
+      ],
+      "locality": "unrestricted",
+      "max_check_weight": 18,
+      "min_distance": 6,
+      "n": [
+        80,
+        700
+      ]
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "note": "a candidate whose 2,000-trial screen reads below its bar is not deepened; one that reads at or above it goes to the gate, and its ladder is dropped once two fresh-seed rungs agree at a bound below the bar or the 2M-trial cap is hit",
+        "trials_cap": 2000000
+      },
+      "bar": {
+        "axes": [
+          "n",
+          "k",
+          "d",
+          "w"
+        ],
+        "note": "lane A: the rate-3/7 cap-saturated leaders 476-204-16 (w=16) and 532-228-18 (w=18), plus the w=14 [[574,252,18]] the board holds; lane B: 368-138-12 (w=12, d=12, rate 0.375), 270-90-10 (w=10, d=10, rate 1/3), 408-136-16 (w=16, d=16, rate 1/3), 300-100-18 / 342-114-18 (w=18, d>=17). Board-advancing means undominated on (n, k, d, w) in the CSS unrestricted cell.",
+        "slug": "476-204-16"
+      },
+      "budget": {
+        "candidates_screened": 4000,
+        "trials_per_candidate": 2000,
+        "walltime_hours": 8
+      },
+      "cell": "unrestricted~weight-any",
+      "expected_value": "A w = 16 code with d = 16 at n in (476, 574), k > 204 would be the first entry between 476-204-16 and 574-252-18 in that cell; any undominated point in the w = 12 or w = 14 d = w band at rate 0.33-0.43 extends cells whose leaders are single paper catalogue picks, so even lane-B finds are likely.",
+      "family": "bivariate-bicycle",
+      "feasibility": "punctured_bb.py rebuilds any catalogue code in milliseconds and was calibrated byte-for-byte against 476-204-16 and 90-40-6; the 2,000-trial fast-RIS screen reads a candidate at n ~ 500 in seconds on 6 cores (cost table: the deep rung at this shape is the expensive step, ~5-15 min per survivor side), so the screen can cover thousands of draws while the gate and ladder are spent only on survivors.",
+      "hypothesis": "Within the punctured bivariate-bicycle family of arXiv:2612.11514 (kept-row subsets of a weight-10..18 BB code on Z_l x Z_m), a systematic search finds (a) codes saturating d = w at rate above 3/7, which the paper could not reach within its compute budget, and (b) additional undominated (n, k, d = w) points below rate 3/7 that the paper's single-code-per-cell catalogue left open.",
+      "novelty": {
+        "against": "Pecorari-Pupillo Table 3 (21 of its 23 codes already on the board, all currently undominated), and the board entries those must not be re-derivations of",
+        "claim": "new undominated points from a published construction whose catalogue was mined once; the open region is the rate > 3/7 regime the paper declares unsaturated at its own budget, and weights the paper skipped entirely (w = 14)"
+      },
+      "what_a_negative_would_teach": "If neither lane stages a survivor after ~4000 screened draws at 2,000 fast-RIS trials, the record says the punctured-BB family at these (l, m, J, w) windows holds nothing undominated at this depth, and the next session should move to lifting the family (larger m at fixed w) or a different constructor rather than re-drawing the same windows deeper."
+    },
+    "id": "punctured-bb-2026-12",
+    "methods": {
+      "families": [
+        "bivariate-bicycle"
+      ],
+      "generators": [
+        "research/kit/punctured_bb.py::build_punctured_bb"
+      ],
+      "screening": {
+        "seeds": [
+          0,
+          1,
+          2
+        ],
+        "trials_per_candidate": 2000
+      }
+    },
+    "name": "Punctured BB (arXiv:2612.11514): rate > 3/7 at d = w, and more board-advancing cells below",
+    "notes": "Two lanes in one campaign: A = the long shot above rate 3/7 (d = w saturated), B = the systematic sweep of undominated d = w points below it, including the weight-14 band the paper skipped. Stages only; submission is the human's call.",
+    "objective": {
+      "direction": "maximize",
+      "metric": "kd2_over_n"
+    },
+    "run_contract": {
+      "parameters": {
+        "draws": 4000,
+        "lane": [
+          "A",
+          "B"
+        ],
+        "seed": [
+          0,
+          1,
+          2
+        ],
+        "trials": 2000
+      },
+      "template": "python research/campaigns/punctured-bb-2026-12/run.py --lane {lane} --draws {draws} --trials {trials} --seed {seed}"
+    },
+    "schema_version": 1,
+    "status": "draft",
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      }
+    ]
+  }
+}

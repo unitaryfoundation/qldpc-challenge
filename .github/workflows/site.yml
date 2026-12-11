@@ -1,17 +1,14 @@
 name: site
 
 # Build the leaderboard site from main and publish it to GitHub Pages as an
-# Actions artifact (issue #8063). Until that issue this workflow committed the
-# regenerated docs/ back onto main after every merge: 3,939 HTML files and
-# 337 MB in the working tree, 18 GB of HTML churn across the history, one
-# commit per merge, and a retry loop when two merges raced. Nothing on main
-# reads docs/; the site is the only consumer, and Pages can take it from an
-# artifact. The one derived file that other things do read,
+# Actions artifact (issue #8063). The Pages source is "GitHub Actions"
+# (build_type: workflow), so this artifact is the only thing served. Until
+# that issue this workflow committed the regenerated docs/ back onto main
+# after every merge: 3,939 HTML files and 337 MB in the working tree, 18 GB
+# of HTML churn across the history, one commit per merge, and a retry loop
+# when two merges raced. Nothing on main reads docs/, so it is gitignored and
+# never committed. The one derived file that other things do read,
 # research/repro/multisize.json, is still committed here when it changes.
-#
-# The Pages source for the repository must be set to "GitHub Actions"
-# (build_type: workflow) for the deploy job to succeed; under the older
-# "deploy from a branch" source it fails and the branch's docs/ keeps serving.
 
 permissions:
   contents: write   # research/repro/multisize.json, committed when it changed
@@ -33,6 +30,13 @@ on:
       - "refs.bib"
       - "pyproject.toml"
       - "uv.lock"
+  # ler-weekly.yml commits new receipts with the job token, and such a push
+  # starts no workflow, so the site rebuild it needs comes from here instead
+  # (issue #8063: it used to rebuild and commit the site itself).
+  workflow_run:
+    workflows: [ler-weekly]
+    types: [completed]
+    branches: [main]
 
 # Serialize builds so two quick merges deploy in order; the later run deploys
 # the later state of main.
@@ -74,29 +78,34 @@ jobs:
           # constructors and read by the code pages and by
           # research/test_multisize.py. A submission PR cannot carry it (issue
           # #3810), so it is regenerated here, after the merge; `run` leaves
-          # the file alone when no row changed, and only a changed table is
-          # committed, on its own, with a rebase-and-retry against a merge
-          # that landed meanwhile.
+          # the file alone when no row changed. It is committed when it
+          # changed, with a rebase-and-retry against a merge that landed
+          # meanwhile. The built docs/ is not committed (issue #8063).
           uv run --frozen --extra research python research/kit/multisize.py run
           make build
-          # The docs budget, measured on the site as built rather than on a
-          # committed copy (verify/check_size_budget.py also runs in hygiene.yml).
+          # The docs budget, measured on the site as built.
           python verify/check_size_budget.py
           # The custom domain travels with the artifact; Pages reads it from
-          # the site root as it did from the committed file.
+          # the site root.
           printf 'qecchallenge.com\n' > docs/CNAME
-          if ! git diff --quiet -- research/repro/multisize.json; then
+          git add -- research/repro/multisize.json
+          if git diff --cached --quiet; then
+            echo "derived table already up to date"
+          else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add research/repro/multisize.json
             git commit -m "Regenerate research/repro/multisize.json [skip ci]"
+            pushed=
             for attempt in 1 2 3 4 5; do
               if git push origin HEAD:main; then
-                echo "pushed the derived table on attempt $attempt"; break
+                echo "pushed the derived table on attempt $attempt"; pushed=1; break
               fi
               echo "push raced; rebasing and retrying ($attempt)"
               git pull --rebase origin main
             done
+            if [ -z "$pushed" ]; then
+              echo "::warning::could not push research/repro/multisize.json; the site still deploys"
+            fi
           fi
       - name: upload the built site as the Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
