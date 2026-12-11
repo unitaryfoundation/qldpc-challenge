@@ -32,7 +32,7 @@ By parent family in run A: bivariate-bicycle 8 finds from about 13,700 screened;
 
 ## Strength, not only advance
 
-For thirteen of the codes filed from these runs, `kd^2/n` is 10% to 74% of the best entry on the board with no more qubits and no more check weight, median 30%. They fill gaps in the (n, k, d, w) frontier. They do not compete with its leaders. Many advance with no spare distance: one lighter logical removes the advance.
+For thirteen codes from these runs that passed the `submit` pass, `kd^2/n` is 10% to 74% of the best entry on the board with no more qubits and no more check weight, median 30%. They fill gaps in the (n, k, d, w) frontier. They do not compete with its leaders. Many advance with no spare distance: one lighter logical removes the advance.
 
 ## Distances fall with depth
 
