@@ -1458,51 +1458,51 @@
     "value": 14,
     "confidence": "upper_bound",
     "witness": [
-     104666,
-     104667,
-     104670,
-     104672,
-     104700,
-     104717,
-     104724,
-     104732,
-     104739,
-     104746,
-     104747,
-     104752,
-     104753,
-     104759
+     93722,
+     93723,
+     93726,
+     93728,
+     93756,
+     93773,
+     93780,
+     93788,
+     93795,
+     93802,
+     93803,
+     93808,
+     93809,
+     93815
     ]
    },
    "Z": {
     "value": 14,
     "confidence": "upper_bound",
     "witness": [
-     104658,
-     104661,
-     104670,
-     104675,
-     104676,
-     104682,
-     104684,
-     104686,
-     104687,
-     104695,
-     104708,
-     104722,
-     104756,
-     104761
+     93714,
+     93717,
+     93726,
+     93731,
+     93732,
+     93738,
+     93740,
+     93742,
+     93743,
+     93751,
+     93764,
+     93778,
+     93812,
+     93817
     ]
    }
   },
   "rounds": 14,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled 2bga-belluncomp-2f-opt(S=7,P=11) extraction circuit identical in memory_x.stim and memory_z.stim (11 layers/round, 156 total layers over 14 rounds, 570 qubits; replaces 17 layers/round, 570 qubits at d_circ=14/14); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared ghz3-uncomp-ab(S=4,P=8) extraction circuit identical in memory_x.stim and memory_z.stim (8.21 layers/round, 117 total layers over 14 rounds, 456 qubits; replaces 11 layers/round, 570 qubits at d_circ=14/14); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-09",
+   "date": "2026-12-11",
    "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
