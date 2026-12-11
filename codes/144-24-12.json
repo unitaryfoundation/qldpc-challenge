@@ -1674,52 +1674,52 @@
  "family": "generalized-bicycle",
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 12,
-    "confidence": "upper_bound",
-    "witness": [
-     130012,
-     130016,
-     130028,
-     130038,
-     130039,
-     130060,
-     130061,
-     130077,
-     130094,
-     130098,
-     130102,
-     130105
-    ]
-   },
    "X": {
     "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     129917,
-     129920,
-     129953,
-     129971,
-     129972,
-     129987,
-     129988,
-     129991,
-     129993,
-     129996,
-     130016,
-     130023
+     137981,
+     137984,
+     138017,
+     138035,
+     138036,
+     138051,
+     138052,
+     138055,
+     138057,
+     138060,
+     138080,
+     138087
+    ]
+   },
+   "Z": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     137980,
+     137984,
+     137996,
+     138006,
+     138007,
+     138028,
+     138029,
+     138045,
+     138062,
+     138066,
+     138070,
+     138073
     ]
    }
   },
   "rounds": 12,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 1-flag+cegar2 flags on disjoint qubits in both memory_x.stim and memory_z.stim (13 CX layers, 15 layers/round, 492 qubits total (144 data, 72 X-ancilla, 72 Z-ancilla, 120 X-flag, 84 Z-flag); raises d_circ from 9/9 to 12/12); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared 2bga-belluncomp-0f(S=9,P=13) extraction circuit identical in memory_x.stim and memory_z.stim (13 layers/round, 158 total layers over 12 rounds, 432 qubits; replaces 15 layers/round, 492 qubits at d_circ=12/12); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-08",
-   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-10",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }

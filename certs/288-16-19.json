@@ -1,0 +1,21 @@
+{
+  "name": "288-qubit symplectic fold of the high-girth 576-qubit code",
+  "d": 19,
+  "d_exact": false,
+  "d_lower": 18,
+  "solver": "QEDist general stabilizer branch enumeration dd6a78c85ea3f3bf9f79601f990e2f3371fbbdc0",
+  "sides": {
+    "P": {
+      "value": 19,
+      "exact": false,
+      "proved_min": 18,
+      "status": "INCOMPLETE",
+      "note": "Cutoff 17 excluded all 36 orbit representatives of 864 physical Pauli roots. At cutoff 18 only 19 of 36 representatives were excluded."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "bcf4dba4f69febd0f7d14139817635acfea2e4921aa6275f94756662ea5428f2",
+    "note": "An independently checked physical weight-19 logical gives the upper bound. The incomplete cutoff 18 gives no further lower-bound credit."
+  }
+}

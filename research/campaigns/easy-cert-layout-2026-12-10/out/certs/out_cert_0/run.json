@@ -1,0 +1,218 @@
+{
+  "backend": "tropidist+sat",
+  "bands": null,
+  "date": "2026-12-10",
+  "head": "458863004cf5d80141a2b46d0893ccc38e2cc28c",
+  "job_seconds": 3000.0,
+  "ladder": null,
+  "left": 1,
+  "max_gap": null,
+  "min_gap": null,
+  "opened": 5,
+  "outcomes": {
+    "exact": 5
+  },
+  "queue_date": "2026-12-10",
+  "queue_head": "458863004cf5d80141a2b46d0893ccc38e2cc28c",
+  "records_only": false,
+  "results": [
+    {
+      "backend": "sat",
+      "band": "A",
+      "d": 5,
+      "d_lower": 5,
+      "date": "2026-12-10",
+      "head": "458863004cf5d80141a2b46d0893ccc38e2cc28c",
+      "k": 44,
+      "level": "proof_log",
+      "n": 80,
+      "outcome": "exact",
+      "position": 17,
+      "raised": {
+        "from": 2,
+        "to": 5
+      },
+      "run": null,
+      "secs": 27.1,
+      "sides": {
+        "X": {
+          "proof": "verified",
+          "proof_secs": 2.6,
+          "secs": 14.9,
+          "status": "UNSAT"
+        },
+        "Z": {
+          "proof": "verified",
+          "proof_secs": 2.8,
+          "secs": 10.4,
+          "status": "UNSAT"
+        }
+      },
+      "slug": "80-44-5-b",
+      "start": 2,
+      "tlim": 120,
+      "upgrade": "proof_log"
+    },
+    {
+      "backend": "sat",
+      "band": "A",
+      "d": 6,
+      "d_lower": 6,
+      "date": "2026-12-10",
+      "head": "458863004cf5d80141a2b46d0893ccc38e2cc28c",
+      "k": 40,
+      "level": "proof_log",
+      "n": 90,
+      "outcome": "exact",
+      "position": 19,
+      "raised": {
+        "from": 2,
+        "to": 6
+      },
+      "run": null,
+      "secs": 82.1,
+      "sides": {
+        "X": {
+          "proof": "verified",
+          "proof_secs": 8.5,
+          "secs": 39.8,
+          "status": "UNSAT"
+        },
+        "Z": {
+          "proof": "verified",
+          "proof_secs": 9.9,
+          "secs": 40.6,
+          "status": "UNSAT"
+        }
+      },
+      "slug": "90-40-6",
+      "start": 2,
+      "tlim": 120,
+      "upgrade": "proof_log"
+    },
+    {
+      "backend": "tropidist",
+      "band": "A",
+      "d": 12,
+      "d_lower": 12,
+      "date": "2026-12-10",
+      "head": "458863004cf5d80141a2b46d0893ccc38e2cc28c",
+      "k": 84,
+      "level": "solver",
+      "n": 252,
+      "outcome": "exact",
+      "position": 24,
+      "raised": {
+        "from": 2,
+        "to": 12
+      },
+      "run": null,
+      "secs": 551.3,
+      "sides": {
+        "X": {
+          "secs": 14.8,
+          "status": "UNSAT"
+        },
+        "Z": {
+          "secs": 18.6,
+          "status": "UNSAT"
+        }
+      },
+      "slug": "252-84-12",
+      "start": 2,
+      "tlim": 120,
+      "upgrade": "sat timeout"
+    },
+    {
+      "backend": "tropidist",
+      "band": "A",
+      "d": 10,
+      "d_lower": 10,
+      "date": "2026-12-10",
+      "head": "458863004cf5d80141a2b46d0893ccc38e2cc28c",
+      "k": 90,
+      "level": "solver",
+      "n": 270,
+      "outcome": "exact",
+      "position": 25,
+      "raised": {
+        "from": 2,
+        "to": 10
+      },
+      "run": null,
+      "secs": 530.5,
+      "sides": {
+        "X": {
+          "secs": 2.7,
+          "status": "UNSAT"
+        },
+        "Z": {
+          "secs": 2.6,
+          "status": "UNSAT"
+        }
+      },
+      "slug": "270-90-10",
+      "start": 2,
+      "tlim": 120,
+      "upgrade": "sat timeout"
+    },
+    {
+      "backend": "tropidist",
+      "band": "A",
+      "d": 10,
+      "d_lower": 10,
+      "date": "2026-12-10",
+      "head": "458863004cf5d80141a2b46d0893ccc38e2cc28c",
+      "k": 92,
+      "level": "solver",
+      "n": 276,
+      "outcome": "exact",
+      "position": 26,
+      "raised": {
+        "from": 2,
+        "to": 10
+      },
+      "run": null,
+      "secs": 526.8,
+      "sides": {
+        "X": {
+          "secs": 0.9,
+          "status": "UNSAT"
+        },
+        "Z": {
+          "secs": 0.8,
+          "status": "UNSAT"
+        }
+      },
+      "slug": "276-92-10",
+      "start": 2,
+      "tlim": 120,
+      "upgrade": "sat timeout"
+    }
+  ],
+  "run": null,
+  "seconds": 1923.1,
+  "selected": 6,
+  "skipped": {
+    "side_mismatch": 1
+  },
+  "skipped_reasons": {
+    "107-33-7": "side values {'X': 10, 'Z': 7} differ from d = 7; a certificate at d would not be honored"
+  },
+  "staged": [
+    "80-44-5-b",
+    "90-40-6",
+    "252-84-12",
+    "270-90-10",
+    "276-92-10"
+  ],
+  "status": "interrupted",
+  "stopped_by_budget": false,
+  "tlim": 120,
+  "tools": {
+    "drat_trim": "sha256:b2bf5149abd57945",
+    "kissat": "4.0.4",
+    "tropidist": "b03ec2d4077f287f89f97b5c2c16ce5ce17c2c58"
+  },
+  "wall": 1020
+}
