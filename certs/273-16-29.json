@@ -1,8 +1,8 @@
 {
- "d": 32,
+ "d": 29,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[273,16,32]]",
+ "name": "[[273,16,29]]",
  "sides": {
   "P": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 32
+   "value": 29
   }
  },
  "solver": "linear algebra (weight-one logical check)",

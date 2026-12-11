@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[273,16,32]]",
+ "name": "[[273,16,29]]",
  "code_type": "stabilizer",
  "n": 273,
  "k": 16,
@@ -1037,22 +1037,22 @@
   ]
  },
  "distance": {
-  "d": 32,
+  "d": 29,
   "P": {
-   "value": 32,
+   "value": 29,
    "confidence": "upper_bound",
    "witness": {
-    "X": [10, 30, 105, 115, 142, 155, 174, 178, 201, 208, 209, 232, 233, 240, 253],
-    "Z": [13, 16, 21, 34, 45, 61, 72, 90, 127, 153, 154, 201, 210, 220, 233, 237, 252, 259, 264]
+    "X": [24, 31, 41, 54, 78, 84, 119, 132, 139, 156, 179, 189, 203, 210, 219, 243],
+    "Z": [24, 28, 50, 51, 77, 78, 100, 106, 127, 132, 135, 139, 156, 211, 217, 238, 245, 272]
    },
    "witness_provenance": {
     "found_by": [
-     "@MathysRennela"
+     "@FarLab"
     ],
-    "date": "2026-12-10",
+    "date": "2026-12-11",
     "found_at_samples": 1,
-    "tool": "folded parent X witness",
-    "survived_samples": 8000
+    "tool": "verify/gf2_fast distance_rand_witness, pair depth None",
+    "seeds": [1433462201]
    }
   }
  },
@@ -1064,7 +1064,8 @@
   "origin": "submission",
   "date": "2026-12-11",
   "model": "Muse Ember 1.1 (free)",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2026-12-11 (witness by @FarLab): P side 32 -> 29 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth None), 1 trials per side, seed 1433462201)."
  },
  "family": "other"
 }
