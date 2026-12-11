@@ -35,9 +35,12 @@ import copy
 import hashlib
 import json
 import os
+import shutil
 import string
 import subprocess
+import tempfile
 import time
+import warnings
 from datetime import datetime, timezone
 
 import numpy as np
@@ -51,6 +54,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
 SCHEMA_PATH = os.path.join(_ROOT, "schema", "campaign.schema.json")
 SUMMARY_SCHEMA_PATH = os.path.join(_ROOT, "schema", "campaign_summary.schema.json")
+CODE_SCHEMA_PATH = os.path.join(_ROOT, "schema", "code.schema.json")
 SUMMARY_VERSION = 1
 CURVE_VERSION = 1
 JOURNAL_VERSION = 2
@@ -137,6 +141,93 @@ def repo_snapshot(root=_ROOT):
         "diff_sha256": hashlib.sha256(diff.encode()).hexdigest() if diff else None,
         "untracked_count": len([x for x in untracked.splitlines() if x]),
     }
+
+
+def board_tree(root=_ROOT):
+    """Return the git tree id of ``codes/`` as it is on disk under ``root``, or None.
+
+    This is the board a run actually reads: every novelty, domination and
+    peer-audit judgment a driver makes loads ``codes/`` from the working tree,
+    not from whichever commit the notes later name. Hashing that view as a git
+    tree (through a throwaway index, so the checkout's own index is untouched)
+    makes it directly comparable with ``git rev-parse <commit>:codes``: equal
+    ids mean the same board, entry for entry, and an edited or untracked entry
+    makes them differ (issue #10055).
+    """
+    head = _git(root, "rev-parse", "HEAD")
+    if head is None:
+        return None
+    fd, index = tempfile.mkstemp(prefix="board-index-")
+    os.close(fd)
+    # A copy of the checkout's own index keeps git's stat cache, so only the
+    # entries edited since the last `git add` are rehashed; without one (a
+    # fresh clone), the codes/ tree of HEAD is the starting point.
+    own = _git(root, "rev-parse", "--path-format=absolute", "--git-path", "index")
+    try:
+        shutil.copyfile(own, index)
+        steps = ()
+    except (OSError, TypeError):
+        os.unlink(index)  # git wants to create the index itself
+        steps = (("read-tree", "--prefix=codes/", f"{head}:codes"),)
+    env = dict(os.environ, GIT_INDEX_FILE=index)
+    try:
+        for args in steps + (("add", "-A", "--", "codes"), ("write-tree", "--prefix=codes/")):
+            out = subprocess.run(
+                ("git", "-C", root) + args, capture_output=True, text=True, env=env, timeout=300, check=False
+            )
+            if out.returncode:
+                return None
+        return out.stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):  # pragma: no cover
+        return None
+    finally:
+        if os.path.exists(index):
+            os.unlink(index)
+
+
+def commit_board_tree(commit, root=_ROOT):
+    """Return the git tree id of ``codes/`` at ``commit``, or None when git cannot resolve it."""
+    return _git(root, "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}:codes")
+
+
+def board_snapshot(root=_ROOT):
+    """Identify the board (``codes/``) a run reads, for the summary and the manifest.
+
+    ``codes_tree`` is :func:`board_tree`; ``head`` the commit checked out;
+    ``matches_head`` whether the on-disk board is exactly ``head``'s. When it
+    is not, no commit names the board this run judged against, and a note that
+    asserts one is wrong (the frontier-pilot campaign judged against a board
+    419 entries behind the commit its notes named). :func:`board_claim_problems`
+    is the check.
+    """
+    head = _git(root, "rev-parse", "HEAD")
+    tree = board_tree(root) if head else None
+    return {
+        "head": head,
+        "codes_tree": tree,
+        "matches_head": (tree is not None and tree == commit_board_tree(head, root)) if head else None,
+    }
+
+
+def board_claim_problems(board, commit, *, root=_ROOT):
+    """Return why ``commit`` is not the board recorded in ``board``, empty when it is.
+
+    ``board`` is a :func:`board_snapshot` record (or just its ``codes_tree``).
+    The comparison is on the ``codes/`` tree, not the commit id: a claim of any
+    commit whose board is byte-identical to the one the run read is true.
+    """
+    tree = board.get("codes_tree") if isinstance(board, dict) else board
+    if not tree:
+        return ["no board tree was recorded for this run"]
+    claimed = commit_board_tree(commit, root)
+    if claimed is None:
+        return [f"board commit {str(commit)[:12]} is not in this checkout's history (fetch it to check the claim)"]
+    if claimed != tree:
+        return [
+            f"board commit {str(commit)[:12]} has codes/ tree {claimed[:12]}, but the run read codes/ tree "
+            f"{tree[:12]}: the judgments were made against a different board than the one claimed"
+        ]
+    return []
 
 
 def _git_bytes(root, *args):
@@ -282,6 +373,77 @@ def read_log_excerpt(path, *, limit=MAX_LOG_EXCERPT):
 def _schema(path=SCHEMA_PATH):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+# The submission-side hard caps, read from schema/code.schema.json at call
+# time so the two schemas cannot drift apart: what a code may be at all,
+# regardless of which track cell its campaign was pointed at.
+def submission_caps():
+    """(max blocklength, max check weight) the submission schema enforces."""
+    code = _schema(CODE_SCHEMA_PATH)
+    n_spec = code["properties"]["n"]
+    weight = code["$defs"]["supportList"]["items"]["maxItems"]
+    return n_spec["maximum"], weight
+
+
+# Declared weights and blocklengths in a card's prose, for the write-time
+# warning. Deliberately narrow: it must catch "w<=48" and "check weight 48"
+# declarations without crying wolf on the board's own cell vocabulary
+# ("weight-6", "weight-8"), where the numbers are class names under the cap.
+_WEIGHT_DECL = r"(?:\bw\b|check[- ]weight|weight)\s*(?:<=|=<|≥|>=|=>|≤|=|:)?\s*(\d+)"
+_N_DECL = r"\bn\b\s*(?:<=|=<|≥|>=|=>|≤|=|:)?\s*(\d+)"
+_PROSE_FIELDS = (
+    ("direction", ("hypothesis", "feasibility", "expected_value",
+                   "what_a_negative_would_teach")),
+    ("direction/bar", ("note",)),
+    ("direction/novelty", ("claim", "against")),
+    ("direction/abandon_criterion", ("note",)),
+    ("notes", None),
+)
+
+
+def card_weight_warnings(obj):
+    """Warnings for a card whose prose declares sizes the schema refuses.
+
+    The campaign schema caps ``constraints.max_check_weight`` at 32 and the
+    card's ``cell`` says which board the campaign aims at, but neither sees a
+    weight declared in prose (issue: the hurwitz-cubical-192 card declared
+    ``w<=48`` and nothing flagged it until a built code was refused at
+    staging). This reads the hard caps from schema/code.schema.json at call
+    time, so the two schemas cannot drift. A warning, not a refusal: prose
+    matching is heuristic, and a card legitimately discussing the cap should
+    still write.
+    """
+    import re
+
+    max_n, max_weight = submission_caps()
+    c = obj["campaign"]
+    out = []
+    if (c.get("constraints") or {}).get("max_check_weight", 0) > max_weight:
+        out.append(
+            f"constraints.max_check_weight {c['constraints']['max_check_weight']} "
+            f"exceeds the submission schema's check-weight cap {max_weight}"
+        )
+    texts = []
+    for key, fields in _PROSE_FIELDS:
+        src = c.get(key)
+        if src is None:
+            continue
+        for field in fields or (None,):
+            text = src if field is None else src.get(field)
+            if isinstance(text, str):
+                texts.append((f"{key}" + (f"/{field}" if field else ""), text))
+    for where, text in texts:
+        for pattern, cap, unit in ((_WEIGHT_DECL, max_weight, "check weight"),
+                                   (_N_DECL, max_n, "blocklength")):
+            for match in re.finditer(pattern, text):
+                value = int(match.group(1))
+                if value > cap:
+                    out.append(
+                        f"{where}: declares {unit} {value} over the submission "
+                        f"schema's cap of {cap}; no such code can be packaged"
+                    )
+    return out
 
 
 # The outcomes an experiment row may record, and the ones that say anything
@@ -537,6 +699,8 @@ def write_campaign(campaign, path, *, overwrite=False):
     """
     obj = campaign.to_dict() if isinstance(campaign, Campaign) else campaign
     validate_campaign(obj)
+    for warning in card_weight_warnings(obj):
+        warnings.warn(f"{obj['campaign']['id']}: {warning}")
     path = os.path.abspath(path)
     home = os.path.dirname(path)
     if os.path.basename(os.path.dirname(home)) == "campaigns" and os.path.basename(home) != obj["campaign"]["id"]:
@@ -729,6 +893,10 @@ class Ledger:
         # campaign file asked for.
         self.params = dict(params or {})
         self.snapshot = repo_snapshot()
+        # The board the run's judgments read, as a codes/ tree id, so a note
+        # or a discovery block that names a board commit can be checked
+        # against what was actually read (issue #10055).
+        self.snapshot["board"] = board_snapshot()
         self.started_at = datetime.now(timezone.utc).isoformat()
         self.log_excerpts = []
         self.spent = dict.fromkeys(BUDGET_FIELDS, 0)
@@ -1307,8 +1475,21 @@ class Ledger:
     record_restate = restate_survivor
 
     def record_discovery(self, block):
-        """Attach the ``discovery`` block (:func:`discovery_block`) to this campaign's summary."""
-        self.discovery = validate_discovery(dict(block))
+        """Attach the ``discovery`` block (:func:`discovery_block`) to this campaign's summary.
+
+        The block's ``board_commit`` is the board the campaign says it worked
+        from; it is refused when its ``codes/`` differs from the board this
+        run reads, because every survivor, novelty and peer-audit judgment the
+        run makes is against the latter (issue #10055). Run from a checkout of
+        the board you mean to claim, or claim the board you are on.
+        """
+        block = validate_discovery(dict(block))
+        board = (self.snapshot or {}).get("board") or {}
+        if board.get("codes_tree"):
+            problems = board_claim_problems(board, block["board_commit"])
+            if problems:
+                raise CampaignError("record_discovery: " + "; ".join(problems))
+        self.discovery = block
         return self.discovery
 
     def record_negative(self, what, detail, *, assumptions=None, revisit_if=None, family=None, params=None):

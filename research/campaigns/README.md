@@ -171,11 +171,31 @@ a candidate `verify/validate_candidate.py` did not accept. A campaign never
 opens a PR: unattended runs stage for review, and publication follows
 `../../AGENTS.md` unchanged.
 
+## The hard caps behind the cell vocabulary
+
+The track cells a card aims at are not the only size limits. Two caps come
+from the submission schema itself (`schema/code.schema.json`) and hold for
+every code regardless of cell: blocklength `n <= 1000` and check weight
+`<= 32`. The cell vocabulary's `weight-any` is a board class — the ranking
+cell that uncapped-class codes compete in — not an absence of that cap, and
+`weight-4`/`weight-6`/`weight-8` likewise name classes, with the cap on top.
+`constraints.max_check_weight` is schema-checked against 32, but a weight
+declared only in the card's prose is not, so `write_campaign` warns when the
+card's prose (hypothesis, feasibility, expected value, negative-value field,
+novelty claim, notes) declares a weight or blocklength above the caps. The
+warning reads the caps from `schema/code.schema.json` at call time, so the
+two schemas cannot drift. Declare the sizes a card promises inside
+`constraints` when they are meant as filters; prose declarations are for the
+reader, and the warning is the reminder that the packaging gate will refuse
+what the prose allowed.
+
 ## Ending one
 
 A campaign owes its ledger and its negative results whether or not it found
-anything. Zero submissions is a complete, reportable outcome, and the closed
-family is the finding. `summary.json` is the machine-readable half;
+anything: write them, and report them to the person who ran it. Zero submissions
+is a complete, reportable outcome. Writing is not committing: these are local
+files, and `../../AGENTS.md` ("A campaign commits nothing by default") says what
+may go further. `summary.json` is the machine-readable half;
 `TEMPLATE_report.md` is the human half. A committed `summary.json` is what
 `./qldpc recent` lists under campaign summaries (status, experiments,
 survivors, frontier advances, negative results, families), and
@@ -299,8 +319,8 @@ closes a campaign with `RETRO.md`: what happened, and suggested improvements to
 this repository and to the code calculus. It is a folder with a `SKILL.md` and a
 standard-library script, so any agent harness, or a person, can follow it. The
 script tracks the campaigns it `start`ed, in each one's `review.json`; `check`
-fails while one that ended has no valid review. A committed `review.json`
-therefore needs its `RETRO.md` in the same change.
+fails while one that ended has no valid review. Both files stay local. If a human
+asks for `review.json` to be committed, its `RETRO.md` goes in the same change.
 
 ## The run manifest
 
@@ -348,9 +368,9 @@ nobody can connect to an assertion is weight without evidence.
 
 ### When a manifest is required
 
-Any campaign whose numbers appear in `notes/` or `fieldnotes/` commits its
-manifest beside the note, and the note cites it. A campaign that submits
-nothing does not need one.
+Every campaign writes one; none is committed by default. A note or fieldnote
+states the numbers, depth and seeds it rests on in its own text. Commit a
+manifest, and cite it, only when a human asks for that.
 
 ## Code-discovery campaigns: the discovery block
 
@@ -392,6 +412,14 @@ led.record_discovery(block)
 | `collisions` | candidates that were something already present: a board entry by bytes or by Weisfeiler-Leman equivalence, a sibling of the batch at a better point, a sibling at the same point |
 | `refusals` | what a stage refused outright rather than screened out: a direct sum at packaging, a document the prescreen refused, a gate refusal |
 
+`board_commit` must be the board the run read. The `Ledger` records that
+board as `snapshot.board.codes_tree`, the git tree of `codes/` on disk, and
+`record_discovery` refuses a block whose commit has a different `codes/` tree.
+A campaign judged against a stale or edited board cannot claim the current one
+(issue #10055). The campaign-review skill's `audit` applies the same check to
+every board snapshot named in the summary and in the notes that cite the
+campaign.
+
 The block is validated when it is built and again with the summary.
 `research/test_campaign.py` validates every committed `summary.json` against
 the schema and, for each one that carries a discovery block, checks that the
@@ -402,9 +430,10 @@ report is `autoresearch-2026-11-27-cc-children-and-local-sat/`.
 ## The screening registry
 
 `research/candidates/` is gitignored, so a family screened and discarded
-leaves nothing behind and the next session pays for it again. The committed
-record is the summary, and the registry is what the summaries add up to
-(issue #2726).
+leaves nothing behind in the repository. The registry is what the committed
+summaries add up to (issue #2726). It holds only the summaries a human chose to
+commit, so an absence there does not show a family was never tried; check the
+fieldnotes too.
 
 Three fields on each experiment row carry the outcome rather than the tally,
 and `research/kit/campaign.py` writes them:

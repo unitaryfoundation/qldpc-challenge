@@ -10,11 +10,18 @@ name: site
 # research/repro/multisize.json, is still committed here when it changes.
 #
 # The Pages source for the repository must be set to "GitHub Actions"
-# (build_type: workflow) for the deploy job to succeed; under the older
-# "deploy from a branch" source it fails and the branch's docs/ keeps serving.
+# (build_type: workflow) for the artifact to be the only thing served. Until
+# it is, the source is "deploy from a branch" (main, docs/), and GitHub's own
+# pages-build-deployment republishes main's docs/ on every push to main,
+# including the pushes this workflow's path filter skips (circuits/, ...).
+# With docs/ left stale on main, that overwrote this workflow's deploy and
+# rolled the live site back to the last committed copy (issue #10080). So the
+# built docs/ is committed back onto main as well, and both publishers serve
+# the same build. Once the source is switched, that commit is dropped again
+# and docs/ leaves main (#8081).
 
 permissions:
-  contents: write   # research/repro/multisize.json, committed when it changed
+  contents: write   # the built docs/ and research/repro/multisize.json, committed when they changed
   pages: write      # the deploy job
   id-token: write   # the deploy job's OIDC token for Pages
 
@@ -66,7 +73,7 @@ jobs:
           key: board-memo-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             board-memo-
-      - name: rebuild the site; commit the derived table when it changed
+      - name: rebuild the site; commit it and the derived table when they changed
         env:
           QLDPC_BOARD_CACHE: ${{ github.workspace }}/board-memo
         run: |
@@ -74,9 +81,10 @@ jobs:
           # constructors and read by the code pages and by
           # research/test_multisize.py. A submission PR cannot carry it (issue
           # #3810), so it is regenerated here, after the merge; `run` leaves
-          # the file alone when no row changed, and only a changed table is
-          # committed, on its own, with a rebase-and-retry against a merge
-          # that landed meanwhile.
+          # the file alone when no row changed. It and the built docs/ (see
+          # the header: issue #10080) are committed together when either
+          # changed, with a rebase-and-retry against a merge that landed
+          # meanwhile.
           uv run --frozen --extra research python research/kit/multisize.py run
           make build
           # The docs budget, measured on the site as built rather than on a
@@ -85,18 +93,31 @@ jobs:
           # The custom domain travels with the artifact; Pages reads it from
           # the site root as it did from the committed file.
           printf 'qecchallenge.com\n' > docs/CNAME
-          if ! git diff --quiet -- research/repro/multisize.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add research/repro/multisize.json
-            git commit -m "Regenerate research/repro/multisize.json [skip ci]"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # -A stages pages the build removed as well as the ones it wrote.
+          git add -A -- docs research/repro/multisize.json
+          if git diff --cached --quiet; then
+            echo "site and derived table already up to date"
+          else
+            # No [skip ci]: a push made with the job token starts no workflow
+            # anyway, and the branch-source Pages build must see this commit.
+            git commit -m "Rebuild leaderboard site"
+            pushed=
             for attempt in 1 2 3 4 5; do
               if git push origin HEAD:main; then
-                echo "pushed the derived table on attempt $attempt"; break
+                echo "pushed the site on attempt $attempt"; pushed=1; break
               fi
               echo "push raced; rebasing and retrying ($attempt)"
-              git pull --rebase origin main
+              # Builds are serialized, so the only other writer of docs/ is
+              # ler-weekly; on a conflict keep this run's build ("theirs" is
+              # the commit being replayed). The run the racing merge started
+              # rebuilds after this one.
+              git pull --rebase -X theirs origin main
             done
+            if [ -z "$pushed" ]; then
+              echo "::warning::could not push the rebuilt site; the artifact still deploys"
+            fi
           fi
       - name: upload the built site as the Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
