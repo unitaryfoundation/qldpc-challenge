@@ -1,5 +1,7 @@
-"""Punctured bivariate-bicycle (BB) codes -- the construction of Pecorari and
-Pupillo, "Ultra-high-rate qLDPC codes with static qubits" (arXiv:2612.11514).
+"""Punctured bivariate-bicycle (BB) codes (arXiv:2612.11514).
+
+The construction of Pecorari and Pupillo, "Ultra-high-rate qLDPC codes with
+static qubits".
 
 An ordinary BB code on Z_l x Z_m has l*m XX-type and l*m ZZ-type stabilizers,
 one per label (i, j). Puncturing keeps only the rows whose first label i is in
@@ -21,16 +23,15 @@ drop makes an error undetectable (the verifier refuses such a code).
 """
 
 import numpy as np
-
 from bb import poly_matrix
 from gf2 import in_rowspace
 
 
-def contiguous(l, J):
+def contiguous(l, J):  # noqa: E741
     return list(range(J))
 
 
-def symmetric(l, J, p):
+def symmetric(l, J, p):  # noqa: E741
     """J kept rows repeating p times around l; p must divide l and J.
 
     The paper's pattern: the first J/p consecutive rows, repeated at spacing
@@ -45,7 +46,7 @@ def symmetric(l, J, p):
     return sorted(rows)
 
 
-def build_punctured_bb(l, m, A_terms, B_terms, kept_rows):
+def build_punctured_bb(l, m, A_terms, B_terms, kept_rows):  # noqa: E741
     """Punctured BB code: only the rows with first label i in kept_rows remain.
 
     ``kept_rows`` is a list of first-coordinate values in 0..l-1, applied to
@@ -65,7 +66,7 @@ def build_punctured_bb(l, m, A_terms, B_terms, kept_rows):
     return HX, HZ
 
 
-def coverage_ok(l, m, A_terms, B_terms, kept_rows):
+def coverage_ok(l, m, A_terms, B_terms, kept_rows):  # noqa: E741
     """Every data qubit must sit in at least one kept stabilizer of each type.
 
     A qubit (i, j) of the first half is covered by an XX row labelled
@@ -91,7 +92,7 @@ def coverage_ok(l, m, A_terms, B_terms, kept_rows):
     return True
 
 
-def switched_off_witnesses(l, m, A_terms, B_terms, kept_rows, HX, HZ):
+def switched_off_witnesses(l, m, A_terms, B_terms, kept_rows, HX, HZ):  # noqa: E741
     """Return ``(x_support, z_support)``: one switched-off stabilizer per side.
 
     A switched-off row is a weight-w logical exactly when it commutes with the
