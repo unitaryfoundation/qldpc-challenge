@@ -3554,60 +3554,60 @@
     "value": 18,
     "confidence": "upper_bound",
     "witness": [
-     238812,
-     238815,
-     238816,
-     238817,
-     238832,
-     238837,
-     238841,
-     238845,
-     238911,
-     238915,
-     238917,
-     238919,
-     238921,
-     238925,
-     238929,
-     238931,
-     238985,
-     239001
+     276252,
+     276255,
+     276256,
+     276257,
+     276272,
+     276277,
+     276281,
+     276285,
+     276351,
+     276355,
+     276357,
+     276359,
+     276361,
+     276365,
+     276369,
+     276371,
+     276425,
+     276441
     ]
    },
    "Z": {
     "value": 18,
     "confidence": "upper_bound",
     "witness": [
-     238770,
-     238774,
-     238777,
-     238780,
-     238798,
-     238810,
-     238884,
-     238885,
-     238888,
-     238890,
-     238891,
-     238893,
-     238894,
-     238899,
-     238957,
-     238959,
-     238965,
-     238971
+     276210,
+     276214,
+     276217,
+     276220,
+     276238,
+     276250,
+     276324,
+     276325,
+     276328,
+     276330,
+     276331,
+     276333,
+     276334,
+     276339,
+     276397,
+     276399,
+     276405,
+     276411
     ]
    }
   },
   "rounds": 18,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=1 per check, 7 data CX slots per round, X-check term slots [5, 6, 1, 2, 3, 4], Z-check term slots [1, 0, 5, 3, 2, 4] over terms A_0..A_2, B_0..B_2, slot seed 0)",
+  "notes": "Shared 2bga-belluncomp-0f-ab(S=3,P=7) extraction circuit identical in memory_x.stim and memory_z.stim (7.17 layers/round, 131 total layers over 18 rounds, 864 qubits; replaces 13 layers/round, 864 qubits at d_circ=18/18); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@daanish-ashraf"
+    "@FarLab"
    ],
-   "date": "2026-12-07",
-   "method": "Interleaved two-block syndrome extraction with Johnson-coil flags (max_flags=1 per check), verified under stim 1.16.0"
+   "date": "2026-12-10",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
