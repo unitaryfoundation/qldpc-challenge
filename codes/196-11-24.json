@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[196,11,25]]",
+ "name": "[[196,11,24]]",
  "code_type": "stabilizer",
  "n": 196,
  "k": 11,
@@ -749,13 +749,22 @@
   ]
  },
  "distance": {
-  "d": 25,
+  "d": 24,
   "P": {
-   "value": 25,
+   "value": 24,
    "confidence": "upper_bound",
    "witness": {
-    "X": [3, 4, 15, 21, 23, 27, 85, 89, 92, 99, 141, 148, 162, 164, 166],
-    "Z": [10, 35, 72, 88, 92, 99, 106, 111, 139, 155, 164, 168, 190]
+    "X": [27, 32, 39, 48, 64, 67, 78, 94, 99, 100, 102, 115, 116, 181],
+    "Z": [0, 3, 26, 48, 51, 54, 64, 76, 78, 91, 99, 132, 166, 194]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-11",
+    "found_at_samples": 1,
+    "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
+    "seeds": [106454759]
    }
   }
  },
@@ -767,7 +776,8 @@
   "origin": "submission",
   "date": "2026-12-11",
   "model": "Muse Ember 1.1 (free)",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2026-12-11 (witness by @FarLab): P side 25 -> 24 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, one run (step count not recorded), seed 106454759)."
  },
  "family": "other"
 }
