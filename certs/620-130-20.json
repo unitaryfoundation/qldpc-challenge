@@ -1,33 +1,27 @@
 {
-  "d": 20,
-  "d_exact": false,
-  "d_lower": 16,
-  "encoding": "css-sides",
-  "logical_classes": 130,
-  "name": "[[620,130,20]] pair-partition CPM CSS, (J,L)=(4,10), P=62",
-  "sides": {
-    "X": {
-      "exact": false,
-      "note": "lower bound 16 after 30.0 s",
-      "proved_min": 16,
-      "secs": 30.0,
-      "status": "TIMEOUT",
-      "value": 20
-    },
-    "Z": {
-      "exact": false,
-      "note": "lower bound 16 after 30.0 s",
-      "proved_min": 16,
-      "secs": 30.0,
-      "status": "TIMEOUT",
-      "value": 20
-    }
+ "d": 20,
+ "d_exact": true,
+ "name": "[[620,130,20]] pair-partition CPM CSS, (J,L)=(4,10), P=62",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 20 exists",
+   "secs": 7.4,
+   "status": "UNSAT",
+   "value": 20
   },
-  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
-  "tlim_per_solve": 30.0,
-  "verification": {
-    "checks_sha256": "e230cb179678e84b642b02d8419186c41e12c1616772ebf94f25ef2869026d4f",
-    "level": "solver",
-    "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+  "Z": {
+   "exact": true,
+   "note": "no logical < 20 exists",
+   "secs": 7.4,
+   "status": "UNSAT",
+   "value": 20
   }
+ },
+ "solver": "qedist-cli 1.0.0 dd6a78c85ea3 (yeon-lee/QEDist) exhaustive search (rust)",
+ "tlim_per_solve": 30.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 2 Tanner-graph symmetry generators supplied and verified by the tool. (QEDist-RS, per-sector runs)."
+ }
 }

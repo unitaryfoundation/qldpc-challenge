@@ -1,38 +1,27 @@
 {
  "d": 3,
- "d_exact": false,
- "d_lower": 2,
+ "d_exact": true,
  "name": "[[59,44,3]]",
  "sides": {
   "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "exact": true,
+   "note": "no logical < 3 exists",
+   "secs": 0.1,
    "status": "UNSAT",
    "value": 3
   },
   "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "exact": true,
+   "note": "no logical < 4 exists",
+   "secs": 0.1,
    "status": "UNSAT",
    "value": 4
   }
  },
- "solver": "linear algebra (weight-one logical check)",
+ "solver": "qedist-cli 1.0.0 dd6a78c85ea3 (yeon-lee/QEDist) exhaustive search (rust)",
+ "tlim_per_solve": 30.0,
  "verification": {
-  "checks_sha256": "a9c11d864e8cf131fe35ad4b3e543664cb2400bf10f2178d46737c4db7e945b5",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. No symmetry generators supplied. (QEDist-RS, per-sector runs)."
  }
 }

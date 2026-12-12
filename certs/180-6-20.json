@@ -1,38 +1,34 @@
 {
  "d": 20,
  "d_exact": false,
- "d_lower": 2,
+ "d_lower": 18,
+ "ladder": {
+  "budget_per_side": 60.0
+ },
  "name": "[[180,6,20]]",
  "sides": {
   "X": {
    "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
+   "note": "lower bound 18",
+   "proved_min": 18,
+   "secs": 6.8,
+   "status": "TIMEOUT",
    "value": 20
   },
   "Z": {
    "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
+   "note": "lower bound 18",
+   "proved_min": 18,
+   "secs": 6.8,
+   "status": "TIMEOUT",
    "value": 20
   }
  },
- "solver": "linear algebra (weight-one logical check)",
+ "solver": "qedist-cli 1.0.0 dd6a78c85ea3 (yeon-lee/QEDist) exhaustive search (rust)",
+ "tlim_per_solve": 60.0,
  "verification": {
   "checks_sha256": "19d2c0f050d5ffcd0713fd1be07d4ae989a3a79f229349e07023ff76411828c2",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. No symmetry generators supplied. (QEDist-RS, per-sector runs)."
  }
 }

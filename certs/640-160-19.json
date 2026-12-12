@@ -1,38 +1,27 @@
 {
  "d": 19,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[640,160,19]]",
+ "d_exact": true,
+ "name": "[[640,160,19]] Kasai quaternary single-CPM pair-partition code, P=40",
  "sides": {
   "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "exact": true,
+   "note": "no logical < 19 exists",
+   "secs": 4.1,
    "status": "UNSAT",
    "value": 19
   },
   "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "exact": true,
+   "note": "no logical < 19 exists",
+   "secs": 4.1,
    "status": "UNSAT",
    "value": 19
   }
  },
- "solver": "linear algebra (weight-one logical check)",
+ "solver": "qedist-cli 1.0.0 dd6a78c85ea3 (yeon-lee/QEDist) exhaustive search (rust)",
+ "tlim_per_solve": 60.0,
  "verification": {
-  "checks_sha256": "3f108b7db38496bb9a1a22e3bc7af71df3c2783542b8bb3dde66cd98a2265d37",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 1 Tanner-graph symmetry generators supplied and verified by the tool. (QEDist-RS, per-sector runs)."
  }
 }

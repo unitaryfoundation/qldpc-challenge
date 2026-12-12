@@ -1,1 +1,27 @@
-{"name":"gap-107-33-7","d":7,"d_exact":false,"d_lower":2,"solver":"linear algebra (weight-one logical check)","sides":{"X":{"value":10,"exact":false,"status":"UNSAT","proved_min":2,"ladder":[{"W":1,"status":"UNSAT"}]},"Z":{"value":7,"exact":false,"status":"UNSAT","proved_min":2,"ladder":[{"W":1,"status":"UNSAT"}]}},"verification":{"level":"solver","note":"Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side.","checks_sha256":"023b89e28ed8a832bc75b325046a6ced152961bff34101d2d995ffac89cc576d"}}
+{
+ "d": 7,
+ "d_exact": true,
+ "name": "gap-107-33-7",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 10 exists",
+   "secs": 12.4,
+   "status": "UNSAT",
+   "value": 10
+  },
+  "Z": {
+   "exact": true,
+   "note": "no logical < 7 exists",
+   "secs": 12.4,
+   "status": "UNSAT",
+   "value": 7
+  }
+ },
+ "solver": "qedist-cli 1.0.0 dd6a78c85ea3 (yeon-lee/QEDist) exhaustive search (rust)",
+ "tlim_per_solve": 60.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. No symmetry generators supplied. (QEDist-RS, per-sector runs)."
+ }
+}
