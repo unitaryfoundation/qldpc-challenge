@@ -439,7 +439,8 @@ def attempt(
             passes=((2, BILAYER_CAP),),
         )
         better(r)
-    if found is None and "tri" in stages and deadline - time.time() >= tri_iters / tri_rate:
+    # tri_hinge_anneal reads checks.X and checks.Z only, so a stabilizer entry stops before it
+    if found is None and "tri" in stages and "X" in doc["checks"] and deadline - time.time() >= tri_iters / tri_rate:
         found, r = tri(path, checks, tri_iters)
         better(r)
     return {
