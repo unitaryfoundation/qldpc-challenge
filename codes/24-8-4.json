@@ -93,5 +93,29 @@
   "model": "Muse Ember 1.1",
   "harness": "OpenCode agent harness"
  },
- "family": "cyclic-stabilizer"
+ "family": "cyclic-stabilizer",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 2,
+    "confidence": "upper_bound",
+    "witness": [8768, 8809]
+   },
+   "X": {
+    "value": 2,
+    "confidence": "upper_bound",
+    "witness": [2196, 2231]
+   }
+  },
+  "rounds": 4,
+  "stim_version": "1.16.0",
+  "notes": "general-stabilizer gadget memories (anchor + repeated flagged logical gadgets, trailing syndrome round), sequential ancilla gadgets for an RREF stabilizer basis; witnesses from RIS on the derived DEMs, validated in GF(2)",
+  "contributed_by": {
+   "by": [
+    "@mathysrennela"
+   ],
+   "date": "2026-12-12",
+   "method": "circuit_autogen schedule search (two-block interleaved, then layout, then generic), verified by verify/circuit_verify.py before writing"
+  }
+ }
 }
