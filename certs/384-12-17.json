@@ -1,34 +1,27 @@
 {
  "d": 17,
- "d_exact": false,
- "d_lower": 16,
- "encoding": "css-sides",
- "logical_classes": 12,
+ "d_exact": true,
  "name": "[[384,12,17]] planar BB (open boundaries), bilayer 10x23",
  "sides": {
   "X": {
-   "exact": false,
-   "lower_bound": 16,
-   "note": "lower bound 16 after 90.0 s",
-   "proved_min": 16,
-   "secs": 90.0,
-   "status": "TIMEOUT",
+   "exact": true,
+   "note": "no logical < 18 exists",
+   "secs": 5.7,
+   "status": "UNSAT",
    "value": 18
   },
   "Z": {
    "exact": true,
    "note": "no logical < 17 exists",
-   "proved_min": 17,
-   "secs": 23.8,
+   "secs": 5.7,
    "status": "UNSAT",
    "value": 17
   }
  },
- "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
- "tlim_per_solve": 90.0,
+ "solver": "qedist-cli 1.0.0 dd6a78c85ea3 (yeon-lee/QEDist) exhaustive search (rust)",
+ "tlim_per_solve": 30.0,
  "verification": {
-  "checks_sha256": "f3aba92e2326602a14d78d52c2c678be30a2e0a508965dad986df2dcc240cd20",
   "level": "solver",
-  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. No symmetry generators supplied. (QEDist-RS, per-sector runs)."
  }
 }
