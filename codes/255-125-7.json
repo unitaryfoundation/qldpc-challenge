@@ -2419,38 +2419,38 @@
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     160279,
-     160293,
-     160327,
-     160332,
-     160364,
-     160365,
-     160477
+     122319,
+     122333,
+     122367,
+     122372,
+     122404,
+     122405,
+     122517
     ]
    },
    "Z": {
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     160286,
-     160292,
-     160345,
-     160354,
-     160409,
-     160418,
-     160478
+     122326,
+     122332,
+     122385,
+     122394,
+     122449,
+     122458,
+     122518
     ]
    }
   },
   "rounds": 7,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled sat-belluncomp-7f-opt(T=32,P=32) extraction circuit identical in memory_x.stim and memory_z.stim (32.57 layers/round, 230 total layers over 7 rounds, 1425 qubits; raises d_circ from 6/6 to full 7/7, replacing 36 layers/round, 385 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared SAT-scheduled sat-cat-uncomp(T=16,P=16) extraction circuit identical in memory_x.stim and memory_z.stim (16.57 layers/round, 118 total layers over 7 rounds, 515 qubits; replaces 32.57 layers/round, 1425 qubits at d_circ=7/7); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-11",
-   "method": "Shared fault-tolerant Bell-rung / uncomputed GHZ / SAT circuit-distance upgrade, verified by verify/circuit_verify.py"
+   "date": "2026-12-12",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree qubit-trimmed schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
