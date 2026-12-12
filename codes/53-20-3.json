@@ -524,34 +524,35 @@
  },
  "circuit": {
   "d_circ": {
+   "X": {
+    "value": 4,
+    "confidence": "upper_bound",
+    "witness": [
+     4780,
+     4781,
+     4799,
+     4800
+    ]
+   },
    "Z": {
     "value": 3,
     "confidence": "upper_bound",
     "witness": [
-     2819,
-     2820,
-     2827
-    ]
-   },
-   "X": {
-    "value": 3,
-    "confidence": "upper_bound",
-    "witness": [
-     2222,
-     2223,
-     2809
+     4848,
+     4851,
+     4856
     ]
    }
   },
   "rounds": 3,
   "stim_version": "1.16.0",
-  "notes": "Generic sequential two-block extraction: one ancilla per check, X checks then Z checks each round with joint reset and measurement layers; the CX layer assignment (7 X + 7 Z CX layers per round) was chosen by a schedule-synthesis PPO agent (autoqec-sim schedule_env, seed 0, update 43 of 120) rewarded by the exact circuit fault distance of this memory experiment at 2 rounds, replacing the edge-coloring schedule whose fault distance was 2; the exact search (autoqec_sim.memory_objective.exact_dcirc, weight <= 4) and a 200,000-trial RIS pass at rounds = 3 read Z 3 X 3 and Z 3 X 3; witnesses from RIS on the committed DEMs at twice the gate's trial budget, validated in GF(2)",
+  "notes": "Shared SAT-scheduled sat-ghz3-uncomp(T=6,P=10) extraction circuit identical in memory_x.stim and memory_z.stim (10 layers/round, 32 total layers over 3 rounds, 150 qubits; raises d_circ from 3/3 to full 4/3, replacing 16 layers/round, 86 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@vprusso"
+    "@FarLab"
    ],
-   "date": "2026-10-16",
-   "method": "schedule-synthesis PPO over CX layer assignments (autoqec-sim schedule_env) with the exact circuit fault distance as reward, verified by verify/circuit_verify.py before writing"
+   "date": "2026-12-11",
+   "method": "Shared fault-tolerant Bell-rung / uncomputed GHZ / SAT circuit-distance upgrade, verified by verify/circuit_verify.py"
   }
  }
 }
