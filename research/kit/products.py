@@ -130,6 +130,54 @@ def balanced_product(mul1, a1, b1, mul2, a2, b2):
 
 
 # ======================================================================
+#  Symmetric product (Kovalev-Pryadko; Kuehnke-Eisert arXiv:2612.16818 Ex.35)
+# ======================================================================
+def symmetric_product(H, *, independent=True):
+    """Symmetric product of a classical code with parity-check matrix ``H``.
+
+    With ``A = H^T H`` over GF(2), the stabilizer generators are the rows of
+    ``[I (x) A | A (x) I]`` in symplectic (x | z) form: qubit index is
+    ``a * n_i + b`` for the tensor factors. The result is a general
+    stabilizer code (not CSS), returned as ``(A_mat, B_mat)`` halves with
+    ``S = (A_mat | B_mat)``. For ``H`` of full row rank defining an
+    ``[n_i, k_i, d_i]`` classical code the parameters are
+    ``[[n_i^2, k_i^2, d_i]]``; with ``independent=True`` only a maximal
+    independent subset of generator rows (kept in ``(a, b)`` order) is
+    returned, which fixes the stored max check weight ``w``.
+
+    Example: Hamming [7,4,3] gives [[49,16,3]] at w=8 (codes/49-16-3.json).
+    The CSS counterpart is the generalized Shor code, diagonal-Clifford
+    equivalent with weight Theta(sqrt(n)) checks when H is not LDPC.
+    """
+    H = np.asarray(H, dtype=np.int8) % 2
+    n_i = H.shape[1]
+    A = (H.T @ H) % 2
+    I_mat = np.eye(n_i, dtype=np.int8)
+    A_mat = np.kron(I_mat, A).astype(np.int8)
+    B_mat = np.kron(A, I_mat).astype(np.int8)
+    assert not ((A_mat @ B_mat.T + B_mat @ A_mat.T) % 2).any(), "isotropy fails"
+    if not independent:
+        return A_mat, B_mat
+    basis = {}
+    keep = []
+    S = np.concatenate([A_mat, B_mat], axis=1)
+    for idx, row in enumerate(S):
+        y = 0
+        for j in np.nonzero(row)[0]:
+            y |= 1 << int(j)
+        x = y
+        while x:
+            b = x.bit_length() - 1
+            if b in basis:
+                x ^= basis[b]
+            else:
+                basis[b] = x
+                keep.append(idx)
+                break
+    return A_mat[keep], B_mat[keep]
+
+
+# ======================================================================
 #  Samplers (yield (spec, HX, HZ) for kit/search.screen)
 # ======================================================================
 def _rand_classical(rows, cols, weight, rng):
