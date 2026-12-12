@@ -3708,54 +3708,54 @@
     "value": 15,
     "confidence": "upper_bound",
     "witness": [
-     282486,
-     282488,
-     282545,
-     282570,
-     282598,
-     282620,
-     282622,
-     282624,
-     282646,
-     282670,
-     282672,
-     282673,
-     282674,
-     282726,
-     282753
+     284462,
+     284464,
+     284521,
+     284546,
+     284574,
+     284596,
+     284598,
+     284600,
+     284622,
+     284646,
+     284648,
+     284649,
+     284650,
+     284702,
+     284729
     ]
    },
    "Z": {
     "value": 15,
     "confidence": "upper_bound",
     "witness": [
-     282483,
-     282485,
-     282507,
-     282509,
-     282511,
-     282513,
-     282516,
-     282536,
-     282544,
-     282545,
-     282547,
-     282565,
-     282567,
-     282594,
-     282597
+     284553,
+     284555,
+     284577,
+     284579,
+     284581,
+     284583,
+     284586,
+     284606,
+     284614,
+     284615,
+     284617,
+     284635,
+     284637,
+     284664,
+     284667
     ]
    }
   },
   "rounds": 15,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled sat-ghz3-uncomp(T=16,P=15) extraction circuit identical in memory_x.stim and memory_z.stim (15.33 layers/round, 232 total layers over 15 rounds, 1218 qubits; raises d_circ from 8/9 to full 15/15, replacing 22 layers/round, 568 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared SAT-scheduled sat-belluncomp-cegar(T=9,P=13,b=40,f=400) extraction circuit identical in memory_x.stim and memory_z.stim (13 layers/round, 197 total layers over 15 rounds, 1208 qubits; replaces 15.33 layers/round, 1218 qubits at d_circ=15/15); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-11",
-   "method": "Shared fault-tolerant Bell-rung / uncomputed GHZ / SAT circuit-distance upgrade, verified by verify/circuit_verify.py"
+   "date": "2026-12-12",
+   "method": "Shared interleaved SAT Bell-uncomp qubit-trimmed schedule search, verified by verify/circuit_verify.py"
   }
  }
 }
