@@ -186,8 +186,10 @@ def _gadget_records(skel, n):
     (the Y-factor phase correction); a data
     qubit (index < n) appears only as the TARGET of an ancilla-controlled CX
     or in a CZ with an ancilla, never in a data-data gate, and is never
-    measured.  So the data only ever receives Paulis conditioned on
-    ancillas, and its frame is never rotated.
+    measured.  A data qubit is reset (R or RX) only before any gate
+    touches it: the preparation layer.  So after preparation the data only
+    ever receives Paulis conditioned on ancillas, and its frame is never
+    rotated.
 
     Each measurement's operator is derived by Heisenberg back-propagation,
     not read off gate labels (PR 10582 red team: an ancilla reset in |0>
@@ -204,11 +206,16 @@ def _gadget_records(skel, n):
     reused gadget ancilla); an anticommuting one is refused.
     At the ancilla's reset, the Pauli must have no support off the data; its
     data part is the operator the record measures, on the data at that
-    time.  Returns (records, errors): one (qubit, instruction, 2n vector or
-    None) per measurement target in circuit order.
+    time.  Returns (records, errors): one (qubit, basis, vec, fresh) per
+    measurement target in circuit order, where vec is the 2n vector the
+    record reads and fresh is its own data part before the XOR with the
+    earlier records it depends on (None for both when refused).  A record
+    with fresh == 0 reads no data since those records: a reread
+    (PR 10582 review), never a new syndrome measurement.
     """
     errs = []
     ops = []  # flattened op list: (kind, payload)
+    touched = set()  # data qubits a gate has acted on
     for inst in skel.flattened():
         name = inst.name
         qs = [t.value for t in inst.targets_copy() if t.is_qubit_target]
@@ -217,6 +224,11 @@ def _gadget_records(skel, n):
                 ops.append(("M", (q, "X" if name == "MX" else "Z")))
         elif name in ct.RESET_FLIP:
             for q in qs:
+                if q < n and q in touched:
+                    errs.append(
+                        f"stabilizer memory resets data qubit {q} after a gate acted on it; "
+                        "data is reset only in the preparation layer"
+                    )
                 ops.append(("R", (q, "X" if name == "RX" else "Z")))
         elif name in ct.ANNOTATIONS:
             continue
@@ -230,6 +242,7 @@ def _gadget_records(skel, n):
                         f"stabilizer gadget CX {a} {b} has data qubit {a} as control; "
                         "a gadget couples to the data only as the CX control or through CZ"
                     )
+                touched.update(x for x in (a, b) if x < n)
                 ops.append((name, (a, b)))
         elif name in _ANCILLA_PHASE_GATES:
             data = [q for q in qs if q < n]
@@ -263,7 +276,7 @@ def _gadget_records(skel, n):
         q, basis = payload
         if q < n:
             errs.append(f"stabilizer memory measures data qubit {q}; gadget readout must not measure data qubits")
-            records.append((q, basis, None))
+            records.append((q, basis, None, None))
             continue
         stop = last_reset.get(q, -1)
         # sparse Pauli: qubit -> [x, z]
@@ -341,12 +354,13 @@ def _gadget_records(skel, n):
                 )
         if bad is not None:
             errs.append(bad)
-            records.append((q, basis, None))
+            records.append((q, basis, None, None))
             continue
         vec = np.zeros(2 * n, dtype=np.int8)
         for r, (x, z) in P.items():
             if r < n:
                 vec[r], vec[n + r] = x, z
+        fresh = vec.copy()
         for dj in deps:
             if records[dj][2] is None:
                 bad = f"measurement of ancilla {q} depends on an earlier record that is not a data operator"
@@ -354,19 +368,26 @@ def _gadget_records(skel, n):
             vec ^= records[dj][2]
         if bad is not None:
             errs.append(bad)
-            records.append((q, basis, None))
+            records.append((q, basis, None, None))
             continue
-        records.append((q, basis, vec))
+        records.append((q, basis, vec, fresh))
     return records, errs
 
 
 def _stab_binding_errors(skel, basis, doc):
     """Bind a gadget memory to a general stabilizer entry (RFC step 3).
 
-    The circuit must not measure data qubits; each basis generator of S
-    must be measured by an ancilla gadget at least `rounds` times with
-    comparison detectors between consecutive measurements and a trailing
-    measurement after the logical readout gadgets; each observable's
+    The circuit must not measure data qubits.  A record counts toward a
+    basis generator of S only when it is a fresh measurement of it: its own
+    data part (before the XOR with earlier records it depends on) is the
+    generator and those earlier records read nothing, so a reread of an old
+    syndrome earns no round.  The storage interval ends at the first record
+    any observable includes: the declared `rounds` is the number of fresh
+    measurements of each generator before it (the minimum over generators,
+    which must equal the declaration), so a logical readout moved early
+    shortens the credited memory.  Consecutive fresh measurements need a
+    comparison detector, and each generator needs a fresh measurement after
+    the last observable record (the trailing round); each observable's
     effective operator (the XOR of its records' derived Paulis) must be a
     nontrivial logical independent modulo S, with a repeat measurement
     covered by a detector.  Fault tolerance beyond this binding (hooks,
@@ -405,17 +426,7 @@ def _stab_binding_errors(skel, basis, doc):
             f"measurement bookkeeping mismatch: {len(records)} gadget records vs {len(meas)} resolved measurements"
         )
         return errs, meta
-    counts = Counter(q for q, _, _ in records)
-    rounds_measured = max(counts.values(), default=0)
-    meta["rounds_measured"] = rounds_measured
-    meta["ancillas_measured"] = len([q for q in counts if q >= n])
-    declared = (doc.get("circuit") or {}).get("rounds")
-    if declared is not None and rounds_measured != declared:
-        errs.append(
-            f"declared rounds={declared} but the circuit performs {rounds_measured} "
-            "(max measurements of any single qubit)"
-        )
-    declared_rounds = int(declared) if isinstance(declared, int) and not isinstance(declared, bool) else rounds_measured
+    meta["ancillas_measured"] = len({q for q, _, _, _ in records if q >= n})
     det_sets = [set(d) for d in detectors]
 
     def effective(idxs):
@@ -426,20 +437,42 @@ def _stab_binding_errors(skel, basis, doc):
                 vec = (vec + v) % 2
         return vec
 
-    obs_max = max((i for idxs in observables.values() for i in idxs), default=-1)
+    obs_recs = [i for idxs in observables.values() for i in idxs]
+    obs_max = max(obs_recs, default=-1)
+    obs_min = min(obs_recs, default=len(records))
+    fresh_recs = []
+    for grow in R:
+        fresh_recs.append(
+            [
+                i
+                for i, (_, _, v, f) in enumerate(records)
+                if f is not None and np.array_equal(f, grow) and np.array_equal(v, grow)
+            ]
+        )
+    stored = [sum(1 for i in recs if i < obs_min) for recs in fresh_recs]
+    rounds_measured = min(stored, default=0)
+    meta["rounds_measured"] = rounds_measured
+    declared = (doc.get("circuit") or {}).get("rounds")
+    if declared is not None and rounds_measured != declared:
+        errs.append(
+            f"declared rounds={declared} but the circuit performs {rounds_measured} "
+            "(fresh measurements of every stabilizer generator before the first logical readout record)"
+        )
+    declared_rounds = int(declared) if isinstance(declared, int) and not isinstance(declared, bool) else rounds_measured
     for gi, grow in enumerate(R):
-        recs = [i for i, (_, _, v) in enumerate(records) if v is not None and np.array_equal(v, grow)]
-        if len(recs) < declared_rounds:
+        recs = fresh_recs[gi]
+        if stored[gi] < declared_rounds:
             errs.append(
                 f"stabilizer generator {gi} (support {sorted(np.flatnonzero(grow[:n] | grow[n:]).tolist())}) "
-                f"is measured {len(recs)} times, fewer than the declared {declared_rounds} rounds"
+                f"is freshly measured {stored[gi]} times before the first logical readout record, "
+                f"fewer than the declared {declared_rounds} rounds"
             )
             continue
         for a, b in zip(recs, recs[1:]):
             if not any(ds == {a, b} for ds in det_sets):
                 errs.append(f"no comparison detector between consecutive measurements of stabilizer generator {gi}")
                 break
-        if recs[-1] < obs_max:
+        if not recs or recs[-1] < obs_max:
             errs.append(f"stabilizer generator {gi} has no trailing measurement after the logical readout gadgets")
     if sorted(observables) != list(range(k)):
         errs.append(

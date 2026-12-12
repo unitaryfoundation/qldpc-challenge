@@ -467,7 +467,9 @@ A general stabilizer code (`code_type: "stabilizer"`, `schema_version:
   - Gate set. The only two-qubit gates are `CX` and `CZ`. A data qubit
     (index `< n`) appears only as the target of an ancilla-controlled `CX`
     or in a `CZ` with an ancilla: no data-data gate, no `CX` with a data
-    control, no single-qubit gate on data, and no measurement of data. The
+    control, no single-qubit gate on data, no reset of a data qubit after a
+    gate has acted on it (data is reset only in the preparation layer),
+    and no measurement of data. The
     diagonal phase gates `I`, `X`, `Y`, `Z`, `S`, `S_DAG` are allowed on
     ancillas only (they correct the phase of `Y` factors). Resets and
     measurements are `R` / `RX` / `M` / `MX`, as for every circuit.
@@ -484,11 +486,18 @@ A general stabilizer code (`code_type: "stabilizer"`, `schema_version:
     what the record measures. An ancilla reset in `|0>` that only controls
     `CX` / `CZ` onto the data therefore measures the identity, whatever
     its gate list.
-  - Syndrome. Each row of `rref(S)` must be measured by some record at
-    least `rounds` times, with a detector comparing each pair of
-    consecutive measurements and a last measurement after the logical
-    readout (the trailing round). `rounds` must equal the largest number
-    of measurements of any one qubit.
+  - Syndrome. A record is a fresh measurement of a row of `rref(S)` when
+    its own data part, before the XOR with the earlier records it depends
+    on, is that row and those records read nothing (a prep check). A
+    re-measured ancilla with no new coupling has a zero fresh part and
+    earns no round. The storage interval ends at the first record any
+    observable includes, and `rounds` is the number of fresh measurements
+    of every row before it (the minimum over rows); the declared value
+    must equal it, so moving the logical readout early, or rereading old
+    syndromes, shortens the credited memory rather than passing it.
+    Consecutive fresh measurements of a row need a comparison detector,
+    and each row needs a fresh measurement after the last observable
+    record (the trailing round).
   - Observables. Exactly `0..k-1`; each observable's operator (the XOR of
     its records' operators) must commute with `S`, lie outside its row
     space, and the `k` of them must be independent modulo `S`. Each needs

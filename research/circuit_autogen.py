@@ -1065,13 +1065,20 @@ def finish(notes, layers, HX, HZ, d, rounds, doc_witnesses, seed, seconds, log=l
 # prepares in a pure basis (R for the Z memory, RX for the X memory),
 # extracts a basis of S with flagged ancilla gadgets, anchors the pure
 # logical frame with one flagged gadget per logical after the first
-# syndrome round, reads the frame out with two prep-checked flagged
-# gadgets per logical (the first repetition is the observable, the repeat
-# detector catches measurement faults), and closes with a trailing
-# syndrome round.  The verifier binds such circuits property-wise: it
-# derives each ancilla gadget's Pauli operator from the circuit itself and
-# checks syndrome coverage, comparison detectors, repeat coverage, and
-# trailing extraction (verify/circuit_verify.py, _stab_binding_errors).
+# syndrome round, runs `rounds` syndrome rounds in all before it reads the
+# frame out with two prep-checked flagged gadgets per logical (the first
+# repetition is the observable, the repeat detector catches measurement
+# faults), and closes with a trailing syndrome round.  The verifier binds
+# such circuits property-wise: it derives each ancilla gadget's Pauli
+# operator from the circuit itself, credits only fresh syndrome
+# measurements before the first readout record as rounds, and checks
+# comparison detectors, repeat coverage, trailing extraction, and that the
+# two memories' frames together span all 2k logicals
+# (verify/circuit_verify.py, _stab_binding_errors and
+# memories_span_logicals).  The pure-Z and pure-X frames are fixed
+# subspaces of the logicals modulo S, so a code whose two subspaces
+# intersect cannot be served by this construction under any choice of
+# representatives; generate_stabilizer refuses it before the search.
 
 
 def _stab_matrices(doc):
@@ -1106,9 +1113,24 @@ def _pure_logical_supports(A, B, R, basis):
     return reps
 
 
+def stabilizer_frame_rank(doc):
+    """Rank modulo S of the pure-Z and pure-X logical frames together.  Each
+    frame is a fixed subspace of the logicals modulo S, so the rank does not
+    depend on the representatives: 2k means the two memories can read
+    complementary logicals, less means no pure-frame pair can."""
+    n = doc["n"]
+    A, B, S = _stab_matrices(doc)
+    R, _ = gf2.rref(S)
+    z = [np.concatenate([np.zeros(n, dtype=np.int8), v]) for v in _pure_logical_supports(A, B, R, "Z")]
+    x = [np.concatenate([v, np.zeros(n, dtype=np.int8)]) for v in _pure_logical_supports(A, B, R, "X")]
+    return int(gf2.rank(np.vstack([S] + z + x)) - gf2.rank(S))
+
+
 def build_stabilizer_memory(doc, basis, total_rounds, gen_order=None, qubit_reverse=False):
     """Noiseless gadget memory skeleton for one basis ("Z" or "X") of a
-    general stabilizer code.  Syndrome ancillas are reused every round;
+    general stabilizer code: total_rounds syndrome rounds before the
+    logical readout and one trailing round after it.  Syndrome ancillas
+    are reset and reused every round;
     anchor and readout gadget ancillas are fresh per gadget.  Detectors and
     observables follow the section header; feed to
     circuit_tools.apply_noise() for the canonical circuit."""
@@ -1257,14 +1279,14 @@ def build_stabilizer_memory(doc, basis, total_rounds, gen_order=None, qubit_reve
     for aa, ff, supp in anchor_plan:
         p, o = gadget(aa, ff, supp)
         c.append("DETECTOR", [rec_now(p), rec_now(o)])
-    for rnd in range(1, total_rounds - 1):
+    for rnd in range(1, total_rounds):
         prev = syndrome_round(rnd, prev)
     for j, (a1, f1, a2, f2, supp) in enumerate(readout_plan):
         p1, o1 = gadget(a1, f1, supp)
         p2, o2 = gadget(a2, f2, supp)
         c.append("DETECTOR", [rec_now(p1), rec_now(o1), rec_now(p2), rec_now(o2)])
         c.append("OBSERVABLE_INCLUDE", [rec_now(p1), rec_now(o1)], j)
-    syndrome_round(total_rounds - 1, prev)
+    syndrome_round(total_rounds, prev)
     return c
 
 
@@ -1318,6 +1340,13 @@ def generate_stabilizer(doc, rounds=None, seed=0, max_candidates=6, seconds=180.
     A, B, S = _stab_matrices(doc)
     R, _ = gf2.rref(S)
     r = R.shape[0]
+    frame_rank = stabilizer_frame_rank(doc)
+    if frame_rank != 2 * doc["k"]:
+        raise CircuitUnavailable(
+            f"the pure-Z and pure-X logical frames together span {frame_rank} of the "
+            f"{2 * doc['k']} logicals modulo S; the two gadget memories would not read "
+            "complementary logicals (verify/circuit_verify.py memories_span_logicals refuses them)"
+        )
     rng = np.random.default_rng(seed + 999983)
     best = None
     for t in range(max(1, max_candidates)):

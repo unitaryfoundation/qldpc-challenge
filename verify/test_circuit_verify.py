@@ -895,3 +895,50 @@ def test_stabilizer_memories_must_read_complementary_logicals(stab_seed, tmp_pat
     assert not report["ok"]
     assert not _status(report, "memories_span_logicals")
     assert "d_circ" not in report["earned_d_circ"]
+
+
+def test_stabilizer_reread_earns_no_round():
+    """A re-measured ancilla with no new coupling reads the old record: fresh part 0."""
+    records, errs = cv._gadget_records(stim.Circuit("RX 5\nCX 5 0\nMX 5\nMX 5"), 5)
+    assert not errs
+    assert records[1][2].tolist() == records[0][2].tolist()
+    assert not records[1][3].any()
+
+
+@pytest.mark.parametrize(
+    "plan, fresh",
+    [
+        # PR 10582 review: logical readout moved to just after round one,
+        # four more rounds the observable never sees
+        (["round", "readout"] + ["round"] * 4, 1),
+        # PR 10582 review: three middle rounds reread the old syndrome
+        (["round", "reread", "reread", "reread", "round", "readout", "round"], 2),
+    ],
+)
+@pytest.mark.parametrize("declared", [5, 6])
+def test_stabilizer_rounds_are_fresh_and_stored(plan, fresh, declared):
+    """Rounds are fresh extractions of every generator before the first readout record."""
+    import sys
+
+    sys.path.insert(0, os.path.join(ROOT, "research"))
+    import redteam_inert_gadget as rt
+
+    doc = copy.deepcopy(json.load(open(os.path.join(ROOT, "codes", "5-1-3.json"))))
+    doc["circuit"] = {"rounds": declared}
+    for basis in "ZX":
+        skel = rt.scheduled_memory(doc, basis, plan)
+        skel.detector_error_model()  # deterministic: a valid schedule, not a broken one
+        errs, meta = cv._stab_binding_errors(skel, basis, doc)
+        assert meta["rounds_measured"] == fresh
+        assert any("fresh" in e for e in errs), errs
+    # the same gadgets with the rounds stored before readout bind
+    doc["circuit"] = {"rounds": 3}
+    for basis in "ZX":
+        skel = rt.scheduled_memory(doc, basis, ["round"] * 3 + ["readout", "round"])
+        assert cv._stab_binding_errors(skel, basis, doc)[0] == []
+
+
+def test_stabilizer_data_reset_after_gates_refused():
+    """Data is reset only in the preparation layer."""
+    _, errs = cv._gadget_records(stim.Circuit("R 0\nRX 5\nCX 5 0\nMX 5\nR 0\nRX 5\nCX 5 0\nMX 5"), 5)
+    assert any("resets data qubit 0" in e for e in errs), errs

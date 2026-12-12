@@ -351,3 +351,15 @@ def test_generate_stabilizer_gadget_verifies(tmp_path):
     assert report["ok"], report
     assert report["earned_d_circ"]["d_circ"]["value"] >= 2
     assert report["earned_d_circ"]["d_circ"]["value"] <= doc["distance"]["d"]
+
+
+@pytest.mark.parametrize("slug, rank", [("21-9-3", 17), ("14-6-3-b", 11), ("5-1-3", 2)])
+def test_stabilizer_frame_rank(slug, rank):
+    """The pure-Z and pure-X frames are fixed subspaces modulo S (PR 10582 review)."""
+    assert ca.stabilizer_frame_rank(_doc(slug)) == rank
+
+
+def test_generate_stabilizer_refuses_overlapping_frames():
+    """[[21,9,3]]: the two pure frames overlap, so no gadget pair reads all 2k logicals."""
+    with pytest.raises(ca.CircuitUnavailable, match="span 17 of the 18"):
+        ca.generate_stabilizer(_doc("21-9-3"), max_candidates=1, seconds=1.0)

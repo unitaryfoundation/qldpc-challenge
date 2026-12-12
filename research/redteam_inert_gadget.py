@@ -7,6 +7,12 @@ data, but its gate lists are chosen so that `_gadget_records` labels each
 ancilla with an RREF row of S or a pure logical. The logical readout gadget
 is repeated `reps` times in a detector chain, so the lightest undetected
 observable flip is `reps` measurement faults: d_circ = reps, freely chosen.
+
+`scheduled_memory` builds physically honest (RX ancillas, ancilla-controlled
+CX/CZ) but unflagged gadget memories from a step plan, for the two schedules
+the PR 10582 review found credited with rounds they do not store: logical
+readout moved to just after the first round, and middle rounds that reread
+the previous syndrome ancillas without coupling them to the data again.
 """
 
 import os
@@ -82,6 +88,70 @@ def inert_memory(doc, basis, rounds, reps):
             c.append("DETECTOR", [rec(p1), rec(o1), rec(p2), rec(o2)])
         c.append("OBSERVABLE_INCLUDE", [rec(gads[0][0]), rec(gads[0][1])], j)
     syndrome_round(prev)
+    return c
+
+
+def scheduled_memory(doc, basis, plan):
+    """Noiseless gadget memory from plan steps: "round" (fresh extraction of
+    every RREF row of S, compared with the previous round), "reread"
+    (re-measure the syndrome ancillas without reset or coupling, compared
+    with the previous round), "readout" (two prep-checked gadgets per pure
+    logical; the first is the observable, a detector compares the two)."""
+    n = doc["n"]
+    A, B, S = ca._stab_matrices(doc)
+    R, _ = gf2.rref(S)
+    logicals = ca._pure_logical_supports(A, B, R, basis)
+    c = stim.Circuit()
+    seq = []
+
+    def measure(q):
+        c.append("MX", [q])
+        seq.append(q)
+        return len(seq) - 1
+
+    def rec(i):
+        return stim.target_rec(i - len(seq))
+
+    c.append("R" if basis == "Z" else "RX", list(range(n)))
+    syn = list(range(n, n + len(R)))
+    pure = [gi for gi, row in enumerate(R) if not (row[:n] if basis == "Z" else row[n:]).any()]
+    nxt = n + len(R)
+    prev = None
+    for step in plan:
+        c.append("TICK")
+        if step == "round":
+            c.append("RX", syn)
+            for gi, row in enumerate(R):
+                for q in range(n):
+                    if row[n + q]:
+                        c.append("CZ", [syn[gi], q])
+                    if row[q]:
+                        c.append("CX", [syn[gi], q])
+                ym = int((row[:n] & row[n:]).sum()) % 4
+                if ym:
+                    c.append({1: "S", 2: "Z", 3: "S_DAG"}[ym], [syn[gi]])
+        if step in ("round", "reread"):
+            now = [measure(a) for a in syn]
+            for gi in range(len(R)):
+                if prev is not None:
+                    c.append("DETECTOR", [rec(now[gi]), rec(prev[gi])])
+                elif gi in pure:
+                    c.append("DETECTOR", [rec(now[gi])])
+            prev = now
+        elif step == "readout":
+            for j, sup in enumerate(logicals):
+                gads = []
+                for _ in range(2):
+                    a = nxt
+                    nxt += 1
+                    c.append("RX", [a])
+                    p = measure(a)
+                    for q in np.flatnonzero(sup).tolist():
+                        c.append("CZ" if basis == "Z" else "CX", [a, q])
+                    gads.append((p, measure(a)))
+                (p1, o1), (p2, o2) = gads
+                c.append("DETECTOR", [rec(p1), rec(o1), rec(p2), rec(o2)])
+                c.append("OBSERVABLE_INCLUDE", [rec(p1), rec(o1)], j)
     return c
 
 
