@@ -2022,12 +2022,12 @@
   },
   "rounds": 12,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled sat-belluncomp-3f-opt(T=16,P=16) extraction circuit identical in memory_x.stim and memory_z.stim (16.33 layers/round, 198 total layers over 12 rounds, 1216 qubits; replaces 20 layers/round, 1216 qubits at d_circ=12/12); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared SAT-scheduled sat-belluncomp-3f-opt(T=14,P=14) extraction circuit identical in memory_x.stim and memory_z.stim (14.33 layers/round, 174 total layers over 12 rounds, 1216 qubits; replaces 16.33 layers/round, 1216 qubits at d_circ=12/12); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-10",
+   "date": "2026-12-11",
    "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
