@@ -1767,38 +1767,43 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "value": 6,
+    "value": 8,
     "confidence": "upper_bound",
     "witness": [
-     4199,
-     4238,
-     4299,
-     4348,
-     16160,
-     16982
+     185549,
+     185556,
+     185569,
+     185576,
+     185593,
+     185596,
+     185613,
+     185616
     ]
    },
    "Z": {
-    "value": 5,
+    "value": 8,
     "confidence": "upper_bound",
     "witness": [
-     7550,
-     7552,
-     8331,
-     8338,
-     10154
+     185510,
+     185511,
+     185513,
+     185514,
+     185530,
+     185531,
+     185533,
+     185534
     ]
    }
   },
   "rounds": 8,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil sequential extraction (max_flags=3 per check, 17 X + 17 Z edge-colored data CX layers per round); verified against stim 1.16.0 and RIS DEM search (seed 0xC18C) at full gate budget",
+  "notes": "Shared shor-cat-verif(dv=4,P=32) extraction circuit identical in memory_x.stim and memory_z.stim (34.38 layers/round, 277 total layers over 8 rounds, 4480 qubits; raises d_circ from 6/5 to full 8/8, replacing 71 layers/round, 744 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-11-12",
-   "method": "Johnson-coil sequential extraction (max_flags=3 per check, 17 X + 17 Z edge-colored data CX layers per round)"
+   "date": "2026-12-11",
+   "method": "Shared transversal expander-verified Shor cat circuit-distance upgrade, verified by verify/circuit_verify.py"
   }
  },
  "locality": {
