@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[32,24,2]]",
  "code_type": "CSS",
  "n": 32,
@@ -39,7 +39,53 @@
   "origin": "submission",
   "date": "2026-12-10",
   "model": "GLM-5.3-Flash",
-  "harness": "opencode"
+  "harness": "opencode",
+  "notes": "Layout added 2026-12-12 by @vprusso: single-layer coordinates with interaction radius 4.0 (research/local2d/layout_sweep.py, hinge stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [10.0, 14.5],
+   [12.0, 13.5],
+   [11.0, 13.0],
+   [10.0, 13.5],
+   [10.0, 12.5],
+   [12.0, 11.5],
+   [13.0, 14.0],
+   [11.0, 15.0],
+   [11.0, 14.0],
+   [12.0, 14.5],
+   [13.0, 13.0],
+   [11.0, 12.0],
+   [12.0, 12.5],
+   [11.0, 11.0],
+   [10.0, 11.5],
+   [9.0, 13.0],
+   [7.0, 13.5],
+   [8.0, 15.5],
+   [9.0, 12.0],
+   [8.0, 13.0],
+   [13.5, 9.0],
+   [12.0, 9.5],
+   [12.0, 10.5],
+   [13.0, 10.0],
+   [14.0, 10.0],
+   [14.0, 11.0],
+   [13.0, 11.0],
+   [11.5, 8.0],
+   [13.5, 8.0],
+   [11.0, 10.0],
+   [12.5, 8.0],
+   [11.0, 9.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 4.0,
+  "contributed_by": {
+   "by": [
+    "@vprusso"
+   ],
+   "date": "2026-12-12",
+   "method": "hinge_anneal.run_job: hinge cost at radius 4.0, 1 per site, lattice step 0.5, seed 2, 113624 of 150000 iterations from a fold_layout integer-grid start (research/local2d/layout_sweep.py)"
+  }
+ }
 }
