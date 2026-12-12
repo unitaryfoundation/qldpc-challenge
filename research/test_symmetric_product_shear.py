@@ -59,7 +59,7 @@ def test_shear_generators_preserve_pure_z_rows():
     M = np.zeros((n, n), dtype=np.int8)
     M[0, 3] = M[3, 0] = 1
     A, B = shear_generators(HX, HZ, M)
-    assert not ((B[HX.shape[0]:] - HZ) % 2).any()
+    assert not ((B[HX.shape[0] :] - HZ) % 2).any()
     assert (A[: HX.shape[0]] == HX).all()
 
 

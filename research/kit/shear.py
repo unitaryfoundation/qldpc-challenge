@@ -53,8 +53,7 @@ def lemma31_margin(n, t, r):
     if t <= 1:
         return -float(r)
     terms = [
-        (math.lgamma(n + 1) - math.lgamma(w + 1) - math.lgamma(n - w + 1)) / math.log(2.0)
-        + w * math.log2(3.0)
+        (math.lgamma(n + 1) - math.lgamma(w + 1) - math.lgamma(n - w + 1)) / math.log(2.0) + w * math.log2(3.0)
         for w in range(1, t)
     ]
     mx = max(terms)
