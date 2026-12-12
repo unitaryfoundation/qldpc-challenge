@@ -194,5 +194,29 @@
   "model": "Muse Ember 1.1",
   "harness": "OpenCode"
  },
- "family": "other"
+ "family": "other",
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 2,
+    "confidence": "upper_bound",
+    "witness": [3544, 3575]
+   },
+   "X": {
+    "value": 2,
+    "confidence": "upper_bound",
+    "witness": [2845, 2907]
+   }
+  },
+  "rounds": 3,
+  "stim_version": "1.16.0",
+  "notes": "general-stabilizer gadget memories (anchor + repeated flagged logical gadgets, trailing syndrome round), sequential ancilla gadgets for an RREF stabilizer basis; witnesses from RIS on the derived DEMs, validated in GF(2)",
+  "contributed_by": {
+   "by": [
+    "@mathysrennela"
+   ],
+   "date": "2026-12-12",
+   "method": "stabilizer gadget autogen (research/circuit_autogen.py generate_stabilizer, sequential flagged RREF gadgets), verified by verify/circuit_verify.py before writing"
+  }
+ }
 }
