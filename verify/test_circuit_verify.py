@@ -799,3 +799,99 @@ def test_stabilizer_wrong_code_binding_rejected(stab_seed):
     report = cv.verify_circuit(doc, d)
     assert not report["ok"]
     assert not _status(report, "Z_code_binding")
+
+
+def test_stabilizer_inert_ancilla_memory_rejected(tmp_path):
+    """Red team (PR 10582): a gadget memory whose ancillas never touch the data.
+
+    Ancillas are reset with R and act only as CX/CZ controls, so every
+    measurement is deterministically 0 and no data fault reaches a detector
+    or an observable. Their gate lists still spell out RREF(S) and a pure
+    logical, and the readout gadget is chained `d` times, so the lightest
+    undetected observable flip is d measurement faults. Binding must refuse
+    it: the circuit is not a memory of this code (or of any code).
+    """
+    import sys
+
+    sys.path.insert(0, os.path.join(ROOT, "research"))
+    import redteam_inert_gadget as rt
+
+    doc = json.load(open(os.path.join(ROOT, "codes", "5-1-3.json")))
+    doc.pop("circuit", None)
+    block, files = rt.build(doc)
+    for name, text in files.items():
+        (tmp_path / name).write_text(text)
+    doc["circuit"] = block
+    # Physically inert: Y on every data qubit after round 1 changes nothing.
+    skel = rt.inert_memory(doc, "Z", doc["distance"]["d"], doc["distance"]["d"])
+    lines, hit = [], False
+    for line in str(skel).split("\n"):
+        lines.append(line)
+        if not hit and line.startswith("DETECTOR"):
+            lines.append("Y_ERROR(1) " + " ".join(map(str, range(doc["n"]))))
+            hit = True
+    det, obs = stim.Circuit("\n".join(lines)).compile_detector_sampler().sample(8, separate_observables=True)
+    assert not det.any() and not obs.any()
+    report = cv.verify_circuit(doc, str(tmp_path))
+    assert not report["ok"], report["earned_d_circ"]
+    assert not _status(report, "Z_code_binding") or not _status(report, "X_code_binding")
+
+
+@pytest.mark.parametrize(
+    "text, want, refused",
+    [
+        # |0> ancilla controlling CX/CZ reads nothing
+        ("R 5\nCX 5 0\nCZ 5 1\nM 5", {}, None),
+        # |+> ancilla: X on CX targets, Z on CZ partners
+        ("RX 5\nCX 5 0\nCZ 5 1\nMX 5", {0: "X", 1: "Z"}, None),
+        # a Y factor (CZ then CX on one qubit) with the S phase correction
+        ("RX 5\nCZ 5 2\nCX 5 2\nS 5\nMX 5", {2: "Y"}, None),
+        # flagged gadget: the flag's two couplings cancel
+        ("RX 5\nR 6\nCX 5 6\nCX 5 0\nCX 5 1\nCX 5 6\nMX 5\nM 6", {0: "X", 1: "X"}, None),
+        # data as CX control: refused (the label walk read it as X)
+        ("R 5\nCX 0 5\nM 5", None, "as control"),
+        # a frame rotation on the data: refused
+        ("RX 5\nH 0\nCX 5 0\nMX 5", None, "uses H"),
+        # phase gate on data: refused
+        ("RX 5\nS 0\nCX 5 0\nMX 5", None, "data qubit 0"),
+        # X-basis ancilla reaching an R reset: random, refused
+        ("R 5\nCX 5 0\nMX 5", None, "reset"),
+    ],
+)
+def test_stabilizer_gadget_records_are_physical(text, want, refused):
+    """Each record's operator is derived by back-propagation, not gate labels."""
+    n = 5
+    records, errs = cv._gadget_records(stim.Circuit(text), n)
+    if refused:
+        assert any(refused in e for e in errs), errs
+        return
+    assert not errs, errs
+    vec = records[0][2]
+    got = {}
+    for q in range(n):
+        x, z = int(vec[q]), int(vec[n + q])
+        if x or z:
+            got[q] = {(1, 0): "X", (0, 1): "Z", (1, 1): "Y"}[(x, z)]
+    assert got == want
+
+
+def test_stabilizer_prep_checked_record_reads_the_difference():
+    """A re-measured ancilla's record reads its new couplings XOR the earlier record."""
+    records, errs = cv._gadget_records(stim.Circuit("RX 5\nCX 5 0\nMX 5\nCX 5 1\nMX 5"), 5)
+    assert not errs
+    assert records[0][2].tolist() == [1, 0, 0, 0, 0] + [0] * 5
+    assert records[1][2].tolist() == [1, 1, 0, 0, 0] + [0] * 5
+
+
+def test_stabilizer_memories_must_read_complementary_logicals(stab_seed, tmp_path):
+    """Both files reading the same logical frame leaves half the logicals unread."""
+    doc, d = stab_seed
+    doc = copy.deepcopy(doc)
+    z = open(os.path.join(d, "memory_z.stim")).read()
+    (tmp_path / "memory_z.stim").write_text(z)
+    (tmp_path / "memory_x.stim").write_text(z)
+    doc["circuit"]["d_circ"]["X"] = copy.deepcopy(doc["circuit"]["d_circ"]["Z"])
+    report = cv.verify_circuit(doc, str(tmp_path))
+    assert not report["ok"]
+    assert not _status(report, "memories_span_logicals")
+    assert "d_circ" not in report["earned_d_circ"]

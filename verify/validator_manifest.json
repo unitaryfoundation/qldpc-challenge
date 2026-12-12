@@ -23,7 +23,7 @@
     "verify/check_tree_consistency.py": "c7dbb65399845158c2ad50aae44dc3b82f69f3b1e7892268d6d1c7398af8464e",
     "verify/check_validator_integrity.py": "f60774f50fb6b90b7a15c0ce8d8a2398d9cee0f584c2804adddf7aae34e44f7a",
     "verify/circuit_tools.py": "5dd0a2747508ec18425e56fbf42b2ca0f9a5b85bfedb4471a51cd1f56b402073",
-    "verify/circuit_verify.py": "8d60e02aaaeecba0e927ffe2c4b6fc3b1381d540db7ac2afaf5f7e02e256e061",
+    "verify/circuit_verify.py": "fc81347f42874dd72bce1a4733ce05b538f72f2cb9400e1aa01498434976c10b",
     "verify/family_rules.py": "19d5fd7dbae05b32ba1c8c21a6abc6d48e55fb76b492404ea2858e8096063fd4",
     "verify/fixtures/72-6-6.json": "5660f9b429f507276fade0aa1a4dbed5a7ecd384f4a333c28daaa83255ccad4b",
     "verify/gate_changed.py": "74cc5508f38566e9b423490338df1351df69cc3365d6ff7e054f6de61fda7250",
