@@ -461,7 +461,46 @@ A general stabilizer code (`code_type: "stabilizer"`, `schema_version:
   each round (comparison detectors, trailing round after readout), logical
   observables are read by repeated flagged ancilla gadgets, each basis's
   `d_circ` is clamped at the Pauli distance `d`, and transversal-gate
-  claims (`gates` / `logicals`) remain CSS-only.
+  claims (`gates` / `logicals`) remain CSS-only. The `X_code_binding` /
+  `Z_code_binding` checks bind each file to the code by what it physically
+  measures, never by gate labels:
+  - Gate set. The only two-qubit gates are `CX` and `CZ`. A data qubit
+    (index `< n`) appears only as the target of an ancilla-controlled `CX`
+    or in a `CZ` with an ancilla: no data-data gate, no `CX` with a data
+    control, no single-qubit gate on data, and no measurement of data. The
+    diagonal phase gates `I`, `X`, `Y`, `Z`, `S`, `S_DAG` are allowed on
+    ancillas only (they correct the phase of `Y` factors). Resets and
+    measurements are `R` / `RX` / `M` / `MX`, as for every circuit.
+  - Records. The operator a record measures is derived by Heisenberg
+    back-propagation: from `Z` (`M`) or `X` (`MX`) on the measured ancilla,
+    the Pauli is conjugated backwards through every gate to that ancilla's
+    most recent reset. A reset met on the way must stabilize the component
+    it removes (`Z` at `R`, `X` at `RX`; the circuit start counts as `R` on
+    every qubit), or the record is random and refused. An earlier
+    measurement in the same basis fixes its component, and the record then
+    reads the rest XOR that earlier record (the prep check of a reused
+    gadget ancilla); an anticommuting one is refused. At the ancilla's
+    reset the operator must have no support off the data; its data part is
+    what the record measures. An ancilla reset in `|0>` that only controls
+    `CX` / `CZ` onto the data therefore measures the identity, whatever
+    its gate list.
+  - Syndrome. Each row of `rref(S)` must be measured by some record at
+    least `rounds` times, with a detector comparing each pair of
+    consecutive measurements and a last measurement after the logical
+    readout (the trailing round). `rounds` must equal the largest number
+    of measurements of any one qubit.
+  - Observables. Exactly `0..k-1`; each observable's operator (the XOR of
+    its records' operators) must commute with `S`, lie outside its row
+    space, and the `k` of them must be independent modulo `S`. Each needs
+    a repeat detector: its records plus two more whose operators XOR to
+    the same logical.
+  - Both memories (`memories_span_logicals`). The `X` / `Z` label is not a
+    readout basis here, so the two files' observables together must span
+    every logical class: `rank(S + obs_X + obs_Z) = rank(S) + 2k`.
+  A schedule whose gadgets interleave on shared data so that a record's
+  walk still touches another ancilla at its reset is refused even if it
+  is a valid measurement; sequential gadgets (what
+  `research/circuit_autogen.py` builds) always bind.
 - `locality`, `provenance`, `family`, and the slug `n-k-d.json` are
   unchanged. The locality class is computed over the generator supports.
 - Identity. The exact-duplicate fingerprint is `rref(S)`; the
