@@ -92,11 +92,14 @@ def inert_memory(doc, basis, rounds, reps):
 
 
 def scheduled_memory(doc, basis, plan):
-    """Noiseless gadget memory from plan steps: "round" (fresh extraction of
-    every RREF row of S, compared with the previous round), "reread"
-    (re-measure the syndrome ancillas without reset or coupling, compared
-    with the previous round), "readout" (two prep-checked gadgets per pure
-    logical; the first is the observable, a detector compares the two)."""
+    """Build a noiseless gadget memory from a list of plan steps.
+
+    Steps: "round" (fresh extraction of every RREF row of S, compared with
+    the previous round), "reread" (re-measure the syndrome ancillas without
+    reset or coupling, compared with the previous round), "readout" (two
+    prep-checked gadgets per pure logical; the first is the observable, a
+    detector compares the two).
+    """
     n = doc["n"]
     A, B, S = ca._stab_matrices(doc)
     R, _ = gf2.rref(S)
