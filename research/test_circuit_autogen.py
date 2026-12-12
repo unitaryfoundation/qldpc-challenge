@@ -329,3 +329,25 @@ def test_from_files_takes_committed_circuits(tmp_path):
     assert block["rounds"] == 2
     report = _verify(doc, block, files, tmp_path)
     assert report["ok"], report
+
+
+def test_generate_stabilizer_gadget_verifies(tmp_path):
+    """A general stabilizer entry gets gadget memories the verifier accepts.
+
+    [[5,1,3]]: no data-qubit measurements, syndromes anchored by logical
+    gadgets, lint-clean DEMs, and a witness-backed claim.
+    """
+    doc = _doc("5-1-3")
+    block, files, family = ca.generate(doc, seed=0, max_candidates=2, seconds=30.0)
+    assert family == "stabilizer-gadget"
+    assert set(files) == {"memory_x.stim", "memory_z.stim"}
+    d = tmp_path / "circuits"
+    d.mkdir()
+    for name, text in files.items():
+        (d / name).write_text(text)
+    doc = copy.deepcopy(doc)
+    doc["circuit"] = block
+    report = cv.verify_circuit(doc, str(d))
+    assert report["ok"], report
+    assert report["earned_d_circ"]["d_circ"]["value"] >= 2
+    assert report["earned_d_circ"]["d_circ"]["value"] <= doc["distance"]["d"]

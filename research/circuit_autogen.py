@@ -1056,12 +1056,332 @@ def finish(notes, layers, HX, HZ, d, rounds, doc_witnesses, seed, seconds, log=l
     return block, files
 
 
+# ------------------------------------------- general stabilizer tier
+#
+# A general stabilizer code has no X/Z check split, so its memories are
+# gadget experiments (the CSS transversal readout has no analogue: a
+# frame-diagonal closure can miss qubits that logicals need, and the DEM
+# lint then correctly rejects the circuit at d_circ = 1).  Each memory
+# prepares in a pure basis (R for the Z memory, RX for the X memory),
+# extracts a basis of S with flagged ancilla gadgets, anchors the pure
+# logical frame with one flagged gadget per logical after the first
+# syndrome round, reads the frame out with two prep-checked flagged
+# gadgets per logical (the first repetition is the observable, the repeat
+# detector catches measurement faults), and closes with a trailing
+# syndrome round.  The verifier binds such circuits property-wise: it
+# derives each ancilla gadget's Pauli operator from the circuit itself and
+# checks syndrome coverage, comparison detectors, repeat coverage, and
+# trailing extraction (verify/circuit_verify.py, _stab_binding_errors).
+
+
+def _stab_matrices(doc):
+    n = doc["n"]
+    A = np.zeros((len(doc["checks"]["S"]), n), dtype=np.int8)
+    B = np.zeros_like(A)
+    for i, g in enumerate(doc["checks"]["S"]):
+        A[i, g.get("X", [])] = 1
+        B[i, g.get("Z", [])] = 1
+    return A, B, np.concatenate([A, B], axis=1)
+
+
+def _pure_logical_supports(A, B, R, basis):
+    """Supports of a pure-basis logical frame: for basis Z, z-supports in
+    ker(A) modulo the pure-Z stabilizers; for basis X, x-supports in
+    ker(B) modulo the pure-X stabilizers.  Both quotients have dimension k
+    for every stabilizer code."""
+    n = A.shape[1]
+    if basis == "Z":
+        pure = [row for row in R if not row[:n].any()]
+        mod = [row[n:] for row in pure]
+        K = gf2.kernel_basis(A)
+    else:
+        pure = [row for row in R if not row[n:].any()]
+        mod = [row[:n] for row in pure]
+        K = gf2.kernel_basis(B)
+    reps = []
+    for v in K:
+        stack = list(mod) + reps
+        if not stack or not gf2.in_rowspace(v, np.array(stack, dtype=np.int8)):
+            reps.append(np.asarray(v, dtype=np.int8))
+    return reps
+
+
+def build_stabilizer_memory(doc, basis, total_rounds, gen_order=None, qubit_reverse=False):
+    """Noiseless gadget memory skeleton for one basis ("Z" or "X") of a
+    general stabilizer code.  Syndrome ancillas are reused every round;
+    anchor and readout gadget ancillas are fresh per gadget.  Detectors and
+    observables follow the section header; feed to
+    circuit_tools.apply_noise() for the canonical circuit."""
+    n, k = doc["n"], doc["k"]
+    A, B, S = _stab_matrices(doc)
+    R, _ = gf2.rref(S)
+    r = R.shape[0]
+    if basis == "Z":
+        pure_idx = [i for i in range(r) if not R[i, :n].any()]
+        prep_data = "R"
+    else:
+        pure_idx = [i for i in range(r) if not R[i, n:].any()]
+        prep_data = "RX"
+    logicals = _pure_logical_supports(A, B, R, basis)
+    if len(logicals) != k:
+        raise CircuitUnavailable(f"pure-{basis} logical frame has dimension {len(logicals)}, expected k={k}")
+    gen_flag = {}
+    nxt = n + r
+    for gi in range(r):
+        if int((R[gi, :n] | R[gi, n:]).sum()) >= 2:
+            gen_flag[gi] = nxt
+            nxt += 1
+    syn_anc = list(range(n, n + r))
+    syn_flags = list(gen_flag.values())
+
+    def fresh_gadget(supp):
+        nonlocal nxt
+        aa = nxt
+        nxt += 1
+        ff = None
+        if len(supp) >= 2:
+            ff = nxt
+            nxt += 1
+        return aa, ff
+
+    anchor_plan = [
+        (*fresh_gadget([int(q) for q in np.flatnonzero(sup)]), [int(q) for q in np.flatnonzero(sup)])
+        for sup in logicals
+    ]
+    readout_plan = []
+    for sup in logicals:
+        supp = [int(q) for q in np.flatnonzero(sup)]
+        a1, f1 = fresh_gadget(supp)
+        a2, f2 = fresh_gadget(supp)
+        readout_plan.append((a1, f1, a2, f2, supp))
+    gate_name = "CZ" if basis == "Z" else "CX"
+    c = stim.Circuit()
+    seq = []
+
+    def meas_rec(qubit):
+        idx = len(seq)
+        seq.append(qubit)
+        return idx
+
+    def rec_now(absidx):
+        return stim.target_rec(absidx - len(seq))
+
+    def gadget(aa, ff, supp, with_flag=True):
+        """One prep-checked flagged gadget measuring the pure logical on
+        supp.  Returns (prep-check record, outcome record)."""
+        c.append("TICK")
+        c.append("RX", [aa])
+        if ff is not None:
+            c.append("R", [ff])
+        c.append("TICK")
+        c.append("MX", [aa])
+        p = meas_rec(aa)
+        c.append("DETECTOR", [rec_now(p)])
+        for idx, q in enumerate(supp):
+            if with_flag and ff is not None and idx == 0:
+                c.append("TICK")
+                c.append("CX", [aa, ff])
+            if with_flag and ff is not None and idx == len(supp) - 1 and len(supp) >= 2:
+                c.append("TICK")
+                c.append("CX", [aa, ff])
+            c.append("TICK")
+            c.append(gate_name, [aa, q])
+        c.append("TICK")
+        c.append("MX", [aa])
+        o = meas_rec(aa)
+        if ff is not None:
+            c.append("M", [ff])
+            frec = meas_rec(ff)
+            c.append("DETECTOR", [rec_now(frec)])
+        return p, o
+
+    def syndrome_round(rnd, prev_pos):
+        c.append("TICK")
+        c.append("RX", syn_anc)
+        if syn_flags:
+            c.append("R", syn_flags)
+        order = list(gen_order) if gen_order is not None else list(range(r))
+        for gi in order:
+            arow, brow = R[gi, :n], R[gi, n:]
+            supp = [q for q in range(n) if arow[q] or brow[q]]
+            if qubit_reverse:
+                supp = supp[::-1]
+            gates = []
+            for q in supp:
+                x, z = bool(arow[q]), bool(brow[q])
+                if x and z:
+                    gates += [("Z", q), ("X", q)]
+                elif x:
+                    gates.append(("X", q))
+                else:
+                    gates.append(("Z", q))
+            aq = n + gi
+            fq = gen_flag.get(gi)
+            for idx, (kind, q) in enumerate(gates):
+                if fq is not None and idx == 1:
+                    c.append("TICK")
+                    c.append("CX", [aq, fq])
+                if fq is not None and idx == len(gates) - 1:
+                    c.append("TICK")
+                    c.append("CX", [aq, fq])
+                c.append("TICK")
+                if kind == "X":
+                    c.append("CX", [aq, q])
+                else:
+                    c.append("CZ", [aq, q])
+            ycount = sum(1 for q in supp if arow[q] and brow[q])
+            ym = ycount % 4
+            if ym:
+                c.append("TICK")
+                c.append({1: "S", 2: "Z", 3: "S_DAG"}[ym], [aq])
+        c.append("TICK")
+        c.append("MX", syn_anc)
+        syn_pos = {gi: meas_rec(syn_anc[gi]) for gi in range(r)}
+        flag_pos = {}
+        if syn_flags:
+            c.append("M", syn_flags)
+            for gi, fq in gen_flag.items():
+                flag_pos[gi] = meas_rec(fq)
+        if rnd == 0:
+            for gi in pure_idx:
+                c.append("DETECTOR", [rec_now(syn_pos[gi])])
+        for gi, frec in flag_pos.items():
+            c.append("DETECTOR", [rec_now(frec)])
+        if prev_pos is not None:
+            for gi in range(r):
+                c.append("DETECTOR", [rec_now(syn_pos[gi]), rec_now(prev_pos[gi])])
+        return syn_pos
+
+    c.append(prep_data, list(range(n)))
+    prev = syndrome_round(0, None)
+    for aa, ff, supp in anchor_plan:
+        p, o = gadget(aa, ff, supp)
+        c.append("DETECTOR", [rec_now(p), rec_now(o)])
+    for rnd in range(1, total_rounds - 1):
+        prev = syndrome_round(rnd, prev)
+    for j, (a1, f1, a2, f2, supp) in enumerate(readout_plan):
+        p1, o1 = gadget(a1, f1, supp)
+        p2, o2 = gadget(a2, f2, supp)
+        c.append("DETECTOR", [rec_now(p1), rec_now(o1), rec_now(p2), rec_now(o2)])
+        c.append("OBSERVABLE_INCLUDE", [rec_now(p1), rec_now(o1)], j)
+    syndrome_round(total_rounds - 1, prev)
+    return c
+
+
+def _stab_dem_of(skel, n):
+    if not deterministic(skel):
+        return None, None
+    noisy = ct.apply_noise(skel, n)
+    return noisy, ct.derive_dem(noisy)
+
+
+def _stab_search_basis(noisy, dem, d, seed, seconds, basis, log):
+    m = dem.num_errors
+    if m > MAX_DEM_MECHANISMS:
+        raise CircuitUnavailable(
+            f"{basis} memory has {m} error mechanisms, over the circuit-tier cap of {MAX_DEM_MECHANISMS}"
+        )
+    cols = ct.dem_columns(dem)
+    lint = ct.dem_lint(dem, cols)
+    if lint:
+        raise CircuitUnavailable(f"{basis} memory DEM lint: {lint[0]}")
+    fast = ct._GF is not None and hasattr(ct._GF, "dem_rand_witness")
+    trials, _ = _circuit_budget(m, fast)
+    trials = 2 * trials
+    H, L = ct.dem_matrices(dem)
+    w, wit = ct.ris_dem(H, L, trials=trials, seed=seed, max_seconds=seconds)
+    if w is not None and ct.witness_errors(dem, wit, w):
+        w, wit = None, None
+    log(
+        f"{basis} memory: {dem.num_detectors} detectors, {m} mechanisms, "
+        f"RIS budget {trials} trials or {seconds:g} s -> " + (f"d_circ <= {w}" if w is not None else "no witness found")
+    )
+    if w is None or w > d:
+        raise CircuitUnavailable(
+            f"{basis} memory: the search found no undetected logical fault set of weight <= {d} "
+            f"(lightest {w}), so no claim within the penalty-only clamp can be recorded"
+        )
+    return int(w), [int(i) for i in wit]
+
+
+def generate_stabilizer(doc, rounds=None, seed=0, max_candidates=6, seconds=180.0, log=lambda s: None):
+    """Circuit tier for a general stabilizer entry via gadget memories
+    (see the section header).  Returns (block, files, family)."""
+    n, d = doc["n"], doc["distance"]["d"]
+    if n > MAX_CIRCUIT_N:
+        raise CircuitUnavailable(
+            f"n={n} is above the circuit tier's reach of n <= {MAX_CIRCUIT_N}; submit the code tier only"
+        )
+    total_rounds = max(int(rounds or d), d)
+    if total_rounds < 2:
+        raise CircuitUnavailable("stabilizer circuit tier needs at least 2 syndrome rounds (d >= 2)")
+    A, B, S = _stab_matrices(doc)
+    R, _ = gf2.rref(S)
+    r = R.shape[0]
+    rng = np.random.default_rng(seed + 999983)
+    best = None
+    for t in range(max(1, max_candidates)):
+        rev = t % 2 == 1
+        orders = {}
+        bounds = {}
+        ok = True
+        for basis in ("Z", "X"):
+            orders[basis] = list(range(r)) if t == 0 else [int(x) for x in rng.permutation(r)]
+            skel = build_stabilizer_memory(doc, basis, total_rounds, orders[basis], rev)
+            _, dem = _stab_dem_of(skel, n)
+            if dem is None:
+                ok = False
+                break
+            if ct.dem_lint(dem):
+                ok = False
+                log(f"candidate {t + 1} {basis}: DEM lint failed, skipped")
+                break
+            H, L = ct.dem_matrices(dem)
+            w, _ = ct.ris_dem(H, L, trials=SCREEN_TRIALS, seed=seed, max_seconds=SCREEN_SECONDS)
+            bounds[basis] = int(w) if w is not None else d
+        if not ok:
+            continue
+        score = min(bounds.values())
+        log(f"candidate {t + 1}: " + ", ".join(f"{b} <= {v}" for b, v in bounds.items()))
+        if best is None or score > best[0]:
+            best = (score, orders, rev)
+        if score >= d:
+            break
+    if best is None:
+        raise CircuitUnavailable("stabilizer: no candidate schedule was deterministic and lint-clean")
+    _, orders, rev = best
+    notes = (
+        "general-stabilizer gadget memories (anchor + repeated flagged "
+        "logical gadgets, trailing syndrome round), sequential ancilla "
+        "gadgets for an RREF stabilizer basis; witnesses from RIS on the "
+        "derived DEMs, validated in GF(2)"
+    )
+    block = {"d_circ": {}, "rounds": total_rounds, "stim_version": stim.__version__, "notes": notes}
+    files = {}
+    for basis in ("Z", "X"):
+        skel = build_stabilizer_memory(doc, basis, total_rounds, orders[basis], rev)
+        noisy, dem = _stab_dem_of(skel, n)
+        if dem is None:
+            raise CircuitUnavailable(f"{basis} memory has non-deterministic detectors")
+        value, wit = _stab_search_basis(noisy, dem, d, seed, seconds, basis, log)
+        block["d_circ"][basis] = {"value": value, "confidence": "upper_bound", "witness": wit}
+        files[SIDE_FILES[basis] + ".stim"] = str(noisy) + "\n"
+    for name, text in files.items():
+        if len(text.encode("utf-8")) > MAX_CIRCUIT_FILE_BYTES:
+            raise CircuitUnavailable(f"{name} exceeds the circuit-tier file cap of {MAX_CIRCUIT_FILE_BYTES} bytes")
+    return block, files, "stabilizer-gadget"
+
+
 def generate(doc, coords=None, rounds=None, seed=0, max_candidates=6, seconds=180.0, log=lambda s: None):
     """The circuit tier for a verified submission document: (block, files,
     family label). `doc` carries checks, distance, and n; `coords` the layout
     if any. Raises CircuitUnavailable with the reason when no verifiable tier
     can be produced (DEM over the cap, no claim within the clamp).
     """
+    if doc.get("code_type") == "stabilizer" or "S" in (doc.get("checks") or {}):
+        return generate_stabilizer(
+            doc, rounds=rounds, seed=seed, max_candidates=max_candidates, seconds=seconds, log=log
+        )
     n, d = doc["n"], doc["distance"]["d"]
     if n > MAX_CIRCUIT_N:
         raise CircuitUnavailable(

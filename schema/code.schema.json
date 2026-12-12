@@ -92,7 +92,7 @@
     },
     "circuit": {
       "type": "object",
-      "description": "optional circuit tier (RFC 0001, issue #505): the entry ships syndrome-extraction memory circuits under circuits/<slug>/ (memory_x.stim, memory_z.stim; the .dem files are derived from the .stim and no longer committed), and claims a witness-backed circuit-level distance per basis. Penalty-only: the recorded d_circ is clamped to <= d and can only discount a score, never inflate it. Forbidden on stabilizer entries: the memory experiments are per basis, and a general stabilizer code needs a schedule the tier does not yet build.",
+      "description": "optional circuit tier (RFC 0001, issue #505): the entry ships syndrome-extraction memory circuits under circuits/<slug>/ (memory_x.stim, memory_z.stim; the .dem files are derived from the .stim and no longer committed), and claims a witness-backed circuit-level distance per basis. Penalty-only: the recorded d_circ is clamped to <= d and can only discount a score, never inflate it. On a general stabilizer entry the memories are gadget experiments: syndrome ancillas measure a stabilizer basis each round, logical observables are read by repeated flagged ancilla gadgets with a trailing syndrome round, and each basis is clamped at the Pauli distance d.",
       "required": [
         "d_circ",
         "rounds",
@@ -1162,7 +1162,7 @@
       }
     },
     {
-      "$comment": "a stabilizer entry (a 0.4 feature) carries checks.S and distance.P, never checks.X/Z or distance.X/Z, has no circuit block, and declares schema_version 0.4",
+      "$comment": "a stabilizer entry (a 0.4 feature) carries checks.S and distance.P, never checks.X/Z or distance.X/Z, and declares schema_version 0.4; its optional circuit block uses gadget memories (see the circuit description)",
       "if": {
         "properties": {
           "code_type": {
@@ -1217,12 +1217,23 @@
                 }
               ]
             }
+          },
+          "circuit": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "gates"
+                  ]
+                },
+                {
+                  "required": [
+                    "logicals"
+                  ]
+                }
+              ]
+            }
           }
-        },
-        "not": {
-          "required": [
-            "circuit"
-          ]
         }
       }
     },
