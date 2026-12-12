@@ -72,7 +72,8 @@
   "origin": "submission",
   "date": "2026-12-11",
   "model": "Muse Ember 1.1",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Layout added 2026-12-12 by @vprusso: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage)."
  },
  "family": "other",
  "circuit": {
@@ -97,6 +98,34 @@
    ],
    "date": "2026-12-12",
    "method": "stabilizer gadget autogen (research/circuit_autogen.py generate_stabilizer, sequential flagged RREF gadgets), verified by verify/circuit_verify.py before writing"
+  }
+ },
+ "locality": {
+  "coordinates": [
+   [3.0, 1.0],
+   [2.0, 1.0],
+   [1.0, 2.0],
+   [1.0, 3.0],
+   [3.0, 3.0],
+   [2.0, 2.0],
+   [0.0, 0.0],
+   [1.0, 1.0],
+   [0.0, 3.0],
+   [1.0, 0.0],
+   [0.0, 2.0],
+   [2.0, 3.0],
+   [3.0, 2.0],
+   [0.0, 1.0],
+   [2.0, 0.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@vprusso"
+   ],
+   "date": "2026-12-12",
+   "method": "fold_layout.anneal on a 4 x 4 integer grid, 1 per site, seed 4, 100000 iterations (research/local2d/layout_sweep.py)"
   }
  }
 }
