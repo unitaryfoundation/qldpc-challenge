@@ -1262,47 +1262,47 @@
     "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     76835,
-     76836,
-     76862,
-     76864,
-     76881,
-     76890,
-     76891,
-     76903,
-     76909,
-     76919,
-     76922,
-     76923
+     60861,
+     60862,
+     60888,
+     60890,
+     60907,
+     60916,
+     60917,
+     60929,
+     60935,
+     60945,
+     60948,
+     60949
     ]
    },
    "Z": {
     "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     76839,
-     76840,
-     76848,
-     76850,
-     76854,
-     76865,
-     76876,
-     76880,
-     76881,
-     76894,
-     76903,
-     76928
+     60865,
+     60866,
+     60874,
+     60876,
+     60880,
+     60891,
+     60902,
+     60906,
+     60907,
+     60920,
+     60929,
+     60954
     ]
    }
   },
   "rounds": 12,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled 2bga-belluncomp-2f-opt(S=7,P=11) extraction circuit identical in memory_x.stim and memory_z.stim (11 layers/round, 134 total layers over 12 rounds, 490 qubits; replaces 17 layers/round, 490 qubits at d_circ=12/12); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared bell-rung-2f-opt(S=7,P=10) extraction circuit identical in memory_x.stim and memory_z.stim (10 layers/round, 122 total layers over 12 rounds, 490 qubits; replaces 11 layers/round, 490 qubits at d_circ=12/12); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-09",
+   "date": "2026-12-11",
    "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
