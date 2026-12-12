@@ -1,85 +1,17 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[30,26,2]]",
  "code_type": "CSS",
  "n": 30,
  "k": 26,
  "checks": {
   "X": [
-   [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15,
-    16,
-    17
-   ],
-   [
-    1,
-    9,
-    18,
-    19,
-    20,
-    21,
-    22,
-    23,
-    24,
-    25,
-    26,
-    27,
-    28,
-    29
-   ]
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+   [1, 9, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
   ],
   "Z": [
-   [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15,
-    16,
-    17
-   ],
-   [
-    1,
-    9,
-    18,
-    19,
-    20,
-    21,
-    22,
-    23,
-    24,
-    25,
-    26,
-    27,
-    28,
-    29
-   ]
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+   [1, 9, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
   ]
  },
  "distance": {
@@ -87,18 +19,12 @@
   "X": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    2,
-    6
-   ]
+   "witness": [2, 6]
   },
   "Z": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    2,
-    6
-   ]
+   "witness": [2, 6]
   }
  },
  "provenance": {
@@ -109,7 +35,51 @@
   "origin": "submission",
   "date": "2026-12-06",
   "model": "Claude Sonnet 5.5",
-  "harness": "Claude Code"
+  "harness": "Claude Code",
+  "notes": "Layout added 2026-12-12 by @vprusso: bilayer coordinates with interaction radius 4.4722 (research/local2d/layout_sweep.py, screen stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [0.0, 2.0],
+   [0.0, 3.0],
+   [0.0, 4.0],
+   [1.0, 0.0],
+   [1.0, 1.0],
+   [1.0, 2.0],
+   [1.0, 3.0],
+   [1.0, 4.0],
+   [2.0, 0.0],
+   [2.0, 1.0],
+   [2.0, 2.0],
+   [2.0, 3.0],
+   [2.0, 4.0],
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [0.0, 2.0],
+   [0.0, 3.0],
+   [0.0, 4.0],
+   [1.0, 0.0],
+   [1.0, 1.0],
+   [1.0, 2.0],
+   [1.0, 3.0],
+   [1.0, 4.0],
+   [2.0, 0.0],
+   [2.0, 1.0],
+   [2.0, 2.0],
+   [2.0, 3.0],
+   [2.0, 4.0]
+  ],
+  "layers": 2,
+  "interaction_radius": 4.4722,
+  "contributed_by": {
+   "by": [
+    "@vprusso"
+   ],
+   "date": "2026-12-12",
+   "method": "torus_grid.py: the two-block index convention read off as a Z_3 x Z_5 grid, one qubit of each block per site, no search; radius measured with the verifier's rule (research/local2d/layout_sweep.py)"
+  }
+ }
 }
