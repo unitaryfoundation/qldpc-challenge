@@ -8,13 +8,18 @@ through the layout tools in this directory in order of cost:
 1. ``torus_grid.scan``, the exact screen: a two-block code on Z_l x Z_m with
    the bb.py index convention has a canonical grid layout, and the divisor
    scan reads it off in under a second. Nothing is searched, so a hit is free.
-2. ``fold_layout.anneal`` on an integer grid: one layer against the 4.0 cap,
-   then two layers against the 7.0 cap. The best two-layer embedding seeds
-   the next stage.
-3. ``hinge_anneal.run_job``, the hinge-cost annealer (#2156), over its seeds
-   and lattice steps, stopping at the first feasible layout.
-4. ``tri_hinge_anneal``, one long chain on a triangular lattice, the search
+2. The one-layer stages, against the 4.0 cap: ``fold_layout.anneal`` on an
+   integer grid, then ``hinge_anneal.run_job`` at one qubit per site (#7965).
+3. The two-layer stages, against the 7.0 cap: ``fold_layout.anneal``, whose
+   best embedding seeds ``hinge_anneal.run_job`` at two per site (#2156), and
+   ``tri_hinge_anneal``, one long chain on a triangular lattice, the search
    that produced the layout of codes/510-16-26.json.
+
+The order is cap first (issue #7964): a two-layer layout, from the screen or
+anywhere else, is accepted only after the one-layer stages have had their
+share of the budget, since a local-2d-single layout is never worse and is
+sometimes the board improvement. ``attempt`` says how the budget is split.
+``--shard I/K`` splits one selection over K independent processes.
 
 Each entry gets --entry-seconds of wall clock, checked between stages and
 jobs, and the run stops opening entries at --job-seconds, or once
@@ -269,7 +274,7 @@ def fold(checks, n, layers, target, deadline, iters, seed=0):
     return None, best_c, best_r
 
 
-def hinge(checks, n, init, deadline, iters, seeds, init_iters=200_000):
+def hinge(checks, n, init, deadline, iters, seeds, init_iters=200_000, passes=((1, SINGLE_CAP), (2, BILAYER_CAP))):
     """Stage 3: hinge_anneal at the single-layer cap first, then at the bilayer one.
 
     The tighter class is the whole point: a layout at one qubit per site and
@@ -281,11 +286,15 @@ def hinge(checks, n, init, deadline, iters, seeds, init_iters=200_000):
     ``init`` is the fold stage's two-layer embedding; it is reused as the start
     for the two-layer pass, while the one-layer pass needs a capacity-1 start of
     its own (a two-layer start can hold two qubits on one site, which the
-    one-layer occupancy check would then reject every move from).
+    one-layer occupancy check would then reject every move from). ``passes``
+    restricts the run to one of the two, as the cap-first ladder in ``attempt``
+    does.
     """
     best_r = float("inf")
-    for layers, target in ((1, SINGLE_CAP), (2, BILAYER_CAP)):
-        start = init if (layers == 2 and init is not None) else ha.integer_init(checks, n, layers=layers, iters=init_iters)
+    for layers, target in passes:
+        start = (
+            init if (layers == 2 and init is not None) else ha.integer_init(checks, n, layers=layers, iters=init_iters)
+        )
         for seed in range(seeds):
             for h, w, hh in ha.LATTICES:
                 if time.time() > deadline:
@@ -355,13 +364,36 @@ def verify_layout(doc):
 
 
 def attempt(
-    slug, doc, path, *, stages, entry_seconds, fold_iters, hinge_iters, hinge_seeds, tri_iters, tri_rate=8000.0
+    slug,
+    doc,
+    path,
+    *,
+    stages,
+    entry_seconds,
+    fold_iters,
+    hinge_iters,
+    hinge_seeds,
+    tri_iters,
+    tri_rate=8000.0,
+    single_share=0.5,
 ):
-    """Run the stages on one entry; return a result dict with the accepted layout when there is one."""
+    """Run the stages on one entry, cap first; return a result dict with the accepted layout when there is one.
+
+    The ladder looks for the tighter class before it settles (issue #7964). A
+    one-layer layout at radius <= 4.0 is ``local-2d-single``, which also counts
+    as bilayer, so it is never worse than a two-layer one. The free screen runs
+    first; if it gives a two-layer layout, that layout is kept in hand while the
+    one-layer fold and the one-layer hinge get the rest of the budget, and it is
+    accepted only if they find nothing. Without a layout in hand the one-layer
+    stages get ``single_share`` of the budget, so the two-layer fold, hinge, and
+    tri stages, which place most entries, still run. Before #7964 a screen hit or
+    a two-layer fold stopped the ladder, and the one-layer hinge never ran on
+    those entries.
+    """
     t0 = time.time()
     deadline = t0 + entry_seconds
     checks, n = checks_of(doc), doc["n"]
-    best_r, found, init = None, None, None
+    best_r, single, bilayer, init = None, None, None, None
 
     def better(r):
         nonlocal best_r
@@ -371,17 +403,41 @@ def attempt(
     if "screen" in stages:
         found, r = screen(doc, checks)
         better(r)
-    if found is None and "fold" in stages and time.time() < deadline:
-        found, _, r = fold(checks, n, 1, SINGLE_CAP, deadline, fold_iters)
+        if found is not None:
+            single, bilayer = (found, None) if found["layers"] == 1 else (None, found)
+    single_deadline = deadline if bilayer is not None else t0 + single_share * entry_seconds
+    if single is None and "fold" in stages and time.time() < single_deadline:
+        single, _, r = fold(checks, n, 1, SINGLE_CAP, single_deadline, fold_iters)
         better(r)
-        if found is None:
-            found, init, r = fold(checks, n, 2, BILAYER_CAP, deadline, fold_iters)
-            better(r)
+    if single is None and "hinge" in stages and time.time() < single_deadline:
+        single, r = hinge(
+            checks,
+            n,
+            None,
+            single_deadline,
+            hinge_iters,
+            hinge_seeds,
+            init_iters=min(fold_iters, 200_000),
+            passes=((1, SINGLE_CAP),),
+        )
+        better(r)
+    found = single or bilayer
+    if found is None and "fold" in stages and time.time() < deadline:
+        found, init, r = fold(checks, n, 2, BILAYER_CAP, deadline, fold_iters)
+        better(r)
     if found is None and "hinge" in stages and time.time() < deadline:
         if init is None:
             init = ha.integer_init(checks, n, iters=min(fold_iters, 200_000))
-        found, r = hinge(checks, n, init, deadline, hinge_iters, hinge_seeds,
-                         init_iters=min(fold_iters, 200_000))
+        found, r = hinge(
+            checks,
+            n,
+            init,
+            deadline,
+            hinge_iters,
+            hinge_seeds,
+            init_iters=min(fold_iters, 200_000),
+            passes=((2, BILAYER_CAP),),
+        )
         better(r)
     if found is None and "tri" in stages and deadline - time.time() >= tri_iters / tri_rate:
         found, r = tri(path, checks, tri_iters)
@@ -391,6 +447,21 @@ def attempt(
         "best_radius": round(best_r, 4) if best_r is not None else None,
         "secs": round(time.time() - t0, 1),
     }
+
+
+def shard(chosen, spec):
+    """Return this process's share of the selection for ``--shard I/K``: every K-th entry from the I-th.
+
+    Strided, not chunked, so each process gets the same mix of sizes: the list
+    is smallest first and the cost per entry grows with n. Independent processes
+    measured about 25x faster than one ProcessPoolExecutor on the same work (#7964).
+    """
+    if not spec:
+        return chosen
+    i, k = (int(x) for x in spec.split("/"))
+    if not (k >= 1 and 0 <= i < k):
+        raise ValueError(f"--shard wants I/K with 0 <= I < K, got {spec}")
+    return chosen[i::k]
 
 
 def run_sweep(
@@ -410,6 +481,7 @@ def run_sweep(
     hinge_iters=150_000,
     hinge_seeds=4,
     tri_iters=2_000_000,
+    shard_spec=None,
 ):
     """Open layoutless entries smallest first until the budget is spent; keep what the verifier accepts.
 
@@ -428,6 +500,7 @@ def run_sweep(
         retry=retry,
         today=date,
     )
+    chosen = shard(chosen, shard_spec)
     if max_entries:
         chosen = chosen[:max_entries]
     manifest = {
@@ -438,6 +511,7 @@ def run_sweep(
         "job_seconds": job_seconds,
         "entry_seconds": entry_seconds,
         "stages": list(stages),
+        "shard": shard_spec,
         "selected": len(chosen),
         "skipped": dict(skipped),
         "results": [],
@@ -699,6 +773,12 @@ def main(argv=None):
     r.add_argument("--hinge-iters", type=int, default=150_000)
     r.add_argument("--hinge-seeds", type=int, default=4)
     r.add_argument("--tri-iters", type=int, default=2_000_000)
+    r.add_argument(
+        "--shard",
+        default=None,
+        metavar="I/K",
+        help="open every K-th selected entry from the I-th (K processes, each with its own --out-dir and --attempts)",
+    )
     s = sub.add_parser("stage", help="attach the staged layouts to codes/")
     s.add_argument("--out-dir", default=OUT_DIR)
     s.add_argument("--credit", default=None, help="override the credited handle")
@@ -725,6 +805,7 @@ def main(argv=None):
             hinge_iters=a.hinge_iters,
             hinge_seeds=a.hinge_seeds,
             tri_iters=a.tri_iters,
+            shard_spec=a.shard,
         )
         o = m["outcomes"]
         print(
