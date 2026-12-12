@@ -152,9 +152,9 @@ def symmetric_product(H, *, independent=True):
     H = np.asarray(H, dtype=np.int8) % 2
     n_i = H.shape[1]
     A = (H.T @ H) % 2
-    I = np.eye(n_i, dtype=np.int8)
-    A_mat = np.kron(I, A).astype(np.int8)
-    B_mat = np.kron(A, I).astype(np.int8)
+    I_mat = np.eye(n_i, dtype=np.int8)
+    A_mat = np.kron(I_mat, A).astype(np.int8)
+    B_mat = np.kron(A, I_mat).astype(np.int8)
     assert not ((A_mat @ B_mat.T + B_mat @ A_mat.T) % 2).any(), "isotropy fails"
     if not independent:
         return A_mat, B_mat
