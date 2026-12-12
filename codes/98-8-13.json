@@ -1051,47 +1051,53 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "value": 10,
+    "value": 13,
     "confidence": "upper_bound",
     "witness": [
-     56858,
-     56957,
-     57232,
-     57272,
-     57440,
-     57776,
-     57831,
-     58105,
-     58175,
-     59268
+     113974,
+     113980,
+     113987,
+     114010,
+     114011,
+     114012,
+     114013,
+     114019,
+     114025,
+     114030,
+     114032,
+     114034,
+     114041
     ]
    },
    "Z": {
-    "value": 10,
+    "value": 13,
     "confidence": "upper_bound",
     "witness": [
-     60823,
-     60827,
-     60930,
-     60940,
-     60990,
-     61009,
-     61011,
-     61050,
-     61431,
-     61578
+     113986,
+     113987,
+     114010,
+     114012,
+     114014,
+     114019,
+     114020,
+     114021,
+     114046,
+     114056,
+     114058,
+     114063,
+     114071
     ]
    }
   },
   "rounds": 13,
   "stim_version": "1.16.0",
-  "notes": "Local-ASC depth-8 schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by d_circ (dist_m4ri). Per round: one layer of RX on X-check ancillas and R on Z-check ancillas, the 8 CX layers, then one layer of MX on X-check ancillas and M on Z-check ancillas; 10 layers per round, 196 qubits. d_circ by dist_m4ri: the claimed values are random-window upper bounds with stored witnesses; connected-cluster lower bounds X 8, Z 8.",
+  "notes": "Shared 2bga-belluncomp-3f-opt(S=8,P=12) extraction circuit identical in memory_x.stim and memory_z.stim (12 layers/round, 158 total layers over 13 rounds, 588 qubits; raises d_circ from 10/10 to full 13/13, replacing 10 layers/round, 196 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@0hsuanyin"
+    "@FarLab"
    ],
-   "date": "2026-12-01",
-   "method": "Local-ASC depth-8 schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by d_circ (dist_m4ri)"
+   "date": "2026-12-11",
+   "method": "Shared fault-tolerant Bell-rung / uncomputed GHZ / SAT circuit-distance upgrade, verified by verify/circuit_verify.py"
   }
  },
  "locality": {
