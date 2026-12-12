@@ -43,9 +43,10 @@ Above n = 100 the accepted entries took a median of 124 s, and the `tri` stage p
 
 ## What this implies
 
-At 101 <= n <= 300 a larger budget for the same stages is a poor bet for most
-misses: the typical miss is not jammed one step outside the cap. The 67 misses within
-1.0 of it are the subset where a longer hinge or `tri` run might convert.
+At 101 <= n <= 300 the typical miss is not jammed one step outside the cap, so the
+67 misses within 1.0 of it are where a longer run is most likely to convert. The
+attempt rows do not record whether `tri` ran on a miss (the sweep skips it when under
+250 s remain), so this run does not show that a larger budget fails on the rest.
 
 For n > 300 (982 entries in #7964), extrapolating the yield curve gives well under
 a quarter at 600 s, before the GPU distance cost the issue describes. A run there
@@ -55,5 +56,5 @@ that come within about 1.0 of a cap.
 ## What would reopen it
 
 A new placement stage or a cost function other than the hinge, rerun on the misses in `research/local2d/sweep_attempts.jsonl`
-(outcome `missed`, `entry_seconds` 600). A longer run of the same stages would not
-reopen the misses beyond 1.0 of the cap.
+(outcome `missed`, `entry_seconds` 600), or a run of the same stages at a budget
+long enough that `tri` always runs.
