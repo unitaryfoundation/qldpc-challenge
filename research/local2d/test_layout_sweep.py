@@ -258,3 +258,22 @@ def test_shards_are_strided_and_cover_the_selection():
     assert LS.shard(chosen, None) == chosen
     with pytest.raises(ValueError):
         LS.shard(chosen, "3/3")
+
+
+def test_the_tri_stage_skips_a_stabilizer_entry(monkeypatch):
+    """tri_hinge_anneal reads checks.X/Z only; a stabilizer entry must not reach it (#7964)."""
+    doc = {"n": 4, "checks": {"S": [{"X": [0, 1], "Z": [2, 3]}]}, "distance": {"d": 2}}
+    monkeypatch.setattr(LS, "tri", lambda *a, **k: (_ for _ in ()).throw(AssertionError("tri ran")))
+    got = LS.attempt(
+        "s",
+        doc,
+        "unused",
+        stages=("tri",),
+        entry_seconds=30,
+        fold_iters=10,
+        hinge_iters=10,
+        hinge_seeds=1,
+        tri_iters=10,
+        tri_rate=1e9,
+    )
+    assert got["layout"] is None
