@@ -1,69 +1,18 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[20,15,2]]",
  "code_type": "CSS",
  "n": 20,
  "k": 15,
  "checks": {
   "X": [
-   [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11
-   ],
-   [
-    12,
-    14,
-    15,
-    16,
-    17,
-    19
-   ],
-   [
-    0,
-    5,
-    13,
-    16,
-    17,
-    18
-   ]
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+   [12, 14, 15, 16, 17, 19],
+   [0, 5, 13, 16, 17, 18]
   ],
   "Z": [
-   [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11
-   ],
-   [
-    0,
-    5,
-    12,
-    13,
-    14,
-    15,
-    16,
-    17,
-    18,
-    19
-   ]
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+   [0, 5, 12, 13, 14, 15, 16, 17, 18, 19]
   ]
  },
  "distance": {
@@ -71,18 +20,12 @@
   "X": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    1,
-    9
-   ]
+   "witness": [1, 9]
   },
   "Z": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    1,
-    9
-   ]
+   "witness": [1, 9]
   }
  },
  "provenance": {
@@ -92,7 +35,41 @@
   "construction": "code-calculus frontier search: A-PUSHOUT of codes/12-10-2.json and codes/10-7-2.json (seed 1)",
   "origin": "submission",
   "date": "2026-12-05",
-  "model": "Claude Haiku 5.5"
+  "model": "Claude Haiku 5.5",
+  "notes": "Layout added 2026-12-12 by @vprusso: single-layer coordinates with interaction radius 3.6056 (research/local2d/layout_sweep.py, fold stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [2.0, 1.0],
+   [3.0, 1.0],
+   [3.0, 2.0],
+   [4.0, 3.0],
+   [2.0, 4.0],
+   [2.0, 2.0],
+   [2.0, 3.0],
+   [3.0, 3.0],
+   [4.0, 4.0],
+   [4.0, 1.0],
+   [3.0, 4.0],
+   [4.0, 2.0],
+   [0.0, 0.0],
+   [1.0, 2.0],
+   [0.0, 3.0],
+   [1.0, 3.0],
+   [1.0, 0.0],
+   [0.0, 1.0],
+   [1.0, 1.0],
+   [2.0, 0.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.6056,
+  "contributed_by": {
+   "by": [
+    "@vprusso"
+   ],
+   "date": "2026-12-12",
+   "method": "fold_layout.anneal on a 5 x 5 integer grid, 1 per site, seed 5, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }

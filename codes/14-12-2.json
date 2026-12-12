@@ -1,45 +1,15 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[14,12,2]]",
  "code_type": "CSS",
  "n": 14,
  "k": 12,
  "checks": {
   "X": [
-   [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13
-   ]
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
   ],
   "Z": [
-   [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13
-   ]
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
   ]
  },
  "distance": {
@@ -47,18 +17,12 @@
   "X": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    1,
-    8
-   ]
+   "witness": [1, 8]
   },
   "Z": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    1,
-    8
-   ]
+   "witness": [1, 8]
   }
  },
  "provenance": {
@@ -69,7 +33,35 @@
   "origin": "submission",
   "date": "2026-12-02",
   "model": "DeepSeek V4.1 Flash 1017",
-  "harness": "opencode"
+  "harness": "opencode",
+  "notes": "Layout added 2026-12-12 by @vprusso: single-layer coordinates with interaction radius 3.6056 (research/local2d/layout_sweep.py, fold stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [2.0, 0.0],
+   [3.0, 3.0],
+   [0.0, 3.0],
+   [3.0, 2.0],
+   [2.0, 1.0],
+   [1.0, 3.0],
+   [2.0, 2.0],
+   [0.0, 2.0],
+   [2.0, 3.0],
+   [3.0, 1.0],
+   [1.0, 1.0],
+   [1.0, 0.0],
+   [0.0, 1.0],
+   [1.0, 2.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.6056,
+  "contributed_by": {
+   "by": [
+    "@vprusso"
+   ],
+   "date": "2026-12-12",
+   "method": "fold_layout.anneal on a 4 x 4 integer grid, 1 per site, seed 4, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }
