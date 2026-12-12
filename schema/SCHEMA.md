@@ -456,9 +456,12 @@ A general stabilizer code (`code_type: "stabilizer"`, `schema_version:
     Hamming weight over the `2n` symplectic bits is not the distance: a `Y`
     counts once, and the report says how many `Y` factors the witness has.
   - `witness_provenance`: as for a CSS side.
-- `circuit` is not accepted on a stabilizer entry: the memory experiments
-  and their `d_circ` witnesses are per basis, and a general code needs a
-  stabilizer measurement schedule the tier does not build yet.
+- `circuit` is accepted on a stabilizer entry with the same block shape.
+  The memories are gadget experiments: ancillas measure a stabilizer basis
+  each round (comparison detectors, trailing round after readout), logical
+  observables are read by repeated flagged ancilla gadgets, each basis's
+  `d_circ` is clamped at the Pauli distance `d`, and transversal-gate
+  claims (`gates` / `logicals`) remain CSS-only.
 - `locality`, `provenance`, `family`, and the slug `n-k-d.json` are
   unchanged. The locality class is computed over the generator supports.
 - Identity. The exact-duplicate fingerprint is `rref(S)`; the

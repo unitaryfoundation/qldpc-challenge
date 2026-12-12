@@ -58,7 +58,7 @@ import stim
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import circuit_tools as ct
 import gf2
-from qldpc_verify import _matrix
+from qldpc_verify import _matrix, stabilizer_matrices
 
 # A memory DEM's text runs about 80 bytes per mechanism, so the file cap
 # follows the mechanism cap below (10.6 MB at m = 130,972 measured
@@ -127,6 +127,10 @@ SIDE_READOUT = {"X": "MX", "Z": "M"}
 OPPOSITE = {"X": "Z", "Z": "X"}
 
 
+def _is_stabilizer_doc(doc):
+    return doc.get("code_type") == "stabilizer" or "S" in (doc.get("checks") or {})
+
+
 def basis_cap(doc, side):
     """Return the penalty-only cap on the d_circ claim of the `side` memory (issue #4715).
 
@@ -137,8 +141,11 @@ def basis_cap(doc, side):
     d = min(d_X, d_Z), which left nothing to record on the memory protecting
     the longer logical of an asymmetric code (125 entries in the #4715
     backfill). The effective d_circ, the minimum over the bases, is still at
-    most d. A document without the side's value falls back to d.
+    most d. A document without the side's value falls back to d.  A general
+    stabilizer entry has the single Pauli distance, which caps both bases.
     """
+    if _is_stabilizer_doc(doc):
+        return int(doc["distance"]["d"])
     opp = (doc.get("distance") or {}).get(OPPOSITE[side]) or {}
     value = opp.get("value")
     if isinstance(value, int) and not isinstance(value, bool) and value >= 1:
@@ -167,6 +174,179 @@ def _resolve_records(flat):
     return meas, detectors, observables
 
 
+def _gadget_records(skel, n):
+    """Derive each ancilla measurement's Pauli operator from the skeleton.
+
+    Walks the flattened circuit tracking, per ancilla qubit, the two-qubit
+    gates since its last reset.  CX between ancilla and data contributes
+    that data qubit's X component (either direction), CZ its Z component;
+    gates between two ancillas (flag couplings) do not contribute to the
+    measured data operator.  Returns (records, errors) with one record per
+    measurement target in circuit order: (qubit, instruction, 2n vector or
+    None for a data-qubit measurement).
+    """
+    records = []
+    errs = []
+    segs = {}
+    for inst in skel.flattened():
+        name = inst.name
+        if name in ct.MEASURES or name in ("MR", "MRX", "MRY", "MRZ"):
+            for t in inst.targets_copy():
+                if not t.is_qubit_target:
+                    continue
+                q = t.value
+                if q < n:
+                    errs.append(
+                        f"stabilizer memory measures data qubit {q}; gadget readout must not measure data qubits"
+                    )
+                    records.append((q, name, None))
+                else:
+                    vec = np.zeros(2 * n, dtype=np.int8)
+                    for gate, other in segs.get(q, []):
+                        if gate == "CX":
+                            vec[other] ^= 1
+                        elif gate == "CZ":
+                            vec[n + other] ^= 1
+                    records.append((q, name, vec))
+                segs[q] = []
+            continue
+        if name in ct.RESET_FLIP or name in ("RZ", "RY"):
+            for t in inst.targets_copy():
+                if t.is_qubit_target:
+                    segs[t.value] = []
+            continue
+        targets = [t.value for t in inst.targets_copy() if t.is_qubit_target]
+        if len(targets) >= 2 and len(targets) % 2 == 0:
+            bad_gate = name not in ("CX", "CZ")
+            for i in range(0, len(targets), 2):
+                a, b = targets[i], targets[i + 1]
+                if a < n and b < n:
+                    errs.append(f"stabilizer memory has a data-data gate {name} on {a}, {b}")
+                elif a >= n and b >= n:
+                    pass
+                else:
+                    anc, data = (a, b) if a >= n else (b, a)
+                    if bad_gate:
+                        errs.append(
+                            f"stabilizer gadget gate {name} on ancilla {anc}, data {data} "
+                            "is outside the CX/CZ gadget form"
+                        )
+                    else:
+                        segs.setdefault(anc, []).append((name, data))
+    return records, errs
+
+
+def _stab_binding_errors(skel, basis, doc):
+    """Bind a gadget memory to a general stabilizer entry (RFC step 3).
+
+    The circuit must not measure data qubits; each basis generator of S
+    must be measured by an ancilla gadget at least `rounds` times with
+    comparison detectors between consecutive measurements and a trailing
+    measurement after the logical readout gadgets; each observable's
+    effective operator (the XOR of its records' derived Paulis) must be a
+    nontrivial logical independent modulo S, with a repeat measurement
+    covered by a detector.  Fault tolerance beyond this binding (hooks,
+    prep faults) is judged by the DEM lint and witness checks, exactly as
+    for CSS memories.
+    """
+    n, k = doc["n"], doc["k"]
+    A, B = stabilizer_matrices(doc)
+    S = np.concatenate([A, B], axis=1)
+    SL = np.concatenate([B, A], axis=1)
+    R, _ = gf2.rref(S)
+    flat = skel.flattened()
+    meas, detectors, observables = _resolve_records(flat)
+    errs = []
+    meta = {}
+    total_q = flat.num_qubits
+    meta["total_qubits"] = total_q
+    meta["ancillas"] = total_q - n
+    if total_q <= n:
+        errs.append(
+            f"circuit uses {total_q} qubits; a memory experiment for n={n} "
+            f"needs data 0..{n - 1} plus ancillas above them"
+        )
+        return errs, meta
+    anc_coords = (doc.get("circuit") or {}).get("ancilla_coordinates")
+    if anc_coords is not None and len(anc_coords) != total_q - n:
+        errs.append(
+            f"ancilla_coordinates has {len(anc_coords)} entries but the circuit uses {total_q - n} non-data qubits"
+        )
+    records, parse_errs = _gadget_records(skel, n)
+    errs += parse_errs[:4]
+    if len(records) != len(meas):
+        errs.append(
+            f"measurement bookkeeping mismatch: {len(records)} gadget records vs {len(meas)} resolved measurements"
+        )
+        return errs, meta
+    counts = Counter(q for q, _, _ in records)
+    rounds_measured = max(counts.values(), default=0)
+    meta["rounds_measured"] = rounds_measured
+    meta["ancillas_measured"] = len([q for q in counts if q >= n])
+    declared = (doc.get("circuit") or {}).get("rounds")
+    if declared is not None and rounds_measured != declared:
+        errs.append(
+            f"declared rounds={declared} but the circuit performs {rounds_measured} "
+            "(max measurements of any single qubit)"
+        )
+    declared_rounds = int(declared) if isinstance(declared, int) and not isinstance(declared, bool) else rounds_measured
+    det_sets = [set(d) for d in detectors]
+
+    def effective(idxs):
+        vec = np.zeros(2 * n, dtype=np.int8)
+        for i in idxs:
+            v = records[i][2]
+            if v is not None:
+                vec = (vec + v) % 2
+        return vec
+
+    obs_max = max((i for idxs in observables.values() for i in idxs), default=-1)
+    for gi, grow in enumerate(R):
+        recs = [i for i, (_, _, v) in enumerate(records) if v is not None and np.array_equal(v, grow)]
+        if len(recs) < declared_rounds:
+            errs.append(
+                f"stabilizer generator {gi} (support {sorted(np.flatnonzero(grow[:n] | grow[n:]).tolist())}) "
+                f"is measured {len(recs)} times, fewer than the declared {declared_rounds} rounds"
+            )
+            continue
+        for a, b in zip(recs, recs[1:]):
+            if not any(ds == {a, b} for ds in det_sets):
+                errs.append(f"no comparison detector between consecutive measurements of stabilizer generator {gi}")
+                break
+        if recs[-1] < obs_max:
+            errs.append(f"stabilizer generator {gi} has no trailing measurement after the logical readout gadgets")
+    if sorted(observables) != list(range(k)):
+        errs.append(
+            f"circuit includes observables {sorted(observables)}; a memory experiment must include exactly 0..{k - 1}"
+        )
+    obs_paulis = []
+    for j in sorted(observables):
+        op = effective(observables[j])
+        obs_paulis.append(op)
+        if (SL @ op % 2).any():
+            errs.append(f"observable {j} does not commute with every stabilizer: not a logical operator")
+        elif gf2.in_rowspace(op, S):
+            errs.append(f"observable {j} is a product of declared stabilizers: trivial, protects nothing")
+    meta["obs_paulis"] = [row.tolist() for row in obs_paulis]
+    if len(observables) == k and len(obs_paulis) == k and not errs:
+        joint = gf2.rank(np.vstack([S, np.array(obs_paulis, dtype=np.int8)]))
+        if joint != gf2.rank(S) + k:
+            errs.append("the k observables are not independent modulo the declared stabilizers")
+    for j in sorted(observables):
+        if j >= len(obs_paulis):
+            continue
+        want = obs_paulis[j]
+        covered = False
+        for ds in det_sets:
+            extra = ds - set(observables[j])
+            if set(observables[j]) < ds and len(extra) == 2 and np.array_equal(effective(sorted(extra)), want):
+                covered = True
+                break
+        if not covered:
+            errs.append(f"observable {j} has no repeat measurement detector covering its effective operator")
+    return errs, meta
+
+
 def _binding_errors(skel, basis, doc):
     """RFC step 3: [] plus display metadata iff the circuit is a memory
     experiment OF THIS CODE in this basis. Anchors: data qubits are 0..n-1,
@@ -177,6 +357,8 @@ def _binding_errors(skel, basis, doc):
     of times any single qubit is measured mid-circuit (ancilla reuse -- the
     standard extraction shape; a gadget outside it needs a spec extension).
     """
+    if _is_stabilizer_doc(doc):
+        return _stab_binding_errors(skel, basis, doc)
     n, k = doc["n"], doc["k"]
     HX = _matrix(doc["checks"]["X"], n)
     HZ = _matrix(doc["checks"]["Z"], n)
@@ -399,12 +581,18 @@ def verify_circuit(doc, circuits_dir):
         werrs = ct.witness_errors(derived, claim["witness"], claim["value"], cols)
         cap = basis_cap(doc, side)
         if claim["value"] > cap:
-            werrs.append(
-                f"claimed d_circ {claim['value']} exceeds "
-                f"d_{OPPOSITE[side]}={cap}, the distance of the "
-                f"logical the {side} memory protects: the tier is "
-                f"penalty-only, clamp the claim to {cap}"
-            )
+            if _is_stabilizer_doc(doc):
+                werrs.append(
+                    f"claimed d_circ {claim['value']} exceeds the Pauli distance d={cap}: "
+                    f"the tier is penalty-only, clamp the claim to {cap}"
+                )
+            else:
+                werrs.append(
+                    f"claimed d_circ {claim['value']} exceeds "
+                    f"d_{OPPOSITE[side]}={cap}, the distance of the "
+                    f"logical the {side} memory protects: the tier is "
+                    f"penalty-only, clamp the claim to {cap}"
+                )
         record(
             f"{side}_witness_valid",
             not werrs,

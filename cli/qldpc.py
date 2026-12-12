@@ -2960,16 +2960,6 @@ def cmd_submit(args):
 
     stabilizer = (_draft or {}).get("code_type") == "stabilizer"
     if stabilizer:
-        if args.circuits:
-            raise SystemExit("--circuits: the circuit tier is not available for stabilizer codes; drop the flag")
-        if not args.no_circuit:
-            print(
-                "  circuit tier: not available for stabilizer codes (the "
-                "memory experiments are per basis); submitting the code "
-                "tier only",
-                flush=True,
-            )
-            args.no_circuit = True
         doc = build_stabilizer_submission(HX, HZ, args)
         print("  verifying (isotropy / k / weight / Pauli witness / locality)...", flush=True)
     else:

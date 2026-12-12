@@ -1119,8 +1119,11 @@ def structure_errors(doc):
                 isinstance(doc["distance"], dict) and all(k in doc["distance"] for k in ("d", "P"))
             ):
                 errs.append("distance must have d and a P witness block")
-            if "circuit" in doc:
-                errs.append("circuit is not accepted on a stabilizer entry")
+            if "circuit" in doc and (
+                isinstance(doc.get("circuit"), dict)
+                and ("gates" in doc["circuit"] or "logicals" in doc["circuit"])
+            ):
+                errs.append("transversal gate claims are not accepted on a stabilizer entry")
         else:
             if "checks" in doc and not (
                 isinstance(doc["checks"], dict) and "X" in doc["checks"] and "Z" in doc["checks"]
@@ -2614,8 +2617,18 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
     #     and penalty-only: a verified gate is recorded in the computed block
     #     and listed on the code page, never ranked; a wrong claim fails the
     #     entry. Entries without the field are untouched.
-    #     The circuit block, and so the gate claims, is forbidden on stabilizer
-    #     entries by the schema; the per-basis machinery is CSS-only.
+    #     Gate claims remain CSS-only (the schema forbids them on stabilizer
+    #     entries, whose circuit block carries gadget memories); a
+    #     stabilizer entry claiming them fails here rather than passing
+    #     unchecked on a schema-less fallback path.
+    if stab and isinstance(doc.get("circuit"), dict) and (
+        "gates" in doc["circuit"] or "logicals" in doc["circuit"]
+    ):
+        record(
+            "transversal_gates",
+            False,
+            "transversal gate claims are not accepted on a stabilizer entry",
+        )
     if not stab:
         import transversal_gates
 
