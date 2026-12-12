@@ -217,3 +217,44 @@ def test_the_annealers_run_inside_the_budget_on_a_small_code(bare, tmp_path):
     # tri on its own, sized to run: the chain is deterministic per seed and returns a measured candidate or None
     found, r = LS.tri(str(path), LS.checks_of(bare), 20000)
     assert r > 0 and (found is None or found["stage"] == "tri")
+
+
+def _fake(layers, stage):
+    return {"coordinates": [], "layers": layers, "radius": 4.0 if layers == 1 else 6.0, "method": stage, "stage": stage}
+
+
+def test_the_ladder_is_cap_first(bare, monkeypatch):
+    """A two-layer screen hit is held while the one-layer stages run; it wins only when they find nothing (#7964)."""
+    calls = []
+    monkeypatch.setattr(LS, "screen", lambda doc, checks: (_fake(2, "screen"), 6.0))
+
+    def fold(checks, n, layers, target, deadline, iters, seed=0):
+        calls.append(("fold", layers))
+        return (_fake(1, "fold") if layers == 1 else None), None, 4.0
+
+    monkeypatch.setattr(LS, "fold", fold)
+    kw = dict(stages=LS.STAGES, entry_seconds=30, fold_iters=10, hinge_iters=10, hinge_seeds=1, tri_iters=10)
+    got = LS.attempt("72-6-6", bare, "unused", **kw)
+    assert got["layout"]["layers"] == 1 and got["layout"]["stage"] == "fold"
+    assert calls == [("fold", 1)]
+
+    calls.clear()
+    monkeypatch.setattr(LS, "fold", lambda *a, **k: (calls.append(("fold", a[2])), (None, None, 5.0))[1])
+
+    def hinge(checks, n, init, deadline, iters, seeds, init_iters=0, passes=()):
+        calls.append(("hinge", tuple(p[0] for p in passes)))
+        return None, 4.5
+
+    monkeypatch.setattr(LS, "hinge", hinge)
+    got = LS.attempt("72-6-6", bare, "unused", **kw)
+    assert got["layout"]["stage"] == "screen" and got["layout"]["layers"] == 2
+    assert calls == [("fold", 1), ("hinge", (1,))]  # the two-layer stages never run with a layout in hand
+
+
+def test_shards_are_strided_and_cover_the_selection():
+    chosen = list(range(10))
+    parts = [LS.shard(chosen, f"{i}/3") for i in range(3)]
+    assert parts[0] == [0, 3, 6, 9] and sorted(sum(parts, [])) == chosen
+    assert LS.shard(chosen, None) == chosen
+    with pytest.raises(ValueError):
+        LS.shard(chosen, "3/3")
