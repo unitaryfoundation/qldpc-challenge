@@ -776,39 +776,39 @@
     "value": 8,
     "confidence": "upper_bound",
     "witness": [
-     65219,
-     65220,
-     65235,
-     65236,
-     65247,
-     65248,
-     65255,
-     65256
+     61785,
+     61786,
+     61801,
+     61802,
+     61813,
+     61814,
+     61821,
+     61822
     ]
    },
    "Z": {
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     65256,
-     65271,
-     65279,
-     65288,
-     65296,
-     65310,
-     65312
+     61824,
+     61839,
+     61847,
+     61856,
+     61864,
+     61878,
+     61880
     ]
    }
   },
   "rounds": 7,
   "stim_version": "1.16.0",
-  "notes": "Shared shor-cat-verif(dv=3,P=19) extraction circuit identical in memory_x.stim and memory_z.stim (20.71 layers/round, 147 total layers over 7 rounds, 1808 qubits; raises d_circ from 5/5 to full 8/7, replacing 96 layers/round, 613 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared SAT-scheduled xz-midcat-k8-v6(P=17) extraction circuit identical in memory_x.stim and memory_z.stim (18.14 layers/round, 129 total layers over 7 rounds, 665 qubits; replaces 20.71 layers/round, 1808 qubits at d_circ=8/7); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-11",
-   "method": "Shared transversal expander-verified Shor cat circuit-distance upgrade, verified by verify/circuit_verify.py"
+   "date": "2026-12-12",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",
