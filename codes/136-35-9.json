@@ -2035,45 +2035,45 @@
     "value": 9,
     "confidence": "upper_bound",
     "witness": [
-     177578,
-     177584,
-     177623,
-     177627,
-     177634,
-     177670,
-     177673,
-     177674,
-     177689
+     118452,
+     118458,
+     118497,
+     118501,
+     118508,
+     118544,
+     118547,
+     118548,
+     118563
     ]
    },
    "Z": {
     "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     177531,
-     177533,
-     177548,
-     177549,
-     177561,
-     177565,
-     177628,
-     177633,
-     177642,
-     177651,
-     177658,
-     177662
+     118291,
+     118293,
+     118308,
+     118309,
+     118321,
+     118325,
+     118388,
+     118393,
+     118402,
+     118411,
+     118418,
+     118422
     ]
    }
   },
   "rounds": 9,
   "stim_version": "1.16.0",
-  "notes": "Shared shor-cat-verif(dv=4,P=20) extraction circuit identical in memory_x.stim and memory_z.stim (20.67 layers/round, 188 total layers over 9 rounds, 3772 qubits; raises d_circ from 9/9 to full 9/12, replacing 38 layers/round, 439 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared xz-catuncomp-cegar(L=6,T=12,P=16) extraction circuit identical in memory_x.stim and memory_z.stim (16.89 layers/round, 154 total layers over 9 rounds, 802 qubits, preserving full d_circ 9/12 while reducing from 20.67 layers/round and 3772 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-11",
-   "method": "Shared transversal expander-verified Shor cat circuit-distance upgrade, verified by verify/circuit_verify.py"
+   "date": "2026-12-12",
+   "method": "Shared compact decoupled X-then-Z multi-leaf cat CEGAR circuit optimization, verified by verify/circuit_verify.py"
   }
  }
 }
