@@ -490,11 +490,16 @@ A general stabilizer code (`code_type: "stabilizer"`, `schema_version:
     its own data part, before the XOR with the earlier records it depends
     on, is that row and those records read nothing (a prep check). A
     re-measured ancilla with no new coupling has a zero fresh part and
-    earns no round. The storage interval ends at the first record any
-    observable includes, and `rounds` is the number of fresh measurements
-    of every row before it (the minimum over rows); the declared value
-    must equal it, so moving the logical readout early, or rereading old
-    syndromes, shortens the credited memory rather than passing it.
+    earns no round. The storage interval ends at the earliest data
+    coupling that acts on the back-propagated Pauli of any observable
+    record or of any earlier record it depends on: a readout gadget reread
+    later, or measured later than its coupling, still ends storage at that
+    coupling, because data errors after it never reach the output.
+    `rounds` is the number of fresh measurements of every row completed
+    before that point (the minimum over rows); the declared value must
+    equal it, so moving the logical readout early, rereading old
+    syndromes, or deferring the readout measurement shortens the credited
+    memory rather than passing it.
     Consecutive fresh measurements of a row need a comparison detector,
     and each row needs a fresh measurement after the last observable
     record (the trailing round).

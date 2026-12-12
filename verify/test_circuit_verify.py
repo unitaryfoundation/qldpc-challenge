@@ -942,3 +942,64 @@ def test_stabilizer_data_reset_after_gates_refused():
     """Data is reset only in the preparation layer."""
     _, errs = cv._gadget_records(stim.Circuit("R 0\nRX 5\nCX 5 0\nMX 5\nR 0\nRX 5\nCX 5 0\nMX 5"), 5)
     assert any("resets data qubit 0" in e for e in errs), errs
+
+
+_STORAGE_PLANS = {
+    "control": ["round", "anchor"] + ["round"] * 4 + ["readout", "round"],
+    # PR 10582 review: readout gadgets complete after round one; a1 is
+    # reread after four more rounds and that record alone is the observable
+    "late_reread": ["round", "anchor", "early_readout"] + ["round"] * 4 + ["reread_observable", "round"],
+    # PR 10582 review: readout gadgets couple after round one; their
+    # outcome measurements are deferred past four more rounds
+    "delayed_measure": ["round", "anchor", "couple"] + ["round"] * 4 + ["measure_observable", "round"],
+}
+
+
+def _logical_flips_after_round_one(skel):
+    """Observable flips from Y_ERROR(1) on every data qubit before round two."""
+    n = 5
+    lines, resets = [], 0
+    for line in str(skel).split("\n"):
+        if line.startswith("RX ") and all(int(t) >= n for t in line.split()[1:]) and len(line.split()) > 2:
+            resets += 1
+            if resets == 2:
+                lines.append("Y_ERROR(1) " + " ".join(map(str, range(n))))
+        lines.append(line)
+    _, obs = stim.Circuit("\n".join(lines)).compile_detector_sampler().sample(8, separate_observables=True)
+    return int(obs.any(axis=1).sum())
+
+
+@pytest.mark.parametrize("name", sorted(_STORAGE_PLANS))
+def test_stabilizer_storage_ends_at_the_observable_data_coupling(name, tmp_path):
+    """End to end on [[5,1,3]]: rounds after the observable's data coupling store nothing.
+
+    Both review schedules credit five rounds under a cutoff taken from the
+    observable record's own position, yet a logical error after round one
+    never reaches their output (0/8 flips, against 8/8 for the control).
+    The cutoff is the earliest data coupling of the observable records and
+    of every record they depend on.
+    """
+    import sys
+
+    sys.path.insert(0, os.path.join(ROOT, "research"))
+    import redteam_inert_gadget as rt
+
+    doc = copy.deepcopy(json.load(open(os.path.join(ROOT, "codes", "5-1-3.json"))))
+    doc.pop("circuit", None)
+    plan = _STORAGE_PLANS[name]
+    for basis in "ZX":
+        flips = _logical_flips_after_round_one(rt.scheduled_memory(doc, basis, plan))
+        assert flips == (8 if name == "control" else 0), (basis, flips)
+    block, files = rt.build_scheduled(doc, plan, 5)
+    for fname, text in files.items():
+        (tmp_path / fname).write_text(text)
+    doc["circuit"] = block
+    report = cv.verify_circuit(doc, str(tmp_path))
+    if name == "control":
+        assert report["ok"], report
+        return
+    assert not report["ok"]
+    for basis in "ZX":
+        assert not _status(report, f"{basis}_code_binding")
+        errs, meta = cv._stab_binding_errors(rt.scheduled_memory(doc, basis, plan), basis, doc)
+        assert meta["rounds_measured"] == 1

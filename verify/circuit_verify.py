@@ -211,7 +211,12 @@ def _gadget_records(skel, n):
     record reads and fresh is its own data part before the XOR with the
     earlier records it depends on (None for both when refused).  A record
     with fresh == 0 reads no data since those records: a reread
-    (PR 10582 review), never a new syndrome measurement.
+    (PR 10582 review), never a new syndrome measurement.  Each record also
+    carries touch, the earliest op position at which a data coupling acts
+    on its Pauli, over the record and every record it depends on (None if
+    none does), and pos, its own op position.  Before touch the record is
+    sensitive to data errors exactly through vec; after it, only partly or
+    not at all, however late the record itself is measured.
     """
     errs = []
     ops = []  # flattened op list: (kind, payload)
@@ -276,13 +281,14 @@ def _gadget_records(skel, n):
         q, basis = payload
         if q < n:
             errs.append(f"stabilizer memory measures data qubit {q}; gadget readout must not measure data qubits")
-            records.append((q, basis, None, None))
+            records.append((q, basis, None, None, None, pos))
             continue
         stop = last_reset.get(q, -1)
         # sparse Pauli: qubit -> [x, z]
         P = {q: [1, 0] if basis == "X" else [0, 1]}
         deps = []
         bad = None
+        touch = None  # earliest op position where a data coupling acts on the Pauli
         for j in range(pos - 1, stop - 1, -1):
             k2, pl = ops[j]
             if k2 == "CX":
@@ -293,8 +299,11 @@ def _gadget_records(skel, n):
                 pc = pc or [0, 0]
                 pt = pt or [0, 0]
                 # CX: X_c -> X_c X_t, Z_t -> Z_c Z_t (self-inverse)
+                old = (pc, pt)
                 pt = [pt[0] ^ pc[0], pt[1]]
                 pc = [pc[0], pc[1] ^ pt[1]]
+                if t < n and (pc, pt) != old:
+                    touch = j
                 P[c], P[t] = pc, pt
             elif k2 == "CZ":
                 a, b = pl
@@ -304,7 +313,10 @@ def _gadget_records(skel, n):
                 pa = pa or [0, 0]
                 pb = pb or [0, 0]
                 # CZ: X_a -> X_a Z_b, X_b -> Z_a X_b
-                pa, pb = [pa[0], pa[1] ^ pb[0]], [pb[0], pb[1] ^ pa[0]]
+                new = ([pa[0], pa[1] ^ pb[0]], [pb[0], pb[1] ^ pa[0]])
+                if min(a, b) < n and new != (pa, pb):
+                    touch = j
+                pa, pb = new
                 P[a], P[b] = pa, pb
             elif k2 == "S":
                 comp = P.get(pl)
@@ -354,7 +366,7 @@ def _gadget_records(skel, n):
                 )
         if bad is not None:
             errs.append(bad)
-            records.append((q, basis, None, None))
+            records.append((q, basis, None, None, None, pos))
             continue
         vec = np.zeros(2 * n, dtype=np.int8)
         for r, (x, z) in P.items():
@@ -366,11 +378,13 @@ def _gadget_records(skel, n):
                 bad = f"measurement of ancilla {q} depends on an earlier record that is not a data operator"
                 break
             vec ^= records[dj][2]
+            if records[dj][4] is not None:
+                touch = records[dj][4] if touch is None else min(touch, records[dj][4])
         if bad is not None:
             errs.append(bad)
-            records.append((q, basis, None, None))
+            records.append((q, basis, None, None, None, pos))
             continue
-        records.append((q, basis, vec, fresh))
+        records.append((q, basis, vec, fresh, touch, pos))
     return records, errs
 
 
@@ -381,11 +395,13 @@ def _stab_binding_errors(skel, basis, doc):
     basis generator of S only when it is a fresh measurement of it: its own
     data part (before the XOR with earlier records it depends on) is the
     generator and those earlier records read nothing, so a reread of an old
-    syndrome earns no round.  The storage interval ends at the first record
-    any observable includes: the declared `rounds` is the number of fresh
-    measurements of each generator before it (the minimum over generators,
-    which must equal the declaration), so a logical readout moved early
-    shortens the credited memory.  Consecutive fresh measurements need a
+    syndrome earns no round.  The storage interval ends at the earliest
+    data coupling of any observable record or of a record it depends on
+    (a logical readout reread later, or measured later than its coupling,
+    still ends storage at that coupling): the declared `rounds` is the
+    number of fresh measurements of each generator completed before it
+    (the minimum over generators, which must equal the declaration), so a
+    logical readout moved early shortens the credited memory.  Consecutive fresh measurements need a
     comparison detector, and each generator needs a fresh measurement after
     the last observable record (the trailing round); each observable's
     effective operator (the XOR of its records' derived Paulis) must be a
@@ -426,7 +442,7 @@ def _stab_binding_errors(skel, basis, doc):
             f"measurement bookkeeping mismatch: {len(records)} gadget records vs {len(meas)} resolved measurements"
         )
         return errs, meta
-    meta["ancillas_measured"] = len({q for q, _, _, _ in records if q >= n})
+    meta["ancillas_measured"] = len({rec[0] for rec in records if rec[0] >= n})
     det_sets = [set(d) for d in detectors]
 
     def effective(idxs):
@@ -439,24 +455,28 @@ def _stab_binding_errors(skel, basis, doc):
 
     obs_recs = [i for idxs in observables.values() for i in idxs]
     obs_max = max(obs_recs, default=-1)
-    obs_min = min(obs_recs, default=len(records))
+    # Storage ends where the observables first couple to the data, over
+    # their records and every record those depend on (PR 10582 review: a
+    # late reread or a deferred measurement carries an early coupling).
+    touches = [records[i][4] for i in obs_recs if records[i][4] is not None]
+    cutoff = min(touches) if touches else min((records[i][5] for i in obs_recs), default=None)
     fresh_recs = []
     for grow in R:
         fresh_recs.append(
             [
                 i
-                for i, (_, _, v, f) in enumerate(records)
-                if f is not None and np.array_equal(f, grow) and np.array_equal(v, grow)
+                for i, rec in enumerate(records)
+                if rec[3] is not None and np.array_equal(rec[3], grow) and np.array_equal(rec[2], grow)
             ]
         )
-    stored = [sum(1 for i in recs if i < obs_min) for recs in fresh_recs]
+    stored = [sum(1 for i in recs if cutoff is None or records[i][5] < cutoff) for recs in fresh_recs]
     rounds_measured = min(stored, default=0)
     meta["rounds_measured"] = rounds_measured
     declared = (doc.get("circuit") or {}).get("rounds")
     if declared is not None and rounds_measured != declared:
         errs.append(
             f"declared rounds={declared} but the circuit performs {rounds_measured} "
-            "(fresh measurements of every stabilizer generator before the first logical readout record)"
+            "(fresh measurements of every stabilizer generator completed before the observables first couple to the data)"
         )
     declared_rounds = int(declared) if isinstance(declared, int) and not isinstance(declared, bool) else rounds_measured
     for gi, grow in enumerate(R):
@@ -464,7 +484,7 @@ def _stab_binding_errors(skel, basis, doc):
         if stored[gi] < declared_rounds:
             errs.append(
                 f"stabilizer generator {gi} (support {sorted(np.flatnonzero(grow[:n] | grow[n:]).tolist())}) "
-                f"is freshly measured {stored[gi]} times before the first logical readout record, "
+                f"is freshly measured {stored[gi]} times before the observables first couple to the data, "
                 f"fewer than the declared {declared_rounds} rounds"
             )
             continue

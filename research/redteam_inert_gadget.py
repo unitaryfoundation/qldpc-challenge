@@ -94,68 +94,161 @@ def inert_memory(doc, basis, rounds, reps):
 def scheduled_memory(doc, basis, plan):
     """Build a noiseless gadget memory from a list of plan steps.
 
-    Steps: "round" (fresh extraction of every RREF row of S, compared with
-    the previous round), "reread" (re-measure the syndrome ancillas without
+    The layout follows research/circuit_autogen.py build_stabilizer_memory:
+    a TICK before every gate, flagged gadgets, a pure-basis data
+    preparation.  Steps: "round" (fresh extraction of every RREF row of S,
+    compared with the previous round), "anchor" (one gadget per pure
+    logical, checked against the preparation), "reread" (re-measure the syndrome ancillas without
     reset or coupling, compared with the previous round), "readout" (two
     prep-checked gadgets per pure logical; the first is the observable, a
-    detector compares the two).
+    detector compares the two).  Review schedules: "early_readout" then
+    "reread_observable" (the readout gadgets complete early and a1 is
+    re-measured later as the observable), and "couple" then
+    "measure_observable" (the readout gadgets couple early and their
+    outcome measurements are deferred).
     """
     n = doc["n"]
     A, B, S = ca._stab_matrices(doc)
     R, _ = gf2.rref(S)
-    logicals = ca._pure_logical_supports(A, B, R, basis)
+    logicals = [np.flatnonzero(sup).tolist() for sup in ca._pure_logical_supports(A, B, R, basis)]
     c = stim.Circuit()
     seq = []
+    state = {"next": n + len(R), "prev": None, "held": []}
 
-    def measure(q):
-        c.append("MX", [q])
+    def measure(q, name="MX"):
+        c.append("TICK")
+        c.append(name, [q])
         seq.append(q)
         return len(seq) - 1
 
     def rec(i):
         return stim.target_rec(i - len(seq))
 
+    def gate(name, a, b):
+        c.append("TICK")
+        c.append(name, [a, b])
+
+    def fresh(count):
+        first = state["next"]
+        state["next"] += count
+        return list(range(first, first + count))
+
+    def couple(aa, gates, flag_at):
+        """Ancilla-controlled couplings, flag CX before positions flag_at."""
+        ff = fresh(1)[0] if len(gates) >= 2 else None
+        if ff is not None:
+            c.append("TICK")
+            c.append("R", [ff])
+        for idx, (name, q) in enumerate(gates):
+            if ff is not None and idx in flag_at(len(gates)):
+                gate("CX", aa, ff)
+            gate(name, aa, q)
+        return ff
+
+    def close_flag(ff):
+        if ff is not None:
+            c.append("DETECTOR", [rec(measure(ff, "M"))])
+
+    def gadget_start(supp):
+        aa = fresh(1)[0]
+        c.append("TICK")
+        c.append("RX", [aa])
+        p = measure(aa)
+        c.append("DETECTOR", [rec(p)])
+        gates = [("CZ" if basis == "Z" else "CX", q) for q in supp]
+        ff = couple(aa, gates, lambda m: {0, m - 1})
+        return aa, p, ff
+
     c.append("R" if basis == "Z" else "RX", list(range(n)))
     syn = list(range(n, n + len(R)))
     pure = [gi for gi, row in enumerate(R) if not (row[:n] if basis == "Z" else row[n:]).any()]
-    nxt = n + len(R)
-    prev = None
     for step in plan:
-        c.append("TICK")
-        if step == "round":
-            c.append("RX", syn)
-            for gi, row in enumerate(R):
-                for q in range(n):
-                    if row[n + q]:
-                        c.append("CZ", [syn[gi], q])
-                    if row[q]:
-                        c.append("CX", [syn[gi], q])
-                ym = int((row[:n] & row[n:]).sum()) % 4
-                if ym:
-                    c.append({1: "S", 2: "Z", 3: "S_DAG"}[ym], [syn[gi]])
         if step in ("round", "reread"):
+            flags = {}
+            if step == "round":
+                c.append("TICK")
+                c.append("RX", syn)
+                for gi, row in enumerate(R):
+                    gates = []
+                    for q in range(n):
+                        if row[n + q]:
+                            gates.append(("CZ", q))
+                        if row[q]:
+                            gates.append(("CX", q))
+                    flags[gi] = couple(syn[gi], gates, lambda m: {1, m - 1})
+                    ym = int((row[:n] & row[n:]).sum()) % 4
+                    if ym:
+                        c.append("TICK")
+                        c.append({1: "S", 2: "Z", 3: "S_DAG"}[ym], [syn[gi]])
             now = [measure(a) for a in syn]
             for gi in range(len(R)):
-                if prev is not None:
-                    c.append("DETECTOR", [rec(now[gi]), rec(prev[gi])])
+                close_flag(flags.get(gi))
+                if state["prev"] is not None:
+                    c.append("DETECTOR", [rec(now[gi]), rec(state["prev"][gi])])
                 elif gi in pure:
                     c.append("DETECTOR", [rec(now[gi])])
-            prev = now
-        elif step == "readout":
-            for j, sup in enumerate(logicals):
+            state["prev"] = now
+        elif step == "anchor":
+            for supp in logicals:
+                aa, p, ff = gadget_start(supp)
+                o = measure(aa)
+                close_flag(ff)
+                c.append("DETECTOR", [rec(p), rec(o)])
+        elif step in ("readout", "early_readout", "couple"):
+            state["held"] = []
+            for j, supp in enumerate(logicals):
                 gads = []
                 for _ in range(2):
-                    a = nxt
-                    nxt += 1
-                    c.append("RX", [a])
-                    p = measure(a)
-                    for q in np.flatnonzero(sup).tolist():
-                        c.append("CZ" if basis == "Z" else "CX", [a, q])
-                    gads.append((p, measure(a)))
-                (p1, o1), (p2, o2) = gads
-                c.append("DETECTOR", [rec(p1), rec(o1), rec(p2), rec(o2)])
-                c.append("OBSERVABLE_INCLUDE", [rec(p1), rec(o1)], j)
+                    aa, p, ff = gadget_start(supp)
+                    o = None
+                    if step != "couple":
+                        o = measure(aa)
+                        close_flag(ff)
+                        ff = None
+                    gads.append([aa, p, o, ff])
+                state["held"].append(gads)
+                if step != "couple":
+                    (_, p1, o1, _), (_, p2, o2, _) = gads
+                    c.append("DETECTOR", [rec(p1), rec(o1), rec(p2), rec(o2)])
+                    if step == "readout":
+                        c.append("OBSERVABLE_INCLUDE", [rec(p1), rec(o1)], j)
+        elif step == "reread_observable":
+            # PR 10582 review: reread a1 long after its coupling; the
+            # observable inherits the early result
+            for j, ((a1, _, _, _), (_, _, o2, _)) in enumerate(state["held"]):
+                p2 = state["held"][j][1][1]
+                r = measure(a1)
+                c.append("DETECTOR", [rec(r), rec(p2), rec(o2)])
+                c.append("OBSERVABLE_INCLUDE", [rec(r)], j)
+        elif step == "measure_observable":
+            # PR 10582 review: the outcome measurements deferred past rounds
+            # the couplings never saw
+            for j, gads in enumerate(state["held"]):
+                for g in gads:
+                    g[2] = measure(g[0])
+                    close_flag(g[3])
+                (_, _, o1, _), (_, p2, o2, _) = gads
+                c.append("DETECTOR", [rec(o1), rec(p2), rec(o2)])
+                c.append("OBSERVABLE_INCLUDE", [rec(o1)], j)
     return c
+
+
+def build_scheduled(doc, plan, rounds, seed=0):
+    """Build the circuit block and files for a scheduled_memory plan.
+
+    Canonical noise in both bases, claiming the lightest RIS weight found.
+    """
+    block = {"d_circ": {}, "rounds": rounds, "stim_version": stim.__version__, "notes": "red-team schedule"}
+    files = {}
+    for basis in ("Z", "X"):
+        noisy = ct.apply_noise(scheduled_memory(doc, basis, plan), doc["n"])
+        dem = ct.derive_dem(noisy)
+        H, L = ct.dem_matrices(dem)
+        w, wit = ct.ris_dem(H, L, trials=4000, seed=seed)
+        assert w is not None, basis
+        block["d_circ"][basis] = {"value": int(w), "confidence": "upper_bound", "witness": [int(i) for i in wit]}
+        files[ca.SIDE_FILES[basis] + ".stim"] = str(noisy) + "\n"
+    return block, files
 
 
 def build(doc, reps=None, seed=0):

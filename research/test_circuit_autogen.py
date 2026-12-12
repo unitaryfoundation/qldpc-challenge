@@ -363,3 +363,13 @@ def test_generate_stabilizer_refuses_overlapping_frames():
     """[[21,9,3]]: the two pure frames overlap, so no gadget pair reads all 2k logicals."""
     with pytest.raises(ca.CircuitUnavailable, match="span 17 of the 18"):
         ca.generate_stabilizer(_doc("21-9-3"), max_candidates=1, seconds=1.0)
+
+
+def test_pure_frames_quotient_by_every_pure_stabilizer():
+    """[[10,1,4]]: a pure-X stabilizer that no rref row is (PR 10582 review)."""
+    doc = _doc("10-1-4")
+    A, B, S = ca._stab_matrices(doc)
+    R, _ = ca.gf2.rref(S)
+    for basis in "ZX":
+        assert len(ca._pure_logical_supports(A, B, R, basis)) == doc["k"]
+    assert ca.stabilizer_frame_rank(doc) == 2 * doc["k"]

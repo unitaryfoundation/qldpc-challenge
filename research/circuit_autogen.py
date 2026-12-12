@@ -1096,14 +1096,15 @@ def _pure_logical_supports(A, B, R, basis):
     ker(A) modulo the pure-Z stabilizers; for basis X, x-supports in
     ker(B) modulo the pure-X stabilizers.  Both quotients have dimension k
     for every stabilizer code."""
-    n = A.shape[1]
+    # The pure stabilizers are every combination of generators whose other
+    # part cancels, not only the pure rows of rref(S): y with yA = 0 gives
+    # the pure-Z stabilizer yB, and y with yB = 0 the pure-X stabilizer yA
+    # (PR 10582 review: [[10,1,4]] has a pure-X stabilizer no rref row is).
     if basis == "Z":
-        pure = [row for row in R if not row[:n].any()]
-        mod = [row[n:] for row in pure]
+        mod = [row for row in (np.atleast_2d(gf2.kernel_basis(A.T)) @ B) % 2 if row.any()]
         K = gf2.kernel_basis(A)
     else:
-        pure = [row for row in R if not row[n:].any()]
-        mod = [row[:n] for row in pure]
+        mod = [row for row in (np.atleast_2d(gf2.kernel_basis(B.T)) @ A) % 2 if row.any()]
         K = gf2.kernel_basis(B)
     reps = []
     for v in K:
