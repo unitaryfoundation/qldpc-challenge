@@ -746,36 +746,41 @@
  "circuit": {
   "d_circ": {
    "X": {
+    "value": 8,
     "confidence": "upper_bound",
-    "value": 5,
     "witness": [
-     44941,
-     44961,
-     44980,
-     44987,
-     45027
+     53557,
+     53571,
+     53573,
+     53585,
+     53592,
+     53595,
+     53609,
+     53617
     ]
    },
    "Z": {
+    "value": 6,
     "confidence": "upper_bound",
-    "value": 4,
     "witness": [
-     34899,
-     34932,
-     34966,
-     35008
+     53628,
+     53643,
+     53654,
+     53659,
+     53669,
+     53678
     ]
    }
   },
-  "notes": "Johnson-coil + 4 span flags sequential extraction (max_flags=8 per check, 16 X + 17 Z edge-colored data CX layers per round, coloring candidate 1); found by research/kit/circuit_search.py (seed 0, 15 s per basis) over the committed schedule of 62-20-6",
   "rounds": 6,
   "stim_version": "1.16.0",
+  "notes": "Shared shor-cat-verif(dv=3,P=19) extraction circuit identical in memory_x.stim and memory_z.stim (21 layers/round, 128 total layers over 6 rounds, 1743 qubits; raises d_circ from 5/4 to full 8/6, replacing 91 layers/round, 595 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-12-11",
+   "method": "Shared transversal expander-verified Shor cat circuit-distance upgrade, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",
