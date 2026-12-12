@@ -518,35 +518,35 @@
     "value": 5,
     "confidence": "upper_bound",
     "witness": [
-     24857,
-     24861,
-     24886,
-     24893,
-     24897
+     20395,
+     20399,
+     20424,
+     20431,
+     20435
     ]
    },
    "Z": {
     "value": 6,
     "confidence": "upper_bound",
     "witness": [
-     24838,
-     24843,
-     24845,
-     24846,
-     24853,
-     24858
+     20359,
+     20364,
+     20366,
+     20367,
+     20374,
+     20379
     ]
    }
   },
   "rounds": 5,
   "stim_version": "1.16.0",
-  "notes": "Shared shor-cat-verif(dv=3,P=19) extraction circuit identical in memory_x.stim and memory_z.stim (20.40 layers/round, 104 total layers over 5 rounds, 1011 qubits; raises d_circ from 5/5 to full 5/6, replacing 68 layers/round, 422 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared xz-midcat-k5-2f(P=18) extraction circuit identical in memory_x.stim and memory_z.stim (19.60 layers/round, 100 total layers over 5 rounds, 314 qubits, preserving full d_circ 5/6 while reducing from 20.40 layers/round and 1011 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
    "date": "2026-12-12",
-   "method": "Shared transversal expander-verified Shor cat circuit-distance upgrade, verified by verify/circuit_verify.py"
+   "method": "Shared compact decoupled X-then-Z layered mid-verified uncomputed cat circuit optimization, verified by verify/circuit_verify.py"
   }
  },
  "locality": {
