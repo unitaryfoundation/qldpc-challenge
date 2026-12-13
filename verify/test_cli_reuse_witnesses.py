@@ -80,6 +80,7 @@ def _draft(x_witness, z_witness, **overrides):
         "schema_version": "0.1",
         "name": "[[6,2,2]]",
         "code_type": "CSS",
+        "family": "other",
         "n": 6,
         "k": 2,
         "checks": {"X": [[0, 1, 2, 3], [4, 5]], "Z": [[0, 1, 4, 5], [2, 3, 4, 5]]},
@@ -471,6 +472,7 @@ def _stabilizer_draft(**overrides):
         "schema_version": "0.4",
         "name": "[[4,1,1]]",
         "code_type": "stabilizer",
+        "family": "other",
         "n": 4,
         "k": 1,
         "checks": {"S": [{"X": [0], "Z": [1]}, {"X": [0, 1], "Z": [0, 2]}, {"X": [1, 2], "Z": [0]}]},
@@ -567,7 +569,7 @@ def test_npz_path_tightened_doc_passes_real_verify(monkeypatch):
 
     monkeypatch.setattr(qldpc, "verify", fake_verify)
     rc = qldpc.main(
-        ["submit", "x.npz", "--authors", "@me", "--dry-run", "--no-circuit", "--fast-trials", "300000", "--seed", "1"]
+        ["submit", "x.npz", "--authors", "@me", "--dry-run", "--no-circuit", "--fast-trials", "300000", "--seed", "1", "--family", "other"]
     )
     assert rc == 0
     doc = built[0]
