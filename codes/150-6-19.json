@@ -172,7 +172,7 @@
   "authors": [
    "@mathysrennela"
   ],
-  "construction": "contributed via qldpc submit",
+  "construction": "One-term neighbour of codes/150-14-17.json: b-support term [0, 4] replaced by [0, 1] in the parent's rebuilt two-block group-algebra presentation (code-calculus dev neighbourhood source, L-GROUP-ALGEBRA), found by reachability-pruned frontier search and gated by qldpc submit. Distance is a witness-backed upper bound, not an exact value.",
   "origin": "submission",
   "date": "2026-12-13",
   "model": "Muse Ember 1.1 Free",
