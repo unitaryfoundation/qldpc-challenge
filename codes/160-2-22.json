@@ -2,6 +2,7 @@
  "schema_version": "0.1",
  "name": "[[160,2,22]]",
  "code_type": "CSS",
+ "family": "bivariate-bicycle",
  "n": 160,
  "k": 2,
  "checks": {
