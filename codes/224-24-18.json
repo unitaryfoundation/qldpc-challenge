@@ -2,6 +2,7 @@
  "schema_version": "0.1",
  "name": "[[224,24,18]]",
  "code_type": "CSS",
+ "family": "bivariate-bicycle",
  "n": 224,
  "k": 24,
  "checks": {
