@@ -268,6 +268,30 @@ def test_the_accelerator_still_runs_in_reuse_mode(monkeypatch):
     assert fast.calls, "the accelerator pass must run on a reused witness"
 
 
+def test_reuse_accelerator_pass_raises_survived_samples(monkeypatch):
+    # The draft witness survives the accelerator pass unlightened: the
+    # filed block keeps the draft's found-at credit but records the
+    # deeper pass in survived_samples, not the screen's shallow figure.
+    _no_search(monkeypatch)
+    fast = _FakeFast()
+    monkeypatch.setattr(hd, "_fast", fast)
+    draft = _draft(HEAVY_X, LIGHT_Z)
+    for side in ("X", "Z"):
+        draft["distance"][side]["witness_provenance"] = {
+            "found_by": ["@someoneelse"], "date": "2026-01-02",
+            "found_at_samples": 570, "survived_samples": 570,
+            "tool": "some screen", "seeds": [0]}
+
+    doc = _submit(monkeypatch, draft, extra=["--reuse-witnesses"])
+
+    assert fast.calls
+    for side in ("X", "Z"):
+        wp = doc["distance"][side]["witness_provenance"]
+        assert wp["survived_samples"] == fast.calls[0]
+        assert wp["found_at_samples"] == 570
+        assert wp["found_by"] == ["@someoneelse"]
+
+
 def test_the_accelerator_can_tighten_a_reused_witness(monkeypatch):
     _no_search(monkeypatch)
     fast = _FakeFast(side="X", support=LIGHT_X)

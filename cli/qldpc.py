@@ -659,6 +659,7 @@ def _structural_witness_provenance(args, tool, samples):
         "found_by": handles,
         "date": datetime.date.today().isoformat(),
         "found_at_samples": int(samples),
+        "survived_samples": int(samples),
         "tool": tool,
     }
 
@@ -1070,12 +1071,13 @@ def _reuse_witness_provenance(draft, side):
     return dict(wp)
 
 
-def _accelerator_witness_provenance(args):
-    """Return a witness_provenance for a witness the accelerator just found.
+def _search_witness_provenance(args, tool, samples):
+    """Return a witness_provenance for a witness this submit's own search found.
 
-    The draft's block describes the draft's witness, not this one, so it
-    cannot travel with it. This records the pass that produced the witness
-    that is actually in the document.
+    The search runs its whole budget sample count per side and keeps the
+    lightest operator it saw, so nothing lighter was found within that
+    many samples: ``found_at_samples`` and ``survived_samples`` are both
+    the budget (the convention `research/kit/submit.py` already uses).
     """
     handles = [a for a in getattr(args, "authors", []) if HANDLE.fullmatch(a)]
     if not handles:
@@ -1083,9 +1085,38 @@ def _accelerator_witness_provenance(args):
     return {
         "found_by": handles,
         "date": datetime.date.today().isoformat(),
-        "found_at_samples": int(getattr(args, "fast_trials", 0)),
-        "tool": "gf2_fast",
+        "found_at_samples": int(samples),
+        "survived_samples": int(samples),
+        "tool": tool,
+        "seeds": [int(getattr(args, "seed", 0))],
     }
+
+
+def _bump_survived(wp, samples):
+    """Raise a witness_provenance block's survived_samples after a deeper pass.
+
+    A later search that runs `samples` samples on a side without
+    lightening its witness is evidence about that side's depth, and the
+    filed block should say so rather than keep the shallower screen's
+    figure forever (the gate's shallow-depth label compares this field
+    against board peers). Found-at, found-by, and tool stay the
+    original witness's.
+    """
+    if isinstance(wp, dict) and samples:
+        current = wp.get("survived_samples")
+        current = int(current) if isinstance(current, int) and not isinstance(current, bool) else 0
+        wp["survived_samples"] = max(current, int(samples))
+    return wp
+
+
+def _accelerator_witness_provenance(args):
+    """Return a witness_provenance for a witness the accelerator just found.
+
+    The draft's block describes the draft's witness, not this one, so it
+    cannot travel with it. This records the pass that produced the witness
+    that is actually in the document.
+    """
+    return _search_witness_provenance(args, "gf2_fast", int(getattr(args, "fast_trials", 0)))
 
 
 # ----------------------------------------------------------------------------
@@ -1155,12 +1186,17 @@ def build_stabilizer_submission(A, B, args):
     else:
         print(f"  searching for a Pauli-weight distance witness ({args.trials} RIS trials)...", flush=True)
         dP, witP = hd.ris_min_pauli_logical(A, B, trials=args.trials, seed=args.seed)
+        adopted_p = False
         if dw is not None and (dP is None or dw[0] < dP):
             # the draft's witness can only be replaced by a strictly lighter
             # one, so the document keeps the better of the two
             _reuse_value_note("P", _draft_claimed(draft, "P"), dw[0])
             dP, witP = dw
             wp_reused = _reuse_witness_provenance(draft, "P")
+            adopted_p = True
+        if wp_reused is None and not adopted_p:
+            wp_reused = _search_witness_provenance(
+                args, "verify/heuristic_distance.ris_min_pauli_logical", args.trials)
         if dP is None:
             raise SystemExit("RIS found no logical operator; cannot certify a distance")
     # accelerator on the symplectic doubling; runs on reused witnesses too.
@@ -1181,6 +1217,7 @@ def build_stabilizer_submission(A, B, args):
                 dP, witP = wp, v
                 wp_reused = _accelerator_witness_provenance(args)
                 print(f"    accelerator tightened d to {wp}", flush=True)
+        wp_reused = _bump_survived(wp_reused, args.fast_trials)
     print(f"  distance (witnessed upper bound, Pauli weight) d<={dP}", flush=True)
 
     pside = {"value": int(dP), "confidence": "upper_bound", "witness": hd.pauli_witness(witP, n)}
@@ -1259,6 +1296,7 @@ def build_submission(HX, HZ, args):
         print(f"  searching for distance witnesses ({args.trials} RIS trials)...", flush=True)
         dX, witX = hd.ris_min_logical(HX, HZ, trials=args.trials, seed=args.seed)
         dZ, witZ = hd.ris_min_logical(HZ, HX, trials=args.trials, seed=args.seed)
+        adopted_x = adopted_z = False
         if dw is not None:
             # the draft's witnesses can only be replaced by strictly lighter
             # ones, so the document keeps the better of the two
@@ -1266,10 +1304,21 @@ def build_submission(HX, HZ, args):
                 _reuse_value_note("X", _draft_claimed(draft, "X"), dw[0])
                 dX, witX = dw[0], dw[1]
                 wp_x = _reuse_witness_provenance(draft, "X")
+                adopted_x = True
             if dZ is None or dw[2] < dZ:
                 _reuse_value_note("Z", _draft_claimed(draft, "Z"), dw[2])
                 dZ, witZ = dw[2], dw[3]
                 wp_z = _reuse_witness_provenance(draft, "Z")
+                adopted_z = True
+        # Only a witness this run's search kept earns this run's search
+        # provenance; an adopted draft witness keeps its own block (or
+        # none, when that block did not fit and was dropped).
+        if wp_x is None and not adopted_x:
+            wp_x = _search_witness_provenance(
+                args, "verify/heuristic_distance.ris_min_logical", args.trials)
+        if wp_z is None and not adopted_z:
+            wp_z = _search_witness_provenance(
+                args, "verify/heuristic_distance.ris_min_logical", args.trials)
         if dX is None or dZ is None:
             raise SystemExit("RIS found no logical operator on one side; cannot certify a distance")
     # Let the C++ accelerator tighten the claim (runs on reused witnesses too).
@@ -1293,6 +1342,10 @@ def build_submission(HX, HZ, args):
                     dZ, witZ = int(v.sum()), v
                     wp_z = _accelerator_witness_provenance(args)
                 print(f"    accelerator tightened d_{side} to {int(v.sum())}", flush=True)
+        # The pass searched both sides at this budget without lightening
+        # (or lightening, above): record that depth on both blocks.
+        wp_x = _bump_survived(wp_x, args.fast_trials)
+        wp_z = _bump_survived(wp_z, args.fast_trials)
     # The structural refuters belong to the search: a run that reuses a draft's
     # witnesses (--reuse-witnesses, and submit-batch's write phase after its
     # gating pass) keeps them as they are, since the run that produced the
