@@ -15,7 +15,7 @@ import qldpc
 from qldpc_verify import _matrix
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FAST = ["--trials", "300", "--fast-trials", "0"]
+FAST = ["--trials", "300", "--fast-trials", "0", "--family", "other"]
 
 
 def _draft(tmp, slug, name=None, d=None, layout=True):
@@ -270,7 +270,7 @@ def test_shared_flags_are_validated_before_any_candidate_work(tmp_path, capsys):
     a = _npz(tmp_path, "12-4-2")
     out = str(tmp_path / "codes")
     rc = qldpc.main(
-        ["submit-batch", a, "--authors", "@me", "--out", out, "--json", "--family", "check-deletion", *FAST]
+        ["submit-batch", a, "--authors", "@me", "--out", out, "--json", *FAST, "--family", "check-deletion"]
     )
     record, _ = _record(capsys)
     assert rc == 2 and record["error"]["class"] == "usage"

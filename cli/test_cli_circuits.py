@@ -19,7 +19,7 @@ import qldpc
 from qldpc_verify import _matrix, verify
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FAST = ["--trials", "300", "--fast-trials", "0", "--circuit-seconds", "3", "--circuit-candidates", "2"]
+FAST = ["--trials", "300", "--fast-trials", "0", "--circuit-seconds", "3", "--circuit-candidates", "2", "--family", "other"]
 
 
 @pytest.fixture(scope="module")

@@ -66,6 +66,8 @@ def _submit(monkeypatch, capsys, tmp_path, *extra):
             "50",
             "--fast-trials",
             "0",
+            "--family",
+            "other",
             "--out",
             str(tmp_path / "codes"),
             *extra,

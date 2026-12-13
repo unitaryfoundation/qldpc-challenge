@@ -898,14 +898,17 @@ def _depth_line(args):
 def _provenance(args, draft=None):
     """Return the document's provenance block.
 
-    A run that reuses a draft's witnesses also keeps the draft's source
-    attribution: its construction text, its notes, its references and its
-    novelty are the description of the imported code, and a submitter who
-    re-imports it should not have to retype them. The draft is consulted
-    only in reuse mode, so an ordinary re-submit never copies someone else's
-    construction text under a new name.
+    A run that reuses a draft's witnesses — by searching only over them
+    (``--reuse-witnesses``) or by filing them as-is (``--no-deep``, the
+    other reuse mode ``_effective_construction`` already recognises) —
+    also keeps the draft's source attribution: its construction text, its
+    notes, its references and its novelty are the description of the
+    imported code, and a submitter who re-imports it should not have to
+    retype them. The draft is consulted only in reuse modes, so an
+    ordinary re-submit never copies someone else's construction text
+    under a new name.
     """
-    reuse = getattr(args, "reuse_witnesses", False)
+    reuse = getattr(args, "reuse_witnesses", False) or getattr(args, "no_deep", False)
     prov = {
         "authors": args.authors,
         "construction": (args.construction or "contributed via qldpc submit"),
@@ -967,15 +970,23 @@ def _effective_construction(args, draft=None):
 
 
 def _apply_family(doc, args):
-    """Set ``doc['family']`` from ``--family`` or infer it from the construction opening (issue #8399).
+    """Set ``doc['family']``: ``--family`` first, then the draft's own tag, then inference (issue #8399).
 
-    When ``--family`` is omitted and ``provenance.construction`` names an
+    When ``--family`` is omitted and the draft document already declares a
+    family, keep it: rebuilding the document must not silently drop a tag
+    the caller set, or the entry lands in CI with no tag at all (the
+    vocabulary test fails there, minutes later, on every such entry).
+    When neither is present and ``provenance.construction`` names an
     unambiguous family under ``verify/family_rules.RULES``, take that tag so
-    the entry does not land with a missing or contradicting tag in CI. Derived
-    constructions that name no family keep whatever the caller gave (or none).
+    the entry does not land with a missing or contradicting tag in CI.
     """
     if args.family:
         doc["family"] = args.family
+        return
+    draft_family = (getattr(args, "_draft", None) or {}).get("family")
+    if draft_family:
+        doc["family"] = draft_family
+        print(f"  family: kept the draft's {draft_family!r}", flush=True)
         return
     con = (doc.get("provenance") or {}).get("construction") or ""
     inferred = family_rules.infer_family(con)
@@ -1006,6 +1017,24 @@ def _family_contradiction_error(label, doc):
         "message": "family tag contradicts provenance.construction:\n" + "\n".join(problems),
         "expected": expected,
         "hint": hint,
+    }
+
+
+def _family_vocabulary_error(label, doc):
+    """Return an error dict when ``doc`` carries no vocabulary family tag.
+
+    CI's ``test_every_entry_carries_a_tag_from_the_vocabulary`` refuses an
+    entry with a missing or out-of-vocabulary tag; fail here instead, where
+    the fix (``--family``, a tag in the draft, or a construction naming
+    the family for inference) is one flag away.
+    """
+    problem = family_rules.vocabulary_problem(doc)
+    if not problem:
+        return None
+    return {
+        "stage": "family",
+        "message": f"family tag problem for {label}: {problem}",
+        "hint": "re-run with --family <tag> (see --family choices), or set family in the draft document",
     }
 
 
@@ -1182,9 +1211,15 @@ def _attach_layout(doc, args, n):
         coords = [[float(v) for v in row] for row in args._coords]
         if any(len(row) not in (2, 3) for row in coords):
             raise SystemExit("coords rows must be [x, y] or [x, y, z]")
+        layers = getattr(args, "layers", None)
+        if layers is None:
+            # No explicit --layers: keep the draft locality's layer count
+            # (a bilayer draft re-emitted as layers=1 fails occupancy).
+            draft_loc = (getattr(args, "_draft", None) or {}).get("locality") or {}
+            layers = draft_loc.get("layers", 1)
         doc["locality"] = {
             "coordinates": coords,
-            "layers": int(args.layers),
+            "layers": int(layers),
         }
 
 
@@ -2965,9 +3000,8 @@ def cmd_submit(args):
     else:
         doc = build_submission(HX, HZ, args)
         print("  verifying (CSS / k / weight / witnesses / locality)...", flush=True)
-    fam_err = _family_contradiction_error(
-        getattr(args, "slug", "") or f"{doc['n']}-{doc['k']}-{doc['distance']['d']}", doc
-    )
+    _fam_label = getattr(args, "slug", "") or f"{doc['n']}-{doc['k']}-{doc['distance']['d']}"
+    fam_err = _family_contradiction_error(_fam_label, doc) or _family_vocabulary_error(_fam_label, doc)
     if fam_err:
         print(f"\n{fam_err['message']}\n  {fam_err['hint']}")
         res["error"] = fam_err
@@ -3624,6 +3658,7 @@ MANIFEST_KEYS = (
     "harness",
     "peer_audit",
     "pr_title",
+    "layers",
 )
 _MANIFEST_FILE_KEYS = ("note_file", "peer_audit")  # resolved against the manifest's own directory
 
@@ -3669,10 +3704,25 @@ def _batch_manifest(path):
                 f"--manifest {path}: {where} sets {bad}, which a manifest entry cannot; "
                 f"allowed: {', '.join(MANIFEST_KEYS)}"
             )
+        out_meta = {}
         for key, value in meta.items():
+            if key == "layers":
+                if isinstance(value, bool) or not isinstance(value, (int, str)):
+                    raise SystemExit(
+                        f"--manifest {path}: {where} layers must be an integer, got {type(value).__name__}"
+                    )
+                try:
+                    value = int(value)
+                except ValueError:
+                    raise SystemExit(f"--manifest {path}: {where} layers must be an integer, got {value!r}") from None
+                if value < 1:
+                    raise SystemExit(f"--manifest {path}: {where} layers must be at least 1, got {value}")
+                out_meta[key] = value
+                continue
             if not isinstance(value, str):
                 raise SystemExit(f"--manifest {path}: {where} {key} must be a string, got {type(value).__name__}")
-        return {k: (os.path.join(base, v) if k in _MANIFEST_FILE_KEYS and v else v) for k, v in meta.items()}
+            out_meta[key] = os.path.join(base, value) if key in _MANIFEST_FILE_KEYS and value else value
+        return out_meta
 
     defaults = check(defaults, "defaults")
     out = []
@@ -3880,6 +3930,8 @@ def _batch_submit_argv(args, path):
         argv.append("--stub-note")
     if getattr(args, "min_fast_trials", None) is not None:
         argv += ["--min-fast-trials", str(args.min_fast_trials)]
+    if getattr(args, "layers", None) is not None:
+        argv += ["--layers", str(args.layers)]
     for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit", "pr_title"):
         value = getattr(args, flag, "")
         if value:
@@ -6250,8 +6302,9 @@ def build_parser():
     s.add_argument(
         "--layers",
         type=int,
-        default=1,
-        help="physical layers for a 2d-local layout (1 = single layer, 2 = bilayer); default 1",
+        default=None,
+        help="physical layers for a 2d-local layout (1 = single layer, 2 = bilayer); "
+        "default: the draft locality's layers when the draft carries a layout, else 1",
     )
     b = s.add_argument_group(
         "search budget",
