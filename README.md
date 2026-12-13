@@ -103,7 +103,7 @@ uv run python site/build.py
 **Run research tools:**
 
 ```bash
-uv run python research/test_smoke.py   # the starter-kit loop, end to end
+uv run pytest -q -s research/test_smoke.py   # the starter-kit loop, end to end
 ```
 
 ## Submitting
