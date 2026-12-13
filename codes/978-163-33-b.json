@@ -11418,68 +11418,65 @@
   ]
  },
  "distance": {
-  "d": 34,
+  "d": 33,
   "P": {
-   "value": 34,
+   "value": 33,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     41,
-     126,
-     292,
-     308,
-     359,
-     383,
-     412,
-     451,
-     467,
-     483,
-     524,
-     603,
-     632,
-     672,
-     725,
-     774,
-     821,
-     876,
-     945,
-     968
+     40,
+     135,
+     291,
+     307,
+     358,
+     382,
+     450,
+     466,
+     482,
+     513,
+     602,
+     681,
+     700,
+     724,
+     773,
+     820,
+     885,
+     967
     ],
     "Z": [
-     25,
-     39,
-     55,
-     117,
-     168,
-     306,
-     353,
-     383,
-     422,
-     481,
-     492,
-     573,
-     626,
-     666,
-     774,
-     780,
-     821,
-     968
+     26,
+     40,
+     56,
+     108,
+     169,
+     307,
+     354,
+     384,
+     482,
+     503,
+     574,
+     598,
+     627,
+     667,
+     681,
+     781,
+     785,
+     816,
+     822,
+     885
     ]
    },
    "witness_provenance": {
     "found_by": [
      "@MicheldeMessieres"
     ],
-    "date": "2026-11-29",
-    "found_at_samples": 81885,
-    "tool": "sisyphus-qec 0.2.1 side_distance on the doubled CSS parent, 1 worker, 60 s",
-    "seeds": [
-     11017
-    ]
+    "date": "2026-12-13",
+    "found_at_samples": 163,
+    "tool": "recipe transfer of the 978-163-33 witness, 163 block-shift copies scored"
    }
   }
  },
- "name": "[[978,163,34]] C5+iso mirror-fold CPM pair-partition, w=8, P=163",
+ "name": "[[978,163,33]] C5+iso mirror-fold CPM pair-partition, w=8, P=163",
  "provenance": {
   "authors": [
    "@metaspartan"
@@ -11493,7 +11490,7 @@
   ],
   "date": "2026-11-27",
   "novelty": "new_parameters",
-  "notes": "Verified across all 20 3-block subcodes, all 15 4-block subcodes, 50,000 block-aligned Stern ISD trials, and 30,000 uniform Stern ISD trials. Prime P=163 guarantees no proper nontrivial cyclic orbit-fold subgroups. Distance revision 2026-11-29 (@MicheldeMessieres): a weight-34 Pauli logical (16 X, 4 Y, 14 Z) found with sisyphus-qec 0.2.1 on the code's doubled CSS parent (seed 11017); [[978,163,40]] -> [[978,163,34]], generators unchanged."
+  "notes": "Verified across all 20 3-block subcodes, all 15 4-block subcodes, 50,000 block-aligned Stern ISD trials, and 30,000 uniform Stern ISD trials. Prime P=163 guarantees no proper nontrivial cyclic orbit-fold subgroups. Distance revision 2026-11-29 (@MicheldeMessieres): a weight-34 Pauli logical (16 X, 4 Y, 14 Z) found with sisyphus-qec 0.2.1 on the code's doubled CSS parent (seed 11017); [[978,163,40]] -> [[978,163,34]], generators unchanged. Distance revision 2026-12-13 (@MicheldeMessieres): a weight-33 Pauli logical (13 X, 5 Y, 15 Z), obtained by transferring the board witness of the sibling entry 978-163-33 to this entry's generators; [[978,163,34]] -> [[978,163,33]], generators unchanged."
  },
  "family": "pair-partition-cpm"
 }
