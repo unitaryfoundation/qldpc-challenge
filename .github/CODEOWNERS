@@ -27,3 +27,7 @@
 # reviewable signal that verifier semantics changed; owner review is what
 # gives that canary teeth.
 /verify/validator_manifest.json @FarLab @vprusso @MathysRennela
+
+# Executed by the pr-diagnosis workflow with a write token on untrusted
+# receipts and logs (issue #9011); pinned in the manifest above.
+/cli/diagnose_pr_failure.py     @FarLab @vprusso @MathysRennela

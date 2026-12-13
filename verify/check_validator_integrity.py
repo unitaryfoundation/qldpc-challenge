@@ -34,6 +34,7 @@ _ROOT = os.path.dirname(_HERE)
 TRUSTED = (
     # CI orchestration: selects the trusted checkout, commands, and arguments.
     ".github/workflows/pr-checks.yml",
+    ".github/workflows/pr-diagnosis.yml",
     ".github/workflows/proof-replay.yml",
     ".github/workflows/refute-weekly.yml",
     ".github/workflows/verify.yml",
@@ -45,6 +46,9 @@ TRUSTED = (
     "verify/gf2_fast.cpp",
     # Local data/module dependencies outside verify/.
     "decode/distance.py",
+    # Executed by pr-diagnosis.yml with a pull-requests: write token on
+    # untrusted artifacts and logs (issue #9011); pinned like the workflow.
+    "cli/diagnose_pr_failure.py",
     "schema/cert.schema.json",
     "schema/code.schema.json",
     # CI and autoresearch entrypoints plus their in-tree Python dependencies.
@@ -66,6 +70,7 @@ TRUSTED = (
     "verify/heuristic_distance.py",
     "verify/ler_tools.py",
     "verify/ler_verify.py",
+    "verify/pr_diagnosis_comment.py",
     "verify/qldpc_verify.py",
     "verify/recapture.py",
     "verify/replay_proofs.py",

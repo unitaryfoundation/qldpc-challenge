@@ -436,17 +436,24 @@ def parse_pr_checks_log(text: str) -> list[dict[str, Any]]:
             fix="Run `python3 verify/check_codes_format.py --fix` and commit the reformatted `codes/*.json`.",
         )
 
-    # 2. added blobs (.dem or oversize)
+    # 2. added blobs (.dem or oversize). The phrases match check_added_blobs.py's
+    # own output (``a .dem file; ...``, ``<n> bytes, over the <cap>-byte cap ...``),
+    # which is what CI logs actually contain (issue #9011).
     blob_hits = [
         ln
         for ln in lines
         if (
             ".dem" in ln
-            and ("banned" in ln.lower() or "refused" in ln.lower() or "forbidden" in ln.lower() or "FAIL" in ln)
+            and (
+                "banned" in ln.lower()
+                or "refused" in ln.lower()
+                or "forbidden" in ln.lower()
+                or "FAIL" in ln
+                or "a .dem file" in ln
+            )
         )
-        or "over the cap" in ln.lower()
-        or "exceeds" in ln.lower()
-        and "size" in ln.lower()
+        or re.search(r"over the (?:[\d,]+-byte )?cap\b", ln, re.I)
+        or ("exceeds" in ln.lower() and "size" in ln.lower())
     ]
     if blob_hits:
         _once(

@@ -119,6 +119,9 @@ def test_pr_checks_log_patterns_and_sanitization():
         [
             "FAIL: codes/90-8-10.json is written on one line; run python3 verify/check_codes_format.py --fix",
             "FAIL: banned .dem file added: circuits/90-8-10/memory_z.dem",
+            # The exact shapes check_added_blobs.py prints in CI (issue #9011):
+            "  circuits/90-8-10/memory_z.dem: a .dem file; the verifier derives it from the committed .stim",
+            "  circuits/90-8-10/memory_x.stim: 10,733,569 bytes, over the 2,000,000-byte cap for a file a PR adds",
             "FAIL: notes/90-8-10.md cites research/candidates/foo.json which does not resolve "
             "(cc @someone <!-- evil -->)",
             "FAIL: notes/99-1-1.md with no codes/99-1-1.json",

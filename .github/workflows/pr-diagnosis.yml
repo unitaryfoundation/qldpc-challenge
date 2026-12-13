@@ -1,0 +1,63 @@
+name: pr-diagnosis
+
+# Safe diagnosis commenter for failed submission PRs (issue #9011, WS4b).
+#
+# This workflow runs from the default branch (`main`) under `workflow_run`
+# whenever `verify` or `pr-checks` completes with failure on a pull request.
+# Trust boundary: it checks out only `main` (a sparse checkout holding the
+# two scripts it executes), never the PR head commit, and it never executes
+# PR code. Untrusted input reaches it only as data -- the uploaded
+# `verification-receipts-<pr>` artifact and failed-job logs, read through the
+# GitHub API with `gh` -- and only `cli/diagnose_pr_failure.py` (from `main`,
+# which sanitizes HTML and neutralizes bare @mentions) turns that data into
+# the comment text posted by `verify/pr_diagnosis_comment.py`. All event
+# fields arrive through the environment, never interpolated into a shell
+# command. The token is scoped to `contents: read`, `pull-requests: write`
+# (the diagnosis comment), and `actions: read` (artifacts and logs).
+#
+# Across both workflows at one head SHA the commenter aggregates every
+# failed run and upserts a single comment per PR, keyed by the
+# `qldpc-pr-diagnosis:head=<sha>` marker, so a re-run edits in place.
+
+permissions:
+  contents: read
+  pull-requests: write
+  actions: read
+
+on:
+  workflow_run:
+    workflows: [verify, pr-checks]
+    types: [completed]
+
+# Serialize the verify-triggered and pr-checks-triggered runs for one head
+# SHA so their upserts cannot race into duplicate comments.
+concurrency:
+  group: pr-diagnosis-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Only `main`, only the two scripts executed below. `ref` is a literal
+      # branch name, never the PR head: a `workflow_run` job executes no
+      # ref from the triggering payload.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            cli/diagnose_pr_failure.py
+            verify/pr_diagnosis_comment.py
+          sparse-checkout-cone-mode: false
+      - name: post or update the diagnosis comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QLDPC_REPO: ${{ github.repository }}
+          QLDPC_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          QLDPC_TRIGGER_WORKFLOW: ${{ github.event.workflow_run.name }}
+          QLDPC_PULL_REQUESTS_JSON: ${{ toJson(github.event.workflow_run.pull_requests) }}
+        run: python3 verify/pr_diagnosis_comment.py
