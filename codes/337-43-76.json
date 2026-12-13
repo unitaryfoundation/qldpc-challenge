@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[337,43,78]]",
+ "name": "[[337,43,76]]",
  "code_type": "stabilizer",
  "n": 337,
  "k": 43,
@@ -1185,22 +1185,22 @@
   ]
  },
  "distance": {
-  "d": 78,
+  "d": 76,
   "P": {
-   "value": 78,
+   "value": 76,
    "confidence": "upper_bound",
    "witness": {
-    "X": [9, 19, 20, 24, 27, 33, 40, 47, 61, 69, 72, 74, 84, 97, 98, 99, 101, 103, 132, 133, 142, 144, 165, 178, 182, 189, 192, 204, 205, 210, 224, 238, 241, 242, 249, 250, 254, 255, 263, 279, 290, 294, 297, 298, 308, 311, 313, 318, 322, 324, 326, 330],
-    "Z": [5, 27, 36, 40, 41, 54, 58, 64, 69, 72, 74, 76, 86, 91, 98, 101, 115, 142, 144, 157, 158, 159, 160, 182, 196, 203, 210, 224, 225, 226, 232, 233, 238, 246, 255, 261, 271, 279, 294, 301, 308, 319, 330, 334]
+    "X": [4, 5, 10, 22, 38, 39, 43, 48, 49, 61, 62, 70, 72, 80, 81, 82, 85, 94, 103, 105, 121, 144, 154, 156, 178, 182, 214, 217, 218, 228, 233, 236, 241, 250, 259, 270, 275, 278, 281, 290, 297, 303, 307, 308, 311, 316, 326, 335],
+    "Z": [4, 7, 34, 38, 39, 40, 43, 48, 52, 61, 65, 69, 70, 74, 79, 81, 82, 91, 94, 103, 105, 114, 121, 132, 144, 152, 154, 156, 157, 170, 173, 182, 184, 191, 196, 210, 212, 218, 220, 229, 243, 268, 270, 279, 281, 290, 297, 300, 303, 308, 311, 316, 326, 331, 336]
    },
    "witness_provenance": {
     "found_by": [
      "@FarLab"
     ],
     "date": "2026-12-13",
-    "found_at_samples": 3446925,
+    "found_at_samples": 590895,
     "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
-    "seeds": [1214045895]
+    "seeds": [587671289]
    }
   }
  },
@@ -1213,7 +1213,7 @@
   "date": "2026-12-11",
   "model": "Muse Ember 1.1 (free)",
   "harness": "OpenCode",
-  "notes": "Distance revision 2026-12-13 (witness by @FarLab): P side 82 -> 78 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 3,446,925 search steps, seed 1214045895)."
+  "notes": "Distance revision 2026-12-13 (witness by @FarLab): P side 82 -> 78 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 3,446,925 search steps, seed 1214045895). Distance revision 2026-12-13 (witness by @FarLab): P side 78 -> 76 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 590,895 search steps, seed 587671289)."
  },
  "family": "other"
 }
