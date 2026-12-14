@@ -17,9 +17,8 @@ Both are deterministic CSS constructions with the kit's usual two-block form
   and ``H_Z = [B^T | A^T]`` on ``n = 6N`` qubits.
 """
 
-import numpy as np
-
 import gf2poly
+import numpy as np
 
 
 def _reduce_bb(ell, m, s, u, v):
@@ -72,10 +71,7 @@ def build_lp_three_block(N, E0, E1, E2, Eb):
     ``A = a_0 I_3 + a_1 S + a_2 S^2`` and ``B = b I_3`` with ``S^3 = I``,
     and the check matrices are ``H_X = [A | B]``, ``H_Z = [B^T | A^T]``.
     """
-    blocks = [
-        gf2poly.circulant(gf2poly.to_vector(gf2poly.from_support(E, N), N))
-        for E in (E0, E1, E2)
-    ]
+    blocks = [gf2poly.circulant(gf2poly.to_vector(gf2poly.from_support(E, N), N)) for E in (E0, E1, E2)]
     b = gf2poly.circulant(gf2poly.to_vector(gf2poly.from_support(Eb, N), N))
     A = np.zeros((3 * N, 3 * N), dtype=np.int8)
     for r in range(3):
