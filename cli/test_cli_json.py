@@ -18,7 +18,7 @@ import qldpc
 from qldpc_verify import _matrix
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FAST = ["--trials", "300", "--fast-trials", "0", "--no-circuit"]
+FAST = ["--trials", "300", "--fast-trials", "0", "--no-circuit", "--family", "other"]
 
 
 @pytest.fixture(scope="module")
@@ -54,6 +54,20 @@ def test_dry_run_record_carries_the_document(npz, capsys, tmp_path):
     assert record["doc"]["n"] == 12 and record["doc"]["checks"]["X"]
     assert "verifying" in err  # the prose went to stderr
     assert not os.path.exists(out)
+
+
+def test_fresh_search_records_survived_samples(npz, capsys, tmp_path):
+    # A witness this run's own RIS search found carries that search's
+    # depth (FAST's 300 trials), so depth comparisons against board
+    # peers read the submit pass, not an absent block.
+    out = str(tmp_path / "codes")
+    rc = qldpc.main(["submit", npz, "--authors", "@me", "--dry-run", "--json", "--out", out, *FAST])
+    record, _ = _record(capsys)
+    assert rc == 0
+    for side in ("X", "Z"):
+        wp = record["doc"]["distance"][side]["witness_provenance"]
+        assert wp["survived_samples"] == 300
+        assert wp["found_at_samples"] == 300
 
 
 def test_written_submission_record_names_files_and_next_steps(npz, capsys, tmp_path, monkeypatch):

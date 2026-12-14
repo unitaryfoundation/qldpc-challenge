@@ -14,7 +14,7 @@ import qldpc
 from qldpc_verify import _matrix
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FAST = ["--trials", "300", "--fast-trials", "0", "--no-circuit"]
+FAST = ["--trials", "300", "--fast-trials", "0", "--no-circuit", "--family", "other"]
 PEER_ROW = {
     "slug": "12-4-2",
     "n": 12,

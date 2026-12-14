@@ -659,6 +659,7 @@ def _structural_witness_provenance(args, tool, samples):
         "found_by": handles,
         "date": datetime.date.today().isoformat(),
         "found_at_samples": int(samples),
+        "survived_samples": int(samples),
         "tool": tool,
     }
 
@@ -898,14 +899,17 @@ def _depth_line(args):
 def _provenance(args, draft=None):
     """Return the document's provenance block.
 
-    A run that reuses a draft's witnesses also keeps the draft's source
-    attribution: its construction text, its notes, its references and its
-    novelty are the description of the imported code, and a submitter who
-    re-imports it should not have to retype them. The draft is consulted
-    only in reuse mode, so an ordinary re-submit never copies someone else's
-    construction text under a new name.
+    A run that reuses a draft's witnesses — by searching only over them
+    (``--reuse-witnesses``) or by filing them as-is (``--no-deep``, the
+    other reuse mode ``_effective_construction`` already recognises) —
+    also keeps the draft's source attribution: its construction text, its
+    notes, its references and its novelty are the description of the
+    imported code, and a submitter who re-imports it should not have to
+    retype them. The draft is consulted only in reuse modes, so an
+    ordinary re-submit never copies someone else's construction text
+    under a new name.
     """
-    reuse = getattr(args, "reuse_witnesses", False)
+    reuse = getattr(args, "reuse_witnesses", False) or getattr(args, "no_deep", False)
     prov = {
         "authors": args.authors,
         "construction": (args.construction or "contributed via qldpc submit"),
@@ -967,15 +971,23 @@ def _effective_construction(args, draft=None):
 
 
 def _apply_family(doc, args):
-    """Set ``doc['family']`` from ``--family`` or infer it from the construction opening (issue #8399).
+    """Set ``doc['family']``: ``--family`` first, then the draft's own tag, then inference (issue #8399).
 
-    When ``--family`` is omitted and ``provenance.construction`` names an
+    When ``--family`` is omitted and the draft document already declares a
+    family, keep it: rebuilding the document must not silently drop a tag
+    the caller set, or the entry lands in CI with no tag at all (the
+    vocabulary test fails there, minutes later, on every such entry).
+    When neither is present and ``provenance.construction`` names an
     unambiguous family under ``verify/family_rules.RULES``, take that tag so
-    the entry does not land with a missing or contradicting tag in CI. Derived
-    constructions that name no family keep whatever the caller gave (or none).
+    the entry does not land with a missing or contradicting tag in CI.
     """
     if args.family:
         doc["family"] = args.family
+        return
+    draft_family = (getattr(args, "_draft", None) or {}).get("family")
+    if draft_family:
+        doc["family"] = draft_family
+        print(f"  family: kept the draft's {draft_family!r}", flush=True)
         return
     con = (doc.get("provenance") or {}).get("construction") or ""
     inferred = family_rules.infer_family(con)
@@ -1006,6 +1018,24 @@ def _family_contradiction_error(label, doc):
         "message": "family tag contradicts provenance.construction:\n" + "\n".join(problems),
         "expected": expected,
         "hint": hint,
+    }
+
+
+def _family_vocabulary_error(label, doc):
+    """Return an error dict when ``doc`` carries no vocabulary family tag.
+
+    CI's ``test_every_entry_carries_a_tag_from_the_vocabulary`` refuses an
+    entry with a missing or out-of-vocabulary tag; fail here instead, where
+    the fix (``--family``, a tag in the draft, or a construction naming
+    the family for inference) is one flag away.
+    """
+    problem = family_rules.vocabulary_problem(doc)
+    if not problem:
+        return None
+    return {
+        "stage": "family",
+        "message": f"family tag problem for {label}: {problem}",
+        "hint": "re-run with --family <tag> (see --family choices), or set family in the draft document",
     }
 
 
@@ -1041,12 +1071,13 @@ def _reuse_witness_provenance(draft, side):
     return dict(wp)
 
 
-def _accelerator_witness_provenance(args):
-    """Return a witness_provenance for a witness the accelerator just found.
+def _search_witness_provenance(args, tool, samples):
+    """Return a witness_provenance for a witness this submit's own search found.
 
-    The draft's block describes the draft's witness, not this one, so it
-    cannot travel with it. This records the pass that produced the witness
-    that is actually in the document.
+    The search runs its whole budget sample count per side and keeps the
+    lightest operator it saw, so nothing lighter was found within that
+    many samples: ``found_at_samples`` and ``survived_samples`` are both
+    the budget (the convention `research/kit/submit.py` already uses).
     """
     handles = [a for a in getattr(args, "authors", []) if HANDLE.fullmatch(a)]
     if not handles:
@@ -1054,9 +1085,38 @@ def _accelerator_witness_provenance(args):
     return {
         "found_by": handles,
         "date": datetime.date.today().isoformat(),
-        "found_at_samples": int(getattr(args, "fast_trials", 0)),
-        "tool": "gf2_fast",
+        "found_at_samples": int(samples),
+        "survived_samples": int(samples),
+        "tool": tool,
+        "seeds": [int(getattr(args, "seed", 0))],
     }
+
+
+def _bump_survived(wp, samples):
+    """Raise a witness_provenance block's survived_samples after a deeper pass.
+
+    A later search that runs `samples` samples on a side without
+    lightening its witness is evidence about that side's depth, and the
+    filed block should say so rather than keep the shallower screen's
+    figure forever (the gate's shallow-depth label compares this field
+    against board peers). Found-at, found-by, and tool stay the
+    original witness's.
+    """
+    if isinstance(wp, dict) and samples:
+        current = wp.get("survived_samples")
+        current = int(current) if isinstance(current, int) and not isinstance(current, bool) else 0
+        wp["survived_samples"] = max(current, int(samples))
+    return wp
+
+
+def _accelerator_witness_provenance(args):
+    """Return a witness_provenance for a witness the accelerator just found.
+
+    The draft's block describes the draft's witness, not this one, so it
+    cannot travel with it. This records the pass that produced the witness
+    that is actually in the document.
+    """
+    return _search_witness_provenance(args, "gf2_fast", int(getattr(args, "fast_trials", 0)))
 
 
 # ----------------------------------------------------------------------------
@@ -1126,12 +1186,17 @@ def build_stabilizer_submission(A, B, args):
     else:
         print(f"  searching for a Pauli-weight distance witness ({args.trials} RIS trials)...", flush=True)
         dP, witP = hd.ris_min_pauli_logical(A, B, trials=args.trials, seed=args.seed)
+        adopted_p = False
         if dw is not None and (dP is None or dw[0] < dP):
             # the draft's witness can only be replaced by a strictly lighter
             # one, so the document keeps the better of the two
             _reuse_value_note("P", _draft_claimed(draft, "P"), dw[0])
             dP, witP = dw
             wp_reused = _reuse_witness_provenance(draft, "P")
+            adopted_p = True
+        if wp_reused is None and not adopted_p:
+            wp_reused = _search_witness_provenance(
+                args, "verify/heuristic_distance.ris_min_pauli_logical", args.trials)
         if dP is None:
             raise SystemExit("RIS found no logical operator; cannot certify a distance")
     # accelerator on the symplectic doubling; runs on reused witnesses too.
@@ -1152,6 +1217,7 @@ def build_stabilizer_submission(A, B, args):
                 dP, witP = wp, v
                 wp_reused = _accelerator_witness_provenance(args)
                 print(f"    accelerator tightened d to {wp}", flush=True)
+        wp_reused = _bump_survived(wp_reused, args.fast_trials)
     print(f"  distance (witnessed upper bound, Pauli weight) d<={dP}", flush=True)
 
     pside = {"value": int(dP), "confidence": "upper_bound", "witness": hd.pauli_witness(witP, n)}
@@ -1182,9 +1248,15 @@ def _attach_layout(doc, args, n):
         coords = [[float(v) for v in row] for row in args._coords]
         if any(len(row) not in (2, 3) for row in coords):
             raise SystemExit("coords rows must be [x, y] or [x, y, z]")
+        layers = getattr(args, "layers", None)
+        if layers is None:
+            # No explicit --layers: keep the draft locality's layer count
+            # (a bilayer draft re-emitted as layers=1 fails occupancy).
+            draft_loc = (getattr(args, "_draft", None) or {}).get("locality") or {}
+            layers = draft_loc.get("layers", 1)
         doc["locality"] = {
             "coordinates": coords,
-            "layers": int(args.layers),
+            "layers": int(layers),
         }
 
 
@@ -1224,6 +1296,7 @@ def build_submission(HX, HZ, args):
         print(f"  searching for distance witnesses ({args.trials} RIS trials)...", flush=True)
         dX, witX = hd.ris_min_logical(HX, HZ, trials=args.trials, seed=args.seed)
         dZ, witZ = hd.ris_min_logical(HZ, HX, trials=args.trials, seed=args.seed)
+        adopted_x = adopted_z = False
         if dw is not None:
             # the draft's witnesses can only be replaced by strictly lighter
             # ones, so the document keeps the better of the two
@@ -1231,10 +1304,21 @@ def build_submission(HX, HZ, args):
                 _reuse_value_note("X", _draft_claimed(draft, "X"), dw[0])
                 dX, witX = dw[0], dw[1]
                 wp_x = _reuse_witness_provenance(draft, "X")
+                adopted_x = True
             if dZ is None or dw[2] < dZ:
                 _reuse_value_note("Z", _draft_claimed(draft, "Z"), dw[2])
                 dZ, witZ = dw[2], dw[3]
                 wp_z = _reuse_witness_provenance(draft, "Z")
+                adopted_z = True
+        # Only a witness this run's search kept earns this run's search
+        # provenance; an adopted draft witness keeps its own block (or
+        # none, when that block did not fit and was dropped).
+        if wp_x is None and not adopted_x:
+            wp_x = _search_witness_provenance(
+                args, "verify/heuristic_distance.ris_min_logical", args.trials)
+        if wp_z is None and not adopted_z:
+            wp_z = _search_witness_provenance(
+                args, "verify/heuristic_distance.ris_min_logical", args.trials)
         if dX is None or dZ is None:
             raise SystemExit("RIS found no logical operator on one side; cannot certify a distance")
     # Let the C++ accelerator tighten the claim (runs on reused witnesses too).
@@ -1258,6 +1342,10 @@ def build_submission(HX, HZ, args):
                     dZ, witZ = int(v.sum()), v
                     wp_z = _accelerator_witness_provenance(args)
                 print(f"    accelerator tightened d_{side} to {int(v.sum())}", flush=True)
+        # The pass searched both sides at this budget without lightening
+        # (or lightening, above): record that depth on both blocks.
+        wp_x = _bump_survived(wp_x, args.fast_trials)
+        wp_z = _bump_survived(wp_z, args.fast_trials)
     # The structural refuters belong to the search: a run that reuses a draft's
     # witnesses (--reuse-witnesses, and submit-batch's write phase after its
     # gating pass) keeps them as they are, since the run that produced the
@@ -2965,9 +3053,8 @@ def cmd_submit(args):
     else:
         doc = build_submission(HX, HZ, args)
         print("  verifying (CSS / k / weight / witnesses / locality)...", flush=True)
-    fam_err = _family_contradiction_error(
-        getattr(args, "slug", "") or f"{doc['n']}-{doc['k']}-{doc['distance']['d']}", doc
-    )
+    _fam_label = getattr(args, "slug", "") or f"{doc['n']}-{doc['k']}-{doc['distance']['d']}"
+    fam_err = _family_contradiction_error(_fam_label, doc) or _family_vocabulary_error(_fam_label, doc)
     if fam_err:
         print(f"\n{fam_err['message']}\n  {fam_err['hint']}")
         res["error"] = fam_err
@@ -3624,6 +3711,7 @@ MANIFEST_KEYS = (
     "harness",
     "peer_audit",
     "pr_title",
+    "layers",
 )
 _MANIFEST_FILE_KEYS = ("note_file", "peer_audit")  # resolved against the manifest's own directory
 
@@ -3669,10 +3757,25 @@ def _batch_manifest(path):
                 f"--manifest {path}: {where} sets {bad}, which a manifest entry cannot; "
                 f"allowed: {', '.join(MANIFEST_KEYS)}"
             )
+        out_meta = {}
         for key, value in meta.items():
+            if key == "layers":
+                if isinstance(value, bool) or not isinstance(value, (int, str)):
+                    raise SystemExit(
+                        f"--manifest {path}: {where} layers must be an integer, got {type(value).__name__}"
+                    )
+                try:
+                    value = int(value)
+                except ValueError:
+                    raise SystemExit(f"--manifest {path}: {where} layers must be an integer, got {value!r}") from None
+                if value < 1:
+                    raise SystemExit(f"--manifest {path}: {where} layers must be at least 1, got {value}")
+                out_meta[key] = value
+                continue
             if not isinstance(value, str):
                 raise SystemExit(f"--manifest {path}: {where} {key} must be a string, got {type(value).__name__}")
-        return {k: (os.path.join(base, v) if k in _MANIFEST_FILE_KEYS and v else v) for k, v in meta.items()}
+            out_meta[key] = os.path.join(base, value) if key in _MANIFEST_FILE_KEYS and value else value
+        return out_meta
 
     defaults = check(defaults, "defaults")
     out = []
@@ -3880,6 +3983,8 @@ def _batch_submit_argv(args, path):
         argv.append("--stub-note")
     if getattr(args, "min_fast_trials", None) is not None:
         argv += ["--min-fast-trials", str(args.min_fast_trials)]
+    if getattr(args, "layers", None) is not None:
+        argv += ["--layers", str(args.layers)]
     for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit", "pr_title"):
         value = getattr(args, flag, "")
         if value:
@@ -6250,8 +6355,9 @@ def build_parser():
     s.add_argument(
         "--layers",
         type=int,
-        default=1,
-        help="physical layers for a 2d-local layout (1 = single layer, 2 = bilayer); default 1",
+        default=None,
+        help="physical layers for a 2d-local layout (1 = single layer, 2 = bilayer); "
+        "default: the draft locality's layers when the draft carries a layout, else 1",
     )
     b = s.add_argument_group(
         "search budget",

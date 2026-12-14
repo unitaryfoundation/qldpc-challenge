@@ -13,7 +13,7 @@ import qldpc
 from qldpc_verify import _matrix
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FAST = ["--trials", "300", "--fast-trials", "0", "--no-circuit"]
+FAST = ["--trials", "300", "--fast-trials", "0", "--no-circuit", "--family", "other"]
 
 
 def _npz(tmp, slug):

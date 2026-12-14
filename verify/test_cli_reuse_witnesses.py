@@ -80,6 +80,7 @@ def _draft(x_witness, z_witness, **overrides):
         "schema_version": "0.1",
         "name": "[[6,2,2]]",
         "code_type": "CSS",
+        "family": "other",
         "n": 6,
         "k": 2,
         "checks": {"X": [[0, 1, 2, 3], [4, 5]], "Z": [[0, 1, 4, 5], [2, 3, 4, 5]]},
@@ -265,6 +266,30 @@ def test_the_accelerator_still_runs_in_reuse_mode(monkeypatch):
     _submit(monkeypatch, draft, extra=["--reuse-witnesses"])
 
     assert fast.calls, "the accelerator pass must run on a reused witness"
+
+
+def test_reuse_accelerator_pass_raises_survived_samples(monkeypatch):
+    # The draft witness survives the accelerator pass unlightened: the
+    # filed block keeps the draft's found-at credit but records the
+    # deeper pass in survived_samples, not the screen's shallow figure.
+    _no_search(monkeypatch)
+    fast = _FakeFast()
+    monkeypatch.setattr(hd, "_fast", fast)
+    draft = _draft(HEAVY_X, LIGHT_Z)
+    for side in ("X", "Z"):
+        draft["distance"][side]["witness_provenance"] = {
+            "found_by": ["@someoneelse"], "date": "2026-01-02",
+            "found_at_samples": 570, "survived_samples": 570,
+            "tool": "some screen", "seeds": [0]}
+
+    doc = _submit(monkeypatch, draft, extra=["--reuse-witnesses"])
+
+    assert fast.calls
+    for side in ("X", "Z"):
+        wp = doc["distance"][side]["witness_provenance"]
+        assert wp["survived_samples"] == fast.calls[0]
+        assert wp["found_at_samples"] == 570
+        assert wp["found_by"] == ["@someoneelse"]
 
 
 def test_the_accelerator_can_tighten_a_reused_witness(monkeypatch):
@@ -471,6 +496,7 @@ def _stabilizer_draft(**overrides):
         "schema_version": "0.4",
         "name": "[[4,1,1]]",
         "code_type": "stabilizer",
+        "family": "other",
         "n": 4,
         "k": 1,
         "checks": {"S": [{"X": [0], "Z": [1]}, {"X": [0, 1], "Z": [0, 2]}, {"X": [1, 2], "Z": [0]}]},
@@ -567,7 +593,7 @@ def test_npz_path_tightened_doc_passes_real_verify(monkeypatch):
 
     monkeypatch.setattr(qldpc, "verify", fake_verify)
     rc = qldpc.main(
-        ["submit", "x.npz", "--authors", "@me", "--dry-run", "--no-circuit", "--fast-trials", "300000", "--seed", "1"]
+        ["submit", "x.npz", "--authors", "@me", "--dry-run", "--no-circuit", "--fast-trials", "300000", "--seed", "1", "--family", "other"]
     )
     assert rc == 0
     doc = built[0]

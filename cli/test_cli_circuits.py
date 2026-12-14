@@ -19,7 +19,7 @@ import qldpc
 from qldpc_verify import _matrix, verify
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FAST = ["--trials", "300", "--fast-trials", "0", "--circuit-seconds", "3", "--circuit-candidates", "2"]
+FAST = ["--trials", "300", "--fast-trials", "0", "--circuit-seconds", "3", "--circuit-candidates", "2", "--family", "other"]
 
 
 @pytest.fixture(scope="module")
@@ -77,7 +77,8 @@ def test_no_circuit_opts_out(npz, capsys, tmp_path):
     rc = qldpc.main(["submit", npz, "--authors", "@me", "--out", out, "--no-circuit", *FAST])
     assert rc == 0
     doc = json.load(open(os.path.join(out, "12-4-2.json")))
-    assert "circuit" not in doc and doc["schema_version"] == "0.1"
+    # 0.2, not 0.1: the fresh-search witness_provenance record is a 0.2 feature.
+    assert "circuit" not in doc and doc["schema_version"] == "0.2"
     assert not os.path.exists(tmp_path / "circuits")
     assert "circuit tier" not in capsys.readouterr().out
 
