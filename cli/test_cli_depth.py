@@ -268,3 +268,49 @@ def test_search_depth_comparison_is_none_when_the_candidate_is_dominated(tmp_pat
     monkeypatch.setattr(qldpc, "_ROOT", str(tmp_path))
     monkeypatch.setattr(qldpc, "_load_board_entries", lambda quiet=False: board)
     assert qldpc._search_depth_comparison(_depth_doc(), _depth_report()) is None
+
+
+def _bare_depth_doc():
+    """Return a document whose sides record no survived_samples (plain-name authors, dropped draft block)."""
+    doc = _depth_doc()
+    for side in ("X", "Z"):
+        doc["distance"][side].pop("witness_provenance")
+    return doc
+
+
+def test_a_deep_run_whose_document_records_no_depth_is_not_called_shallow(tmp_path, monkeypatch):
+    # review of #10759: witness_provenance needs an @handle, so a run whose
+    # authors are plain names, or that keeps a draft witness whose block was
+    # dropped, files sides with no survived_samples; the depth this run
+    # searched stands in for them rather than reading as unrecorded
+    board = [_board_row("tie-deep", 12, 4, 6)]
+    _peer_file(tmp_path, "tie-deep", (300_000, 300_000))
+    monkeypatch.setattr(qldpc, "_ROOT", str(tmp_path))
+    monkeypatch.setattr(qldpc, "_load_board_entries", lambda quiet=False: board)
+    monkeypatch.setattr(qldpc.hd, "_fast", object())
+
+    out = qldpc._search_depth_comparison(_bare_depth_doc(), _depth_report(), _ns())
+    assert out["candidate_samples"] == 2_000_000
+    assert not out["shallow_relative_to_peer"]
+
+    # no accelerator pass: the RIS budget is all this run searched
+    monkeypatch.setattr(qldpc.hd, "_fast", None)
+    out = qldpc._search_depth_comparison(_bare_depth_doc(), _depth_report(), _ns(fast_trials=0))
+    assert out["candidate_samples"] == 20_000 and out["shallow_relative_to_peer"]
+
+    # --no-deep runs no search: the document alone, as the gate reads it
+    out = qldpc._search_depth_comparison(_bare_depth_doc(), _depth_report(), _ns(no_deep=True))
+    assert out["candidate_samples"] is None and out["shallow_relative_to_peer"]
+
+
+def test_a_recorded_side_deeper_than_the_run_keeps_its_record(tmp_path, monkeypatch):
+    # one side carries a deep draft ladder, the other was found by this run
+    # with no block: the claim is the least side, each at its deeper figure
+    doc = _depth_doc()
+    doc["distance"]["X"]["witness_provenance"]["survived_samples"] = 50_000_000
+    doc["distance"]["Z"].pop("witness_provenance")
+    monkeypatch.setattr(qldpc.hd, "_fast", object())
+    assert qldpc._candidate_depth(doc, _ns()) == 2_000_000
+    assert qldpc._candidate_depth(doc, None) is None  # the gate's reading
+    monkeypatch.setattr(qldpc.hd, "_fast", None)
+    assert qldpc._run_depth(_ns(reuse_witnesses=True)) is None
