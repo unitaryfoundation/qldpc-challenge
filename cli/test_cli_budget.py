@@ -123,9 +123,11 @@ def test_flags_fill_search_budget_and_bump_schema_version(monkeypatch, capsys, t
     jsonschema.Draft202012Validator(_schema()).validate(doc)
 
 
-def test_without_budget_flags_document_stays_at_0_1(monkeypatch, capsys, tmp_path):
+def test_without_budget_flags_document_stays_at_0_2(monkeypatch, capsys, tmp_path):
+    # No search_budget block, but the witness_provenance record of this
+    # run's own search is a 0.2 feature, so the document is 0.2.
     doc = _submit(monkeypatch, capsys, tmp_path)
-    assert doc["schema_version"] == "0.1"
+    assert doc["schema_version"] == "0.2"
     assert "search_budget" not in doc["provenance"]
     jsonschema.Draft202012Validator(_schema()).validate(doc)
 
