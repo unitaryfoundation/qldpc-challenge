@@ -108,7 +108,7 @@ the end the depth is lost even locally. The summary is not committed by default
 To watch the whole loop run once (build → package → the real verifier in-process):
 
 ```
-uv run python research/test_smoke.py
+uv run pytest -q -s research/test_smoke.py
 ```
 
 ## Organizing the agents that run the loop
