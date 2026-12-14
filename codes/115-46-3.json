@@ -443,5 +443,29 @@
    "date": "2026-12-12",
    "method": "hinge_anneal.run_job: hinge cost at radius 4.0, 1 per site, lattice step 1.0, seed 0, 27012 of 150000 iterations from a fold_layout integer-grid start (research/local2d/layout_sweep.py)"
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 2,
+    "confidence": "upper_bound",
+    "witness": [1183, 1185]
+   },
+   "X": {
+    "value": 2,
+    "confidence": "upper_bound",
+    "witness": [969, 973]
+   }
+  },
+  "rounds": 3,
+  "stim_version": "1.16.0",
+  "notes": "general-stabilizer gadget memories (anchor + repeated flagged logical gadgets, trailing syndrome round), packed ancilla gadgets for a sparse spanning basis of the stabilizer group; witnesses from RIS on the derived DEMs, validated in GF(2)",
+  "contributed_by": {
+   "by": [
+    "@mathysrennela"
+   ],
+   "date": "2026-12-14",
+   "method": "stabilizer gadget autogen (research/circuit_autogen.py generate_stabilizer, sparse spanning basis, packed disjoint gadgets), verified by verify/circuit_verify.py before writing"
+  }
  }
 }
