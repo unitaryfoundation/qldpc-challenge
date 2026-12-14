@@ -1,0 +1,101 @@
+{
+ "schema_version": "0.2",
+ "name": "[[99,55,2]]",
+ "code_type": "CSS",
+ "n": 99,
+ "k": 55,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 4, 5, 6, 7],
+   [8, 9, 10, 11, 12, 13, 14, 15],
+   [16, 17, 18, 19, 20, 21, 22, 23],
+   [24, 25, 26, 27, 28, 29, 30, 31],
+   [32, 33, 34, 35, 36, 37, 38, 39],
+   [40, 41, 42, 43, 44, 45, 46, 47],
+   [48, 49, 50, 51, 52, 53, 54, 55],
+   [56, 57, 58],
+   [59, 60, 61, 62, 63, 64, 65, 66],
+   [67, 68, 69, 70, 71, 72, 73, 74],
+   [75, 76, 77, 78, 79, 80, 81, 82],
+   [83, 84, 85, 86, 87, 88, 89, 90],
+   [91, 92, 93, 94, 95, 96, 97, 98]
+  ],
+  "Z": [
+   [49, 50, 51, 53, 54, 55, 80, 82],
+   [8, 9, 10, 11, 12, 13, 50, 55],
+   [9, 10, 32, 33, 34, 35, 38, 39],
+   [8, 14, 60, 61, 62, 63, 65, 66],
+   [34, 38, 92, 94, 95, 96, 97, 98],
+   [67, 68, 69, 70, 71, 74, 92, 97],
+   [40, 41, 43, 44, 46, 47, 79, 82],
+   [17, 18, 19, 20, 21, 23, 63, 64],
+   [62, 64, 83, 84, 86, 88, 89, 90],
+   [25, 27, 28, 29, 30, 31, 46, 47],
+   [17, 19, 20, 23, 56, 57],
+   [1, 2, 4, 5, 6, 7, 75, 78],
+   [0, 3],
+   [9, 15],
+   [16, 22],
+   [24, 26],
+   [36, 37],
+   [42, 45],
+   [48, 52],
+   [57, 58],
+   [59, 61],
+   [72, 73],
+   [76, 77],
+   [77, 81],
+   [85, 87],
+   [91, 93],
+   [68, 73],
+   [43, 47],
+   [2, 4],
+   [30, 31],
+   [84, 88]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 3],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-14",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-14",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [1]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Coupled parity-glue CSS construction searched for an empty (n, w) board point: 13 X checks that are unions of whole blocks (chain of block-pair rows plus block rows, row weight <= 8), 31 independent even-per-block Z checks (row weight <= 8, including cross-block rows so the Tanner graph is connected), both sides covering every qubit, so no weight-1 logical exists and d >= 2; the lightest logical on each side was measured exactly at weight 2 (exhaustive through weight 3). No layout is shipped, so the code competes in the unrestricted cells. Target point (n=99, w=8) was empty (d=1 only) in the unrestricted site cells at board state 458687732.",
+  "origin": "submission",
+  "date": "2026-12-14",
+  "model": "Muse Ember 1.1",
+  "harness": "OpenCode"
+ },
+ "family": "other"
+}
