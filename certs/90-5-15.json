@@ -1,0 +1,24 @@
+{
+ "d": 15,
+ "d_exact": true,
+ "d_lower": 15,
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 5,
+ "name": "[[90,5,15]]",
+ "sides": {
+  "P": {
+   "exact": true,
+   "note": "no logical < 15 exists",
+   "secs": 1504.3,
+   "status": "UNSAT",
+   "value": 15
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 3600.0,
+ "verification": {
+  "checks_sha256": "5a571c1179459d8b5ac87082615327456833ce86d9ba650019dda3a04d2b8105",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}
