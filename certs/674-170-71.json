@@ -1,10 +1,10 @@
 {
-  "d": 72,
+  "d": 71,
   "d_exact": false,
   "d_lower": 16,
   "encoding": "css-sides",
   "logical_classes": 170,
-  "name": "674-170-72",
+  "name": "674-170-71",
   "sides": {
     "X": {
       "exact": false,
@@ -12,7 +12,7 @@
       "proved_min": 16,
       "secs": 3600.2,
       "status": "TIMEOUT",
-      "value": 72
+      "value": 71
     },
     "Z": {
       "exact": false,
