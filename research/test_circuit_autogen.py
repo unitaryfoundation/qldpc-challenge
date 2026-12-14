@@ -353,6 +353,33 @@ def test_generate_stabilizer_gadget_verifies(tmp_path):
     assert report["earned_d_circ"]["d_circ"]["value"] <= doc["distance"]["d"]
 
 
+def test_stabilizer_uses_sparse_basis_and_packs_disjoint_checks():
+    """Syndrome rounds use a sparse spanning basis of the submitted checks.
+
+    The verifier accepts any spanning basis of S, so the generator picks an
+    independent subset of checks.S and packs checks with disjoint data
+    supports into shared TICK layers (the verifier refuses only gadgets
+    interleaved on shared data).
+    """
+    doc = _doc("15-6-3")
+    G = ca._stab_syndrome_generators(doc)
+    A, B, S = ca._stab_matrices(doc)
+    rows = {row.tobytes() for row in S}
+    assert all(row.tobytes() in rows for row in G)
+    assert len(G) == ca.gf2.rank(S)
+    doc["circuit"] = {"rounds": 3}
+    for basis in "ZX":
+        skel = ca.build_stabilizer_memory(doc, basis, 3)
+        assert ct.layer_conflict_errors(skel) == []
+        errs, meta = cv._stab_binding_errors(skel, basis, doc)
+        assert errs == [], errs
+        assert meta["rounds_measured"] == 3
+        noisy = ct.apply_noise(skel, doc["n"])
+        assert ct.noise_recipe_errors(noisy, doc["n"]) == []
+        dem = ct.derive_dem(noisy)
+        assert ct.dem_lint(dem) == []
+
+
 @pytest.mark.parametrize("slug, rank", [("21-9-3", 17), ("14-6-3-b", 11), ("5-1-3", 2)])
 def test_stabilizer_frame_rank(slug, rank):
     """The pure-Z and pure-X frames are fixed subspaces modulo S (PR 10582 review)."""

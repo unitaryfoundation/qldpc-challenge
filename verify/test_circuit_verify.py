@@ -1003,3 +1003,47 @@ def test_stabilizer_storage_ends_at_the_observable_data_coupling(name, tmp_path)
         assert not _status(report, f"{basis}_code_binding")
         errs, meta = cv._stab_binding_errors(rt.scheduled_memory(doc, basis, plan), basis, doc)
         assert meta["rounds_measured"] == 1
+
+
+def test_stabilizer_accepts_a_non_rref_spanning_basis():
+    """Any spanning basis of S is a valid syndrome basis, not only rref(S)."""
+    import sys
+
+    sys.path.insert(0, os.path.join(ROOT, "research"))
+    import circuit_autogen as ca
+
+    doc = copy.deepcopy(json.load(open(os.path.join(ROOT, "codes", "5-1-3.json"))))
+    doc.pop("circuit", None)
+    _A, _B, S = ca._stab_matrices(doc)
+    R, _ = ca.gf2.rref(S)
+    G = R.copy()
+    G[0] = (G[0] ^ G[1]) % 2  # spans S, but row 0 is not a row of rref(S)
+    assert not any(G[0].tolist() == row.tolist() for row in R)
+    doc["circuit"] = {"rounds": 3}
+    for basis in "ZX":
+        skel = ca.build_stabilizer_memory(doc, basis, 3, generators=G)
+        records, errs = cv._gadget_records(skel, doc["n"])
+        assert not errs, errs
+        fresh = {rec[3].tobytes() for rec in records if rec[3] is not None and rec[3].any()}
+        assert G[0].tobytes() in fresh
+        berrs, meta = cv._stab_binding_errors(skel, basis, doc)
+        assert berrs == [], berrs
+        assert meta["rounds_measured"] == 3
+
+
+def test_stabilizer_incomplete_generator_set_earns_no_round():
+    """Fresh measurements spanning fewer than rank(S) dimensions credit no round."""
+    import sys
+
+    sys.path.insert(0, os.path.join(ROOT, "research"))
+    import circuit_autogen as ca
+
+    doc = copy.deepcopy(json.load(open(os.path.join(ROOT, "codes", "5-1-3.json"))))
+    doc.pop("circuit", None)
+    G = ca._stab_syndrome_generators(doc)
+    doc["circuit"] = {"rounds": 3}
+    for basis in "ZX":
+        skel = ca.build_stabilizer_memory(doc, basis, 3, generators=G[:-1])
+        errs, meta = cv._stab_binding_errors(skel, basis, doc)
+        assert meta["rounds_measured"] == 0
+        assert any("fresh" in e for e in errs), errs

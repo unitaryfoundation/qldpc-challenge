@@ -486,23 +486,26 @@ A general stabilizer code (`code_type: "stabilizer"`, `schema_version:
     what the record measures. An ancilla reset in `|0>` that only controls
     `CX` / `CZ` onto the data therefore measures the identity, whatever
     its gate list.
-  - Syndrome. A record is a fresh measurement of a row of `rref(S)` when
-    its own data part, before the XOR with the earlier records it depends
-    on, is that row and those records read nothing (a prep check). A
-    re-measured ancilla with no new coupling has a zero fresh part and
-    earns no round. The storage interval ends at the earliest data
-    coupling that acts on the back-propagated Pauli of any observable
-    record or of any earlier record it depends on: a readout gadget reread
-    later, or measured later than its coupling, still ends storage at that
-    coupling, because data errors after it never reach the output.
-    `rounds` is the number of fresh measurements of every row completed
-    before that point (the minimum over rows); the declared value must
-    equal it, so moving the logical readout early, rereading old
+  - Syndrome. A record is a fresh measurement of a stabilizer generator
+    when its own data part, before the XOR with the earlier records it
+    depends on, equals the record's effective operator (so those records
+    read nothing, a prep check), is nonzero, and lies in the row space of
+    `S`. The circuit may measure any spanning basis of `S` each round, not
+    only the rows of `rref(S)`. A re-measured ancilla with no new coupling
+    has a zero fresh part and earns no round. The storage interval ends at
+    the earliest data coupling that acts on the back-propagated Pauli of
+    any observable record or of any earlier record it depends on: a
+    readout gadget reread later, or measured later than its coupling, still
+    ends storage at that coupling, because data errors after it never reach
+    the output. `rounds` is the largest `t` for which the operators freshly
+    measured at least `t` times before that point span `S` (equivalently,
+    some basis of `S` is freshly measured `t` times); the declared value
+    must equal it, so moving the logical readout early, rereading old
     syndromes, or deferring the readout measurement shortens the credited
     memory rather than passing it.
-    Consecutive fresh measurements of a row need a comparison detector,
-    and each row needs a fresh measurement after the last observable
-    record (the trailing round).
+    Consecutive fresh measurements of the same operator need a comparison
+    detector, and the fresh operators measured after the last observable
+    record must span `S` (the trailing round).
   - Observables. Exactly `0..k-1`; each observable's operator (the XOR of
     its records' operators) must commute with `S`, lie outside its row
     space, and the `k` of them must be independent modulo `S`. Each needs
@@ -513,8 +516,9 @@ A general stabilizer code (`code_type: "stabilizer"`, `schema_version:
     every logical class: `rank(S + obs_X + obs_Z) = rank(S) + 2k`.
   A schedule whose gadgets interleave on shared data so that a record's
   walk still touches another ancilla at its reset is refused even if it
-  is a valid measurement; sequential gadgets (what
-  `research/circuit_autogen.py` builds) always bind.
+  is a valid measurement; gadgets packed onto pairwise-disjoint data
+  supports share layers and always bind, as sequential gadgets do (what
+  `research/circuit_autogen.py` builds).
 - `locality`, `provenance`, `family`, and the slug `n-k-d.json` are
   unchanged. The locality class is computed over the generator supports.
 - Identity. The exact-duplicate fingerprint is `rref(S)`; the
