@@ -133,6 +133,23 @@ jobs:
           fi
           echo "$HOME/.opam/coq/bin" >> "$GITHUB_PATH"
           "$HOME/.opam/coq/bin/coqc" --version
+      # One Lean module in the 160-8-14-w6 recipe peaks at 8.5 GB resident
+      # (measured with lake build on its pinned commit), and lake builds modules
+      # in parallel on this 16 GB runner, which the runner did not survive
+      # (exit 143 since that certificate landed on 2026-12-08). Swap on the
+      # runner's scratch disk gives the build room instead of a kill.
+      - name: add swap for large Lean builds
+        if: steps.have.outputs.count != '0' && steps.select.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          dir=/mnt; [ -d "$dir" ] || dir=/
+          sudo swapoff -a || true
+          sudo fallocate -l 24G "$dir/replay.swap"
+          sudo chmod 600 "$dir/replay.swap"
+          sudo mkswap "$dir/replay.swap" >/dev/null
+          sudo swapon "$dir/replay.swap"
+          free -h
+          df -h / /mnt || true
       - name: replay the chosen recipes
         if: steps.have.outputs.count != '0' && steps.select.outputs.run == 'true'
         id: replay
