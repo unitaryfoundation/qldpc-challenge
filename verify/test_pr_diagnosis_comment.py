@@ -106,16 +106,29 @@ def _install_fake_gh(tmp_path, monkeypatch):
     return state
 
 
-def _run_commenter(monkeypatch, tmp_path, *, payload_prs=None):
+def _run_commenter(monkeypatch, tmp_path, *, payload_prs=None, conclusion="failure"):
     monkeypatch.setenv("QLDPC_PULL_REQUESTS_JSON", json.dumps(payload_prs or []))
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     return diag_comment.main(
-        ["--repo", "owner/repo", "--head-sha", SHA, "--trigger-workflow", "verify", "--root", _ROOT]
+        [
+            "--repo",
+            "owner/repo",
+            "--head-sha",
+            SHA,
+            "--trigger-workflow",
+            "verify",
+            "--trigger-conclusion",
+            conclusion,
+            "--root",
+            _ROOT,
+        ]
     )
 
 
-def _sample_run(run_id, name="verify", conclusion="failure", sha=SHA):
-    return {"id": run_id, "name": name, "event": "pull_request", "conclusion": conclusion, "head_sha": sha}
+def _sample_run(run_id, name="verify", conclusion="failure", sha=SHA, **extra):
+    run = {"id": run_id, "name": name, "event": "pull_request", "conclusion": conclusion, "head_sha": sha}
+    run.update(extra)
+    return run
 
 
 # -- pure helpers ------------------------------------------------------------
@@ -304,3 +317,103 @@ def test_invalid_trigger_or_sha_posts_nothing(tmp_path, monkeypatch):
         ["--repo", "owner/repo", "--head-sha", "not-a-sha; rm -rf /", "--trigger-workflow", "verify", "--root", _ROOT]
     )
     assert rc == 0
+    rc = diag_comment.main(
+        [
+            "--repo",
+            "owner/repo",
+            "--head-sha",
+            SHA,
+            "--trigger-workflow",
+            "verify",
+            "--trigger-conclusion",
+            "cancelled",
+            "--root",
+            _ROOT,
+        ]
+    )
+    assert rc == 0
+
+
+def _success_state(state):
+    (state / "runs.json").write_text(
+        json.dumps(
+            [
+                _sample_run(111, conclusion="success", status="completed"),
+                _sample_run(222, name="pr-checks", conclusion="success", status="completed"),
+            ]
+        )
+    )
+
+
+def _old_bot_comment():
+    return [
+        {
+            "id": 42,
+            "user": {"login": "github-actions[bot]"},
+            "body": f"<!-- qldpc-pr-diagnosis:head={OTHER_SHA} -->\nold",
+        }
+    ]
+
+
+def test_success_resolves_existing_diagnosis_in_place(tmp_path, monkeypatch):
+    state = _install_fake_gh(tmp_path, monkeypatch)
+    _success_state(state)
+    (state / "comments.json").write_text(json.dumps(_old_bot_comment()))
+
+    assert (
+        _run_commenter(
+            monkeypatch, tmp_path, payload_prs=[{"number": 4242, "head": {"sha": SHA}}], conclusion="success"
+        )
+        == 0
+    )
+
+    assert not (state / "posted.json").exists()
+    body = json.loads((state / "patched.json").read_text())["body"]
+    assert body.startswith(f"<!-- qldpc-pr-diagnosis:head={SHA} -->")
+    assert "diagnostic resolved" in body.lower()
+    assert OTHER_SHA[:12] in body
+    assert "no `verify` or `pr-checks` failure remains" in body
+
+
+def test_success_without_existing_diagnosis_posts_nothing(tmp_path, monkeypatch):
+    state = _install_fake_gh(tmp_path, monkeypatch)
+    _success_state(state)
+
+    assert (
+        _run_commenter(
+            monkeypatch, tmp_path, payload_prs=[{"number": 4242, "head": {"sha": SHA}}], conclusion="success"
+        )
+        == 0
+    )
+    assert not (state / "posted.json").exists()
+    assert not (state / "patched.json").exists()
+
+
+def test_success_does_not_resolve_while_failure_remains_or_run_is_pending(tmp_path, monkeypatch):
+    state = _install_fake_gh(tmp_path, monkeypatch)
+    (state / "comments.json").write_text(json.dumps(_old_bot_comment()))
+    payload = [{"number": 4242, "head": {"sha": SHA}}]
+
+    # One target workflow still in flight at the same head: wait for it.
+    (state / "runs.json").write_text(
+        json.dumps(
+            [
+                _sample_run(111, conclusion="success", status="completed"),
+                _sample_run(222, name="pr-checks", conclusion=None, status="in_progress"),
+            ]
+        )
+    )
+    assert _run_commenter(monkeypatch, tmp_path, payload_prs=payload, conclusion="success") == 0
+    assert not (state / "patched.json").exists()
+
+    # A failed target run at the same head: the failure diagnosis stays.
+    (state / "runs.json").write_text(
+        json.dumps(
+            [
+                _sample_run(111, conclusion="success", status="completed"),
+                _sample_run(222, name="pr-checks", conclusion="failure", status="completed"),
+            ]
+        )
+    )
+    assert _run_commenter(monkeypatch, tmp_path, payload_prs=payload, conclusion="success") == 0
+    assert not (state / "patched.json").exists()

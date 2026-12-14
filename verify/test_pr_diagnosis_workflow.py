@@ -2,7 +2,7 @@
 
 ``workflow_run`` jobs execute the default branch's copy of the workflow with
 a write token, reading untrusted artifacts and logs. These tests pin the
-properties that keep that safe: trigger and failure gating, minimal
+properties that keep that safe: trigger and conclusion gating, minimal
 permissions, checking out only ``main`` (never a PR head), sparse-checking
 out only the two scripts that run, and passing every event field through
 the environment rather than interpolating it into a shell command.
@@ -25,10 +25,12 @@ def test_triggers_on_completed_verify_and_pr_checks():
     text = _text()
     assert "workflows: [verify, pr-checks]" in text
     assert "types: [completed]" in text
-    # Completion alone is not enough: only failures diagnose, and only PR runs
-    # (a push to main has no PR to comment on).
+    # Completion alone is not enough: only failures diagnose and successes can
+    # resolve a stale diagnosis, and only PR runs (a push to main has no PR).
     assert "github.event.workflow_run.conclusion == 'failure'" in text
+    assert "github.event.workflow_run.conclusion == 'success'" in text
     assert "github.event.workflow_run.event == 'pull_request'" in text
+    assert "QLDPC_TRIGGER_CONCLUSION: ${{ github.event.workflow_run.conclusion }}" in text
 
 
 def test_permissions_are_minimal_and_exact():

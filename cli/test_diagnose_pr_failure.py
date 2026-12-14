@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -146,6 +147,37 @@ def test_pr_checks_log_patterns_and_sanitization():
     assert "<!-- evil -->" not in md
     assert " @someone" not in md
     assert "`@someone`" in md
+
+
+def test_clean_text_neutralizes_mentions_and_markdown_controls():
+    # The four strings from the Tier 1 review (PR #10758): an unpaired backtick
+    # must not bypass mention neutralization, and link/image syntax must not
+    # survive as live Markdown.
+    assert diag._clean_text("ping @victim") == "ping `@victim`"
+    backtick = diag._clean_text("a`@victim done")
+    assert backtick == "a`@victim` done"
+    assert backtick.count("`") % 2 == 0
+    link = diag._clean_text("[urgent: re-run here](https://example.invalid/x)")
+    assert link == r"\[urgent: re-run here\](https://example.invalid/x)"
+    image = diag._clean_text("![x](https://example.invalid/p.png)")
+    assert image == r"\!\[x\](https://example.invalid/p.png)"
+    for cleaned in (link, image):
+        assert not re.search(r"(?<!\\)[\[\]!]", cleaned)
+
+
+def test_witness_preview_cannot_break_out_of_its_code_span():
+    gate_log = (
+        "REFUTED  codes/144-12-12.json [orbit`fold]: weight-10 logical < claimed distance 12\n"
+        "         witness = `@victim [x](https://example.invalid/p.png)\n"
+    )
+    report = diag.diagnose(head_sha="4444dddd", gate_log=gate_log)
+    refute = next(f for f in report["findings"] if f["category"] == "code_distance_refuted")
+    assert "`" not in refute["details"]["witness"]
+    assert refute["details"]["method"] == "orbitfold"
+    assert "Witness: `@victim [x](https://example.invalid/p.png)`." in refute["summary"]
+    assert refute["summary"].count("`") % 2 == 0
+    md = diag.render_markdown(report)
+    assert "`@victim [x](https://example.invalid/p.png)`" in md
 
 
 def test_cli_json_and_verdict_mode(tmp_path, capsys):

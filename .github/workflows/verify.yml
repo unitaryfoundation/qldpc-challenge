@@ -32,7 +32,7 @@ env:
   # its verifier by the compat-sweep job below, in parallel shards, and
   # not inline in `verify` (issue #7252). verify/test_verify_all.py pins
   # the list to cover every CIRCUIT_STACK file and every manifest entry.
-  CLOSURE: verify schema decode pyproject.toml uv.lock Makefile .github/workflows cli/diagnose_pr_failure.py
+  CLOSURE: verify schema decode pyproject.toml uv.lock Makefile .github/workflows
 
 on:
   pull_request:

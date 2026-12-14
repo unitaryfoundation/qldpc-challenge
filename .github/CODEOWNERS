@@ -29,5 +29,6 @@
 /verify/validator_manifest.json @FarLab @vprusso @MathysRennela
 
 # Executed by the pr-diagnosis workflow with a write token on untrusted
-# receipts and logs (issue #9011); pinned in the manifest above.
+# receipts and logs (issue #9011); critical in
+# verify/check_submission_scope.py's CRITICAL_FILES, not a verifier-semantics pin.
 /cli/diagnose_pr_failure.py     @FarLab @vprusso @MathysRennela

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Post or update the deterministic diagnosis comment on a failed submission PR.
+"""Post or update the deterministic diagnosis comment on a submission PR.
 
 This is the trusted half of issue #9011 (WS4b). It runs only from a
 ``workflow_run`` workflow on the default branch (``main``): it never checks
@@ -15,7 +15,9 @@ Idempotency: the rendered diagnosis carries the
 ``<!-- qldpc-pr-diagnosis:head=<sha> -->`` marker. This script keeps a single
 such comment per pull request -- authored by ``github-actions[bot]`` -- and
 edits it in place on re-runs (including a new head SHA), instead of adding a
-new comment per run.
+new comment per run. When both workflows complete successfully at a later
+head, an existing diagnosis is edited in place to say the failures at the
+earlier head are resolved.
 
 Environment (set by ``.github/workflows/pr-diagnosis.yml`` from the
 ``workflow_run`` payload, never interpolated into a shell command):
@@ -25,6 +27,7 @@ Environment (set by ``.github/workflows/pr-diagnosis.yml`` from the
 - ``QLDPC_REPO``: ``owner/repo`` of the base repository.
 - ``QLDPC_HEAD_SHA``: head SHA of the completed ``verify``/``pr-checks`` run.
 - ``QLDPC_TRIGGER_WORKFLOW``: name of the workflow that completed.
+- ``QLDPC_TRIGGER_CONCLUSION``: ``success`` or ``failure`` conclusion.
 - ``QLDPC_PULL_REQUESTS_JSON``: JSON array from
   ``workflow_run.pull_requests`` (empty for most fork PRs; see
   :func:`pick_pr_number` for the fallback).
@@ -137,8 +140,8 @@ def pick_pr_number(payload_prs: Any, open_prs: list[dict[str, Any]], head_sha: s
     return min(numbers) if numbers else None
 
 
-def select_failed_runs(runs: list[dict[str, Any]], head_sha: str) -> list[dict[str, Any]]:
-    """Failed ``verify``/``pr-checks`` pull-request runs at this head, by run id."""
+def select_target_runs(runs: list[dict[str, Any]], head_sha: str) -> list[dict[str, Any]]:
+    """``verify``/``pr-checks`` pull-request runs at this head, by run id."""
     selected: dict[int, dict[str, Any]] = {}
     for run in runs:
         if not isinstance(run, dict):
@@ -147,12 +150,24 @@ def select_failed_runs(runs: list[dict[str, Any]], head_sha: str) -> list[dict[s
         if (
             run.get("name") in TARGET_WORKFLOWS
             and run.get("event") == "pull_request"
-            and run.get("conclusion") == "failure"
             and str(run.get("head_sha", "")).lower() == head_sha
             and isinstance(run_id, int)
         ):
             selected.setdefault(run_id, run)
     return [selected[run_id] for run_id in sorted(selected)]
+
+
+def select_failed_runs(runs: list[dict[str, Any]], head_sha: str) -> list[dict[str, Any]]:
+    """Failed ``verify``/``pr-checks`` pull-request runs at this head, by run id."""
+    return [run for run in select_target_runs(runs, head_sha) if run.get("conclusion") == "failure"]
+
+
+def _run_pending(run: dict[str, Any]) -> bool:
+    """Whether a workflow run has not finished yet (status or conclusion unset)."""
+    status = run.get("status")
+    if status is not None and status != "completed":
+        return True
+    return run.get("conclusion") in (None, "")
 
 
 def clean_log(text: str) -> str:
@@ -205,6 +220,44 @@ def find_diagnosis_comment(comments: list[dict[str, Any]], head_sha: str) -> int
         return max(exact_ids)
     any_ids = _bot_ids(lambda body: MARKER_PREFIX in body)
     return max(any_ids) if any_ids else None
+
+
+def marker_head(body: str) -> str | None:
+    """Return the head value recorded in a diagnosis marker, if any."""
+    start = body.find(MARKER_PREFIX)
+    if start < 0:
+        return None
+    end = body.find(" -->", start)
+    if end < 0:
+        return None
+    value = body[start + len(MARKER_PREFIX) : end].strip()
+    return value or None
+
+
+def resolved_markdown(*, head_sha: str, previous_head: str | None) -> str:
+    """Markdown body replacing a stale failure diagnosis once checks pass."""
+    lines = [
+        f"{MARKER_PREFIX}{head_sha} -->",
+        "### Submission diagnostic resolved",
+        "",
+    ]
+    if previous_head and previous_head != head_sha and re.fullmatch(r"[0-9A-Za-z._-]{1,40}", previous_head):
+        lines.append(
+            f"The failure diagnosis for commit `{previous_head[:12]}` is resolved: "
+            f"no `verify` or `pr-checks` failure remains for commit `{head_sha[:12]}`."
+        )
+    else:
+        lines.append(
+            f"No `verify` or `pr-checks` failure remains for commit `{head_sha[:12]}`; "
+            "the earlier failure diagnosis is resolved."
+        )
+    lines.extend(
+        [
+            "",
+            "If a later commit fails, this comment will be updated with a new diagnosis.",
+        ]
+    )
+    return "\n".join(lines) + "\n"
 
 
 def failed_run_footer(repo: str, runs: list[dict[str, Any]]) -> str:
@@ -289,12 +342,56 @@ def _run_diagnose(root: Path, *, head_sha: str, gate_log: Path, pr_checks_log: P
     return out
 
 
+def _upsert_comment(repo: str, pr_number: int, existing_id: int | None, body: str, work: Path) -> str:
+    payload_path = work / "comment.json"
+    payload_path.write_text(json.dumps({"body": body}), encoding="utf-8")
+    if existing_id is not None:
+        result = gh_json(
+            ["api", f"repos/{repo}/issues/comments/{existing_id}", "-X", "PATCH", "--input", str(payload_path)]
+        )
+        return f"updated diagnosis comment {result.get('html_url', existing_id)}"
+    result = gh_json(["api", f"repos/{repo}/issues/{pr_number}/comments", "-X", "POST", "--input", str(payload_path)])
+    return f"posted diagnosis comment {result.get('html_url', '')}"
+
+
+def _resolve_existing_comment(*, repo: str, pr_number: int, head_sha: str, runs: list[dict[str, Any]]) -> int:
+    """Edit an existing bot diagnosis to report the earlier failures resolved."""
+    target_runs = select_target_runs(runs, head_sha)
+    if any(run.get("conclusion") == "failure" for run in target_runs):
+        print(f"::warning::failed verify/pr-checks run(s) remain at {head_sha}; leaving the diagnosis in place")
+        return 0
+    if any(_run_pending(run) for run in target_runs):
+        print(f"::warning::verify/pr-checks still running at {head_sha}; not resolving yet")
+        return 0
+    if not target_runs or not any(run.get("conclusion") == "success" for run in target_runs):
+        print(f"::warning::no completed successful verify/pr-checks run at {head_sha}; not resolving")
+        return 0
+    comments = _paged_list(f"repos/{repo}/issues/{pr_number}/comments")
+    existing_id = find_diagnosis_comment(comments, head_sha)
+    if existing_id is None:
+        print(f"no diagnosis comment to resolve for PR #{pr_number} at {head_sha}")
+        return 0
+    existing_body = next(
+        (c.get("body") or "" for c in comments if isinstance(c, dict) and c.get("id") == existing_id), ""
+    )
+    body = resolved_markdown(head_sha=head_sha, previous_head=marker_head(existing_body))
+    with tempfile.TemporaryDirectory(prefix="pr-diagnosis-") as td:
+        action = _upsert_comment(repo, pr_number, existing_id, body, Path(td))
+        print(action)
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as fh:
+                fh.write(f"PR #{pr_number}: {action} for `{head_sha[:12]}`.\n")
+    return 0
+
+
 def post_diagnosis(
     *,
     repo: str,
     head_sha: str,
     payload_prs: Any,
     root: Path,
+    trigger_conclusion: str = "failure",
 ) -> int:
     """Resolve the PR, aggregate its failed runs, and upsert the comment."""
     pr_number: int | None = None
@@ -311,9 +408,11 @@ def post_diagnosis(
         print(f"::warning::PR #{pr_number} is not open ({pr.get('state')}); not commenting")
         return 0
 
-    runs = select_failed_runs(
-        _paged_list(f"repos/{repo}/actions/runs?head_sha={head_sha}", key="workflow_runs"), head_sha
-    )
+    all_runs = _paged_list(f"repos/{repo}/actions/runs?head_sha={head_sha}", key="workflow_runs")
+    if trigger_conclusion == "success":
+        return _resolve_existing_comment(repo=repo, pr_number=pr_number, head_sha=head_sha, runs=all_runs)
+
+    runs = select_failed_runs(all_runs, head_sha)
     if not runs:
         print(f"::warning::no failed verify/pr-checks run at {head_sha} for PR #{pr_number}; not commenting")
         return 0
@@ -333,18 +432,7 @@ def post_diagnosis(
 
         comments = _paged_list(f"repos/{repo}/issues/{pr_number}/comments")
         existing_id = find_diagnosis_comment(comments, head_sha)
-        payload_path = work / "comment.json"
-        payload_path.write_text(json.dumps({"body": body}), encoding="utf-8")
-        if existing_id is not None:
-            result = gh_json(
-                ["api", f"repos/{repo}/issues/comments/{existing_id}", "-X", "PATCH", "--input", str(payload_path)]
-            )
-            action = f"updated diagnosis comment {result.get('html_url', existing_id)}"
-        else:
-            result = gh_json(
-                ["api", f"repos/{repo}/issues/{pr_number}/comments", "-X", "POST", "--input", str(payload_path)]
-            )
-            action = f"posted diagnosis comment {result.get('html_url', '')}"
+        action = _upsert_comment(repo, pr_number, existing_id, body, work)
         print(action)
         summary = os.environ.get("GITHUB_STEP_SUMMARY")
         if summary:
@@ -374,6 +462,11 @@ def main(argv: list[str] | None = None) -> int:
         default=os.environ.get("QLDPC_TRIGGER_WORKFLOW", ""),
         help="workflow that completed (default: $QLDPC_TRIGGER_WORKFLOW)",
     )
+    ap.add_argument(
+        "--trigger-conclusion",
+        default=os.environ.get("QLDPC_TRIGGER_CONCLUSION", "failure"),
+        help="conclusion of the completed workflow, success or failure (default: $QLDPC_TRIGGER_CONCLUSION)",
+    )
     args = ap.parse_args(argv)
 
     repo = args.repo or ""
@@ -385,12 +478,17 @@ def main(argv: list[str] | None = None) -> int:
         # The workflow only triggers on these two; anything else is not ours to comment on.
         print("::warning::trigger workflow is not verify/pr-checks; not commenting")
         return 0
+    conclusion = (args.trigger_conclusion or "").lower()
+    if conclusion not in ("failure", "success"):
+        print(f"::warning::unsupported trigger conclusion {conclusion!r}; not commenting")
+        return 0
     try:
         return post_diagnosis(
             repo=repo,
             head_sha=head_sha,
             payload_prs=_payload_prs(os.environ.get("QLDPC_PULL_REQUESTS_JSON")),
             root=Path(args.root),
+            trigger_conclusion=conclusion,
         )
     except GhError as e:
         print(f"::error::{e}", file=sys.stderr)
