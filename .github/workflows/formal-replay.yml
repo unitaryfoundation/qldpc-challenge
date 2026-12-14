@@ -92,14 +92,16 @@ jobs:
       - name: skip when there is nothing at the formal tier
         id: have
         run: |
-          n=$(python3 - <<'EOF'
+          read -r n coq < <(python3 - <<'EOF'
           import glob, json
-          print(sum(1 for p in glob.glob("certs/*.json")
-                    if (json.load(open(p)).get("verification") or {}).get("level") == "formal"))
+          formal = [v for v in ((json.load(open(p)).get("verification") or {}) for p in glob.glob("certs/*.json"))
+                    if v.get("level") == "formal"]
+          print(len(formal), sum(1 for v in formal if str(v.get("checker", "")).startswith("Coq")))
           EOF
           )
           echo "count=$n" >> "$GITHUB_OUTPUT"
-          echo "$n formal certificate(s)"
+          echo "coq=$coq" >> "$GITHUB_OUTPUT"
+          echo "$n formal certificate(s), $coq checked in Coq"
       - name: install elan and git-lfs
         if: steps.have.outputs.count != '0' && steps.select.outputs.run == 'true'
         run: |
@@ -109,6 +111,28 @@ jobs:
           curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /tmp
           /tmp/elan-init -y --default-toolchain none >/dev/null
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      # A Coq recipe calls coqc. Coq 8.20.1 is the version the Coq certificates
+      # record (issue #7856); it builds from opam over Ubuntu's OCaml 4.14 and
+      # is cached, so only a cache miss pays the compile. No coq-native: the
+      # recipes fall back from native_compute to vm_compute without it.
+      - name: cache the Coq toolchain
+        if: steps.have.outputs.coq != '0' && steps.select.outputs.run == 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.opam
+          key: opam-coq-8.20.1-${{ runner.os }}-ubuntu-24.04-v1
+      - name: install Coq 8.20.1
+        if: steps.have.outputs.coq != '0' && steps.select.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq opam ocaml-nox libgmp-dev pkg-config >/dev/null
+          if [ ! -d "$HOME/.opam/coq" ]; then
+            opam init -y --bare --disable-sandboxing --no-setup >/dev/null
+            opam switch create -y coq ocaml-system >/dev/null
+            opam install -y --switch coq coq-core.8.20.1 coq-stdlib.8.20.1 >/dev/null
+          fi
+          echo "$HOME/.opam/coq/bin" >> "$GITHUB_PATH"
+          "$HOME/.opam/coq/bin/coqc" --version
       - name: replay the chosen recipes
         if: steps.have.outputs.count != '0' && steps.select.outputs.run == 'true'
         id: replay
@@ -116,6 +140,8 @@ jobs:
         env:
           ARGS: ${{ steps.select.outputs.args }}
         run: |
+          # without pipefail the step takes tee's status and a failed replay stays green
+          set -o pipefail
           uv run --frozen python verify/replay_formal.py $ARGS --timeout 2400 --json formal-replay.json \
             | tee formal-replay.txt
       - name: advisory replay at the repository's current default branch
@@ -124,6 +150,8 @@ jobs:
         env:
           ARGS: ${{ steps.select.outputs.args }}
         run: |
+          # without pipefail the step takes tee's status and a failed replay stays green
+          set -o pipefail
           uv run --frozen python verify/replay_formal.py $ARGS --head --timeout 2400 --json formal-replay-head.json \
             | tee formal-replay-head.txt
       - name: report to the tracking issue
