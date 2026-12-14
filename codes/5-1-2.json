@@ -1,0 +1,46 @@
+{
+ "schema_version": "0.2",
+ "code_type": "CSS",
+ "family": "topological",
+ "name": "Five-qubit rotated surface code",
+ "n": 5,
+ "k": 1,
+ "checks": {
+  "X": [
+   [0, 1, 4],
+   [2, 3, 4]
+  ],
+  "Z": [
+   [0, 2, 4],
+   [1, 3, 4]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 2]
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1]
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@Udonburo"
+  ],
+  "date": "2026-12-15",
+  "origin": "submission",
+  "model": "GPT-6",
+  "harness": "OpenAI Codex",
+  "novelty": "known_parameters",
+  "references": [
+   "https://errorcorrectionzoo.org/c/stab_5_1_2"
+  ],
+  "construction": "Rotated surface code. Label a two-by-two array 0 through 3 in row-major order. Append site 4 to each row for X and each column for Z.",
+  "notes": "This is the known code in Eq. (1) of the Error Correction Zoo entry. The map from these sites to its zero-based columns is [1,2,0,4,3]."
+ }
+}
