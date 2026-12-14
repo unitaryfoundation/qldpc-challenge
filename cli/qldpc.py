@@ -2435,25 +2435,52 @@ def _claim_depth(args):
     return trials, None
 
 
-def _tied_depth(doc, report, args):
-    """Return the gate's depth comparison with the entries this claim ties on d, or None."""
+def _search_depth_comparison(doc, report):
+    """Return the gate's search-depth comparison for this claim, or None.
+
+    One implementation, the gate's (``verify/validate_candidate.py``, issue
+    #8884 point 4): the covered peers are the entries this claim beats on
+    more than d alone -- a tie on d, or an exceeded d, with a gain elsewhere
+    (point 1) -- selected by ``frontier.novelty``'s beaten list, the mirror
+    of the gate's novelty block over the board rows this CLI already loads,
+    and read through ``validate_candidate.depth_peer_rows``. The candidate
+    depth is the document's own ``search_depth``, the gate's rule, with no
+    fallback to this run's trial budget: the gate record and this PR body's
+    line then cannot disagree about the same claim, and the trials this run
+    spent are still stated on the body's own local-depth line. A peer whose
+    file cannot be read counts as recording no depth rather than vanishing.
+    ``submit`` never runs the gate itself, so there is no verdict to read
+    the block from; feeding the gate's helpers the same-shaped rows is what
+    keeps one implementation without a second board scan.
+    """
     import validate_candidate as vc
 
     me = _entry_for(doc, report)
     if me.get("w") is None or me["d"] <= 1:
         return None
-    tied = []
-    for b in _load_board_entries():
-        if not (b.get("w") is not None and frontier.in_cell(me, b) and b["d"] == me["d"]):
+    board = _load_board_entries()
+    novelty = frontier.novelty(me, board)
+    if not novelty["board_advancing"]:
+        return None
+    # novelty's beaten list names entries by descriptor; the rows themselves
+    # are the board rows above, recovered by slug (peer_audit.peer_slug is
+    # the descriptor parser the audit blockers already read them with)
+    by_slug = {b.get("slug"): b for b in board if b.get("slug")}
+    beaten = []
+    for desc, gains in novelty["beaten"]:
+        entry = by_slug.get(peer_audit.peer_slug(desc))
+        if entry is None:
             continue
-        no_worse = b["n"] >= me["n"] and b["k"] <= me["k"] and b["w"] >= me["w"]
-        if no_worse and (b["n"], b["k"], b["w"]) != (me["n"], me["k"], me["w"]):
+        row = dict(entry)  # board rows are shared and read-only; never annotate them
+        row["search_depth"] = None
+        if gains != ["d"] and row.get("d", 0) > 1:
             try:
-                with open(os.path.join(_ROOT, "codes", b["slug"] + ".json"), encoding="utf-8") as f:
-                    tied.append((b["slug"], json.load(f)))
-            except OSError:
-                continue
-    return vc.depth_comparison(doc, tied, vc.search_depth(doc) or _claim_depth(args)[0] or None)
+                with open(os.path.join(_ROOT, "codes", row["slug"] + ".json"), encoding="utf-8") as f:
+                    row["search_depth"] = vc.search_depth(json.load(f))
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+        beaten.append((row, gains))
+    return vc.depth_comparison(vc.search_depth(doc), vc.depth_peer_rows(beaten))
 
 
 def _peer_audit_check(doc, report, args, res, slug):
@@ -2467,7 +2494,7 @@ def _peer_audit_check(doc, report, args, res, slug):
     run reports what the real run would refuse and proceeds, since the dry
     run is how the document to audit is obtained.
     """
-    args._search_depth = res["search_depth"] = _tied_depth(doc, report, args)
+    args._search_depth = res["search_depth"] = _search_depth_comparison(doc, report)
     if args._search_depth:
         import validate_candidate as vc
 
