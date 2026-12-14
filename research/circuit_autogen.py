@@ -1063,18 +1063,19 @@ def finish(notes, layers, HX, HZ, d, rounds, doc_witnesses, seed, seconds, log=l
 # frame-diagonal closure can miss qubits that logicals need, and the DEM
 # lint then correctly rejects the circuit at d_circ = 1).  Each memory
 # prepares in a pure basis (R for the Z memory, RX for the X memory),
-# extracts a basis of S with flagged ancilla gadgets, anchors the pure
-# logical frame with one flagged gadget per logical after the first
-# syndrome round, runs `rounds` syndrome rounds in all before it reads the
-# frame out with two prep-checked flagged gadgets per logical (the first
-# repetition is the observable, the repeat detector catches measurement
-# faults), and closes with a trailing syndrome round.  The verifier binds
-# such circuits property-wise: it derives each ancilla gadget's Pauli
-# operator from the circuit itself, credits only fresh syndrome
-# measurements before the first readout record as rounds, and checks
-# comparison detectors, repeat coverage, trailing extraction, and that the
-# two memories' frames together span all 2k logicals
-# (verify/circuit_verify.py, _stab_binding_errors and
+# extracts a sparse spanning basis of S with flagged ancilla gadgets
+# (checks on pairwise-disjoint data supports share TICK layers), anchors
+# the sparse pure logical frame with one flagged gadget per logical after
+# the first syndrome round, runs `rounds` syndrome rounds in all before it
+# reads the frame out with two prep-checked flagged gadgets per logical
+# (the first repetition is the observable, the repeat detector catches
+# measurement faults), and closes with a trailing syndrome round.  The
+# verifier binds such circuits property-wise: it derives each ancilla
+# gadget's Pauli operator from the circuit itself, credits fresh
+# measurements of any spanning basis of S before the first readout record
+# as rounds, and checks comparison detectors, repeat coverage, trailing
+# extraction, and that the two memories' frames together span all 2k
+# logicals (verify/circuit_verify.py, _stab_binding_errors and
 # memories_span_logicals).  The pure-Z and pure-X frames are fixed
 # subspaces of the logicals modulo S, so a code whose two subspaces
 # intersect cannot be served by this construction under any choice of
@@ -1091,6 +1092,155 @@ def _stab_matrices(doc):
     return A, B, np.concatenate([A, B], axis=1)
 
 
+def _stab_syndrome_generators(doc):
+    """Sparse independent stabilizer generators for the syndrome rounds.
+
+    The submitted checks.S rows are typically much sparser than the rows of
+    rref(S) (for the banana strip codes, weight 5-7 against average RREF
+    row weight 25-38 at n = 85-145).  The verifier binds any spanning basis
+    of S, so selecting an independent subset of the submitted generators
+    keeps the gate count and the canonical idle-noise lines linear in the
+    submitted check weight instead of the dense RREF weight.  Lighter rows
+    are preferred; row order is deterministic.
+    """
+    _A, _B, S = _stab_matrices(doc)
+    _R, piv = gf2.rref(S)
+    r = len(piv)
+    order = sorted(range(S.shape[0]), key=lambda i: (int(S[i].sum()), i))
+    chosen = []
+    cur = np.zeros((0, S.shape[1]), dtype=np.int8)
+    for i in order:
+        row = S[i]
+        if not row.any():
+            continue
+        trial = np.vstack([cur, row]) if len(cur) else row[None, :]
+        if gf2.rank(trial) > len(chosen):
+            chosen.append(row.copy())
+            cur = trial
+            if len(chosen) == r:
+                break
+    if len(chosen) != r:
+        raise CircuitUnavailable(f"stabilizer generator basis has rank {len(chosen)}, expected {r}")
+    return np.array(chosen, dtype=np.int8)
+
+
+def _int_basis_add(basis, mask):
+    """Add a GF(2) support mask to an echelon basis dict (pivot -> mask)."""
+    w = mask
+    for p in sorted(basis):
+        if (w >> p) & 1:
+            w ^= basis[p]
+    if not w:
+        return False
+    basis[(w & -w).bit_length() - 1] = w
+    return True
+
+
+def _mask_to_vec(mask, n):
+    v = np.zeros(n, dtype=np.int8)
+    while mask:
+        low = mask & -mask
+        v[low.bit_length() - 1] = 1
+        mask ^= low
+    return v
+
+
+def _sparse_kernel_reps(H, n, k, mod):
+    """Return a low-weight basis of ker(H) modulo the stabilizers in `mod`.
+
+    The default kernel basis from RREF can be dense: on the banana strip
+    codes the pure-X frame comes out with supports of weight 3..(k + 2),
+    average ~k/2, while the same subspace has a weight <= 4 basis.  The
+    canonical idle-noise lines grow with every TICK, so the logical readout
+    gadgets dominate large gadget memories.  Greedily trying supports of
+    weight 1..4 finds the sparse basis when it exists, then falls back to
+    the RREF kernel basis so every code keeps a basis of the quotient.
+    """
+    basis = {}
+    for row in mod:
+        mask = 0
+        for q in np.flatnonzero(row):
+            mask |= 1 << int(q)
+        _int_basis_add(basis, mask)
+    reps = []
+
+    def consider(mask):
+        if _int_basis_add(basis, mask):
+            reps.append(_mask_to_vec(mask, n))
+        return len(reps) >= k
+
+    # Columns of H as bitmasks: a vector x is in ker(H) iff the XOR of its
+    # support's columns is zero over GF(2).
+    cols = [0] * n
+    for i in range(H.shape[0]):
+        for q in np.flatnonzero(H[i]):
+            cols[int(q)] |= 1 << i
+    pair_by_xor = {}
+    for i in range(n):
+        for j in range(i + 1, n):
+            pair_by_xor.setdefault(cols[i] ^ cols[j], []).append((i, j))
+    col_pos = {}
+    for q, val in enumerate(cols):
+        col_pos.setdefault(val, []).append(q)
+
+    done = False
+    for i in range(n):
+        if cols[i] == 0 and consider(1 << i):
+            done = True
+            break
+    if not done:
+        for i in range(n):
+            for j in range(i + 1, n):
+                if cols[i] == cols[j] and consider((1 << i) | (1 << j)):
+                    done = True
+                    break
+            if done:
+                break
+    if not done:
+        for i in range(n):
+            for j in range(i + 1, n):
+                target = cols[i] ^ cols[j]
+                for q in col_pos.get(target, ()):
+                    if q > j and consider((1 << i) | (1 << j) | (1 << q)):
+                        done = True
+                        break
+                if done:
+                    break
+            if done:
+                break
+    if not done:
+        tested = 0
+        for plist in pair_by_xor.values():
+            if len(plist) < 2:
+                continue
+            for a in range(len(plist)):
+                i, j = plist[a]
+                for b in range(a + 1, len(plist)):
+                    p, q = plist[b]
+                    if len({i, j, p, q}) != 4:
+                        continue
+                    tested += 1
+                    if consider((1 << i) | (1 << j) | (1 << p) | (1 << q)):
+                        done = True
+                        break
+                    if tested >= 200_000:
+                        break
+                if done or tested >= 200_000:
+                    break
+            if done or tested >= 200_000:
+                break
+    if not done:
+        for v in gf2.kernel_basis(H):
+            mask = 0
+            for q in np.flatnonzero(v):
+                mask |= 1 << int(q)
+            if consider(mask):
+                break
+    if len(reps) != k:
+        raise CircuitUnavailable(f"sparse logical frame has dimension {len(reps)}, expected k={k}")
+    return reps
+
+
 def _pure_logical_supports(A, B, R, basis):
     """Supports of a pure-basis logical frame: for basis Z, z-supports in
     ker(A) modulo the pure-Z stabilizers; for basis X, x-supports in
@@ -1102,16 +1252,17 @@ def _pure_logical_supports(A, B, R, basis):
     # (PR 10582 review: [[10,1,4]] has a pure-X stabilizer no rref row is).
     if basis == "Z":
         mod = [row for row in (np.atleast_2d(gf2.kernel_basis(A.T)) @ B) % 2 if row.any()]
-        K = gf2.kernel_basis(A)
+        H = A
     else:
         mod = [row for row in (np.atleast_2d(gf2.kernel_basis(B.T)) @ A) % 2 if row.any()]
-        K = gf2.kernel_basis(B)
-    reps = []
+        H = B
+    K = gf2.kernel_basis(H)
+    dim_reps = []
     for v in K:
-        stack = list(mod) + reps
+        stack = list(mod) + dim_reps
         if not stack or not gf2.in_rowspace(v, np.array(stack, dtype=np.int8)):
-            reps.append(np.asarray(v, dtype=np.int8))
-    return reps
+            dim_reps.append(np.asarray(v, dtype=np.int8))
+    return _sparse_kernel_reps(H, A.shape[1], len(dim_reps), mod)
 
 
 def stabilizer_frame_rank(doc):
@@ -1127,23 +1278,26 @@ def stabilizer_frame_rank(doc):
     return int(gf2.rank(np.vstack([S] + z + x)) - gf2.rank(S))
 
 
-def build_stabilizer_memory(doc, basis, total_rounds, gen_order=None, qubit_reverse=False):
+def build_stabilizer_memory(doc, basis, total_rounds, gen_order=None, qubit_reverse=False, generators=None):
     """Noiseless gadget memory skeleton for one basis ("Z" or "X") of a
     general stabilizer code: total_rounds syndrome rounds before the
     logical readout and one trailing round after it.  Syndrome ancillas
     are reset and reused every round;
     anchor and readout gadget ancillas are fresh per gadget.  Detectors and
     observables follow the section header; feed to
-    circuit_tools.apply_noise() for the canonical circuit."""
+    circuit_tools.apply_noise() for the canonical circuit.  `generators`
+    overrides the sparse independent spanning set of S that is measured
+    each round (for tests of partial bases)."""
     n, k = doc["n"], doc["k"]
     A, B, S = _stab_matrices(doc)
     R, _ = gf2.rref(S)
-    r = R.shape[0]
+    G = _stab_syndrome_generators(doc) if generators is None else np.asarray(generators, dtype=np.int8)
+    r = G.shape[0]
     if basis == "Z":
-        pure_idx = [i for i in range(r) if not R[i, :n].any()]
+        pure_idx = [i for i in range(r) if not G[i, :n].any()]
         prep_data = "R"
     else:
-        pure_idx = [i for i in range(r) if not R[i, n:].any()]
+        pure_idx = [i for i in range(r) if not G[i, n:].any()]
         prep_data = "RX"
     logicals = _pure_logical_supports(A, B, R, basis)
     if len(logicals) != k:
@@ -1151,11 +1305,12 @@ def build_stabilizer_memory(doc, basis, total_rounds, gen_order=None, qubit_reve
     gen_flag = {}
     nxt = n + r
     for gi in range(r):
-        if int((R[gi, :n] | R[gi, n:]).sum()) >= 2:
+        if int((G[gi, :n] | G[gi, n:]).sum()) >= 2:
             gen_flag[gi] = nxt
             nxt += 1
     syn_anc = list(range(n, n + r))
     syn_flags = list(gen_flag.values())
+    gen_support = [set(int(q) for q in np.flatnonzero(G[gi, :n] | G[gi, n:])) for gi in range(r)]
 
     def fresh_gadget(supp):
         nonlocal nxt
@@ -1224,39 +1379,58 @@ def build_stabilizer_memory(doc, basis, total_rounds, gen_order=None, qubit_reve
         if syn_flags:
             c.append("R", syn_flags)
         order = list(gen_order) if gen_order is not None else list(range(r))
+        # Greedily pack syndrome gadgets with pairwise disjoint data supports
+        # into shared TICK layers.  Such gadgets commute and cannot leave
+        # support on each other's ancillas during back-propagation; the
+        # verifier accepts the parallel schedule, and it cuts the canonical
+        # idle-noise text from one layer per gate to one per batch step.
+        batches, used = [], []
         for gi in order:
-            arow, brow = R[gi, :n], R[gi, n:]
-            supp = [q for q in range(n) if arow[q] or brow[q]]
-            if qubit_reverse:
-                supp = supp[::-1]
-            gates = []
-            for q in supp:
-                x, z = bool(arow[q]), bool(brow[q])
-                if x and z:
-                    gates += [("Z", q), ("X", q)]
-                elif x:
-                    gates.append(("X", q))
-                else:
-                    gates.append(("Z", q))
-            aq = n + gi
-            fq = gen_flag.get(gi)
-            for idx, (kind, q) in enumerate(gates):
-                if fq is not None and idx == 1:
-                    c.append("TICK")
-                    c.append("CX", [aq, fq])
-                if fq is not None and idx == len(gates) - 1:
-                    c.append("TICK")
-                    c.append("CX", [aq, fq])
+            supp_set = gen_support[gi]
+            for bi, u in enumerate(used):
+                if not (supp_set & u):
+                    batches[bi].append(gi)
+                    u.update(supp_set)
+                    break
+            else:
+                batches.append([gi])
+                used.append(set(supp_set))
+        for batch in batches:
+            events = []
+            for gi in batch:
+                arow, brow = G[gi, :n], G[gi, n:]
+                supp = [q for q in range(n) if arow[q] or brow[q]]
+                if qubit_reverse:
+                    supp = supp[::-1]
+                gates = []
+                for q in supp:
+                    x, z = bool(arow[q]), bool(brow[q])
+                    if x and z:
+                        gates += [("Z", q), ("X", q)]
+                    elif x:
+                        gates.append(("X", q))
+                    else:
+                        gates.append(("Z", q))
+                aq = n + gi
+                fq = gen_flag.get(gi)
+                ev = []
+                for idx, (kind, q) in enumerate(gates):
+                    if fq is not None and idx == 1:
+                        ev.append(("CX", [aq, fq]))
+                    if fq is not None and idx == len(gates) - 1:
+                        ev.append(("CX", [aq, fq]))
+                    ev.append(("CX" if kind == "X" else "CZ", [aq, q]))
+                ycount = sum(1 for q in supp if arow[q] and brow[q])
+                ym = ycount % 4
+                if ym:
+                    ev.append(({1: "S", 2: "Z", 3: "S_DAG"}[ym], [aq]))
+                events.append(ev)
+            for step in range(max((len(ev) for ev in events), default=0)):
                 c.append("TICK")
-                if kind == "X":
-                    c.append("CX", [aq, q])
-                else:
-                    c.append("CZ", [aq, q])
-            ycount = sum(1 for q in supp if arow[q] and brow[q])
-            ym = ycount % 4
-            if ym:
-                c.append("TICK")
-                c.append({1: "S", 2: "Z", 3: "S_DAG"}[ym], [aq])
+                for ev in events:
+                    if step < len(ev):
+                        name, targets = ev[step]
+                        c.append(name, targets)
         c.append("TICK")
         c.append("MX", syn_anc)
         syn_pos = {gi: meas_rec(syn_anc[gi]) for gi in range(r)}
@@ -1338,9 +1512,8 @@ def generate_stabilizer(doc, rounds=None, seed=0, max_candidates=6, seconds=180.
     total_rounds = max(int(rounds or d), d)
     if total_rounds < 2:
         raise CircuitUnavailable("stabilizer circuit tier needs at least 2 syndrome rounds (d >= 2)")
-    A, B, S = _stab_matrices(doc)
-    R, _ = gf2.rref(S)
-    r = R.shape[0]
+    G = _stab_syndrome_generators(doc)
+    r = G.shape[0]
     frame_rank = stabilizer_frame_rank(doc)
     if frame_rank != 2 * doc["k"]:
         raise CircuitUnavailable(
@@ -1382,9 +1555,9 @@ def generate_stabilizer(doc, rounds=None, seed=0, max_candidates=6, seconds=180.
     _, orders, rev = best
     notes = (
         "general-stabilizer gadget memories (anchor + repeated flagged "
-        "logical gadgets, trailing syndrome round), sequential ancilla "
-        "gadgets for an RREF stabilizer basis; witnesses from RIS on the "
-        "derived DEMs, validated in GF(2)"
+        "logical gadgets, trailing syndrome round), packed ancilla "
+        "gadgets for a sparse spanning basis of the stabilizer group; "
+        "witnesses from RIS on the derived DEMs, validated in GF(2)"
     )
     block = {"d_circ": {}, "rounds": total_rounds, "stim_version": stim.__version__, "notes": notes}
     files = {}

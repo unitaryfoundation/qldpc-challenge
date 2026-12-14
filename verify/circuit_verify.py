@@ -391,30 +391,35 @@ def _gadget_records(skel, n):
 def _stab_binding_errors(skel, basis, doc):
     """Bind a gadget memory to a general stabilizer entry (RFC step 3).
 
-    The circuit must not measure data qubits.  A record counts toward a
-    basis generator of S only when it is a fresh measurement of it: its own
-    data part (before the XOR with earlier records it depends on) is the
-    generator and those earlier records read nothing, so a reread of an old
-    syndrome earns no round.  The storage interval ends at the earliest
+    The circuit must not measure data qubits.  A record is a fresh
+    measurement of a stabilizer generator when its own data part (before
+    the XOR with earlier records it depends on) is a nonzero operator in the
+    row space of S and equals the record's effective operator, so those
+    earlier records read nothing: a reread of an old syndrome earns no
+    round.  Any spanning basis of S may be measured fresh each round, not
+    only the rows of rref(S).  The storage interval ends at the earliest
     data coupling of any observable record or of a record it depends on
     (a logical readout reread later, or measured later than its coupling,
-    still ends storage at that coupling): the declared `rounds` is the
-    number of fresh measurements of each generator completed before it
-    (the minimum over generators, which must equal the declaration), so a
-    logical readout moved early shortens the credited memory.  Consecutive fresh measurements need a
-    comparison detector, and each generator needs a fresh measurement after
-    the last observable record (the trailing round); each observable's
-    effective operator (the XOR of its records' derived Paulis) must be a
-    nontrivial logical independent modulo S, with a repeat measurement
-    covered by a detector.  Fault tolerance beyond this binding (hooks,
-    prep faults) is judged by the DEM lint and witness checks, exactly as
-    for CSS memories.
+    still ends storage at that coupling): `rounds` is the largest t for
+    which the operators freshly measured at least t times before that point
+    span S (equivalently, some basis of S is measured fresh t times), and
+    the declaration must equal it, so a logical readout moved early,
+    rereading old syndromes, or deferring the readout measurement shortens
+    the credited memory rather than passing it.  Consecutive fresh
+    measurements of the same operator need a comparison detector, and the
+    fresh operators after the last observable record must span S (the
+    trailing round); each observable's effective operator (the XOR of its
+    records' derived Paulis) must be a nontrivial logical independent
+    modulo S, with a repeat measurement covered by a detector.  Fault
+    tolerance beyond this binding (hooks, prep faults) is judged by the DEM
+    lint and witness checks, exactly as for CSS memories.
     """
     n, k = doc["n"], doc["k"]
     A, B = stabilizer_matrices(doc)
     S = np.concatenate([A, B], axis=1)
     SL = np.concatenate([B, A], axis=1)
-    R, _ = gf2.rref(S)
+    R, piv = gf2.rref(S)
+    r = len(piv)
     flat = skel.flattened()
     meas, detectors, observables = _resolve_records(flat)
     errs = []
@@ -460,40 +465,91 @@ def _stab_binding_errors(skel, basis, doc):
     # late reread or a deferred measurement carries an early coupling).
     touches = [records[i][4] for i in obs_recs if records[i][4] is not None]
     cutoff = min(touches) if touches else min((records[i][5] for i in obs_recs), default=None)
-    fresh_recs = []
-    for grow in R:
-        fresh_recs.append(
-            [
-                i
-                for i, rec in enumerate(records)
-                if rec[3] is not None and np.array_equal(rec[3], grow) and np.array_equal(rec[2], grow)
-            ]
-        )
-    stored = [sum(1 for i in recs if cutoff is None or records[i][5] < cutoff) for recs in fresh_recs]
-    rounds_measured = min(stored, default=0)
+    # Fresh stabilizer measurements, grouped by the operator they read.  The
+    # verifier credits any basis of S, not only the rows of rref(S): the
+    # submitted sparse checks are a valid syndrome extraction basis and much
+    # smaller circuits than the dense RREF rows.
+    groups = {}
+    for i, rec in enumerate(records):
+        fresh = rec[3]
+        if fresh is None or not np.array_equal(rec[2], fresh):
+            continue
+        if not fresh.any() or not gf2.in_rowspace_rref(fresh, R, piv):
+            continue
+        key = fresh.tobytes()
+        if key in groups:
+            groups[key][1].append(i)
+        else:
+            groups[key] = (fresh, [i])
+
+    def span_rref(vectors):
+        if not vectors:
+            return np.zeros((0, 2 * n), dtype=np.int8), []
+        return gf2.rref(np.array(vectors, dtype=np.int8))
+
+    def span_add(basis, vec):
+        w = np.asarray(vec, dtype=np.int8).copy()
+        for p in sorted(basis):
+            if w[p]:
+                w ^= basis[p]
+        nz = np.flatnonzero(w)
+        if not nz.size:
+            return False
+        basis[int(nz[0])] = w
+        return True
+
+    counts = {
+        key: sum(1 for i in recs if cutoff is None or records[i][5] < cutoff) for key, (_vec, recs) in groups.items()
+    }
+    rounds_measured = 0
+    if r:
+        basis = {}
+        ordered = sorted(groups, key=lambda key: counts[key], reverse=True)
+        pos = 0
+        while pos < len(ordered):
+            c = counts[ordered[pos]]
+            if c <= 0:
+                break
+            while pos < len(ordered) and counts[ordered[pos]] == c:
+                span_add(basis, groups[ordered[pos]][0])
+                pos += 1
+            if len(basis) == r:
+                rounds_measured = c
+                break
     meta["rounds_measured"] = rounds_measured
     declared = (doc.get("circuit") or {}).get("rounds")
     if declared is not None and rounds_measured != declared:
         errs.append(
             f"declared rounds={declared} but the circuit performs {rounds_measured} "
-            "(fresh measurements of every stabilizer generator completed before the observables first couple to the data)"
+            "(fresh measurements of every stabilizer generator completed before the "
+            "observables first couple to the data)"
         )
     declared_rounds = int(declared) if isinstance(declared, int) and not isinstance(declared, bool) else rounds_measured
-    for gi, grow in enumerate(R):
-        recs = fresh_recs[gi]
-        if stored[gi] < declared_rounds:
-            errs.append(
-                f"stabilizer generator {gi} (support {sorted(np.flatnonzero(grow[:n] | grow[n:]).tolist())}) "
-                f"is freshly measured {stored[gi]} times before the observables first couple to the data, "
-                f"fewer than the declared {declared_rounds} rounds"
-            )
-            continue
+    if declared_rounds > 0:
+        stored_vectors = [groups[key][0] for key in groups if counts[key] >= declared_rounds]
+        SR, spiv = span_rref(stored_vectors)
+        for gi, grow in enumerate(R):
+            if not gf2.in_rowspace_rref(grow, SR, spiv):
+                errs.append(
+                    f"stabilizer generator {gi} (support {sorted(np.flatnonzero(grow[:n] | grow[n:]).tolist())}) "
+                    f"is freshly measured fewer than the declared {declared_rounds} rounds "
+                    "before the observables first couple to the data"
+                )
+    for key, (vec, recs) in groups.items():
         for a, b in zip(recs, recs[1:]):
             if not any(ds == {a, b} for ds in det_sets):
-                errs.append(f"no comparison detector between consecutive measurements of stabilizer generator {gi}")
+                support = sorted(np.flatnonzero(vec[:n] | vec[n:]).tolist())
+                errs.append(
+                    f"no comparison detector between consecutive fresh measurements of "
+                    f"stabilizer generator (support {support})"
+                )
                 break
-        if not recs or recs[-1] < obs_max:
-            errs.append(f"stabilizer generator {gi} has no trailing measurement after the logical readout gadgets")
+    if r:
+        trailing_vectors = [groups[key][0] for key in groups if groups[key][1][-1] > obs_max]
+        TR, tpiv = span_rref(trailing_vectors)
+        for gi, grow in enumerate(R):
+            if not gf2.in_rowspace_rref(grow, TR, tpiv):
+                errs.append(f"stabilizer generator {gi} has no trailing measurement after the logical readout gadgets")
     if sorted(observables) != list(range(k)):
         errs.append(
             f"circuit includes observables {sorted(observables)}; a memory experiment must include exactly 0..{k - 1}"
