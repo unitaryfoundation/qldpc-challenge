@@ -2435,7 +2435,60 @@ def _claim_depth(args):
     return trials, None
 
 
-def _search_depth_comparison(doc, report):
+def _run_depth(args):
+    """Return the samples this run's own search spent on every side, or None.
+
+    The RIS pass runs ``--trials`` per side unless the witnesses are reused
+    from the draft; the accelerator pass runs ``--fast-trials`` on both
+    sides when it is built. ``--no-deep`` runs no search. Every witness the
+    document keeps survived this whole search: one the search found itself
+    is the lightest it saw, and one it kept from the draft was not beaten.
+    """
+    if args is None or getattr(args, "no_deep", False):
+        return None
+    ran = []
+    if not getattr(args, "reuse_witnesses", False):
+        ran.append(int(getattr(args, "trials", 0) or 0))
+    fast = int(getattr(args, "fast_trials", 0) or 0)
+    if hd._fast is not None and fast > 0:
+        ran.append(fast)
+    return max(ran) if ran and max(ran) > 0 else None
+
+
+def _candidate_depth(doc, args):
+    """Return the claim's search depth for the submit comparison, or None.
+
+    The gate's rule (``validate_candidate.search_depth``) reads only the
+    document, and the document cannot always carry what this run searched:
+    ``witness_provenance`` requires an @handle in ``found_by``, so a run
+    whose authors are all plain names writes no block, and a draft witness
+    whose block was dropped as schema-invalid has none for the accelerator
+    pass to raise. Reading the document alone then labels a claim
+    "shallow" right after a run of millions of trials (review of #10759).
+    So each side counts the larger of what its block records and what this
+    run searched, and the claim is the least over the sides. With a block
+    on every side and an accelerator pass this is the gate's reading, since
+    that pass already raises each block to its budget (``_bump_survived``).
+    """
+    import validate_candidate as vc
+
+    run = _run_depth(args)
+    if run is None:
+        return vc.search_depth(doc)
+    dist = (doc or {}).get("distance") or {}
+    depths = []
+    for side in ("X", "Z", "P"):
+        block = dist.get(side)
+        if not isinstance(block, dict):
+            continue
+        wp = block.get("witness_provenance")
+        rec = wp.get("survived_samples") if isinstance(wp, dict) else None
+        rec = rec if isinstance(rec, int) and not isinstance(rec, bool) else 0
+        depths.append(max(rec, run))
+    return min(depths) if depths else None
+
+
+def _search_depth_comparison(doc, report, args=None):
     """Return the gate's search-depth comparison for this claim, or None.
 
     One implementation, the gate's (``verify/validate_candidate.py``, issue
@@ -2444,10 +2497,10 @@ def _search_depth_comparison(doc, report):
     (point 1) -- selected by ``frontier.novelty``'s beaten list, the mirror
     of the gate's novelty block over the board rows this CLI already loads,
     and read through ``validate_candidate.depth_peer_rows``. The candidate
-    depth is the document's own ``search_depth``, the gate's rule, with no
-    fallback to this run's trial budget: the gate record and this PR body's
-    line then cannot disagree about the same claim, and the trials this run
-    spent are still stated on the body's own local-depth line. A peer whose
+    depth is ``_candidate_depth``: the document's own record, the gate's
+    rule, except that a side whose block cannot record this run's search
+    (no @handle author, or a dropped draft block) counts what the run
+    searched, so the body does not call a deep run shallow. A peer whose
     file cannot be read counts as recording no depth rather than vanishing.
     ``submit`` never runs the gate itself, so there is no verdict to read
     the block from; feeding the gate's helpers the same-shaped rows is what
@@ -2480,7 +2533,7 @@ def _search_depth_comparison(doc, report):
             except (OSError, ValueError, KeyError, TypeError):
                 pass
         beaten.append((row, gains))
-    return vc.depth_comparison(vc.search_depth(doc), vc.depth_peer_rows(beaten))
+    return vc.depth_comparison(_candidate_depth(doc, args), vc.depth_peer_rows(beaten))
 
 
 def _peer_audit_check(doc, report, args, res, slug):
@@ -2494,7 +2547,7 @@ def _peer_audit_check(doc, report, args, res, slug):
     run reports what the real run would refuse and proceeds, since the dry
     run is how the document to audit is obtained.
     """
-    args._search_depth = res["search_depth"] = _search_depth_comparison(doc, report)
+    args._search_depth = res["search_depth"] = _search_depth_comparison(doc, report, args)
     if args._search_depth:
         import validate_candidate as vc
 
