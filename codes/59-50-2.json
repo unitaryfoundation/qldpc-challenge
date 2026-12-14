@@ -1,0 +1,66 @@
+{
+ "schema_version": "0.2",
+ "name": "[[59,50,2]]",
+ "code_type": "CSS",
+ "n": 59,
+ "k": 50,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28],
+   [29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43],
+   [44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58]
+  ],
+  "Z": [
+   [32, 33, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 55, 56, 57, 58],
+   [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 33, 43],
+   [3, 16],
+   [22, 27],
+   [29, 30, 31, 34, 35, 36, 37, 38, 39, 40, 41, 42],
+   [54, 55]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-14",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-14",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [1]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Coupled parity-glue CSS construction searched for an empty (n, w) board point: 3 X checks that are unions of whole blocks (chain of block-pair rows plus block rows, row weight <= 29), 6 independent even-per-block Z checks (row weight <= 28, including cross-block rows so the Tanner graph is connected), both sides covering every qubit, so no weight-1 logical exists and d >= 2; the lightest logical on each side was measured exactly at weight 2 (exhaustive through weight 3). No layout is shipped, so the code competes in the unrestricted cells. Target point (n=59, w=29) was empty (d=1 only) in the unrestricted site cells at board state 458687732.",
+  "origin": "submission",
+  "date": "2026-12-14",
+  "model": "Muse Ember 1.1",
+  "harness": "OpenCode"
+ },
+ "family": "other"
+}
