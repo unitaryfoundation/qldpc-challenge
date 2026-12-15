@@ -8375,6 +8375,7 @@
   ],
   "date": "2026-12-15",
   "notes": "The trusted gate reports the same WL signature as codes/682-40-50.json. The Tanner graphs differ (682-40-50 has 341 4-cycles, this code none; 6-cycles 17,732 vs 9,548), so the check structures are not relabellings of each other. No multiplier, shift or block-swap map takes this code to any 682-40 entry on the board.",
+  "model": "Primus 1.0",
   "harness": "Primus on Transformer Lab",
   "search_budget": {
    "candidates_screened": 1029,
