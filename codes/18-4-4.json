@@ -304,6 +304,224 @@
    ],
    "date": "2026-12-11",
    "method": "random edge-coloring schedule search with RIS screening and exact/double-budget DEM search (research/circuit_autogen.py builder, verify/circuit_tools.py canonical noise), verified by verify/circuit_verify.py before writing"
-  }
+  },
+  "logicals": {
+   "X": [
+    [
+     4,
+     7,
+     8,
+     9
+    ],
+    [
+     5,
+     6,
+     8,
+     10
+    ],
+    [
+     0,
+     3,
+     9,
+     10
+    ],
+    [
+     2,
+     5,
+     9,
+     11
+    ]
+   ],
+   "Z": [
+    [
+     0,
+     2,
+     9,
+     14
+    ],
+    [
+     0,
+     1,
+     10,
+     12
+    ],
+    [
+     7,
+     9,
+     11,
+     12
+    ],
+    [
+     8,
+     9,
+     10,
+     13
+    ]
+   ]
+  },
+  "gates": [
+   {
+    "gate": "H",
+    "name": "transversal Hadamard",
+    "logical_action": {
+     "X0": [
+      "Z1",
+      "Z2",
+      "Z3"
+     ],
+     "X1": [
+      "Z0",
+      "Z2",
+      "Z3"
+     ],
+     "X2": [
+      "Z0",
+      "Z1",
+      "Z3"
+     ],
+     "X3": [
+      "Z0",
+      "Z1",
+      "Z2"
+     ],
+     "Z0": [
+      "X1",
+      "X2",
+      "X3"
+     ],
+     "Z1": [
+      "X0",
+      "X2",
+      "X3"
+     ],
+     "Z2": [
+      "X0",
+      "X1",
+      "X3"
+     ],
+     "Z3": [
+      "X0",
+      "X1",
+      "X2"
+     ]
+    }
+   },
+   {
+    "gate": "permutation",
+    "permutation": [
+     0,
+     3,
+     4,
+     1,
+     2,
+     8,
+     6,
+     7,
+     5,
+     12,
+     10,
+     11,
+     9,
+     15,
+     16,
+     13,
+     14,
+     17
+    ],
+    "name": "qubit-permutation automorphism (involution)",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "X1"
+     ],
+     "X1": [
+      "X1"
+     ],
+     "X2": [
+      "X0",
+      "X2",
+      "X3"
+     ],
+     "X3": [
+      "X1",
+      "X3"
+     ],
+     "Z0": [
+      "Z0",
+      "Z2"
+     ],
+     "Z1": [
+      "Z0",
+      "Z1",
+      "Z3"
+     ],
+     "Z2": [
+      "Z2"
+     ],
+     "Z3": [
+      "Z2",
+      "Z3"
+     ]
+    }
+   },
+   {
+    "gate": "H",
+    "permutation": [
+     0,
+     3,
+     4,
+     1,
+     2,
+     8,
+     6,
+     7,
+     5,
+     12,
+     10,
+     11,
+     9,
+     15,
+     16,
+     13,
+     14,
+     17
+    ],
+    "name": "fold-Hadamard (permutation composed with transversal H)",
+    "logical_action": {
+     "X0": [
+      "Z0",
+      "Z1"
+     ],
+     "X1": [
+      "Z0",
+      "Z2",
+      "Z3"
+     ],
+     "X2": [
+      "Z1"
+     ],
+     "X3": [
+      "Z1",
+      "Z3"
+     ],
+     "Z0": [
+      "X0",
+      "X2"
+     ],
+     "Z1": [
+      "X2"
+     ],
+     "Z2": [
+      "X0",
+      "X1",
+      "X3"
+     ],
+     "Z3": [
+      "X2",
+      "X3"
+     ]
+    }
+   }
+  ]
  }
 }
