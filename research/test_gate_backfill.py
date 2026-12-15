@@ -55,11 +55,12 @@ def test_weight_six_self_dual_code_skips_s():
     assert [g["gate"] for g in gates] == ["H", "CX"]
 
 
-def test_backfill_one_writes_canonical_and_appends_credit(tmp_path):
+def test_backfill_one_writes_canonical_and_appends_notes_credit(tmp_path):
     root = tmp_path
     (root / "codes").mkdir()
     doc = _strip_gates(_load("4-2-2"))
     cb = copy.deepcopy(doc["circuit"]["contributed_by"])
+    old_notes = doc["provenance"]["notes"]
     with open(root / "codes" / "4-2-2.json", "w", encoding="utf-8") as f:
         json.dump(doc, f)
     rec = gb.backfill_one("4-2-2", by=["@newcontrib"], write=True, root=str(root))
@@ -67,9 +68,11 @@ def test_backfill_one_writes_canonical_and_appends_credit(tmp_path):
     written = (root / "codes" / "4-2-2.json").read_text(encoding="utf-8")
     out = json.loads(written)
     assert written == check_codes_format.canonical(out)
-    assert out["circuit"]["contributed_by"]["by"] == list(cb["by"]) + ["@newcontrib"]
-    assert out["circuit"]["contributed_by"]["date"] == cb["date"]
-    assert out["circuit"]["contributed_by"]["method"] == cb["method"]
+    assert out["circuit"]["contributed_by"] == cb
+    assert out["provenance"]["notes"].startswith(old_notes)
+    appended = out["provenance"]["notes"][len(old_notes) :]
+    assert "@newcontrib" in appended
+    assert "H, S, CX" in appended
 
     # Dry run leaves the file untouched.
     before = written

@@ -19,14 +19,14 @@ Applicability (checked from the check matrices, then by the verifier):
 Not every eligible CSS code has all three gates; an inapplicable requested
 gate is reported in `skipped` and left out, never guessed. Existing
 `circuit.logicals` and `circuit.gates` claims are preserved; only missing
-gate types are appended. If `circuit.contributed_by` exists, missing `--by`
-handles are appended with the existing date, method, and entries unchanged;
-otherwise a new `contributed_by` block is added.
+gate types are appended. A credit line naming each `--by` handle is appended
+to `provenance.notes`, which is where `verify/check_authorship.py` reads
+non-author gate-claim credit; `circuit.contributed_by` and the rest of the
+circuit block are left untouched.
 """
 
 import argparse
 import copy
-import datetime
 import json
 import os
 import sys
@@ -43,7 +43,7 @@ import transversal_gates  # noqa: E402
 
 GATE_TYPES = ("H", "S", "CX")
 GATE_NAMES = {"H": "logical Hadamard", "S": "logical phase", "CX": "block-to-block logical CX"}
-DEFAULT_METHOD = (
+DEFAULT_NOTE = (
     "transversal-gate claims computed from the code's check matrices with an explicit "
     "symplectic logical basis and verified by verify/transversal_gates.py"
 )
@@ -303,25 +303,20 @@ def _verify_gate_block(doc, logicals, gates):
     return [f"{label}: {detail}" for label, ok, detail in checks if not ok]
 
 
-def _credit_contributor(circuit, by, method):
-    """Return circuit block with the requested handles credited if missing."""
-    cb = circuit.get("contributed_by")
-    if cb is None:
-        circuit["contributed_by"] = {
-            "by": list(by),
-            "date": datetime.date.today().isoformat(),
-            "method": method,
-        }
-        return
-    existing = {str(h).lstrip("@").lower() for h in (cb.get("by") or [])}
-    add = [h for h in by if str(h).lstrip("@").lower() not in existing]
-    if add:
-        updated = dict(cb)
-        updated["by"] = list(cb.get("by") or []) + add
-        circuit["contributed_by"] = updated
+def _credit_contributor(doc, by, note, added):
+    """Append a gate-claim credit line to provenance.notes, preserving the prefix."""
+    prov = doc.setdefault("provenance", {})
+    old_notes = prov.get("notes") or ""
+    handles = " ".join(str(h) if str(h).startswith("@") else f"@{h}" for h in by)
+    text = f"Verified transversal gate claims ({', '.join(added)}) added by {handles}: {note}."
+    if not old_notes:
+        prov["notes"] = text
+    else:
+        sep = "" if old_notes.endswith((" ", "\n")) else " "
+        prov["notes"] = old_notes + sep + text
 
 
-def backfill_one(slug, *, by, gates=GATE_TYPES, method=None, write=True, root=_ROOT):
+def backfill_one(slug, *, by, gates=GATE_TYPES, note=None, write=True, root=_ROOT):
     """Compute, verify and optionally write gate claims for one entry."""
     code_path = os.path.join(root, "codes", f"{slug}.json")
     with open(code_path, encoding="utf-8") as f:
@@ -341,7 +336,7 @@ def backfill_one(slug, *, by, gates=GATE_TYPES, method=None, write=True, root=_R
     new = copy.deepcopy(doc)
     new["circuit"]["logicals"] = logicals
     new["circuit"]["gates"] = all_gates
-    _credit_contributor(new["circuit"], by, method or DEFAULT_METHOD)
+    _credit_contributor(new, by, note or DEFAULT_NOTE, added)
     problems = _verify_gate_block(new, logicals, all_gates)
     if problems:
         return {"slug": slug, "status": "failed", "detail": "; ".join(problems[:4])}
@@ -356,9 +351,9 @@ def backfill_one(slug, *, by, gates=GATE_TYPES, method=None, write=True, root=_R
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("slugs", nargs="+")
-    ap.add_argument("--by", nargs="+", required=True, help="@handles credited on the circuit block")
+    ap.add_argument("--by", nargs="+", required=True, help="@handles credited in appended provenance.notes")
     ap.add_argument("--gates", nargs="+", choices=GATE_TYPES, default=list(GATE_TYPES))
-    ap.add_argument("--method", default=None, help="method text when a new contributed_by block is created")
+    ap.add_argument("--note", default=None, help="note text appended with the provenance.notes credit")
     ap.add_argument("--dry-run", action="store_true", help="compute and verify, write nothing")
     a = ap.parse_args(argv)
     out = []
@@ -368,7 +363,7 @@ def main(argv=None):
             slug,
             by=a.by,
             gates=tuple(dict.fromkeys(a.gates)),
-            method=a.method,
+            note=a.note,
             write=not a.dry_run,
         )
         print(json.dumps(rec), flush=True)

@@ -518,14 +518,15 @@ python research/gate_backfill.py <slug> --by @yourhandle
 python research/gate_backfill.py <slug> --by @yourhandle --dry-run
 ```
 
-It preserves existing `circuit.logicals` / `circuit.gates` claims. A
+It preserves existing `circuit.logicals` / `circuit.gates` claims and appends a
+credit line naming `--by` to `provenance.notes` without touching
+`circuit.contributed_by` (that field credits the schedule artifacts). A
 non-author contributing gate claims to an existing circuit block is bound
-through `circuit.contributed_by.by`, the same credit field used for a donated
-circuit tier: keep existing claims, the logical basis, and all schedule fields
-unchanged, and list the PR author in `circuit.contributed_by.by` (see
-`verify/check_authorship.py`). Gate claims currently require a circuit block
-because they live in `circuit`; entries without one need their circuit tier
-first.
+through the appended `provenance.notes`, which must name the PR author: keep
+existing claims, the logical basis, `circuit.contributed_by`, and all other
+circuit fields unchanged (see `verify/check_authorship.py`). Gate claims
+currently require a circuit block because they live in `circuit`; entries
+without one need their circuit tier first.
 
 ## Recording a comparison against the surface code
 

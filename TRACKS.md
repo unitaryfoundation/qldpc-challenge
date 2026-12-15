@@ -141,10 +141,11 @@ Transversal gates (issue #1850, display per #11082):
   never rank: a verified gate is a listed, non-scoring code fact, shown on the
   code page and filterable on the board with `with-gates` and `gate-<kind>`.
 - A non-author may add these claims to an existing circuit tier when credited
-  in `circuit.contributed_by.by`, preserving existing claims, the logical
-  basis, and the circuit schedule fields (`verify/check_authorship.py`). The
-  gate claims are code-intrinsic facts only; gate-circuit overhead and
-  algorithm-level costs remain out of scope for ranking (issue #11082).
+  in appended `provenance.notes`, preserving existing claims, the logical
+  basis, and every other circuit field including `circuit.contributed_by`
+  (`verify/check_authorship.py`). The gate claims are code-intrinsic facts
+  only; gate-circuit overhead and algorithm-level costs remain out of scope
+  for ranking (issue #11082).
 
 Not a flag: first arrival. Issue #4029 asked whether the entry that first
 populates a cell, a family, or a geometry should carry an `opens` badge. The
