@@ -33,10 +33,24 @@ _ROOT = os.path.dirname(_HERE)
 # verdict dependencies. validator_manifest.json cannot hash itself without recursion.
 TRUSTED = (
     # CI orchestration: selects the trusted checkout, commands, and arguments.
+    # Every workflow is pinned so a permission or trigger change is a reviewable
+    # manifest diff, not only the ones that judge submissions.
+    ".github/workflows/arxiv-watch-weekly.yml",
+    ".github/workflows/certification-queue.yml",
+    ".github/workflows/certify-weekly.yml",
+    ".github/workflows/erasure-weekly.yml",
+    ".github/workflows/formal-replay.yml",
+    ".github/workflows/hygiene.yml",
+    ".github/workflows/layouts-weekly.yml",
+    ".github/workflows/ler-weekly.yml",
     ".github/workflows/pr-checks.yml",
     ".github/workflows/pr-diagnosis.yml",
     ".github/workflows/proof-replay.yml",
+    ".github/workflows/prose-sweep.yml",
+    ".github/workflows/provenance-top-up.yml",
     ".github/workflows/refute-weekly.yml",
+    ".github/workflows/reproduce.yml",
+    ".github/workflows/site.yml",
     ".github/workflows/verify.yml",
     # Environment definition and the optional C++ accelerator build inputs.
     "Makefile",
@@ -48,13 +62,35 @@ TRUSTED = (
     "decode/distance.py",
     "schema/cert.schema.json",
     "schema/code.schema.json",
+    "site/build.py",
+    # Outputs and helpers executed by workflows holding write tokens or secrets.
+    "cli/diagnose_pr_failure.py",
+    "research/arxiv_watch.py",
+    "research/literature/watch_report.py",
+    "research/certs/certification_queue.py",
+    "research/certs/trivial_bound.py",
+    "research/certs/certify_sweep.py",
+    "research/certs/qedist_certify.py",
+    "research/certs/qedist_stabilizer_certify.py",
+    "research/certs/routed_certify.py",
+    "research/certs/tropidist_certify.py",
+    "research/audits/erasure_board.py",
+    "research/audits/recapture.py",
+    "research/local2d/layout_sweep.py",
+    "research/local2d/fold_layout.py",
+    "research/local2d/hinge_anneal.py",
+    "research/local2d/torus_grid.py",
+    "research/local2d/tri_hinge_anneal.py",
+    "research/derive_provenance.py",
     # CI and autoresearch entrypoints plus their in-tree Python dependencies.
+    "verify/board_frontier_audit.py",
     "verify/build_receipt.py",
     "verify/check_authorship.py",
     "verify/check_certs.py",
     "verify/check_codes_format.py",
     "verify/check_pr_duplicates.py",
     "verify/check_prose.py",
+    "verify/check_size_budget.py",
     "verify/check_submission_scope.py",
     "verify/check_tree_consistency.py",
     "verify/check_validator_integrity.py",
@@ -65,14 +101,19 @@ TRUSTED = (
     "verify/gate_changed.py",
     "verify/gf2.py",
     "verify/heuristic_distance.py",
+    "verify/ler_receipts.py",
+    "verify/ler_replicate.py",
     "verify/ler_tools.py",
+    "verify/ler_tracking_issue.py",
     "verify/ler_verify.py",
     "verify/pr_diagnosis_comment.py",
     "verify/qldpc_verify.py",
     "verify/recapture.py",
+    "verify/replay_formal.py",
     "verify/replay_proofs.py",
     "verify/refutation_cache.py",
     "verify/refute_board.py",
+    "verify/sat_certify.py",
     "verify/sisyphus_propose.py",
     "verify/transversal_gates.py",
     "verify/validate_candidate.py",
@@ -88,11 +129,15 @@ TRUSTED_FIXTURES = "verify/fixtures/*.json"
 # changed verifier must reproduce. Pinned so that re-recording them is a
 # deliberate, reviewable change like any other change to the closure.
 TRUSTED_GOLDEN = "verify/fixtures/validation_gate/golden/*.json"
+# Constructor modules are imported dynamically from recipes by
+# research/kit/rebuild.py, which site.yml runs with contents: write. A new
+# constructor is therefore in the closure the moment it exists.
+TRUSTED_GLOBS = ("research/kit/*.py",)
 
 
 def trusted_files(root=_ROOT):
     files = list(TRUSTED)
-    for pattern in (TRUSTED_FIXTURES, TRUSTED_GOLDEN):
+    for pattern in (TRUSTED_FIXTURES, TRUSTED_GOLDEN, *TRUSTED_GLOBS):
         for path in sorted(glob.glob(os.path.join(root, pattern))):
             relative = os.path.relpath(path, root).replace(os.sep, "/")
             if relative not in files:

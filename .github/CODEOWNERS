@@ -4,8 +4,9 @@
 # line: an author's own approval never counts, so a single-owner path would
 # deadlock on that owner's own PRs.
 #
-# The paths mirror verify/check_submission_scope.py's critical set: everything
-# that defines what the board accepts. Last matching line wins.
+# The paths cover verify/check_submission_scope.py's critical set (everything
+# that defines what the board accepts) plus the directories whose scripts run
+# under write tokens in scheduled/site workflows. Last matching line wins.
 
 # CI definitions: on pull_request events GitHub runs the PR's own copy of the
 # workflow, so the only real defense on workflow edits is merge-time review.
@@ -32,3 +33,16 @@
 # receipts and logs (issue #9011); critical in
 # verify/check_submission_scope.py's CRITICAL_FILES, not a verifier-semantics pin.
 /cli/diagnose_pr_failure.py     @FarLab @vprusso @MathysRennela
+
+# Scripts and in-tree modules executed by scheduled/site workflows holding
+# write tokens or repository secrets, including the kit constructors replayed
+# on main by site.yml. Critical in check_submission_scope.py and pinned in
+# validator_manifest.json.
+/research/arxiv_watch.py              @FarLab @vprusso @MathysRennela
+/research/literature/watch_report.py  @FarLab @vprusso @MathysRennela
+/research/certs/                      @FarLab @vprusso @MathysRennela
+/research/audits/erasure_board.py     @FarLab @vprusso @MathysRennela
+/research/audits/recapture.py         @FarLab @vprusso @MathysRennela
+/research/local2d/                    @FarLab @vprusso @MathysRennela
+/research/derive_provenance.py        @FarLab @vprusso @MathysRennela
+/research/kit/                        @FarLab @vprusso @MathysRennela

@@ -10,10 +10,9 @@ name: site
 # never committed. The one derived file that other things do read,
 # research/repro/multisize.json, is still committed here when it changes.
 
-permissions:
-  contents: write   # research/repro/multisize.json, committed when it changed
-  pages: write      # the deploy job
-  id-token: write   # the deploy job's OIDC token for Pages
+# Permissions are scoped per job below: the build can push the regenerated
+# table on main (contents: write); only the deploy job gets the Pages
+# environment and its OIDC token.
 
 on:
   push:
@@ -48,6 +47,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: write   # research/repro/multisize.json, committed when it changed
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -122,6 +123,9 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      pages: write      # the deployment
+      id-token: write   # the deploy job's OIDC token for Pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

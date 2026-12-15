@@ -32,7 +32,7 @@ env:
   # its verifier by the compat-sweep job below, in parallel shards, and
   # not inline in `verify` (issue #7252). verify/test_verify_all.py pins
   # the list to cover every CIRCUIT_STACK file and every manifest entry.
-  CLOSURE: verify schema decode pyproject.toml uv.lock Makefile .github/workflows
+  CLOSURE: verify schema decode pyproject.toml uv.lock Makefile .github/workflows site/build.py cli/diagnose_pr_failure.py research/arxiv_watch.py research/literature/watch_report.py research/certs/certification_queue.py research/certs/trivial_bound.py research/certs/certify_sweep.py research/certs/qedist_certify.py research/certs/qedist_stabilizer_certify.py research/certs/routed_certify.py research/certs/tropidist_certify.py research/audits/erasure_board.py research/audits/recapture.py research/local2d/layout_sweep.py research/local2d/fold_layout.py research/local2d/hinge_anneal.py research/local2d/torus_grid.py research/local2d/tri_hinge_anneal.py research/derive_provenance.py research/kit
 
 on:
   pull_request:
@@ -246,8 +246,8 @@ jobs:
       # invalidates it. And the cache is scoped to this PR's own ref by
       # GitHub, so no other PR's verdict can be served here.
       - name: trusted validation stack integrity (the autoresearch gate can't be silently weakened)
-        working-directory: submitted
-        run: uv run --frozen python verify/check_validator_integrity.py
+        working-directory: trusted
+        run: uv run --frozen python verify/check_validator_integrity.py --root ../submitted
       - name: digest of what the gate reads
         if: github.event_name == 'pull_request'
         id: digest
@@ -458,13 +458,25 @@ jobs:
           echo "ler_stack_changed=$ler_stack_changed" >> "$GITHUB_OUTPUT"
       - name: provenance table staleness (advisory, issue #4023)
         if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true'
-        working-directory: submitted
+        working-directory: trusted
         # research/provenance/derived.json cannot be regenerated here (the
         # literature index is not shipped), so a code PR is never asked to
         # update it; the weekly provenance-top-up workflow does. This only
         # puts the backlog on the PR that grows it. Never fails.
+        #
+        # The base branch's script runs against the submitted data via
+        # --root: executing the submitted copy before the trusted scope check
+        # would let a PR tamper with the verifier in the same workspace. The
+        # base branch may still predate --root while this hardening is being
+        # merged; in that one window the advisory check is skipped rather
+        # than run from the submitted tree.
         run: |
-          out=$(python3 research/derive_provenance.py --check || true)
+          if python3 research/derive_provenance.py --help 2>&1 | grep -q -- '--root'; then
+            out=$(python3 research/derive_provenance.py --root ../submitted --check || true)
+          else
+            echo "base branch has no derive_provenance.py --root yet; skipping the advisory check"
+            out=""
+          fi
           printf '%s\n' "$out"
           stale=$(printf '%s\n' "$out" | sed -n 's/^derived provenance is STALE: //p')
           if [ -n "$stale" ]; then
@@ -489,8 +501,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: uv run --frozen python verify/check_pr_duplicates.py --root ../submitted --base origin/${{ github.base_ref }} --repo "${{ github.repository }}" --pr-number "${{ github.event.pull_request.number }}"
       - name: certificate levels (no cert may claim evidence it lacks)
-        working-directory: submitted
-        run: uv run --frozen python verify/check_certs.py
+        working-directory: trusted
+        # The trusted checker reads the submitted certificates, entries and
+        # evidence artifacts through --root, while its schema and code stay
+        # from the base branch. The base branch predates --root during the
+        # hardening PR itself; skip rather than execute the submitted copy,
+        # and the next main run uses the trusted checker everywhere.
+        run: |
+          if uv run --frozen python verify/check_certs.py --help 2>&1 | grep -q -- '--root'; then
+            uv run --frozen python verify/check_certs.py --root ../submitted
+          else
+            echo "base branch has no check_certs.py --root yet; skipping certificate levels for this run"
+          fi
       - name: tree consistency (an artifact may not outlive its entry)
         working-directory: trusted
         # check_certs validates a certificate without asking whether its entry
@@ -526,95 +548,29 @@ jobs:
       # For code PRs the gate runs from the trusted tree, so the extension is
       # compiled from BASE-BRANCH source -- a PR cannot alter the C++ it is gated by.
       - name: cache optional refutation accelerator (trusted tree)
-        if: github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true'
+        if: steps.verdict.outputs.cache-hit != 'true'
         id: accel_trusted
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: trusted/verify/gf2_fast*.so
           key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('trusted/.python-version', 'trusted/verify/gf2_fast.cpp', 'trusted/verify/setup_gf2_fast.py', 'trusted/Makefile') }}
       - name: build optional refutation accelerator (trusted tree)
-        if: github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true' && steps.accel_trusted.outputs.cache-hit != 'true'
+        if: steps.verdict.outputs.cache-hit != 'true' && steps.accel_trusted.outputs.cache-hit != 'true'
         working-directory: trusted
         continue-on-error: true
         run: make fast
-      - name: cache optional refutation accelerator (submitted tree)
-        id: accel_submitted
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: submitted/verify/gf2_fast*.so
-          key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('submitted/.python-version', 'submitted/verify/gf2_fast.cpp', 'submitted/verify/setup_gf2_fast.py', 'submitted/Makefile') }}
-      - name: build optional refutation accelerator (submitted tree)
-        if: steps.accel_submitted.outputs.cache-hit != 'true'
-        working-directory: submitted
-        continue-on-error: true
-        run: |
-          if [ "${{ github.event_name }}" = pull_request ] && git diff --quiet "origin/${{ github.base_ref }}"...HEAD -- .python-version verify/gf2_fast.cpp verify/setup_gf2_fast.py Makefile && ls ../trusted/verify/gf2_fast*.so >/dev/null 2>&1; then
-            cp ../trusted/verify/gf2_fast*.so verify/
-          else
-            make fast
-          fi
-      - name: date the restored accelerator after its sources (submitted tree)
-        if: steps.accel_submitted.outputs.cache-hit == 'true'
-        working-directory: submitted
-        # actions/cache restores the extension with the modification time of
-        # the build that saved it, and the checkout above has just written
-        # its sources, so the sources read as the newer files and
-        # `qldpc submit` refuses the extension as stale (cli/qldpc.py,
-        # _accelerator_stale_source), which failed the tests that reach it
-        # (issue #9354). The cache key hashes those sources and has no
-        # restore-keys, so a hit is the build of exactly what is checked out.
-        run: touch verify/gf2_fast*.so
       - name: cache Sisyphus Numba kernels (proposer-only; witnesses are re-validated by pinned Python)
         if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.cache/numba
           key: numba-sisyphus-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('trusted/.python-version', 'trusted/uv.lock') }}
-      - name: reconcile derived provenance table (top-up, issue #4023)
-        # research/provenance/derived.json lags the board between weekly
-        # top-ups, and a code PR is never asked to update it. Reconcile it
-        # in the CI working tree before the self-tests so they (and
-        # test_the_committed_table_matches_the_board) see a complete table.
-        # Top-up only adds not_derived rows and drops departed ones; it never
-        # touches a derived bucket, so a genuinely broken table still fails.
-        working-directory: submitted
-        run: python3 research/derive_provenance.py --top-up
       # The full suite ran here, inline, until issue #7801: about 51 minutes
       # on every push to a pull request that changed anything outside the
       # data surface, 41 to 68 over the last hundred, most of it serialized
       # behind one process. It runs in the `self-tests` job now, as file
-      # shards in parallel. The two data-only steps below stay here: they
-      # are seconds, and they need this job's slug list.
-      - name: self-tests that read the committed data as a whole (data-only PRs)
-        if: github.event_name == 'pull_request' && steps.changes.outputs.data_only == 'true'
-        working-directory: submitted
-        # A data-only PR skips the suite above, and until this step that meant
-        # no test reading the board as a set ran before the merge. #5249, #5250
-        # and #5251 each added one genon entry, each passed here, and
-        # verify/test_family_tag_consistency.py then failed on main until #5275:
-        # the push to main was the first run of a test any of the three could
-        # have failed in review. `-m board` selects the tests marked as reading
-        # the committed data as a whole (conftest.py says which tests get the
-        # mark). The marked set is the cheap one on purpose, seconds in all, so
-        # the fast path stays fast: a test that pays for a full board pass is
-        # left out and still runs on the push.
-        run: uv run --frozen --extra research python run_tests.py -m board --durations=20
-      - name: "self-tests that name an entry this PR changed (issue #2940)"
-        if: github.event_name == 'pull_request' && steps.changes.outputs.data_only == 'true' && steps.changes.outputs.slug_tests != ''
-        working-directory: submitted
-        # The other half of what replaces the suite for a data-only PR: the
-        # tests whose source names a slug the PR changed, under codes/,
-        # circuits/, certs/ or repro/, so editing an entry or its certificate
-        # can no longer break a test that pins it and have CI shrug (#2901 ->
-        # #2940), and the validation gate's test when a changed entry has a
-        # golden verdict (#5929 -> #6241). A list of this tree's own test
-        # files, not paths the PR invented; it arrives through the
-        # environment rather than ${{ }} in
-        # the script, because an environment variable is never re-parsed as
-        # shell.
-        env:
-          SLUG_TESTS: ${{ steps.changes.outputs.slug_tests }}
-        run: uv run --frozen --extra research pytest -q $SLUG_TESTS
+      # shards in parallel. The data-only board/slug tests run in that same
+      # isolated, read-only job (never in this trusted-verifier job).
       # What the distance gate further down is about to cost (issue #7802):
       # the step summary names each changed entry's n and the measured band
       # for it, so a long run reads as expected rather than stuck. Measured
@@ -706,21 +662,21 @@ jobs:
           uv run --frozen --extra research python verify/verify_all.py --root ../submitted --ler-base "$BASE_REF" --circuit-base "$BASE_REF" --board-base "$BASE_REF" --jobs 0 --circuit-jobs 0
       - name: verify all submissions (LER stack unchanged)
         if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed != 'true' && steps.changes.outputs.ler_stack_changed != 'true' && steps.changes.outputs.closure_changed != 'true' && steps.verdict.outputs.cache-hit != 'true'
-        working-directory: submitted
+        working-directory: trusted
         # A non-code PR that leaves verify/, decode/ and the pinned dependencies
         # alone cannot have changed what any existing ler claim measures, so it
         # re-measures nothing (the diff vs base is empty under codes/ and circuits/).
         #
-        # This step runs the PR's own verifier, and --circuit-base is only
-        # sound while that verifier is the base branch's. verify_all decides
-        # that itself, from the diff of its CIRCUIT_STACK against the base.
-        # A PR that edits a test, the site, cli/ or research/ reaches this
-        # step and does not repeat the base branch's run; a PR that edits
-        # the verifier, the schema, a dependency pin or this file does not
-        # reach it at all: its whole-board sweep is the compat-sweep job
-        # below, in parallel shards (issue #5578, change E). The flag used
-        # to be withheld from every PR that was not data-only, and the
-        # closure sweep used to run here, inline, with the self-tests.
+        # The base branch's verifier runs against the submitted data through
+        # --root; the PR's own copy never runs in this trusted job. --circuit-base
+        # and --board-base are sound because the closure check above proved the
+        # verifier stack is the base branch's. A PR that edits a test, the site,
+        # cli/ or research/ reaches this step and does not repeat the base
+        # branch's run; a PR that edits the verifier, the schema, a dependency
+        # pin or this file does not reach it at all: its whole-board sweep is
+        # the compat-sweep job below, in parallel shards (issue #5578, change E).
+        # The flag used to be withheld from every PR that was not data-only, and
+        # the closure sweep used to run here, inline, with the self-tests.
         #
         # --board-base: no gate follows this sweep, so an entry the PR did
         # not change keeps the base branch's structural verdict and only
@@ -732,7 +688,7 @@ jobs:
         env:
           BASE_REF: origin/${{ github.base_ref }}
         run: |
-          uv run --frozen --extra research python verify/verify_all.py --ler-base "$BASE_REF" --circuit-base "$BASE_REF" --board-base "$BASE_REF" --jobs 0 --circuit-jobs 0
+          uv run --frozen --extra research python verify/verify_all.py --root ../submitted --ler-base "$BASE_REF" --circuit-base "$BASE_REF" --board-base "$BASE_REF" --jobs 0 --circuit-jobs 0
       # The circuit record: which entries have passed the circuit tier on
       # main, on which bytes, under which verifier. A run on main has no base
       # branch to lean on, and re-running the tier for every entry on every
@@ -792,7 +748,7 @@ jobs:
             board-memo-
       - name: verify all submissions (push to main, LER scoped to the merge)
         if: github.event_name == 'push' && steps.merge.outputs.ler_stack_changed != 'true'
-        working-directory: submitted
+        working-directory: trusted
         # The merge's diff against the previous head of main. An entry the
         # merge did not touch keeps the rate the PR that introduced it
         # measured; a base that cannot be diffed makes verify_all re-measure
@@ -804,7 +760,7 @@ jobs:
         run: uv run --frozen --extra research python verify/verify_all.py --ler-base ${{ github.event.before }} --circuit-record ../circuit-record/record.json --jobs 0 --circuit-jobs 0
       - name: verify all submissions (LER stack changed, or the weekly run)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && steps.merge.outputs.ler_stack_changed == 'true')
-        working-directory: submitted
+        working-directory: trusted
         # Three kinds of run reach this step, all on main, and all get the
         # circuit record: a push restored it above, and a scheduled or
         # dispatched run finds none, checks everything and writes a new one.
@@ -924,7 +880,7 @@ jobs:
       # dispatch on a branch is the one non-PR run with a diff to gate.
       - name: distance refutation gate (changed submissions only)
         if: github.event_name == 'workflow_dispatch'
-        working-directory: submitted
+        working-directory: trusted
         run: uv run --frozen --extra research python verify/gate_changed.py origin/${{ github.base_ref || 'main' }}
       - name: upload verification receipts
         if: always() && github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true'
@@ -960,18 +916,20 @@ jobs:
   # the weights in run_tests.py first and add a shard here second (the matrix
   # list and SHARDS must agree).
   #
-  # A data-only pull request (every changed file under DATA_SURFACE) skips
-  # the suite, as it did inline: `verify` runs the board-marked tests and the
-  # tests naming a changed entry in its place. The same diff is made here
-  # because a job cannot read another job's step outputs without waiting for
-  # it, and this job runs beside `verify`, not after it. A push to main and
-  # the weekly run always run the whole suite. The job runs the pull
-  # request's own tests on the pull request's own tree, as the inline step
-  # did; the trusted tree judges entries, not tests. verify/test_data_surface.py
-  # and verify/test_workflow_paths.py read this job back.
+  # The self-tests job is the isolated, read-only home of code taken from the
+  # submitted tree: it checks out only submitted (never trusted/), holds only
+  # the workflow's read token, and both the full suite shards and the data-only
+  # board/slug tests run here. A data-only pull request (every changed file
+  # under DATA_SURFACE) skips the full suite for shards 1-3 and runs the cheap
+  # board-marked tests and the tests naming a changed entry on shard 0 instead.
+  # The same diff is made here because a job cannot read another job's step
+  # outputs without waiting for it, and this job runs beside `verify`, not
+  # after it. A push to main and the weekly run always run the whole suite.
+  # verify/test_data_surface.py, verify/test_workflow_paths.py and
+  # verify/test_workflow_trust_boundary.py read this job back.
   self-tests:
     needs: detect
-    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (needs.detect.outputs.data_only != 'true')
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge')
     concurrency:
       group: verify-self-tests-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -983,6 +941,7 @@ jobs:
         shard: [0, 1, 2, 3]
     env:
       SHARDS: "4"
+      GATE_GOLDENS: verify/fixtures/validation_gate/golden
     steps:
       - name: check out submitted tree
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -998,23 +957,50 @@ jobs:
         id: changes
         working-directory: submitted
         # The data-only rule of `verify`'s `detect changed code submissions`,
-        # made again here. A diff that cannot be computed exits non-zero,
-        # which reads as a change outside the data, so the suite runs (fail
-        # closed). $DATA_SURFACE and $outside are unquoted so that they split
-        # into one pathspec per entry.
+        # made again here because this job runs in parallel with `verify`. A
+        # diff that cannot be computed exits non-zero, which reads as a change
+        # outside the data, so the suite runs (fail closed). $DATA_SURFACE and
+        # $outside are unquoted so that they split into one pathspec per entry.
+        # For a data-only PR it also selects the slug-named tests, with the
+        # same rule and shape filter as the verify job's detect step; this job
+        # is isolated from trusted/, so running submitted-tree code is safe.
         run: |
           data_only=false
+          base=origin/${{ github.base_ref }}
           if [ "${{ github.event_name }}" = pull_request ]; then
-            base=origin/${{ github.base_ref }}
             outside=""
             for d in $DATA_SURFACE; do outside="$outside :(exclude)$d"; done
             if ! git diff --quiet "$base"...HEAD -- $DATA_SURFACE && git diff --quiet "$base"...HEAD -- $outside; then
               data_only=true
             fi
           fi
-          echo "data_only=$data_only" >> "$GITHUB_OUTPUT"
+          slug_tests=""
           if [ "$data_only" = true ]; then
-            echo "data-only pull request: the suite is skipped; verify runs the board-marked tests and the tests naming a changed entry" | tee -a "$GITHUB_STEP_SUMMARY"
+            slugs=$(git diff --name-status --diff-filter=AMDRT "$base"...HEAD -- codes circuits certs repro \
+                      | cut -f2- | tr '\t' '\n' \
+                      | sed -n -e 's|^codes/\(.*\)\.json$|\1|p' \
+                               -e 's|^circuits/\([^/]*\)/.*|\1|p' \
+                               -e 's|^certs/\(.*/\)\{0,1\}\([^/]*\)\.json$|\2|p' \
+                               -e 's|^repro/\([^/]*\)\.json$|\1|p' | sort -u)
+            for slug in $slugs; do
+              slug_tests="$slug_tests $(grep -rlFw --include='test_*.py' \
+                            -e "$slug" -e "${slug//-/,}" \
+                            research verify site cli || true)"
+              if [ -f "$GATE_GOLDENS/$slug.json" ]; then
+                slug_tests="$slug_tests verify/test_validation_gate.py"
+              fi
+            done
+            slug_tests=$(printf '%s\n' $slug_tests \
+                           | grep -E '^(research|verify|site|cli)/([A-Za-z0-9_]+/)*test_[A-Za-z0-9_.]+\.py$' \
+                           | sort -u | tr '\n' ' ' | sed 's/ *$//' || true)
+            if [ -n "$slug_tests" ]; then
+              echo "self-tests naming an entry this PR changed: $slug_tests" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          echo "data_only=$data_only" >> "$GITHUB_OUTPUT"
+          echo "slug_tests=$slug_tests" >> "$GITHUB_OUTPUT"
+          if [ "$data_only" = true ]; then
+            echo "data-only pull request: the full suite is skipped; shard 0 runs the board-marked tests and the tests naming a changed entry" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
       - name: fetch the blobs of codes/ history (only shards with history-replaying tests)
         if: steps.changes.outputs.data_only != 'true'
@@ -1045,14 +1031,14 @@ jobs:
       # passes are the baseline and the tests that need the extension skip
       # or shorten without it.
       - name: cache optional refutation accelerator
-        if: steps.changes.outputs.data_only != 'true'
+        if: steps.changes.outputs.data_only != 'true' || matrix.shard == 0
         id: accel
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: submitted/verify/gf2_fast*.so
           key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('submitted/.python-version', 'submitted/verify/gf2_fast.cpp', 'submitted/verify/setup_gf2_fast.py', 'submitted/Makefile') }}
       - name: build optional refutation accelerator
-        if: steps.changes.outputs.data_only != 'true' && steps.accel.outputs.cache-hit != 'true'
+        if: (steps.changes.outputs.data_only != 'true' || matrix.shard == 0) && steps.accel.outputs.cache-hit != 'true'
         working-directory: submitted
         continue-on-error: true
         run: make fast
@@ -1064,9 +1050,29 @@ jobs:
         # and `qldpc submit` would refuse it as stale (issue #9354).
         run: touch verify/gf2_fast*.so
       - name: reconcile derived provenance table (top-up, issue #4023)
-        if: steps.changes.outputs.data_only != 'true'
+        if: steps.changes.outputs.data_only != 'true' || matrix.shard == 0
         working-directory: submitted
         run: python3 research/derive_provenance.py --top-up
+      - name: self-tests that read the committed data as a whole (data-only PRs)
+        if: steps.changes.outputs.data_only == 'true' && matrix.shard == 0
+        working-directory: submitted
+        # A data-only PR cannot change this code: only DATA_SURFACE data
+        # changed. Running it here, in the isolated job with no trusted/ tree
+        # and only contents: read, keeps submitted-tree execution out of the
+        # trusted-verifier job. `-m board` selects the cheap tests that read
+        # the committed board as a set (conftest.py says which).
+        run: uv run --frozen --extra research python run_tests.py -m board --durations=20
+      - name: "self-tests that name an entry this PR changed (issue #2940)"
+        if: steps.changes.outputs.data_only == 'true' && matrix.shard == 0 && steps.changes.outputs.slug_tests != ''
+        working-directory: submitted
+        # The other half for a data-only PR: this tree's own test files that
+        # name a changed slug (or its [[n,k,d]] spelling) and the validation
+        # gate's test when a golden verdict names it (#2901, #2940, #5929).
+        # The list arrives through the environment, never interpolated into
+        # the shell. Runs only in this isolated job.
+        env:
+          SLUG_TESTS: ${{ steps.changes.outputs.slug_tests }}
+        run: uv run --frozen --extra research pytest -q $SLUG_TESTS
       - name: self-tests (one shard of every test_*.py run_tests.py collects)
         if: steps.changes.outputs.data_only != 'true'
         working-directory: submitted
