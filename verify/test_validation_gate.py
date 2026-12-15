@@ -5,6 +5,7 @@ the wrong reason, or changes a committed verdict fails here, and the re-pin
 command refuses to run until it passes (issue #4030).
 """
 
+import copy
 import json
 import os
 import sys
@@ -105,6 +106,97 @@ def test_changed_bytes_with_a_changed_verdict_fail(one_reproduction):
     row = only_row()
     assert not row["ok"] and row["status"] == "entry_changed", row
     assert "rule out the verifier" in row["detail"]
+
+
+def _with_gate_claims(doc, gates):
+    """Add valid Steane transversal-gate claims to a reproduction document."""
+    doc = copy.deepcopy(doc)
+    doc["schema_version"] = "0.2"
+    d = doc["distance"]["d"]
+    if "circuit" not in doc:
+        doc["circuit"] = {
+            "d_circ": {
+                side: {"value": d, "confidence": "upper_bound", "witness": list(range(d))} for side in ("X", "Z")
+            },
+            "rounds": d,
+            "stim_version": "1.16.0",
+            "logicals": {"X": [list(range(7))], "Z": [list(range(7))]},
+            "gates": [],
+        }
+    doc["circuit"]["gates"] = list(doc["circuit"].get("gates") or []) + copy.deepcopy(gates)
+    return doc
+
+
+STEANE_H = {"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}
+STEANE_S = {"gate": "S", "logical_action": {"X0": ["X0", "Z0"]}}
+
+
+def test_adding_verified_gate_claims_does_not_require_a_golden_refresh(one_reproduction):
+    doc = json.loads(one_reproduction.read_text(encoding="utf-8"))
+    one_reproduction.write_text(json.dumps(_with_gate_claims(doc, [STEANE_H]), indent=1), encoding="utf-8")
+    row = only_row()
+    assert row["ok"] and row["status"] == "match_entry_changed", row
+    assert "verified transversal-gate" in row["detail"]
+    assert "unpinned" in row["detail"]
+
+
+def test_adding_gate_claims_after_an_existing_gate_keeps_the_old_checks(one_reproduction):
+    doc = json.loads(one_reproduction.read_text(encoding="utf-8"))
+    doc = _with_gate_claims(doc, [STEANE_H])
+    one_reproduction.write_text(json.dumps(doc, indent=1), encoding="utf-8")
+    assert G.run_reproductions(update=True) == [{"slug": "s-1-3", "status": "recorded", "ok": True}]
+    doc = _with_gate_claims(doc, [STEANE_S])
+    one_reproduction.write_text(json.dumps(doc, indent=1), encoding="utf-8")
+    row = only_row()
+    assert row["ok"] and row["status"] == "match_entry_changed", row
+
+
+def test_gate_only_addition_handles_checks_recorded_after_the_gate_step():
+    old = {
+        "ok": True,
+        "fingerprint": "same",
+        "checks": [
+            {"check": "schema_valid", "ok": True, "detail": ""},
+            {"check": "gate_0_preserves_stabilizers", "ok": True, "detail": "H"},
+            {"check": "benchmark_qubit_totals", "ok": True, "detail": ""},
+        ],
+        "computed": {
+            "transversal_gates": [{"gate": "H", "verified": True}],
+            "benchmark": {"beats_baseline": True},
+        },
+    }
+    new = copy.deepcopy(old)
+    new["checks"].insert(2, {"check": "gate_1_preserves_stabilizers", "ok": True, "detail": "S"})
+    new["computed"]["transversal_gates"].append({"gate": "S", "verified": True})
+    assert G._gate_only_addition(old, new)
+    changed_old = copy.deepcopy(new)
+    changed_old["checks"][3]["detail"] = "changed"
+    assert not G._gate_only_addition(old, changed_old)
+    extra_nongate = copy.deepcopy(new)
+    extra_nongate["checks"].append({"check": "benchmark_extra", "ok": True, "detail": ""})
+    assert not G._gate_only_addition(old, extra_nongate)
+
+
+def test_an_invalid_added_gate_claim_is_not_excused(one_reproduction):
+    doc = json.loads(one_reproduction.read_text(encoding="utf-8"))
+    bad = {"gate": "H", "logical_action": {"X0": ["X0"], "Z0": ["Z0"]}}
+    one_reproduction.write_text(json.dumps(_with_gate_claims(doc, [bad]), indent=1), encoding="utf-8")
+    row = only_row()
+    assert not row["ok"] and row["status"] == "entry_changed", row
+
+
+def test_gate_checks_added_by_a_verifier_change_on_same_bytes_are_drift(one_reproduction, monkeypatch):
+    real = G.V.verify
+
+    def changed(doc, **kw):
+        rep = real(doc, **kw)
+        rep["checks"].append({"check": "gate_0_preserves_stabilizers", "ok": True, "detail": "added by verifier"})
+        rep["computed"]["transversal_gates"] = [{"gate": "H", "verified": True}]
+        return rep
+
+    monkeypatch.setattr(G.V, "verify", changed)
+    row = only_row()
+    assert not row["ok"] and row["status"] == "drift", row
 
 
 def test_a_changed_verdict_on_the_recorded_bytes_is_drift(one_reproduction, monkeypatch):
