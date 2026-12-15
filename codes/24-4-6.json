@@ -1,0 +1,139 @@
+{
+ "schema_version": "0.4",
+ "name": "[[24,4,6]]",
+ "code_type": "stabilizer",
+ "n": 24,
+ "k": 4,
+ "checks": {
+  "S": [
+   {
+    "X": [0, 1, 4, 21],
+    "Z": [3, 4, 7, 18, 21, 22]
+   },
+   {
+    "X": [0, 1, 5, 20],
+    "Z": [2, 5, 6, 19, 20, 23]
+   },
+   {
+    "X": [2, 3, 6, 23],
+    "Z": [0, 5, 6, 9, 20, 23]
+   },
+   {
+    "X": [2, 3, 7, 22],
+    "Z": [1, 4, 7, 8, 21, 22]
+   },
+   {
+    "X": [1, 4, 5, 8],
+    "Z": [1, 2, 7, 8, 11, 22]
+   },
+   {
+    "X": [0, 4, 5, 9],
+    "Z": [0, 3, 6, 9, 10, 23]
+   },
+   {
+    "X": [3, 6, 7, 10],
+    "Z": [0, 3, 4, 9, 10, 13]
+   },
+   {
+    "X": [2, 6, 7, 11],
+    "Z": [1, 2, 5, 8, 11, 12]
+   },
+   {
+    "X": [5, 8, 9, 12],
+    "Z": [2, 5, 6, 11, 12, 15]
+   },
+   {
+    "X": [4, 8, 9, 13],
+    "Z": [3, 4, 7, 10, 13, 14]
+   },
+   {
+    "X": [7, 10, 11, 14],
+    "Z": [4, 7, 8, 13, 14, 17]
+   },
+   {
+    "X": [6, 10, 11, 15],
+    "Z": [5, 6, 9, 12, 15, 16]
+   },
+   {
+    "X": [9, 12, 13, 16],
+    "Z": [6, 9, 10, 15, 16, 19]
+   },
+   {
+    "X": [8, 12, 13, 17],
+    "Z": [7, 8, 11, 14, 17, 18]
+   },
+   {
+    "X": [11, 14, 15, 18],
+    "Z": [8, 11, 12, 17, 18, 21]
+   },
+   {
+    "X": [10, 14, 15, 19],
+    "Z": [9, 10, 13, 16, 19, 20]
+   },
+   {
+    "X": [13, 16, 17, 20],
+    "Z": [10, 13, 14, 19, 20, 23]
+   },
+   {
+    "X": [12, 16, 17, 21],
+    "Z": [11, 12, 15, 18, 21, 22]
+   },
+   {
+    "X": [15, 18, 19, 22],
+    "Z": [1, 12, 15, 16, 21, 22]
+   },
+   {
+    "X": [14, 18, 19, 23],
+    "Z": [0, 13, 14, 17, 20, 23]
+   },
+   {
+    "X": [0, 17, 20, 21],
+    "Z": [0, 3, 14, 17, 18, 23]
+   },
+   {
+    "X": [1, 16, 20, 21],
+    "Z": [1, 2, 15, 16, 19, 22]
+   },
+   {
+    "X": [2, 19, 22, 23],
+    "Z": [1, 2, 5, 16, 19, 20]
+   },
+   {
+    "X": [3, 18, 22, 23],
+    "Z": [0, 3, 4, 17, 18, 21]
+   }
+  ]
+ },
+ "distance": {
+  "d": 6,
+  "P": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [],
+    "Z": [0, 1, 8, 9, 16, 17]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@DennisWayo"
+    ],
+    "date": "2026-12-15",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@DennisWayo"
+  ],
+  "construction": "One-block bivariate group-algebra stabilizer code on G = Z_12 x Z_2 (n = 24, one qubit per group element, index x*2+y): generator X^a Z^b (Y where a and b overlap, up to phase) and all 24 of its translates, a = 1 + y + x^2 + x^10y, b = xy + x^2 + x^3y + x^9 + x^10y + x^11 in F_2[G]; both supports are symmetric under the same reflection, a = y a* and b = y b* (g* is inversion g -> g^-1), a reflection centred between group elements, so a b* + b a* = 0 and all generators commute; k = n - rank[M_a | M_b] = 4; max check weight |supp a U supp b| = 8",
+  "origin": "submission",
+  "date": "2026-12-15",
+  "model": "Claude Opus 5.5",
+  "harness": "Claude Code agent harness"
+ },
+ "family": "other"
+}
