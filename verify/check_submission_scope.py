@@ -48,6 +48,9 @@ CRITICAL_FILES = {
     "pyproject.toml",
     "uv.lock",
     "run_tests.py",  # executes the self-tests CI relies on
+    # Executed by pr-diagnosis.yml (issue #9011) with a write token on
+    # untrusted receipts/logs; its sanitization is part of the trust boundary.
+    "cli/diagnose_pr_failure.py",
 }
 # Everything a submission PR may carry: the entry, its circuit tier, its note or
 # fieldnote, its repro manifest, its certificate. docs/ is rebuilt by site.yml,

@@ -141,7 +141,7 @@ def main():
     real_board = V._board_entries
     w6 = max(int(HX.sum(axis=1).max()), int(HZ.sum(axis=1).max()))
 
-    def peer(k_peer, d_peer):
+    def peer(k_peer, d_peer, depth=None):
         return {
             "name": f"peer-{k_peer}-{d_peer}.json",
             "n": n,
@@ -152,6 +152,7 @@ def main():
             "weight_class": "weight-6",
             "w": w6,
             "locality_class": "unrestricted",
+            "search_depth": depth,
         }
 
     try:
@@ -201,6 +202,55 @@ def main():
         novp = vdp["gates"]["novelty"]
         check("a d = 1 placeholder is not a d-only peer", novp["d_only_peers"] == [])
         check("so a gain over it alone is not d-only", novp["d_only_gain"] is False)
+
+        # 7. search-depth comparison (issues #8400, #8884): the candidate's
+        # witnesses survived the fixture's 4,000 trials, so a peer recording
+        # 4,000,000 searched a thousand times deeper.
+        V._board_entries = lambda: [peer(3, 6, 4_000_000)]  # ties d, wins on k
+        vdt = V.validate_candidate(good, seed=SEED, refute=False)
+        novt = vdt["gates"]["novelty"]
+        check(
+            "a tie on d with a gain elsewhere carries the depth comparison",
+            novt.get("search_depth", {}).get("candidate_samples") == 4000
+            and novt["search_depth"]["peers"] == [{"entry": "peer-3-6", "survived_samples": 4_000_000, "d": 6}]
+            and novt["search_depth"]["peers_without_depth"] == 0,
+        )
+        check(
+            "the shallow claim is labelled",
+            novt["search_depth"]["shallow_relative_to_peer"]
+            and any("shallow relative to peer" in x for x in vdt["labels"]),
+        )
+        check("still passes (the comparison is a flag, not a refusal)", vdt["passed"])
+
+        V._board_entries = lambda: [peer(3, 5, 4_000_000)]  # exceeds d and wins on k
+        vdx = V.validate_candidate(good, seed=SEED, refute=False)
+        novx = vdx["gates"]["novelty"]
+        check(
+            "an exceeded d with a gain elsewhere is compared too (point 1)",
+            novx.get("search_depth", {}).get("peers") == [{"entry": "peer-3-5", "survived_samples": 4_000_000, "d": 5}]
+            and novx["search_depth"]["shallow_relative_to_peer"],
+        )
+
+        V._board_entries = lambda: [peer(4, 5, 4_000_000)]  # wins on d alone
+        vdo = V.validate_candidate(good, seed=SEED, refute=False)
+        check(
+            "a d-only gain carries no depth comparison (it owes the audit)",
+            "search_depth" not in vdo["gates"]["novelty"],
+        )
+
+        V._board_entries = lambda: [peer(3, 6)]  # ties d, wins on k, records no depth
+        vdn = V.validate_candidate(good, seed=SEED, refute=False)
+        novn = vdn["gates"]["novelty"]
+        check(
+            "peers recording no depth still produce the block, counted (point 3)",
+            novn.get("search_depth", {}).get("peers") == []
+            and novn["search_depth"]["peers_without_depth"] == 1
+            and not novn["search_depth"]["shallow_relative_to_peer"],
+        )
+        check(
+            "and nothing is labelled shallow when nothing was compared",
+            not any("shallow relative to peer" in x for x in vdn["labels"]),
+        )
 
         V._board_entries = lambda: [peer(4, 9)]  # board entry dominates
         vd3 = V.validate_candidate(good, seed=SEED, refute=False)

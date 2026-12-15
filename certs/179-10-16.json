@@ -1,0 +1,21 @@
+{
+  "name": "[[179,10,16]] X-shortening of a folded coset lifted product",
+  "d": 16,
+  "d_lower": 16,
+  "d_exact": true,
+  "solver": "QEDist mixed-Pauli exhaustive search dd6a78c85ea3f3bf9f79601f990e2f3371fbbdc0",
+  "sides": {
+    "P": {
+      "value": 16,
+      "exact": true,
+      "proved_min": 16,
+      "status": "UNSAT",
+      "note": "All 537 roots excluded through 15 occupied sites with a checked weight-16 physical Pauli logical."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "236ac8c8c88488fc3412024880a9db0baa641491eb120b74de92a96cf1d71b92",
+    "note": "Solver-level exact lower bound: all 60 QEDist shards excluded 537 roots through weight 15; independently confirmed by parent-root exclusion on the 180-qubit fold and a 75,940,978-step drat-trim refutation."
+  }
+}

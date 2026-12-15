@@ -149,6 +149,25 @@ def _slug(text):
     return "".join(keep).strip("-") or "run"
 
 
+def stable_seed(name):
+    """A process-stable integer seed derived from a run parameter's name.
+
+    ``hash(str)`` is salted per process (PYTHONHASHSEED, on by default), so a
+    sweep that seeds its RNGs with ``abs(hash(name))`` draws a different
+    candidate set on every rerun of the same command: two passes over one
+    campaign silently enumerate different points, and their rows, journals and
+    summaries do not compose (seen in a layer-code campaign whose two passes
+    ranked different point sets, so pass two had to copy pass one's
+    enumeration loop to re-rank consistently). This returns a nonnegative
+    31-bit seed from the name's sha256, identical across processes, machines
+    and Python versions. Use it for any seed derived from a label::
+
+        rng = np.random.default_rng(coordination.stable_seed(f"{base}-{order}-{s}"))
+    """
+    digest = hashlib.sha256(str(name).encode("utf-8")).digest()
+    return int.from_bytes(digest[:4], "big") >> 1
+
+
 def session_id():
     """Identify the session a claim belongs to: a shell, not a process.
 

@@ -34,6 +34,7 @@ _ROOT = os.path.dirname(_HERE)
 TRUSTED = (
     # CI orchestration: selects the trusted checkout, commands, and arguments.
     ".github/workflows/pr-checks.yml",
+    ".github/workflows/pr-diagnosis.yml",
     ".github/workflows/proof-replay.yml",
     ".github/workflows/refute-weekly.yml",
     ".github/workflows/verify.yml",
@@ -66,6 +67,7 @@ TRUSTED = (
     "verify/heuristic_distance.py",
     "verify/ler_tools.py",
     "verify/ler_verify.py",
+    "verify/pr_diagnosis_comment.py",
     "verify/qldpc_verify.py",
     "verify/recapture.py",
     "verify/replay_proofs.py",

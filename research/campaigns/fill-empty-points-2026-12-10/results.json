@@ -1,0 +1,58 @@
+{
+ "campaign": "fill-empty-points-2026-12-10",
+ "board_states": {
+  "inventory": "1f3fa1d6d",
+  "filing": "587ca5891"
+ },
+ "inventory": {
+  "empty_points": 132,
+  "vacuous": 6,
+  "singleton_feasible": 126,
+  "route_bar_split": {
+   "no_w4_d2_dominator": 92,
+   "d2_dominated": 34
+  }
+ },
+ "searches": [
+  {
+   "method": "code-calculus transforms (planner chains + targeted frontier search, dev v0.3.3)",
+   "candidates_screened": 3214,
+   "staged": 0,
+   "verdict": "not_run",
+   "note": "reached six points at exact (n,k); all children d=1 or over the weight cap"
+  },
+  {
+   "method": "bespoke coupled parity-glue (bespoke_fill.py)",
+   "verdict": "passed",
+   "note": "49 group-connected board-advancing constructions staged"
+  }
+ ],
+ "filings": {
+  "waves": [
+   "spine 12",
+   "sibling-dominated 11 (sequenced before their dominators merged)",
+   "remaining 22 of the 26-point mutually non-dominating list"
+  ],
+  "merged_at_write_time": 7,
+  "pr_model": "GLM-5.3-Flash",
+  "pr_harness": "opencode",
+  "trials_per_side": 8000
+ },
+ "impossibility": {
+  "vacuous": 6,
+  "parity_odd_k_minus_2": 4,
+  "route_blocked_open": 11
+ },
+ "negative_results": [
+  "calculus 1-4-step transforms cannot reach the empty points",
+  "connected generator graph does not imply a non-split stabilizer group"
+ ],
+ "artifacts": [
+  "bespoke_fill.py",
+  "stage_from_attempts.py",
+  "gate_staged.py",
+  "file_spine.sh",
+  "file26.sh"
+ ],
+ "compact_note": "raw attempts (~5 MB) and logs stay in local gitignored staging"
+}

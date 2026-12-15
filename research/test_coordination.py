@@ -187,6 +187,23 @@ def test_two_runs_stage_into_separate_directories(tmp_path):
 # -- content addressing ---------------------------------------------------
 
 
+def test_a_stable_seed_does_not_follow_the_process():
+    """hash(str) is salted per process; stable_seed is not (campaign retro).
+
+    Two processes computing abs(hash(label)) for the same label disagree, which
+    silently turns one deterministic rerun into two different sweeps. The
+    sha256-derived seed must be identical within a process, and its value must
+    not come from the salted builtin hash.
+    """
+    a = C.stable_seed("layer-codes/base-N6/2")
+    b = C.stable_seed("layer-codes/base-N6/2")
+    assert a == b
+    assert 0 <= a < 2 ** 31
+    assert C.stable_seed("layer-codes/base-N6/3") != a
+    # not the salted builtin hash, which varies across processes
+    assert a != abs(hash("layer-codes/base-N6/2"))
+
+
 def test_the_digest_ignores_who_packaged_a_candidate():
     """Two sessions that find the same code must land on one cache entry."""
     a = candidate()

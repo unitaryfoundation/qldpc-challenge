@@ -1357,38 +1357,38 @@
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     42667,
-     42671,
-     42692,
-     42703,
-     42710,
-     42735,
-     42757
+     38455,
+     38459,
+     38480,
+     38491,
+     38498,
+     38523,
+     38545
     ]
    },
    "Z": {
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     2098,
-     2104,
-     9848,
-     11021,
-     11025,
-     11031,
-     11061
+     38483,
+     38484,
+     38487,
+     38488,
+     38522,
+     38528,
+     38545
     ]
    }
   },
   "rounds": 7,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=3 per check, 7 data CX slots per round, X-check term slots [6, 3, 5, 4, 2, 1], Z-check term slots [0, 3, 2, 1, 5, 4] over terms A_0..A_1, B_0..B_3); verified against stim 1.16.0 and RIS DEM search (seed 0xC18C) at full gate budget",
+  "notes": "Shared SAT-scheduled bell-rung-2f-opt(S=6,P=9) extraction circuit identical in memory_x.stim and memory_z.stim (9 layers/round, 65 total layers over 7 rounds, 540 qubits; replaces 17 layers/round, 540 qubits at d_circ=7/7); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-11-11",
-   "method": "Johnson-coil flagged interleaved two-block extraction (max_flags=3 per check, 7 data CX slots per round, X-check term slots [6, 3, 5, 4, 2, 1], Z-check term slots [0, 3, 2, 1, 5, 4] over terms A_0..A_1, B_0..B_3)"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }

@@ -1,0 +1,16 @@
+{
+  "id": "fill-empty-points-2026-12-10",
+  "objective": "Probe whether the CSS board's empty (n, k) frontier points (coordinates whose only codes have d = 1, issue candidate: 132 points at 16de22995) can be filled with board-advancing d >= 2 codes. For each point the board fixes the lightest d at which a filler would not be dominated; construct candidates at or above that bar, stage gate-passing survivors, and report which points are fillable, which are dominated on arrival, and which are vacuous.",
+  "constraints": {
+    "budget": "one session, CPU only, accelerator backend",
+    "staging": "research/candidates/ via coordination.staging_dir(); no writes to codes/, no commits, no PRs",
+    "gate": "research/kit/coordination.py gate on every staged survivor; trial ladder included",
+    "board_state": "origin/main 16de22995 (132 d=1-only CSS points; 126 Singleton-feasible; 92 without a w<=4 d>=2 dominator)"
+  },
+  "methods": [
+    "dominance/reachability analysis from the board itself (min w per region, min d bar per (n,k,w))",
+    "code-calculus transforms (A-PULLBACK, A-PUSHOUT, E-GLUE, C-DELETE-CHECK) seeded from board parents near each target point",
+    "bespoke parity-glue CSS constructions for points the calculus cannot reach"
+  ],
+  "stopping": "every feasible point classified: filled (staged survivor), dominated-on-arrival, vacuous, or open"
+}

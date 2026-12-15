@@ -1827,46 +1827,46 @@
  },
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 9,
-    "confidence": "upper_bound",
-    "witness": [
-     103935,
-     103937,
-     103947,
-     103948,
-     104047,
-     104048,
-     104051,
-     104063,
-     104094
-    ]
-   },
    "X": {
     "value": 9,
     "confidence": "upper_bound",
     "witness": [
-     103955,
-     103960,
-     103988,
-     103991,
-     104020,
-     104024,
-     104048,
-     104050,
-     104054
+     91943,
+     91948,
+     91976,
+     91979,
+     92008,
+     92012,
+     92036,
+     92038,
+     92042
+    ]
+   },
+   "Z": {
+    "value": 9,
+    "confidence": "upper_bound",
+    "witness": [
+     91923,
+     91925,
+     91935,
+     91936,
+     92035,
+     92036,
+     92039,
+     92051,
+     92082
     ]
    }
   },
   "rounds": 9,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 1-flag flags on disjoint qubits in both memory_x.stim and memory_z.stim (10 CX layers, 12 layers/round, 546 qubits total (182 data, 91 X-ancilla, 91 Z-ancilla, 91 X-flag, 91 Z-flag); raises d_circ from 8/8 to 9/9); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared 2bga-0flag(S=8,P=10) extraction circuit identical in memory_x.stim and memory_z.stim (10 layers/round, 92 total layers over 9 rounds, 364 qubits; replaces 12 layers/round, 546 qubits at d_circ=9/9); full X and Z stabilizer difference detectors (0 flag qubits).",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-08",
-   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-10",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",

@@ -1,0 +1,119 @@
+{
+ "schema_version": "0.2",
+ "name": "[[155,93,2]]",
+ "code_type": "CSS",
+ "n": 155,
+ "k": 93,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 4, 5, 6, 7],
+   [8, 9, 10, 11, 12, 13, 14, 15],
+   [16, 17, 18, 19, 20, 21, 22, 23],
+   [24, 25, 26, 27, 28, 29, 30, 31],
+   [32, 33, 34, 35, 36, 37, 38, 39],
+   [40, 41, 42, 43, 44, 45, 46, 47],
+   [48, 49, 50, 51, 52, 53],
+   [54, 55, 56, 57, 58, 59, 60, 61],
+   [62, 63, 64, 65, 66, 67, 68],
+   [69, 70, 71, 72, 73, 74, 75, 76],
+   [77, 78, 79, 80, 81, 82],
+   [83, 84, 85, 86, 87, 88, 89, 90],
+   [91, 92, 93, 94, 95, 96, 97, 98],
+   [99, 100, 101, 102, 103, 104, 105, 106],
+   [107, 108, 109, 110, 111, 112, 113, 114],
+   [115, 116, 117, 118, 119, 120, 121, 122],
+   [123, 124, 125, 126, 127, 128, 129, 130],
+   [131, 132, 133, 134, 135, 136, 137, 138],
+   [139, 140, 141, 142, 143, 144, 145, 146],
+   [147, 148, 149, 150, 151, 152, 153, 154]
+  ],
+  "Z": [
+   [16, 17, 18, 19, 20, 23, 140, 145],
+   [77, 82, 141, 143, 145, 146],
+   [17, 19, 92, 93, 94, 95, 97, 98],
+   [40, 41, 42, 43, 46, 47, 140, 143],
+   [92, 97, 123, 124, 125, 127, 128, 130],
+   [16, 23, 50, 53],
+   [69, 71, 72, 74, 75, 76, 139, 142],
+   [77, 79, 116, 117, 118, 119, 120, 122],
+   [41, 45, 62, 63, 64, 65, 67, 68],
+   [24, 25, 26, 27, 29, 31, 125, 126],
+   [33, 34, 36, 37, 38, 39, 117, 120],
+   [100, 101, 102, 103, 104, 106, 140, 144],
+   [32, 36, 108, 109, 111, 112, 113, 114],
+   [55, 56, 57, 58, 60, 61, 117, 118],
+   [10, 11, 12, 13, 14, 15, 139, 141],
+   [43, 47, 84, 85, 86, 87, 89, 90],
+   [111, 113, 131, 132, 135, 136, 137, 138],
+   [22, 23, 147, 148, 150, 151, 152, 154],
+   [0, 2, 3, 4, 5, 7, 58, 61],
+   [1, 6],
+   [8, 9],
+   [19, 21],
+   [28, 30],
+   [34, 35],
+   [44, 45],
+   [49, 52],
+   [48, 51],
+   [54, 59],
+   [63, 66],
+   [70, 73],
+   [80, 81],
+   [77, 78],
+   [83, 88],
+   [91, 96],
+   [99, 105],
+   [107, 110],
+   [115, 121],
+   [128, 129],
+   [133, 134],
+   [149, 153],
+   [62, 66],
+   [49, 51]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 2],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-14",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-14",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [1]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Coupled parity-glue CSS construction searched for an empty (n, w) board point: 20 X checks that are unions of whole blocks (chain of block-pair rows plus block rows, row weight <= 8), 42 independent even-per-block Z checks (row weight <= 8, including cross-block rows so the Tanner graph is connected), both sides covering every qubit, so no weight-1 logical exists and d >= 2; the lightest logical on each side was measured exactly at weight 2 (exhaustive through weight 3). No layout is shipped, so the code competes in the unrestricted cells. Target point (n=155, w=8) was empty (d=1 only) in the unrestricted site cells at board state 458687732.",
+  "origin": "submission",
+  "date": "2026-12-14",
+  "model": "Muse Ember 1.1",
+  "harness": "OpenCode"
+ },
+ "family": "other"
+}

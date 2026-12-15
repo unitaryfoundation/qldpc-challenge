@@ -1016,36 +1016,39 @@
  "circuit": {
   "d_circ": {
    "X": {
+    "value": 6,
     "confidence": "upper_bound",
-    "value": 5,
     "witness": [
-     3917,
-     3969,
-     3995,
-     4000,
-     4078
+     64167,
+     64169,
+     64173,
+     64174,
+     64178,
+     64192
     ]
    },
    "Z": {
+    "value": 6,
     "confidence": "upper_bound",
-    "value": 4,
     "witness": [
-     67,
-     2073,
-     3826,
-     7514
+     64183,
+     64186,
+     64190,
+     64193,
+     64198,
+     64205
     ]
    }
   },
-  "notes": "Johnson-coil + 4 span flags sequential extraction (max_flags=11 per check, 24 X + 24 Z edge-colored data CX layers per round, coloring candidate 1); found by research/kit/circuit_search.py (seed 0, 15 s per basis) over the committed schedule of 42-16-6",
   "rounds": 6,
   "stim_version": "1.16.0",
+  "notes": "Shared 2bga-belluncomp-10f-opt(S=23,P=27) extraction circuit identical in memory_x.stim and memory_z.stim (27 layers/round, 164 total layers over 6 rounds, 546 qubits; raises d_circ from 5/4 to full 6/6, replacing 122 layers/round, 714 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-12-11",
+   "method": "Shared fault-tolerant Bell-rung / uncomputed GHZ / SAT circuit-distance upgrade, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",

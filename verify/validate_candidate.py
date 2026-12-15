@@ -99,6 +99,9 @@ def _board_entries():
                     "weight_class": comp.get("weight_class"),
                     "w": comp.get("max_check_weight"),
                     "locality_class": comp.get("locality_class"),
+                    # carried so the novelty depth comparison never re-opens
+                    # this entry's file (issue #8884, point 4)
+                    "search_depth": search_depth(doc),
                 }
             )
         except Exception:
@@ -106,53 +109,100 @@ def _board_entries():
     return out
 
 
-# A claim searched this many times more shallowly than a peer it ties on d is flagged.
+# A claim searched this many times more shallowly than a peer it beats on an
+# axis other than d alone is flagged (issues #8400, #8884).
 DEPTH_FACTOR = 10
 
 
 def search_depth(doc):
     """Return the samples the witness search behind ``doc``'s distance survived, or None.
 
-    The least ``survived_samples`` over the sides whose value is d; None when
-    any of them records none.
+    The least ``survived_samples`` over every side the distance block carries
+    (X and Z, or the one P side); None when there is no side or any side
+    records none. A claim of d rests on the search on every side not having
+    found anything lighter than that side's value, so the side whose
+    witness is heaviest still bounds the claim (issue #8884, point 2).
     """
-    dist = doc["distance"]
-    depths = [
-        (dist[s].get("witness_provenance") or {}).get("survived_samples")
-        for s in ("X", "Z", "P")
-        if isinstance(dist.get(s), dict) and dist[s].get("value") == dist["d"]
-    ]
-    return min(depths) if depths and all(isinstance(x, int) for x in depths) else None
-
-
-def depth_comparison(doc, peers, candidate_depth=None):
-    """Set a claim's search depth beside that of the entries it ties on d (issue #8400).
-
-    ``peers`` is ``[(name, document)]``: entries the candidate beats on another
-    axis while claiming the same d. Peers with no recorded depth are left out;
-    None when none is left. A flag for the reviewer, never a refusal. Sample
-    counts of different tools are not equivalent, so read it as an order of
-    magnitude.
-    """
-    rows = [(name, search_depth(peer)) for name, peer in peers]
-    rows = sorted((r for r in rows if r[1] is not None), key=lambda r: -r[1])
-    if not rows:
+    dist = (doc or {}).get("distance") or {}
+    depths = []
+    for side in ("X", "Z", "P"):
+        block = dist.get(side)
+        if isinstance(block, dict):
+            wp = block.get("witness_provenance") or {}
+            depths.append(wp.get("survived_samples") if isinstance(wp, dict) else None)
+    if not depths or any(not isinstance(x, int) or isinstance(x, bool) for x in depths):
         return None
-    mine = search_depth(doc) if candidate_depth is None else candidate_depth
+    return min(depths)
+
+
+def depth_peer_rows(beaten):
+    """Return ``(slug, search_depth, d)`` rows for the entries a depth comparison covers.
+
+    ``beaten`` is ``[(entry, gains)]`` or ``[(entry, gains, description)]``:
+    the entries the candidate dominates and the axes it strictly beats each
+    on, as the novelty block computes them. An entry is covered when the
+    candidate beats it on something other than d alone -- a tie on d with a
+    gain elsewhere, or an exceeded d with a gain elsewhere (issue #8884,
+    point 1). A d-only gain already owes the matched-depth peer audit, and a
+    d = 1 entry is a placeholder, so neither is covered here. The entry
+    carries its ``search_depth`` (``_board_entries`` computes it from the
+    parsed document) and is named by slug, as ``qldpc submit`` names it.
+    """
+    rows = []
+    for entry, gains, *_ in beaten:
+        if gains == ["d"] or entry.get("d", 0) <= 1:
+            continue
+        name = str(entry.get("slug") or entry.get("name") or "")
+        if name.endswith(".json"):
+            name = name[: -len(".json")]
+        rows.append((name, entry.get("search_depth"), entry.get("d")))
+    return rows
+
+
+def depth_comparison(candidate_depth, peers):
+    """Set a claim's search depth beside that of the peers it beats (issues #8400, #8884).
+
+    ``candidate_depth`` is the claim's own ``search_depth`` -- the one rule
+    both the gate record and ``qldpc submit`` read, with no fallback to a
+    run's trial budget (point 4). ``peers`` is ``depth_peer_rows``' output.
+    None when there are no peers to compare with; a block with an empty peer
+    list and ``peers_without_depth`` counting the peers left out when none of
+    them records a depth, so "nothing was compared" is distinguishable from
+    "no such peer" (point 3). A flag for the reviewer, never a refusal.
+    Sample counts of different tools are not equivalent, so read it as an
+    order of magnitude.
+    """
+    peers = list(peers)
+    if not peers:
+        return None
+    with_depth = sorted((r for r in peers if r[1] is not None), key=lambda r: -r[1])
     return {
-        "candidate_samples": mine,
-        "peers": [{"entry": name, "survived_samples": depth} for name, depth in rows[:3]],
+        "candidate_samples": candidate_depth,
+        "peers": [{"entry": name, "survived_samples": depth, "d": peer_d} for name, depth, peer_d in with_depth[:3]],
+        "peers_without_depth": len(peers) - len(with_depth),
         "factor": DEPTH_FACTOR,
-        "shallow_relative_to_peer": mine is None or rows[0][1] > DEPTH_FACTOR * mine,
+        "shallow_relative_to_peer": bool(with_depth)
+        and (candidate_depth is None or with_depth[0][1] > DEPTH_FACTOR * candidate_depth),
     }
 
 
 def depth_sentence(comparison):
     """Return the one-line reading of a depth_comparison result."""
     mine = comparison["candidate_samples"]
-    peers = ", ".join(f"{p['entry']} {p['survived_samples']:,}" for p in comparison["peers"])
+    without = comparison.get("peers_without_depth", 0)
     claim = "has no recorded depth" if mine is None else f"{mine:,} samples"
-    line = f"search depth at the tied d: this claim {claim}; peers (samples survived): {peers}"
+    if not comparison["peers"]:
+        return (
+            f"search depth beside dominated peers: this claim {claim}; "
+            f"no peer records a depth ({without} peer(s) left out), so nothing was compared"
+        )
+    peers = ", ".join(
+        f"{p['entry']}" + (f" (d={p['d']})" if p.get("d") is not None else "") + f" {p['survived_samples']:,}"
+        for p in comparison["peers"]
+    )
+    line = f"search depth beside dominated peers: this claim {claim}; peers (samples survived): {peers}"
+    if without:
+        line += f"; {without} peer(s) record no depth and are left out"
     if comparison["shallow_relative_to_peer"]:
         line += f" -- shallow relative to peer (more than {comparison['factor']}x); search deeper before relying on d"
     return line
@@ -367,12 +417,10 @@ def validate_candidate(doc, *, seed=None, refute=True):
     }
     comparison = None
     if board_advancing and d > 1:
-        tied = []
-        for b, _gains, _desc in dominated:
-            if b["d"] == d:
-                with open(os.path.join(_CODES, b["name"]), encoding="utf-8") as f:
-                    tied.append((b["name"], json.load(f)))
-        comparison = depth_comparison(doc, tied)
+        # every dominated peer beaten on more than d alone, at an equal or a
+        # lower d (issue #8884, point 1); depths ride on the board entries
+        # _board_entries already parsed, so no peer file is re-opened here
+        comparison = depth_comparison(search_depth(doc), depth_peer_rows(dominated))
     if comparison:
         g["novelty"]["search_depth"] = comparison
         if comparison["shallow_relative_to_peer"]:

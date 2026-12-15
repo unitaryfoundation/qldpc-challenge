@@ -180,6 +180,8 @@ def test_written_file_is_named_as_the_exclusion(monkeypatch, tmp_path):
             "--authors",
             "@me",
             "--no-circuit",
+            "--family",
+            "other",
             "--trials",
             "50",
             "--fast-trials",

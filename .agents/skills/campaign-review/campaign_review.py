@@ -6,10 +6,18 @@ Standard library only, so any harness (or a person) can run it with python3.
     campaign_review.py start <id>     mark a campaign as owing a review
     campaign_review.py close <id>     record that the run ended, print the reviewer brief
     campaign_review.py brief <id>     print the reviewer brief again
+    campaign_review.py audit <id>     check the summary against the campaign folder and the board
     campaign_review.py check [<id>]   fail if a finished campaign has no valid RETRO.md
 
 Only campaigns marked by ``start`` are tracked; older campaigns are left alone.
 This script judges the shape of a retrospective, never whether it is right.
+
+``close`` and ``audit`` also check the close-out itself (issues #10055 and
+#10057). They refuse a summary that cites artifacts the folder does not hold or
+a progress log with nothing in it, whose counts do not add up, whose status and
+budget disagree, or that names a board snapshot other than the one the run read.
+These are facts a script can check. Whether the numbers are right is still the
+reviewer's call.
 """
 
 import argparse
@@ -28,6 +36,7 @@ DEFAULT_ROOT = SKILL_DIR.parents[2]
 MARKER = "review.json"
 RETRO = "RETRO.md"
 SUMMARY = "summary.json"
+MANIFEST = "manifest.json"
 ID_PATTERN = re.compile(r"[a-z0-9][a-z0-9-]{1,63}")
 END_STATUSES = ("completed", "paused", "abandoned", "failed")
 MAX_SUGGESTIONS = 3
@@ -112,6 +121,8 @@ def state(home):
     retro = home / RETRO
     if retro.is_file():
         problems = retro_problems(retro.read_text(encoding="utf-8"))
+        if marker.get("closeout_audit") and marker.get("end_status") != "failed":
+            problems += [f"close-out: {p}" for p in audit(home.parents[2], home.name)]
         return ("owed", problems) if problems else ("reviewed", [])
     summary = home / SUMMARY
     started = datetime.datetime.fromisoformat(marker["started"]).timestamp()
@@ -148,7 +159,15 @@ def start(root, campaign_id, *, allow_owed=None):
     retro = home / RETRO
     if retro.exists():
         retro.rename(home / f"RETRO-{now.strftime('%Y%m%dT%H%M%S%fZ')}.md")
-    marker = {"campaign_id": campaign_id, "started": now.isoformat(), "ended": None, "end_status": None}
+    marker = {
+        "campaign_id": campaign_id,
+        "started": now.isoformat(),
+        "ended": None,
+        "end_status": None,
+        # `check` runs the close-out audit only on campaigns started with it,
+        # so the ones reviewed before it existed are not failed after the fact
+        "closeout_audit": True,
+    }
     if waiting:
         marker["started_while_owed"] = {"campaigns": [n for n, _ in waiting], "reason": allow_owed}
     write_marker(home, marker)
@@ -170,9 +189,239 @@ def close(root, campaign_id, *, status="completed"):
             ) from None
         if found != campaign_id:
             raise ReviewError(f"{path}: campaign_id is {found!r}, not {campaign_id!r}")
+        problems = audit(root, campaign_id, status=status)
+        if problems:
+            raise ReviewError(
+                "the close-out does not check out; fix the summary or the folder, then close again:\n"
+                + "\n".join(f"  - {p}" for p in problems)
+            )
     marker.update(ended=_now().isoformat(), end_status=status)
     write_marker(home, marker)
     return home
+
+
+# -- close-out audit (issues #10055, #10057) -----------------------------------
+
+# A file name a report cites as an artifact: a relative path ending in one of
+# the extensions campaign output comes in. A path right after "/" or "]" is the
+# tail of an external citation ("github.com/a7b/yarn @ 82fb695, .../Hx.npy") and
+# is not matched; one whose first segment is a host name is skipped below.
+ARTIFACT = re.compile(
+    r"(?<![\w/.\]\-])((?:[\w.-]+/)*[\w-][\w.-]*\.(?:jsonl|json|log|py|sh|md|csv|tsv|txt|npz|npy))(?![\w/])"
+)
+# Board entries come and go (a refuted entry is removed), so a report may name
+# one that is no longer there; check_prose.py owns those references.
+NOT_ARTIFACTS = ("codes/",)
+# "board snapshot 7a82ef8fe", "board commit: `7a82ef8fe...`", "board_commit=7a82ef8fe";
+# a run of digits alone (a date) is not a commit
+BOARD_CLAIM = re.compile(
+    r"\bboard[ _-](?:snapshot|commit)\b[^0-9a-f\n]{0,12}?\b((?=[0-9]*[a-f])[0-9a-f]{7,40})\b",
+    flags=re.I,
+)
+
+
+def _git_out(root, *args):
+    try:
+        out = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False)
+    except OSError:
+        return None
+    return out.stdout.strip() if out.returncode == 0 else None
+
+
+def _texts(value):
+    """Every string inside a JSON value."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for v in value.values():
+            yield from _texts(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from _texts(v)
+
+
+def _report_texts(home, root, summary):
+    """Collect the summary's prose: its report (inline, or the file it names), negatives and errors."""
+    texts = []
+    report = summary.get("report")
+    if isinstance(report, str):
+        texts.append(report)
+        name = report.strip()
+        # a report is inline prose or the path of a file holding it
+        if name and len(name) < 256 and not any(c.isspace() for c in name):
+            for path in (home / name, Path(root) / name):
+                if path.is_file():
+                    texts.append(path.read_text(encoding="utf-8", errors="replace"))
+                    break
+    texts += list(_texts(summary.get("negative_results") or []))
+    texts += list(_texts(summary.get("errors") or []))
+    texts += list(_texts((summary.get("stopped_by") or {}).get("detail") or ""))
+    return texts
+
+
+def _artifact_exists(name, home, root):
+    if (home / name).exists() or (Path(root) / name).exists():
+        return True
+    # a bare or partial path, resolved anywhere under the campaign folder
+    if any(p.as_posix().endswith("/" + name) for p in home.rglob(Path(name).name)):
+        return True
+    # a bare tool name ("leader_audit.py") the repository tracks somewhere
+    return "/" not in name and bool(_git_out(root, "ls-files", "--", f"*/{name}", name))
+
+
+def missing_artifacts(home, root, texts):
+    """Return the file names the prose cites that neither the folder nor the repository holds."""
+    missing = []
+    for text in texts:
+        for name in ARTIFACT.findall(text):
+            first = name.split("/", 1)[0]
+            if "/" in name and "." in first and not first.startswith("."):
+                continue  # github.com/..., an external citation
+            if name.startswith(NOT_ARTIFACTS) or name in missing:
+                continue
+            if not _artifact_exists(name, home, root):
+                missing.append(name)
+    return missing
+
+
+def _empty(value):
+    if isinstance(value, dict):
+        return all(_empty(v) for v in value.values())
+    if isinstance(value, list):
+        return all(_empty(v) for v in value)
+    return value is None or value == ""
+
+
+def hollow_logs(home):
+    """Return the .jsonl logs in the folder that hold no record with a value in it."""
+    out = []
+    for path in sorted(home.rglob("*.jsonl")):
+        lines = [x for x in path.read_text(encoding="utf-8", errors="replace").splitlines() if x.strip()]
+        try:
+            hollow = all(_empty(json.loads(x)) for x in lines)
+        except ValueError:
+            hollow = False  # malformed is not empty; the reviewer reads it
+        if hollow:
+            out.append(path.relative_to(home).as_posix())
+    return out
+
+
+def count_problems(summary):
+    """Where the summary's own counts disagree with its rows, or its status with its stop."""
+    problems = []
+    survivors = summary.get("survivors") or []
+    experiments = summary.get("experiments") or []
+    frontier = sum(1 for r in survivors if r.get("advanced_frontier"))
+    for field, want in (
+        ("frontier_advances", frontier),
+        ("non_frontier_survivors", len(survivors) - frontier),
+        ("aborted_experiments", sum(1 for e in experiments if e.get("aborted"))),
+    ):
+        if field in summary and summary[field] != want:
+            problems.append(f"{field} is {summary[field]}, but the rows count {want}")
+    counts = (summary.get("discovery") or {}).get("counts") or {}
+    funnel = [(f, counts[f]) for f in ("screened", "gate_passed", "board_advancing") if f in counts]
+    if "new_slugs" in counts:
+        funnel.append(("new_slugs", len(counts["new_slugs"])))
+    for (a, x), (b, y) in zip(funnel, funnel[1:]):
+        if y > x:
+            problems.append(f"discovery counts {b} ({y}) exceeds {a} ({x})")
+    if survivors and counts.get("board_advancing", 0) > frontier:
+        problems.append(
+            f"discovery counts board_advancing {counts['board_advancing']}, but only {frontier} "
+            "survivor row(s) advanced the frontier"
+        )
+    status = summary.get("status")
+    stopped = (summary.get("stopped_by") or {}).get("type")
+    if status == "completed" and not stopped:
+        problems.append(
+            "status is 'completed' but stopped_by names no stopping condition (the ledger says it was still running)"
+        )
+    consumed = (summary.get("budget") or {}).get("consumed") or {}
+    ran = [e for e in experiments if not e.get("aborted")]
+    if ran and not consumed:
+        problems.append(f"{len(ran)} experiment(s) ran but budget.consumed is empty")
+    if survivors and not experiments:
+        problems.append(
+            f"{len(survivors)} survivor(s) but no experiment rows: the phases that found them are not in the "
+            "ledger or its budget"
+        )
+    return problems
+
+
+def _recorded_board(home, summary):
+    for doc in (summary, _load_json(home / MANIFEST) or {}):
+        tree = ((doc.get("snapshot") or {}).get("board") or {}).get("codes_tree")
+        if tree:
+            return tree
+    return None
+
+
+def _load_json(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def board_claims(root, campaign_id, home, summary):
+    """Every board commit the campaign asserts: (where, commit)."""
+    claims = []
+    board_commit = (summary.get("discovery") or {}).get("board_commit")
+    if board_commit:
+        claims.append(("summary.json discovery.board_commit", board_commit))
+    for text in _report_texts(home, root, summary):
+        claims += [("the summary's report", c) for c in BOARD_CLAIM.findall(text)]
+    # the notes and fieldnotes filed from the campaign name it
+    for folder in ("notes", "fieldnotes"):
+        for path in sorted((Path(root) / folder).glob("*.md")):
+            text = path.read_text(encoding="utf-8", errors="replace")
+            if campaign_id in text:
+                claims += [(f"{folder}/{path.name}", c) for c in BOARD_CLAIM.findall(text)]
+    return list(dict.fromkeys(claims))
+
+
+def board_problems(root, campaign_id, home, summary, *, require=False):
+    """Board snapshots the campaign asserts that are not the board its run read (issue #10055)."""
+    tree = _recorded_board(home, summary)
+    claims = board_claims(root, campaign_id, home, summary)
+    if not tree:
+        if require or claims:
+            return [
+                "the summary records no board tree (snapshot.board.codes_tree): write it with a "
+                "research/kit/campaign.py Ledger, which records the board the run reads"
+            ]
+        return []
+    problems = []
+    for where, commit in claims:
+        claimed = _git_out(root, "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}:codes")
+        if claimed is None:
+            problems.append(f"{where} names board {commit[:12]}, which this checkout cannot resolve (fetch it)")
+        elif claimed != tree:
+            problems.append(
+                f"{where} names board {commit[:12]} (codes/ tree {claimed[:12]}), but the run read codes/ tree "
+                f"{tree[:12]}"
+            )
+    return problems
+
+
+def audit(root, campaign_id, *, status=None):
+    """Return what is wrong with a campaign's close-out, as sentences (empty when it checks out)."""
+    home = campaign_dir(root, campaign_id)
+    summary = _load_json(home / SUMMARY)
+    if not isinstance(summary, dict):
+        return [f"no readable {SUMMARY}"]
+    problems = []
+    if status and summary.get("status") != status:
+        problems.append(f"the campaign is closed as {status!r}, but {SUMMARY} says status {summary.get('status')!r}")
+    problems += count_problems(summary)
+    problems += [
+        f"the summary cites {name}, which is not in the campaign folder or the repository"
+        for name in missing_artifacts(home, root, _report_texts(home, root, summary))
+    ]
+    problems += [f"{name} holds no record with a value in it" for name in hollow_logs(home)]
+    problems += board_problems(root, campaign_id, home, summary, require=True)
+    return problems
 
 
 def brief(root, campaign_id, *, calculus_root=None):
@@ -257,6 +506,8 @@ def main(argv=None):
     p = sub.add_parser("brief")
     p.add_argument("id")
     p.add_argument("--calculus-root", default=os.environ.get("CODE_CALCULUS_ROOT"))
+    p = sub.add_parser("audit")
+    p.add_argument("id")
     p = sub.add_parser("check")
     p.add_argument("id", nargs="?")
     args = ap.parse_args(argv)
@@ -272,6 +523,12 @@ def main(argv=None):
                 return 0
             run_reviewer(args.reviewer_cmd, text, args.root)
             return check(args.root, args.id)
+        elif args.command == "audit":
+            problems = audit(args.root, args.id)
+            for problem in problems:
+                print(f"- {problem}")
+            print(f"{args.id}: {'close-out does not check out' if problems else 'close-out checks out'}")
+            return 1 if problems else 0
         elif args.command == "brief":
             print(brief(args.root, args.id, calculus_root=args.calculus_root))
         else:

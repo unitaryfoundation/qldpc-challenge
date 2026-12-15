@@ -139,7 +139,7 @@ whole file.
 
 A campaign under `research/campaigns/` starts and ends with the
 [`campaign-review`](.agents/skills/campaign-review/SKILL.md) skill, so each run
-leaves a retrospective. Read that file directly if your harness does not load skills.
+leaves a retrospective, kept local. Read that file directly if your harness does not load skills.
 
 The two rules, here so they are never missed:
 
@@ -149,12 +149,23 @@ The two rules, here so they are never missed:
 the same `(n,k,d,w)`. `./qldpc submit-batch <candidates...> --authors @handle` does the dedup, the gate,
 and one PR per code in one command (SUBMIT.md, Bulk submission).
 
-**Compact by default.** Generated ledgers (`research/campaigns/<id>/summary.json`,
-audit JSONs, model files) are committed and machine-read, so drop per-row
-bookkeeping that the registry does not read (`spent`, `contract_hash`, constant
-fields) and indent by one space, which keeps the files diffable. Raw run output
-stays local and ignored by git; only the compacted summary and durable artifacts
-are committed.
+**A campaign commits nothing by default.** Everything under
+`research/campaigns/<id>/` (campaign definition, ledger, summary, manifest, lane and
+result files, run scripts, logs, `RETRO.md`, `review.json`) is a local working file.
+Do not commit it, push it, or open a PR for it unless a human asks for that file in
+this session. A campaign that does not advance the board gets no PR. One that does
+gets the code submission only.
+
+If the run learned something that **changes what a later search should do**, draft
+one fieldnote (`fieldnotes/README.md`, 10 KiB cap) with the region, the depth, the
+numbers and what would reopen it, written out in the note, not cited from local
+files. In unattended mode, leave the draft for a human. If nothing would change,
+report to the user and stop.
+
+**Compact when asked to commit.** A summary, audit JSON or model file that a human
+asks you to commit is machine-read, so drop per-row bookkeeping that the registry
+does not read (`spent`, `contract_hash`, constant fields) and indent by one space.
+Raw run output is never committed.
 
 **No code is a "find" until `verify/validate_candidate.py` returns `passed: true` for it.**
 Run it as `uv run --extra research python research/kit/coordination.py gate <path>`, which

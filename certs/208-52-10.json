@@ -1,38 +1,29 @@
 {
- "d": 10,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[208,52,10]]",
- "sides": {
-  "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "d": 10,
+  "d_exact": true,
+  "encoding": "css-sides",
+  "logical_classes": 52,
+  "name": "[[208,52,10]] Kasai quaternary single-CPM pair-partition code, P=13",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no logical < 10 exists",
+      "secs": 0.6,
+      "status": "UNSAT",
+      "value": 10
+    },
+    "Z": {
+      "exact": true,
+      "note": "no logical < 10 exists",
+      "secs": 0.6,
+      "status": "UNSAT",
+      "value": 10
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 10
   },
-  "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 10
+  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "level": "solver",
+    "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "bedf25bc337d96facd22c0ac3cb9795962b103aa1e55cbc6138a2eb84bb0c18a",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
- }
 }

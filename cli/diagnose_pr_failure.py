@@ -45,13 +45,26 @@ def marker_for(head_sha: str) -> str:
 
 
 def _clean_text(text: str, *, max_len: int = 240) -> str:
-    """Collapse whitespace, neutralize HTML tags/@mentions, and bound length."""
+    """Collapse whitespace, neutralize Markdown/HTML/@mentions, and bound length."""
     s = " ".join(str(text).split())
     s = s.replace("<!--", "").replace("-->", "").replace("<", "&lt;").replace(">", "&gt;")
-    # Neutralize bare @handles so untrusted PR text cannot ping arbitrary users.
-    s = re.sub(r"(?<![A-Za-z0-9_`])@([A-Za-z0-9_-]+)", r"`@\1`", s)
+    # Escape backslashes before adding escapes below, so an untrusted backslash
+    # cannot cancel one of them (CommonMark backslash escapes).
+    s = s.replace("\\", "\\\\")
+    # Strip backticks before the mention pass: an unpaired literal backtick
+    # would otherwise let a following @handle resolve as a live mention.
+    s = s.replace("`", "")
+    # Defuse Markdown links and images from untrusted text.
+    s = s.replace("[", "\\[").replace("]", "\\]").replace("!", "\\!")
+    # Neutralize every @handle, regardless of what precedes it.
+    s = re.sub(r"@([A-Za-z0-9_-]+)", r"`@\1`", s)
     if len(s) > max_len:
-        s = s[: max_len - 3] + "..."
+        cut = s[: max_len - 3]
+        if cut.count("`") % 2:
+            # Never truncate inside a mention code span, leaving its opener
+            # dangling and the mention live.
+            cut = cut[: cut.rfind("`")]
+        s = cut + "..."
     return s
 
 
@@ -60,7 +73,12 @@ def _clean_path(path: str) -> str:
 
 
 def _witness_preview(wit_text: str, *, max_len: int = 120) -> str:
-    s = " ".join(str(wit_text).split())
+    """Bound a witness preview for rendering inside a Markdown code span.
+
+    Every render site wraps this in backticks, so strip any untrusted backticks
+    to keep that span closed and inert.
+    """
+    s = " ".join(str(wit_text).split()).replace("`", "")
     if len(s) > max_len:
         return s[: max_len - 3] + "..."
     return s
@@ -115,7 +133,7 @@ def parse_gate_log(text: str) -> list[dict[str, Any]]:
         m_code = _CODE_REFUTE_RE.match(line)
         if m_code:
             path = _clean_path(m_code.group("path"))
-            method = m_code.group("method")
+            method = _clean_path(m_code.group("method"))
             found = int(m_code.group("found"))
             claimed = int(m_code.group("claimed"))
             wit = None
@@ -145,7 +163,7 @@ def parse_gate_log(text: str) -> list[dict[str, Any]]:
         m_circ = _CIRCUIT_REFUTE_RE.match(line)
         if m_circ:
             path = _clean_path(m_circ.group("path"))
-            side = m_circ.group("side")
+            side = _clean_path(m_circ.group("side"))
             found = int(m_circ.group("found"))
             claimed = int(m_circ.group("claimed"))
             wit = None
@@ -179,13 +197,14 @@ def parse_gate_log(text: str) -> list[dict[str, Any]]:
         m_fail = _GATE_FAIL_RE.match(line)
         if m_fail:
             path = _clean_path(m_fail.group("path"))
-            stage = m_fail.group("stage")
+            stage = _clean_path(m_fail.group("stage"))
+            stage_label = _clean_text(m_fail.group("stage"), max_len=60)
             detail = _clean_text(m_fail.group("detail"))
             _add_finding(
                 findings,
                 category="gate_stage_failed",
                 severity="error",
-                check=f"verify / {stage}",
+                check=f"verify / {stage_label}",
                 path=path,
                 summary=f"Gate stage `{stage}` failed closed on `{path}`: {detail}",
                 fix=(
@@ -213,6 +232,7 @@ def analyze_receipt(
     prov = receipt.get("provenance") or {}
     routing = receipt.get("routing") or {}
     reasons = [str(r) for r in (routing.get("reasons") or [])]
+    reason_text = ", ".join(_clean_text(r, max_len=80) for r in reasons[:6]) or "see log"
 
     if tv.get("structural_result") == "failed":
         _add_finding(
@@ -221,10 +241,7 @@ def analyze_receipt(
             severity="error",
             check="verify / structural check",
             path=path or None,
-            summary=(
-                f"Structural verification failed for `{path or 'submission'}` "
-                f"(labels: {', '.join(reasons) or 'see log'})."
-            ),
+            summary=(f"Structural verification failed for `{path or 'submission'}` (labels: {reason_text})."),
             fix=(
                 f"Run `uv run python verify/validate_candidate.py {path or '<path>'}` locally to see the exact "
                 "schema/commutation/weight/witness errors and fix them before pushing."
@@ -237,10 +254,13 @@ def analyze_receipt(
         circ_hits = circ.get("hits") or {}
         # Emit circuit refutations from receipt if not already extracted from gate log.
         for side, hit in sorted(circ_hits.items()):
-            if (path, side) in seen_circ_refutes:
+            side_label = _clean_path(str(side))
+            if (path, side_label) in seen_circ_refutes:
                 continue
             found_c = hit.get("found")
             claimed_c = hit.get("claimed")
+            found_text = _clean_text(str(found_c), max_len=40)
+            claimed_text = _clean_path(str(claimed_c))
             _add_finding(
                 findings,
                 category="circuit_distance_refuted",
@@ -248,20 +268,20 @@ def analyze_receipt(
                 check="verify / circuit gate",
                 path=path or None,
                 summary=(
-                    f"Circuit distance refuted on `{path}` (`{side}` memory): "
-                    f"found weight-{found_c} undetected fault set < claimed `d_circ = {claimed_c}`."
+                    f"Circuit distance refuted on `{path}` (`{side_label}` memory): "
+                    f"found weight-{found_text} undetected fault set < claimed `d_circ = {claimed_text}`."
                 ),
                 fix=(
-                    f"Lower `circuit.{side}.d_circ` in `{path}` to `{found_c}` (or fix the Stim circuit) "
+                    f"Lower `circuit.{side_label}.d_circ` in `{path}` to `{found_text}` (or fix the Stim circuit) "
                     "and re-verify locally."
                 ),
-                details={"side": side, "found_d_circ": found_c, "claimed_d_circ": claimed_c},
+                details={"side": side_label, "found_d_circ": found_c, "claimed_d_circ": claimed_c},
             )
-            seen_circ_refutes.add((path, side))
+            seen_circ_refutes.add((path, side_label))
 
         # If code-level refutation happened (not solely circuit hits):
         if not circ_hits or gate.get("short_circuited_by"):
-            stage = gate.get("short_circuited_by") or "RIS"
+            stage = _clean_path(gate.get("short_circuited_by") or "RIS")
             _add_finding(
                 findings,
                 category="code_distance_refuted",
@@ -337,7 +357,8 @@ def analyze_receipt(
             check="verify / frontier",
             path=path or None,
             summary=(
-                f"`{path}` is dominated in cell `{frontier.get('cell')}`" + (f" by {dom_str}." if dom_str else ".")
+                f"`{path}` is dominated in cell `{_clean_path(frontier.get('cell'))}`"
+                + (f" by {dom_str}." if dom_str else ".")
             ),
             fix=(
                 "Dominated codes are not board-advancing (`AGENTS.md`). Only submit as a documented non-frontier "
@@ -436,17 +457,24 @@ def parse_pr_checks_log(text: str) -> list[dict[str, Any]]:
             fix="Run `python3 verify/check_codes_format.py --fix` and commit the reformatted `codes/*.json`.",
         )
 
-    # 2. added blobs (.dem or oversize)
+    # 2. added blobs (.dem or oversize). The phrases match check_added_blobs.py's
+    # own output (``a .dem file; ...``, ``<n> bytes, over the <cap>-byte cap ...``),
+    # which is what CI logs actually contain (issue #9011).
     blob_hits = [
         ln
         for ln in lines
         if (
             ".dem" in ln
-            and ("banned" in ln.lower() or "refused" in ln.lower() or "forbidden" in ln.lower() or "FAIL" in ln)
+            and (
+                "banned" in ln.lower()
+                or "refused" in ln.lower()
+                or "forbidden" in ln.lower()
+                or "FAIL" in ln
+                or "a .dem file" in ln
+            )
         )
-        or "over the cap" in ln.lower()
-        or "exceeds" in ln.lower()
-        and "size" in ln.lower()
+        or re.search(r"over the (?:[\d,]+-byte )?cap\b", ln, re.I)
+        or ("exceeds" in ln.lower() and "size" in ln.lower())
     ]
     if blob_hits:
         _once(
@@ -633,7 +661,7 @@ def render_markdown(report: dict[str, Any], *, max_items: int = 12) -> str:
 
     err_n = report.get("error_count", 0)
     warn_n = report.get("warning_count", 0)
-    head_short = (report.get("head_sha") or "unknown")[:12]
+    head_short = (re.sub(r"[^0-9A-Za-z._-]", "", str(report.get("head_sha") or "")) or "unknown")[:12]
     lines.append(f"Analyzed commit `{head_short}`: **{err_n}** blocking issue(s), **{warn_n}** advisory note(s).")
     lines.append("")
 

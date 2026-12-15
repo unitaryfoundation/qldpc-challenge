@@ -1304,51 +1304,51 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "confidence": "upper_bound",
     "value": 12,
+    "confidence": "upper_bound",
     "witness": [
-     105096,
-     105097,
-     105098,
-     105103,
-     105122,
-     105129,
-     105133,
-     105141,
-     105142,
-     105160,
-     105171,
-     105185
+     115788,
+     115789,
+     115790,
+     115795,
+     115814,
+     115821,
+     115825,
+     115833,
+     115834,
+     115852,
+     115863,
+     115877
     ]
    },
    "Z": {
-    "confidence": "upper_bound",
     "value": 12,
+    "confidence": "upper_bound",
     "witness": [
-     105088,
-     105092,
-     105106,
-     105107,
-     105122,
-     105123,
-     105133,
-     105134,
-     105148,
-     105150,
-     105159,
-     105180
+     115780,
+     115784,
+     115798,
+     115799,
+     115814,
+     115815,
+     115825,
+     115826,
+     115840,
+     115842,
+     115851,
+     115872
     ]
    }
   },
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=1 per check, 11 data CX slots per round, X-check term slots [2, 8, 10, 9, 1, 6, 7, 3, 5, 4], Z-check term slots [9, 0, 1, 2, 8, 7, 4, 3, 6, 5] over terms A_0..A_4, B_0..B_4); found by research/kit/circuit_search.py (seed 0, 8 s per basis) over the committed schedule of 108-16-12",
   "rounds": 12,
   "stim_version": "1.16.0",
+  "notes": "Shared 2bga-belluncomp-0f(S=11,P=15) extraction circuit identical in memory_x.stim and memory_z.stim (15 layers/round, 182 total layers over 12 rounds, 324 qubits; replaces 17 layers/round, 324 qubits at d_circ=12/12); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",

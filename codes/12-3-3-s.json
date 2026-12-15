@@ -7,107 +7,40 @@
  "checks": {
   "S": [
    {
-    "X": [
-     0,
-     2,
-     4
-    ],
-    "Z": [
-     0,
-     1
-    ]
+    "X": [0, 2, 4],
+    "Z": [0, 1]
    },
    {
-    "X": [
-     0,
-     8,
-     9,
-     11
-    ],
-    "Z": [
-     0,
-     9
-    ]
+    "X": [0, 8, 9, 11],
+    "Z": [0, 9]
    },
    {
-    "X": [
-     1,
-     7
-    ],
-    "Z": [
-     4,
-     6
-    ]
+    "X": [1, 7],
+    "Z": [4, 6]
    },
    {
-    "X": [
-     0,
-     1,
-     7,
-     11
-    ],
-    "Z": [
-     1,
-     7,
-     11
-    ]
+    "X": [0, 1, 7, 11],
+    "Z": [1, 7, 11]
    },
    {
-    "X": [
-     3,
-     9
-    ],
-    "Z": [
-     2,
-     3,
-     4,
-     9
-    ]
+    "X": [3, 9],
+    "Z": [2, 3, 4, 9]
    },
    {
-    "X": [
-     6,
-     7
-    ],
-    "Z": [
-     5,
-     7,
-     10
-    ]
+    "X": [6, 7],
+    "Z": [5, 7, 10]
    },
    {
-    "X": [
-     4,
-     5,
-     6
-    ],
-    "Z": [
-     3,
-     6
-    ]
+    "X": [4, 5, 6],
+    "Z": [3, 6]
    },
    {
-    "X": [
-     5,
-     10,
-     11
-    ],
-    "Z": [
-     8,
-     10,
-     11
-    ]
+    "X": [5, 10, 11],
+    "Z": [8, 10, 11]
    },
    {
-    "X": [
-     3,
-     8,
-     9
-    ],
-    "Z": [
-     5,
-     8
-    ]
+    "X": [3, 8, 9],
+    "Z": [5, 8]
    }
   ]
  },
@@ -117,14 +50,8 @@
    "value": 3,
    "confidence": "upper_bound",
    "witness": {
-    "X": [
-     0,
-     1
-    ],
-    "Z": [
-     0,
-     2
-    ]
+    "X": [0, 1],
+    "Z": [0, 2]
    }
   }
  },
@@ -150,54 +77,18 @@
  "family": "other",
  "locality": {
   "coordinates": [
-   [
-    2.0,
-    3.0
-   ],
-   [
-    1.0,
-    3.0
-   ],
-   [
-    3.0,
-    2.0
-   ],
-   [
-    2.0,
-    0.0
-   ],
-   [
-    2.0,
-    1.0
-   ],
-   [
-    2.0,
-    2.0
-   ],
-   [
-    0.0,
-    1.0
-   ],
-   [
-    0.0,
-    2.0
-   ],
-   [
-    1.0,
-    1.0
-   ],
-   [
-    3.0,
-    1.0
-   ],
-   [
-    0.0,
-    3.0
-   ],
-   [
-    1.0,
-    2.0
-   ]
+   [2.0, 3.0],
+   [1.0, 3.0],
+   [3.0, 2.0],
+   [2.0, 0.0],
+   [2.0, 1.0],
+   [2.0, 2.0],
+   [0.0, 1.0],
+   [0.0, 2.0],
+   [1.0, 1.0],
+   [3.0, 1.0],
+   [0.0, 3.0],
+   [1.0, 2.0]
   ],
   "layers": 1,
   "interaction_radius": 2.2361,
@@ -207,6 +98,30 @@
    ],
    "date": "2026-12-01",
    "method": "fold_layout.anneal on a 4 x 4 integer grid, 1 per site, seed 4, 250000 iterations (research/local2d/layout_sweep.py)"
+  }
+ },
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 2,
+    "confidence": "upper_bound",
+    "witness": [316, 340]
+   },
+   "X": {
+    "value": 2,
+    "confidence": "upper_bound",
+    "witness": [1393, 1394]
+   }
+  },
+  "rounds": 3,
+  "stim_version": "1.16.0",
+  "notes": "general-stabilizer gadget memories (anchor + repeated flagged logical gadgets, trailing syndrome round), sequential ancilla gadgets for an RREF stabilizer basis; witnesses from RIS on the derived DEMs, validated in GF(2)",
+  "contributed_by": {
+   "by": [
+    "@mathysrennela"
+   ],
+   "date": "2026-12-12",
+   "method": "circuit_autogen schedule search (two-block interleaved, then layout, then generic), verified by verify/circuit_verify.py before writing"
   }
  }
 }

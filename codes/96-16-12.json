@@ -1221,45 +1221,51 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "value": 9,
+    "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     2731,
-     2752,
-     3988,
-     4006,
-     10900,
-     11116,
-     11151,
-     11227,
-     12155
+     114672,
+     114677,
+     114682,
+     114688,
+     114689,
+     114695,
+     114701,
+     114702,
+     114704,
+     114708,
+     114709,
+     114719
     ]
    },
    "Z": {
-    "value": 9,
+    "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     19865,
-     19882,
-     19890,
-     19987,
-     19993,
-     25522,
-     25778,
-     25828,
-     25832
+     115205,
+     115206,
+     115212,
+     115217,
+     115219,
+     115223,
+     115241,
+     115243,
+     115254,
+     115258,
+     115260,
+     115266
     ]
    }
   },
   "rounds": 12,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil sequential extraction (max_flags=3 per check, 13 X + 12 Z edge-colored data CX layers per round); verified against stim 1.16.0 and RIS DEM search (seed 0xC18C) at full gate budget",
+  "notes": "Shared bell-rung-4f-opt(S=11,P=14) extraction circuit identical in memory_x.stim and memory_z.stim (14 layers/round, 170 total layers over 12 rounds, 672 qubits; raises d_circ from 9/9 to full 12/12, replacing 44 layers/round, 480 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-11-12",
-   "method": "Johnson-coil sequential extraction (max_flags=3 per check, 13 X + 12 Z edge-colored data CX layers per round)"
+   "date": "2026-12-11",
+   "method": "Shared fault-tolerant Bell-rung / uncomputed GHZ / SAT circuit-distance upgrade, verified by verify/circuit_verify.py"
   }
  },
  "locality": {

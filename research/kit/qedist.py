@@ -6,6 +6,17 @@ its results are *evidence*, not board certification; see AGENTS.md.  This
 module only converts a challenge entry into QEDist's input format and drives
 the ``qedist`` command-line tool when it is installed.
 
+Two backends exist upstream (pinned at commit ``dd6a78c85ea3``):
+
+- the Python/C++ ``qedist`` package (MIT), covering CSS, general stabilizer
+  and circuit fault distance -- the backend this board has always used;
+- ``qedist-cli`` (QEDist-RS), a standalone Rust CSS solver.  It is much
+  faster on the codes measured in ``fieldnotes/2026-12-12-qedist-rs-*.md``
+  but carries the QEDist Research License 1.0 (noncommercial research and
+  teaching use; commercial use needs a separate agreement from the author),
+  so it stays an opt-in Tier 0 backend and nothing here imports it at
+  module load.
+
 Nothing here touches ``verify/``.
 """
 
@@ -14,8 +25,10 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Optional
 
@@ -171,6 +184,224 @@ def find_qedist() -> Optional[list[str]]:
     except ImportError:
         return None
     return [sys.executable, "-m", "cssdist"]
+
+
+# -- the Rust solver (QEDist-RS, `qedist-cli`) --------------------------------
+#
+# The Rust CLI takes the same cssdist.code.v1 JSON the Python package takes.
+# Differences that matter here (docs/usage.md at the pinned commit): results
+# are one JSON object on stdout with `--json` (no result.json, no audit
+# subcommand; the tool re-verifies its own witness before reporting it, and
+# the caller re-verifies again -- B2), the search is per whole code or per
+# sector (`--sector x|z`), and `--timeout` is advisory ("a dense matrix
+# operation already in progress can finish after the deadline"), so the
+# wrapper enforces its own deadline and kills the process group (C4/C5).
+# Exit codes: 0 exact or completed exclusion, 10 a witness leaving the
+# distance open, 75 unfinished work with the distance open, 2 error.
+
+QEDIST_RS_REPO = "github.com/yeon-lee/QEDist"
+QEDIST_RS_PIN = "dd6a78c85ea3f3bf9f79601f990e2f3371fbbdc0"
+QEDIST_RS_INSTALL = (
+    "Build the Rust solver with:\n"
+    "  git clone https://github.com/yeon-lee/QEDist.git && cd QEDist\n"
+    "  git checkout %s\n"
+    "  cargo build --release --locked --manifest-path rust/Cargo.toml --bin qedist-cli\n"
+    "or set the QEDIST_RS environment variable to the qedist-cli executable path." % QEDIST_RS_PIN[:12]
+)
+RS_OK_EXITS = (0, 10, 75)
+
+
+def find_qedist_rs() -> Optional[list[str]]:
+    """Return an argv prefix for the Rust ``qedist-cli``, or None if unavailable.
+
+    Resolution order: ``$QEDIST_RS``, then ``qedist-cli`` on PATH.  Nothing is
+    imported or executed at module load; the binary is only ever run by an
+    explicit certify call.
+    """
+    env = os.environ.get("QEDIST_RS")
+    if env:
+        return [env]
+    exe = shutil.which("qedist-cli")
+    return [exe] if exe else None
+
+
+def qedist_rs_root(path=None) -> Optional[list[str]]:
+    """Resolve a user-supplied Rust-solver location to an argv prefix, or None.
+
+    ``path`` may be the ``qedist-cli`` executable itself, a directory holding
+    it, or a QEDist checkout whose ``rust/target/release/qedist-cli`` was
+    built.  Anything else falls back to :func:`find_qedist_rs`.
+    """
+    if path and os.path.isfile(path):
+        return [os.path.abspath(path)]
+    if path and os.path.isdir(path):
+        for cand in (
+            os.path.join(path, "rust", "target", "release", "qedist-cli"),
+            os.path.join(path, "target", "release", "qedist-cli"),
+            os.path.join(path, "qedist-cli"),
+        ):
+            if os.path.isfile(cand):
+                return [cand]
+    return find_qedist_rs()
+
+
+def qedist_rs_version(prefix: Optional[list[str]] = None) -> str:
+    """Return the Rust tool's version line (``qedist-cli 1.0.0``), or ``QEDist-RS``."""
+    prefix = prefix or find_qedist_rs()
+    if not prefix:
+        return "QEDist-RS"
+    try:
+        out = (subprocess.run(prefix + ["--version"], capture_output=True, text=True, check=False).stdout or "").strip()
+    except (OSError, subprocess.SubprocessError):
+        return "QEDist-RS"
+    return out.splitlines()[0].strip() if out else "QEDist-RS"
+
+
+def solver_string_rs(prefix: Optional[list[str]] = None) -> str:
+    """Return the certificate ``solver`` field for the Rust backend.
+
+    E.g. ``qedist-cli 1.0.0 dd6a78c85ea3 (yeon-lee/QEDist) exhaustive search (rust)``.
+    The commit is read from the checkout behind the executable (the same walk
+    as :func:`qedist_commit`); a copied binary records the version alone.
+    """
+    commit = qedist_commit(prefix)
+    head = qedist_rs_version(prefix) + (f" {commit}" if commit else "")
+    return f"{head} (yeon-lee/QEDist) exhaustive search (rust)"
+
+
+def _one_line(text: str, limit: int = 300) -> str:
+    """Return one output line worth quoting.
+
+    The last line naming an error, else the last line carrying alphanumeric
+    content, else collapsed output (C3).
+    """
+    lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
+    if not lines:
+        return "no output"
+    named = [ln for ln in lines if "error" in ln.lower()]
+    pool = named or [ln for ln in lines if any(c.isalnum() for c in ln)] or lines
+    return pool[-1][:limit]
+
+
+class QEDistRustTimeout(RuntimeError):
+    """The wrapper deadline fired and the process group was killed (C4/C5).
+
+    Carries no result: an advisory ``--timeout`` inside the tool may have been
+    passed mid-operation, and whatever it proved died with the process, so
+    the caller records a TIMEOUT side with no proved bound.
+    """
+
+
+def _parse_rust_json(stdout: str) -> Optional[dict]:
+    """Parse the tool's single ``--json`` object from stdout, or None."""
+    text = (stdout or "").strip()
+    if not text:
+        return None
+    try:
+        obj = json.loads(text)
+        return obj if isinstance(obj, dict) else None
+    except ValueError:
+        pass
+    lo, hi = text.find("{"), text.rfind("}")
+    if lo < 0 or hi <= lo:
+        return None
+    try:
+        obj = json.loads(text[lo : hi + 1])
+    except ValueError:
+        return None
+    return obj if isinstance(obj, dict) else None
+
+
+def run_qedist_rs(
+    prefix: list[str],
+    input_path,
+    *,
+    sector: str,
+    cutoff: int,
+    threads: int = 1,
+    timeout_s: float = 60.0,
+    protocol: str = "w30-auto",
+    profile: str = "css",
+    deadline_grace_s: float = 10.0,
+    extra=(),
+) -> dict:
+    """Run one per-sector Rust certification; return its parsed JSON result.
+
+    ``--timeout`` is passed to the tool and *also* enforced here: the process
+    runs in its own session and the whole group is SIGKILLed at
+    ``timeout_s + deadline_grace_s``, raising :class:`QEDistRustTimeout`.
+    Exits 0/10/75 return the result they carry; any other exit (2 included)
+    raises RuntimeError with a one-line error (C1/C2/C3).
+    """
+    cmd = (
+        list(prefix)
+        + [
+            "certify",
+            str(input_path),
+            "--profile",
+            profile,
+            "--protocol",
+            protocol,
+            "--cutoff",
+            str(int(cutoff)),
+            "--sector",
+            sector.lower(),
+            "--threads",
+            str(int(threads)),
+            "--timeout",
+            str(float(timeout_s)),
+            "--json",
+        ]
+        + [str(a) for a in extra]
+    )
+    t0 = time.time()
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        out, err = proc.communicate(timeout=float(timeout_s) + float(deadline_grace_s))
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            proc.kill()
+        proc.communicate()
+        raise QEDistRustTimeout(
+            f"qedist-cli killed at the wrapper deadline ({float(timeout_s) + float(deadline_grace_s):.1f}s)"
+        ) from None
+    wall = time.time() - t0
+    if proc.returncode not in RS_OK_EXITS:
+        raise RuntimeError(f"QEDist-RS failed (exit {proc.returncode}): {_one_line(err or out)}")
+    result = _parse_rust_json(out)
+    if result is None:
+        raise RuntimeError(f"QEDist-RS exit {proc.returncode} but no JSON result: {_one_line(err or out)}")
+    result["_exit_code"] = proc.returncode
+    result["_wall_s"] = round(wall, 3)
+    return result
+
+
+def rust_sector_bound(result: dict, side: str) -> dict:
+    """Normalize one per-sector Rust result into ``sector_bounds`` shape.
+
+    This is the shape the certifier's shared post-processing consumes.
+    Only bounds the tool states for the requested sector scope are carried:
+    ``distance_lower_bound`` as-is, and an upper bound only from a witness the
+    tool verified for *this* sector (the shared post-processing re-verifies
+    it against the board's own matrices before believing a refutation).
+    """
+    bound: dict[str, Any] = {}
+    lb = result.get("distance_lower_bound")
+    exact = result.get("exact_distance")
+    if lb is not None:
+        bound["lower"] = int(lb)
+    elif exact is not None and result.get("distance_scope") == side.lower():
+        bound["lower"] = int(exact)
+    witness = result.get("witness")
+    w_sector = result.get("witness_sector")
+    if witness and (not w_sector or str(w_sector).lower() == side.lower()):
+        bound["witness"] = [int(q) for q in witness]
+        bound["upper"] = result.get("witness_weight") or len(witness)
+    elif result.get("distance_upper_bound") is not None:
+        bound["upper"] = int(result["distance_upper_bound"])
+    return bound
 
 
 def _run(cmd: list[str], *, cwd: Optional[Path] = None) -> None:

@@ -353,6 +353,128 @@ def test_the_router_still_sends_d_above_65_to_tropidist(monkeypatch):
             assert R.certify(_steane_claiming(d)) == routed
 
 
+# -- the Rust backend (QEDist-RS qedist-cli) -----------------------------------
+# A stand-in executable scripts each outcome; the mode comes from FAKE_RS_MODE
+# and the sector from --sector, like the real per-sector CLI.
+
+_FAKE_RS = """#!/usr/bin/env python3
+import json, os, sys, time
+if "--version" in sys.argv:
+    print("qedist-cli 9.9"); raise SystemExit(0)
+args = sys.argv[1:]
+sector = args[args.index("--sector") + 1] if "--sector" in args else "both"
+mode = os.environ.get("FAKE_RS_MODE", "exact")
+if mode == "sleep":
+    time.sleep(60); raise SystemExit(0)
+if mode == "fail":
+    print("Error: bogus input\\n\\n", file=sys.stderr); raise SystemExit(2)
+base = {"solver_version": "9.9", "distance_scope": sector, "coverage_scope": "full",
+        "sector": sector, "cutoff": 2, "status": "EXCLUDED", "witness_verified": True,
+        "witness": [4, 5, 6], "witness_weight": 3, "witness_sector": sector,
+        "distance_lower_bound": 3, "distance_upper_bound": 3, "exact_distance": 3}
+if mode == "exact":
+    print(json.dumps(base)); raise SystemExit(0)
+if mode == "partial":
+    base.update(distance_lower_bound=2, distance_upper_bound=None, exact_distance=None,
+                witness=None, witness_weight=None, status="INCOMPLETE")
+    print(json.dumps(base)); raise SystemExit(75)
+if mode == "refute":
+    base.update(distance_lower_bound=1, exact_distance=None)
+    print(json.dumps(base)); raise SystemExit(10)
+if mode == "refute_bad":
+    base.update(distance_lower_bound=1, exact_distance=None, witness=[0, 1], witness_weight=2)
+    print(json.dumps(base)); raise SystemExit(10)
+print("unknown mode", file=sys.stderr); raise SystemExit(2)
+"""
+
+
+def _fake_rs(tmp_path):
+    exe = tmp_path / "qedist-cli"
+    exe.write_text(_FAKE_RS)
+    exe.chmod(0o755)
+    return str(exe)
+
+
+def test_rust_exact_result_certifies_both_sides(tmp_path, monkeypatch):
+    M = _module()
+    monkeypatch.setenv("FAKE_RS_MODE", "exact")
+    cert = M.certify(_steane_claiming(3), root=_fake_rs(tmp_path), tlim=5, threads=1, backend="rust", work_dir=tmp_path)
+    assert cert["d_exact"] is True
+    assert all(s["status"] == "UNSAT" and s["exact"] for s in cert["sides"].values())
+    assert cert["solver"].startswith("qedist-cli 9.9") and cert["solver"].endswith("(rust)")
+    assert "QEDist-RS" in cert["verification"]["note"]
+    import jsonschema
+
+    with open(os.path.join(_ROOT, "schema", "cert.schema.json"), encoding="utf-8") as f:
+        jsonschema.validate(cert, json.load(f))
+
+
+def test_rust_lighter_witness_is_reverified_and_refutes(tmp_path, monkeypatch):
+    M = _module()
+    monkeypatch.setenv("FAKE_RS_MODE", "refute")
+    cert = M.certify(_steane_claiming(5), root=_fake_rs(tmp_path), tlim=5, threads=1, backend="rust", work_dir=tmp_path)
+    assert not cert["d_exact"]
+    assert all(b["status"] == "SAT" and b["witness"] == [4, 5, 6] for b in cert["sides"].values())
+
+
+def test_rust_bad_witness_is_refused(tmp_path, monkeypatch):
+    """B3: a weight-2 vector that is no logical must not become a refutation."""
+    M = _module()
+    monkeypatch.setenv("FAKE_RS_MODE", "refute_bad")
+    with pytest.raises(M.QEDistCertifyError, match="not a nontrivial logical"):
+        M.certify(_steane_claiming(5), root=_fake_rs(tmp_path), tlim=5, threads=1, backend="rust", work_dir=tmp_path)
+
+
+def test_rust_partial_exit_75_is_a_timeout_record(tmp_path, monkeypatch):
+    M = _module()
+    monkeypatch.setenv("FAKE_RS_MODE", "partial")
+    cert = M.certify(_steane_claiming(5), root=_fake_rs(tmp_path), tlim=5, threads=1, backend="rust", work_dir=tmp_path)
+    assert not cert["d_exact"]
+    assert all(s["status"] == "TIMEOUT" and s["lower_bound"] == 2 for s in cert["sides"].values())
+
+
+def test_rust_failed_run_is_one_line_naming_the_error(tmp_path, monkeypatch):
+    M = _module()
+    monkeypatch.setenv("FAKE_RS_MODE", "fail")
+    with pytest.raises(M.QEDistCertifyError) as e:
+        M.certify(_steane_claiming(5), root=_fake_rs(tmp_path), tlim=5, threads=1, backend="rust", work_dir=tmp_path)
+    assert "\n" not in str(e.value) and "bogus input" in str(e.value)
+
+
+def test_rust_wrapper_kills_at_its_deadline(tmp_path, monkeypatch):
+    """C4/C5: the tool's --timeout is advisory; the wrapper kills the group."""
+    import time as _time
+
+    M = _module()
+    monkeypatch.setenv("FAKE_RS_MODE", "sleep")
+    t0 = _time.time()
+    cert = M.certify(
+        _steane_claiming(5),
+        root=_fake_rs(tmp_path),
+        tlim=1,
+        threads=1,
+        backend="rust",
+        deadline_grace_s=1.0,
+        work_dir=tmp_path,
+    )
+    assert _time.time() - t0 < 30
+    assert all(s["status"] == "TIMEOUT" and s["lower_bound"] is None for s in cert["sides"].values())
+    assert not cert["d_exact"]
+
+
+def test_rust_missing_tool_fails_closed_with_install_command(monkeypatch):
+    M = _module()
+    monkeypatch.setattr(M, "qedist_rs_root", lambda root=None: None)
+    with pytest.raises(M.QEDistCertifyError, match="cargo build"):
+        M.certify(_steane_claiming(3), tlim=1, backend="rust")
+
+
+def test_rust_backend_refuses_stabilizer_entries():
+    M = _module()
+    with pytest.raises(M.QEDistCertifyError, match="CSS codes only"):
+        M.certify(_stabilizer_doc(), tlim=1, backend="rust")
+
+
 def test_real_qedist_refutes_a_claim_past_64_on_both_paths():
     """With the tool installed: Steane and [[5,1,3]] claimed at 80 come back SAT with their light logical."""
     if not _has_qedist():

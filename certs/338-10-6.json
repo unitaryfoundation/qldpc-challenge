@@ -1,38 +1,27 @@
 {
  "d": 6,
- "d_exact": false,
- "d_lower": 2,
+ "d_exact": true,
+ "d_lower": 6,
+ "encoding": "css-sides",
  "name": "[[338,10,6]]",
  "sides": {
   "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "exact": true,
+   "note": "Exhaustive search found no nontrivial X logical of weight at most 7; the existing weight-8 witness was rechecked.",
    "status": "UNSAT",
    "value": 8
   },
   "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "exact": true,
+   "note": "Exhaustive search found no nontrivial Z logical of weight at most 5; the existing weight-6 witness was rechecked.",
    "status": "UNSAT",
    "value": 6
   }
  },
- "solver": "linear algebra (weight-one logical check)",
+ "solver": "Layer-deduplicated GF(2) exhaustive search (2026-12-11; replay SHA-256 a06a81d6cf2b1885253e4e3ff2304d52e684887f6d0b23e2508b5d6306930a18)",
  "verification": {
   "checks_sha256": "ae24c9f992f507a3b80bb001cf9b0fa76929aa94fc6f1d8a3a86fdd81582e256",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  "note": "Exhaustive syndrome-guided search with no parity shortcut, plus a separate bounded replay on identical ordered checks. Both published witnesses were rechecked against the opposite checks and their own stabilizer row spaces. No proof log or formal proof is asserted."
  }
 }

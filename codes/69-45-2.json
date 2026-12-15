@@ -1,0 +1,155 @@
+{
+ "schema_version": "0.2",
+ "name": "[[69,45,2]]",
+ "code_type": "CSS",
+ "n": 69,
+ "k": 45,
+ "checks": {
+  "X": [
+   [0, 1, 6, 7, 35, 36, 41, 42],
+   [2, 3, 8, 9, 37, 38, 43, 44],
+   [4, 5, 10, 11, 39, 40, 45, 46],
+   [16, 17, 22, 23, 51, 52, 57, 58],
+   [14, 15, 20, 21, 49, 50, 55, 56],
+   [12, 13, 18, 19, 47, 48, 53, 54],
+   [24, 25, 30, 31, 59, 60, 65, 66],
+   [26, 27, 32, 33, 61, 62, 67, 68],
+   [28, 29, 34, 63, 64]
+  ],
+  "Z": [
+   [11, 16, 17, 45],
+   [3, 4, 5, 8, 10, 39, 40, 46],
+   [14, 15, 16, 17, 52, 58],
+   [21, 29, 34, 49, 50, 55, 63, 64],
+   [12, 18, 50, 55],
+   [26, 28, 29, 61, 62, 63, 64, 67],
+   [25, 27, 31, 33, 65, 66],
+   [0, 1, 7, 35, 36, 37, 42, 44],
+   [6, 41],
+   [2, 9, 38, 43],
+   [22, 23, 51, 57],
+   [20, 56],
+   [13, 19, 47, 48, 53, 54],
+   [24, 30, 59, 60],
+   [32, 68]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-14",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-14",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [1]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Geometry-first coupled parity-glue CSS construction searched for an empty (n, w) point in the bilayer local cell: qubits placed on a two-layer grid, partitioned into spatial tiles; 9 X checks are unions of whole adjacent tiles (chain of block-pair rows plus block rows, row weight <= 8), 15 independent even-per-block Z checks (row weight <= 8, including cross-tile rows between neighbouring tiles so the Tanner graph is connected), both sides covering every qubit, so no weight-1 logical exists and d >= 2; the lightest logical on each side was measured exactly at weight 2 (exhaustive through weight 3). The shipped layout has 2 layer(s) with every check diameter within the bilayer interaction-radius cap, so the code competes in the bilayer cell.",
+  "origin": "submission",
+  "date": "2026-12-14",
+  "model": "Muse Ember 1.1",
+  "harness": "OpenCode"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.0, 0.0],
+   [1.0, 0.0],
+   [2.0, 0.0],
+   [3.0, 0.0],
+   [4.0, 0.0],
+   [5.0, 0.0],
+   [0.0, 1.0],
+   [1.0, 1.0],
+   [2.0, 1.0],
+   [3.0, 1.0],
+   [4.0, 1.0],
+   [5.0, 1.0],
+   [0.0, 2.0],
+   [1.0, 2.0],
+   [2.0, 2.0],
+   [3.0, 2.0],
+   [4.0, 2.0],
+   [5.0, 2.0],
+   [0.0, 3.0],
+   [1.0, 3.0],
+   [2.0, 3.0],
+   [3.0, 3.0],
+   [4.0, 3.0],
+   [5.0, 3.0],
+   [0.0, 4.0],
+   [1.0, 4.0],
+   [2.0, 4.0],
+   [3.0, 4.0],
+   [4.0, 4.0],
+   [5.0, 4.0],
+   [0.0, 5.0],
+   [1.0, 5.0],
+   [2.0, 5.0],
+   [3.0, 5.0],
+   [4.0, 5.0],
+   [0.0, 0.0],
+   [1.0, 0.0],
+   [2.0, 0.0],
+   [3.0, 0.0],
+   [4.0, 0.0],
+   [5.0, 0.0],
+   [0.0, 1.0],
+   [1.0, 1.0],
+   [2.0, 1.0],
+   [3.0, 1.0],
+   [4.0, 1.0],
+   [5.0, 1.0],
+   [0.0, 2.0],
+   [1.0, 2.0],
+   [2.0, 2.0],
+   [3.0, 2.0],
+   [4.0, 2.0],
+   [5.0, 2.0],
+   [0.0, 3.0],
+   [1.0, 3.0],
+   [2.0, 3.0],
+   [3.0, 3.0],
+   [4.0, 3.0],
+   [5.0, 3.0],
+   [0.0, 4.0],
+   [1.0, 4.0],
+   [2.0, 4.0],
+   [3.0, 4.0],
+   [4.0, 4.0],
+   [5.0, 4.0],
+   [0.0, 5.0],
+   [1.0, 5.0],
+   [2.0, 5.0],
+   [3.0, 5.0]
+  ],
+  "layers": 2
+ }
+}

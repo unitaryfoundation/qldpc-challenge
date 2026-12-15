@@ -464,36 +464,36 @@
     "value": 6,
     "confidence": "upper_bound",
     "witness": [
-     10517,
-     10519,
-     10522,
-     10526,
-     10539,
-     10547
+     8933,
+     8935,
+     8938,
+     8942,
+     8955,
+     8963
     ]
    },
    "Z": {
     "value": 6,
     "confidence": "upper_bound",
     "witness": [
-     10513,
-     10515,
-     10526,
-     10527,
-     10530,
-     10543
+     8929,
+     8931,
+     8942,
+     8943,
+     8946,
+     8959
     ]
    }
   },
   "rounds": 6,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled 2bga-coil-2f(S=6,P=12) extraction circuit identical in memory_x.stim and memory_z.stim (12 layers/round, 74 total layers over 6 rounds, 144 qubits; replaces 14 layers/round, 144 qubits at d_circ=6/6); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared 2bga-belluncomp-0f-ab(S=3,P=7) extraction circuit identical in memory_x.stim and memory_z.stim (7.33 layers/round, 46 total layers over 6 rounds, 108 qubits; replaces 12 layers/round, 144 qubits at d_circ=6/6); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-08",
-   "method": "Shared interleaved SAT / pipelined / Bell-rung flag-ladder / adaptive bounded-degree tree shallower schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-11",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }

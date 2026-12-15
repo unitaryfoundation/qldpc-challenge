@@ -1,0 +1,69 @@
+{
+ "schema_version": "0.2",
+ "name": "[[14,10,2]]",
+ "code_type": "CSS",
+ "n": 14,
+ "k": 10,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 4, 5],
+   [6, 7, 8, 9, 10, 11, 12, 13]
+  ],
+  "Z": [
+   [3, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+   [0, 1, 2, 4]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [8, 12]
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [8, 12]
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "contributed via qldpc submit",
+  "origin": "submission",
+  "date": "2026-12-10",
+  "model": "GLM-5.3-Flash",
+  "harness": "opencode",
+  "notes": "Layout added 2026-12-12 by @vprusso: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage)."
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [3.0, 0.0],
+   [3.0, 3.0],
+   [2.0, 0.0],
+   [3.0, 2.0],
+   [1.0, 1.0],
+   [3.0, 1.0],
+   [2.0, 3.0],
+   [1.0, 2.0],
+   [1.0, 3.0],
+   [2.0, 2.0],
+   [2.0, 1.0],
+   [0.0, 2.0],
+   [1.0, 0.0],
+   [0.0, 1.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@vprusso"
+   ],
+   "date": "2026-12-12",
+   "method": "fold_layout.anneal on a 4 x 4 integer grid, 1 per site, seed 4, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
+}

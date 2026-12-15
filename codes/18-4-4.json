@@ -278,86 +278,32 @@
     "value": 4,
     "confidence": "upper_bound",
     "witness": [
-     305,
-     321,
-     456,
-     554
+     2454,
+     2458,
+     3014,
+     3082
     ]
    },
    "Z": {
     "value": 4,
     "confidence": "upper_bound",
     "witness": [
-     113,
-     121,
-     182,
-     238
+     1411,
+     1412,
+     2279,
+     2287
     ]
    }
   },
   "rounds": 4,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=3 per check, 7 data CX slots per round, X-check term slots [5, 6, 1, 2, 3, 4], Z-check term slots [1, 0, 5, 3, 2, 4] over terms A_0..A_2, B_0..B_2); verified against stim 1.16.0; RIS DEM search found nothing lighter than the claimed d_circ (generator: seed 0xC18C, 12 s per basis; independent re-check: seeds 0x5EED01 and 0x5EED02 at 1.5x the gate's trial budget, 180 s cap per basis)",
+  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=1 per check, 7 data CX slots per round), generated with the research/circuit_autogen.py builder from a commuting-permutation decomposition slot assignment screened on the detector error model (RIS at 2 rounds, then search at twice the gate budget with readout-fallback witnesses at 4 rounds); witnesses validated in GF(2) by verify/circuit_verify.py. Shallower replacement of the previous schedule at unchanged d_circ (17 -> 13 layers/round, 90 -> 54 qubits), following the certified-order search idea of arXiv:2612.17296v1. The previous schedule's measured-rate (ler) points are dropped with it, as they measure the replaced circuits",
   "contributed_by": {
    "by": [
-    "@FarLab"
+    "@MathysRennela"
    ],
-   "date": "2026-10-30",
-   "method": "Johnson-coil flagged interleaved two-block extraction (max_flags=3 per check, 7 data CX slots per round, X-check term slots [5, 6, 1, 2, 3, 4], Z-check term slots [1, 0, 5, 3, 2, 4] over terms A_0..A_2, B_0..B_2)"
-  },
-  "ler": {
-   "X": [
-    {
-     "p": 0.002,
-     "shots": 10000,
-     "failures": 1794,
-     "seed": 20261006,
-     "decoder": "bposd-cs-10",
-     "ler_per_round": 0.05257692,
-     "ci95": [
-      0.050018321,
-      0.05526763
-     ]
-    },
-    {
-     "p": 0.001,
-     "shots": 10000,
-     "failures": 452,
-     "seed": 20261006,
-     "decoder": "bposd-cs-10",
-     "ler_per_round": 0.011704618,
-     "ci95": [
-      0.01066116,
-      0.012849195
-     ]
-    }
-   ],
-   "Z": [
-    {
-     "p": 0.002,
-     "shots": 10000,
-     "failures": 1729,
-     "seed": 20261006,
-     "decoder": "bposd-cs-10",
-     "ler_per_round": 0.050326143,
-     "ci95": [
-      0.047842773,
-      0.052939186
-     ]
-    },
-    {
-     "p": 0.001,
-     "shots": 10000,
-     "failures": 467,
-     "seed": 20261006,
-     "decoder": "bposd-cs-10",
-     "ler_per_round": 0.012107735,
-     "ci95": [
-      0.011044526,
-      0.013272262
-     ]
-    }
-   ]
+   "date": "2026-12-11",
+   "method": "random edge-coloring schedule search with RIS screening and exact/double-budget DEM search (research/circuit_autogen.py builder, verify/circuit_tools.py canonical noise), verified by verify/circuit_verify.py before writing"
   }
  }
 }

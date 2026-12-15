@@ -1,0 +1,72 @@
+{
+ "campaign": {
+  "budget": {
+   "candidates_screened": 400,
+   "cpu_hours": 6,
+   "walltime_hours": 8
+  },
+  "constraints": {
+   "n": [
+    1,
+    300
+   ]
+  },
+  "direction": {
+   "abandon_criterion": {
+    "flat_fresh_rungs": 2,
+    "note": "no RIS ladder here: a rung is one entry's cert+layout attempt; drop the band when two fresh attempts at the per-solve cap neither certify nor place",
+    "trials_cap": 1
+   },
+   "bar": {
+    "axes": [
+     "d",
+     "geometric_efficiency"
+    ],
+    "note": "every entry carrying neither a certificate nor a layout; the bar is closure of the band, not a new frontier point",
+    "slug": "630-126-20"
+   },
+   "budget": {
+    "candidates_screened": 400,
+    "cpu_hours": 6,
+    "walltime_hours": 8
+   },
+   "cell": "unrestricted~weight-any",
+   "expected_value": "A band of board entries where every distance becomes exact and every entry gains a staged 2D-local layout, shrinking the certification queue and the layoutless set at their cheapest end; layouts staged for human review open the 2D-local tracks to entries currently unrestricted.",
+   "family": "other",
+   "feasibility": "verify/sat_certify.py with kissat and drat-trim built from source at the pins of .github/workflows/certify-weekly.yml (KISSAT_REF, DRAT_TRIM_REF), tropidist fetched at the pinned commit TROPIDIST_REF for the cheap first pass, scipy MILP (verify/certify.py) as the d= tier; layouts from research/local2d/layout_sweep.py cheap stages (torus scan, fold, hinge). Six CPU cores bound the parallelism.",
+   "hypothesis": "The entries that carry neither an honored certificate nor a layout include a small-n, low-d CSS band the SAT/tropidist certifier closes in seconds each and the layout sweep's cheap stages place, so one laptop pass can clear that band completely.",
+   "novelty": {
+    "against": "committed codes/ entries and research/certs/todo.json",
+    "claim": "honored certificates and staged 2D layouts for entries that have neither, picked by certifier cost rather than by frontier value"
+   },
+   "what_a_negative_would_teach": "That the cheap band is already closed (the 2026-11 board-wide runs took everything a 600 s/entry budget reaches), so remaining certificates and layouts are time-bottlenecked, not method-bottlenecked, and need larger budgets rather than a different selection."
+  },
+  "id": "easy-cert-layout-2026-12-10",
+  "methods": {
+   "families": [
+    "other"
+   ]
+  },
+  "name": "Laptop pass: certify and lay out the easy entries that have neither",
+  "notes": "Unattended staging run on the local 6-core laptop: certifications stage under the campaign out-dir (nothing filed into certs/), layouts stage under this campaign's out/ (nothing attached to codes/, no PR). Both artefact sets are reported for human review. The band: layoutless CSS entries that are not both-sides-exact, n <= 300, d <= 12, smallest n first. Plan amended mid-run at the user's instruction: the certification experiment was cut while its five large entries were solving (recorded in the summary's negatives); the layout experiment ran the full band.",
+  "objective": {
+   "direction": "maximize",
+   "metric": "kd2_over_n"
+  },
+  "run_contract": {
+   "parameters": {
+    "entry_seconds": 120,
+    "tlim": 120
+   },
+   "template": "certify_sweep.py run --slugs <selected band, smallest n first> --tlim {tlim} --backend tropidist+sat ; layout_sweep.py run --slugs <same band> --entry-seconds {entry_seconds} --credit @MathysRennela"
+  },
+  "schema_version": 1,
+  "status": "draft",
+  "stopping": [
+   {
+    "type": "planned_complete",
+    "experiments": 2
+   }
+  ]
+ }
+}

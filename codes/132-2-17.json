@@ -1394,53 +1394,61 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "value": 13,
+    "value": 17,
     "confidence": "upper_bound",
     "witness": [
-     6630,
-     6679,
-     7452,
-     7464,
-     7524,
-     7578,
-     7733,
-     8027,
-     8319,
-     9142,
-     9225,
-     10162,
-     11410
+     201596,
+     201600,
+     201608,
+     201616,
+     201632,
+     201633,
+     201638,
+     201641,
+     201647,
+     201648,
+     201659,
+     201662,
+     201673,
+     201677,
+     201685,
+     201686,
+     201687
     ]
    },
    "Z": {
-    "value": 13,
+    "value": 17,
     "confidence": "upper_bound",
     "witness": [
-     12543,
-     12557,
-     12602,
-     12606,
-     12802,
-     12842,
-     12864,
-     12895,
-     12918,
-     12949,
-     13003,
-     13024,
-     13062
+     201598,
+     201602,
+     201616,
+     201623,
+     201624,
+     201633,
+     201650,
+     201658,
+     201666,
+     201669,
+     201672,
+     201675,
+     201676,
+     201678,
+     201681,
+     201686,
+     201695
     ]
    }
   },
   "rounds": 17,
   "stim_version": "1.16.0",
-  "notes": "Local-ASC depth-8 schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by d_circ (dist_m4ri). Per round: one layer of RX on X-check ancillas and R on Z-check ancillas, the 8 CX layers, then one layer of MX on X-check ancillas and M on Z-check ancillas; 10 layers per round, 264 qubits. d_circ by dist_m4ri: the claimed values are random-window upper bounds with stored witnesses (the X witness of weight 13 is the one the distance refutation gate found, lighter than dist_m4ri's 15; a further 4 h of Sisyphus with fresh seeds found nothing below 13 on either memory); connected-cluster lower bounds X 8, Z 8.",
+  "notes": "Shared 2bga-belluncomp-3f-opt(S=8,P=12) extraction circuit identical in memory_x.stim and memory_z.stim (12 layers/round, 206 total layers over 17 rounds, 792 qubits; raises d_circ from 13/13 to full 17/17, replacing 10 layers/round, 264 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@0hsuanyin"
+    "@FarLab"
    ],
-   "date": "2026-12-04",
-   "method": "Local-ASC depth-8 schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by d_circ (dist_m4ri)"
+   "date": "2026-12-11",
+   "method": "Shared fault-tolerant Bell-rung / uncomputed GHZ / SAT circuit-distance upgrade, verified by verify/circuit_verify.py"
   }
  },
  "locality": {

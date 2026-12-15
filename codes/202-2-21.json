@@ -2515,5 +2515,73 @@
    "date": "2026-10-09",
    "method": "Simulated annealing over site assignments on an integer grid with the repo's own research/local2d/fold_layout.search_layout (max-diameter objective, several bounding boxes and seeds); single layer at radius 4 tried first, then two layers at 7. Radius and per-site occupancy re-measured with the verifier's rule."
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 21,
+    "confidence": "upper_bound",
+    "witness": [
+     254744,
+     254746,
+     254758,
+     254760,
+     254761,
+     254763,
+     254766,
+     254769,
+     254779,
+     254780,
+     254782,
+     254787,
+     254795,
+     254800,
+     254810,
+     254831,
+     254834,
+     254838,
+     254856,
+     254872,
+     254875
+    ]
+   },
+   "Z": {
+    "value": 21,
+    "confidence": "upper_bound",
+    "witness": [
+     254733,
+     254735,
+     254739,
+     254753,
+     254756,
+     254759,
+     254765,
+     254768,
+     254786,
+     254799,
+     254800,
+     254806,
+     254827,
+     254845,
+     254874,
+     254882,
+     254883,
+     254887,
+     254888,
+     254890,
+     254906
+    ]
+   }
+  },
+  "rounds": 21,
+  "stim_version": "1.16.0",
+  "notes": "Shared ghz3-uncomp(S=6,P=10) extraction circuit identical in memory_x.stim and memory_z.stim (10 layers/round, 212 total layers over 21 rounds, 808 qubits; replaces 24 layers/round, 808 qubits at d_circ=21/21); full X and Z stabilizer difference detectors and all flag detectors.",
+  "contributed_by": {
+   "by": [
+    "@FarLab"
+   ],
+   "date": "2026-12-10",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
+  }
  }
 }

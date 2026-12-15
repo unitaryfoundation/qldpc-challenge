@@ -2383,60 +2383,60 @@
  "family": "pair-partition-cpm",
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 16,
-    "confidence": "upper_bound",
-    "witness": [
-     269628,
-     269631,
-     269672,
-     269675,
-     269677,
-     269678,
-     269702,
-     269704,
-     269707,
-     269711,
-     269719,
-     269721,
-     269783,
-     269785,
-     269792,
-     269793
-    ]
-   },
    "X": {
     "value": 16,
     "confidence": "upper_bound",
     "witness": [
-     269623,
-     269624,
-     269629,
-     269630,
-     269648,
-     269654,
-     269663,
-     269664,
-     269691,
-     269695,
-     269701,
-     269702,
-     269739,
-     269743,
-     269781,
-     269785
+     274471,
+     274472,
+     274477,
+     274478,
+     274496,
+     274502,
+     274511,
+     274512,
+     274539,
+     274543,
+     274549,
+     274550,
+     274587,
+     274591,
+     274629,
+     274633
+    ]
+   },
+   "Z": {
+    "value": 16,
+    "confidence": "upper_bound",
+    "witness": [
+     274332,
+     274335,
+     274376,
+     274379,
+     274381,
+     274382,
+     274406,
+     274408,
+     274411,
+     274415,
+     274423,
+     274425,
+     274487,
+     274489,
+     274496,
+     274497
     ]
    }
   },
   "rounds": 16,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 2-flag-coil flags on disjoint qubits in both memory_x.stim and memory_z.stim (14 CX layers, 16 layers/round, 816 qubits total (240 data, 96 X-ancilla, 96 Z-ancilla, 192 X-flag, 192 Z-flag)); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared SAT-scheduled sat-belluncomp-0f(T=10,P=14) extraction circuit identical in memory_x.stim and memory_z.stim (14 layers/round, 226 total layers over 16 rounds, 624 qubits; replaces 16 layers/round, 816 qubits at d_circ=16/16); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-08",
-   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-10",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }

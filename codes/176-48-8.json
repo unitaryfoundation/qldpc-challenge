@@ -1767,38 +1767,43 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "value": 6,
+    "value": 8,
     "confidence": "upper_bound",
     "witness": [
-     4199,
-     4238,
-     4299,
-     4348,
-     16160,
-     16982
+     122309,
+     122316,
+     122329,
+     122336,
+     122353,
+     122356,
+     122373,
+     122376
     ]
    },
    "Z": {
-    "value": 5,
+    "value": 8,
     "confidence": "upper_bound",
     "witness": [
-     7550,
-     7552,
-     8331,
-     8338,
-     10154
+     122272,
+     122273,
+     122275,
+     122276,
+     122292,
+     122293,
+     122295,
+     122296
     ]
    }
   },
   "rounds": 8,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil sequential extraction (max_flags=3 per check, 17 X + 17 Z edge-colored data CX layers per round); verified against stim 1.16.0 and RIS DEM search (seed 0xC18C) at full gate budget",
+  "notes": "Shared xz-midcat-het3-q992a(P=32) extraction circuit identical in memory_x.stim and memory_z.stim (33 layers/round, 266 total layers over 8 rounds, 992 qubits, preserving full d_circ 8/8 while reducing from 34.38 layers/round and 4480 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-11-12",
-   "method": "Johnson-coil sequential extraction (max_flags=3 per check, 17 X + 17 Z edge-colored data CX layers per round)"
+   "date": "2026-12-12",
+   "method": "Shared compact decoupled X-then-Z layered mid-verified uncomputed cat circuit optimization, verified by verify/circuit_verify.py"
   }
  },
  "locality": {

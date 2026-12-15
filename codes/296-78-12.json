@@ -2289,52 +2289,52 @@
  "family": "pair-partition-cpm",
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 12,
-    "confidence": "upper_bound",
-    "witness": [
-     10294,
-     10308,
-     10353,
-     10359,
-     10451,
-     10455,
-     10947,
-     10949,
-     11023,
-     11041,
-     11520,
-     11524
-    ]
-   },
    "X": {
     "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     9825,
-     9837,
-     10011,
-     10013,
-     10059,
-     10062,
-     10285,
-     10286,
-     10373,
-     10374,
-     10410,
-     10419
+     183190,
+     183193,
+     183214,
+     183219,
+     183223,
+     183226,
+     183240,
+     183244,
+     183302,
+     183304,
+     183322,
+     183325
+    ]
+   },
+   "Z": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     183753,
+     183754,
+     183776,
+     183777,
+     183791,
+     183793,
+     183840,
+     183845,
+     183970,
+     183971,
+     184035,
+     184036
     ]
    }
   },
   "rounds": 12,
   "stim_version": "1.16.0",
-  "notes": "SAT-scheduled interleaved X+Z extraction with 2-flag-coil+cegar2 co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (18 CX layers, 20.1 TICKs/round, 1147 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "notes": "Shared SAT-scheduled sat-bell-cegar(T=8,P=11,f=407) extraction circuit identical in memory_x.stim and memory_z.stim (11 layers/round, 134 total layers over 12 rounds, 1147 qubits; replaces 12 layers/round, 1147 qubits at d_circ=12/12); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-07",
-   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-11",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }

@@ -1229,38 +1229,38 @@
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     8,
-     9,
-     23,
-     44,
-     61,
-     80,
-     102
+     14261,
+     14263,
+     14275,
+     14284,
+     14294,
+     14306,
+     14318
     ]
    },
    "Z": {
     "value": 7,
     "confidence": "upper_bound",
     "witness": [
-     203,
-     204,
-     233,
-     241,
-     337,
-     359,
-     388
+     14316,
+     14317,
+     14318,
+     14319,
+     14325,
+     14326,
+     14328
     ]
    }
   },
   "rounds": 7,
   "stim_version": "1.16.0",
-  "notes": "Generic sequential two-block extraction: one ancilla per check, X checks then Z checks each round with joint reset/measure layers; CX layers are a proper edge coloring of each Tanner graph (4 X + 4 Z CX layers per round, schedule seed 0; hook-aware orders: every CNOT order suffix needs >= d-1 further data errors to complete a logical, layered by min-conflicts search). Screened by RIS on ker(H_dem) and an observable-constrained seeded BP+OSD search; witnesses validated in GF(2).",
+  "notes": "Shared compacted base-schedule compact-orig-0f(P=8) extraction circuit identical in memory_x.stim and memory_z.stim (8.29 layers/round, 60 total layers over 7 rounds, 243 qubits; replaces 10 layers/round, 243 qubits at d_circ=7/7); full X and Z stabilizer difference detectors (0 flag qubits).",
   "contributed_by": {
    "by": [
-    "@vprusso"
+    "@FarLab"
    ],
-   "date": "2026-09-18",
-   "method": "generic CSS memory schedule: one ancilla per check, CX layers from a bipartite edge coloring, CNOT orders filtered by a hook-error criterion; screened by RIS on ker(H_dem) and an observable-constrained seeded BP+OSD search"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }

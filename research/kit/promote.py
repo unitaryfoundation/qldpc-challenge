@@ -659,6 +659,12 @@ def pr_body(
     front = cli.frontier_summary(doc, report)
     if front:
         lines += [""] + front
+    # the gate's own search-depth comparison, read from its verdict block so
+    # this body cannot disagree with the gate record (issue #8884)
+    depth = ((verdict.get("gates") or {}).get("novelty") or {}).get("search_depth")
+    if depth:
+        text = gate.depth_sentence(depth)
+        lines.append(f"- {text[0].upper()}{text[1:]}")
     lines += [
         "",
         f"Score kd^2/n = {round(k * d * d / n, 3)}, max check weight "

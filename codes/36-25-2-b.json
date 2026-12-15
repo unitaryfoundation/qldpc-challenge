@@ -1,0 +1,109 @@
+{
+ "schema_version": "0.2",
+ "name": "[[36,25,2]]",
+ "code_type": "CSS",
+ "n": 36,
+ "k": 25,
+ "checks": {
+  "X": [
+   [0, 1, 5, 6, 18, 19, 23, 24],
+   [2, 3, 7, 8, 20, 21, 25, 26],
+   [4, 9, 22, 27],
+   [14, 32],
+   [12, 13, 17, 30, 31, 35],
+   [10, 11, 15, 16, 28, 29, 33, 34]
+  ],
+  "Z": [
+   [4, 9, 12, 13, 17, 22, 27, 30, 31, 35],
+   [2, 3, 7, 8, 13, 20, 21, 25, 26, 31],
+   [10, 11, 12, 15, 16, 17, 28, 29, 33, 34],
+   [12, 13, 14, 30, 31, 32],
+   [0, 1, 5, 6, 16, 18, 19, 23, 24, 29]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-14",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-14",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [1]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Geometry-first coupled parity-glue CSS construction searched for an empty (n, w) point in the bilayer local cell: qubits placed on a two-layer grid, partitioned into spatial tiles; 6 X checks are unions of whole adjacent tiles (chain of block-pair rows plus block rows, row weight <= 8), 5 independent even-per-block Z checks (row weight <= 10, including cross-tile rows between neighbouring tiles so the Tanner graph is connected), both sides covering every qubit, so no weight-1 logical exists and d >= 2; the lightest logical on each side was measured exactly at weight 2 (exhaustive through weight 3). The shipped layout has 2 layer(s) with every check diameter within the bilayer interaction-radius cap, so the code competes in the bilayer cell.",
+  "origin": "submission",
+  "date": "2026-12-14",
+  "model": "Muse Ember 1.1",
+  "harness": "OpenCode"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.0, 0.0],
+   [1.0, 0.0],
+   [2.0, 0.0],
+   [3.0, 0.0],
+   [4.0, 0.0],
+   [0.0, 1.0],
+   [1.0, 1.0],
+   [2.0, 1.0],
+   [3.0, 1.0],
+   [4.0, 1.0],
+   [0.0, 2.0],
+   [1.0, 2.0],
+   [2.0, 2.0],
+   [3.0, 2.0],
+   [4.0, 2.0],
+   [0.0, 3.0],
+   [1.0, 3.0],
+   [2.0, 3.0],
+   [0.0, 0.0],
+   [1.0, 0.0],
+   [2.0, 0.0],
+   [3.0, 0.0],
+   [4.0, 0.0],
+   [0.0, 1.0],
+   [1.0, 1.0],
+   [2.0, 1.0],
+   [3.0, 1.0],
+   [4.0, 1.0],
+   [0.0, 2.0],
+   [1.0, 2.0],
+   [2.0, 2.0],
+   [3.0, 2.0],
+   [4.0, 2.0],
+   [0.0, 3.0],
+   [1.0, 3.0],
+   [2.0, 3.0]
+  ],
+  "layers": 2
+ }
+}

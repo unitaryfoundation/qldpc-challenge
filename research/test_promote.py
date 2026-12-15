@@ -401,6 +401,34 @@ def test_body_states_the_search_depth_behind_the_claim():
     assert "literature novelty is unverified" in body
 
 
+def test_body_states_the_gate_search_depth_comparison_when_the_verdict_carries_one():
+    doc = _doc()
+    facts = P.ladder_facts(SETTLED, doc["distance"]["d"])
+    report = P.qldpc_verify.verify(doc, refute=False)
+    verdict = _verdict({"exact_duplicate_of": None, "wl_equivalent_of": None})
+    verdict["gates"]["novelty"] = {
+        "search_depth": {
+            "candidate_samples": 1000,
+            "peers": [{"entry": "peer-3-6", "survived_samples": 4_000_000, "d": 6}],
+            "peers_without_depth": 1,
+            "factor": 10,
+            "shallow_relative_to_peer": True,
+        }
+    }
+    body = P.pr_body(
+        doc,
+        report,
+        verdict,
+        _evidence(),
+        facts,
+        code_rel="codes/72-12-6.json",
+        note_rel="notes/72-12-6.md",
+    )
+    assert "Search depth beside dominated peers" in body
+    assert "peer-3-6 (d=6) 4,000,000" in body
+    assert "shallow relative to peer" in body
+
+
 def test_title_and_note_header_carry_one_description():
     doc = _doc()
     ev = _evidence()

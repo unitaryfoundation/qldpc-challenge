@@ -3225,60 +3225,60 @@
  },
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 16,
-    "confidence": "upper_bound",
-    "witness": [
-     43976,
-     43978,
-     44005,
-     44040,
-     44120,
-     44123,
-     44191,
-     44246,
-     44247,
-     44266,
-     44282,
-     44300,
-     44310,
-     44422,
-     44424,
-     44607
-    ]
-   },
    "X": {
     "value": 16,
     "confidence": "upper_bound",
     "witness": [
-     9419,
-     9420,
-     9480,
-     9593,
-     9824,
-     9838,
-     9983,
-     10353,
-     10361,
-     10804,
-     10890,
-     11077,
-     11227,
-     11228,
-     11263,
-     11300
+     278698,
+     278702,
+     278719,
+     278721,
+     278761,
+     278779,
+     278780,
+     278786,
+     278799,
+     278800,
+     278801,
+     278803,
+     278817,
+     278819,
+     278832,
+     278871
+    ]
+   },
+   "Z": {
+    "value": 16,
+    "confidence": "upper_bound",
+    "witness": [
+     278661,
+     278662,
+     278709,
+     278712,
+     278725,
+     278734,
+     278736,
+     278741,
+     278805,
+     278807,
+     278834,
+     278837,
+     278847,
+     278852,
+     278874,
+     278876
     ]
    }
   },
   "rounds": 16,
   "stim_version": "1.16.0",
-  "notes": "SAT-scheduled interleaved X+Z extraction with 2-flag-coil co-scheduled into idle ancilla slots (12 CX layers, 14.1 TICKs/round, 896 qubits total; raises d_circ from 11/11 to full 16/16); confirmed by RIS and Sisyphus on the derived DEM.",
+  "notes": "Shared 2bga-belluncomp-1f-s52(S=8,P=12) extraction circuit identical in memory_x.stim and memory_z.stim (12 layers/round, 194 total layers over 16 rounds, 896 qubits; replaces 14 layers/round, 896 qubits at d_circ=16/16); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-07",
-   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-10",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }

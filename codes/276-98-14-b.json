@@ -2654,56 +2654,56 @@
  "family": "pair-partition-cpm",
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 14,
-    "confidence": "upper_bound",
-    "witness": [
-     53795,
-     53797,
-     53833,
-     53834,
-     53892,
-     53898,
-     54000,
-     54011,
-     54193,
-     54196,
-     54258,
-     54264,
-     54409,
-     54412
-    ]
-   },
    "X": {
     "value": 14,
     "confidence": "upper_bound",
     "witness": [
-     11126,
-     11135,
-     11446,
-     11487,
-     11713,
-     11731,
-     11782,
-     11790,
-     11808,
-     11816,
-     12298,
-     12307,
-     12491,
-     12492
+     282480,
+     282483,
+     282515,
+     282520,
+     282531,
+     282533,
+     282568,
+     282570,
+     282584,
+     282591,
+     282603,
+     282604,
+     282620,
+     282629
+    ]
+   },
+   "Z": {
+    "value": 14,
+    "confidence": "upper_bound",
+    "witness": [
+     282397,
+     282403,
+     282458,
+     282460,
+     282479,
+     282481,
+     282531,
+     282532,
+     282602,
+     282603,
+     282614,
+     282615,
+     282636,
+     282644
     ]
    }
   },
   "rounds": 14,
   "stim_version": "1.16.0",
-  "notes": "SAT-scheduled interleaved X+Z extraction with 1-flag+cegar1 co-scheduled into idle ancilla slots (minimal-depth full-distance schedule (16 CX layers, 18.1 TICKs/round, 736 qubits total)); confirmed by RIS and Sisyphus on the derived DEM.",
+  "notes": "Shared SAT-scheduled sat-belluncomp-10f-opt(T=12,P=16) extraction circuit identical in memory_x.stim and memory_z.stim (16 layers/round, 226 total layers over 14 rounds, 736 qubits; replaces 18 layers/round, 736 qubits at d_circ=14/14); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-07",
-   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR minimal-flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-11",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }

@@ -988,55 +988,55 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "confidence": "upper_bound",
     "value": 14,
+    "confidence": "upper_bound",
     "witness": [
-     112212,
-     112213,
-     112219,
-     112222,
-     112227,
-     112228,
-     112235,
-     112237,
-     112264,
-     112271,
-     112279,
-     112288,
-     112296,
-     112307
+     122600,
+     122601,
+     122607,
+     122610,
+     122615,
+     122616,
+     122623,
+     122625,
+     122652,
+     122659,
+     122667,
+     122676,
+     122684,
+     122695
     ]
    },
    "Z": {
-    "confidence": "upper_bound",
     "value": 14,
+    "confidence": "upper_bound",
     "witness": [
-     112214,
-     112216,
-     112219,
-     112224,
-     112228,
-     112230,
-     112237,
-     112238,
-     112255,
-     112272,
-     112281,
-     112286,
-     112288,
-     112291
+     122602,
+     122604,
+     122607,
+     122612,
+     122616,
+     122618,
+     122625,
+     122626,
+     122643,
+     122660,
+     122669,
+     122674,
+     122676,
+     122679
     ]
    }
   },
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=4 per check, 9 data CX slots per round, X-check term slots [1, 7, 8, 4, 5, 3, 2, 6], Z-check term slots [7, 1, 0, 2, 6, 4, 5, 3] over terms A_0..A_2, B_0..B_4); found by research/kit/circuit_search.py (seed 0, 8 s per basis) over the committed schedule of 98-6-14-b",
   "rounds": 14,
   "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled 2bga-belluncomp-3f-opt(S=9,P=13) extraction circuit identical in memory_x.stim and memory_z.stim (13 layers/round, 184 total layers over 14 rounds, 588 qubits; replaces 21 layers/round, 588 qubits at d_circ=14/14); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",

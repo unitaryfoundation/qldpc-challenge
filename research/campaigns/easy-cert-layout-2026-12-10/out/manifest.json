@@ -1,0 +1,33 @@
+{
+  "aborted_experiments": 0,
+  "authority": "this manifest records what ran; what a run is allowed to claim is still decided by verify/validate_candidate.py",
+  "campaign_id": "easy-cert-layout-2026-12-10",
+  "consumed": {
+    "candidates_screened": 35,
+    "cpu_hours": 2.519,
+    "walltime_hours": 0.992
+  },
+  "errors": [],
+  "experiments": 2,
+  "logs": [],
+  "manifest_version": 1,
+  "negative_results": [],
+  "params": {
+    "band_size": 21,
+    "cert_processes": 3,
+    "entry_seconds": 120,
+    "layout_processes": 2,
+    "tlim": 120
+  },
+  "seeds": [],
+  "snapshot": {
+    "branch": "main",
+    "diff_sha256": "98db99241f458460bd06028b1ac410b6e6c7e546e33152711a563b366890808e",
+    "dirty": true,
+    "head": "458863004cf5d80141a2b46d0893ccc38e2cc28c",
+    "untracked_count": 98
+  },
+  "started_at": "2026-12-10T15:31:12.372836+00:00",
+  "survivor_verdicts": [],
+  "written_at": "2026-12-10T16:30:44.251585+00:00"
+}

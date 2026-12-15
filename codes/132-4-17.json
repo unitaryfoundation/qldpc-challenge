@@ -1427,52 +1427,61 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "value": 12,
+    "value": 17,
     "confidence": "upper_bound",
     "witness": [
-     14537,
-     14617,
-     14901,
-     15221,
-     15227,
-     15471,
-     15501,
-     16377,
-     16403,
-     16551,
-     16575,
-     20643
+     201575,
+     201577,
+     201579,
+     201585,
+     201592,
+     201636,
+     201642,
+     201644,
+     201646,
+     201650,
+     201658,
+     201659,
+     201661,
+     201667,
+     201686,
+     201688,
+     201693
     ]
    },
    "Z": {
-    "value": 13,
+    "value": 17,
     "confidence": "upper_bound",
     "witness": [
-     35397,
-     35408,
-     35467,
-     35498,
-     35540,
-     35552,
-     35565,
-     35597,
-     35629,
-     35648,
-     35659,
-     35689,
-     35990
+     201566,
+     201570,
+     201582,
+     201585,
+     201589,
+     201590,
+     201594,
+     201596,
+     201607,
+     201622,
+     201642,
+     201653,
+     201654,
+     201656,
+     201661,
+     201662,
+     201680
     ]
    }
   },
   "rounds": 17,
   "stim_version": "1.16.0",
-  "notes": "Local-ASC depth-9 cycle-aligned schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by d_circ (dist_m4ri). Per round: RX on X-check ancillas shares the first CX layer, M on Z-check ancillas shares the last, then one layer of MX on X-check ancillas and R on Z-check ancillas; 10 layers per round, 264 qubits. d_circ by dist_m4ri: the claimed values are random-window upper bounds with stored witnesses; connected-cluster lower bounds X 8, Z 8.",
+  "notes": "Shared 2bga-belluncomp-3f-opt(S=8,P=12) extraction circuit identical in memory_x.stim and memory_z.stim (12 layers/round, 206 total layers over 17 rounds, 792 qubits; raises d_circ from 12/13 to full 17/17, replacing 10 layers/round, 264 qubits); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@0hsuanyin"
+    "@FarLab"
    ],
-   "date": "2026-12-04",
-   "method": "Local-ASC depth-9 cycle-aligned schedule (no flags, one ancilla per check), enumerated with CP-SAT under Aut(T) symmetry and selected by d_circ (dist_m4ri)"
+   "date": "2026-12-11",
+   "method": "Shared fault-tolerant Bell-rung / uncomputed GHZ / SAT circuit-distance upgrade, verified by verify/circuit_verify.py"
   }
  },
  "locality": {

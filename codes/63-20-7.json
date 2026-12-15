@@ -773,37 +773,42 @@
  "circuit": {
   "d_circ": {
    "X": {
+    "value": 8,
     "confidence": "upper_bound",
-    "value": 5,
     "witness": [
-     35580,
-     35615,
-     35652,
-     35693,
-     47442
+     61785,
+     61786,
+     61801,
+     61802,
+     61813,
+     61814,
+     61821,
+     61822
     ]
    },
    "Z": {
+    "value": 7,
     "confidence": "upper_bound",
-    "value": 5,
     "witness": [
-     17828,
-     17852,
-     17886,
-     17921,
-     23896
+     61824,
+     61839,
+     61847,
+     61856,
+     61864,
+     61878,
+     61880
     ]
    }
   },
-  "notes": "Johnson-coil + 4 span flags sequential extraction (max_flags=8 per check, 17 X + 18 Z edge-colored data CX layers per round, coloring candidate 0); found by research/kit/circuit_search.py (seed 0, 8 s per basis) over the committed schedule of 63-20-7",
   "rounds": 7,
   "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled xz-midcat-k8-v6(P=17) extraction circuit identical in memory_x.stim and memory_z.stim (18.14 layers/round, 129 total layers over 7 rounds, 665 qubits; replaces 20.71 layers/round, 1808 qubits at d_circ=8/7); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-12-12",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",

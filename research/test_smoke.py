@@ -8,7 +8,7 @@ verifier in-process -- the exact single-source-of-truth risk the design guards.
 
 numpy-only (no scipy/ldpc), so it runs in the frozen CI env.
 
-Run: uv run python research/test_smoke.py   (exit 0 = pass)
+Run: uv run pytest -q -s research/test_smoke.py   (exit 0 = pass)
 """
 
 import sys

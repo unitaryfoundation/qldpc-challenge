@@ -1,36 +1,30 @@
 {
-  "d": 20,
-  "d_exact": false,
-  "d_lower": 19,
-  "ladder": {
-    "budget_per_side": 300.0,
-    "raised_from": 18,
-    "start": 1
+ "d": 20,
+ "d_exact": true,
+ "ladder": {
+  "budget_per_side": 30.0
+ },
+ "name": "[[625,125,20]] ZSZ-LP code",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 20 exists",
+   "secs": 23.2,
+   "status": "UNSAT",
+   "value": 20
   },
-  "name": "[[625,125,20]] ZSZ-LP code",
-  "sides": {
-    "X": {
-      "exact": false,
-      "note": "lower bound 19",
-      "proved_min": 19,
-      "secs": 129.7,
-      "status": "TIMEOUT",
-      "value": 20
-    },
-    "Z": {
-      "exact": false,
-      "note": "lower bound 19",
-      "proved_min": 19,
-      "secs": 129.7,
-      "status": "TIMEOUT",
-      "value": 20
-    }
-  },
-  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search",
-  "tlim_per_solve": 300.0,
-  "verification": {
-    "checks_sha256": "39c79169f1e9d7556cf9e839f465b2e55df2b909090e245f10551847278f9042",
-    "level": "solver",
-    "note": "raised by a later run of the tool that started at the filed bound; solver verdicts on both runs"
+  "Z": {
+   "exact": true,
+   "note": "no logical < 20 exists",
+   "secs": 23.2,
+   "status": "UNSAT",
+   "value": 20
   }
+ },
+ "solver": "qedist-cli 1.0.0 dd6a78c85ea3 (yeon-lee/QEDist) exhaustive search (rust)",
+ "tlim_per_solve": 30.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 1 Tanner-graph symmetry generators supplied and verified by the tool. (QEDist-RS, per-sector runs)."
+ }
 }

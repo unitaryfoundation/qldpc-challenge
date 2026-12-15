@@ -13,6 +13,15 @@ should use tropidist or the SAT/DRAT path.
 
     uv run python research/certs/qedist_certify.py codes/<slug>.json \
         --qedist /path/to/qedist [--tlim 60] [--threads 4] [--json]
+
+Two backends: the Python/C++ ``qedist`` (MIT, the default, also the only one
+for stabilizer entries) and QEDist-RS ``qedist-cli`` (``--backend rust`` or
+``QEDIST_RS`` set), a standalone Rust CSS solver that is much faster on the
+codes measured in fieldnotes/2026-12-12-qedist-rs-*.md.  The Rust code
+carries the QEDist Research License 1.0 (noncommercial research/teaching;
+commercial use needs the author's written agreement), so the Rust backend
+is opt-in Tier 0 evidence only and stays solver-tier like the Python path:
+every witness it returns is re-verified here against the board's matrices.
 """
 
 from __future__ import annotations
@@ -35,7 +44,17 @@ sys.path.insert(0, os.path.join(ROOT, "research", "kit"))
 
 import heuristic_distance as HD  # noqa: E402
 from check_certs import checks_sha256  # noqa: E402
-from qedist import challenge_to_qedist, find_qedist, solver_string  # noqa: E402
+from qedist import (  # noqa: E402
+    QEDIST_RS_INSTALL,
+    QEDistRustTimeout,
+    challenge_to_qedist,
+    find_qedist,
+    qedist_rs_root,
+    run_qedist_rs,
+    rust_sector_bound,
+    solver_string,
+    solver_string_rs,
+)
 
 QEDIST_REPO = "github.com/yeon-lee/QEDist"
 LEVEL = "solver"
@@ -96,16 +115,133 @@ def qedist_root(path=None):
     return find_qedist()
 
 
-def certify(doc, *, root=None, tlim=60.0, threads=1, cutoff=None, work_dir=None, symmetries=True):
+def _certify_rust(doc, *, root, tlim, threads, cutoff, work_dir, symmetries, deadline_grace_s):
+    """Per-sector QEDist-RS runs normalized to the Python path's result shape.
+
+    Returns ``(result, wall, n_sym, prefix)`` where ``result`` carries
+    ``sector_bounds``/``exact_distance`` for the shared post-processing below.
+    Each sector gets its own ``--timeout`` budget (plus the wrapper grace);
+    a sector the wrapper had to kill is a TIMEOUT side with nothing proved,
+    never an error and never a bound.
+
+    ``cutoff=None`` means each sector is searched to *its own* claim minus
+    one, so an asymmetric entry (``d_X != d_Z``, e.g. 107-33-7) can certify
+    both sides exactly; an explicit cutoff (the ladder) applies to both.
+    """
+    prefix = qedist_rs_root(root)
+    if prefix is None:
+        raise QEDistCertifyError("QEDist-RS is not installed. " + QEDIST_RS_INSTALL)
+    import tempfile
+
+    tmp = Path(work_dir) if work_dir is not None else Path(tempfile.mkdtemp(prefix="qedist-rs-cert-"))
+    tmp.mkdir(parents=True, exist_ok=True)
+    inp = challenge_to_qedist(doc, include_witnesses=True, symmetries=symmetries)
+    n_sym = len(inp.get("symmetry_generators") or [])
+    input_path = tmp / "input.json"
+    input_path.write_text(json.dumps(inp, indent=2) + "\n")
+
+    def _sector(side):
+        side_cutoff = cutoff
+        if side_cutoff is None:
+            side_cutoff = int(doc["distance"][side]["value"]) - 1
+        return run_qedist_rs(
+            prefix,
+            input_path,
+            sector=side,
+            cutoff=side_cutoff,
+            threads=int(threads),
+            timeout_s=float(tlim),
+            deadline_grace_s=float(deadline_grace_s),
+        )
+
+    sector_bounds: dict = {}
+    exacts: list[int] = []
+    t0 = time.time()
+    for side in ("X", "Z"):
+        if side not in doc["distance"]:
+            continue
+        try:
+            res = _sector(side)
+        except QEDistRustTimeout:
+            sector_bounds[side] = {"lower": 1}
+            continue
+        except RuntimeError as exc:
+            # A symmetry the tool rejects: retry this sector once without the
+            # supplied generators (the tool verifies any it uses itself).
+            if n_sym and "symmetr" in str(exc).lower():
+                inp.pop("symmetry_generators", None)
+                n_sym = 0
+                input_path.write_text(json.dumps(inp, indent=2) + "\n")
+                try:
+                    res = _sector(side)
+                except QEDistRustTimeout:
+                    sector_bounds[side] = {"lower": 1}
+                    continue
+                except RuntimeError as exc2:
+                    raise QEDistCertifyError(_one_line_msg(exc2)) from exc2
+            else:
+                raise QEDistCertifyError(_one_line_msg(exc)) from exc
+        sector_bounds[side] = rust_sector_bound(res, side)
+        if res.get("exact_distance") is not None and res.get("distance_scope") == side.lower():
+            exacts.append(int(res["exact_distance"]))
+    wall = round(time.time() - t0, 1)
+    result = {"sector_bounds": sector_bounds}
+    if exacts:
+        result["exact_distance"] = min(exacts)
+    return result, wall, n_sym, prefix
+
+
+def _one_line_msg(exc):
+    msg = str(exc)
+    return msg.splitlines()[0][:300] if msg else "QEDist-RS failed"
+
+
+def certify(
+    doc,
+    *,
+    root=None,
+    tlim=60.0,
+    threads=1,
+    cutoff=None,
+    work_dir=None,
+    symmetries=True,
+    backend="python",
+    deadline_grace_s=10.0,
+):
     if doc.get("code_type") != "CSS":
         raise QEDistCertifyError("QEDist handles CSS codes only")
     d = int(doc["distance"]["d"])
+    cutoff_arg = cutoff
     if cutoff is None:
         cutoff = d - 1
     if cutoff > MAX_CUTOFF:
         raise QEDistCertifyError(f"cutoff {cutoff} exceeds QEDist's cap ({MAX_CUTOFF})")
     if cutoff < 1:
         raise QEDistCertifyError("cutoff must be at least 1")
+
+    if backend == "rust":
+        result, wall, n_sym, prefix = _certify_rust(
+            doc,
+            root=root,
+            tlim=tlim,
+            threads=threads,
+            cutoff=cutoff_arg,
+            work_dir=work_dir,
+            symmetries=symmetries,
+            deadline_grace_s=deadline_grace_s,
+        )
+        solver = solver_string_rs(prefix)
+        return _record_from_result(
+            doc,
+            result,
+            wall=wall,
+            n_sym=n_sym,
+            solver=solver,
+            tlim=tlim,
+            backend_note=" (QEDist-RS, per-sector runs).",
+        )
+    if backend != "python":
+        raise QEDistCertifyError(f"unknown QEDist backend {backend!r} (want 'python' or 'rust')")
 
     prefix = qedist_root(root)
     if prefix is None:
@@ -169,6 +305,18 @@ def certify(doc, *, root=None, tlim=60.0, threads=1, cutoff=None, work_dir=None,
         # leave artifacts for debugging? remove to save space
         pass
 
+    return _record_from_result(doc, result, wall=wall, n_sym=n_sym, solver=solver_string(prefix), tlim=tlim)
+
+
+def _record_from_result(doc, result, *, wall, n_sym, solver, tlim, backend_note=""):
+    """Shared post-processing: re-verify witnesses, build the certificate record.
+
+    Used by both backends so a Rust result is held to exactly the Python
+    path's standard: a refutation needs a vector ``verify/heuristic_distance``
+    accepts as a nontrivial logical of the claimed weight, and a proved
+    bound above the claim against a stored witness is an error.
+    """
+    d = int(doc["distance"]["d"])
     n = doc["n"]
     HX = HD._matrix(doc["checks"]["X"], n)
     HZ = HD._matrix(doc["checks"]["Z"], n)
@@ -238,14 +386,15 @@ def certify(doc, *, root=None, tlim=60.0, threads=1, cutoff=None, work_dir=None,
             f"{n_sym} Tanner-graph symmetry generators supplied and verified by the tool."
             if n_sym
             else "No symmetry generators supplied."
-        ),
+        )
+        + backend_note,
     }
     rec = {
         "name": doc.get("name"),
         "d": d,
         "sides": cert_sides,
         "d_exact": overall,
-        "solver": solver_string(prefix),
+        "solver": solver,
         "tlim_per_solve": float(tlim),
         "verification": verification,
     }
@@ -282,8 +431,12 @@ def _rung_completed(cert, w):
     return True
 
 
-def run_ladder(doc, *, root=None, budget=60.0, threads=1, kmin=None):
-    """Run ascending cutoffs 1..d-1 (or kmin..d-1), resuming QEDist and keeping the last completed rung."""
+def run_ladder(doc, *, root=None, budget=60.0, threads=1, kmin=None, backend="python"):
+    """Run ascending cutoffs 1..d-1 (or kmin..d-1), resuming QEDist and keeping the last completed rung.
+
+    The Rust backend has no shard resume in this adapter: each rung is a
+    fresh per-sector run at that cutoff, kept only when it completes.
+    """
     import tempfile
 
     d = int(doc["distance"]["d"])
@@ -293,7 +446,8 @@ def run_ladder(doc, *, root=None, budget=60.0, threads=1, kmin=None):
     with tempfile.TemporaryDirectory(prefix="qedist-ladder-") as td:
         for w in range(start, d):
             try:
-                c = certify(doc, root=root, tlim=budget, threads=threads, cutoff=w, work_dir=td)
+                kw = {} if backend == "python" else {"backend": backend}
+                c = certify(doc, root=root, tlim=budget, threads=threads, cutoff=w, work_dir=td, **kw)
             except Exception as exc:  # noqa: BLE001
                 print(f"cutoff {w}: {exc}", file=sys.stderr)
                 break
@@ -327,15 +481,23 @@ def main(argv=None):
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--ladder", type=float, default=None, metavar="SECONDS")
     ap.add_argument("--kmin", type=int, default=None)
+    ap.add_argument(
+        "--backend",
+        choices=("python", "rust"),
+        default="python",
+        help="python: QEDist Python/C++ (default); rust: QEDist-RS qedist-cli (CSS only, Research License)",
+    )
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
     with open(args.path, encoding="utf-8") as f:
         doc = json.load(f)
     if args.ladder is None:
-        cert = certify(doc, root=args.qedist, tlim=args.tlim, threads=args.threads)
+        cert = certify(doc, root=args.qedist, tlim=args.tlim, threads=args.threads, backend=args.backend)
     else:
-        cert = run_ladder(doc, root=args.qedist, budget=args.ladder, threads=args.threads, kmin=args.kmin)
+        cert = run_ladder(
+            doc, root=args.qedist, budget=args.ladder, threads=args.threads, kmin=args.kmin, backend=args.backend
+        )
     print(json.dumps(cert, indent=2))
     return 0
 

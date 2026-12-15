@@ -746,36 +746,41 @@
  "circuit": {
   "d_circ": {
    "X": {
+    "value": 8,
     "confidence": "upper_bound",
-    "value": 5,
     "witness": [
-     44941,
-     44961,
-     44980,
-     44987,
-     45027
+     44188,
+     44202,
+     44204,
+     44216,
+     44223,
+     44226,
+     44240,
+     44248
     ]
    },
    "Z": {
+    "value": 6,
     "confidence": "upper_bound",
-    "value": 4,
     "witness": [
-     34899,
-     34932,
-     34966,
-     35008
+     44175,
+     44190,
+     44201,
+     44206,
+     44216,
+     44225
     ]
    }
   },
-  "notes": "Johnson-coil + 4 span flags sequential extraction (max_flags=8 per check, 16 X + 17 Z edge-colored data CX layers per round, coloring candidate 1); found by research/kit/circuit_search.py (seed 0, 15 s per basis) over the committed schedule of 62-20-6",
   "rounds": 6,
   "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled sat-belluncomp-7f-perm(T=16,P=20) extraction circuit identical in memory_x.stim and memory_z.stim (20 layers/round, 122 total layers over 6 rounds, 427 qubits; replaces 21 layers/round, 1743 qubits at d_circ=8/6); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-12-12",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",

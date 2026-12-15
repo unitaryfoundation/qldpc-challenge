@@ -36,7 +36,7 @@ def _steane_npz(tmp_path, name="steane.npz"):
     return str(path)
 
 
-def _steane_draft(tmp_path, construction, name="steane.json"):
+def _steane_draft(tmp_path, construction, name="steane.json", family=None, locality=None):
     sup = [[int(q) for q in np.where(r)[0]] for r in _STEANE]
     side = {"value": 3, "confidence": "upper_bound", "witness": [0, 1, 2]}
     doc = {
@@ -55,6 +55,10 @@ def _steane_draft(tmp_path, construction, name="steane.json"):
             "model": "human",
         },
     }
+    if family is not None:
+        doc["family"] = family
+    if locality is not None:
+        doc["locality"] = locality
     path = tmp_path / name
     path.write_text(json.dumps(doc), encoding="utf-8")
     return str(path)
@@ -285,3 +289,126 @@ def test_submit_batch_refuses_reused_draft_construction_contradiction(tmp_path, 
     assert res["candidates"][0]["status"] == "refused"
     assert res["candidates"][0]["error"]["stage"] == "family"
     assert res["candidates"][0]["error"]["expected"] == "generalized-bicycle"
+
+
+def test_submit_preserves_the_drafts_family_when_omitted(tmp_path, monkeypatch):
+    # A draft that already declares its family (the usual staged-candidate
+    # shape) must keep it when --family is omitted and the construction
+    # names no family to infer: rebuilding the document used to drop the
+    # tag, and CI's vocabulary test then refused every such entry.
+    draft = _steane_draft(
+        tmp_path,
+        "One-term neighbour of codes/72-12-6.json",
+        family="bivariate-bicycle",
+    )
+    monkeypatch.setattr(qldpc, "_load_board_entries", lambda *a, **kw: [])
+    monkeypatch.setattr(qldpc, "board_dedup", lambda *a, **kw: {"checked": True, "match": None, "kind": None})
+    rc, res = _run_cli(
+        [
+            "submit",
+            draft,
+            "--authors",
+            "@me",
+            "--trials",
+            "50",
+            "--fast-trials",
+            "0",
+            "--no-structural",
+            "--dry-run",
+            "--out",
+            str(tmp_path / "codes"),
+        ]
+    )
+    assert rc == 0
+    assert res["doc"]["family"] == "bivariate-bicycle"
+
+
+def test_submit_refuses_an_entry_with_no_vocabulary_family(tmp_path, monkeypatch):
+    # No --family, no draft tag, and a construction that names no family:
+    # refuse at submit (stage "family") instead of writing an entry CI's
+    # vocabulary test will reject.
+    draft = _steane_draft(tmp_path, "One-term neighbour of codes/72-12-6.json")
+    monkeypatch.setattr(qldpc, "_load_board_entries", lambda *a, **kw: [])
+    monkeypatch.setattr(qldpc, "board_dedup", lambda *a, **kw: {"checked": True, "match": None, "kind": None})
+    rc, res = _run_cli(
+        [
+            "submit",
+            draft,
+            "--authors",
+            "@me",
+            "--trials",
+            "50",
+            "--fast-trials",
+            "0",
+            "--no-structural",
+            "--dry-run",
+            "--out",
+            str(tmp_path / "codes"),
+        ]
+    )
+    assert rc == 1
+    assert res["error"]["stage"] == "family"
+    assert "--family" in res["error"]["hint"]
+
+
+def test_submit_keeps_the_drafts_locality_layers_when_omitted(tmp_path, monkeypatch):
+    # A bilayer draft (two qubits per site) re-emitted without --layers
+    # used to come back as layers=1 and fail occupancy at verify.
+    locality = {
+        "coordinates": [[0, 0], [0, 0], [1, 0], [1, 0], [2, 0], [2, 0], [3, 0]],
+        "layers": 2,
+    }
+    draft = _steane_draft(
+        tmp_path,
+        "One-term neighbour of codes/72-12-6.json",
+        family="bivariate-bicycle",
+        locality=locality,
+    )
+    monkeypatch.setattr(qldpc, "_load_board_entries", lambda *a, **kw: [])
+    monkeypatch.setattr(qldpc, "board_dedup", lambda *a, **kw: {"checked": True, "match": None, "kind": None})
+    rc, res = _run_cli(
+        [
+            "submit",
+            draft,
+            "--authors",
+            "@me",
+            "--trials",
+            "50",
+            "--fast-trials",
+            "0",
+            "--no-structural",
+            "--dry-run",
+            "--out",
+            str(tmp_path / "codes"),
+        ]
+    )
+    assert rc == 0
+    assert res["doc"]["locality"]["layers"] == 2
+
+
+def test_a_manifest_may_carry_layers_per_candidate(tmp_path):
+    code = _steane_npz(tmp_path)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps([{"path": code, "layers": 2}]))
+    assert qldpc._batch_manifest(str(manifest))[0][1]["layers"] == 2
+    manifest.write_text(json.dumps([{"path": code, "layers": "3"}]))
+    assert qldpc._batch_manifest(str(manifest))[0][1]["layers"] == 3
+    manifest.write_text(json.dumps([{"path": code, "layers": 0}]))
+    with pytest.raises(SystemExit):
+        qldpc._batch_manifest(str(manifest))
+
+
+def test_provenance_keeps_draft_construction_in_no_deep_mode():
+    # --no-deep files the draft's witnesses as-is (the reuse mode
+    # _effective_construction already recognised); its construction text
+    # is the description of that imported code and must survive, while an
+    # ordinary re-submit still does not copy someone else's text.
+    draft = {"provenance": {"construction": "One-term neighbour of codes/72-12-6.json"}}
+    args = qldpc.build_parser().parse_args(
+        ["submit", "x.npz", "--authors", "@me", "--no-deep"]
+    )
+    assert qldpc._provenance(args, draft)["construction"] == (
+        "One-term neighbour of codes/72-12-6.json"
+    )
+    plain = qldpc.build_parser().parse_args(["submit", "x.npz", "--authors", "@me"])
+    assert qldpc._provenance(plain, draft)["construction"] == "contributed via qldpc submit"

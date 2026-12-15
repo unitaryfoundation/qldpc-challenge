@@ -1,0 +1,41 @@
+{
+ "schema_version": "0.1",
+ "name": "CSS row and column checks on 64 sites",
+ "code_type": "CSS",
+ "n": 64,
+ "k": 60,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+   [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]
+  ],
+  "Z": [
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47],
+   [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [5, 45]
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [5, 10]
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@Udonburo"
+  ],
+  "construction": "Partition sites 0 through 63 into four consecutive blocks of size 16 in a two-by-two array in row-major order. Take rows for X and columns for Z.",
+  "origin": "submission",
+  "date": "2026-12-13",
+  "model": "GPT-6",
+  "harness": "OpenAI Codex"
+ },
+ "family": "other"
+}

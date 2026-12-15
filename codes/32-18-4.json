@@ -385,32 +385,32 @@
     "value": 4,
     "confidence": "upper_bound",
     "witness": [
-     7422,
-     7423,
-     7428,
-     7429
+     5908,
+     5909,
+     5914,
+     5915
     ]
    },
    "Z": {
     "value": 4,
     "confidence": "upper_bound",
     "witness": [
-     7417,
-     7418,
-     7419,
-     7424
+     5885,
+     5886,
+     5887,
+     5892
     ]
    }
   },
   "rounds": 4,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled xz-coil-sp4(P=72) extraction circuit identical in memory_x.stim and memory_z.stim (72 layers/round, 290 total layers over 4 rounds, 166 qubits; replaces 104 layers/round, 182 qubits at d_circ=4/4); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared SAT-scheduled sat-bell-7f-rev(T=16,P=19) extraction circuit identical in memory_x.stim and memory_z.stim (19 layers/round, 78 total layers over 4 rounds, 126 qubits; replaces 72 layers/round, 166 qubits at d_circ=4/4); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-08",
-   "method": "Shared interleaved X-then-Z verified Shor-cat / Bell-rung / compacted coil shallower schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-11",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }

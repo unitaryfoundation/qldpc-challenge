@@ -1,0 +1,9 @@
+{
+  "campaign": "cc-onestep-ledger-2026-12",
+  "parents": 4200,
+  "children_screened": 62125,
+  "children_survived_rung1": 21840,
+  "rung1_trials": 2000,
+  "rung2_trials": 20000,
+  "cpu_hours": 12
+}

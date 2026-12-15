@@ -1,38 +1,27 @@
 {
  "d": 10,
- "d_exact": false,
- "d_lower": 2,
+ "d_exact": true,
  "name": "[[544,272,10]]",
  "sides": {
   "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "exact": true,
+   "note": "no logical < 10 exists",
+   "secs": 0.6,
    "status": "UNSAT",
    "value": 10
   },
   "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "exact": true,
+   "note": "no logical < 10 exists",
+   "secs": 0.6,
    "status": "UNSAT",
    "value": 10
   }
  },
- "solver": "linear algebra (weight-one logical check)",
+ "solver": "qedist-cli 1.0.0 dd6a78c85ea3 (yeon-lee/QEDist) exhaustive search (rust)",
+ "tlim_per_solve": 30.0,
  "verification": {
-  "checks_sha256": "63f082e6aa275f6b48a43e00850a42bb5edfcbba3717a0d81cbb2e1340b78f62",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 1 Tanner-graph symmetry generators supplied and verified by the tool. (QEDist-RS, per-sector runs)."
  }
 }

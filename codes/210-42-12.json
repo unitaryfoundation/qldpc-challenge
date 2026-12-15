@@ -1914,52 +1914,52 @@
  "family": "balanced-product",
  "circuit": {
   "d_circ": {
-   "Z": {
-    "value": 12,
-    "confidence": "upper_bound",
-    "witness": [
-     158153,
-     158154,
-     158165,
-     158166,
-     158188,
-     158189,
-     158195,
-     158198,
-     158206,
-     158207,
-     158211,
-     158220
-    ]
-   },
    "X": {
     "value": 12,
     "confidence": "upper_bound",
     "witness": [
-     157768,
-     157770,
-     157778,
-     157779,
-     157788,
-     157791,
-     157799,
-     157800,
-     157817,
-     157824,
-     157830,
-     157847
+     172832,
+     172834,
+     172842,
+     172843,
+     172852,
+     172855,
+     172863,
+     172864,
+     172881,
+     172888,
+     172894,
+     172911
+    ]
+   },
+   "Z": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     173588,
+     173589,
+     173600,
+     173601,
+     173623,
+     173624,
+     173630,
+     173633,
+     173641,
+     173642,
+     173646,
+     173655
     ]
    }
   },
   "rounds": 12,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled interleaved X+Z extraction circuit with 2-flag-coil flags on disjoint qubits in both memory_x.stim and memory_z.stim (14 CX layers, 16 layers/round, 714 qubits total (210 data, 84 X-ancilla, 84 Z-ancilla, 168 X-flag, 168 Z-flag)); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Shared SAT-scheduled sat-belluncomp-1f-opt(T=12,P=14) extraction circuit identical in memory_x.stim and memory_z.stim (14.17 layers/round, 172 total layers over 12 rounds, 714 qubits; replaces 16 layers/round, 714 qubits at d_circ=12/12); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
     "@FarLab"
    ],
-   "date": "2026-12-08",
-   "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
+   "date": "2026-12-11",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  }
 }

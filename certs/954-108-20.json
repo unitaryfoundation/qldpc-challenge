@@ -1,0 +1,33 @@
+{
+ "name": "[[954,108,20]]",
+ "d": 20,
+ "d_exact": true,
+ "d_lower": 20,
+ "solver": "dist-m4ri 012e294fbf4496065e61bfdf1c48de18da28088a (method=2, zero symmetry) and tropidist",
+ "encoding": "css-sides",
+ "symmetry": false,
+ "logical_classes": 108,
+ "sides": {
+  "X": {
+   "value": 20,
+   "exact": true,
+   "proved_min": 20,
+   "status": "EXACT",
+   "secs": 189.5,
+   "note": "dist-m4ri method=2 zero-symmetry exhaustion through weight 19 (189.5s, 0 codewords) plus weight-20 witness (179.8s); independently confirmed by tropidist exhaustion through K=19."
+  },
+  "Z": {
+   "value": 20,
+   "exact": true,
+   "proved_min": 20,
+   "status": "EXACT",
+   "secs": 159.5,
+   "note": "dist-m4ri method=2 zero-symmetry exhaustion through weight 19 (159.5s, 0 codewords) plus weight-20 witness (117.7s); X/Z exchange symmetry also maps sectors."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "cb37d8a0cb01ef7f959e1fdd166a8927533abb1c97e7b50283b1ca12627545a8",
+  "note": "Both CSS sectors independently certified exact d=20 with symmetry disabled using dist-m4ri method=2 connected-cluster exhaustion, cross-checked by tropidist exhaustion through weight 19."
+ }
+}

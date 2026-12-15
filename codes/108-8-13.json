@@ -1088,53 +1088,53 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "confidence": "upper_bound",
     "value": 13,
+    "confidence": "upper_bound",
     "witness": [
-     114620,
-     114626,
-     114640,
-     114642,
-     114643,
-     114649,
-     114661,
-     114662,
-     114666,
-     114669,
-     114690,
-     114692,
-     114695
+     106412,
+     106418,
+     106432,
+     106434,
+     106435,
+     106441,
+     106453,
+     106454,
+     106458,
+     106461,
+     106482,
+     106484,
+     106487
     ]
    },
    "Z": {
-    "confidence": "upper_bound",
     "value": 13,
+    "confidence": "upper_bound",
     "witness": [
-     114589,
-     114594,
-     114606,
-     114611,
-     114614,
-     114618,
-     114626,
-     114627,
-     114653,
-     114681,
-     114682,
-     114692,
-     114693
+     106597,
+     106602,
+     106614,
+     106619,
+     106622,
+     106626,
+     106634,
+     106635,
+     106661,
+     106689,
+     106690,
+     106700,
+     106701
     ]
    }
   },
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=4 per check, 9 data CX slots per round, X-check term slots [2, 7, 6, 1, 3, 5, 8, 4], Z-check term slots [6, 1, 2, 7, 4, 3, 0, 5] over terms A_0..A_3, B_0..B_3); found by research/kit/circuit_search.py (seed 0, 8 s per basis) over the committed schedule of 108-8-13",
   "rounds": 13,
   "stim_version": "1.16.0",
+  "notes": "Shared SAT-scheduled 2bga-ab-bell-3f(P=10) extraction circuit identical in memory_x.stim and memory_z.stim (10.08 layers/round, 133 total layers over 13 rounds, 648 qubits; replaces 21 layers/round, 648 qubits at d_circ=13/13); full X and Z stabilizer difference detectors and all flag detectors.",
   "contributed_by": {
    "by": [
-    "@mathysrennela"
+    "@FarLab"
    ],
-   "date": "2026-11-17",
-   "method": "Schedule search via research/kit/circuit_search.py (Beam 1.0)"
+   "date": "2026-12-09",
+   "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
  },
  "code_type": "CSS",
