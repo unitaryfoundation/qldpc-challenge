@@ -51,6 +51,27 @@ CRITICAL_FILES = {
     # Executed by pr-diagnosis.yml (issue #9011) with a write token on
     # untrusted receipts/logs; its sanitization is part of the trust boundary.
     "cli/diagnose_pr_failure.py",
+    # Scripts/modules run by scheduled/site workflows holding write tokens or
+    # repository secrets; pinned in verify/validator_manifest.json.
+    "research/arxiv_watch.py",
+    "research/literature/watch_report.py",
+    "research/certs/certification_queue.py",
+    "research/certs/trivial_bound.py",
+    "research/certs/certify_sweep.py",
+    "research/certs/qedist_certify.py",
+    "research/certs/qedist_stabilizer_certify.py",
+    "research/certs/routed_certify.py",
+    "research/certs/tropidist_certify.py",
+    "research/audits/erasure_board.py",
+    "research/audits/recapture.py",
+    "research/local2d/layout_sweep.py",
+    "research/local2d/fold_layout.py",
+    "research/local2d/hinge_anneal.py",
+    "research/local2d/torus_grid.py",
+    "research/local2d/tri_hinge_anneal.py",
+    "research/derive_provenance.py",
+    "research/kit/erasure.py",
+    "research/kit/qedist.py",
 }
 # Everything a submission PR may carry: the entry, its circuit tier, its note or
 # fieldnote, its repro manifest, its certificate. docs/ is rebuilt by site.yml,

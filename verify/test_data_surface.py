@@ -251,7 +251,8 @@ def test_a_closure_change_is_detected_and_a_research_change_is_not(tmp_path):
             ("uv.lock", "true"),
             (".github/workflows/verify.yml", "true"),
             ("research/build.py", "false"),
-            ("site/build.py", "false"),
+            ("site/build.py", "true"),
+            ("research/derive_provenance.py", "true"),
             ("cli/qldpc.py", "false"),
         ]
     ):

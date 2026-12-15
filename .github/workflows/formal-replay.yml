@@ -2,7 +2,6 @@ name: formal-replay
 
 permissions:
   contents: read
-  issues: write
 
 # Re-runs the build recipe recorded in every `formal` certificate
 # (verify/replay_formal.py): weekly, on dispatch, and on PRs touching certs/
@@ -178,11 +177,48 @@ jobs:
           set -o pipefail
           uv run --frozen python verify/replay_formal.py $ARGS --head --timeout 2400 --json formal-replay-head.json \
             | tee formal-replay-head.txt
+      - name: upload replay results
+        if: always() && steps.select.outputs.run == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: formal-replay-results
+          path: |
+            formal-replay.json
+            formal-replay-head.json
+          if-no-files-found: ignore
+      - name: fail the run if a recipe did not replay
+        if: steps.have.outputs.count != '0' && steps.select.outputs.run == 'true' && steps.replay.outcome != 'success'
+        run: |
+          echo "at least one formal certificate did not replay; see formal-replay.txt above"
+          exit 1
+
+  report:
+    # The issue comment needs issues: write; the replay job above holds only
+    # contents: read and never sees that token. This job runs main's workflow
+    # on non-PR runs only and reads untrusted replay data as data, never runs
+    # code from it.
+    needs: replay
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && always() && github.event_name != 'pull_request' && needs.replay.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: download replay results
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: formal-replay-results
+          path: .
       - name: report to the tracking issue
-        if: steps.have.outputs.count != '0' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ ! -f formal-replay.json ]; then
+            echo "no replay results to report"
+            exit 0
+          fi
           {
             echo "Replay of ${{ github.event_name == 'schedule' && 'the weekly schedule' || 'a manual dispatch' }}, run [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) at $(date -u +%Y-%m-%dT%H:%MZ), main at ${{ github.sha }}."
             echo
@@ -239,8 +275,3 @@ jobs:
             echo "A status other than ok in the pinned column means the recorded recipe did not reach the theorem under the run's cap. The certificate is unchanged; re-pinning is a maintainer decision. The head column is advisory: it rebuilds the theorem at the repository's current default branch with that branch's own toolchain and mathlib, so a bump that breaks the proof shows there first. Nothing gates on it. Each toolchain cell says how many Lean releases that toolchain is behind the current release, since both replays build on a pinned toolchain and would stay green on an old one; two or more is marked stale."
           } > comment.md
           gh issue comment "$TRACKING_ISSUE" --body-file comment.md
-      - name: fail the run if a recipe did not replay
-        if: steps.have.outputs.count != '0' && steps.select.outputs.run == 'true' && steps.replay.outcome != 'success'
-        run: |
-          echo "at least one formal certificate did not replay; see formal-replay.txt above"
-          exit 1

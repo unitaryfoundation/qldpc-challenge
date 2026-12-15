@@ -33,10 +33,24 @@ _ROOT = os.path.dirname(_HERE)
 # verdict dependencies. validator_manifest.json cannot hash itself without recursion.
 TRUSTED = (
     # CI orchestration: selects the trusted checkout, commands, and arguments.
+    # Every workflow is pinned so a permission or trigger change is a reviewable
+    # manifest diff, not only the ones that judge submissions.
+    ".github/workflows/arxiv-watch-weekly.yml",
+    ".github/workflows/certification-queue.yml",
+    ".github/workflows/certify-weekly.yml",
+    ".github/workflows/erasure-weekly.yml",
+    ".github/workflows/formal-replay.yml",
+    ".github/workflows/hygiene.yml",
+    ".github/workflows/layouts-weekly.yml",
+    ".github/workflows/ler-weekly.yml",
     ".github/workflows/pr-checks.yml",
     ".github/workflows/pr-diagnosis.yml",
     ".github/workflows/proof-replay.yml",
+    ".github/workflows/prose-sweep.yml",
+    ".github/workflows/provenance-top-up.yml",
     ".github/workflows/refute-weekly.yml",
+    ".github/workflows/reproduce.yml",
+    ".github/workflows/site.yml",
     ".github/workflows/verify.yml",
     # Environment definition and the optional C++ accelerator build inputs.
     "Makefile",
@@ -48,13 +62,42 @@ TRUSTED = (
     "decode/distance.py",
     "schema/cert.schema.json",
     "schema/code.schema.json",
+    "site/build.py",
+    # Outputs and helpers executed by workflows holding write tokens or secrets.
+    "cli/diagnose_pr_failure.py",
+    "research/arxiv_watch.py",
+    "research/literature/watch_report.py",
+    "research/certs/certification_queue.py",
+    "research/certs/trivial_bound.py",
+    "research/certs/certify_sweep.py",
+    "research/certs/qedist_certify.py",
+    "research/certs/qedist_stabilizer_certify.py",
+    "research/certs/routed_certify.py",
+    "research/certs/tropidist_certify.py",
+    "research/audits/erasure_board.py",
+    "research/audits/recapture.py",
+    "research/local2d/layout_sweep.py",
+    "research/local2d/fold_layout.py",
+    "research/local2d/hinge_anneal.py",
+    "research/local2d/torus_grid.py",
+    "research/local2d/tri_hinge_anneal.py",
+    "research/derive_provenance.py",
+    # The research/kit modules those scripts import (erasure_board.py and
+    # qedist_certify.py). site.yml's multisize table, which replays kit
+    # constructors, is computed in a read-only job and committed by a job that
+    # runs no repository code, so the rest of research/kit stays outside the
+    # closure and outside the critical set.
+    "research/kit/erasure.py",
+    "research/kit/qedist.py",
     # CI and autoresearch entrypoints plus their in-tree Python dependencies.
+    "verify/board_frontier_audit.py",
     "verify/build_receipt.py",
     "verify/check_authorship.py",
     "verify/check_certs.py",
     "verify/check_codes_format.py",
     "verify/check_pr_duplicates.py",
     "verify/check_prose.py",
+    "verify/check_size_budget.py",
     "verify/check_submission_scope.py",
     "verify/check_tree_consistency.py",
     "verify/check_validator_integrity.py",
@@ -65,14 +108,19 @@ TRUSTED = (
     "verify/gate_changed.py",
     "verify/gf2.py",
     "verify/heuristic_distance.py",
+    "verify/ler_receipts.py",
+    "verify/ler_replicate.py",
     "verify/ler_tools.py",
+    "verify/ler_tracking_issue.py",
     "verify/ler_verify.py",
     "verify/pr_diagnosis_comment.py",
     "verify/qldpc_verify.py",
     "verify/recapture.py",
+    "verify/replay_formal.py",
     "verify/replay_proofs.py",
     "verify/refutation_cache.py",
     "verify/refute_board.py",
+    "verify/sat_certify.py",
     "verify/sisyphus_propose.py",
     "verify/transversal_gates.py",
     "verify/validate_candidate.py",
@@ -177,17 +225,33 @@ def check(root=_ROOT):
         return 1
     cur = current_hashes(root)
     expected = trusted_files(root)
-    drift = []
+    # Checking another tree (--root) means this checker's trusted list is the
+    # base branch's and the manifest is the other tree's. A change that grows
+    # or shrinks the list re-pins in its own tree, which this list cannot see
+    # yet, so the two may differ by exactly that change: a file the other tree
+    # pins at its present hash, or a file it neither carries nor pins. Every
+    # other mismatch still fails, and the manifest diff is what review reads.
+    foreign = os.path.abspath(root) != os.path.abspath(_ROOT)
+    drift, notes = [], []
     for fn in expected:
         if fn not in cur:
-            drift.append(f"{fn}: missing from tree")
+            if foreign and fn not in pinned:
+                notes.append(f"{fn}: removed from the trusted list by this change")
+            else:
+                drift.append(f"{fn}: missing from tree")
         elif fn not in pinned:
             drift.append(f"{fn}: not pinned (new trusted file)")
         elif pinned[fn] != cur[fn]:
             drift.append(f"{fn}: changed (pinned {pinned[fn][:12]}..., now {cur[fn][:12]}...)")
     stale = [fn for fn in pinned if fn not in expected]
     for fn in stale:
-        drift.append(f"{fn}: pinned but no longer in the trusted list")
+        path = os.path.join(root, fn)
+        if foreign and os.path.isfile(path) and _sha256(root, fn) == pinned[fn]:
+            notes.append(f"{fn}: added to the trusted list by this change")
+        else:
+            drift.append(f"{fn}: pinned but no longer in the trusted list")
+    for n in notes:
+        print(f"note: {n}")
     if drift:
         print("FAIL: the trusted validation stack drifted from its pin:")
         for d in drift:

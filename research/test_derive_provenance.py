@@ -250,6 +250,37 @@ def test_top_up_records_new_entries_without_the_index(tmp_path, monkeypatch):
     assert dp.check() == 0
 
 
+def test_root_option_checks_and_tops_up_another_tree_without_mutating_the_globals(tmp_path, capsys):
+    """CI runs the base branch's script with --root ../submitted.
+
+    The trusted code must not be replaced by the PR, and the global paths must
+    be restored after the one-shot CLI call so tests and callers keep reading
+    this checkout.
+    """
+    root = tmp_path / "pr"
+    (root / "codes").mkdir(parents=True)
+    (root / "research" / "provenance").mkdir(parents=True)
+    (root / "codes" / "x-1-1.json").write_text("{}", encoding="utf-8")
+    payload = {
+        "derivation_version": 1,
+        "counts": dp.counts({"x-1-1": {"bucket": "no_match", "matches": []}}),
+        "entries": {"x-1-1": {"bucket": "no_match", "matches": []}},
+    }
+    (root / "research" / "provenance" / "derived.json").write_text(json.dumps(payload), encoding="utf-8")
+    before = (dp.ROOT, dp.PROV, dp.SOURCES, dp.DERIVED)
+
+    assert dp.main(["--root", str(root), "--check"]) == 0
+    assert "ok: derived provenance covers 1 entries" in capsys.readouterr().out
+    assert (dp.ROOT, dp.PROV, dp.SOURCES, dp.DERIVED) == before
+
+    (root / "codes" / "y-2-2.json").write_text("{}", encoding="utf-8")
+    assert dp.main(["--root", str(root), "--top-up"]) == 0
+    after = json.loads((root / "research" / "provenance" / "derived.json").read_text(encoding="utf-8"))
+    assert set(after["entries"]) == {"x-1-1", "y-2-2"}
+    assert after["entries"]["y-2-2"]["bucket"] == "not_derived"
+    assert (dp.ROOT, dp.PROV, dp.SOURCES, dp.DERIVED) == before
+
+
 def test_top_up_never_promotes_an_underived_entry(tmp_path, monkeypatch):
     """It records what is unknown; it must not launder it into a verdict."""
     payload = _payload()

@@ -55,7 +55,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SCHEMA = os.path.join(ROOT, "schema", "cert.schema.json")
+# The schema travels with the trusted checker, while --root moves only the data
+# tree it reads (codes/, certs/, evidence artifacts). That keeps a PR's copy of
+# the schema from weakening the checker that judges its certificates.
+SCHEMA = os.path.join(os.path.dirname(HERE), "schema", "cert.schema.json")
 LEVELS = ("solver", "proof_log", "formal")
 
 
@@ -315,6 +318,7 @@ def bound_problems(slug, cert):
 
 
 def main(argv):
+    global ROOT  # noqa: PLW0603 - --root redirects the one data tree this checker reads
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--level", action="store_true", help="print the level mix and exit")
     ap.add_argument(
@@ -322,7 +326,17 @@ def main(argv):
         metavar="SLUG",
         help="print the binding hash of codes/<SLUG>.json for a formal certificate and exit",
     )
+    ap.add_argument(
+        "--root",
+        metavar="PATH",
+        help=(
+            "read certificates, entries and evidence from this tree "
+            "(default: this checkout); the schema still comes from the trusted checker"
+        ),
+    )
     a = ap.parse_args(argv)
+    if a.root:
+        ROOT = os.path.abspath(a.root)
     if not a.level:
         # --level only counts; every other mode binds certificates to entries.
         missing = codes_dir_problem()

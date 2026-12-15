@@ -76,6 +76,26 @@ DERIVED = os.path.join(PROV, "derived.json")
 BUCKETS = ("literature", "parameters_only", "no_match", "not_derived")
 
 
+def _use_root(root):
+    """Point data reads and writes at another checkout root.
+
+    CI runs the base branch's copy of this script with --root ../submitted so
+    a PR cannot replace the provenance checker that judges it. The script's
+    own code stays trusted; only codes/ and research/provenance/ are read from
+    (or written to) the target tree.
+    """
+    global ROOT, PROV, SOURCES, DERIVED  # noqa: PLW0603
+    ROOT = os.path.abspath(root)
+    PROV = os.path.join(ROOT, "research", "provenance")
+    SOURCES = os.path.join(PROV, "sources.json")
+    DERIVED = os.path.join(PROV, "derived.json")
+
+
+def _restore_root(saved):
+    global ROOT, PROV, SOURCES, DERIVED  # noqa: PLW0603
+    ROOT, PROV, SOURCES, DERIVED = saved
+
+
 def load_sources():
     with open(SOURCES, encoding="utf-8") as f:
         s = json.load(f)
@@ -383,25 +403,37 @@ def main(argv):
         help="write the tracking-issue body listing the not_derived entries to PATH and print their count",
     )
     ap.add_argument("--run-url", help="workflow run to link from the --residual body")
-    a = ap.parse_args(argv)
-    if a.top_up:
-        return top_up()
-    if a.residual:
-        return residual(a.residual, a.run_url)
-    if a.check or not a.from_matches:
-        return check()
-    covered = None
-    if a.covered:
-        with open(a.covered, encoding="utf-8") as f:
-            covered = set(json.load(f))
-    table, unknown = derive(a.from_matches, a.from_params, covered)
-    payload = write(table, unknown)
-    c = payload["counts"]
-    print(
-        f"wrote {DERIVED}: {c['literature']} literature, "
-        f"{c['parameters_only']} parameters-only, {c['no_match']} no-match"
+    ap.add_argument(
+        "--root",
+        metavar="PATH",
+        help="read codes/ and research/provenance/ from this tree (default: this checkout)",
     )
-    return 0
+    a = ap.parse_args(argv)
+    saved = (ROOT, PROV, SOURCES, DERIVED)
+    if a.root:
+        _use_root(a.root)
+    try:
+        if a.top_up:
+            return top_up()
+        if a.residual:
+            return residual(a.residual, a.run_url)
+        if a.check or not a.from_matches:
+            return check()
+        covered = None
+        if a.covered:
+            with open(a.covered, encoding="utf-8") as f:
+                covered = set(json.load(f))
+        table, unknown = derive(a.from_matches, a.from_params, covered)
+        payload = write(table, unknown)
+        c = payload["counts"]
+        print(
+            f"wrote {DERIVED}: {c['literature']} literature, "
+            f"{c['parameters_only']} parameters-only, {c['no_match']} no-match"
+        )
+        return 0
+    finally:
+        if a.root:
+            _restore_root(saved)
 
 
 if __name__ == "__main__":
