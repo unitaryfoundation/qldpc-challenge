@@ -34,6 +34,18 @@ must be byte-identical apart from an append to notes -- in particular
 rights over the code: they are still not a listed author on the next PR, and
 any later change must itself pass a binding.
 
+One further binding covers verified transversal-gate claims on an existing
+circuit tier (issue #11082): a non-author may add `circuit.logicals` /
+`circuit.gates` claims while keeping every existing gate claim, the logical
+basis, and every other circuit field -- including the schedule, d_circ,
+rounds, notes, ler, and `circuit.contributed_by` -- unchanged, provided the
+appended `provenance.notes` name the PR author. Gate claims are checked
+mechanically by `verify/transversal_gates.py` and are non-ranking, so the
+binding adds a verified fact without changing the code's standing or widening
+edit rights over the rest of the entry. Credit lives in appended notes, not
+`circuit.contributed_by`, because that field names who made the committed
+memory schedule, not who added non-ranking gate facts.
+
 One more binding covers the one field that carries no claim: a change that
 ONLY corrects `family` binds for anyone. The schema says that tag is "used
 only as a filterable tag, never for ranking", and the verifier accepts any
@@ -395,6 +407,79 @@ def circuit_binding(author, base_doc, new_doc):
     tier cannot under-claim d_circ without a valid witness at that weight.
     """
     return addition_binding(author, base_doc, new_doc, "circuit", "a circuit tier")
+
+
+def gate_claims_binding(author, base_doc, new_doc):
+    """Does new_doc differ from base_doc by only verified gate claims on an
+    existing circuit tier, credited to author in appended provenance.notes?
+
+    Allowed: add gate claims to circuit.gates (every existing claim preserved,
+    and each added claim absent from both the base claims and the rest of the
+    new list), add circuit.logicals if the base had no logicals (or keep the
+    existing basis byte-identical), and append @author to provenance.notes.
+    Every other circuit field -- d_circ, rounds, stim_version, notes, ler,
+    contributed_by, ... -- stays byte-identical; outside the circuit block
+    only name, schema_version, and an append to provenance.notes may change.
+    The claims themselves are verified mechanically by
+    verify/transversal_gates.py; this binding only decides who may add them.
+    """
+    bc, nc = base_doc.get("circuit"), new_doc.get("circuit")
+    if not isinstance(bc, dict):
+        return False, "the entry has no circuit tier to add gate claims to"
+    if not isinstance(nc, dict):
+        return False, "the circuit tier was removed, not extended with gate claims"
+    for key in (set(base_doc) | set(new_doc)) - {"circuit", "name", "schema_version", "provenance"}:
+        if base_doc.get(key) != new_doc.get(key):
+            return False, (f"field '{key}' changed (adding gate claims may change only the circuit block)")
+
+    bp, np_ = base_doc.get("provenance") or {}, new_doc.get("provenance") or {}
+    for key in (set(bp) | set(np_)) - {"notes"}:
+        if bp.get(key) != np_.get(key):
+            return False, (f"provenance.{key} changed (adding gate claims changes only the circuit block)")
+    old_notes, new_notes = bp.get("notes", ""), np_.get("notes", "")
+    if not new_notes.startswith(old_notes):
+        return False, "provenance.notes may only be appended to"
+    if f"@{author}".lower() not in new_notes[len(old_notes) :].lower():
+        return False, (
+            "the appended provenance.notes do not name "
+            f"@{author}, which is where a gate-claim contribution carries its credit"
+        )
+
+    for key in (set(bc) | set(nc)) - {"logicals", "gates"}:
+        if bc.get(key) != nc.get(key):
+            return False, (
+                f"circuit.{key} changed (a gate-claim contribution keeps the schedule and claim fields unchanged)"
+            )
+
+    base_gates = bc.get("gates") or []
+    new_gates = nc.get("gates")
+    if not isinstance(base_gates, list):
+        return False, "circuit.gates on the base is not a list"
+    if not isinstance(new_gates, list) or not new_gates:
+        return False, "the change adds no circuit.gates claims"
+    if len(new_gates) <= len(base_gates):
+        return False, "gate-claim contributions may only add claims; existing circuit.gates claims must be preserved"
+    remaining = list(base_gates)
+    added_gates = []
+    for gate in new_gates:
+        if gate in remaining:
+            remaining.remove(gate)
+        else:
+            added_gates.append(gate)
+    if remaining:
+        return False, "gate-claim contributions may only add claims; existing circuit.gates claims must be preserved"
+    if not added_gates:
+        return False, "the change adds no new circuit.gates claims (every new claim was already present)"
+    for i, gate in enumerate(added_gates):
+        if gate in base_gates:
+            return False, "a new circuit.gates claim must be absent from the existing claims"
+        if gate in added_gates[i + 1 :]:
+            return False, "circuit.gates may not add the same claim twice"
+    if not isinstance(nc.get("logicals"), dict):
+        return False, "circuit.gates requires circuit.logicals"
+    if "logicals" in bc and bc["logicals"] != nc["logicals"]:
+        return False, "circuit.logicals changed (the existing logical basis must be preserved when adding gate claims)"
+    return True, ""
 
 
 def benchmark_binding(author, base_doc, new_doc):
@@ -801,6 +886,7 @@ BINDINGS = (
     ("refutation", refutation_binding, "witness_provenance credit, refuting"),
     ("layout", layout_binding, "adding a first locality block to"),
     ("circuit", circuit_binding, "adding a first circuit block to"),
+    ("gate_claims", gate_claims_binding, "adding verified gate claims credited in provenance.notes to"),
     ("benchmark", benchmark_binding, "adding a first benchmark block to"),
     ("architecture", architecture_binding, "adding a first architecture block to"),
     (
@@ -821,6 +907,12 @@ def evident_binding(base_doc, new_doc):
     """
     if "circuit" in new_doc and "circuit" not in base_doc:
         return "circuit"
+    if isinstance(base_doc.get("circuit"), dict) and isinstance(new_doc.get("circuit"), dict):
+        bc, nc = base_doc["circuit"], new_doc["circuit"]
+        if (bc.get("gates") != nc.get("gates") or bc.get("logicals") != nc.get("logicals")) and all(
+            bc.get(k) == nc.get(k) for k in (set(bc) | set(nc)) - {"gates", "logicals"}
+        ):
+            return "gate_claims"
     if (
         isinstance(base_doc.get("circuit"), dict)
         and isinstance(new_doc.get("circuit"), dict)
@@ -1038,6 +1130,20 @@ def main(argv):
                         )
                     )
                     continue
+                # Gate claims are properties of the committed code, not the
+                # schedule: a diff that also moves circuits/<slug>/ is a
+                # circuit replacement, reserved to the listed authors.
+                if label == "gate_claims" and (base_path != f or circuits_changed(base, root, slug)):
+                    attempts.append(
+                        (
+                            f"{label} binding failed: the entry was "
+                            "renamed or its circuits/ artifacts "
+                            "changed in the same diff; gate claims "
+                            "do not replace the committed memory circuits",
+                            True,
+                        )
+                    )
+                    continue
                 extra = {}
                 if label == "circuit_improvement":
                     # the shallower-schedule route reads the committed
@@ -1064,9 +1170,11 @@ def main(argv):
             "locality.contributed_by.by, or exactly a first-circuit-tier "
             "addition or a circuit-tier replacement that raises d_circ or "
             "reads the same d_circ from a strictly shallower schedule, "
-            "credited to them in circuit.contributed_by.by, or exactly a d_circ "
-            "refutation (values down with witnesses of the new weights, "
-            "credited in appended provenance.notes)."
+            "credited to them in circuit.contributed_by.by, or exactly "
+            "gate-claim additions to an existing circuit block credited in "
+            "appended provenance.notes, or exactly a d_circ refutation "
+            "(values down with witnesses of the new weights, credited in "
+            "appended provenance.notes)."
         )
         for f, hs, extra in violations:
             print(f"  {f}: authors {['@' + h for h in hs]} do not include @{author}" + (f"; {extra}" if extra else ""))

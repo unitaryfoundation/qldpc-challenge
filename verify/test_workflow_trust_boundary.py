@@ -1,0 +1,234 @@
+"""Write tokens stay away from code that has not had a code owner's review.
+
+Workflows that hold a write token or a repository secret run on main, so the
+code they execute is whatever merged. This file pins two properties (issue
+#11097):
+
+* write permissions are scoped to the jobs that need them, and a job holding
+  one runs only pinned, critical, Code-Owned scripts, or no repository code;
+* every research/kit module such a script imports is in that pinned set, so
+  the rest of research/kit stays Tier 0.
+"""
+
+import ast
+import os
+import re
+import sys
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+_WORKFLOWS = os.path.join(_ROOT, ".github", "workflows")
+
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+import check_submission_scope as scope  # noqa: E402
+import check_validator_integrity as integrity  # noqa: E402
+
+
+def _read(name):
+    with open(os.path.join(_WORKFLOWS, name), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def _job(text, name):
+    """Return the indented block of a top-level job from a workflow."""
+    lines = text.splitlines()
+    start = lines.index(f"  {name}:") + 1
+    end = len(lines)
+    for i in range(start, len(lines)):
+        line = lines[i]
+        if line.startswith("  ") and not line.startswith("   ") and line.rstrip().endswith(":"):
+            end = i
+            break
+        if line and not line.startswith(" "):
+            end = i
+            break
+    return "\n".join(lines[start:end])
+
+
+def _steps(block):
+    """Return [(name, text)] for named steps in a job block."""
+    out = []
+    lines = block.splitlines()
+    starts = [i for i, line in enumerate(lines) if line.startswith("      - name: ")]
+    for pos, i in enumerate(starts):
+        end = starts[pos + 1] if pos + 1 < len(starts) else len(lines)
+        out.append((lines[i][len("      - name: ") :].strip().strip('"'), "\n".join(lines[i:end])))
+    return out
+
+
+def _step(block, name):
+    matches = [text for step_name, text in _steps(block) if step_name == name]
+    assert len(matches) == 1, f"expected one step named {name!r}, found {len(matches)}"
+    return matches[0]
+
+
+def _permissions(block, indent):
+    """Return the keys/values of a permissions block at `indent` spaces."""
+    lines = block.splitlines()
+    header = " " * indent + "permissions:"
+    if header not in lines:
+        return None
+    i = lines.index(header) + 1
+    body = []
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        if len(line) - len(line.lstrip()) <= indent:
+            break
+        body.append(line.strip())
+        i += 1
+    out = {}
+    for part in body:
+        key, value = part.split(":", 1)
+        out[key.strip()] = value.split("#", 1)[0].strip()
+    return out
+
+
+def _working_directory(step):
+    m = re.search(r"^\s+working-directory:\s*(\S+)\s*$", step, re.M)
+    return m.group(1) if m else None
+
+
+def _run_text(step, comments=False):
+    m = re.search(r"^\s+run:\s*(.*)$", step, re.M)
+    if not m:
+        return ""
+    first = m.group(1).strip()
+    if first not in ("|", ">"):
+        return first
+    lines = step[m.end() :].splitlines()
+    out = []
+    for line in lines:
+        if not line.strip():
+            out.append("")
+            continue
+        if not line.startswith(" " * 10):
+            break
+        text = line[10:]
+        if not comments and text.lstrip().startswith("#"):
+            continue
+        out.append(text)
+    return "\n".join(out)
+
+
+def test_formal_replay_keeps_issues_write_out_of_the_pr_job():
+    text = _read("formal-replay.yml")
+    assert _permissions(text, 0) == {"contents": "read"}
+    replay = _job(text, "replay")
+    assert "issues: write" not in replay
+    assert "GH_TOKEN" not in replay
+    report = _job(text, "report")
+    perms = _permissions(report, 4)
+    assert perms == {"contents": "read", "issues": "write"}
+    assert "needs: replay" in report
+    assert "github.event_name != 'pull_request'" in report
+    # The scheduled-job guard test also reads this exact clause.
+    guard = "github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'"
+    assert guard in report
+    assert "ref: main" not in replay and "actions/checkout" not in report
+
+
+def test_site_scopes_contents_write_and_pages_oidc_to_their_jobs():
+    text = _read("site.yml")
+    assert _permissions(text, 0) is None, "site.yml must not grant write/id-token workflow-wide"
+    build = _job(text, "build")
+    commit = _job(text, "commit-table")
+    deploy = _job(text, "deploy")
+    # The build replays kit constructors (research/kit/multisize.py), which
+    # are not pinned, so its token is read-only.
+    assert _permissions(build, 4) == {"contents": "read"}
+    assert "research/kit/multisize.py run" in build
+    assert _permissions(commit, 4) == {"contents": "write"}
+    assert _permissions(deploy, 4) == {"pages": "write", "id-token": "write"}
+    # The commit job runs no repository code: no uv, make, or repository
+    # script, and the runner's Python only in isolated mode on the artifact.
+    commit_run = "\n".join(_run_text(step) for _, step in _steps(commit))
+    for needle in ("uv ", "make ", "research/kit", "verify/", "site/"):
+        assert needle not in commit_run, f"commit-table runs {needle!r}"
+    assert "python3 -I " in commit_run
+    assert "sparse-checkout: research/repro" in commit
+
+
+def test_privileged_scripts_are_pinned_critical_and_code_owned():
+    pinned = set(integrity.trusted_files())
+    workflows = sorted(os.listdir(_WORKFLOWS))
+    for name in workflows:
+        if name.endswith((".yml", ".yaml")):
+            rel = f".github/workflows/{name}"
+            assert rel in pinned, f"{rel} is not pinned in validator_manifest.json"
+    expected = {
+        "cli/diagnose_pr_failure.py",
+        "site/build.py",
+        "research/arxiv_watch.py",
+        "research/literature/watch_report.py",
+        "research/certs/certification_queue.py",
+        "research/certs/certify_sweep.py",
+        "research/certs/qedist_certify.py",
+        "research/certs/qedist_stabilizer_certify.py",
+        "research/certs/routed_certify.py",
+        "research/certs/tropidist_certify.py",
+        "research/audits/erasure_board.py",
+        "research/audits/recapture.py",
+        "research/local2d/layout_sweep.py",
+        "research/derive_provenance.py",
+        "research/kit/erasure.py",
+        "research/kit/qedist.py",
+        "verify/check_certs.py",
+        "verify/check_size_budget.py",
+        "verify/ler_replicate.py",
+        "verify/ler_tracking_issue.py",
+        "verify/replay_formal.py",
+        "verify/sat_certify.py",
+    }
+    with open(os.path.join(_ROOT, ".github", "CODEOWNERS"), encoding="utf-8") as fh:
+        owners = []
+        for raw in fh:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split()
+            assert len(parts) >= 2, f"CODEOWNERS line has no owner: {line!r}"
+            owners.append(parts[0].lstrip("/"))
+
+    def owned(path):
+        return any(path == p or (p.endswith("/") and path.startswith(p)) for p in owners)
+
+    for path in sorted(expected):
+        assert path in pinned, f"{path} is not pinned"
+        assert scope.is_critical(path), f"{path} is not classified as critical"
+        assert owned(path), f"{path} is not protected by CODEOWNERS"
+    # The kit outside those modules is not critical.
+    for path in ("research/kit/multisize.py", "research/kit/rebuild.py", "research/kit/bb.py"):
+        assert not scope.is_critical(path), f"{path} should stay Tier 0"
+
+
+def _kit_imports(rel):
+    """Return the research/kit modules a script imports by name."""
+    with open(os.path.join(_ROOT, rel), encoding="utf-8") as fh:
+        tree = ast.parse(fh.read())
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names.add(node.module.split(".")[0])
+    kit = os.path.join(_ROOT, "research", "kit")
+    return {f"research/kit/{n}.py" for n in names if os.path.isfile(os.path.join(kit, f"{n}.py"))}
+
+
+def test_every_kit_module_a_pinned_script_imports_is_pinned():
+    pinned = set(integrity.trusted_files())
+    scripts = [p for p in pinned if p.endswith(".py") and p.startswith(("research/", "site/", "cli/"))]
+    todo, seen = list(scripts), set()
+    while todo:
+        rel = todo.pop()
+        if rel in seen:
+            continue
+        seen.add(rel)
+        for mod in _kit_imports(rel):
+            assert mod in pinned, f"{rel} imports {mod}, which is not pinned"
+            todo.append(mod)

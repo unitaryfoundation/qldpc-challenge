@@ -184,6 +184,28 @@ def test_the_cert_writer_stamps_a_level_the_checker_accepts(tmp_path, monkeypatc
     assert C.evidence_problems("98-6-7", written) == []
 
 
+def test_root_option_points_the_checker_at_another_tree(tmp_path, capsys):
+    """The trusted checker reads the submitted tree through --root.
+
+    CI runs the base branch's check_certs.py from trusted/ with --root
+    ../submitted, so the checker code and schema stay trusted while the
+    certificate data comes from the PR.
+    """
+    saved = C.ROOT
+    try:
+        (tmp_path / "codes").mkdir()
+        (tmp_path / "certs").mkdir()
+        assert C.main(["--root", str(tmp_path)]) == 0
+        assert "no certificates found" in capsys.readouterr().out
+
+        empty = tmp_path / "empty"
+        empty.mkdir()
+        assert C.main(["--root", str(empty)]) == 2
+        assert str(empty / "codes") in capsys.readouterr().out
+    finally:
+        C.ROOT = saved
+
+
 def test_a_checkout_without_codes_is_refused_once(tmp_path, monkeypatch, capsys):
     """A sparse worktree that omits codes/ gets one diagnosis, not one per certificate.
 

@@ -63,7 +63,7 @@ Machine mode: always pass `--json`. Exit code 0 = success. On failure, `res.erro
 - `--construction "..."` — how it was built.
 - `--coords coords.npz --layers 2` — 2D layout (layers required with coords).
 - `--note-file note.md` — research note staged as `notes/<slug>.md` (10 KiB cap). If omitted, the CLI warns that no note was given and ships none; submissions should always pass one.
-- `--circuit` — build and verify the circuit tier too (`--no-circuit` still means the default).
+- `--circuit` — build and verify the circuit tier too (`--no-circuit` still means the default). Gate claims: CONTRIBUTING.md.
 - `--open-pr` — create branch, commit, push, open PR automatically.
 - `--base-ref origin/main` — independent PRs from one checkout.
 - `--slug 32-14-4-b` — suffixed slug when (n,k,d) collides with an existing entry; `--auto-slug` picks the next free one itself when the colliding code is a different code (a same-code collision is a revision and is checked as one).

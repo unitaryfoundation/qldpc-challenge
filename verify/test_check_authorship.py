@@ -516,6 +516,162 @@ def main():
         files=STIM,
     )
 
+    print("\ngate claims on an existing circuit tier (issue #11082):")
+    GATE_LOGICALS = {"X": [[0, 1], [2, 3]], "Z": [[0, 1], [2, 3]]}
+    GATE_H = {"gate": "H", "logical_action": {"X0": ["Z0"]}}
+    GATE_S = {"gate": "S", "logical_action": {"X0": ["X0", "Z0"]}}
+    GATE_CIRCUIT_BASE = copy.deepcopy(HAS_CIRCUIT)
+    GATE_CIRCUIT_BASE["circuit"]["contributed_by"] = {"by": ["@dan"], "date": "2026-10-01"}
+
+    def adds_gates(base=HAS_CIRCUIT, gates=None, logicals=GATE_LOGICALS, note=" Gates added by @bob.", edit=None):
+        doc = copy.deepcopy(base)
+        c = doc["circuit"]
+        if logicals is not None:
+            c["logicals"] = copy.deepcopy(logicals)
+        c["gates"] = copy.deepcopy(gates) if gates is not None else [copy.deepcopy(GATE_H)]
+        doc["provenance"]["notes"] += note
+        if edit is not None:
+            edit(doc)
+        return doc
+
+    run_case(
+        "gate claims credited in appended provenance.notes bind",
+        adds_gates,
+        True,
+        rename=False,
+        base_doc=HAS_CIRCUIT,
+    )
+    run_case(
+        "gate claims keep an existing circuit.contributed_by unchanged",
+        lambda: adds_gates(base=GATE_CIRCUIT_BASE),
+        True,
+        rename=False,
+        base_doc=GATE_CIRCUIT_BASE,
+    )
+    run_case(
+        "gate claims with no author credit in provenance.notes rejected",
+        lambda: adds_gates(note=" Gates added."),
+        False,
+        rename=False,
+        base_doc=HAS_CIRCUIT,
+    )
+    run_case(
+        "gate claims crediting someone else in provenance.notes rejected",
+        lambda: adds_gates(note=" Gates added by @carol."),
+        False,
+        rename=False,
+        base_doc=HAS_CIRCUIT,
+    )
+    run_case(
+        "gate claims that also edit circuit.contributed_by rejected",
+        lambda: adds_gates(
+            base=GATE_CIRCUIT_BASE,
+            edit=lambda d: d["circuit"]["contributed_by"]["by"].append("@bob"),
+        ),
+        False,
+        rename=False,
+        base_doc=GATE_CIRCUIT_BASE,
+    )
+
+    def gates_edit_rounds():
+        return adds_gates(edit=lambda d: d["circuit"].__setitem__("rounds", 8))
+
+    run_case(
+        "gate claims that also edit circuit rounds rejected",
+        gates_edit_rounds,
+        False,
+        rename=False,
+        base_doc=HAS_CIRCUIT,
+    )
+
+    def gates_edit_distance():
+        def edit(d):
+            d["distance"]["X"]["value"] = 5
+            d["distance"]["X"]["witness"] = [0, 1, 2, 3, 4]
+            d["distance"]["d"] = 5
+
+        return adds_gates(edit=edit)
+
+    run_case(
+        "gate claims that also edit distance rejected",
+        gates_edit_distance,
+        False,
+        rename=False,
+        base_doc=HAS_CIRCUIT,
+    )
+
+    def gates_append_provenance_author():
+        return adds_gates(edit=lambda d: d["provenance"]["authors"].append("@bob"))
+
+    run_case(
+        "gate claims that also append to provenance authors rejected",
+        gates_append_provenance_author,
+        False,
+        rename=False,
+        base_doc=HAS_CIRCUIT,
+    )
+
+    def gates_rewrite_notes():
+        return adds_gates(edit=lambda d: d["provenance"].__setitem__("notes", "Mine now, @bob."))
+
+    run_case(
+        "gate claims that rewrite provenance.notes rejected",
+        gates_rewrite_notes,
+        False,
+        rename=False,
+        base_doc=HAS_CIRCUIT,
+    )
+
+    GATE_H_BASE = adds_gates()
+    run_case(
+        "adding a second gate claim while preserving the first binds",
+        lambda: adds_gates(base=GATE_H_BASE, gates=[GATE_H, GATE_S]),
+        True,
+        rename=False,
+        base_doc=GATE_H_BASE,
+    )
+    run_case(
+        "replacing an existing gate claim rejected",
+        lambda: adds_gates(base=GATE_H_BASE, gates=[GATE_S]),
+        False,
+        rename=False,
+        base_doc=GATE_H_BASE,
+    )
+    run_case(
+        "adding the same new gate claim twice rejected",
+        lambda: adds_gates(gates=[GATE_H, GATE_H]),
+        False,
+        rename=False,
+        base_doc=HAS_CIRCUIT,
+    )
+    run_case(
+        "adding a duplicate copy of an existing gate claim rejected",
+        lambda: adds_gates(base=GATE_H_BASE, gates=[GATE_H, GATE_H]),
+        False,
+        rename=False,
+        base_doc=GATE_H_BASE,
+    )
+    run_case(
+        "changing the logical basis while adding gate claims rejected",
+        lambda: adds_gates(
+            base=GATE_H_BASE,
+            gates=[GATE_H, GATE_S],
+            logicals={"X": [[0, 2], [1, 3]], "Z": [[0, 2], [1, 3]]},
+        ),
+        False,
+        rename=False,
+        base_doc=GATE_H_BASE,
+    )
+    run_case(
+        "gate claims that also move the committed circuits rejected",
+        adds_gates,
+        False,
+        rename=False,
+        base_doc=HAS_CIRCUIT,
+        base_files=STIM,
+        files=[("circuits/60-8-6/memory_x.stim", "# tampered\n")],
+    )
+
     print("\ncircuits/<slug>/ is part of the entry's claim surface:")
     run_case(
         "swapping committed circuits with the JSON untouched rejected",
