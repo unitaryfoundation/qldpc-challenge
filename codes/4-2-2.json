@@ -6,32 +6,12 @@
  "k": 2,
  "checks": {
   "X": [
-   [
-    0,
-    1,
-    2,
-    3
-   ],
-   [
-    0,
-    1,
-    2,
-    3
-   ]
+   [0, 1, 2, 3],
+   [0, 1, 2, 3]
   ],
   "Z": [
-   [
-    0,
-    1,
-    2,
-    3
-   ],
-   [
-    0,
-    1,
-    2,
-    3
-   ]
+   [0, 1, 2, 3],
+   [0, 1, 2, 3]
   ]
  },
  "distance": {
@@ -39,18 +19,12 @@
   "X": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    0,
-    3
-   ]
+   "witness": [0, 3]
   },
   "Z": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    0,
-    3
-   ]
+   "witness": [0, 3]
   }
  },
  "provenance": {
@@ -67,22 +41,10 @@
  "family": "topological",
  "locality": {
   "coordinates": [
-   [
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0
-   ],
-   [
-    1.0,
-    0.0
-   ],
-   [
-    1.0,
-    1.0
-   ]
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [1.0, 0.0],
+   [1.0, 1.0]
   ],
   "interaction_radius": 1.4142135623730951,
   "layers": 1
@@ -92,18 +54,12 @@
    "X": {
     "value": 2,
     "confidence": "upper_bound",
-    "witness": [
-     89,
-     91
-    ]
+    "witness": [89, 91]
    },
    "Z": {
     "value": 2,
     "confidence": "upper_bound",
-    "witness": [
-     89,
-     91
-    ]
+    "witness": [89, 91]
    }
   },
   "rounds": 2,
@@ -115,6 +71,72 @@
    ],
    "date": "2026-12-08",
    "method": "Shared interleaved SAT / pipelined / verified-tree shallower schedule search, verified by verify/circuit_verify.py"
-  }
+  },
+  "logicals": {
+   "X": [
+    [0, 2],
+    [0, 1]
+   ],
+   "Z": [
+    [0, 1],
+    [0, 2]
+   ]
+  },
+  "gates": [
+   {
+    "gate": "H",
+    "name": "logical Hadamard",
+    "logical_action": {
+     "X0": [
+      "Z1"
+     ],
+     "Z0": [
+      "X1"
+     ],
+     "X1": [
+      "Z0"
+     ],
+     "Z1": [
+      "X0"
+     ]
+    }
+   },
+   {
+    "gate": "S",
+    "name": "logical phase",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "Z1"
+     ],
+     "X1": [
+      "X1",
+      "Z0"
+     ]
+    }
+   },
+   {
+    "gate": "CX",
+    "name": "block-to-block logical CX",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "X0'"
+     ],
+     "Z0'": [
+      "Z0",
+      "Z0'"
+     ],
+     "X1": [
+      "X1",
+      "X1'"
+     ],
+     "Z1'": [
+      "Z1",
+      "Z1'"
+     ]
+    }
+   }
+  ]
  }
 }
