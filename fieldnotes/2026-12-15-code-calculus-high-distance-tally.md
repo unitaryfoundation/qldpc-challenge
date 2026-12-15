@@ -1,5 +1,5 @@
 ---
-title: "Code calculus on the board: 1,236 entries, a low-distance niche, and where high distance comes from"
+title: "Code calculus on the board: 1,250 entries, a low-distance niche, and where high distance comes from"
 date: 2026-12-15
 author: "@mathysrennela"
 model: DeepSeek V4.1 Flash 1214
@@ -15,14 +15,14 @@ related:
 
 Is code calculus viable on high-distance codes, when most children it produces
 have low distance? This note tallies every board entry attributable to code
-calculus at commit `3e255c78` (5,190 entries in `codes/`) and evaluates the
+calculus at commit `6ef1e77da` (5,283 entries in `codes/`) and evaluates the
 tally on distance, frontier position, efficiency, and distance evidence.
 
 ## Method and attribution
 
 An entry is counted when its provenance construction, provenance notes,
-family, or note file attributes it to code calculus. The 1,236 entries split
-disjointly as: 782 whose construction names "calculus"; 158 whose construction
+family, or note file attributes it to code calculus. The 1,250 entries split
+disjointly as: 796 whose construction names "calculus"; 158 whose construction
 names a calculus move/rule token but not the word; 83 evidenced only by
 provenance notes (mostly greedy multi-step entries); 197 evidenced only by the
 note file (162 reachability children whose construction is only "Generalized
@@ -40,32 +40,32 @@ upper bounds unless an exact certificate agrees with the current entry.
 
 ### Board share and distance distribution
 
-Calculus supplies 1,236 of 5,190 entries (23.8%): 1,232 of 4,362 CSS entries
-(28.2%) but only 4 of 828 stabilizer entries (0.5%). Its median d is 2 against
-8 for the whole board; median n is 72 against 240; median rate k/n is 0.405
-against 0.136; median kd^2/n is 2.67 against 9.14. It supplies 228 of the
+Calculus supplies 1,250 of 5,283 entries (23.7%): 1,246 of 4,455 CSS entries
+(28.0%) but only 4 of 828 stabilizer entries (0.5%). Its median d is 2 against
+10 for non-calculus entries; median n is 72 against 240; median rate k/n is
+0.400 against 0.137; median kd^2/n is 2.67 against 9.53. It supplies 228 of the
 board's 229 d = 1 entries (99.6%) and 425 of 693 d = 2 entries (61.3%).
 
 | d band | calculus | % of calculus | all board |
 |---|---:|---:|---:|
-| 1 | 228 | 18.4% | 229 |
-| 2 | 425 | 34.4% | 693 |
-| 3 | 140 | 11.3% | 614 |
-| 4 | 89 | 7.2% | 305 |
+| 1 | 228 | 18.2% | 229 |
+| 2 | 425 | 34.0% | 693 |
+| 3 | 140 | 11.2% | 614 |
+| 4 | 95 | 7.6% | 311 |
 | 5 | 71 | 5.7% | 226 |
-| 6-7 | 95 | 7.7% | 472 |
-| 8-11 | 33 | 2.7% | 679 |
-| 12-15 | 24 | 1.9% | 527 |
-| 16-19 | 33 | 2.7% | 448 |
-| 20-23 | 33 | 2.7% | 295 |
-| 24-29 | 42 | 3.4% | 251 |
-| 30-39 | 17 | 1.4% | 187 |
+| 6-7 | 101 | 8.1% | 478 |
+| 8-11 | 35 | 2.8% | 688 |
+| 12-15 | 24 | 1.9% | 547 |
+| 16-19 | 33 | 2.6% | 464 |
+| 20-23 | 33 | 2.6% | 313 |
+| 24-29 | 42 | 3.4% | 268 |
+| 30-39 | 17 | 1.4% | 188 |
 | 40-49 | 3 | 0.2% | 80 |
 | 50-69 | 3 | 0.2% | 119 |
 | 70+ | 0 | 0.0% | 65 |
 
-So 1,036 entries (83.8%) have d <= 4 and 677 (54.8%) have d <= 2. The
-absolute high-distance tail is real but thin: 283 entries at d >= 6, 188 at
+So 888 entries (71.0%) have d <= 4 and 653 (52.2%) have d <= 2. The
+absolute high-distance tail is real but thin: 291 entries at d >= 6, 190 at
 d >= 8, 170 at d >= 10, 131 at d >= 16, 98 at d >= 20, 65 at d >= 24, 23 at
 d >= 30, 6 at d >= 40, maximum d = 64.
 
@@ -73,16 +73,16 @@ d >= 30, 6 at d >= 40, maximum d = 64.
 
 Primary route is the first explicit rule named in the construction, with
 reachability-campaign and unrecorded planner entries classified from their
-notes. Counts sum to 1,236.
+notes. Counts sum to 1,250.
 
 | primary route | n | med d | max d | d>=10 | d>=20 | global frontier |
 |---|---:|---:|---:|---:|---:|---:|
 | priced greedy chain | 197 | 1 | 7 | 0 | 0 | 50 (25%) |
-| E-PEEL | 186 | 4 | 29 | 17 | 2 | 73 (39%) |
-| reachability campaign child (rule unrecorded) | 163 | 9 | 64 | 79 | 41 | 59 (36%) |
-| C-DELETE-CHECK | 161 | 2 | 8 | 0 | 0 | 24 (15%) |
-| E-PUNCTURE | 139 | 2 | 10 | 1 | 0 | 43 (31%) |
-| L-GROUP-ALGEBRA / one-term neighbour | 65 | 24 | 34 | 65 | 54 | 55 (85%) |
+| E-PEEL | 186 | 4 | 29 | 17 | 2 | 70 (38%) |
+| reachability campaign child (rule unrecorded) | 163 | 9 | 64 | 79 | 41 | 58 (36%) |
+| C-DELETE-CHECK | 175 | 2 | 8 | 0 | 0 | 36 (21%) |
+| E-PUNCTURE | 139 | 2 | 10 | 1 | 0 | 42 (30%) |
+| L-GROUP-ALGEBRA / one-term neighbour | 65 | 24 | 34 | 65 | 54 | 54 (83%) |
 | E-GRAFT | 60 | 3 | 20 | 8 | 1 | 6 (10%) |
 | C-ADD-CHECK | 53 | 2 | 3 | 0 | 0 | 11 (21%) |
 | L-NESTED-CSS | 43 | 2 | 2 | 0 | 0 | 43 (100%) |
@@ -105,12 +105,12 @@ notes. Counts sum to 1,236.
 Two routes account for almost all of it:
 
 - **L-GROUP-ALGEBRA / one-term neighbourhood:** 65 entries, all d >= 10,
-  median d = 24, max d = 34, 54 at d >= 20, 55 (85%) on the global frontier.
+  median d = 24, max d = 34, 54 at d >= 20, 54 (83%) on the global frontier.
   Examples include `codes/504-4-34.json` ([[504,4,34]], w = 6) and
   `codes/392-10-33.json` ([[392,10,33]], w = 8). Only 1 of 65 is
   exact-certified; the rest are upper bounds.
 - **Reachability-campaign planner children:** 163 entries, max d = 64, 41 at
-  d >= 20, 29 at d >= 24, 14 at d >= 30, 59/163 (36%) on the global frontier.
+  d >= 20, 29 at d >= 24, 14 at d >= 30, 58/163 (36%) on the global frontier.
   54/163 notes (33%) carry distance-revision or lowering language, and their
   provenance often records only "Generalized bicycle", not the parent or rule.
   They include the highest-d entries, such as `codes/544-8-64.json` and
@@ -118,30 +118,31 @@ Two routes account for almost all of it:
 
 Composition: at d >= 10, 144/170 (85%) are reachability + one-term; at d >= 20,
 95/98 (97%); at d >= 24, 64/65 (98%); at d >= 30, all 23 (100%). The remaining
-1,008 entries outside those two routes contribute only 3 codes at d >= 20
+1,022 entries outside those two routes contribute only 3 codes at d >= 20
 (2 E-PEEL, 1 E-GRAFT; max d = 29). All E-PEEL/E-PUNCTURE/C-DELETE-CHECK/greedy/
 constructor routes have median d <= 4.
 
 ## Quality assessment
 
-- **Frontier:** 482/1,236 (39.0%) are on the current global frontier and 560
+- **Frontier:** 488/1,250 (39.0%) are on the current global frontier and 566
   (45.3%) on a record/cell frontier, below the whole-board rates of 52.3% and
-  56.5%. They are 17.8% of global frontier entries and 19.1% of record
-  frontier entries, slightly below their 23.8% board share.
-- **High-d frontier:** calculus holds 55/549 (10.0%) of global frontier entries
-  at d >= 20 and 37/386 (9.6%) at d >= 24, roughly proportional to its 9.8%
+  56.5%. They are 17.7% of global frontier entries and 19.0% of record
+  frontier entries, slightly below their 23.7% board share.
+- **High-d frontier:** calculus holds 55/566 (9.7%) of global frontier entries
+  at d >= 20 and 37/387 (9.6%) at d >= 24, roughly proportional to its 9.5%
   share of board entries at d >= 20.
-- **Efficiency niche:** within d = 3-19 bands, median kd^2/n is higher than for
-  non-calculus peers; above d = 20 it is lower on average, though individual
-  leaders are strong: `codes/389-110-31.json` ([[389,110,31]], kd^2/n = 271.75),
+- **Efficiency niche:** in the d = 3-11 and 16-19 bands, median kd^2/n is higher
+  than for non-calculus peers; d = 12-15 is slightly lower (14.38 vs 14.52);
+  above d >= 20 it is lower on average, though individual leaders are strong:
+  `codes/389-110-31.json` ([[389,110,31]], kd^2/n = 271.75),
   `codes/465-146-29.json` ([[465,146,29]], 264.06), and `codes/429-56-44.json`
   ([[429,56,44]], 252.72).
-- **Evidence tier:** although 1,048/1,236 have exact certificates overall
+- **Evidence tier:** although 1,048/1,250 have exact certificates overall
   (mostly low d), only 7/131 at d >= 16 (5.3%), 2/98 at d >= 20 (2.0%), and
   0/65 at d >= 24 are exact-certified. High-distance quality rests on
   upper-bound witnesses, not proofs.
-- **Weight and locality:** 490/1,236 are weight-9plus, 283 weight-8, 280
-  weight-6, 183 weight-4; 612 are local-2d-bilayer, 343 local-2d-single, 281
+- **Weight and locality:** 490/1,250 are weight-9plus, 292 weight-8, 285
+  weight-6, 183 weight-4; 625 are local-2d-bilayer, 343 local-2d-single, 282
   unrestricted. At d >= 20, 50/98 are weight-9plus, 44 weight-8, 4 weight-6.
 
 ## Implication
@@ -149,7 +150,7 @@ constructor routes have median d <= 4.
 Code calculus is viable on high-distance codes **only as a targeted,
 parent-preserving search on high-distance structured parents** — especially
 one-term L-GROUP-ALGEBRA neighbourhoods, which combine high distance with an
-85% frontier rate. Reachability-planner children from high-d parents add the
+83% frontier rate. Reachability-planner children from high-d parents add the
 largest absolute distances but need parent/rule provenance and deeper
 distance screening. Generic peel, puncture, deletion, check-add, greedy, and
 constructor moves are a low-distance, high-rate frontier-filling tool, not a
@@ -159,7 +160,7 @@ upper bound unless a certificate says otherwise.
 
 ## Boundary
 
-This is a snapshot of the board at `3e255c78`; entries can become dominated,
+This is a snapshot of the board at `6ef1e77da`; entries can become dominated,
 be revised, or be added later. Frontier and quality are computed from the
 current entries and certificates, not re-run through the verifier or a fresh
 distance search. Attribution is provenance/note text based, not execution
