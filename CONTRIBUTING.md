@@ -493,6 +493,40 @@ file it: `verify/check_authorship.py` lets a non-author set `novelty` to
 The computed source for these matches is `research/provenance/derived.json`
 (issue #1204).
 
+## Recording verified transversal gates
+
+An entry may carry verified transversal-gate claims in `circuit.logicals` (an
+explicit symplectic logical basis: k X-type and k Z-type representatives with
+identity pairing) and `circuit.gates` (`H`, `S`, block-to-block `CX`, qubit
+`permutation`, or a `match` W <= 2 diagonal layer, each with its claimed action
+on the logical basis). `verify/transversal_gates.py` checks stabilizer
+preservation and the exact logical action modulo stabilizers over GF(2), and
+requires every X-check to have weight 0 mod 4 for `S`. The claims are CSS-only
+and non-ranking: they are listed on the code page and filterable on the board
+(`with-gates`, `gate-h`, `gate-s`, `gate-cx`, `gate-permutation`,
+`gate-match`), never enter a frontier or score. The fields are specified in
+`schema/SCHEMA.md` under `circuit`.
+
+For a board entry that already has a circuit tier, `research/gate_backfill.py`
+computes the symplectic basis when one is absent, adds the `H`, `S`, and
+block-to-block `CX` claims the check matrices admit (H needs a self-dual CSS
+code; S needs all X-check weights 0 mod 4 and a non-trivial action; CX is valid
+for any CSS code), and verifies the result before writing:
+
+```bash
+python research/gate_backfill.py <slug> --by @yourhandle
+python research/gate_backfill.py <slug> --by @yourhandle --dry-run
+```
+
+It preserves existing `circuit.logicals` / `circuit.gates` claims. A
+non-author contributing gate claims to an existing circuit block is bound
+through `circuit.contributed_by.by`, the same credit field used for a donated
+circuit tier: keep existing claims, the logical basis, and all schedule fields
+unchanged, and list the PR author in `circuit.contributed_by.by` (see
+`verify/check_authorship.py`). Gate claims currently require a circuit block
+because they live in `circuit`; entries without one need their circuit tier
+first.
+
 ## Recording a comparison against the surface code
 
 The Beat the Surface Code campaign (issue #4601) asks whether a code beats
