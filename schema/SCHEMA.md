@@ -1,4 +1,4 @@
-# Submission format (v0.1 to v0.6)
+# Submission format (v0.1 to v0.8)
 
 A submission is one JSON file describing one qLDPC code, placed under
 `codes/`: a CSS code given by its X and Z checks, or (since 0.4) a general
@@ -26,12 +26,12 @@ Two principles drive the format:
 
 ## Fields
 
-- `schema_version`: `"0.1"` through `"0.7"` (0.2 added the optional
+- `schema_version`: `"0.1"` through `"0.8"` (0.2 added the optional
   `witness_provenance` block, 0.3 the optional `provenance.search_budget`
   and `locality.modules` blocks, 0.4 the `stabilizer` code type, 0.5 the
   list-of-points form of `circuit.ler`, 0.6 the optional `benchmark` block,
-  0.7 the optional `architecture` block; older files remain valid
-  unchanged).
+  0.7 the optional `architecture` block, 0.8 the top-level
+  `transversal_gates` block; older files remain valid unchanged).
 - `name`: human-readable, e.g. `"[[72,6,6]] generalized weight-6 planar BB code"`.
 - `code_type`: `"CSS"` or `"stabilizer"` (0.4). The fields below describe a
   CSS entry; a stabilizer entry replaces `checks.X`/`checks.Z` with
@@ -115,11 +115,13 @@ Two principles drive the format:
     Every TICK layer must be genuinely parallel (no qubit operated on twice
     in a layer): layer count controls idle-data noise, so this is what makes
     a schedule's claimed parallelism -- and the resulting d_circ -- honest.
-  - `logicals` and `gates` (optional; issue #1850, stage 1): claimed
-    transversal logical gates, checked over GF(2) by
-    `verify/transversal_gates.py` and listed on the code page. Witness-backed
-    and penalty-only: a verified gate is a listed property and never ranks; a
-    wrong claim fails verification. `gates` requires `logicals`.
+  - `logicals` and `gates` (optional; issue #1850, stage 1): the legacy
+    in-circuit form of the verified transversal-gate claims, also available
+    without a circuit tier as the top-level `transversal_gates` block (schema
+    0.8; see below). Checked over GF(2) by `verify/transversal_gates.py` and
+    listed on the code page. Witness-backed and penalty-only: a verified gate
+    is a listed property and never ranks; a wrong claim fails verification.
+    `gates` requires `logicals`.
     - `logicals`: `{X: [...], Z: [...]}`, k X-type and k Z-type logical
       representatives as sparse supports, the basis every gate claim is
       written in. `X_i` must lie in `ker(H_Z)`, `Z_i` in `ker(H_X)`, and
@@ -248,6 +250,22 @@ Two principles drive the format:
       arithmetic and cross-platform exactness is not a promise the board
       can keep; the gaming direction -- claiming a lower rate than the
       circuit earns -- is exactly what re-measurement detects.
+- `transversal_gates` (optional; requires `schema_version: "0.8"`; issue #1850):
+  verified transversal logical gates carrying the same `logicals` and `gates`
+  fields, GF(2) verification, non-ranking status, and non-author credit rule
+  as the in-circuit form above, but independent of the circuit tier so a CSS
+  entry without committed memory circuits can still declare them. An entry
+  carries either this top-level block or the legacy `circuit.logicals` /
+  `circuit.gates` fields, not both; the block is CSS-only.
+  - `logicals`: `{X: [...], Z: [...]}`, the symplectic logical basis the gate
+    claims are written in, with the same pairing and feasibility checks as
+    `circuit.logicals`.
+  - `gates`: the claimed transversal gates, each `{gate, permutation?,
+    logical_action, name?, notes?}`, with the same types and checks as
+    `circuit.gates`. Gate claims are non-ranking facts about the code;
+    non-author additions are bound through appended `provenance.notes` naming
+    the PR author, while existing claims and the logical basis stay intact
+    (`verify/check_authorship.py`).
 - `locality` (optional): provide a layout and the verifier derives the locality
   class (`local-2d-single`, `local-2d-bilayer`, or `unrestricted`); omit it and
   the code is `unrestricted`.
@@ -330,7 +348,8 @@ Two principles drive the format:
 - `architecture` (optional; requires `schema_version: "0.7"` and a
   `benchmark` block; issues #4601 and #4674): what fault-tolerant
   computation on the code costs beyond the transversal gates of
-  `circuit.gates`, for the Beat the Surface Code campaign's Tier C. It
+  `transversal_gates` or legacy `circuit.gates`, for the Beat the Surface
+  Code campaign's Tier C. It
   inherits the benchmark block's hardware track, noise model, decoder, and
   surface-code baseline. Non-scoring, not displayed, and a wrong block fails
   the document, never the code. At least one of the three parts is present.
@@ -461,7 +480,8 @@ A general stabilizer code (`code_type: "stabilizer"`, `schema_version:
   each round (comparison detectors, trailing round after readout), logical
   observables are read by repeated flagged ancilla gadgets, each basis's
   `d_circ` is clamped at the Pauli distance `d`, and transversal-gate
-  claims (`gates` / `logicals`) remain CSS-only. The `X_code_binding` /
+  claims (`gates` / `logicals`, or top-level `transversal_gates`) remain
+  CSS-only. The `X_code_binding` /
   `Z_code_binding` checks bind each file to the code by what it physically
   measures, never by gate labels:
   - Gate set. The only two-qubit gates are `CX` and `CZ`. A data qubit
