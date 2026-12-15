@@ -1,0 +1,49 @@
+{
+ "schema_version": "0.2",
+ "code_type": "CSS",
+ "family": "other",
+ "name": "Eight checks on 56 sites",
+ "n": 56,
+ "k": 48,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
+   [4, 5, 6, 7, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35],
+   [8, 9, 10, 11, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45],
+   [12, 13, 14, 15, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55]
+  ],
+  "Z": [
+   [0, 1, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
+   [2, 3, 4, 5, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35],
+   [6, 7, 8, 9, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45],
+   [10, 11, 12, 13, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1]
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1]
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@Udonburo"
+  ],
+  "date": "2026-12-15",
+  "origin": "submission",
+  "model": "GPT-6",
+  "harness": "OpenAI Codex",
+  "construction": "Two partitions into four blocks of size 14. Each X block overlaps the corresponding Z block in twelve sites and the next block cyclically in two.",
+  "references": [
+   "https://github.com/unitaryfoundation/qldpc-challenge/pull/10932"
+  ],
+  "notes": "A four-block variant of the three-block construction in #10932. No new parameter record is claimed."
+ }
+}
