@@ -49,7 +49,7 @@
     "research/kit/qedist.py": "25d6eeaaea2de5472220aca31b4e7cf4be7553eaeea27191d4268851a1eeef56",
     "verify/board_frontier_audit.py": "5a69054fc2e448c8d97627359ab6e2db9932d1b6159243f9fe3d280d6229bbfd",
     "verify/build_receipt.py": "4ca4eda634f53e016c15764018f941ec11eccab49825f12fd094b3781eaa719c",
-    "verify/check_authorship.py": "816debd016913495919ab57e4742be0afd36a4f1fbb792f208b8be2e8d39e3a3",
+    "verify/check_authorship.py": "79489eb2804032071e66c20a81e8eb39206b42ec3b2a6765845e350853d5be38",
     "verify/check_certs.py": "5c4306e82701afcbf824c7f19f3697e3c5c63230180f4a90843410a71f4d4c40",
     "verify/check_codes_format.py": "cb8bbd66f6f7087d50ef8fdc2defe600d7679b6bc7918ec5540c36b84dfa4a8f",
     "verify/check_pr_duplicates.py": "4e15b12c8ac8dd8def8d2eb1d7f6fa8ef672956976283698acf3814e953fcf33",
