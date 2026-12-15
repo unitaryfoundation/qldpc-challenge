@@ -190,6 +190,11 @@ def test_the_real_board_holds_the_quickstart_code(board_memo):
     P.board_index(refresh=True)  # the module memo may hold an index built before the memo was on
     assert P.board_match(*BB72)["exact"] == "72-12-6.json"
 
+    # Exercise screen's default lookup against the real board, including duplicate rejection.
+    audit = {}
+    assert S.screen([("bb72", *BB72)], audit=audit) == []
+    assert audit["rejected_board_exact"] == 1
+
 
 def test_cli_refuses_a_staged_direct_sum(tmp_path):
     supports = [[int(q) for q in np.nonzero(r)[0]] for r in TWO_STEANES]

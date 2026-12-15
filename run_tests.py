@@ -117,7 +117,6 @@ BOARD_READERS = [
     "research/test_documented_examples.py",
     "research/test_prescreen.py",
     "research/test_screen_adaptive.py",
-    "research/test_smoke.py",
     "verify/test_board_pass_contract.py",
     "verify/test_cli_dry_run.py",
     "verify/test_cli_reuse_witnesses.py",

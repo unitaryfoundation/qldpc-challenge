@@ -1,38 +1,56 @@
 {
- "d": 5,
- "d_exact": false,
- "d_lower": 2,
  "name": "[[327,17,5]]",
+ "d": 5,
+ "d_exact": true,
+ "d_lower": 5,
+ "solver": "Exhaustive odd-check branching and independent equal-syndrome enumeration",
+ "encoding": "CSS support and stabilizer membership over GF(2), separately for X and Z.",
+ "symmetry": false,
  "sides": {
   "X": {
-   "exact": false,
+   "value": 5,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 5,
+   "witness": [
+    231,
+    232,
+    237,
+    240,
+    241
+   ],
    "ladder": [
     {
-     "W": 1,
+     "W": 4,
      "status": "UNSAT"
     }
    ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 5
+   "note": "No nontrivial logical of weight one through four. Original weight-five witness checked."
   },
   "Z": {
-   "exact": false,
+   "value": 5,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 5,
+   "witness": [
+    260,
+    267,
+    275,
+    280,
+    286
+   ],
    "ladder": [
     {
-     "W": 1,
+     "W": 4,
      "status": "UNSAT"
     }
    ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 5
+   "note": "No nontrivial logical of weight one through four. Original weight-five witness checked."
   }
  },
- "solver": "linear algebra (weight-one logical check)",
  "verification": {
-  "checks_sha256": "b0e5a8a3f9fb7afd2ee0c8442c08ebe08b2d02e28c39d2548faad8e37a11d79c",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  "checks_sha256": "b0e5a8a3f9fb7afd2ee0c8442c08ebe08b2d02e28c39d2548faad8e37a11d79c",
+  "note": "Each support of weight at most four splits into two supports of weight at most two. Within each syndrome class all halves reduce to the same stabilizer coset. Both original weight-five logical witnesses attain the bounds."
  }
 }

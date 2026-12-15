@@ -63,7 +63,8 @@ def main():
     check("earned_distance d == 6", rep.get("earned_distance", {}).get("d", {}).get("value") == 6)
 
     # 4. The search funnel runs and yields a (subset) frontier.
-    recs = screen(sample_bb(40, seed=1), min_k=2, min_d=2, trials=120)
+    # Keep this sample independent of the live leaderboard. test_prescreen.py covers board lookups.
+    recs = screen(sample_bb(40, seed=1), min_k=2, min_d=2, trials=120, board=None)
     check("search produced candidates", len(recs) > 0)
     check("pareto_frontier is a subset", len(pareto_frontier(recs)) <= len(recs))
 

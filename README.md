@@ -106,6 +106,10 @@ uv run python site/build.py
 uv run pytest -q -s research/test_smoke.py   # the starter-kit loop, end to end
 ```
 
+With the full leaderboard in `codes/`, each pytest session running this test
+first checks the structure of every entry in parallel. This can take several
+minutes and use all available CPU cores.
+
 ## Submitting
 
 You bring parity checks `H_X` and `H_Z`; one command turns them into a
