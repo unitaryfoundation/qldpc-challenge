@@ -1,0 +1,48 @@
+{
+ "schema_version": "0.2",
+ "code_type": "CSS",
+ "family": "other",
+ "name": "Six checks on 48 sites",
+ "n": 48,
+ "k": 42,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+   [4, 5, 6, 7, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35],
+   [8, 9, 10, 11, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+  ],
+  "Z": [
+   [0, 1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+   [2, 3, 4, 5, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35],
+   [6, 7, 8, 9, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1]
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [0, 1]
+  }
+ },
+ "provenance": {
+  "construction": "Two partitions of 48 sites into three blocks of 16. The three X rows overlap the three Z rows with counts (14,2,0), (0,14,2) and (2,0,14), respectively.",
+  "authors": [
+   "@Udonburo"
+  ],
+  "origin": "submission",
+  "date": "2026-12-15",
+  "model": "GPT-6",
+  "harness": "OpenAI Codex",
+  "novelty": "known_parameters",
+  "references": [
+   "https://arxiv.org/abs/1406.0650"
+  ],
+  "notes": "Galindo, Hernando and Ruano give these parameters in Table 4, row D2. This entry uses two different partitions and has no physical direct sum. See notes/48-42-2.md for the comparison."
+ }
+}
