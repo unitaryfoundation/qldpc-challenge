@@ -6,88 +6,16 @@
  "k": 7,
  "checks": {
   "X": [
-   [
-    0,
-    2,
-    4,
-    6,
-    8,
-    10,
-    12,
-    14
-   ],
-   [
-    1,
-    2,
-    5,
-    6,
-    9,
-    10,
-    13,
-    14
-   ],
-   [
-    3,
-    4,
-    5,
-    6,
-    11,
-    12,
-    13,
-    14
-   ],
-   [
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14
-   ]
+   [0, 2, 4, 6, 8, 10, 12, 14],
+   [1, 2, 5, 6, 9, 10, 13, 14],
+   [3, 4, 5, 6, 11, 12, 13, 14],
+   [7, 8, 9, 10, 11, 12, 13, 14]
   ],
   "Z": [
-   [
-    0,
-    2,
-    4,
-    6,
-    8,
-    10,
-    12,
-    14
-   ],
-   [
-    1,
-    2,
-    5,
-    6,
-    9,
-    10,
-    13,
-    14
-   ],
-   [
-    3,
-    4,
-    5,
-    6,
-    11,
-    12,
-    13,
-    14
-   ],
-   [
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14
-   ]
+   [0, 2, 4, 6, 8, 10, 12, 14],
+   [1, 2, 5, 6, 9, 10, 13, 14],
+   [3, 4, 5, 6, 11, 12, 13, 14],
+   [7, 8, 9, 10, 11, 12, 13, 14]
   ]
  },
  "distance": {
@@ -95,20 +23,12 @@
   "X": {
    "value": 3,
    "confidence": "upper_bound",
-   "witness": [
-    6,
-    8,
-    13
-   ]
+   "witness": [6, 8, 13]
   },
   "Z": {
    "value": 3,
    "confidence": "upper_bound",
-   "witness": [
-    6,
-    8,
-    13
-   ]
+   "witness": [6, 8, 13]
   }
  },
  "provenance": {
@@ -119,7 +39,7 @@
   "origin": "submission",
   "date": "2026-07-25",
   "model": "Claude Opus 5",
-  "notes": "The CODE is textbook and its parameters are known (Steane 1996); provenance.novelty is known_parameters. The contribution is the verified single-layer 2D-local LAYOUT, which is what the board's geometric efficiency g = 4kd^2/(n rho^2 r^4) measures. At r = sqrt(7), rho = 1 this scores g = 0.3429 versus 0.0717 for the previous best qLDPC entry on the board, and it is the first native occupant of the weight-8 x local-2d-single cell. The radius appears optimal: the 11 qubits whose Hamming column has weight >= 2 form a core that alone requires sqrt(7), and two independent optimizers converged there. Distance is MILP-certified exact on both sides (verify/certify.py: no logical < 3 exists), though it is filed as upper_bound per board policy. Naive random multistart converges to a false optimum at r = 2.9093; basin hopping seeded from the incumbent is needed to reach sqrt(7).",
+  "notes": "The CODE is textbook and its parameters are known (Steane 1996); provenance.novelty is known_parameters. The contribution is the verified single-layer 2D-local LAYOUT, which is what the board's geometric efficiency g = 4kd^2/(n rho^2 r^4) measures. At r = sqrt(7), rho = 1 this scores g = 0.3429 versus 0.0717 for the previous best qLDPC entry on the board, and it is the first native occupant of the weight-8 x local-2d-single cell. The radius appears optimal: the 11 qubits whose Hamming column has weight >= 2 form a core that alone requires sqrt(7), and two independent optimizers converged there. Distance is MILP-certified exact on both sides (verify/certify.py: no logical < 3 exists), though it is filed as upper_bound per board policy. Naive random multistart converges to a false optimum at r = 2.9093; basin hopping seeded from the incumbent is needed to reach sqrt(7). Verified transversal gate claims (H, S, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py.",
   "novelty": "known_parameters",
   "references": [
    "quant-ph/9601029 (Steane, Multiple particle interference and quantum error correction, 1996)",
@@ -129,66 +49,21 @@
  "family": "other",
  "locality": {
   "coordinates": [
-   [
-    -1.892907924063519,
-    -0.9951049389496877
-   ],
-   [
-    1.935611183739798,
-    0.16353419433775884
-   ],
-   [
-    -0.4803538317847173,
-    1.2420120308099387
-   ],
-   [
-    1.707899026075811,
-    -0.8101943988811228
-   ],
-   [
-    -0.2063605278258469,
-    -1.3895139655248459
-   ],
-   [
-    1.2061935644529553,
-    0.8476030042347801
-   ],
-   [
-    0.7507692491249821,
-    -1.099854182202985
-   ],
-   [
-    -1.4374836087355463,
-    0.952352247488078
-   ],
-   [
-    -1.665195766399533,
-    -0.021376345730804144
-   ],
-   [
-    0.476775945166112,
-    1.5316718141318
-   ],
-   [
-    0.02135162983813943,
-    -0.41578537230596424
-   ],
-   [
-    -0.9357781471126899,
-    -0.7054451556278257
-   ],
-   [
-    -0.7080659894487034,
-    0.2682834375910562
-   ],
-   [
-    0.978481406788968,
-    -0.12612558898410195
-   ],
-   [
-    0.24906378750212488,
-    0.557943220912918
-   ]
+   [-1.892907924063519, -0.9951049389496877],
+   [1.935611183739798, 0.16353419433775884],
+   [-0.4803538317847173, 1.2420120308099387],
+   [1.707899026075811, -0.8101943988811228],
+   [-0.2063605278258469, -1.3895139655248459],
+   [1.2061935644529553, 0.8476030042347801],
+   [0.7507692491249821, -1.099854182202985],
+   [-1.4374836087355463, 0.952352247488078],
+   [-1.665195766399533, -0.021376345730804144],
+   [0.476775945166112, 1.5316718141318],
+   [0.02135162983813943, -0.41578537230596424],
+   [-0.9357781471126899, -0.7054451556278257],
+   [-0.7080659894487034, 0.2682834375910562],
+   [0.978481406788968, -0.12612558898410195],
+   [0.24906378750212488, 0.557943220912918]
   ],
   "layers": 1
  },
@@ -197,20 +72,12 @@
    "Z": {
     "value": 3,
     "confidence": "upper_bound",
-    "witness": [
-     678,
-     711,
-     757
-    ]
+    "witness": [678, 711, 757]
    },
    "X": {
     "value": 3,
     "confidence": "upper_bound",
-    "witness": [
-     252,
-     294,
-     789
-    ]
+    "witness": [252, 294, 789]
    }
   },
   "rounds": 3,
@@ -232,10 +99,7 @@
      "seed": 20261006,
      "decoder": "bposd-cs-10",
      "ler_per_round": 0.275929763,
-     "ci95": [
-      0.260805782,
-      0.293496032
-     ]
+     "ci95": [0.260805782, 0.293496032]
     },
     {
      "p": 0.002,
@@ -244,10 +108,7 @@
      "seed": 20261006,
      "decoder": "bposd-cs-10",
      "ler_per_round": 0.043990087,
-     "ci95": [
-      0.041503046,
-      0.046622623
-     ]
+     "ci95": [0.041503046, 0.046622623]
     },
     {
      "p": 0.001,
@@ -256,10 +117,7 @@
      "seed": 20261006,
      "decoder": "bposd-cs-10",
      "ler_per_round": 0.012300104,
-     "ci95": [
-      0.011085044,
-      0.013646759
-     ]
+     "ci95": [0.011085044, 0.013646759]
     }
    ],
    "Z": [
@@ -270,10 +128,7 @@
      "seed": 20261006,
      "decoder": "bposd-cs-10",
      "ler_per_round": 0.273467255,
-     "ci95": [
-      0.258645341,
-      0.290601394
-     ]
+     "ci95": [0.258645341, 0.290601394]
     },
     {
      "p": 0.002,
@@ -282,10 +137,7 @@
      "seed": 20261006,
      "decoder": "bposd-cs-10",
      "ler_per_round": 0.050576871,
-     "ci95": [
-      0.047871021,
-      0.053432199
-     ]
+     "ci95": [0.047871021, 0.053432199]
     },
     {
      "p": 0.001,
@@ -294,12 +146,246 @@
      "seed": 20261006,
      "decoder": "bposd-cs-10",
      "ler_per_round": 0.01412882,
-     "ci95": [
-      0.012818298,
-      0.015571542
-     ]
+     "ci95": [0.012818298, 0.015571542]
     }
    ]
-  }
+  },
+  "logicals": {
+   "X": [
+    [0, 1, 2, 4, 5, 8, 9],
+    [0, 2, 3, 4, 5, 8, 11],
+    [1, 2, 3, 4, 5, 9, 11],
+    [6, 7, 8, 9, 11],
+    [0, 2, 4, 6],
+    [1, 2, 5, 6],
+    [3, 4, 5, 6]
+   ],
+   "Z": [
+    [0, 1, 2],
+    [0, 3, 4],
+    [1, 3, 5],
+    [0, 1, 3, 6],
+    [0, 7, 8],
+    [1, 7, 9],
+    [3, 7, 11]
+   ]
+  },
+  "gates": [
+   {
+    "gate": "H",
+    "name": "logical Hadamard",
+    "logical_action": {
+     "X0": [
+      "Z0",
+      "Z1",
+      "Z2",
+      "Z4",
+      "Z5"
+     ],
+     "Z0": [
+      "X0",
+      "X1",
+      "X2",
+      "X4",
+      "X5"
+     ],
+     "X1": [
+      "Z0",
+      "Z1",
+      "Z2",
+      "Z4",
+      "Z6"
+     ],
+     "Z1": [
+      "X0",
+      "X1",
+      "X2",
+      "X4",
+      "X6"
+     ],
+     "X2": [
+      "Z0",
+      "Z1",
+      "Z2",
+      "Z5",
+      "Z6"
+     ],
+     "Z2": [
+      "X0",
+      "X1",
+      "X2",
+      "X5",
+      "X6"
+     ],
+     "X3": [
+      "Z3",
+      "Z4",
+      "Z5",
+      "Z6"
+     ],
+     "Z3": [
+      "X4",
+      "X5",
+      "X6"
+     ],
+     "X4": [
+      "Z0",
+      "Z1",
+      "Z3"
+     ],
+     "Z4": [
+      "X0",
+      "X1",
+      "X3",
+      "X4",
+      "X5",
+      "X6"
+     ],
+     "X5": [
+      "Z0",
+      "Z2",
+      "Z3"
+     ],
+     "Z5": [
+      "X0",
+      "X2",
+      "X3",
+      "X4",
+      "X5",
+      "X6"
+     ],
+     "X6": [
+      "Z1",
+      "Z2",
+      "Z3"
+     ],
+     "Z6": [
+      "X1",
+      "X2",
+      "X3",
+      "X4",
+      "X5",
+      "X6"
+     ]
+    }
+   },
+   {
+    "gate": "S",
+    "name": "logical phase",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "Z0",
+      "Z1",
+      "Z2",
+      "Z4",
+      "Z5"
+     ],
+     "X1": [
+      "X1",
+      "Z0",
+      "Z1",
+      "Z2",
+      "Z4",
+      "Z6"
+     ],
+     "X2": [
+      "X2",
+      "Z0",
+      "Z1",
+      "Z2",
+      "Z5",
+      "Z6"
+     ],
+     "X3": [
+      "X3",
+      "Z3",
+      "Z4",
+      "Z5",
+      "Z6"
+     ],
+     "X4": [
+      "X4",
+      "Z0",
+      "Z1",
+      "Z3"
+     ],
+     "X5": [
+      "X5",
+      "Z0",
+      "Z2",
+      "Z3"
+     ],
+     "X6": [
+      "X6",
+      "Z1",
+      "Z2",
+      "Z3"
+     ]
+    }
+   },
+   {
+    "gate": "CX",
+    "name": "block-to-block logical CX",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "X0'"
+     ],
+     "Z0'": [
+      "Z0",
+      "Z0'"
+     ],
+     "X1": [
+      "X1",
+      "X1'"
+     ],
+     "Z1'": [
+      "Z1",
+      "Z1'"
+     ],
+     "X2": [
+      "X2",
+      "X2'"
+     ],
+     "Z2'": [
+      "Z2",
+      "Z2'"
+     ],
+     "X3": [
+      "X3",
+      "X3'"
+     ],
+     "Z3'": [
+      "Z3",
+      "Z3'"
+     ],
+     "X4": [
+      "X4",
+      "X4'"
+     ],
+     "Z4'": [
+      "Z4",
+      "Z4'"
+     ],
+     "X5": [
+      "X5",
+      "X5'"
+     ],
+     "Z5'": [
+      "Z5",
+      "Z5'"
+     ],
+     "X6": [
+      "X6",
+      "X6'"
+     ],
+     "Z6'": [
+      "Z6",
+      "Z6'"
+     ]
+    }
+   }
+  ]
  }
 }
