@@ -67,3 +67,37 @@ def test_new_verifier_fixture_requires_a_pin(tmp_path, capsys):
 
     assert integrity.check(root) == 1
     assert f"{added}: not pinned" in capsys.readouterr().out
+
+
+def _repin_manifest(root, files):
+    """Rewrite root's manifest to pin exactly `files` at their present hashes."""
+    hashes = {fn: integrity._sha256(root, fn) for fn in files}
+    with open(integrity._manifest_path(root), "w") as f:
+        json.dump({"files": hashes}, f)
+
+
+def test_another_tree_may_pin_a_file_the_base_list_lacks(tmp_path, capsys):
+    root = str(tmp_path)
+    _copy_closure(root)
+    added = "research/new_privileged.py"
+    os.makedirs(os.path.join(root, "research"), exist_ok=True)
+    with open(os.path.join(root, added), "w") as f:
+        f.write("pass\n")
+    _repin_manifest(root, list(integrity.trusted_files()) + [added])
+
+    assert integrity.check(root) == 0
+    assert f"{added}: added to the trusted list" in capsys.readouterr().out
+    with open(os.path.join(root, added), "a") as f:
+        f.write("# tamper\n")
+    assert integrity.check(root) == 1
+
+
+def test_another_tree_may_drop_a_file_it_neither_carries_nor_pins(tmp_path, capsys):
+    root = str(tmp_path)
+    _copy_closure(root)
+    dropped = "verify/gate_changed.py"
+    os.remove(os.path.join(root, dropped))
+    _repin_manifest(root, [fn for fn in integrity.trusted_files() if fn != dropped])
+
+    assert integrity.check(root) == 0
+    assert f"{dropped}: removed from the trusted list" in capsys.readouterr().out

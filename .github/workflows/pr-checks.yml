@@ -101,25 +101,28 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: "**/uv.lock"
+      # Ruff runs from the trusted tree on the submitted files: the tool,
+      # its locked environment and its configuration are the base branch's,
+      # and no submitted-tree code executes in this job beside trusted/.
       - name: repo-wide Ruff baseline (advisory)
         if: steps.python.outputs.changed == 'true'
-        working-directory: submitted
+        working-directory: trusted
         shell: bash
         run: |
-          uv run --frozen --only-group dev ruff check --output-format github . > ruff-check.txt || true
+          uv run --frozen --only-group dev ruff check --output-format github ../submitted > ruff-check.txt || true
           lint_count=$(grep -c "::error" ruff-check.txt || true)
-          format_count=$(uv run --frozen --only-group dev ruff format --check --quiet . 2>/dev/null | wc -l || true)
+          format_count=$(uv run --frozen --only-group dev ruff format --check --quiet ../submitted 2>/dev/null | wc -l || true)
           echo "## Ruff (repo-wide baseline; advisory)" >> "$GITHUB_STEP_SUMMARY"
           echo "- Ruff check: **${lint_count}** finding(s)" >> "$GITHUB_STEP_SUMMARY"
           echo "- Ruff format check: **${format_count}** file(s) would be reformatted" >> "$GITHUB_STEP_SUMMARY"
           cat ruff-check.txt
-          uv run --frozen --only-group dev ruff format --check . || true
+          uv run --frozen --only-group dev ruff format --check ../submitted || true
       - name: blocking Ruff check on added Python files
         if: steps.python.outputs.changed == 'true'
-        working-directory: submitted
+        working-directory: trusted
         shell: bash
         run: |
-          git diff --name-only --no-renames --diff-filter=A -z \
+          git -C ../submitted diff --name-only --no-renames --diff-filter=A -z \
             "$GITHUB_SHA^1" "$GITHUB_SHA" -- '*.py' > "$RUNNER_TEMP/added-python-files"
           mapfile -d '' -t files < "$RUNNER_TEMP/added-python-files"
           if ((${#files[@]} == 0)); then
@@ -127,6 +130,10 @@ jobs:
             exit 0
           fi
           printf 'Linting %s added Python file(s):\n' "${#files[@]}"
-          printf '  %s\n' "${files[@]}"
-          uv run --frozen --only-group dev ruff check "${files[@]}"
-          uv run --frozen --only-group dev ruff format --check "${files[@]}"
+          paths=()
+          for f in "${files[@]}"; do
+            printf '  %s\n' "$f"
+            paths+=("../submitted/$f")
+          done
+          uv run --frozen --only-group dev ruff check "${paths[@]}"
+          uv run --frozen --only-group dev ruff format --check "${paths[@]}"

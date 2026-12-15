@@ -10,10 +10,11 @@ name: site
 # never committed. The one derived file that other things do read,
 # research/repro/multisize.json, is still committed here when it changes.
 
-permissions:
-  contents: write   # research/repro/multisize.json, committed when it changed
-  pages: write      # the deploy job
-  id-token: write   # the deploy job's OIDC token for Pages
+# Permissions are scoped per job below. The build runs repository code (the
+# kit constructors that multisize.py replays, site/build.py) with a read-only
+# token. The commit job holds contents: write and runs no repository code: it
+# validates the table the build uploaded and pushes that one file. The deploy
+# job alone gets the Pages environment and its OIDC token.
 
 on:
   push:
@@ -48,6 +49,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -70,7 +73,7 @@ jobs:
           key: board-memo-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             board-memo-
-      - name: rebuild the site; commit the derived table when it changed
+      - name: rebuild the site and the derived table
         env:
           QLDPC_BOARD_CACHE: ${{ github.workspace }}/board-memo
         run: |
@@ -78,9 +81,9 @@ jobs:
           # constructors and read by the code pages and by
           # research/test_multisize.py. A submission PR cannot carry it (issue
           # #3810), so it is regenerated here, after the merge; `run` leaves
-          # the file alone when no row changed. It is committed when it
-          # changed, with a rebase-and-retry against a merge that landed
-          # meanwhile. The built docs/ is not committed (issue #8063).
+          # the file alone when no row changed. The commit job below pushes
+          # it; this job's token is read-only. The built docs/ is not
+          # committed (issue #8063).
           uv run --frozen --extra research python research/kit/multisize.py run
           make build
           # The docs budget, measured on the site as built.
@@ -88,25 +91,12 @@ jobs:
           # The custom domain travels with the artifact; Pages reads it from
           # the site root.
           printf 'qecchallenge.com\n' > docs/CNAME
-          git add -- research/repro/multisize.json
-          if git diff --cached --quiet; then
-            echo "derived table already up to date"
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Regenerate research/repro/multisize.json [skip ci]"
-            pushed=
-            for attempt in 1 2 3 4 5; do
-              if git push origin HEAD:main; then
-                echo "pushed the derived table on attempt $attempt"; pushed=1; break
-              fi
-              echo "push raced; rebasing and retrying ($attempt)"
-              git pull --rebase origin main
-            done
-            if [ -z "$pushed" ]; then
-              echo "::warning::could not push research/repro/multisize.json; the site still deploys"
-            fi
-          fi
+      - name: upload the derived table
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: multisize-table
+          path: research/repro/multisize.json
+          if-no-files-found: error
       - name: upload the built site as the Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
@@ -118,10 +108,59 @@ jobs:
           path: board-memo
           key: board-memo-${{ github.run_id }}-${{ github.run_attempt }}
 
+  commit-table:
+    # Pushes research/repro/multisize.json when the build changed it. This is
+    # the only job with contents: write, and it runs nothing from the
+    # repository: it checks out research/repro only, parses the uploaded file
+    # as JSON with the runner's own Python in isolated mode, and commits that
+    # one path.
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # research/repro/multisize.json, committed when it changed
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: research/repro
+      - name: download the derived table
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: multisize-table
+          path: ${{ runner.temp }}/multisize
+      - name: commit the derived table when it changed
+        run: |
+          table="$RUNNER_TEMP/multisize/multisize.json"
+          (cd "$RUNNER_TEMP" && python3 -I -c 'import json, sys; json.load(open(sys.argv[1]))' "$table")
+          cp "$table" research/repro/multisize.json
+          git add -- research/repro/multisize.json
+          if git diff --cached --quiet; then
+            echo "derived table already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Regenerate research/repro/multisize.json [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo "pushed the derived table on attempt $attempt"
+              exit 0
+            fi
+            echo "push raced; rebasing and retrying ($attempt)"
+            git pull --rebase origin main
+          done
+          echo "::warning::could not push research/repro/multisize.json; the site still deploys"
+
   deploy:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      pages: write      # the deployment
+      id-token: write   # the deploy job's OIDC token for Pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
