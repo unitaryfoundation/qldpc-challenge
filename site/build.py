@@ -853,6 +853,7 @@ border:1px solid var(--ln);white-space:normal}}
 .tchip.loc{{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}}
 .tchip.mod{{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}}
 .tchip.relabel{{background:#fff7ed;color:#9a3412;border-color:#fdba74}}
+.tchip.gate{{background:#f0f9ff;color:#075985;border-color:#bae6fd}}
 .tchip.stab{{background:#fdf4ff;color:#86198f;border-color:#f0abfc;
 vertical-align:middle;font-family:'Manrope',sans-serif}}
 .xboard{{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;
@@ -6122,6 +6123,14 @@ def board_controls(entries, records):
             'title="codes whose verified layout assigns every qubit to a '
             'hardware module">modular</button>'
         )
+    # verified transversal gates (issue #1850, display per #11082): a flag
+    # like modular, so a tab only once an entry carries one
+    if any(verified_gate_kinds(e) for e in entries):
+        tabs += (
+            '<button type=button class=ttab data-q="with-gates" '
+            'title="codes with a verified transversal logical gate '
+            '(listed, never ranked)">transversal gates</button>'
+        )
     families = sorted({e["family"] for e in entries})
     tabs += "".join(
         f'<button type=button class=ttab data-q="{html.escape(FAMILY_TERM.get(f, f))}" '
@@ -6246,10 +6255,24 @@ def board_controls(entries, records):
         "the distance is proved; <code>with-circuit</code> (alias "
         "<code>circuit</code>) / <code>no-circuit</code> filter by whether "
         "the entry ships verified memory circuits; <code>modular</code> "
-        "keeps the entries whose layout assigns every qubit to a module."
+        "keeps the entries whose layout assigns every qubit to a module; "
+        "<code>with-gates</code> keeps the entries with a verified "
+        "transversal logical gate, and <code>gate-h</code>, <code>gate-s</code>, "
+        "<code>gate-cx</code>, <code>gate-permutation</code>, and "
+        "<code>gate-match</code> narrow that to one kind (listed, never ranked)."
         "</p>"
         "</section>"
     )
+
+
+# Short chip text per transversal-gate kind (computed.transversal_gates "gate").
+GATE_CHIP = {"H": "H", "S": "S", "CX": "CX", "permutation": "perm", "match": "diag"}
+
+
+def verified_gate_kinds(e):
+    """Return the kinds of verified transversal gate an entry carries, in GATE_CHIP order."""
+    have = {g.get("gate") for g in e.get("gates") or [] if g.get("verified")}
+    return [k for k in GATE_CHIP if k in have]
 
 
 def board_table(entries, records, lrec=frozenset(), crec=frozenset()):
@@ -6278,6 +6301,18 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset()):
                 f"{m['count']} modules, {m['cross_module_checks']} "
                 f"cross-module checks, at most {m['max_ports']} ports "
                 'per module">modular</span>'
+            )
+        kinds = verified_gate_kinds(e)
+        if kinds:
+            # transversal logical gates (issue #1850, display per #11082): a
+            # verified, code-intrinsic fact, shown and filterable like the
+            # modular flag and never ranked
+            names = sorted({g.get("name") or g["gate"] for g in e.get("gates") or [] if g.get("verified")})
+            out.append(
+                '<span class="tchip gate" title="verified transversal logical '
+                f"gate(s): {html.escape(', '.join(names))}. Listed, never "
+                'ranked; search with-gates">'
+                f"{html.escape(' '.join(GATE_CHIP[k] for k in kinds))}</span>"
             )
         if e.get("relabel_of"):
             out.append(
@@ -6391,6 +6426,9 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset()):
                 e["novelty"],
                 "2d-local" if e["locality_class"] != "unrestricted" else "",
                 "modular" if e["modular"] else "",
+                " ".join(["with-gates"] + [f"gate-{k.lower()}" for k in verified_gate_kinds(e)])
+                if verified_gate_kinds(e)
+                else "",
                 "with-layout" if e["geo"] is not None else "no-layout",
                 "literature" if e["origin"] == "baseline" else "submitted",
             ]
