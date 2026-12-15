@@ -223,25 +223,31 @@ def mixed_volume(S_f, S_g):
 # =====================================================================
 #  Part 2: randomized min-weight-logical search (distance + witness)
 # =====================================================================
-def _rref_perm(M, perm):
-    """RREF over GF(2) visiting columns in the order ``perm``; returns the
-    nonzero reduced rows.
-    """
-    M = M.copy() % 2
-    rows = M.shape[0]
-    r = 0
+def _pack_rows(matrix):
+    """Pack binary rows so qubit i is bit i and XOR adds rows over GF(2)."""
+    return [int.from_bytes(row, "little") for row in np.packbits(matrix, axis=1, bitorder="little")]
+
+
+def _rref_packed(basis, perm):
+    """Return the nonzero reduced rows in the given pivot order."""
+    rows = basis.copy()
+    rank = 0
     for col in perm:
-        piv = next((i for i in range(r, rows) if M[i, col]), None)
-        if piv is None:
+        bit = 1 << int(col)
+        for pivot in range(rank, len(rows)):
+            if rows[pivot] & bit:
+                break
+        else:
             continue
-        M[[r, piv]] = M[[piv, r]]
-        for i in range(rows):
-            if i != r and M[i, col]:
-                M[i] ^= M[r]
-        r += 1
-        if r == rows:
+        rows[rank], rows[pivot] = rows[pivot], rows[rank]
+        pivot_row = rows[rank]
+        for i, row in enumerate(rows):
+            if i != rank and row & bit:
+                rows[i] = row ^ pivot_row
+        rank += 1
+        if rank == len(rows):
             break
-    return M[:r]
+    return rows[:rank]
 
 
 class PreparedSearch:
@@ -309,29 +315,31 @@ def _search_lightest(Hself, Hopp, trials, seed, pair_depth=10, bases=None):
     if K.size == 0 or LO.size == 0:
         return float("inf"), []
     rng = np.random.default_rng(seed)
+    basis = _pack_rows(K)
+    logicals = _pack_rows(LO)
     best_w, best_v = n + 1, None
+
+    def consider(vector, weight):
+        nonlocal best_w, best_v
+        # Odd overlap with any opposite logical means this vector is nontrivial.
+        if weight < best_w and any((vector & logical).bit_count() & 1 for logical in logicals):
+            best_w, best_v = weight, vector
+
     for _ in range(trials):
-        red = _rref_perm(K, rng.permutation(n))
-        w = red.sum(axis=1)
-        nz = ((red @ LO.T) % 2).any(axis=1)
-        for i in np.where(nz & (w > 0))[0]:
-            if int(w[i]) < best_w:
-                best_w, best_v = int(w[i]), red[i].copy() % 2
-        if pair_depth > 1 and red.shape[0] >= 2:
-            light = np.argsort(w)[: min(pair_depth, red.shape[0])]
-            sub = red[light]
-            for i in range(len(light)):
-                pr = (sub[i] + sub[i + 1 :]) % 2
-                if pr.size == 0:
-                    continue
-                pw = pr.sum(axis=1)
-                pnz = ((pr @ LO.T) % 2).any(axis=1) & (pw > 0)
-                for j in np.where(pnz)[0]:
-                    if int(pw[j]) < best_w:
-                        best_w, best_v = int(pw[j]), pr[j].copy()
+        red = _rref_packed(basis, rng.permutation(n))
+        weights = [row.bit_count() for row in red]
+        for row, weight in zip(red, weights):
+            consider(row, weight)
+        if pair_depth > 1:
+            # Preserve NumPy's tie order so a fixed seed gives the same witness.
+            light = [red[i] for i in np.argsort(weights)[:pair_depth]]
+            for i, row in enumerate(light):
+                for other in light[i + 1 :]:
+                    pair = row ^ other
+                    consider(pair, pair.bit_count())
     if best_v is None:
         return float("inf"), []
-    return best_w, sorted(int(j) for j in np.where(best_v)[0])
+    return best_w, [i for i in range(n) if best_v & (1 << i)]
 
 
 def lightest_logical(Hself, Hopp, trials=8000, seed=0, pair_depth=10):

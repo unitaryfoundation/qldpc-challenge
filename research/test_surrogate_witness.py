@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.join(_HERE, "..", "verify"))
 
 import surrogate  # noqa: E402
 from bb import build_bb  # noqa: E402
+from css import rref  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -133,6 +134,20 @@ def test_an_invalid_numpy_result_is_rejected_the_same_way(monkeypatch, code):
     monkeypatch.setattr(surrogate, "_search_lightest", lambda *a, **k: (2, [0, 1]))
     found = surrogate.distance_rand_witness(HX, HZ, trials=5, seed=1)
     assert not found and found.rejected
+
+
+def test_packed_reduction_preserves_qubit_indices():
+    """Check a dependent basis spanning multiple words and a partial final byte."""
+    rng = np.random.default_rng(42)
+    matrix = rng.integers(2, size=(24, 73), dtype=np.int8)
+    matrix[-1] = matrix[0] ^ matrix[1]
+    basis = surrogate._pack_rows(matrix)
+    for _ in range(3):
+        perm = rng.permutation(matrix.shape[1])
+        expected, _ = rref(matrix[:, perm])
+        reduced = surrogate._rref_packed(basis, perm)
+        actual = [[(row >> int(col)) & 1 for col in perm] for row in reduced]
+        np.testing.assert_array_equal(actual, expected)
 
 
 def test_a_real_search_returns_a_witness_that_validates(code):
