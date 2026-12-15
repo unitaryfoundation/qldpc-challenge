@@ -47,9 +47,16 @@ def test_a_verified_gate_gets_a_chip_search_terms_and_a_tab(tmp_path):
         index = f.read()
     # one row carries the chip; its search terms hold the filter tokens
     assert index.count('class="tchip gate"') == 1
+    assert 'href="?q=gate-h"' in index
     assert "logical Hadamard" in index
     assert "with-gates gate-h" in index
+    assert "hadamard" in index.lower()
     assert 'data-q="with-gates"' in index
+    with open(os.path.join(build.DOCS, "codes", build.INDEX_MANIFEST)) as f:
+        manifest = json.load(f)
+    by_id = {row["id"]: row for row in manifest["codes"]}
+    assert by_id["7-1-3"]["gates"] == ["H"]
+    assert by_id["72-6-6"]["gates"] == []
 
 
 def test_no_tab_without_a_verified_gate(tmp_path):
