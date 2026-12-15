@@ -1,9 +1,17 @@
-"""Write tokens stay away from code that has not had a code owner's review.
+"""The CI trust boundary: untrusted code never runs beside trusted code or a write token.
 
-Workflows that hold a write token or a repository secret run on main, so the
-code they execute is whatever merged. This file pins two properties (issue
-#11097):
+Every PR workflow gets a read-only token, but that is not enough. In
+`.github/workflows/verify.yml` the `verify` job has both the `submitted` and
+`trusted` checkouts in one workspace: code from the submitted tree that runs
+before the gate could rewrite files under `../trusted/` and turn the gate into
+a rubber stamp. Workflows that hold a write token or a repository secret run
+on main, so the code they execute is whatever merged. This file pins these
+properties (issue #11097):
 
+* the trusted `verify` job executes only base-branch scripts, passing the
+  submitted data tree with `--root`/`--code-root`;
+* submitted-tree code runs only in the isolated, read-only `self-tests` job
+  (plus the separate compatibility-sweep job), never in a job with `trusted/`;
 * write permissions are scoped to the jobs that need them, and a job holding
   one runs only pinned, critical, Code-Owned scripts, or no repository code;
 * every research/kit module such a script imports is in that pinned set, so
@@ -113,6 +121,81 @@ def _run_text(step, comments=False):
             continue
         out.append(text)
     return "\n".join(out)
+
+
+def test_verify_job_never_executes_submitted_tree_scripts():
+    text = _read("verify.yml")
+    verify = _job(text, "verify")
+    steps = _steps(verify)
+    assert steps, "verify job parser found no steps"
+
+    for name, step in steps:
+        wd = _working_directory(step)
+        run = _run_text(step)
+        if wd != "submitted":
+            continue
+        # Working in submitted is allowed only for git plumbing and reading
+        # data. No Python/test runner/build from the submitted tree may run.
+        assert "uv run" not in run, f"{name!r} runs uv from the submitted tree"
+        assert "pytest" not in run, f"{name!r} runs pytest from the submitted tree"
+        assert not re.search(r"(^|\s)make\s", run), f"{name!r} runs make from the submitted tree"
+        for match in re.finditer(r"(^|\s)python3?\s+(\S+)", run):
+            assert match.group(2) == "-", f"{name!r} runs a submitted Python file: {match.group(2)}"
+
+    names = {name for name, _ in steps}
+    assert "reconcile derived provenance table (top-up, issue #4023)" not in names
+    assert "self-tests that read the committed data as a whole (data-only PRs)" not in names
+    assert "self-tests that name an entry this PR changed (issue #2940)" not in names
+    assert not any("accelerator (submitted tree)" in name for name in names)
+
+
+def test_verify_job_trusted_steps_use_trusted_copies_against_submitted_data():
+    verify = _job(_read("verify.yml"), "verify")
+    checks = {
+        "trusted validation stack integrity (the autoresearch gate can't be silently weakened)": "--root ../submitted",
+        "provenance table staleness (advisory, issue #4023)": "--root ../submitted",
+        "certificate levels (no cert may claim evidence it lacks)": "--root ../submitted",
+        "verify all submissions (trusted verifier for code changes)": "--root ../submitted",
+        "verify all submissions (LER stack unchanged)": "--root ../submitted",
+        "distance refutation gate (trusted verifier for code changes)": "--code-root ../submitted",
+    }
+    for name, needle in checks.items():
+        step = _step(verify, name)
+        assert _working_directory(step) == "trusted", f"{name!r} does not run from trusted/"
+        assert needle in _run_text(step), f"{name!r} does not point at the submitted data"
+
+
+def test_submitted_tree_code_runs_only_in_the_isolated_self_tests_job():
+    text = _read("verify.yml")
+    self_tests = _job(text, "self-tests")
+    assert "working-directory: trusted" not in self_tests
+    assert "path: trusted" not in self_tests
+    assert "needs.detect.outputs.data_only != 'true')" not in self_tests
+    assert _permissions(self_tests, 4) is None, "self-tests must inherit the read-only workflow token"
+    assert "run_tests.py -m board" in self_tests
+    assert "pytest -q $SLUG_TESTS" in self_tests
+    board = _step(self_tests, "self-tests that read the committed data as a whole (data-only PRs)")
+    slug = _step(self_tests, "self-tests that name an entry this PR changed (issue #2940)")
+    for step in (board, slug):
+        assert _working_directory(step) == "submitted"
+        assert "steps.changes.outputs.data_only == 'true'" in step
+        assert "matrix.shard == 0" in step
+    # The workflow's own token stays read-only; every write is scoped to a job.
+    top = _permissions(text, 0)
+    assert top and all(v.strip() == "read" or v.strip().startswith("read ") for v in top.values()), top
+
+
+def test_pr_checks_runs_ruff_from_the_trusted_tree():
+    text = _read("pr-checks.yml")
+    pr_checks = _job(text, "pr-checks")
+    for name, step in _steps(pr_checks):
+        run = _run_text(step)
+        if "uv run" in run:
+            assert _working_directory(step) == "trusted", f"{name!r} executes submitted tooling"
+    for name in ("repo-wide Ruff baseline (advisory)", "blocking Ruff check on added Python files"):
+        step = _step(pr_checks, name)
+        assert _working_directory(step) == "trusted"
+        assert "uv run" in _run_text(step)
 
 
 def test_formal_replay_keeps_issues_write_out_of_the_pr_job():
