@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 
+import attribution
 import bounds
 import coordination
 import equivalence
@@ -455,6 +456,62 @@ def write_pr_body(slug, body):
 
 
 # submit command
+AUTHOR_ENV = "QLDPC_AUTHOR"
+
+
+def _github_login():
+    """Return the authenticated GitHub login as ``@handle``, or None.
+
+    ``QLDPC_AUTHOR`` lets a harness pin who it files for without relying on a
+    local ``gh`` session; otherwise ask ``gh api user``.  This is only used
+    when --authors was omitted, so an explicit co-author list is never
+    rewritten by the environment.
+    """
+    env = os.environ.get(AUTHOR_ENV, "").strip()
+    if env:
+        return env if env.startswith("@") else f"@{env}"
+    try:
+        done = subprocess.run(
+            ["gh", "api", "user", "--jq", ".login"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    login = (done.stdout or "").strip()
+    if done.returncode == 0 and re.fullmatch(r"[A-Za-z0-9-]+", login):
+        return f"@{login}"
+    return None
+
+
+def resolve_authors(authors, anonymous=False):
+    """Resolve --authors, defaulting to the authenticated GitHub login.
+
+    The author is the human/account responsible for the PR, not the model or
+    harness that ran it.  A caller with no --authors gets its own GitHub
+    login when one is available; otherwise the error names both ways forward.
+    """
+    values = list(authors or [])
+    if not values and not anonymous:
+        login = _github_login()
+        if login:
+            values = [login]
+            print(f"  note: using --authors {login} from the authenticated GitHub login", file=sys.stderr, flush=True)
+        else:
+            raise SystemExit(
+                "No --authors given and no authenticated GitHub login found. "
+                "Pass --authors @yourhandle (or set QLDPC_AUTHOR), or --anonymous "
+                "to submit without binding a GitHub account."
+            )
+    if not values:
+        raise SystemExit(
+            "--anonymous needs at least one author name in --authors; it only waives the @handle requirement."
+        )
+    return validate_authors(values, anonymous)
+
+
 def validate_authors(authors, anonymous=False):
     """Return normalized authors or fail before producing an unbound record."""
     normalized = [str(author).strip() for author in authors]
@@ -468,6 +525,13 @@ def validate_authors(authors, anonymous=False):
         values = ", ".join(repr(author) for author in malformed)
         raise SystemExit(
             f"Invalid author {values}. GitHub authors must use @yourhandle with letters, numbers, or hyphens only."
+        )
+    author_problems = attribution.authors_problems(normalized)
+    if author_problems:
+        author, why = author_problems[0]
+        raise SystemExit(
+            f"Invalid author {author!r}: {why}. Authors are the human account(s) "
+            "responsible for the code; put the model in --model and the harness in --harness."
         )
 
     has_handle = any(HANDLE.fullmatch(author) for author in normalized)
@@ -1203,7 +1267,7 @@ def cmd_submit(args):
         raise SystemExit(title_error)
     res = common._result(args)
     res["stage"] = "build"
-    args.authors = validate_authors(args.authors, args.anonymous)
+    args.authors = resolve_authors(args.authors, args.anonymous)
     if args.no_circuit and (args.circuits or getattr(args, "circuit", False)):
         raise SystemExit(f"--no-circuit and {'--circuits' if args.circuits else '--circuit'} contradict each other")
     # Code tier only unless asked: the circuit search runs to its cap on each basis, about six
@@ -1216,18 +1280,38 @@ def cmd_submit(args):
             "to take witnesses from (only a .json draft carries "
             "distance witnesses); drop the flag"
         )
-    # Reuse keeps the draft's source attribution (see _provenance), and the
-    # model that produced the code is part of it, so a re-import need not
-    # retype --model when the draft declares one. --no-deep takes the draft's
-    # witnesses too, so it reads the draft's model the same way.
-    reuses_draft = getattr(args, "reuse_witnesses", False) or getattr(args, "no_deep", False)
-    if reuses_draft and isinstance(_draft, dict):
-        draft_model = (_draft.get("provenance") or {}).get("model")
-        if not args.model and isinstance(draft_model, str) and draft_model.strip():
-            args.model = draft_model.strip()
+    # The draft's provenance.model names the model that produced the code, so
+    # a re-import or promotion inherits it unless --model explicitly replaces
+    # it.  This applies to every draft submit, not only the witness-reuse
+    # modes: otherwise a promoter retypes its own current model.
+    draft_model = (_draft.get("provenance") or {}).get("model") if isinstance(_draft, dict) else None
+    inherited = attribution.canonical_model(draft_model) if draft_model else ""
+    inherited_text = ", ".join(inherited) if isinstance(inherited, list) else inherited
+    if not args.model and inherited_text:
+        args.model = inherited_text
+        print(
+            f"  note: using the draft's provenance.model {inherited_text!r}; "
+            "pass --model only to correct the attribution",
+            file=sys.stderr,
+            flush=True,
+        )
+    elif args.model and inherited_text:
+        given = attribution.canonical_model(args.model)
+        given_text = ", ".join(given) if isinstance(given, list) else given
+        if given_text != inherited_text:
+            print(
+                f"  note: overriding the draft's provenance.model {inherited_text!r} with --model {given_text!r}",
+                file=sys.stderr,
+                flush=True,
+            )
+    _normalize_model_args(args)
     model_error = _model_flag_error(args.model)
     if model_error:
         raise SystemExit(model_error)
+    clash = attribution.authors_problems(args.authors, args.model)
+    if clash:
+        author, why = clash[0]
+        raise SystemExit(f"Invalid author {author!r}: {why}")
     if args.open_pr and not args.dry_run:
         # The refusal sits on the filing path: a PR opened here is what CI
         # spends the refutation gate on, and the merge gate would refuse it
@@ -1239,7 +1323,8 @@ def cmd_submit(args):
         print(
             "  warning: no --model given; the entry is written with an empty "
             "provenance.model, which the merge gate refuses when it is filed "
-            '(rerun with e.g. --model "Claude Opus 4.8", or --model human)',
+            '(rerun with e.g. --model "Claude Opus 4.8"; use --model human only '
+            "if a person produced the code)",
             file=sys.stderr,
             flush=True,
         )
@@ -1757,6 +1842,36 @@ MODEL_MAX_LENGTH = 80  # schema/code.schema.json provenance.model
 HARNESS_MAX_LENGTH = 120  # schema/code.schema.json provenance.harness
 
 
+def _normalize_model_args(args):
+    """Canonicalize --model in place and split a known harness suffix.
+
+    Aliases and case/separator variants are mapped to the board's canonical
+    spelling (verify/attribution.py) so the model chart does not fragment; a
+    trailing ``(Claude Code)``-style suffix is moved to --harness when no
+    harness was given.  The change is announced on stderr so a typed value
+    never silently becomes another.
+    """
+    raw = getattr(args, "model", "") or ""
+    canonical = attribution.canonical_model(raw)
+    canonical_text = ", ".join(canonical) if isinstance(canonical, list) else canonical
+    hint = attribution.model_harness_hint(raw)
+    if hint and not (getattr(args, "harness", "") or "").strip():
+        args.harness = hint
+        print(
+            f"  note: recorded --harness {hint!r} from the --model suffix",
+            file=sys.stderr,
+            flush=True,
+        )
+    if raw and isinstance(raw, str) and canonical_text != raw.strip():
+        print(
+            f"  note: canonicalized --model {raw!r} -> {canonical_text!r}",
+            file=sys.stderr,
+            flush=True,
+        )
+    args.model = canonical_text
+    return canonical_text
+
+
 def _model_flag_error(model, batch=False):
     """Refuse a malformed ``--model`` value, or return None when it is well formed.
 
@@ -1767,7 +1882,8 @@ def _model_flag_error(model, batch=False):
     value is not this function's concern: the required check is
     :func:`_model_required_error`, which fires where an entry is filed.
     """
-    model = (model or "").strip()
+    model = ", ".join(model) if isinstance(model, (list, tuple)) else (model or "")
+    model = model.strip()
     if not model:
         return None
     if model.lower() == "human":
@@ -1776,10 +1892,14 @@ def _model_flag_error(model, batch=False):
         if batch:
             return "--model human: a batch files codes a search produced; name the model and version"
         return None
+    if model.lower() in {"none", "unspecified", "unknown", "n/a"}:
+        return (
+            f"--model {model!r} is not a model claim; give the exact model and version "
+            "(e.g. 'Claude Opus 4.8'), or 'human' only if a person produced the code"
+        )
     if len(model) > MODEL_MAX_LENGTH:
         return f"--model is longer than {MODEL_MAX_LENGTH} characters, the schema's limit"
-    members = [m.strip() for m in model.split(",") if m.strip()]
-    if not all(any(ch.isdigit() for ch in m) for m in members):
+    if not attribution.model_versioned(model):
         return (
             f"--model {model!r} names no version; the verifier refuses a bare model name (give e.g. 'Claude Opus 4.8')"
         )
@@ -1803,8 +1923,9 @@ def _model_required_error(args):
         return None
     return (
         "--model is required: name the model and version that produced "
-        'this code, e.g. --model "Claude Opus 4.8", or --model human if a person '
-        "produced it; the merge gate refuses an entry whose provenance.model is empty"
+        'this code, e.g. --model "Claude Opus 4.8" (a draft\'s recorded model is '
+        "inherited automatically; use --model human only if a person produced it); "
+        "the merge gate refuses an entry whose provenance.model is empty"
     )
 
 
@@ -1831,9 +1952,14 @@ def validate_batch_flags(args):
         )
         if fam_err:
             raise SystemExit(f"{fam_err['message']}\n  {fam_err['hint']}")
+    _normalize_model_args(args)
     model_error = _model_flag_error(args.model, batch=True)
     if model_error:
         raise SystemExit(model_error)
+    clash = attribution.authors_problems(getattr(args, "authors", None), args.model)
+    if clash:
+        author, why = clash[0]
+        raise SystemExit(f"Invalid author {author!r}: {why}")
     if not getattr(args, "manifest", None):
         required_error = _model_required_error(args)
         if required_error:

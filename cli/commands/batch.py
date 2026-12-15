@@ -338,8 +338,6 @@ def _batch_submit_argv(args, path):
     argv = [
         "submit",
         path,
-        "--authors",
-        *args.authors,
         "--out",
         args.out,
         "--trials",
@@ -350,6 +348,8 @@ def _batch_submit_argv(args, path):
         str(args.seed),
         "--json",
     ]
+    if getattr(args, "authors", None):
+        argv[2:2] = ["--authors", *args.authors]
     argv.append("--circuit" if args.circuit else "--no-circuit")
     if args.dry_run:
         argv.append("--dry-run")
@@ -378,8 +378,10 @@ def _batch_submit_argv(args, path):
         argv += ["--layers", str(args.layers)]
     for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit", "pr_title"):
         value = getattr(args, flag, "")
+        if isinstance(value, (list, tuple)):
+            value = ", ".join(str(v) for v in value)
         if value:
-            argv += ["--" + flag.replace("_", "-"), value]
+            argv += ["--" + flag.replace("_", "-"), str(value)]
     if getattr(args, "note_file", ""):
         argv += ["--note-file", args.note_file]
     elif args.note_dir:
@@ -657,7 +659,7 @@ def cmd_submit_batch(args):
 
     res = common._result(args)
     res["stage"] = "load"
-    args.authors = submit.validate_authors(args.authors, args.anonymous)
+    args.authors = submit.resolve_authors(args.authors, args.anonymous)
     submit.validate_batch_flags(args)
     items, args.manifest_meta = list(args.candidates), {}
     for manifest in args.manifest:

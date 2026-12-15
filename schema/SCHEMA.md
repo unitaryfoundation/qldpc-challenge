@@ -420,6 +420,16 @@ Two principles drive the format:
   given). Recorded, not ranked.
 - `provenance`: `authors`, `construction` (how it was built), optional
   `references`, `date`, `notes`, `model`, `harness`.
+  - `authors` names the human account(s) responsible: GitHub `@handles` (the
+    PR opener must be listed) and/or plain human names; never a model, harness,
+    or tool name.
+  - `model` is self-reported: the exact AI model and version that produced the
+    code/search (a list for an ensemble), or `"human"` only when a person
+    produced it. Required when a new entry is filed (the merge gate refuses an
+    empty value); a staged candidate's model is preserved rather than replaced
+    by a promoter's. Recognised spelling aliases are canonicalized by
+    `verify/attribution.py`. `harness` names the tooling that ran the model
+    separately; known suffixes such as `(Claude Code)` move there automatically.
   - `origin`: `"baseline"` for a literature seed or `"submission"` for a code
     contributed through the challenge. This is provenance, not a novelty claim.
   - `novelty`: optional literature status for submissions:

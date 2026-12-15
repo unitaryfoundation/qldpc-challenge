@@ -708,12 +708,20 @@ doc = make_submission(
     HX, HZ,
     name="[[72,12,6]] my BB code",
     construction="Bivariate bicycle on Z_6 x Z_6, A = x^3+y+y^2, B = y^3+x+x^2.",
-    authors=["your-handle"],
+    authors=["@yourhandle"],
+    model="Claude Opus 4.8",
     family="bivariate-bicycle",
     references=["arXiv:2308.07915"],
     confidence="upper_bound",
 )
 ```
+
+`authors` are the human account(s) responsible (`@handle`, or a human name),
+never a model or tool; `model` is the exact model and version that produced
+the code, and `harness` is the tooling that ran it. `make_submission` and
+`save_submission` canonicalise the model spelling, and `save_submission`
+refuses a staged candidate with no model (or one claiming `human`), so a
+later promoter inherits the original attribution instead of guessing.
 
 Stage the result under this session's own directory rather than a shared flat name:
 
@@ -1100,7 +1108,8 @@ something the next one should not have to re-learn.
   (and opens any PR — see `../CONTRIBUTING.md`). This stage-only rule governs unattended
   autoresearch runs; a contributor driving their own agent interactively submits under
   `../CONTRIBUTING.md` instead ("Contribute with an LLM"), where the agent may open the PR
-  from the contributor's account.
+  from the contributor's account. Attribution follows the same split: the human whose account
+  opens the PR is the author; the model recorded at staging is the model that found the code.
 
 ## Output & housekeeping
 

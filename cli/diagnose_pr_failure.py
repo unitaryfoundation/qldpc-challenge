@@ -384,7 +384,7 @@ def analyze_receipt(
             check="provenance / SUBMIT.md",
             path=path or None,
             summary=f"`{path}` has no `provenance.model` recorded.",
-            fix='Set `provenance.model` in the code JSON (or `"none"` if found without an AI model; see `SUBMIT.md`).',
+            fix='Set `provenance.model` in the code JSON to the exact model and version that produced the code, or `"human"` only if a person produced it (never `"none"` or a harness name; see `SUBMIT.md`).',
         )
 
     return findings

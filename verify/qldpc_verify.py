@@ -2067,8 +2067,9 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
 
     # The model field is self-reported and unverifiable, but if one is claimed it
     # must name a specific version, not a bare vendor name: "Claude" tells a reader
-    # nothing reproducible, "Claude Opus 4.8" does. Omitting it (a human or unknown
-    # author) is fine; "human" is the explicit non-model sentinel.
+    # nothing reproducible, "Claude Opus 4.8" does. The verifier accepts an absent
+    # field for legacy/baseline documents; new submissions are required to record
+    # it by the CLI and merge gate, and "human" is the explicit non-model sentinel.
     model = (doc.get("provenance") or {}).get("model")
     if isinstance(model, (list, tuple)):
         # an ensemble of models: every named member must carry a version
@@ -2080,7 +2081,7 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
             specific,
             model
             if specific
-            else f"'{model}' names no version; give the exact model, e.g. 'Claude Opus 4.8', or omit the field",
+            else f"'{model}' names no version; give the exact model+version, e.g. 'Claude Opus 4.8', or 'human' only when a person produced the code",
         )
 
     # Layer-2 family tag: optional, but if present must be from the vocabulary.

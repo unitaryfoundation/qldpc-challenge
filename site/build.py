@@ -26,6 +26,7 @@ import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "verify"))
+import attribution  # noqa: E402
 import circuit_tools as ctools  # noqa: E402
 import family_rules  # noqa: E402
 import ler_receipts as lr  # noqa: E402
@@ -1925,11 +1926,15 @@ def route_tip(e):
 
 def _model_str(m):
     """provenance.model may be a single name or a list (an ensemble of models);
-    the rest of the site treats it as one display string.
+    the rest of the site treats it as one display string.  The canonical
+    spelling is used for display and the by-model chart so aliases and case
+    variants of one model do not split the board or its chart.
     """
     if isinstance(m, (list, tuple)):
-        return ", ".join(str(x) for x in m)
-    return m or ""
+        canonical = attribution.canonical_model([str(x) for x in m])
+        return ", ".join(canonical) if isinstance(canonical, list) else canonical
+    canonical = attribution.canonical_model(m or "")
+    return canonical if isinstance(canonical, str) else ", ".join(canonical)
 
 
 def provenance_counts(slugs):
@@ -2174,6 +2179,8 @@ def load_entries():
         diag = rep["computed"].get("diagnostics") or {}
         girths = [g for g in (diag.get("tanner_girth") or {}).values() if isinstance(g, int)]
         ldiams = list((diag.get("logical_diameter") or {}).values())
+        raw_model = doc["provenance"].get("model", "")
+        provenance_harness = doc["provenance"].get("harness", "") or attribution.model_harness_hint(raw_model) or ""
         entry = {
             "slug": slug,
             "name": doc["name"],
@@ -2223,8 +2230,8 @@ def load_entries():
             # layout was contributed by someone other than the code's authors
             # (the #643 binding). None for self-laid-out and layout-less codes.
             "layout_cb": (doc.get("locality") or {}).get("contributed_by"),
-            "model": _model_str(doc["provenance"].get("model", "")),
-            "harness": doc["provenance"].get("harness", ""),
+            "model": _model_str(raw_model),
+            "harness": provenance_harness,
             "date": doc["provenance"].get("date", ""),
             "construction": doc["provenance"].get("construction", ""),
             "note_md": load_note(slug),

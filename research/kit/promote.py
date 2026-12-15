@@ -89,6 +89,7 @@ for _rel in ("verify", "site", "cli", os.path.join("research", "kit")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import attribution  # noqa: E402
 import bounds  # noqa: E402
 import check_codes_format  # noqa: E402
 import check_prose  # noqa: E402
@@ -382,6 +383,10 @@ def build_doc(candidate, evidence, facts, *, authors=None, date=None):
             + ", ".join(_placeholders)
             + "); pass --authors @handle with the submitter's GitHub login"
         )
+    author_problems = attribution.authors_problems(prov.get("authors"), prov.get("model"))
+    if author_problems:
+        author, why = author_problems[0]
+        raise PromoteError(f"provenance.authors: {why} (offending value {author!r})")
     construction = (evidence.get("construction") or "").strip() or (prov.get("construction") or "").strip()
     if not construction or construction == _CLI_DEFAULT_CONSTRUCTION:
         raise PromoteError(
@@ -393,10 +398,24 @@ def build_doc(candidate, evidence, facts, *, authors=None, date=None):
     if evidence.get("references"):
         prov["references"] = list(evidence["references"])
     tools = evidence.get("tools") or {}
-    if tools.get("model"):
-        prov["model"] = tools["model"]
+    candidate_model = prov.get("model")
+    tools_model = tools.get("model")
+    if candidate_model:
+        # The candidate's own provenance is the authority on what produced the
+        # code; a promoter's evidence record must not replace it. A genuine
+        # disagreement is refused before writing (see promote()).
+        canonical = attribution.canonical_model(candidate_model)
+        if canonical:
+            prov["model"] = canonical
+    elif tools_model:
+        canonical = attribution.canonical_model(tools_model)
+        if canonical:
+            prov["model"] = canonical
+    hint = attribution.model_harness_hint(candidate_model if candidate_model else tools_model)
     if tools.get("harness"):
         prov["harness"] = tools["harness"]
+    elif hint and not str(prov.get("harness") or "").strip():
+        prov["harness"] = hint
     if evidence.get("equivalence"):
         prov["notes"] = evidence["equivalence"]
     prov.setdefault("origin", "submission")
@@ -491,12 +510,14 @@ def _confidence_line(doc):
 
 def _tools_paragraph(doc, evidence):
     tools = evidence.get("tools") or {}
+    prov = doc.get("provenance") or {}
     parts = []
-    model = tools.get("model") or (doc.get("provenance") or {}).get("model")
+    model = prov.get("model") or tools.get("model")
+    harness = tools.get("harness") or prov.get("harness")
     if model:
-        parts.append(f"Model: {model}" + (f" ({tools['harness']})" if tools.get("harness") else "") + ".")
-    elif tools.get("harness"):
-        parts.append(f"Harness: {tools['harness']}.")
+        parts.append(f"Model: {model}" + (f" ({harness})" if harness else "") + ".")
+    elif harness:
+        parts.append(f"Harness: {harness}.")
     if tools.get("modules"):
         parts.append("Repo tooling: " + ", ".join(f"`{m}`" for m in tools["modules"]) + ".")
     parts.append(
@@ -1153,11 +1174,16 @@ def promote(
         return report
     tools_model = (evidence.get("tools") or {}).get("model")
     prov_model = (candidate.get("provenance") or {}).get("model")
-    if tools_model and prov_model and tools_model != prov_model:
+    if (
+        tools_model
+        and prov_model
+        and attribution.canonical_model(tools_model) != attribution.canonical_model(prov_model)
+    ):
         blocked.append(
             f"evidence.tools.model ({tools_model!r}) and the "
             f"candidate's provenance.model ({prov_model!r}) "
-            f"disagree; notes/TEMPLATE.md requires them to match"
+            f"disagree; notes/TEMPLATE.md requires them to match, and the "
+            "candidate's recorded model is never replaced by a promoter's"
         )
     # The recipe round trip (issue #7443): the manifest this bundle would
     # commit must resolve and rebuild the code before anything is written.

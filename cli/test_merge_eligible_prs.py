@@ -91,6 +91,14 @@ def test_metadata_accepts_a_nonempty_model_ensemble():
     assert merge_eligible_prs.metadata_error(_code_document(model=[])) == ("missing or empty provenance.model")
 
 
+def test_metadata_rejects_noncanonical_model_and_model_in_authors():
+    assert "not canonical" in merge_eligible_prs.metadata_error(_code_document(model="Mimo-V2.6-Flash"))
+    assert "provenance.authors" in merge_eligible_prs.metadata_error(
+        _code_document(authors=["@submitter", "Claude Opus 5"])
+    )
+    assert merge_eligible_prs.metadata_error(_code_document(model="human")) is None
+
+
 def test_claim_paths_tracks_both_sides_of_a_code_rename():
     files = [
         {

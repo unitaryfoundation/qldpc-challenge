@@ -24,7 +24,14 @@ def build_parser():
 
     s = sub.add_parser("submit", help="build, verify, and prepare a code submission")
     s.add_argument("code", help=".npz with H_X/H_Z (+ optional coords) or a .json draft")
-    s.add_argument("--authors", nargs="+", required=True, help="one or more: @github-handle and/or 'First Last'")
+    s.add_argument(
+        "--authors",
+        nargs="*",
+        default=None,
+        help="the human account(s) responsible: @github-handle (the account opening the PR, "
+        "which CI binds) and/or 'First Last' co-authors. Defaults to your authenticated "
+        "GitHub login; never a model or harness name",
+    )
     s.add_argument(
         "--anonymous",
         action="store_true",
@@ -34,13 +41,14 @@ def build_parser():
     s.add_argument(
         "--model",
         default="",
-        help="self-reported model that produced it, named to a specific "
-        "version, e.g. 'Claude Opus 4.8' (not a bare 'Claude'), or "
-        "'human' if a person, not a model, produced the code. "
-        "Required when the run files a PR (--open-pr): the merge gate "
-        "refuses an entry whose provenance.model is empty; other runs "
-        "write a loud warning. 'human' is claimed, not verified; the "
-        "verifier requires a version if a model is named)",
+        help="self-reported model that produced the code/search, named to a "
+        "specific version, e.g. 'Claude Opus 4.8' (not a bare 'Claude'), or "
+        "'human' only if a person produced the code. A draft's recorded model "
+        "is inherited unless this flag corrects it; aliases are canonicalized. "
+        "Required when the run files a PR (--open-pr): the merge gate refuses "
+        "an entry whose provenance.model is empty; other runs write a loud "
+        "warning. 'human' is claimed, not verified; the verifier requires a "
+        "version if a model is named)",
     )
     s.add_argument(
         "--harness",
@@ -381,7 +389,13 @@ def build_parser():
         "path or {'path', and any of " + ", ".join(batch.MANIFEST_KEYS) + "}; an entry's keys override the shared "
         "flags for that candidate, and relative paths are taken against the manifest's directory (repeatable)",
     )
-    sb.add_argument("--authors", nargs="+", required=True, help="one or more: @github-handle and/or 'First Last'")
+    sb.add_argument(
+        "--authors",
+        nargs="*",
+        default=None,
+        help="as for submit: the human account(s) responsible; defaults to your authenticated "
+        "GitHub login, never a model or harness name",
+    )
     sb.add_argument("--anonymous", action="store_true", help="as for submit")
     sb.add_argument(
         "--model",
