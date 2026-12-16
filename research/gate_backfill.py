@@ -3,12 +3,18 @@
 Issue #11082, proposal 1: verified transversal gates are non-ranking code
 facts. This is the gate counterpart of `research/circuit_backfill.py`: for a
 CSS entry with or without a circuit block, it builds an explicit symplectic
-logical basis when the entry has none, computes the `H`, `S`, and
-block-to-block `CX` logical actions when the code permits them, verifies the
-claims with `verify/transversal_gates.py` and the document schema, and writes
-the canonical `codes/<slug>.json` only after it passes. A circuitful entry
-keeps the legacy in-circuit `circuit.logicals` / `circuit.gates` fields; a
-circuitless entry uses the schema-0.8 top-level `transversal_gates` block.
+logical basis when the entry has none, computes the `H` and `S` logical actions
+when the code permits them, verifies the claims with `verify/transversal_gates.py`
+and the document schema, and writes the canonical `codes/<slug>.json` only after
+it passes. A circuitful entry keeps the legacy in-circuit `circuit.logicals` /
+`circuit.gates` fields; a circuitless entry uses the schema-0.8 top-level
+`transversal_gates` block.
+
+Block-to-block `CX` is not written by default: it is available to every CSS code
+with a declared logical basis, and with the identity block pairing its action is
+fixed by k, so storing it records nothing the basis does not already. The site
+derives it. `--gates H S CX` still writes one when a code's CX needs a
+nontrivial block pairing.
 
     python research/gate_backfill.py 7-1-3 4-2-2 --by @yourhandle
     python research/gate_backfill.py 7-1-3 --by @yourhandle --gates S CX
@@ -57,6 +63,15 @@ import qldpc_verify  # noqa: E402
 import transversal_gates  # noqa: E402
 
 GATE_TYPES = ("H", "S", "CX")
+# The gate types the helper writes by default. `CX` is deliberately not among
+# them: a block-to-block CX is available to every CSS code with a declared
+# logical basis, and with the identity block pairing its action is fixed by k
+# (X_i -> X_i X_i', Z_i' -> Z_i Z_i'), so storing it records nothing beyond the
+# basis the entry already carries -- 63 board entries stored 130 KiB of it. The
+# site derives and shows it instead (site/build.py). A `CX` claim an entry
+# already carries stays accepted everywhere, and `--gates ... CX` still writes
+# one on request, for a code whose CX needs a nontrivial block pairing.
+DEFAULT_GATE_TYPES = ("H", "S")
 GROWTH_BUDGET_BYTES = 64 * 1024
 GATE_NAMES = {"H": "logical Hadamard", "S": "logical phase", "CX": "block-to-block logical CX"}
 DEFAULT_NOTE = (
@@ -305,14 +320,16 @@ def _cx_action(k):
     return action
 
 
-def compute_claims(doc, gates=GATE_TYPES, *, basis_free=False):
+def compute_claims(doc, gates=DEFAULT_GATE_TYPES, *, basis_free=False):
     """Return (logicals, all_gates, added_types, skipped) for one CSS doc.
 
     Existing logicals / gate claims are preserved. Each requested gate type
     absent from the entry is added only when it applies and verifies; a gate
     that is inapplicable is returned in skipped rather than guessed. With
     basis_free, new claims carry no `logical_action` and no new basis is
-    built (logicals is None unless the entry already has one).
+    built (logicals is None unless the entry already has one). The default
+    request is `DEFAULT_GATE_TYPES` (H and S); `CX` is derived by the site
+    and stored only when asked for explicitly.
     """
     tg = doc.get("transversal_gates")
     block = tg if isinstance(tg, dict) else (doc.get("circuit") or {})
@@ -424,7 +441,15 @@ def _build(doc, has_circuit, by, note, gates, basis_free):
 
 
 def backfill_one(
-    slug, *, by, gates=GATE_TYPES, note=None, write=True, root=_ROOT, basis_free=False, budget=GROWTH_BUDGET_BYTES
+    slug,
+    *,
+    by,
+    gates=DEFAULT_GATE_TYPES,
+    note=None,
+    write=True,
+    root=_ROOT,
+    basis_free=False,
+    budget=GROWTH_BUDGET_BYTES,
 ):
     """Compute, verify and optionally write gate claims for one entry.
 
@@ -491,7 +516,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("slugs", nargs="+")
     ap.add_argument("--by", nargs="+", required=True, help="@handles credited in appended provenance.notes")
-    ap.add_argument("--gates", nargs="+", choices=GATE_TYPES, default=list(GATE_TYPES))
+    ap.add_argument(
+        "--gates",
+        nargs="+",
+        choices=GATE_TYPES,
+        default=list(DEFAULT_GATE_TYPES),
+        help="gate types to write (default: %(default)s; ask for CX explicitly to store one, "
+        "the site derives it otherwise)",
+    )
     ap.add_argument("--note", default=None, help="note text appended with the provenance.notes credit")
     ap.add_argument("--dry-run", action="store_true", help="compute and verify, write nothing")
     ap.add_argument(
