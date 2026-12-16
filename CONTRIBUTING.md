@@ -495,17 +495,19 @@ The computed source for these matches is `research/provenance/derived.json`
 
 ## Recording verified transversal gates
 
-An entry may carry verified transversal-gate claims in `circuit.logicals` (an
-explicit symplectic logical basis: k X-type and k Z-type representatives with
-identity pairing) and `circuit.gates` (`H`, `S`, block-to-block `CX`, qubit
-`permutation`, or a `match` W <= 2 diagonal layer, each with its claimed action
-on the logical basis). `verify/transversal_gates.py` checks stabilizer
+An entry may carry verified transversal-gate claims in a top-level
+`transversal_gates` block (schema 0.8; independent of the circuit tier) or in
+the legacy in-circuit `circuit.logicals` / `circuit.gates` fields. Both carry
+an explicit symplectic logical basis (k X-type and k Z-type representatives
+with identity pairing) and a list of gates (`H`, `S`, block-to-block `CX`,
+qubit `permutation`, or a `match` W <= 2 diagonal layer, each with its claimed
+action on the logical basis). `verify/transversal_gates.py` checks stabilizer
 preservation and the exact logical action modulo stabilizers over GF(2), and
 requires every X-check to have weight 0 mod 4 for `S`. The claims are CSS-only
 and non-ranking: they are listed on the code page and filterable on the board
 (`with-gates`, `gate-h`, `gate-s`, `gate-cx`, `gate-permutation`,
 `gate-match`), never enter a frontier or score. The fields are specified in
-`schema/SCHEMA.md` under `circuit`.
+`schema/SCHEMA.md` under `circuit` and `transversal_gates`.
 
 For a board entry that already has a circuit tier, `research/gate_backfill.py`
 computes the symplectic basis when one is absent, adds the `H`, `S`, and
@@ -520,13 +522,13 @@ python research/gate_backfill.py <slug> --by @yourhandle --dry-run
 
 It preserves existing `circuit.logicals` / `circuit.gates` claims and appends a
 credit line naming `--by` to `provenance.notes` without touching
-`circuit.contributed_by` (that field credits the schedule artifacts). A
-non-author contributing gate claims to an existing circuit block is bound
-through the appended `provenance.notes`, which must name the PR author: keep
-existing claims, the logical basis, `circuit.contributed_by`, and all other
-circuit fields unchanged (see `verify/check_authorship.py`). Gate claims
-currently require a circuit block because they live in `circuit`; entries
-without one need their circuit tier first.
+`circuit.contributed_by` (that field credits the schedule artifacts). For an
+entry without a circuit tier, the same `logicals` and `gates` fields live in
+the top-level `transversal_gates` block (schema 0.8). A non-author contributing
+gate claims is bound through the appended `provenance.notes`, which must name
+the PR author: keep existing claims, the logical basis,
+`circuit.contributed_by`, and all other fields unchanged (see
+`verify/check_authorship.py`).
 
 ## Recording a comparison against the surface code
 

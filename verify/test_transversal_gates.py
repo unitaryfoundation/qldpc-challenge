@@ -70,6 +70,22 @@ def with_gates(base, logicals, gates):
     return doc
 
 
+def with_top_level_gates(base, logicals, gates, *, keep_circuit=False):
+    """The base code plus the schema-0.8 top-level transversal_gates block
+    (no circuit tier required). With keep_circuit, retain a circuit block
+    stripped of gate claims to exercise the coexisting schedule case."""
+    doc = copy.deepcopy(base)
+    doc["schema_version"] = "0.8"
+    if "circuit" in doc:
+        if keep_circuit:
+            doc["circuit"].pop("gates", None)
+            doc["circuit"].pop("logicals", None)
+        else:
+            doc.pop("circuit")
+    doc["transversal_gates"] = {"logicals": copy.deepcopy(logicals), "gates": copy.deepcopy(gates)}
+    return doc
+
+
 def status(report, label):
     return next(c["ok"] for c in report["checks"] if c["check"] == label)
 
@@ -260,6 +276,42 @@ def test_schema_requires_logicals_and_permutation():
     assert qv.structure_errors(doc)
 
 
+def test_both_gate_locations_conflict_returns_no_computed_block():
+    doc = with_gates(
+        STEANE,
+        STEANE_LOGICALS,
+        [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}],
+    )
+    doc["schema_version"] = "0.8"
+    doc["transversal_gates"] = {
+        "logicals": copy.deepcopy(STEANE_LOGICALS),
+        "gates": [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}],
+    }
+    import transversal_gates as TG
+
+    n = doc["n"]
+    checks, computed = TG.verify_gates(doc, qv._matrix(doc["checks"]["X"], n), qv._matrix(doc["checks"]["Z"], n))
+    assert checks and not checks[0][1] and checks[0][0] == "transversal_gates_conflict"
+    assert computed is None
+
+
+def test_stabilizer_with_top_level_gates_and_old_schema_reports_one_error():
+    with open(os.path.join(ROOT, "verify", "fixtures", "5-1-3.json")) as f:
+        stab = json.load(f)
+    stab["schema_version"] = "0.4"
+    stab["transversal_gates"] = {
+        "logicals": copy.deepcopy(STEANE_LOGICALS),
+        "gates": [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}],
+    }
+    old = qv._VALIDATOR
+    try:
+        qv._VALIDATOR = None
+        errs = qv.structure_errors(stab)
+    finally:
+        qv._VALIDATOR = old
+    assert errs == ["transversal gate claims are not accepted on a stabilizer entry"]
+
+
 def test_existing_board_files_still_validate():
     # the fields are optional: every committed entry passes the schema
     # unchanged, and none of them has gates, so nothing is computed for them
@@ -316,6 +368,113 @@ def test_site_lists_verified_gates_on_code_page(tmp_path):
     assert "CX &quot;&gt;&lt;img src=x" in page
     assert hostile not in page and "<img src=x" not in page
     assert "X0 &rarr; X0 X0&#x27;" in page
+    assert "logical basis the gate actions refer to" in page
+
+
+def test_top_level_gates_without_a_circuit_tier_verify():
+    doc = with_top_level_gates(
+        STEANE,
+        STEANE_LOGICALS,
+        [
+            {"gate": "H", "name": "logical Hadamard", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}},
+            {"gate": "S", "logical_action": {"X0": ["X0", "Z0"]}},
+            {"gate": "CX", "logical_action": {"X0": ["X0", "X0'"], "Z0'": ["Z0", "Z0'"]}},
+        ],
+    )
+    assert "circuit" not in doc
+    r = qv.verify(doc)
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+    assert len(r["computed"]["transversal_gates"]) == 3
+    assert all(g["verified"] for g in r["computed"]["transversal_gates"])
+    assert status(r, "transversal_logicals_valid")
+    assert status(r, "gate_0_logical_action")
+
+
+def test_top_level_gates_may_coexist_with_a_circuit_schedule():
+    doc = with_top_level_gates(
+        STEANE,
+        STEANE_LOGICALS,
+        [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}],
+        keep_circuit=True,
+    )
+    assert "circuit" in doc and "gates" not in doc["circuit"] and "logicals" not in doc["circuit"]
+    r = qv.verify(doc)
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+    assert len(r["computed"]["transversal_gates"]) == 1
+
+
+def test_top_level_gates_schema_version_and_placement():
+    base = with_top_level_gates(
+        STEANE,
+        STEANE_LOGICALS,
+        [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}],
+    )
+    doc = copy.deepcopy(base)
+    doc["schema_version"] = "0.7"
+    assert qv.structure_errors(doc)
+    assert any("0.8" in e for e in qv.structure_errors(doc))
+
+    # Two declarations of the same claim (top-level and in-circuit) are refused.
+    doc = with_gates(STEANE, STEANE_LOGICALS, [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}])
+    doc["schema_version"] = "0.8"
+    doc["transversal_gates"] = copy.deepcopy(base["transversal_gates"])
+    assert qv.structure_errors(doc)
+
+    # A missing logical basis or gate type is refused by the schema.
+    doc = copy.deepcopy(base)
+    del doc["transversal_gates"]["logicals"]
+    assert qv.structure_errors(doc)
+    doc = copy.deepcopy(base)
+    doc["transversal_gates"]["gates"][0]["gate"] = "T"
+    assert qv.structure_errors(doc)
+
+    # Top-level gate claims stay CSS-only.
+    with open(os.path.join(ROOT, "verify", "fixtures", "5-1-3.json")) as f:
+        stab = json.load(f)
+    stab["schema_version"] = "0.8"
+    stab["transversal_gates"] = copy.deepcopy(base["transversal_gates"])
+    assert any("transversal" in e for e in qv.structure_errors(stab))
+
+
+def test_top_level_wrong_gate_claim_rejected():
+    doc = with_top_level_gates(
+        STEANE,
+        STEANE_LOGICALS,
+        [{"gate": "H", "logical_action": {"X0": ["X0"], "Z0": ["Z0"]}}],
+    )
+    r = qv.verify(doc)
+    assert not r["ok"] and status(r, "gate_0_preserves_stabilizers")
+    assert not status(r, "gate_0_logical_action")
+
+
+def test_site_lists_top_level_gates_without_a_circuit_section(tmp_path):
+    spec = importlib.util.spec_from_file_location("site_build_top_gates", os.path.join(ROOT, "site", "build.py"))
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    codes = tmp_path / "codes"
+    codes.mkdir()
+    hostile = '"><img src=x onerror=globalThis.qldpcXssRegression=4>'
+    doc = with_top_level_gates(
+        STEANE,
+        STEANE_LOGICALS,
+        [
+            {"gate": "H", "name": "logical Hadamard", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}},
+            {
+                "gate": "CX",
+                "name": f"CX {hostile}",
+                "notes": hostile,
+                "logical_action": {"X0": ["X0", "X0'"], "Z0'": ["Z0", "Z0'"]},
+            },
+        ],
+    )
+    (codes / "7-1-3.json").write_text(json.dumps(doc))
+    build.ROOT = str(tmp_path)
+    [e] = build.load_entries()
+    page = "".join(build.detail_page(e))
+    assert "transversal gates</b> 2 verified" in page
+    assert "Circuit tier</h3>" not in page
+    assert "CX &quot;&gt;&lt;img src=x" in page
+    assert hostile not in page and "<img src=x" not in page
     assert "logical basis the gate actions refer to" in page
 
 

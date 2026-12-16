@@ -672,6 +672,100 @@ def main():
         files=[("circuits/60-8-6/memory_x.stim", "# tampered\n")],
     )
 
+    print("\ngate claims in top-level transversal_gates (schema 0.8):")
+    GATE_TOP_BASE = copy.deepcopy(BASE_DOC)
+    GATE_TOP_BASE["schema_version"] = "0.7"
+
+    def adds_top_gates(base=GATE_TOP_BASE, gates=None, logicals=GATE_LOGICALS, note=" Gates added by @bob.", edit=None):
+        doc = copy.deepcopy(base)
+        if "transversal_gates" not in doc:
+            doc["transversal_gates"] = {"logicals": copy.deepcopy(logicals)}
+        tg = doc["transversal_gates"]
+        if logicals is not None:
+            tg["logicals"] = copy.deepcopy(logicals)
+        tg["gates"] = copy.deepcopy(gates) if gates is not None else [copy.deepcopy(GATE_H)]
+        doc["schema_version"] = "0.8"
+        doc["provenance"]["notes"] += note
+        if edit is not None:
+            edit(doc)
+        return doc
+
+    run_case(
+        "top-level gate claims credited in appended provenance.notes bind",
+        adds_top_gates,
+        True,
+        rename=False,
+        base_doc=GATE_TOP_BASE,
+    )
+    run_case(
+        "top-level gate claims with no author credit rejected",
+        lambda: adds_top_gates(note=" Gates added."),
+        False,
+        rename=False,
+        base_doc=GATE_TOP_BASE,
+    )
+    run_case(
+        "top-level gate claims crediting someone else rejected",
+        lambda: adds_top_gates(note=" Gates added by @carol."),
+        False,
+        rename=False,
+        base_doc=GATE_TOP_BASE,
+    )
+    run_case(
+        "top-level gate claims on an entry with a circuit schedule bind when circuit unchanged",
+        lambda: adds_top_gates(base=HAS_CIRCUIT),
+        True,
+        rename=False,
+        base_doc=HAS_CIRCUIT,
+    )
+    run_case(
+        "top-level gate claims that also edit the circuit schedule rejected",
+        lambda: adds_top_gates(base=HAS_CIRCUIT, edit=lambda d: d["circuit"].__setitem__("rounds", 8)),
+        False,
+        rename=False,
+        base_doc=HAS_CIRCUIT,
+    )
+    run_case(
+        "top-level gate claims that also edit checks rejected",
+        lambda: adds_top_gates(edit=lambda d: d["checks"]["X"].__setitem__(0, [0, 1, 3])),
+        False,
+        rename=False,
+        base_doc=GATE_TOP_BASE,
+    )
+    GATE_TOP_H_BASE = adds_top_gates()
+    run_case(
+        "adding a second top-level gate claim while preserving the first binds",
+        lambda: adds_top_gates(base=GATE_TOP_H_BASE, gates=[GATE_H, GATE_S]),
+        True,
+        rename=False,
+        base_doc=GATE_TOP_H_BASE,
+    )
+    run_case(
+        "replacing an existing top-level gate claim rejected",
+        lambda: adds_top_gates(base=GATE_TOP_H_BASE, gates=[GATE_S]),
+        False,
+        rename=False,
+        base_doc=GATE_TOP_H_BASE,
+    )
+    run_case(
+        "adding a duplicate top-level gate claim rejected",
+        lambda: adds_top_gates(gates=[GATE_H, GATE_H]),
+        False,
+        rename=False,
+        base_doc=GATE_TOP_BASE,
+    )
+    run_case(
+        "changing the top-level logical basis while adding claims rejected",
+        lambda: adds_top_gates(
+            base=GATE_TOP_H_BASE,
+            gates=[GATE_H, GATE_S],
+            logicals={"X": [[0, 2], [1, 3]], "Z": [[0, 2], [1, 3]]},
+        ),
+        False,
+        rename=False,
+        base_doc=GATE_TOP_H_BASE,
+    )
+
     print("\ncircuits/<slug>/ is part of the entry's claim surface:")
     run_case(
         "swapping committed circuits with the JSON untouched rejected",

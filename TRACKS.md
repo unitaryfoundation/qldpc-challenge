@@ -130,22 +130,24 @@ Distance confidence is orthogonal to the tracks:
 
 Transversal gates (issue #1850, display per #11082):
 
-- A CSS entry may supply `circuit.logicals`, an explicit symplectic logical
-  basis, and `circuit.gates`, a list of claimed transversal logical gates
-  (`H` or `S` on every qubit, a qubit `permutation`, a block-to-block `CX`, or
-  a `match` W <= 2 diagonal layer) with their claimed action on that basis.
-  `verify/transversal_gates.py` checks over GF(2) that each gate maps every
-  stabilizer generator into the stabilizer group and induces exactly the
-  claimed logical action modulo stabilizers; `S` also requires every X-check
-  to have weight 0 mod 4. The gate fields are CSS-only, witness-backed and
-  never rank: a verified gate is a listed, non-scoring code fact, shown on the
-  code page and filterable on the board with `with-gates` and `gate-<kind>`.
-- A non-author may add these claims to an existing circuit tier when credited
-  in appended `provenance.notes`, preserving existing claims, the logical
-  basis, and every other circuit field including `circuit.contributed_by`
-  (`verify/check_authorship.py`). The gate claims are code-intrinsic facts
-  only; gate-circuit overhead and algorithm-level costs remain out of scope
-  for ranking (issue #11082).
+- A CSS entry may supply a top-level `transversal_gates` block (schema 0.8),
+  independent of the circuit tier, or the legacy in-circuit `circuit.logicals`
+  / `circuit.gates` fields: an explicit symplectic logical basis and a list of
+  claimed transversal logical gates (`H` or `S` on every qubit, a qubit
+  `permutation`, a block-to-block `CX`, or a `match` W <= 2 diagonal layer)
+  with their claimed action on that basis. `verify/transversal_gates.py`
+  checks over GF(2) that each gate maps every stabilizer generator into the
+  stabilizer group and induces exactly the claimed logical action modulo
+  stabilizers; `S` also requires every X-check to have weight 0 mod 4. The
+  gate fields are CSS-only, witness-backed and never rank: a verified gate is
+  a listed, non-scoring code fact, shown on the code page and filterable on
+  the board with `with-gates` and `gate-<kind>`.
+- A non-author may add these claims to an existing circuit tier or top-level
+  `transversal_gates` block when credited in appended `provenance.notes`,
+  preserving existing claims, the logical basis, and every other relevant
+  field including `circuit.contributed_by` (`verify/check_authorship.py`). The
+  gate claims are code-intrinsic facts only; gate-circuit overhead and
+  algorithm-level costs remain out of scope for ranking (issue #11082).
 
 Not a flag: first arrival. Issue #4029 asked whether the entry that first
 populates a cell, a family, or a geometry should carry an `opens` badge. The

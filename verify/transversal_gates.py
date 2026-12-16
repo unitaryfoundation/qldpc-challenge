@@ -1,6 +1,6 @@
 """
 Transversal-gate claims (issue #1850, stage 1): the GF(2) check behind
-`circuit.gates`.
+`circuit.gates` and the schema-0.8 top-level `transversal_gates.gates` form.
 
 A transversal gate on a CSS code is a qubit permutation, optionally composed
 with one single-qubit Clifford applied to every qubit (H or S), or a CX from
@@ -25,10 +25,11 @@ maps Paulis to Paulis, so its action is a linear map on symplectic vectors
               without trusting anything.
 
 The submitter supplies the logical basis the claim is written in
-(`circuit.logicals`, k X-type and k Z-type representatives with identity
-pairing) and the verifier checks that basis first, so a claim cannot rest on
-operators that are not logicals of this code. Nothing here ranks: a verified
-gate is a listed property, a wrong claim fails verification.
+(`circuit.logicals` or `transversal_gates.logicals`, k X-type and k Z-type
+representatives with identity pairing) and the verifier checks that basis
+first, so a claim cannot rest on operators that are not logicals of this code.
+Nothing here ranks: a verified gate is a listed property, a wrong claim fails
+verification.
 
 Stage 2 (issue #2894) adds the `match` type: a W <= 2 diagonal layer, S on a
 subset `support` of the qubits together with CZ on a disjoint `pairs`
@@ -370,15 +371,39 @@ def _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z):
     return perrs, aerrs, computed
 
 
-def verify_gates(doc, HX, HZ):
-    """Check every claim in doc['circuit']['gates'] against the code's
-    check matrices. Returns (checks, computed): `checks` is a list of
-    (label, ok, detail) in the verifier's record() shape, `computed` the
-    per-gate dicts for the report's computed block (gate, blocks, name,
-    permutation_trivial, action, verified). Returns ([], None) when the
-    submission declares no gates.
+def gate_block(doc):
+    """Return (block, source) for the entry's gate claims.
+
+    The source is the schema-0.8 top-level `transversal_gates` block when
+    present, else the legacy in-circuit `circuit` block (or {} when neither
+    carries one).
     """
-    cb = doc.get("circuit") or {}
+    tg = doc.get("transversal_gates")
+    if isinstance(tg, dict):
+        return tg, "transversal_gates"
+    c = doc.get("circuit")
+    return (c if isinstance(c, dict) else {}), "circuit"
+
+
+def verify_gates(doc, HX, HZ):
+    """Check every claim in the entry's gate block against the check matrices.
+
+    The gate block is `transversal_gates` when present, else `circuit`.
+    Returns (checks, computed): `checks` is a list of (label, ok, detail) in
+    the verifier's record() shape, `computed` the per-gate dicts for the
+    report's computed block (gate, blocks, name, permutation_trivial, action,
+    verified). Returns ([], None) when the submission declares no gates.
+    """
+    cb, source = gate_block(doc)
+    circ = doc.get("circuit") if isinstance(doc.get("circuit"), dict) else {}
+    if source == "transversal_gates" and ("gates" in circ or "logicals" in circ):
+        return [
+            (
+                "transversal_gates_conflict",
+                False,
+                "transversal_gates and circuit.gates/circuit.logicals cannot both be declared",
+            )
+        ], None
     gates = cb.get("gates")
     if not gates:
         return [], None
@@ -392,7 +417,7 @@ def verify_gates(doc, HX, HZ):
             (
                 "transversal_logicals_valid",
                 False,
-                "circuit.gates needs circuit.logicals, the symplectic logical basis the claims are written in",
+                f"{source}.gates needs {source}.logicals, the symplectic logical basis the claims are written in",
             )
         )
         return checks, computed

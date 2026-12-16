@@ -34,17 +34,19 @@ must be byte-identical apart from an append to notes -- in particular
 rights over the code: they are still not a listed author on the next PR, and
 any later change must itself pass a binding.
 
-One further binding covers verified transversal-gate claims on an existing
-circuit tier (issue #11082): a non-author may add `circuit.logicals` /
-`circuit.gates` claims while keeping every existing gate claim, the logical
-basis, and every other circuit field -- including the schedule, d_circ,
-rounds, notes, ler, and `circuit.contributed_by` -- unchanged, provided the
-appended `provenance.notes` name the PR author. Gate claims are checked
-mechanically by `verify/transversal_gates.py` and are non-ranking, so the
-binding adds a verified fact without changing the code's standing or widening
-edit rights over the rest of the entry. Credit lives in appended notes, not
-`circuit.contributed_by`, because that field names who made the committed
-memory schedule, not who added non-ranking gate facts.
+One further binding covers verified transversal-gate claims (issue #11082):
+a non-author may add claims in the legacy in-circuit `circuit.logicals` /
+`circuit.gates` fields on an existing circuit tier, or in the schema-0.8
+top-level `transversal_gates` block when a circuit tier is absent, while
+keeping every existing gate claim, the logical basis, and every other field
+of the gate block (and, for the in-circuit form, every other circuit field --
+schedule, d_circ, rounds, notes, ler, `circuit.contributed_by`) unchanged,
+provided the appended `provenance.notes` name the PR author. Gate claims are
+checked mechanically by `verify/transversal_gates.py` and are non-ranking, so
+the binding adds a verified fact without changing the code's standing or
+widening edit rights over the rest of the entry. Credit lives in appended
+notes, not `circuit.contributed_by`, because that field names who made the
+committed memory schedule, not who added non-ranking gate facts.
 
 One more binding covers the one field that carries no claim: a change that
 ONLY corrects `family` binds for anyone. The schema says that tag is "used
@@ -409,56 +411,21 @@ def circuit_binding(author, base_doc, new_doc):
     return addition_binding(author, base_doc, new_doc, "circuit", "a circuit tier")
 
 
-def gate_claims_binding(author, base_doc, new_doc):
-    """Does new_doc differ from base_doc by only verified gate claims on an
-    existing circuit tier, credited to author in appended provenance.notes?
+def _gate_claim_block_ok(base_block, new_block, label):
+    """Check that new_block only adds genuinely new gate claims to base_block.
 
-    Allowed: add gate claims to circuit.gates (every existing claim preserved,
-    and each added claim absent from both the base claims and the rest of the
-    new list), add circuit.logicals if the base had no logicals (or keep the
-    existing basis byte-identical), and append @author to provenance.notes.
-    Every other circuit field -- d_circ, rounds, stim_version, notes, ler,
-    contributed_by, ... -- stays byte-identical; outside the circuit block
-    only name, schema_version, and an append to provenance.notes may change.
-    The claims themselves are verified mechanically by
-    verify/transversal_gates.py; this binding only decides who may add them.
+    Existing claims must be preserved byte-identically, each added claim must
+    be absent from the base claims and from the rest of the new list, and any
+    existing logical basis must be preserved unchanged.
     """
-    bc, nc = base_doc.get("circuit"), new_doc.get("circuit")
-    if not isinstance(bc, dict):
-        return False, "the entry has no circuit tier to add gate claims to"
-    if not isinstance(nc, dict):
-        return False, "the circuit tier was removed, not extended with gate claims"
-    for key in (set(base_doc) | set(new_doc)) - {"circuit", "name", "schema_version", "provenance"}:
-        if base_doc.get(key) != new_doc.get(key):
-            return False, (f"field '{key}' changed (adding gate claims may change only the circuit block)")
-
-    bp, np_ = base_doc.get("provenance") or {}, new_doc.get("provenance") or {}
-    for key in (set(bp) | set(np_)) - {"notes"}:
-        if bp.get(key) != np_.get(key):
-            return False, (f"provenance.{key} changed (adding gate claims changes only the circuit block)")
-    old_notes, new_notes = bp.get("notes", ""), np_.get("notes", "")
-    if not new_notes.startswith(old_notes):
-        return False, "provenance.notes may only be appended to"
-    if f"@{author}".lower() not in new_notes[len(old_notes) :].lower():
-        return False, (
-            "the appended provenance.notes do not name "
-            f"@{author}, which is where a gate-claim contribution carries its credit"
-        )
-
-    for key in (set(bc) | set(nc)) - {"logicals", "gates"}:
-        if bc.get(key) != nc.get(key):
-            return False, (
-                f"circuit.{key} changed (a gate-claim contribution keeps the schedule and claim fields unchanged)"
-            )
-
-    base_gates = bc.get("gates") or []
-    new_gates = nc.get("gates")
+    base_gates = base_block.get("gates") or []
+    new_gates = new_block.get("gates")
     if not isinstance(base_gates, list):
-        return False, "circuit.gates on the base is not a list"
+        return False, f"{label}.gates on the base is not a list"
     if not isinstance(new_gates, list) or not new_gates:
-        return False, "the change adds no circuit.gates claims"
+        return False, f"the change adds no {label}.gates claims"
     if len(new_gates) <= len(base_gates):
-        return False, "gate-claim contributions may only add claims; existing circuit.gates claims must be preserved"
+        return False, (f"gate-claim contributions may only add claims; existing {label}.gates claims must be preserved")
     remaining = list(base_gates)
     added_gates = []
     for gate in new_gates:
@@ -467,19 +434,90 @@ def gate_claims_binding(author, base_doc, new_doc):
         else:
             added_gates.append(gate)
     if remaining:
-        return False, "gate-claim contributions may only add claims; existing circuit.gates claims must be preserved"
+        return False, (f"gate-claim contributions may only add claims; existing {label}.gates claims must be preserved")
     if not added_gates:
-        return False, "the change adds no new circuit.gates claims (every new claim was already present)"
+        return False, f"the change adds no new {label}.gates claims (every new claim was already present)"
     for i, gate in enumerate(added_gates):
         if gate in base_gates:
-            return False, "a new circuit.gates claim must be absent from the existing claims"
+            return False, f"a new {label}.gates claim must be absent from the existing claims"
         if gate in added_gates[i + 1 :]:
-            return False, "circuit.gates may not add the same claim twice"
-    if not isinstance(nc.get("logicals"), dict):
-        return False, "circuit.gates requires circuit.logicals"
-    if "logicals" in bc and bc["logicals"] != nc["logicals"]:
-        return False, "circuit.logicals changed (the existing logical basis must be preserved when adding gate claims)"
+            return False, f"{label}.gates may not add the same claim twice"
+    if not isinstance(new_block.get("logicals"), dict):
+        return False, f"{label}.gates requires {label}.logicals"
+    if "logicals" in base_block and base_block["logicals"] != new_block["logicals"]:
+        return False, (
+            f"{label}.logicals changed (the existing logical basis must be preserved when adding gate claims)"
+        )
     return True, ""
+
+
+def gate_claims_binding(author, base_doc, new_doc):
+    """Allow adding only verified gate claims, credited in provenance.notes.
+
+    The claims live in the top-level `transversal_gates` block or the legacy
+    in-circuit `circuit.logicals` / `circuit.gates` fields. Allowed: add gate
+    claims to the existing gate list (every existing claim
+    preserved, and each added claim absent from both the base claims and the
+    rest of the new list), add the logical basis if the base had none (or
+    keep the existing basis byte-identical), and append @author to
+    provenance.notes. In the top-level form every other field stays
+    byte-identical; in the legacy circuit form every other circuit field
+    (d_circ, rounds, stim_version, notes, ler, contributed_by, ...) stays
+    byte-identical. Outside the gate block only name, schema_version, and an
+    append to provenance.notes may change. The claims themselves are verified
+    mechanically by verify/transversal_gates.py; this binding only decides
+    who may add them.
+    """
+    if "transversal_gates" in base_doc or "transversal_gates" in new_doc:
+        bc = base_doc.get("transversal_gates")
+        nc = new_doc.get("transversal_gates")
+        if not isinstance(nc, dict):
+            return False, "transversal_gates was removed, not extended with gate claims"
+        if bc is not None and not isinstance(bc, dict):
+            return False, "transversal_gates on the base is not an object"
+        bc = bc or {}
+        label = "transversal_gates"
+        allowed = {"transversal_gates", "name", "schema_version", "provenance"}
+        for key in (set(base_doc) | set(new_doc)) - allowed:
+            if base_doc.get(key) != new_doc.get(key):
+                return False, (
+                    f"field '{key}' changed (adding gate claims may change only the transversal_gates block)"
+                )
+        for key in (set(bc) | set(nc)) - {"logicals", "gates"}:
+            if bc.get(key) != nc.get(key):
+                return False, (
+                    f"transversal_gates.{key} changed "
+                    "(a gate-claim contribution keeps other gate-block fields unchanged)"
+                )
+    else:
+        bc, nc = base_doc.get("circuit"), new_doc.get("circuit")
+        if not isinstance(bc, dict):
+            return False, "the entry has no circuit tier to add gate claims to"
+        if not isinstance(nc, dict):
+            return False, "the circuit tier was removed, not extended with gate claims"
+        label = "circuit"
+        for key in (set(base_doc) | set(new_doc)) - {"circuit", "name", "schema_version", "provenance"}:
+            if base_doc.get(key) != new_doc.get(key):
+                return False, (f"field '{key}' changed (adding gate claims may change only the circuit block)")
+        for key in (set(bc) | set(nc)) - {"logicals", "gates"}:
+            if bc.get(key) != nc.get(key):
+                return False, (
+                    f"circuit.{key} changed (a gate-claim contribution keeps the schedule and claim fields unchanged)"
+                )
+
+    bp, np_ = base_doc.get("provenance") or {}, new_doc.get("provenance") or {}
+    for key in (set(bp) | set(np_)) - {"notes"}:
+        if bp.get(key) != np_.get(key):
+            return False, "provenance.%s changed (adding gate claims changes only the gate-claim block)" % key
+    old_notes, new_notes = bp.get("notes", ""), np_.get("notes", "")
+    if not new_notes.startswith(old_notes):
+        return False, "provenance.notes may only be appended to"
+    if f"@{author}".lower() not in new_notes[len(old_notes) :].lower():
+        return False, (
+            "the appended provenance.notes do not name "
+            f"@{author}, which is where a gate-claim contribution carries its credit"
+        )
+    return _gate_claim_block_ok(bc, nc, label)
 
 
 def benchmark_binding(author, base_doc, new_doc):
@@ -907,6 +945,10 @@ def evident_binding(base_doc, new_doc):
     """
     if "circuit" in new_doc and "circuit" not in base_doc:
         return "circuit"
+    if ("transversal_gates" in base_doc or "transversal_gates" in new_doc) and base_doc.get(
+        "transversal_gates"
+    ) != new_doc.get("transversal_gates"):
+        return "gate_claims"
     if isinstance(base_doc.get("circuit"), dict) and isinstance(new_doc.get("circuit"), dict):
         bc, nc = base_doc["circuit"], new_doc["circuit"]
         if (bc.get("gates") != nc.get("gates") or bc.get("logicals") != nc.get("logicals")) and all(

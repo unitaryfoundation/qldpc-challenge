@@ -3645,6 +3645,60 @@ def detail_page(e):
     # memory circuits and a witness-backed circuit-level distance; render what
     # the verifier established, in the same shape as the distance section.
     circ = doc.get("circuit")
+    gate_src = (
+        doc["transversal_gates"]
+        if isinstance(doc.get("transversal_gates"), dict)
+        else (circ if isinstance(circ, dict) else {})
+    )
+
+    def gate_html():
+        out = []
+        gates = [g for g in e.get("gates") or [] if g.get("verified")]
+        if not gates:
+            return out
+        out.append(
+            f"<div class=kv><b>transversal gates</b> {len(gates)} "
+            "verified <span class=claimed>(qubit permutation, "
+            "uniform Clifford, or block-to-block CX; action checked "
+            "over GF(2) modulo stabilizers)</span></div>"
+        )
+        # computed.transversal_gates has one entry per claim, in claim
+        # order (verify_gates appends as it walks the gate block), so the
+        # two lists align by index.
+        for g, spec in zip(e.get("gates") or [], gate_src.get("gates") or []):
+            if not g.get("verified"):
+                continue
+            kind = {
+                "permutation": "qubit permutation",
+                "H": "H on every qubit",
+                "S": "S on every qubit",
+                "CX": "CX between two blocks (control unprimed, target primed)",
+                "match": "W<=2 diagonal layer",
+            }[g["gate"]]
+            if g["gate"] == "match" and "clifford" in g:
+                ent = "CZ" if g["clifford"] == "S" else "CZ#"
+                kind = f"{g['clifford']} on {g.get('support_size')} qubits with {ent} on {g.get('pairs')} pairs"
+            if g["gate"] != "permutation" and not g.get("permutation_trivial", True):
+                kind += " with a qubit permutation"
+            label = html.escape(g.get("name") or g["gate"])
+            moves = [f"{html.escape(a)} &rarr; {html.escape(' '.join(b))}" for a, b in g["action"].items() if b != [a]]
+            out.append(f"<div class=kv><b>{label}</b> {html.escape(kind)} &middot; {', '.join(moves)}</div>")
+            perm = spec.get("permutation")
+            if perm and not g.get("permutation_trivial", True):
+                out.append(
+                    f"<details><summary>qubit permutation (image of "
+                    f"each qubit)</summary><div class=wit>"
+                    f"{html.escape(str(perm))}</div></details>"
+                )
+        lg = gate_src.get("logicals") or {}
+        basis = "; ".join(f"{p}{i} = {sup}" for p in ("X", "Z") for i, sup in enumerate(lg.get(p) or []))
+        out.append(
+            f"<details><summary>logical basis the gate actions "
+            f"refer to</summary><div class=wit>{html.escape(basis)}"
+            f"</div></details>"
+        )
+        return out
+
     if circ:
         P.append("<section class=blk><h3>Circuit tier</h3>")
         P.append(
@@ -3766,58 +3820,15 @@ def detail_page(e):
                 "measured tier records the prefactor it cannot see"
                 "</div>"
             )
-        # transversal logical gates (issue #1850): each verified claim with
-        # its induced action on the declared logical basis. The verifier
-        # checked the permutation (and uniform Clifford) preserves the
-        # stabilizer group and induces exactly this action over GF(2); an
-        # entry with a wrong claim never reaches the board, so every gate
-        # here is verified. Listed, never ranked.
-        gates = [g for g in e.get("gates") or [] if g.get("verified")]
-        if gates:
-            P.append(
-                f"<div class=kv><b>transversal gates</b> {len(gates)} "
-                "verified <span class=claimed>(qubit permutation, "
-                "uniform Clifford, or block-to-block CX; action checked "
-                "over GF(2) modulo stabilizers)</span></div>"
-            )
-            # computed.transversal_gates has one entry per claim, in claim
-            # order (verify_gates appends as it walks circuit.gates), so the
-            # two lists align by index.
-            for g, spec in zip(e.get("gates") or [], circ.get("gates") or []):
-                if not g.get("verified"):
-                    continue
-                kind = {
-                    "permutation": "qubit permutation",
-                    "H": "H on every qubit",
-                    "S": "S on every qubit",
-                    "CX": "CX between two blocks (control unprimed, target primed)",
-                    "match": "W<=2 diagonal layer",
-                }[g["gate"]]
-                if g["gate"] == "match" and "clifford" in g:
-                    ent = "CZ" if g["clifford"] == "S" else "CZ#"
-                    kind = f"{g['clifford']} on {g.get('support_size')} qubits with {ent} on {g.get('pairs')} pairs"
-                if g["gate"] != "permutation" and not g.get("permutation_trivial", True):
-                    kind += " with a qubit permutation"
-                label = html.escape(g.get("name") or g["gate"])
-                moves = [
-                    f"{html.escape(a)} &rarr; {html.escape(' '.join(b))}" for a, b in g["action"].items() if b != [a]
-                ]
-                P.append(f"<div class=kv><b>{label}</b> {html.escape(kind)} &middot; {', '.join(moves)}</div>")
-                perm = spec.get("permutation")
-                if perm and not g.get("permutation_trivial", True):
-                    P.append(
-                        f"<details><summary>qubit permutation (image of "
-                        f"each qubit)</summary><div class=wit>"
-                        f"{html.escape(str(perm))}</div></details>"
-                    )
-            lg = circ.get("logicals") or {}
-            basis = "; ".join(f"{p}{i} = {sup}" for p in ("X", "Z") for i, sup in enumerate(lg.get(p) or []))
-            P.append(
-                f"<details><summary>logical basis the gate actions "
-                f"refer to</summary><div class=wit>{html.escape(basis)}"
-                f"</div></details>"
-            )
+        if gate_src is circ:
+            P.extend(gate_html())
         P.append("</section>")
+    if gate_src is not circ and gate_src:
+        gate_section = gate_html()
+        if gate_section:
+            P.append("<section class=blk><h3>Transversal gates</h3>")
+            P.extend(gate_section)
+            P.append("</section>")
 
     # verified 2D layout (issue #289): draw the layout the locality class was
     # earned from, not just its numbers

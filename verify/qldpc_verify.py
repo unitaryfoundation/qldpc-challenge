@@ -116,7 +116,7 @@ _BENCHMARK_REQUIRED = (
     "status",
     "method",
 )
-_BENCHMARK_SCHEMA_VERSIONS = ("0.6", "0.7")
+_BENCHMARK_SCHEMA_VERSIONS = ("0.6", "0.7", "0.8")
 
 # Tier C architecture metadata (issues #4601, #4674): optional, non-scoring,
 # and carried only together with a benchmark block, whose track, noise model,
@@ -125,7 +125,10 @@ _BENCHMARK_SCHEMA_VERSIONS = ("0.6", "0.7")
 # mirrored here for the minimal structure check.
 _ARCHITECTURE_REQUIRED = ("status", "method")
 _ARCHITECTURE_PARTS = ("gadgets", "magic_states", "algorithm_estimate")
-_ARCHITECTURE_SCHEMA_VERSIONS = ("0.7",)
+_ARCHITECTURE_SCHEMA_VERSIONS = ("0.7", "0.8")
+
+# Top-level verified transversal-gate claims (schema 0.8, issues #1850 and #11082).
+_TRANSVERSAL_SCHEMA_VERSIONS = ("0.8",)
 
 # Public CI resource limits. Finite by design so malformed or hostile JSON
 # cannot force unbounded work. The blocklength cap is a verification-budget
@@ -1124,6 +1127,8 @@ def structure_errors(doc):
                 and ("gates" in doc["circuit"] or "logicals" in doc["circuit"])
             ):
                 errs.append("transversal gate claims are not accepted on a stabilizer entry")
+            if "transversal_gates" in doc:
+                errs.append("transversal gate claims are not accepted on a stabilizer entry")
         else:
             if "checks" in doc and not (
                 isinstance(doc["checks"], dict) and "X" in doc["checks"] and "Z" in doc["checks"]
@@ -1133,6 +1138,18 @@ def structure_errors(doc):
                 isinstance(doc["distance"], dict) and all(k in doc["distance"] for k in ("d", "X", "Z"))
             ):
                 errs.append("distance must have d, X, and Z witness blocks")
+            if "transversal_gates" in doc:
+                tg = doc.get("transversal_gates")
+                if not isinstance(tg, dict):
+                    errs.append("transversal_gates must be an object")
+                elif "logicals" not in tg or "gates" not in tg:
+                    errs.append("transversal_gates requires logicals and gates")
+                if isinstance(doc.get("circuit"), dict) and (
+                    "gates" in doc["circuit"] or "logicals" in doc["circuit"]
+                ):
+                    errs.append("transversal_gates and circuit.gates/circuit.logicals cannot both be declared")
+                if doc.get("schema_version") not in _TRANSVERSAL_SCHEMA_VERSIONS:
+                    errs.append("transversal_gates requires schema_version 0.8")
         if "locality" in doc and not (
             isinstance(doc["locality"], dict) and "coordinates" in doc["locality"] and "layers" in doc["locality"]
         ):
@@ -1156,7 +1173,7 @@ def structure_errors(doc):
                 if "benchmark" not in doc:
                     errs.append("architecture requires a benchmark block")
                 if doc.get("schema_version") not in _ARCHITECTURE_SCHEMA_VERSIONS:
-                    errs.append("architecture requires schema_version 0.7")
+                    errs.append("architecture requires schema_version 0.7 or later")
     if errs:
         return errs
     return resource_errors(doc)
@@ -2607,23 +2624,28 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
                 f"{len(ids)} module(s), {n_cross} cross-module check(s), max {max(ports.values())} port(s) per module",
             )
 
-    # 11. transversal logical gates (issue #1850, stage 1). Optional claims in
-    #     circuit.gates: a qubit permutation, possibly with H or S on every
-    #     qubit, or a block-to-block CX, each with its claimed action on the
-    #     logical operators of circuit.logicals. Pure GF(2): the gate must map
-    #     every stabilizer generator into the stabilizer group and induce
-    #     exactly the claimed action modulo stabilizers (transversal_gates.py
-    #     documents the phase condition S additionally needs). Witness-backed
-    #     and penalty-only: a verified gate is recorded in the computed block
-    #     and listed on the code page, never ranked; a wrong claim fails the
-    #     entry. Entries without the field are untouched.
+    # 11. transversal logical gates (issue #1850, stage 1; top-level form in
+    #     schema 0.8, issue #11082). Optional claims in `transversal_gates`
+    #     (top-level, no circuit tier required) or the legacy in-circuit
+    #     `circuit.gates` / `circuit.logicals`: a qubit permutation, possibly
+    #     with H or S on every qubit, or a block-to-block CX, each with its
+    #     claimed action on the logical operators of the accompanying
+    #     logical basis. Pure GF(2): the gate must map every stabilizer
+    #     generator into the stabilizer group and induce exactly the claimed
+    #     action modulo stabilizers (transversal_gates.py documents the phase
+    #     condition S additionally needs). Witness-backed and penalty-only: a
+    #     verified gate is recorded in the computed block and listed on the
+    #     code page, never ranked; a wrong claim fails the entry. Entries
+    #     without the field are untouched.
     #     Gate claims remain CSS-only (the schema forbids them on stabilizer
     #     entries, whose circuit block carries gadget memories); a
     #     stabilizer entry claiming them fails here rather than passing
     #     unchecked on a schema-less fallback path.
-    if stab and isinstance(doc.get("circuit"), dict) and (
+    top_level_gates = isinstance(doc.get("transversal_gates"), dict)
+    circuit_gates = isinstance(doc.get("circuit"), dict) and (
         "gates" in doc["circuit"] or "logicals" in doc["circuit"]
-    ):
+    )
+    if stab and (top_level_gates or circuit_gates):
         record(
             "transversal_gates",
             False,
