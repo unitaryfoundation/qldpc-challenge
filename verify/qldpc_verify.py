@@ -438,6 +438,7 @@ def clifford_css_images(doc, types):
     return [dict(base, code_type="CSS", checks={"X": X, "Z": Z}), dict(base, code_type="CSS", checks={"X": Z, "Z": X})]
 
 
+
 def _lc_positions(v):
     while v:
         b = v & -v
@@ -463,8 +464,8 @@ def _lc_rref(rows, width, track=False):
                     coeff[i] ^= coeff[k]
         pivots.append(j)
     if track:
-        return work[: len(pivots)], pivots, coeff[: len(pivots)]
-    return work[: len(pivots)], pivots
+        return work[:len(pivots)], pivots, coeff[:len(pivots)]
+    return work[:len(pivots)], pivots
 
 
 def _lc_factors(g, n):
@@ -680,7 +681,8 @@ def group_clifford_css_images(doc, conv):
     X = [sorted(s) for s in conv["pure_X"]]
     Z = [sorted(s) for s in conv["pure_Z"]]
     base = {"n": n, "k": doc["k"], "distance": {"d": doc["distance"]["d"]}}
-    return [dict(base, code_type="CSS", checks={"X": X, "Z": Z}), dict(base, code_type="CSS", checks={"X": Z, "Z": X})]
+    return [dict(base, code_type="CSS", checks={"X": X, "Z": Z}),
+            dict(base, code_type="CSS", checks={"X": Z, "Z": X})]
 
 
 def hadamard_css_images(doc, hadamard_qubits):
@@ -1121,7 +1123,8 @@ def structure_errors(doc):
             ):
                 errs.append("distance must have d and a P witness block")
             if "circuit" in doc and (
-                isinstance(doc.get("circuit"), dict) and ("gates" in doc["circuit"] or "logicals" in doc["circuit"])
+                isinstance(doc.get("circuit"), dict)
+                and ("gates" in doc["circuit"] or "logicals" in doc["circuit"])
             ):
                 errs.append("transversal gate claims are not accepted on a stabilizer entry")
             if "transversal_gates" in doc:
@@ -1135,16 +1138,18 @@ def structure_errors(doc):
                 isinstance(doc["distance"], dict) and all(k in doc["distance"] for k in ("d", "X", "Z"))
             ):
                 errs.append("distance must have d, X, and Z witness blocks")
-        if "transversal_gates" in doc:
-            tg = doc.get("transversal_gates")
-            if not isinstance(tg, dict):
-                errs.append("transversal_gates must be an object")
-            elif "logicals" not in tg or "gates" not in tg:
-                errs.append("transversal_gates requires logicals and gates")
-            if isinstance(doc.get("circuit"), dict) and ("gates" in doc["circuit"] or "logicals" in doc["circuit"]):
-                errs.append("transversal_gates and circuit.gates/circuit.logicals cannot both be declared")
-            if doc.get("schema_version") not in _TRANSVERSAL_SCHEMA_VERSIONS:
-                errs.append("transversal_gates requires schema_version 0.8")
+            if "transversal_gates" in doc:
+                tg = doc.get("transversal_gates")
+                if not isinstance(tg, dict):
+                    errs.append("transversal_gates must be an object")
+                elif "logicals" not in tg or "gates" not in tg:
+                    errs.append("transversal_gates requires logicals and gates")
+                if isinstance(doc.get("circuit"), dict) and (
+                    "gates" in doc["circuit"] or "logicals" in doc["circuit"]
+                ):
+                    errs.append("transversal_gates and circuit.gates/circuit.logicals cannot both be declared")
+                if doc.get("schema_version") not in _TRANSVERSAL_SCHEMA_VERSIONS:
+                    errs.append("transversal_gates requires schema_version 0.8")
         if "locality" in doc and not (
             isinstance(doc["locality"], dict) and "coordinates" in doc["locality"] and "layers" in doc["locality"]
         ):
@@ -2003,9 +2008,7 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
         )
     else:
         css = not bool(
-            (
-                np.rint(HX.astype(np.float64, copy=False) @ HZ.astype(np.float64, copy=False).T).astype(np.int64) & 1
-            ).any()
+            (np.rint(HX.astype(np.float64, copy=False) @ HZ.astype(np.float64, copy=False).T).astype(np.int64) & 1).any()
         )
         record("css_commutation", css, "H_X H_Z^T = 0 over GF(2)")
 
@@ -2313,7 +2316,7 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
                         f"no Clifford needed: the stabilizer group is CSS (its "
                         f"generators can be regrouped into pure X and pure Z "
                         f"checks), so this is a CSS code up to a local "
-                        f'Clifford: set code_type to "CSS" and submit that '
+                        f"Clifford: set code_type to \"CSS\" and submit that "
                         f"image, checks.X ({nx} generators) and checks.Z "
                         f"({nz}) with distance.X and distance.Z witnesses "
                         f"(css_equivalent in this report names the Clifford "
@@ -2332,7 +2335,7 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
                         False,
                         f"{what} [{shown}] makes the stabilizer group CSS, so "
                         f"this is a CSS code up to a local Clifford: set "
-                        f'code_type to "CSS" and submit that image, checks.X '
+                        f"code_type to \"CSS\" and submit that image, checks.X "
                         f"({nx} generators) and checks.Z ({nz}) with "
                         f"distance.X and distance.Z witnesses "
                         f"(css_equivalent in this report names the Clifford "
@@ -2354,7 +2357,6 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
         # widens what the gate recognises, never fails an entry.
         images, capped = css_local_hadamard_images(doc)
         if images:
-
             def _css_image_fp(im):
                 if im["checks"]["X"] == doc["checks"]["Z"] and im["checks"]["Z"] == doc["checks"]["X"]:
                     return css_fingerprint(HZ, HX, rref_x=R_Z, rref_z=R_X)
@@ -2640,7 +2642,9 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
     #     stabilizer entry claiming them fails here rather than passing
     #     unchecked on a schema-less fallback path.
     top_level_gates = isinstance(doc.get("transversal_gates"), dict)
-    circuit_gates = isinstance(doc.get("circuit"), dict) and ("gates" in doc["circuit"] or "logicals" in doc["circuit"])
+    circuit_gates = isinstance(doc.get("circuit"), dict) and (
+        "gates" in doc["circuit"] or "logicals" in doc["circuit"]
+    )
     if stab and (top_level_gates or circuit_gates):
         record(
             "transversal_gates",
@@ -2727,7 +2731,6 @@ def identity_keys(doc):
         images, _capped = css_local_hadamard_images(doc)
     ceq = None
     if images:
-
         def _img_fp(im):
             if (
                 not is_stabilizer(doc)
@@ -3226,3 +3229,4 @@ if __name__ == "__main__":
         print("usage: python qldpc_verify.py <submission.json>", file=sys.stderr)
         sys.exit(2)
     sys.exit(main(sys.argv[1]))
+
