@@ -403,7 +403,7 @@ def verify_gates(doc, HX, HZ):
                 False,
                 "transversal_gates and circuit.gates/circuit.logicals cannot both be declared",
             )
-        ], []
+        ], None
     gates = cb.get("gates")
     if not gates:
         return [], None

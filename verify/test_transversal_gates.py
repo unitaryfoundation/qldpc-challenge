@@ -276,6 +276,42 @@ def test_schema_requires_logicals_and_permutation():
     assert qv.structure_errors(doc)
 
 
+def test_both_gate_locations_conflict_returns_no_computed_block():
+    doc = with_gates(
+        STEANE,
+        STEANE_LOGICALS,
+        [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}],
+    )
+    doc["schema_version"] = "0.8"
+    doc["transversal_gates"] = {
+        "logicals": copy.deepcopy(STEANE_LOGICALS),
+        "gates": [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}],
+    }
+    import transversal_gates as TG
+
+    n = doc["n"]
+    checks, computed = TG.verify_gates(doc, qv._matrix(doc["checks"]["X"], n), qv._matrix(doc["checks"]["Z"], n))
+    assert checks and not checks[0][1] and checks[0][0] == "transversal_gates_conflict"
+    assert computed is None
+
+
+def test_stabilizer_with_top_level_gates_and_old_schema_reports_one_error():
+    with open(os.path.join(ROOT, "verify", "fixtures", "5-1-3.json")) as f:
+        stab = json.load(f)
+    stab["schema_version"] = "0.4"
+    stab["transversal_gates"] = {
+        "logicals": copy.deepcopy(STEANE_LOGICALS),
+        "gates": [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}],
+    }
+    old = qv._VALIDATOR
+    try:
+        qv._VALIDATOR = None
+        errs = qv.structure_errors(stab)
+    finally:
+        qv._VALIDATOR = old
+    assert errs == ["transversal gate claims are not accepted on a stabilizer entry"]
+
+
 def test_existing_board_files_still_validate():
     # the fields are optional: every committed entry passes the schema
     # unchanged, and none of them has gates, so nothing is computed for them
