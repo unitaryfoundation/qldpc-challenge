@@ -1,38 +1,107 @@
 {
  "d": 8,
- "d_exact": false,
- "d_lower": 2,
+ "d_exact": true,
+ "d_lower": 8,
+ "encoding": "MILP per side: H x = 2s, D x = 2t + y, sum y >= 1, sum x <= W, x,y binary (D: k rows detecting nontrivial logical classes), split into Z_m orbit cases",
+ "logical_classes": 124,
  "name": "[[620,124,8]]",
  "sides": {
   "X": {
-   "exact": false,
+   "exact": true,
    "ladder": [
     {
      "W": 1,
+     "secs": 0.2576,
+     "status": "UNSAT"
+    },
+    {
+     "W": 2,
+     "secs": 1.0707,
+     "status": "UNSAT"
+    },
+    {
+     "W": 3,
+     "secs": 0.4628,
+     "status": "UNSAT"
+    },
+    {
+     "W": 4,
+     "secs": 0.5547,
+     "status": "UNSAT"
+    },
+    {
+     "W": 5,
+     "secs": 1.1692,
+     "status": "UNSAT"
+    },
+    {
+     "W": 6,
+     "secs": 44.6295,
+     "status": "UNSAT"
+    },
+    {
+     "W": 7,
+     "secs": 65.0139,
      "status": "UNSAT"
     }
    ],
-   "proved_min": 2,
+   "note": "no logical < 8 exists; liftcert ladder W=1..7 all UNSAT (113.1585 s); independent re-encoding replayed W=7 UNSAT over 20 orbit cases (62.2 s)",
+   "proved_min": 8,
+   "secs": 113.1585,
    "status": "UNSAT",
    "value": 8
   },
   "Z": {
-   "exact": false,
+   "exact": true,
    "ladder": [
     {
      "W": 1,
+     "secs": 0.1817,
+     "status": "UNSAT"
+    },
+    {
+     "W": 2,
+     "secs": 3.9847,
+     "status": "UNSAT"
+    },
+    {
+     "W": 3,
+     "secs": 2.1253,
+     "status": "UNSAT"
+    },
+    {
+     "W": 4,
+     "secs": 9.7497,
+     "status": "UNSAT"
+    },
+    {
+     "W": 5,
+     "secs": 44.5055,
+     "status": "UNSAT"
+    },
+    {
+     "W": 6,
+     "secs": 133.1612,
+     "status": "UNSAT"
+    },
+    {
+     "W": 7,
+     "secs": 282.2362,
      "status": "UNSAT"
     }
    ],
-   "proved_min": 2,
+   "note": "no logical < 8 exists; liftcert ladder W=1..7 all UNSAT (475.9444 s); independent re-encoding replayed W=7 UNSAT over 20 orbit cases (535.2 s)",
+   "proved_min": 8,
+   "secs": 475.9444,
    "status": "UNSAT",
    "value": 8
   }
  },
- "solver": "linear algebra (weight-one logical check)",
+ "solver": "scipy/HiGHS MILP",
+ "symmetry": true,
  "verification": {
   "checks_sha256": "bc5f5ae92391f569d9b2068ce850d481d58cffe2fdc22d6b73eb74ef92fcf097",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  "note": "HiGHS MILP infeasible on every rung; no proof log. Orbit reduction: the block-major Z_31 shift was checked to preserve rowspace(HX) and rowspace(HZ), so each nontrivial logical has a shift that contains qubit 31*b for the first block b its support meets and avoids blocks 0..b-1; the 20 cases cover the full question. Replayed at W=7 by a separately written encoding (own detector and MILP), also UNSAT."
  }
 }
