@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[82,2,13]]",
  "code_type": "CSS",
  "n": 82,
@@ -136,7 +136,79 @@
   "harness": "OpenCode agent harness",
   "references": [
    "arXiv:2612.17450v1"
-  ]
+  ],
+  "notes": "Verified transversal gate claims (H, S, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py."
  },
- "family": "generalized-bicycle"
+ "family": "generalized-bicycle",
+ "transversal_gates": {
+  "logicals": {
+   "X": [
+    [0, 3, 4, 5, 6, 8, 12, 13, 14, 17, 18, 21, 23, 24, 26, 28, 34, 35, 37, 38, 39, 41],
+    [1, 2, 7, 9, 10, 11, 15, 16, 19, 20, 22, 25, 27, 29, 30, 31, 32, 33, 36, 40, 41]
+   ],
+   "Z": [
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40],
+    [0, 3, 4, 5, 6, 8, 12, 13, 14, 17, 18, 21, 23, 24, 26, 28, 34, 35, 37, 38, 39, 41]
+   ]
+  },
+  "gates": [
+   {
+    "gate": "H",
+    "name": "logical Hadamard",
+    "logical_action": {
+     "X0": [
+      "Z1"
+     ],
+     "Z0": [
+      "X0",
+      "X1"
+     ],
+     "X1": [
+      "Z0",
+      "Z1"
+     ],
+     "Z1": [
+      "X0"
+     ]
+    }
+   },
+   {
+    "gate": "S",
+    "name": "logical phase",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "Z1"
+     ],
+     "X1": [
+      "X1",
+      "Z0",
+      "Z1"
+     ]
+    }
+   },
+   {
+    "gate": "CX",
+    "name": "block-to-block logical CX",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "X0'"
+     ],
+     "Z0'": [
+      "Z0",
+      "Z0'"
+     ],
+     "X1": [
+      "X1",
+      "X1'"
+     ],
+     "Z1'": [
+      "Z1",
+      "Z1'"
+     ]
+    }
+   }
+  ]
+ }
 }
