@@ -849,7 +849,8 @@ box-shadow:inset 3px 0 0 var(--ac)}}
 .codecell{{white-space:normal!important;line-height:1.7}}
 .tchip{{display:inline-block;font-size:11px;line-height:1.25;padding:3px 7px;
 margin:2px 4px 2px 0;border-radius:999px;background:var(--soft);color:var(--mut);
-border:1px solid var(--ln);white-space:normal}}
+border:1px solid var(--ln);white-space:normal;text-decoration:none}}
+a.tchip:hover{{border-color:var(--ac);color:var(--ac)}}
 .tchip.loc{{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}}
 .tchip.mod{{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}}
 .tchip.relabel{{background:#fff7ed;color:#9a3412;border-color:#fdba74}}
@@ -1245,7 +1246,9 @@ document.querySelectorAll('table.board').forEach(t=>{
  });
 });
 document.querySelectorAll('tr[data-href]').forEach(r=>{
- r.addEventListener('click',()=>{location.href=r.dataset.href;});
+ r.addEventListener('click',e=>{
+  if(e.target.closest('a,button'))return;
+  location.href=r.dataset.href;});
 });
 // Cross-highlight a code's table row and its chart dot together. Global (not
 // scoped to one section) because the charts and the table now live in separate
@@ -2253,6 +2256,7 @@ def codes_index(entries):
                 "d": e["d"],
                 "tier": e["tier"],
                 "code_type": e["code_type"],
+                "gates": verified_gate_kinds(e),
             }
             for e in sorted(entries, key=lambda e: (e["n"], e["k"], e["d"], e["slug"]))
         ]
@@ -6278,12 +6282,25 @@ def board_controls(entries, records):
 
 # Short chip text per transversal-gate kind (computed.transversal_gates "gate").
 GATE_CHIP = {"H": "H", "S": "S", "CX": "CX", "permutation": "perm", "match": "diag"}
+GATE_LABEL = {"H": "Hadamard", "S": "phase", "CX": "CX", "permutation": "qubit permutation", "match": "diagonal layer"}
+GATE_SEARCH = {"H": "hadamard", "S": "phase", "CX": "cnot", "permutation": "permutation perm", "match": "diagonal cz"}
 
 
 def verified_gate_kinds(e):
     """Return the kinds of verified transversal gate an entry carries, in GATE_CHIP order."""
     have = {g.get("gate") for g in e.get("gates") or [] if g.get("verified")}
     return [k for k in GATE_CHIP if k in have]
+
+
+def verified_gate_search_terms(e):
+    """Search terms for the board row: filters, kinds, and plain keywords."""
+    kinds = verified_gate_kinds(e)
+    if not kinds:
+        return ""
+    terms = ["with-gates"] + [f"gate-{k.lower()}" for k in kinds]
+    for k in kinds:
+        terms.append(GATE_SEARCH.get(k, ""))
+    return " ".join(t for t in terms if t)
 
 
 def board_table(entries, records, lrec=frozenset(), crec=frozenset()):
@@ -6317,14 +6334,23 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset()):
         if kinds:
             # transversal logical gates (issue #1850, display per #11082): a
             # verified, code-intrinsic fact, shown and filterable like the
-            # modular flag and never ranked
-            names = sorted({g.get("name") or g["gate"] for g in e.get("gates") or [] if g.get("verified")})
-            out.append(
-                '<span class="tchip gate" title="verified transversal logical '
-                f"gate(s): {html.escape(', '.join(names))}. Listed, never "
-                'ranked; search with-gates">'
-                f"{html.escape(' '.join(GATE_CHIP[k] for k in kinds))}</span>"
-            )
+            # modular flag and never ranked. Each kind deep-links its own
+            # filter, and the row click handler ignores anchors.
+            names = {}
+            for g in e.get("gates") or []:
+                if g.get("verified"):
+                    names.setdefault(g.get("gate"), []).append(g.get("name") or g["gate"])
+            for k in kinds:
+                term = f"gate-{k.lower()}"
+                label = GATE_LABEL.get(k, k)
+                title = (
+                    f"verified {label} transversal logical gate(s): "
+                    f"{', '.join(names.get(k, []))}. Listed, never ranked; filter to {term}"
+                )
+                out.append(
+                    f'<a class="tchip gate" href="?q={html.escape(term)}" '
+                    f'title="{html.escape(title)}">{html.escape(GATE_CHIP[k])}</a>'
+                )
         if e.get("relabel_of"):
             out.append(
                 '<span class="tchip relabel" title="declared Clifford '
@@ -6437,9 +6463,7 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset()):
                 e["novelty"],
                 "2d-local" if e["locality_class"] != "unrestricted" else "",
                 "modular" if e["modular"] else "",
-                " ".join(["with-gates"] + [f"gate-{k.lower()}" for k in verified_gate_kinds(e)])
-                if verified_gate_kinds(e)
-                else "",
+                verified_gate_search_terms(e),
                 "with-layout" if e["geo"] is not None else "no-layout",
                 "literature" if e["origin"] == "baseline" else "submitted",
             ]
