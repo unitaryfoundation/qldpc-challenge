@@ -77,10 +77,15 @@ MIRROR_PREFIX = ".claude/skills/"
 
 
 def changed_paths(base, root):
-    """Paths the tree adds or modifies against ``base`` (two-dot, so a shallow fetch of the base works)."""
+    """Paths the tree adds, modifies, or changes the type of against ``base``.
+
+    Two-dot, so a shallow fetch of the base works. A type change (T) is a
+    regular file replaced by a symlink or a gitlink, or the reverse, so it is
+    listed with the additions and modifications.
+    """
     try:
         out = subprocess.check_output(
-            ["git", "diff", "--name-only", "--no-renames", "--diff-filter=AM", base, "HEAD"], cwd=root, text=True
+            ["git", "diff", "--name-only", "--no-renames", "--diff-filter=AMT", base, "HEAD"], cwd=root, text=True
         )
     except Exception as e:  # noqa: BLE001 - an uncomputable diff is a refusal, not a pass
         print(f"could not diff against {base}: {e}")

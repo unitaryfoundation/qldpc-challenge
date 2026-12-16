@@ -211,3 +211,19 @@ def test_a_modified_regular_file_is_still_checked_when_the_mode_is_regular(tmp_p
     _git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "exec2")
     assert C.main(["--base", "base", "--root", str(repo)]) == 0
     assert "added blobs ok (1 added or modified file(s)" in capsys.readouterr().out
+
+
+def test_replacing_a_file_with_a_symlink_is_refused(tmp_path, capsys):
+    """A regular file turned into a symlink is a type change (T), not a modification."""
+    repo = _repo(tmp_path)
+    (repo / "notes").mkdir()
+    (repo / "notes" / "a.md").write_text("ok\n")
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "a")
+    _git(repo, "branch", "-f", "base")
+    (repo / "notes" / "a.md").unlink()
+    (repo / "notes" / "a.md").symlink_to("/etc/passwd")
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "link")
+    assert C.main(["--base", "base", "--root", str(repo)]) == 1
+    assert "notes/a.md: a symlink to '/etc/passwd'" in capsys.readouterr().out
