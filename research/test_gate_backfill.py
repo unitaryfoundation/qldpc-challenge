@@ -69,6 +69,7 @@ def test_backfill_one_writes_canonical_and_appends_notes_credit(tmp_path):
     out = json.loads(written)
     assert written == check_codes_format.canonical(out)
     assert out["circuit"]["contributed_by"] == cb
+    assert "transversal_gates" not in out
     assert out["provenance"]["notes"].startswith(old_notes)
     appended = out["provenance"]["notes"][len(old_notes) :]
     assert "@newcontrib" in appended
@@ -81,13 +82,114 @@ def test_backfill_one_writes_canonical_and_appends_notes_credit(tmp_path):
     assert (root / "codes" / "4-2-2.json").read_text(encoding="utf-8") == before
 
 
-def test_backfill_one_refuses_without_a_circuit_block(tmp_path):
+def test_backfill_one_uses_top_level_block_without_a_circuit(tmp_path):
     root = tmp_path
     (root / "codes").mkdir()
     doc = _load("4-2-2")
     doc.pop("circuit")
+    doc["schema_version"] = "0.7"
+    old_notes = doc["provenance"]["notes"]
     with open(root / "codes" / "4-2-2.json", "w", encoding="utf-8") as f:
         json.dump(doc, f)
     rec = gb.backfill_one("4-2-2", by=["@newcontrib"], write=True, root=str(root))
-    assert rec["status"] == "no_circuit"
-    assert "circuit" not in json.loads((root / "codes" / "4-2-2.json").read_text(encoding="utf-8"))
+    assert rec["status"] == "verified" and rec["added"] == ["H", "S", "CX"]
+    written = (root / "codes" / "4-2-2.json").read_text(encoding="utf-8")
+    out = json.loads(written)
+    assert written == check_codes_format.canonical(out)
+    assert out["schema_version"] == "0.8"
+    assert "circuit" not in out
+    assert [g["gate"] for g in out["transversal_gates"]["gates"]] == ["H", "S", "CX"]
+    assert "X" in out["transversal_gates"]["logicals"] and "Z" in out["transversal_gates"]["logicals"]
+    assert out["provenance"]["notes"].startswith(old_notes)
+    appended = out["provenance"]["notes"][len(old_notes) :]
+    assert "@newcontrib" in appended and "H, S, CX" in appended
+    assert not gb._verify_gate_block(out, out["transversal_gates"]["logicals"], out["transversal_gates"]["gates"])
+
+    # Re-running on the top-level entry is idempotent.
+    rec2 = gb.backfill_one("4-2-2", by=["@newcontrib"], write=False, root=str(root))
+    assert rec2["status"] == "has_gates"
+
+    # An existing top-level claim is preserved while the missing gates are added.
+    out_h = copy.deepcopy(out)
+    out_h["transversal_gates"]["gates"] = [g for g in out_h["transversal_gates"]["gates"] if g["gate"] == "H"]
+    with open(root / "codes" / "4-2-2.json", "w", encoding="utf-8") as f:
+        json.dump(out_h, f)
+    rec3 = gb.backfill_one("4-2-2", by=["@newcontrib"], write=True, root=str(root))
+    assert rec3["status"] == "verified" and rec3["added"] == ["S", "CX"]
+    assert [
+        g["gate"]
+        for g in json.loads((root / "codes" / "4-2-2.json").read_text(encoding="utf-8"))["transversal_gates"]["gates"]
+    ] == ["H", "S", "CX"]
+
+
+def _circuitless(slug, tmp_path):
+    """Copy a board entry, minus any gate claims, into a scratch codes/ dir."""
+    doc = _load(slug)
+    doc.pop("transversal_gates", None)
+    if isinstance(doc.get("circuit"), dict):
+        doc["circuit"].pop("logicals", None)
+        doc["circuit"].pop("gates", None)
+    (tmp_path / "codes").mkdir(exist_ok=True)
+    path = tmp_path / "codes" / f"{slug}.json"
+    path.write_text(check_codes_format.canonical(doc), encoding="utf-8")
+    return doc, path
+
+
+def test_gram_canonical_basis_makes_h_and_s_actions_linear_in_k():
+    """#11696: an arbitrary basis gave a dense k x k action table (2.1 MB at k=438)."""
+    doc = _load("512-438-4")
+    doc.pop("transversal_gates", None)
+    logicals, gates, added, _ = gb.compute_claims(doc, ("H", "S"))
+    assert added == ["H", "S"]
+    assert not gb._verify_gate_block(doc, logicals, gates)
+    h, s = (g["logical_action"] for g in gates)
+    assert max(len(v) for v in h.values()) == 1
+    assert max(len(v) for v in s.values()) == 2
+    assert len(json.dumps(h)) + len(json.dumps(s)) < 40_000
+
+
+def test_gram_canonical_handles_odd_hyperbolic_and_radical_parts():
+    def gram(vs):
+        return [[(u & v).bit_count() & 1 for v in vs] for u in vs]
+
+    # 0b1 is odd; 0b0110 and 0b0011 are even with an odd overlap; 0b11000 is even
+    vs = [0b0110, 0b0011, 0b1, 0b11000, 0b0111]
+    out = gb._gram_canonical(vs)
+    G = gram(out)
+    # each row has at most one off-diagonal 1, and a 1 on the diagonal only with no partner
+    for i, row in enumerate(G):
+        off = [j for j, x in enumerate(row) if x and j != i]
+        assert len(off) <= 1 and not (off and row[i])
+        assert all(G[j][i] == row[j] for j in range(len(row)))
+    # same span over GF(2)
+    assert len(gb._span_basis(out)) == len(gb._span_basis(vs)) == len(gb._span_basis(out + vs))
+
+
+def test_an_explicit_claim_over_the_budget_is_refused_or_made_basis_free(tmp_path):
+    _, path = _circuitless("512-438-4", tmp_path)
+    before = path.read_text(encoding="utf-8")
+    rec = gb.backfill_one("512-438-4", by=["@newcontrib"], write=True, root=str(tmp_path))
+    if gb.basis_free_supported():
+        assert rec["status"] == "verified" and rec["form"] == "basis-free", rec
+        assert rec["growth"] < 2_000
+        out = json.loads(path.read_text(encoding="utf-8"))
+        assert "logicals" not in out["transversal_gates"]
+        assert all("logical_action" not in g and "name" not in g for g in out["transversal_gates"]["gates"])
+    else:
+        assert rec["status"] == "too_large", rec
+        assert "budget" in rec["detail"]
+        assert path.read_text(encoding="utf-8") == before
+
+
+def test_a_small_code_keeps_the_explicit_form_under_the_budget(tmp_path):
+    _circuitless("4-2-2", tmp_path)
+    rec = gb.backfill_one("4-2-2", by=["@newcontrib"], write=False, root=str(tmp_path))
+    assert rec["status"] == "verified" and rec["form"] == "explicit"
+    assert 0 < rec["growth"] < gb.GROWTH_BUDGET_BYTES
+
+
+def test_basis_free_flag_is_refused_without_schema_support(tmp_path, monkeypatch):
+    _circuitless("4-2-2", tmp_path)
+    monkeypatch.setattr(gb, "basis_free_supported", lambda: False)
+    rec = gb.backfill_one("4-2-2", by=["@newcontrib"], write=False, root=str(tmp_path), basis_free=True)
+    assert rec["status"] == "failed" and "basis-free" in rec["detail"]

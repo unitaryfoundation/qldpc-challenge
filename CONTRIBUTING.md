@@ -520,15 +520,25 @@ python research/gate_backfill.py <slug> --by @yourhandle
 python research/gate_backfill.py <slug> --by @yourhandle --dry-run
 ```
 
+The helper keeps the entry small. A new logical basis is put in canonical
+form for its Gram matrix, so the H and S actions take O(k) entries rather than
+a dense k x k table. If an explicit claim would still grow the entry by more
+than 64 KiB (the basis alone is k supports of weight up to n), the helper
+writes basis-free claims (`logical_action` and `logicals` omitted; see
+`schema/SCHEMA.md`) when the schema accepts them, and otherwise refuses with
+status `too_large` and writes nothing. `--basis-free` asks for that form
+directly. Run it on the largest entry of a batch first and read the diff.
+
 It preserves existing `circuit.logicals` / `circuit.gates` claims and appends a
 credit line naming `--by` to `provenance.notes` without touching
 `circuit.contributed_by` (that field credits the schedule artifacts). For an
 entry without a circuit tier, the same `logicals` and `gates` fields live in
-the top-level `transversal_gates` block (schema 0.8). A non-author contributing
-gate claims is bound through the appended `provenance.notes`, which must name
-the PR author: keep existing claims, the logical basis,
-`circuit.contributed_by`, and all other fields unchanged (see
-`verify/check_authorship.py`).
+the top-level `transversal_gates` block (schema 0.8); the helper writes that
+block and bumps `schema_version` to 0.8, while circuitful entries keep the
+legacy in-circuit form. A non-author contributing gate claims is bound through
+the appended `provenance.notes`, which must name the PR author: keep existing
+claims, the logical basis, `circuit.contributed_by`, and all other fields
+unchanged (see `verify/check_authorship.py`).
 
 ## Recording a comparison against the surface code
 
