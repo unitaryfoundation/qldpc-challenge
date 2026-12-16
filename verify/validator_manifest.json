@@ -94,7 +94,7 @@
     "verify/fixtures/validation_gate/golden/170-34-8.json": "725b780d9617e8d62e6a7695092f892ff15649949712da6034763916383e3c49",
     "verify/fixtures/validation_gate/golden/180-36-8.json": "ee369942b644740c7f83de077a2cafa828c5b7b87940ff27e27827d76872d7a1",
     "verify/fixtures/validation_gate/golden/190-38-8.json": "113cb7af8956d8017afb11438c7728037d66f3b4c3021c6fb5f81504c55f01c4",
-    "verify/fixtures/validation_gate/golden/7-1-3.json": "40b943bb68fee76f62cd9c77ad6da7204736d7367c50125ece62736820715d68",
+    "verify/fixtures/validation_gate/golden/7-1-3.json": "ef1360ded587217a83bcd7e5ff3d59cc77beb790650f0de1d19f30b44e85112c",
     "verify/fixtures/validation_gate/golden/72-12-6.json": "1f2e187f560adce3ebe7de8cf2ce6f27013ba704a353dcca49ab086bc5d77aac"
   }
 }
