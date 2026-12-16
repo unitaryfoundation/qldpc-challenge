@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.8",
  "name": "[[512,336,6]]",
  "code_type": "CSS",
  "n": 512,
@@ -207,7 +207,21 @@
   "origin": "submission",
   "date": "2026-12-14",
   "model": "GPT-6",
-  "harness": "Codex"
+  "harness": "Codex",
+  "notes": "Verified transversal gate claims (H, S, CX) added by @MathysRennela: basis-free claims checked by verify/transversal_gates.py (stabilizer preservation, S phase condition, non-trivial logical action)."
  },
- "family": "other"
+ "family": "other",
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "H"
+   },
+   {
+    "gate": "S"
+   },
+   {
+    "gate": "CX"
+   }
+  ]
+ }
 }
