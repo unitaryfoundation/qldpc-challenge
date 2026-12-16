@@ -23,7 +23,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
+from urllib.parse import quote
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(os.path.dirname(_HERE))
@@ -72,10 +74,39 @@ def _claims(row):
     return " ".join(parts)
 
 
+_MD_PUNCT = re.compile(r"([\\`*_{}\[\]()<>#!|~:.])")
+_MENTION = re.compile(r"@([A-Za-z0-9_-]+)")
+
+
+def _paper_id(row):
+    """Return the id as safe code-span text and URL segment.
+
+    The id comes from the arXiv feed too, so it is stripped of backticks and
+    percent-encoded outside the characters an arXiv id uses.
+    """
+    raw = " ".join(str(row.get("id") or "").split()).replace("`", "")
+    return quote(raw, safe="._-/")
+
+
+def _title_text(title):
+    """Return an arXiv title safe to put in Markdown link text.
+
+    The title is third-party text from the feed, and the tracking issue is
+    edited with a write token and read by an ingestion agent. Escape the
+    characters Markdown acts on (including `.` and `:`, so no address in the
+    title can become an autolink), and put every @handle in a code span,
+    where GitHub renders it as text rather than a mention.
+    """
+    escaped = _MD_PUNCT.sub(r"\\\1", " ".join(str(title or "").split()))
+    return _MENTION.sub(r"`@\1`", escaped)
+
+
 def _line(row, *, mechanisms=False):
     tier = row.get("tier", "")
-    title = (row.get("title") or "").strip().replace("\n", " ")
-    bits = [f"- `{row['id']}` v{row.get('version', 1)} ({tier}) [{title}]({W.arxiv_link(row)})"]
+    title = row.get("title") or ""
+    paper_id = _paper_id(row)
+    link = W.arxiv_link({**row, "id": paper_id})
+    bits = [f"- `{paper_id}` v{row.get('version', 1)} ({tier}) [{_title_text(title)}]({link})"]
     claims = _claims(row)
     if claims:
         bits.append(f"claims {claims}")
