@@ -26,7 +26,7 @@
     "decode/distance.py": "e4a891f307bfbcfda344f7ad4fd11ea21bf8e9600fd71f6aaee999c37f0f61bb",
     "schema/cert.schema.json": "ea6600e9b13603f42f4b2681eccb153f3f68bfa272f0d0a096d139ef1005042c",
     "schema/code.schema.json": "c0c37bcfcc6c07338f9cb360bd1ca1c4f5c97df08148091428cd5a0c97440400",
-    "site/build.py": "3bd21ef8c942e9cc498ab0b035877b22a8f0bd0ea694a8f87e4a2880219f6cea",
+    "site/build.py": "9ef028440da332b51ad71f629320a877c0b7d24833acfbb50f599c34afca39af",
     "cli/diagnose_pr_failure.py": "8a0a028462f7ca8c9940793bd4be13be1a3897bf34d432b20900e7c9d18367cc",
     "research/arxiv_watch.py": "2c75145e0ab57f4144584ba3a34386dcd1aff9b2cde07262577881b4eef0eb82",
     "research/literature/watch_report.py": "13b5ed5e407189cf84451943af91ddf683341711297cd3d45f1e7b0481056a80",

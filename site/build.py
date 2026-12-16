@@ -340,6 +340,30 @@ CLAUDE_MARK = (
 )
 
 
+def _num(v):
+    """Round a pixel coordinate to one decimal, dropping a trailing ".0"."""
+    v = round(v, 1)
+    return int(v) if v == int(v) else v
+
+
+def _supp(s):
+    """Render a sparse support as compact JSON, e.g. [0,3,45]."""
+    return "[" + ",".join(map(str, s)) + "]"
+
+
+def prune_sprite(page):
+    """Drop the sprite's <symbol>s that the page never references.
+
+    Every page inlines MARK_SPRITE; a detail page uses at most one or two
+    marks, and the unused ones cost ~2 KB on each of thousands of pages.
+    """
+
+    def keep(m):
+        return m.group(0) if f'href="#{m.group(1)}"' in page else ""
+
+    return re.sub(r'<symbol id="([\w-]+)".*?</symbol>', keep, page, count=0, flags=re.S)
+
+
 def _svg_inner(svg):
     return svg[svg.index(">") + 1 : svg.rindex("</svg>")]
 
@@ -2276,7 +2300,7 @@ def write_code_artifacts(entries):
     slugs = {e["slug"] for e in entries}
     for e in entries:
         with open(os.path.join(DOCS, "codes", e["slug"] + ".html"), "w", encoding="utf-8") as f:
-            f.write(detail_page(e))
+            f.write(prune_sprite(detail_page(e)))
         with open(os.path.join(DOCS, "codes", e["slug"] + ".json"), "w", encoding="utf-8") as f:
             json.dump(e["doc"], f, separators=(",", ":"))
             f.write("\n")
@@ -3037,7 +3061,7 @@ def layout_svg(doc):
     H = h_u * S + 2 * pad
 
     def T(p):
-        return (round((p[0] - min(xs)) * S + pad, 1), round(H - ((p[1] - min(ys)) * S + pad), 1))
+        return (_num((p[0] - min(xs)) * S + pad), _num(H - ((p[1] - min(ys)) * S + pad)))
 
     # the pair attaining the interaction radius (the verifier's r)
     r_best, r_pair = 0.0, None
@@ -3072,9 +3096,7 @@ def layout_svg(doc):
                 continue
             if len(pts) == 2:
                 (x1, y1), (x2, y2) = map(T, pts)
-                parts.append(
-                    f'<line class="lo-chk {cls}" data-sites="{sids}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"/>'
-                )
+                parts.append(f'<line class="lo-chk {cls}" data-sites="{sids}" x1={x1} y1={y1} x2={x2} y2={y2} />')
                 continue
             cx = sum(p[0] for p in pts) / len(pts)
             cy = sum(p[1] for p in pts) / len(pts)
@@ -3083,20 +3105,20 @@ def layout_svg(doc):
             parts.append(f'<polygon class="lo-chk {cls}" data-sites="{sids}" points="{body}"/>')
     # sites: a dot per site, a ring where layers stack more than one qubit
     mult = collections.Counter(coords)
-    rq = round(min(6.0, max(2.6, S * 0.11)), 1)
+    rq = _num(min(6.0, max(2.6, S * 0.11)))
     stacked = False
     for site, m in mult.items():
         x, y = T(site)
         sid = site_ids[site]
         if m > 1:
             stacked = True
-            parts.append(f'<circle class=lo-q2 data-s="{sid}" cx="{x}" cy="{y}" r="{rq + 3.2}"/>')
-        parts.append(f'<circle class=lo-q data-s="{sid}" cx="{x}" cy="{y}" r="{rq}"/>')
+            parts.append(f"<circle class=lo-q2 data-s={sid} cx={x} cy={y} r={_num(rq + 3.2)} />")
+        parts.append(f"<circle class=lo-q data-s={sid} cx={x} cy={y} r={rq} />")
     # the radius pair goes on top: on dense boards it is the one thing the
     # reader must still be able to find
     if r_pair:
         (x1, y1), (x2, y2) = map(T, r_pair)
-        parts.append(f'<line class=lo-r x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"/>')
+        parts.append(f"<line class=lo-r x1={x1} y1={y1} x2={x2} y2={y2} />")
         tx, ty = (x1 + x2) / 2, (y1 + y2) / 2
         anchor = "start" if tx < W / 2 else "end"
         dx = 10 if anchor == "start" else -10
@@ -3316,6 +3338,47 @@ def cert_side_notes(cert):
         if note:
             out.append(f"{side}: {note}")
     return "; ".join(out)
+
+
+# Copy-link buttons and the layout figure's hover/click interaction.
+DETAIL_JS = (
+    "document.querySelectorAll('[data-copy]').forEach("
+    "b=>b.addEventListener('click',()=>{navigator.clipboard"
+    ".writeText(b.dataset.copy);const o=b.innerHTML;"
+    "plausible('Result Link Copied');"
+    "b.innerHTML='\\u2713';b.title='link copied';"
+    "setTimeout(()=>{b.innerHTML=o;b.title='Copy link';},1400);}));"
+    # layout figure: hover a check to isolate its member qubits
+    # (membership is corner-hood, which overlapping polygons obscure);
+    # click pins the selection for touch devices
+    "document.querySelectorAll('.lofig').forEach(svg=>{"
+    "const dots={};"
+    "svg.querySelectorAll('[data-s]').forEach(d=>{"
+    "(dots[d.dataset.s]=dots[d.dataset.s]||[]).push(d);});"
+    "let pin=null;"
+    "const clear=()=>{svg.classList.remove('lo-hover');"
+    "svg.querySelectorAll('.lo-cur,.lo-mem').forEach("
+    "e=>e.classList.remove('lo-cur','lo-mem'));};"
+    "const show=el=>{clear();svg.classList.add('lo-hover');"
+    "el.classList.add('lo-cur');"
+    "el.dataset.sites.split(' ').forEach(s=>"
+    "(dots[s]||[]).forEach(d=>d.classList.add('lo-mem')));};"
+    "svg.querySelectorAll('.lo-chk').forEach(el=>{"
+    "el.addEventListener('mouseenter',()=>{if(!pin)show(el);});"
+    "el.addEventListener('mouseleave',()=>{if(!pin)clear();});"
+    # click cycles through ALL checks under the cursor (topmost
+    # first), so a polygon buried under later-drawn ones is still
+    # reachable; click empty space to release
+    "el.addEventListener('click',e=>{e.stopPropagation();"
+    "const stack=document.elementsFromPoint(e.clientX,e.clientY)"
+    ".filter(x=>x.classList&&x.classList.contains('lo-chk')"
+    "&&svg.contains(x));"
+    "if(!stack.length)return;"
+    "const i=pin?stack.indexOf(pin):-1;"
+    "pin=stack[(i+1)%stack.length];show(pin);});});"
+    "svg.addEventListener('click',()=>{if(pin){pin=null;clear();}});"
+    "});"
+)
 
 
 def detail_page(e):
@@ -3982,7 +4045,7 @@ def detail_page(e):
             body = "\n".join(html.escape(pauli_sparse(g)) for g in S)
             gen_label = f"generators ({len(S)}, sparse Pauli support on {n} qubits)"
         P.append(f"<details><summary>{gen_label}</summary><div class=wit>{body}</div></details>")
-        body = "\n".join(f"X: {g['X']}  Z: {g['Z']}" for g in S)
+        body = "\n".join(f"X: {_supp(g['X'])}  Z: {_supp(g['Z'])}" for g in S)
         P.append(
             f"<details><summary>symplectic rows (A | B) ({len(S)}, sparse "
             f"supports)</summary><div class=wit>{body}</div></details>"
@@ -3996,7 +4059,7 @@ def detail_page(e):
             f"(max weight {e['w_Z']})</div>"
         )
         for nm, H in (("H_X", X), ("H_Z", Z)):
-            body = "\n".join(str(s) for s in H)
+            body = "\n".join(_supp(s) for s in H)
             P.append(
                 f"<details><summary>{nm} ({len(H)} checks, sparse supports)"
                 f"</summary><div class=wit>{body}</div></details>"
@@ -4010,45 +4073,9 @@ def detail_page(e):
     )
     P.append("</section>")
 
-    P.append(
-        "<script>document.querySelectorAll('[data-copy]').forEach("
-        "b=>b.addEventListener('click',()=>{navigator.clipboard"
-        ".writeText(b.dataset.copy);const o=b.innerHTML;"
-        "plausible('Result Link Copied');"
-        "b.innerHTML='\\u2713';b.title='link copied';"
-        "setTimeout(()=>{b.innerHTML=o;b.title='Copy link';},1400);}));"
-        # layout figure: hover a check to isolate its member qubits
-        # (membership is corner-hood, which overlapping polygons obscure);
-        # click pins the selection for touch devices
-        "document.querySelectorAll('.lofig').forEach(svg=>{"
-        "const dots={};"
-        "svg.querySelectorAll('[data-s]').forEach(d=>{"
-        "(dots[d.dataset.s]=dots[d.dataset.s]||[]).push(d);});"
-        "let pin=null;"
-        "const clear=()=>{svg.classList.remove('lo-hover');"
-        "svg.querySelectorAll('.lo-cur,.lo-mem').forEach("
-        "e=>e.classList.remove('lo-cur','lo-mem'));};"
-        "const show=el=>{clear();svg.classList.add('lo-hover');"
-        "el.classList.add('lo-cur');"
-        "el.dataset.sites.split(' ').forEach(s=>"
-        "(dots[s]||[]).forEach(d=>d.classList.add('lo-mem')));};"
-        "svg.querySelectorAll('.lo-chk').forEach(el=>{"
-        "el.addEventListener('mouseenter',()=>{if(!pin)show(el);});"
-        "el.addEventListener('mouseleave',()=>{if(!pin)clear();});"
-        # click cycles through ALL checks under the cursor (topmost
-        # first), so a polygon buried under later-drawn ones is still
-        # reachable; click empty space to release
-        "el.addEventListener('click',e=>{e.stopPropagation();"
-        "const stack=document.elementsFromPoint(e.clientX,e.clientY)"
-        ".filter(x=>x.classList&&x.classList.contains('lo-chk')"
-        "&&svg.contains(x));"
-        "if(!stack.length)return;"
-        "const i=pin?stack.indexOf(pin):-1;"
-        "pin=stack[(i+1)%stack.length];show(pin);});});"
-        "svg.addEventListener('click',()=>{if(pin){pin=null;clear();}});"
-        "});"
-        "</script>"
-    )
+    # shared by every detail page, so served once as docs/detail.js rather
+    # than inlined thousands of times (the docs/ size budget)
+    P.append('<script src="../detail.js"></script>')
     P.append("</div></body></html>")
     return "\n".join(P)
 
@@ -7007,6 +7034,8 @@ def build():
         f.write(FAVICON)
     with open(os.path.join(DOCS, "style.css"), "w", encoding="utf-8") as f:
         f.write(CSS)
+    with open(os.path.join(DOCS, "detail.js"), "w", encoding="utf-8") as f:
+        f.write(DETAIL_JS)
     with open(os.path.join(DOCS, "references.html"), "w", encoding="utf-8") as f:
         f.write(references_page(all_entries))
     with open(os.path.join(DOCS, "faq.html"), "w", encoding="utf-8") as f:
