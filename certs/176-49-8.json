@@ -1,38 +1,62 @@
 {
- "d": 8,
- "d_exact": false,
- "d_lower": 2,
  "name": "[[176,49,8]]",
+ "d": 8,
+ "d_exact": true,
+ "d_lower": 8,
+ "solver": "Exhaustive odd-check branching and independent equal-syndrome enumeration",
+ "encoding": "CSS support and stabilizer membership over GF(2), separately for X and Z.",
+ "symmetry": false,
  "sides": {
   "X": {
-   "exact": false,
+   "value": 8,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 8,
+   "witness": [
+    10,
+    27,
+    44,
+    101,
+    127,
+    129,
+    152,
+    166
+   ],
    "ladder": [
     {
-     "W": 1,
+     "W": 7,
      "status": "UNSAT"
     }
    ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 8
+   "note": "No nontrivial logical of weight one through seven. Odd-check branching excluded through weight seven. Equal-syndrome half-support enumeration excluded through weight seven. Original weight-eight witness checked."
   },
   "Z": {
-   "exact": false,
+   "value": 8,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 8,
+   "witness": [
+    43,
+    73,
+    96,
+    115,
+    142,
+    143,
+    162,
+    166
+   ],
    "ladder": [
     {
-     "W": 1,
+     "W": 7,
      "status": "UNSAT"
     }
    ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 8
+   "note": "No nontrivial logical of weight one through seven. Odd-check branching excluded through weight seven. Equal-syndrome half-support enumeration excluded through weight seven. Original weight-eight witness checked."
   }
  },
- "solver": "linear algebra (weight-one logical check)",
  "verification": {
-  "checks_sha256": "8832829d8fc8ec88ddc5760146c5ae3b96c3f803e3897103a0c2ea6f13a598da",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  "checks_sha256": "8832829d8fc8ec88ddc5760146c5ae3b96c3f803e3897103a0c2ea6f13a598da",
+  "note": "Odd-check branching excluded through weight seven on X and weight seven on Z. Equal-syndrome half-support enumeration excluded through weight seven on X and weight seven on Z. The original X weight-eight and Z weight-eight logical witnesses attain the side bounds."
  }
 }

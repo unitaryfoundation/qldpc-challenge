@@ -1,38 +1,60 @@
 {
- "d": 7,
- "d_exact": false,
- "d_lower": 2,
  "name": "[[95,23,7]]",
+ "d": 7,
+ "d_exact": true,
+ "d_lower": 7,
+ "solver": "Exhaustive odd-check branching and independent equal-syndrome enumeration",
+ "encoding": "CSS support and stabilizer membership over GF(2), separately for X and Z.",
+ "symmetry": false,
  "sides": {
   "X": {
-   "exact": false,
+   "value": 7,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 7,
+   "witness": [
+    29,
+    59,
+    69,
+    74,
+    76,
+    91,
+    92
+   ],
    "ladder": [
     {
-     "W": 1,
+     "W": 6,
      "status": "UNSAT"
     }
    ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 7
+   "note": "No nontrivial logical of weight one through six. Odd-check branching excluded through weight six. Equal-syndrome half-support enumeration excluded through weight six. Original weight-seven witness checked."
   },
   "Z": {
-   "exact": false,
+   "value": 7,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 7,
+   "witness": [
+    1,
+    16,
+    26,
+    40,
+    44,
+    48,
+    52
+   ],
    "ladder": [
     {
-     "W": 1,
+     "W": 6,
      "status": "UNSAT"
     }
    ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 7
+   "note": "No nontrivial logical of weight one through six. Odd-check branching excluded through weight six. Equal-syndrome half-support enumeration excluded through weight six. Original weight-seven witness checked."
   }
  },
- "solver": "linear algebra (weight-one logical check)",
  "verification": {
-  "checks_sha256": "381c2ac7d09f005536000ef2199673a5308edd034390f35dde116d8e3e9ca1e7",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  "checks_sha256": "381c2ac7d09f005536000ef2199673a5308edd034390f35dde116d8e3e9ca1e7",
+  "note": "Odd-check branching excluded through weight six on X and weight six on Z. Equal-syndrome half-support enumeration excluded through weight six on X and weight six on Z. The original X weight-seven and Z weight-seven logical witnesses attain the side bounds."
  }
 }
