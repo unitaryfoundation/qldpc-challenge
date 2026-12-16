@@ -24,7 +24,8 @@
         "0.4",
         "0.5",
         "0.6",
-        "0.7"
+        "0.7",
+        "0.8"
       ]
     },
     "name": {
@@ -452,30 +453,10 @@
           }
         },
         "logicals": {
-          "type": "object",
-          "description": "a symplectic logical basis for the transversal-gate claims in `gates` (issue #1850): k X-type and k Z-type logical representatives, given as sparse supports, with X_i and Z_j anticommuting exactly when i = j. The gate claims name these operators as X0..X{k-1} and Z0..Z{k-1}. Verified: each X_i lies in ker(H_Z), each Z_i in ker(H_X), and the pairing matrix is the identity over GF(2), which also makes the basis independent modulo the stabilizers.",
-          "required": [
-            "X",
-            "Z"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "X": {
-              "$ref": "#/$defs/operatorList"
-            },
-            "Z": {
-              "$ref": "#/$defs/operatorList"
-            }
-          }
+          "$ref": "#/$defs/transversalLogicals"
         },
         "gates": {
-          "type": "array",
-          "description": "claimed transversal logical gates (issue #1850, stage 1). Each is a qubit permutation, optionally with one single-qubit Clifford applied uniformly to every qubit (H or S), or a block-to-block CX between two copies of the code, together with the claimed action on the logical operators of `logicals`. The verifier checks over GF(2) that the gate maps every stabilizer generator into the stabilizer group (for S also that every X-check has weight 0 mod 4, the phase condition the GF(2) image cannot see) and that the induced action on each logical generator equals the claim up to stabilizers. Witness-backed and penalty-only: a verified gate is listed on the code page and never ranks; a wrong claim fails verification.",
-          "minItems": 1,
-          "maxItems": 64,
-          "items": {
-            "$ref": "#/$defs/transversalGate"
-          }
+          "$ref": "#/$defs/transversalGateClaims"
         }
       },
       "dependentRequired": {
@@ -483,6 +464,10 @@
           "logicals"
         ]
       }
+    },
+    "transversal_gates": {
+      "$ref": "#/$defs/transversalGateBlock",
+      "description": "optional top-level verified transversal-gate claims (issue #1850; requires schema_version 0.8): the same `logicals` and `gates` facts as the legacy in-circuit `circuit.logicals` / `circuit.gates` fields, independent of the circuit tier so a CSS entry without committed memory circuits can still declare them. An entry uses this block or the in-circuit fields, not both."
     },
     "locality": {
       "type": "object",
@@ -731,7 +716,7 @@
     },
     "architecture": {
       "type": "object",
-      "description": "optional Tier C metadata for the Beat the Surface Code campaign (issues #4601 and #4674): what fault-tolerant computation on this code costs beyond the transversal gates of circuit.gates. Up to three parts, at least one present: gadgets (surgery, switching, teleportation, or gauge-fixing protocols acting on blocks of this code, each with its fault distance and resources), magic_states (the factory or injection protocol that supplies non-Clifford states), and algorithm_estimate (the physical qubits, factories, and runtime of one workload on this code and on the surface-code baseline at the same logical count). The block builds on the benchmark block of the same entry, whose hardware track, noise model, decoder, and surface-code baseline it inherits, so an entry carries architecture only together with benchmark. Non-scoring: no track or ranking reads it. The schema holds the vocabulary and ranges; the verifier checks the block against the entry and the board (no gadget claims a fault distance above d, a gadget on b blocks counts at least b n data qubits, a partner code is on the board, the blocks of each side of the estimate encode the logical qubits they hold, the physical counts cover the data qubits of those blocks, the factories fit in the candidate's qubits, and a distillation protocol lowers the error rate) and records the reading in computed.architecture. Requires schema_version 0.7.",
+      "description": "optional Tier C metadata for the Beat the Surface Code campaign (issues #4601 and #4674): what fault-tolerant computation on this code costs beyond the transversal gates of transversal_gates.gates (or legacy circuit.gates). Up to three parts, at least one present: gadgets (surgery, switching, teleportation, or gauge-fixing protocols acting on blocks of this code, each with its fault distance and resources), magic_states (the factory or injection protocol that supplies non-Clifford states), and algorithm_estimate (the physical qubits, factories, and runtime of one workload on this code and on the surface-code baseline at the same logical count). The block builds on the benchmark block of the same entry, whose hardware track, noise model, decoder, and surface-code baseline it inherits, so an entry carries architecture only together with benchmark. Non-scoring: no track or ranking reads it. The schema holds the vocabulary and ranges; the verifier checks the block against the entry and the board (no gadget claims a fault distance above d, a gadget on b blocks counts at least b n data qubits, a partner code is on the board, the blocks of each side of the estimate encode the logical qubits they hold, the physical counts cover the data qubits of those blocks, the factories fit in the candidate's qubits, and a distillation protocol lowers the error rate) and records the reading in computed.architecture. Requires schema_version 0.7.",
       "required": [
         "status",
         "method"
@@ -1012,7 +997,8 @@
               "0.4",
               "0.5",
               "0.6",
-              "0.7"
+              "0.7",
+              "0.8"
             ]
           }
         }
@@ -1041,7 +1027,8 @@
               "0.4",
               "0.5",
               "0.6",
-              "0.7"
+              "0.7",
+              "0.8"
             ]
           }
         }
@@ -1063,7 +1050,8 @@
               "0.4",
               "0.5",
               "0.6",
-              "0.7"
+              "0.7",
+              "0.8"
             ]
           }
         }
@@ -1091,7 +1079,8 @@
               "0.4",
               "0.5",
               "0.6",
-              "0.7"
+              "0.7",
+              "0.8"
             ]
           }
         }
@@ -1119,7 +1108,8 @@
               "0.4",
               "0.5",
               "0.6",
-              "0.7"
+              "0.7",
+              "0.8"
             ]
           }
         }
@@ -1177,7 +1167,8 @@
               "0.4",
               "0.5",
               "0.6",
-              "0.7"
+              "0.7",
+              "0.8"
             ]
           },
           "checks": {
@@ -1233,6 +1224,22 @@
                 }
               ]
             }
+          },
+          "transversal_gates": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "logicals"
+                  ]
+                },
+                {
+                  "required": [
+                    "gates"
+                  ]
+                }
+              ]
+            }
           }
         }
       }
@@ -1249,7 +1256,8 @@
           "schema_version": {
             "enum": [
               "0.6",
-              "0.7"
+              "0.7",
+              "0.8"
             ]
           }
         }
@@ -1269,8 +1277,58 @@
         "properties": {
           "schema_version": {
             "enum": [
-              "0.7"
+              "0.7",
+              "0.8"
             ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "the top-level transversal_gates block (a 0.8 feature, issue #1850) carries verified gate claims without requiring a circuit tier; it is CSS-only and requires schema_version 0.8",
+      "if": {
+        "required": [
+          "transversal_gates"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schema_version": {
+            "enum": [
+              "0.8"
+            ]
+          },
+          "code_type": {
+            "const": "CSS"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "an entry carries gate claims in one place: top-level transversal_gates (schema 0.8) or the legacy in-circuit circuit.logicals / circuit.gates fields, not both",
+      "if": {
+        "required": [
+          "transversal_gates",
+          "circuit"
+        ]
+      },
+      "then": {
+        "properties": {
+          "circuit": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "gates"
+                  ]
+                },
+                {
+                  "required": [
+                    "logicals"
+                  ]
+                }
+              ]
+            }
           }
         }
       }
@@ -1963,6 +2021,49 @@
         "notes": {
           "type": "string",
           "maxLength": 400
+        }
+      }
+    },
+    "transversalLogicals": {
+      "type": "object",
+      "description": "a symplectic logical basis for the transversal-gate claims in `gates` (issue #1850): k X-type and k Z-type logical representatives, given as sparse supports, with X_i and Z_j anticommuting exactly when i = j. The gate claims name these operators as X0..X{k-1} and Z0..Z{k-1}. Verified: each X_i lies in ker(H_Z), each Z_i in ker(H_X), and the pairing matrix is the identity over GF(2), which also makes the basis independent modulo the stabilizers.",
+      "required": [
+        "X",
+        "Z"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "X": {
+          "$ref": "#/$defs/operatorList"
+        },
+        "Z": {
+          "$ref": "#/$defs/operatorList"
+        }
+      }
+    },
+    "transversalGateClaims": {
+      "type": "array",
+      "description": "claimed transversal logical gates (issue #1850, stage 1). Each is a qubit permutation, optionally with one single-qubit Clifford applied uniformly to every qubit (H or S), or a block-to-block CX between two copies of the code, together with the claimed action on the logical operators of `logicals`. The verifier checks over GF(2) that the gate maps every stabilizer generator into the stabilizer group (for S also that every X-check has weight 0 mod 4, the phase condition the GF(2) image cannot see) and that the induced action on each logical generator equals the claim up to stabilizers. Witness-backed and penalty-only: a verified gate is listed on the code page and never ranks; a wrong claim fails verification.",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/transversalGate"
+      }
+    },
+    "transversalGateBlock": {
+      "type": "object",
+      "description": "verified transversal logical gates (issue #1850; schema 0.8 top-level form): a symplectic logical basis in `logicals` and the claimed transversal gates in `gates`, with the same fields and GF(2) verification as the in-circuit `circuit.logicals` / `circuit.gates` form. This top-level block lets an entry carry verified gate facts without a committed memory circuit tier. CSS-only; witness-backed and penalty-only: a verified gate is listed on the code page and never ranks, and a wrong claim fails verification.",
+      "required": [
+        "logicals",
+        "gates"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "logicals": {
+          "$ref": "#/$defs/transversalLogicals"
+        },
+        "gates": {
+          "$ref": "#/$defs/transversalGateClaims"
         }
       }
     }
