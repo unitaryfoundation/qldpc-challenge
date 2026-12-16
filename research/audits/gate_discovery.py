@@ -43,7 +43,6 @@ for _p in ("verify", "research"):
 
 import copy  # noqa: E402
 
-import gate_backfill as gb  # noqa: E402
 import gate_changed  # noqa: E402
 import qldpc_verify as qv  # noqa: E402
 import transversal_gates as tg  # noqa: E402
@@ -59,7 +58,7 @@ def _incidence(doc):
 
 
 def _check_image_ok(HX, HZ, perm):
-    """Does qubit permutation `perm` (image of each qubit) preserve both check sets?"""
+    """Return whether qubit permutation `perm` (image of each qubit) preserves both check sets."""
     for rows in (HX, HZ):
         target = set(rows)
         for r in rows:
@@ -171,7 +170,7 @@ def permutation_candidates(doc, max_nodes=200000, max_seconds=20.0, max_candidat
     perm = [-1] * n
 
     def image_ok(q, img):
-        """Could perm[q] = img, given the images fixed so far?"""
+        """Return whether perm[q] = img is consistent with the images fixed so far."""
         for rows, sets, ids in ((xrows, xsets, qx[q]), (zrows, zsets, qz[q])):
             for ri in ids:
                 r = sets[ri]
@@ -231,8 +230,11 @@ def permutation_candidates(doc, max_nodes=200000, max_seconds=20.0, max_candidat
 
 
 def _s_support_candidates(HX, HZ, n):
-    """Supports worth trying for a `match` claim: whole X-check rows, their
-    complements, unions of two rows, and the empty support (pairs only)."""
+    """Return supports worth trying for a `match` claim.
+
+    Whole X-check rows, their complements, unions of two rows, and the empty
+    support (pairs only).
+    """
     rows = [set(r) for r in HX]
     cands = [set()]
     cands.extend(rows)
@@ -250,11 +252,14 @@ def _s_support_candidates(HX, HZ, n):
 
 
 def _pair_candidates(HX, HZ, n, limit=64):
-    """Matchings to try: from the qubit graph (two qubits sharing a Z-check),
-    a greedy maximal matching plus the empty matching."""
+    """Return matchings to try.
+
+    Built from the qubit graph (two qubits sharing a Z-check): a greedy maximal
+    matching plus the empty matching, and single pairs.
+    """
     adj = {q: set() for q in range(n)}
-    for r in HZ:
-        r = sorted(r)
+    for row in HZ:
+        r = sorted(row)
         for i in range(len(r)):
             for j in range(i + 1, len(r)):
                 adj[r[i]].add(r[j])
@@ -279,7 +284,7 @@ def _pair_candidates(HX, HZ, n, limit=64):
 
 
 def _verify_claim(doc, claim):
-    """True iff the trusted verifier accepts this single gate claim (basis-free)."""
+    """Return whether the trusted verifier accepts this single gate claim (basis-free)."""
     trial = copy.deepcopy(doc)
     trial.pop("transversal_gates", None)
     if isinstance(trial.get("circuit"), dict):
@@ -297,12 +302,14 @@ def _verify_claim(doc, claim):
 
 
 def find_match(doc, max_seconds=25.0):
-    """A nontrivial `match` claim (clifford, support, pairs), or None."""
+    """Return a nontrivial `match` claim (clifford, support, pairs), or None."""
     HX, HZ, n = _incidence(doc)
     if n > 256:
         return None
     started = time.time()
-    shapes = [(c, s, p) for c in ("S", "SHS") for s in _s_support_candidates(HX, HZ, n) for p in _pair_candidates(HX, HZ, n)]
+    shapes = [
+        (c, s, p) for c in ("S", "SHS") for s in _s_support_candidates(HX, HZ, n) for p in _pair_candidates(HX, HZ, n)
+    ]
     for clifford, support, pairs in shapes:
         if time.time() - started > max_seconds:
             return None
@@ -339,7 +346,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("slugs", nargs="*", help="entries to search")
     ap.add_argument("--records", action="store_true", help="search the board's cell records with a circuit tier")
-    ap.add_argument("--include-circuitless", action="store_true", help="with --records, also entries without a circuit tier")
+    ap.add_argument(
+        "--include-circuitless", action="store_true", help="with --records, also entries without a circuit tier"
+    )
     ap.add_argument("--kind", action="append", choices=["permutation", "match"], default=None)
     ap.add_argument("--limit", type=int, default=None, help="stop after this many entries")
     ap.add_argument("--max-seconds", type=float, default=25.0)
