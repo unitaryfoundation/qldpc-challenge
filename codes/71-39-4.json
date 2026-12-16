@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "priced-calculus-71-39-4",
  "code_type": "CSS",
  "n": 71,
@@ -191,7 +191,9 @@
    ],
    "date": "2026-12-09",
    "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
-  },
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [1, 2, 4, 5, 6, 7, 12, 13, 15, 17, 19, 21, 22, 24, 26, 27, 34, 37, 38, 39, 40, 42, 43, 47, 48, 50, 55],
