@@ -1,0 +1,94 @@
+{
+ "schema_version": "0.2",
+ "name": "[[60,32,4]]",
+ "code_type": "CSS",
+ "n": 60,
+ "k": 32,
+ "checks": {
+  "X": [
+   [0, 6, 12, 18, 24, 33, 39, 45, 51, 57],
+   [1, 7, 13, 19, 25, 34, 40, 46, 52, 58],
+   [2, 8, 14, 20, 26, 35, 41, 47, 53, 59],
+   [3, 9, 15, 21, 27, 30, 36, 42, 48, 54],
+   [4, 10, 16, 22, 28, 31, 37, 43, 49, 55],
+   [5, 11, 17, 23, 29, 32, 38, 44, 50, 56],
+   [0, 1, 2, 3, 4, 5, 36, 37, 38, 39, 40, 41],
+   [6, 7, 8, 9, 10, 11, 48, 49, 50, 51, 52, 53],
+   [12, 13, 14, 15, 16, 17, 30, 31, 32, 33, 34, 35],
+   [18, 19, 20, 21, 22, 23, 54, 55, 56, 57, 58, 59],
+   [24, 25, 26, 27, 28, 29, 42, 43, 44, 45, 46, 47],
+   [0, 1, 2, 3, 4, 5, 30, 31, 32, 33, 34, 35],
+   [6, 7, 8, 9, 10, 11, 36, 37, 38, 39, 40, 41],
+   [12, 13, 14, 15, 16, 17, 42, 43, 44, 45, 46, 47],
+   [18, 19, 20, 21, 22, 23, 48, 49, 50, 51, 52, 53],
+   [24, 25, 26, 27, 28, 29, 54, 55, 56, 57, 58, 59]
+  ],
+  "Z": [
+   [0, 6, 12, 18, 24, 33, 39, 45, 51, 57],
+   [1, 7, 13, 19, 25, 34, 40, 46, 52, 58],
+   [2, 8, 14, 20, 26, 35, 41, 47, 53, 59],
+   [3, 9, 15, 21, 27, 30, 36, 42, 48, 54],
+   [4, 10, 16, 22, 28, 31, 37, 43, 49, 55],
+   [5, 11, 17, 23, 29, 32, 38, 44, 50, 56],
+   [0, 1, 2, 3, 4, 5, 36, 37, 38, 39, 40, 41],
+   [6, 7, 8, 9, 10, 11, 48, 49, 50, 51, 52, 53],
+   [12, 13, 14, 15, 16, 17, 30, 31, 32, 33, 34, 35],
+   [18, 19, 20, 21, 22, 23, 54, 55, 56, 57, 58, 59],
+   [24, 25, 26, 27, 28, 29, 42, 43, 44, 45, 46, 47],
+   [0, 1, 2, 3, 4, 5, 30, 31, 32, 33, 34, 35],
+   [6, 7, 8, 9, 10, 11, 36, 37, 38, 39, 40, 41],
+   [12, 13, 14, 15, 16, 17, 42, 43, 44, 45, 46, 47],
+   [18, 19, 20, 21, 22, 23, 48, 49, 50, 51, 52, 53],
+   [24, 25, 26, 27, 28, 29, 54, 55, 56, 57, 58, 59]
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "X": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [6, 10, 55, 57],
+   "witness_provenance": {
+    "date": "2026-12-16",
+    "found_at_samples": 200000,
+    "found_by": [
+     "@MathysRennela"
+    ],
+    "seeds": [3],
+    "survived_samples": 2000000,
+    "tool": "gf2_fast"
+   }
+  },
+  "Z": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [6, 10, 55, 57],
+   "witness_provenance": {
+    "date": "2026-12-16",
+    "found_at_samples": 200000,
+    "found_by": [
+     "@MathysRennela"
+    ],
+    "seeds": [3],
+    "survived_samples": 2000000,
+    "tool": "gf2_fast"
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@MathysRennela"
+  ],
+  "construction": "hyperbolic color code of arXiv:2610.03682 (L=1 family): finite quotient |G|=60 of the triangle group of corner-rotation orders (5,6,6), a smooth (torsion-free) normal subgroup #4 of index 60 from the LINS 0.9 LowIndexNormalSubs enumeration of <a,b,c | a^2,b^2,c^2,(ab)^5,(bc)^6,(ca)^6>. Tiles are the 60 group elements; stabilizers are the vertex orbits under alternating side reflections (X and Z both on every vertex), max check weight 12, so H_X = H_Z. k=32 recomputed over GF(2).",
+  "origin": "submission",
+  "date": "2026-12-16",
+  "model": "DeepSeek V4.1 Flash 1214",
+  "harness": "OpenCode agent harness",
+  "notes": "Finite quotient enumerated with GAP 4.15.1 + LINS 0.9. The paper's Table S10 lists this parameter set in the L=1 family. Distance is a witness-backed upper bound; screened with the gf2_fast RIS backend.",
+  "references": [
+   "arXiv:2610.03682"
+  ],
+  "novelty": "known_parameters"
+ },
+ "family": "topological"
+}
