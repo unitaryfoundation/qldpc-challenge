@@ -126,3 +126,33 @@ def test_the_codes_caps_stop_the_gate_backfills_and_clear_ordinary_growth():
     """
     assert 54_273 < C.MAX_CODES_GROWTH_BYTES < 285_186
     assert 294_801 < C.MAX_CODES_ENTRY_BYTES < 929_292
+
+
+def test_a_rename_that_grows_an_entry_is_held_to_the_entry_cap(tmp_path, capsys):
+    """Rename detection would report R and skip every cap; --no-renames makes it an add."""
+    repo = _repo(tmp_path)
+    (repo / "codes").mkdir()
+    (repo / "codes" / "old.json").write_text("a\n" * 2000)
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "x")
+    _git(repo, "branch", "-f", "base")
+    _git(repo, "mv", "codes/old.json", "codes/new.json")
+    (repo / "codes" / "new.json").write_text("a\n" * 3000)
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "mv")
+    assert C.main(_caps(repo)) == 1
+    assert "codes/new.json: 6,000 bytes, over the 5,000-byte cap" in capsys.readouterr().out
+
+
+def test_the_entry_cap_scales_with_the_entry_n(tmp_path):
+    small = tmp_path / "small.json"
+    small.write_text('{"n": 100}')
+    big = tmp_path / "big.json"
+    big.write_text('{"n": 2000}')
+    junk = tmp_path / "junk.json"
+    junk.write_text("not json")
+    assert C.entry_cap(str(small), 524_288) == 524_288
+    assert C.entry_cap(str(big), 524_288) == 2000 * C.CODES_BYTES_PER_QUBIT
+    assert C.entry_cap(str(junk), 524_288) == 524_288
+    # the densest large entry without gate claims (682-182-50, 432 B/qubit) clears it
+    assert 432 < C.CODES_BYTES_PER_QUBIT
