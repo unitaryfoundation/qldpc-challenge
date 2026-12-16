@@ -133,7 +133,10 @@
   "origin": "submission",
   "date": "2026-12-16",
   "model": "DeepSeek V4.1 Flash 1214",
-  "harness": "OpenCode agent harness"
+  "harness": "OpenCode agent harness",
+  "references": [
+   "arXiv:2612.17450v1"
+  ]
  },
  "family": "generalized-bicycle"
 }
