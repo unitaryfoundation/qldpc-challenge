@@ -354,8 +354,10 @@ def compute_claims(doc, gates=GATE_TYPES, *, basis_free=False):
         else:
             action = None if basis_free else _cx_action(k)
         if basis_free:
-            # the verifier checks non-triviality itself for a basis-free claim
-            new_gates.append({"gate": gate, "name": GATE_NAMES[gate]})
+            # the verifier checks non-triviality itself for a basis-free claim;
+            # no name, since the claim does not say which logical operation the
+            # gate implements (H on a k > 1 code is generally not logical H)
+            new_gates.append({"gate": gate})
             added.append(gate)
             continue
         if not action:

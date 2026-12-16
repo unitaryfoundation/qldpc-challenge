@@ -174,7 +174,7 @@ def test_an_explicit_claim_over_the_budget_is_refused_or_made_basis_free(tmp_pat
         assert rec["growth"] < 2_000
         out = json.loads(path.read_text(encoding="utf-8"))
         assert "logicals" not in out["transversal_gates"]
-        assert all("logical_action" not in g for g in out["transversal_gates"]["gates"])
+        assert all("logical_action" not in g and "name" not in g for g in out["transversal_gates"]["gates"])
     else:
         assert rec["status"] == "too_large", rec
         assert "budget" in rec["detail"]
