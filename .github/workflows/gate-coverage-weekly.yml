@@ -1,0 +1,54 @@
+name: gate-coverage-weekly
+
+# Read-only coverage check for the verified transversal-gate tier (#11597):
+# research/audits/gate_coverage.py lists the board-advancing CSS records with
+# a circuit tier that miss a verifiable H or S claim. A gap fails this run,
+# which is the signal; nothing is committed and no other workflow waits on it.
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: gate-coverage-weekly
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
+      - name: audit gate coverage
+        run: |
+          set -o pipefail
+          status=0
+          uv run --frozen --extra research python research/audits/gate_coverage.py \
+            --check --json gate-coverage.json | tee gate-coverage.txt || status=$?
+          {
+            echo "### Transversal-gate coverage"
+            echo
+            echo '```'
+            cat gate-coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: upload the coverage record
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gate-coverage
+          path: gate-coverage.json
+          if-no-files-found: ignore
+          retention-days: 30
