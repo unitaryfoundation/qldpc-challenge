@@ -45,8 +45,8 @@ def test_a_verified_gate_gets_a_chip_search_terms_and_a_tab(tmp_path):
     build = _build(tmp_path, {"7-1-3": steane, "72-6-6": plain})
     with open(os.path.join(build.DOCS, "index.html")) as f:
         index = f.read()
-    # one row carries the chip; its search terms hold the filter tokens
-    assert index.count('class="tchip gate"') == 1
+    # one row carries the chips (H, S, CX on 7-1-3); its search terms hold the filter tokens
+    assert index.count('class="tchip gate"') == 3
     assert 'href="?q=gate-h"' in index
     assert "logical Hadamard" in index
     assert "with-gates gate-h" in index
@@ -55,7 +55,7 @@ def test_a_verified_gate_gets_a_chip_search_terms_and_a_tab(tmp_path):
     with open(os.path.join(build.DOCS, "codes", build.INDEX_MANIFEST)) as f:
         manifest = json.load(f)
     by_id = {row["id"]: row for row in manifest["codes"]}
-    assert by_id["7-1-3"]["gates"] == ["H"]
+    assert by_id["7-1-3"]["gates"] == ["H", "S", "CX"]
     assert by_id["72-6-6"]["gates"] == []
 
 
