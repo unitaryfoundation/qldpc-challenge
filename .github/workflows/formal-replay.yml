@@ -14,6 +14,12 @@ permissions:
 # therefore also says how many Lean releases it is behind the current one,
 # and two or more is marked stale. Only the pinned replay fails the run;
 # re-pinning is a maintainer decision.
+#
+# The report job turns the replay results into a comment on #2996. A
+# certificate's repository, commit, theorem, toolchain and mathlib are in
+# that table, and a certificate is data under certs/ whose strings nothing
+# constrains, so each of those fields is printed in a code span, where none
+# of it can render as markup, a mention or a link.
 on:
   pull_request:
     paths:
@@ -107,7 +113,15 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq git-lfs >/dev/null
           git lfs install --skip-repo
-          curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /tmp
+          # elan-init runs in this job, so the release is pinned by version and
+          # by the sha256 of the tarball rather than taken from "latest". A bump
+          # changes this file, and with it the workflow's pin.
+          ELAN_VERSION=v4.5.0
+          ELAN_SHA256=797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+          curl -sSfL -o /tmp/elan.tar.gz \
+            "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${ELAN_SHA256}  /tmp/elan.tar.gz" | sha256sum --check --strict -
+          tar xzf /tmp/elan.tar.gz -C /tmp
           /tmp/elan-init -y --default-toolchain none >/dev/null
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       # A Coq recipe calls coqc. Coq 8.20.1 is the version the Coq certificates
@@ -227,11 +241,19 @@ jobs:
             python3 - <<'EOF'
           import json, os, re
           STALE_RELEASES = 2   # this many Lean releases behind the current one is stale
+          def cell(v):
+              # A certificate's slug, repository, commit, theorem, toolchain and
+              # mathlib are data under certs/, and this table is posted to an
+              # issue. Each is printed in a code span, where GitHub renders
+              # nothing as markup, a mention or a link; a backtick would end the
+              # span and a pipe would end the cell.
+              s = re.sub(r"[\x00-\x1f\x7f`|]", "", str(v if v is not None else ""))
+              return "`" + (s.strip() or "?") + "`"
           def status(r):
-              s = r["status"] + (f" ({r['detail']})" if r.get("detail") else "")
+              s = r["status"] + (f" ({cell(r['detail'])})" if r.get("detail") else "")
               return "ok" if r["status"] == "ok" else "**" + s + "**"
           def dated(name, date, age):
-              return "?" if not name else name + (f" ({date}, {age} d old)" if date else "")
+              return "?" if not name else cell(name) + (f" ({date}, {age} d old)" if date else "")
           def release(tag):
               # leanprover/lean4:v4.30.0-rc2 -> (4, 30); a release candidate counts as the release it precedes
               m = re.search(r"v(\d+)\.(\d+)", tag or "")
@@ -243,7 +265,7 @@ jobs:
               behind = cur[1] - have[1]
               if behind <= 0:
                   return "current", False
-              word = f"{behind} release{'s' if behind != 1 else ''} behind {latest}"
+              word = f"{behind} release{'s' if behind != 1 else ''} behind {cell(latest)}"
               return (word + ", stale", True) if behind >= STALE_RELEASES else (word, False)
           head = {}
           if os.path.exists("formal-replay-head.json"):
@@ -261,10 +283,10 @@ jobs:
               else:
                   hcur, hstale = currency(h.get("toolchain"), h.get("latest_toolchain") or latest)
                   stale_head += hstale
-                  hcol = (f"{status(h)} at {str(h.get('commit'))[:12]} in {h['seconds']} s, toolchain "
+                  hcol = (f"{status(h)} at {cell(str(h.get('commit'))[:12])} in {h['seconds']} s, toolchain "
                           f"{dated(h.get('toolchain'), h.get('toolchain_date'), h.get('toolchain_age_days'))}; {hcur}, "
                           f"mathlib {dated(h.get('mathlib'), h.get('mathlib_date'), h.get('mathlib_age_days'))}")
-              print(f"| `{r['slug']}` | {status(r)} | {r['seconds']} | {r.get('repo')} @ {str(r.get('commit'))[:12]} | {r.get('theorem')} | {tc} | {dated(r.get('mathlib'), r.get('mathlib_date'), r.get('mathlib_age_days'))} | {hcol} |")
+              print(f"| {cell(r['slug'])} | {status(r)} | {r['seconds']} | {cell(r.get('repo'))} @ {cell(str(r.get('commit'))[:12])} | {cell(r.get('theorem'))} | {tc} | {dated(r.get('mathlib'), r.get('mathlib_date'), r.get('mathlib_age_days'))} | {hcol} |")
           print()
           if stale_pinned or stale_head:
               print(f"Stale toolchains: {stale_pinned} of {len(rows)} recorded recipe(s) and {stale_head} of {len(head)} head build(s) are {STALE_RELEASES} or more Lean releases behind the current release. Green there means the proof builds on a frozen snapshot, not on current Lean; moving the toolchain is upstream's upkeep, and this line is where the lag shows.")
