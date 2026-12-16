@@ -39,8 +39,14 @@ def _git(cwd, *args):
 
 
 @pytest.fixture
-def repo(tmp_path):
-    """A local repository with one commit holding `marker` and a lean-toolchain."""
+def repo(tmp_path, monkeypatch):
+    """A local repository with one commit holding `marker` and a lean-toolchain`.
+
+    The certificate names github.com/test/upstream, which the fixture adds to
+    verify/formal_repos.py's list, and the clone is pointed at this local
+    repository instead of GitHub. A recipe whose repository is not on the
+    list is refused before anything is cloned; that is the test below.
+    """
     r = tmp_path / "upstream"
     r.mkdir()
     _git(r, "init", "-q")
@@ -49,10 +55,12 @@ def repo(tmp_path):
     _git(r, "add", "-A")
     _git(r, "commit", "-q", "-m", "one")
     sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=r, check=True, capture_output=True, text=True).stdout.strip()
+    monkeypatch.setattr(rf.formal_repos, "FORMAL_REPOS", ("test/upstream",))
+    monkeypatch.setattr(rf, "_replay_url", lambda recorded: f"file://{r}")
     return r, sha
 
 
-def _cert(repo_path, sha, build, toolchain="leanprover/lean4:v9.9.9"):
+def _cert(repo_path, sha, build, toolchain="leanprover/lean4:v9.9.9", recorded="github.com/test/upstream"):
     return {
         "d": 6,
         "d_exact": True,
@@ -60,7 +68,7 @@ def _cert(repo_path, sha, build, toolchain="leanprover/lean4:v9.9.9"):
             "level": "formal",
             "checker": "test",
             "replay": {
-                "repo": f"file://{repo_path}",
+                "repo": recorded,
                 "commit": sha,
                 "build": build,
                 "theorem": "T",
@@ -108,6 +116,26 @@ def test_a_certificate_without_a_recipe_is_unreplayable():
     assert res["status"] == "unreplayable" and "lacks" in res["detail"]
 
 
+def test_a_repository_that_is_not_admitted_is_not_run(tmp_path):
+    """Refuse a recipe whose repository is not on verify/formal_repos.py's list.
+
+    The build is a shell command and the certificate is data (certs/), so a
+    recipe may only name an admitted repository. Any other is refused before
+    it clones anything.
+    """
+    cert = _cert(None, "a" * 40, "touch pwned", recorded="https://github.com/someone/else.git")
+    assert rf.recipe_problems(cert["verification"]) == [
+        "replay 'https://github.com/someone/else.git' is not a repository whose builds CI may run; "
+        "a formal certificate's build is a shell command, so a repository is admitted in "
+        "verify/formal_repos.py and not by a certificate"
+    ]
+    res = rf.replay("t", cert, timeout=60, workdir=str(tmp_path / "w"))
+    assert res["status"] == "unreplayable" and "verify/formal_repos.py" in res["detail"]
+    assert not (tmp_path / "w").exists(), "nothing was cloned, written or run"
+    for not_github in ("file:///tmp/upstream", "https://gitlab.com/someone/else", "/tmp/upstream"):
+        assert rf.recipe_problems(_cert(None, "a" * 40, "true", recorded=not_github)["verification"]), not_github
+
+
 @pytest.mark.board
 def test_only_formal_certificates_are_selected_and_the_real_one_is_replayable():
     certs = rf.formal_certs()
@@ -118,6 +146,10 @@ def test_only_formal_certificates_are_selected_and_the_real_one_is_replayable():
     assert "72-12-6" in certs
     r = certs["72-12-6"]["verification"]["replay"]
     assert r["repo"] == "github.com/vprusso/Lean-QEC" and r["build"].startswith("git lfs pull")
+    # every repository the board's formal certificates replay is on the list
+    assert {rf.formal_repos.repo_key(c["verification"]["replay"]["repo"]) for c in certs.values()} <= set(
+        rf.formal_repos.FORMAL_REPOS
+    )
 
 
 def test_cli_list_and_json(repo, tmp_path, capsys, monkeypatch):

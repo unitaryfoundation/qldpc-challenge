@@ -110,6 +110,7 @@ TRUSTED = (
     "verify/circuit_tools.py",
     "verify/circuit_verify.py",
     "verify/family_rules.py",
+    "verify/formal_repos.py",
     "verify/fixtures/72-6-6.json",
     "verify/gate_changed.py",
     "verify/gf2.py",

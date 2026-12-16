@@ -90,6 +90,10 @@ def _inside_tree(art):
     return os.path.isfile(full)
 
 
+# The list of repositories whose builds a formal certificate's recipe may
+# run in CI; it travels with this checker, never with the data tree.
+import formal_repos  # noqa: E402
+
 # checks_sha256 lives with the verifier (qldpc_verify), which binds a
 # certificate's lower bounds to an entry with it (issue #6812); re-exported
 # here for the site and the tests that import it from this module.
@@ -192,6 +196,14 @@ def evidence_problems(slug, cert):
                 f"entry hashes to {checks_sha256(doc)[:16]}); the "
                 "theorem is bound to some other matrix pair"
             )
+        # The recipe is run, not just read: replay_formal.py clones the
+        # recorded repository and runs `build` through a shell. Which
+        # repositories those may be is decided in verify/formal_repos.py, so
+        # a certificate alone cannot point CI at a repository of its own.
+        if isinstance(replay, dict) and replay.get("repo"):
+            admitted = formal_repos.problem(replay["repo"])
+            if admitted:
+                out.append(f"{slug}: level 'formal' replays a repository that is not admitted: {admitted}")
     return out
 
 

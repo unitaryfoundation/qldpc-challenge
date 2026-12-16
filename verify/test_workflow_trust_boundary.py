@@ -179,6 +179,7 @@ def test_privileged_scripts_are_pinned_critical_and_code_owned():
         "research/kit/qedist.py",
         "verify/check_certs.py",
         "verify/check_size_budget.py",
+        "verify/formal_repos.py",
         "verify/ler_replicate.py",
         "verify/ler_tracking_issue.py",
         "verify/replay_formal.py",

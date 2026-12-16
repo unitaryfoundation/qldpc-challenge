@@ -239,8 +239,10 @@ def test_this_tree_holds_codes():
 
 # -- the formal tier's binding (issue #2511) ---------------------------------
 
+# A repository verify/formal_repos.py admits: the recipe is run in CI, not
+# only read, so a well-formed recipe has to name one of them.
 FORMAL_REPLAY = {
-    "repo": "github.com/VerifiedQC/Lean-QEC",
+    "repo": "github.com/vprusso/Lean-QEC",
     "commit": "e0b90148694c",
     "theorem": "BB72_dist_6",
     "build": "lake exe cache get && lake build",
@@ -287,6 +289,41 @@ def test_a_formal_certificate_bound_to_another_code_is_refused():
 def test_a_formal_certificate_for_an_absent_entry_is_refused():
     probs = C.evidence_problems("999-1-1", _formal())
     assert probs and "not on the board" in probs[0]
+
+
+# -- the repositories a formal recipe may run (verify/formal_repos.py) ---------
+
+
+@pytest.mark.parametrize(
+    "recorded",
+    ["https://github.com/someone/else", "github.com/vprusso/Lean-QEC-2", "gitlab.com/vprusso/Lean-QEC", "/tmp/proof"],
+)
+def test_a_formal_recipe_naming_an_unadmitted_repository_is_refused(recorded):
+    """Refuse a formal recipe whose repository is not on the list.
+
+    `build` is a shell command that formal-replay runs from a clone of
+    `repo`, and a certificate is data under certs/. Which repositories those
+    may be is not the certificate's to decide.
+    """
+    probs = C.evidence_problems("72-12-6", _formal(replay={**FORMAL_REPLAY, "repo": recorded}))
+    assert len(probs) == 1 and "not admitted" in probs[0] and "verify/formal_repos.py" in probs[0]
+    assert recorded in probs[0]
+
+
+@pytest.mark.parametrize("recorded", ["https://github.com/vprusso/Lean-QEC.git", "git@github.com:vprusso/Lean-QEC"])
+def test_every_spelling_of_an_admitted_repository_passes(recorded):
+    assert C.evidence_problems("72-12-6", _formal(replay={**FORMAL_REPLAY, "repo": recorded})) == []
+
+
+def test_the_admitted_repositories_are_the_checkers_own_list(monkeypatch):
+    """Keep the list with the checker (verify/), never with the data tree.
+
+    A certificate is data, so it cannot carry its own admission: emptying the
+    checker's list refuses a recipe that otherwise passes.
+    """
+    monkeypatch.setattr(C.formal_repos, "FORMAL_REPOS", ())
+    probs = C.evidence_problems("72-12-6", _formal())
+    assert probs and "not admitted" in probs[0]
 
 
 # --- partial certificates: a proven lower bound below the claim (issue #4230) ----------------
