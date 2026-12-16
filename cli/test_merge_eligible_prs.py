@@ -242,6 +242,85 @@ def test_one_code_with_its_note_is_the_unit_of_auto_merge(monkeypatch):
     assert result.reasons == []
 
 
+def _evaluate_with_files(monkeypatch, files):
+    monkeypatch.setattr(merge_eligible_prs, "list_pr_files", lambda _repo, _number: files)
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "_read_code_document",
+        lambda _repo, _path, _sha: _code_document(),
+    )
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_check_runs",
+        lambda _repo, _sha: _successful_checks(),
+    )
+    return merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
+
+
+def test_a_pr_changing_a_critical_path_is_blocked(monkeypatch):
+    # A green verify check is not enough: a critical path needs a code owner's
+    # review, so auto-merge leaves it to a maintainer.
+    result = _evaluate_with_files(
+        monkeypatch,
+        [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "verify/qldpc_verify.py", "status": "modified"},
+        ],
+    )
+    assert not result.eligible
+    assert result.reasons == [
+        "changes verifier-critical path(s) verify/qldpc_verify.py; "
+        "auto-merge covers a code submission only, so a maintainer reviews this PR"
+    ]
+
+
+def test_a_pr_changing_a_path_outside_the_submission_surface_is_blocked(monkeypatch):
+    result = _evaluate_with_files(
+        monkeypatch,
+        [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "research/kit/search.py", "status": "modified"},
+        ],
+    )
+    assert not result.eligible
+    assert result.reasons == [
+        "changes path(s) outside the submission surface research/kit/search.py; "
+        "auto-merge covers a code submission only, so a maintainer reviews this PR"
+    ]
+
+
+def test_a_rename_from_a_critical_path_is_blocked(monkeypatch):
+    result = _evaluate_with_files(
+        monkeypatch,
+        [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "notes/moved.md", "previous_filename": "verify/check_certs.py", "status": "renamed"},
+        ],
+    )
+    assert not result.eligible
+    assert result.reasons == [
+        "changes verifier-critical path(s) verify/check_certs.py; "
+        "auto-merge covers a code submission only, so a maintainer reviews this PR"
+    ]
+
+
+def test_the_path_scope_covers_every_submission_surface_prefix():
+    files = [
+        {"filename": path}
+        for path in (
+            "codes/10-2-3.json",
+            "circuits/10-2-3/memory_x.stim",
+            "notes/10-2-3.md",
+            "fieldnotes/2026-12-16-note.md",
+            "repro/10-2-3.json",
+            "certs/10-2-3.json",
+        )
+    ]
+    assert merge_eligible_prs.out_of_scope_reason(files) is None
+    assert merge_eligible_prs.out_of_scope_reason([{"filename": "scripts/bulk_submit.sh"}]) is not None
+    assert merge_eligible_prs.out_of_scope_reason([{"filename": "verify/replay_formal.py"}]) is not None
+
+
 def test_pr_carrying_more_than_one_code_is_blocked(monkeypatch):
     monkeypatch.setattr(
         merge_eligible_prs,
