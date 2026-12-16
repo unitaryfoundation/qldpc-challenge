@@ -77,7 +77,7 @@
   "references": [
    "arXiv:quant-ph/9601029"
   ],
-  "notes": "Distance is exact by construction. 2D layout added 2026-07-23: compact unit-spaced triangular patch (qubit 6, shared by all three faces, at the centre); single layer, measured interaction radius 2.0."
+  "notes": "Distance is exact by construction. 2D layout added 2026-07-23: compact unit-spaced triangular patch (qubit 6, shared by all three faces, at the centre); single layer, measured interaction radius 2.0. Verified transversal gate claims (S, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py."
  },
  "family": "topological",
  "locality": {
@@ -281,6 +281,30 @@
      ],
      "Z0": [
       "X0"
+     ]
+    }
+   },
+   {
+    "gate": "S",
+    "name": "logical phase",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "Z0"
+     ]
+    }
+   },
+   {
+    "gate": "CX",
+    "name": "block-to-block logical CX",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "X0'"
+     ],
+     "Z0'": [
+      "Z0",
+      "Z0'"
      ]
     }
    }
