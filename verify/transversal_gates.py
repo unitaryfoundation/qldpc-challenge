@@ -58,6 +58,20 @@ support, every matching) in test_transversal_gates.py.
 it (sorted), not an independent recomputation: it is only populated when
 the induced action matched the claim modulo stabilizers, so it is safe to
 display and useless as an oracle for filling in a claim.
+
+Basis-free claims. A claim may omit `logical_action`, and a block whose
+claims all omit it may omit `logicals`. Such a claim says only what the
+board displays and filters on: this gate is a logical gate of the code. The
+verifier checks the same preservation and phase conditions, and replaces the
+action check with a basis-independent one: some logical operator (an element
+of ker(H_Z) as an X-type operator or of ker(H_X) as a Z-type one, on either
+block of a CX) is not sent to itself modulo the stabilizers. Without that
+the gate would be a code automorphism, which is refused exactly as a claimed
+trivial action is. An explicit action is basis-dependent, and on a high-rate
+code in an arbitrary basis it is a dense k x k table: 2.1 MB for the H and S
+claims of a [[512,438,4]] entry, plus 0.45 MB for the basis it is written
+in. The basis-free form keeps the verified fact and drops the table, and
+`computed["basis_free"]` marks it, with an empty `action`.
 """
 
 import re
@@ -232,8 +246,36 @@ def _match_errors(g, idx, n):
     return [], (clifford, ind, P)
 
 
-def _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z):
-    """([preservation errors], [action errors], computed) for one claim."""
+def _nontrivial(gate, pinv, p, blocks, match, in_group, kernels, n):
+    """Test whether the gate moves some logical operator modulo stabilizers.
+
+    This is the basis-free test that the gate is a logical gate and not a
+    code automorphism: True iff some logical operator is sent outside its own
+    coset of the stabilizer group. `kernels` is (ker(H_Z), ker(H_X)), the
+    X-type and Z-type operators commuting with every check; each is placed
+    on every block in turn. Rows are tested in chunks so a gate that moves
+    an early generator, the usual case, costs one small reduction.
+    """
+    KX, KZ = kernels
+    for K, side in ((KX, "X"), (KZ, "Z")):
+        for b in range(blocks):
+            for lo in range(0, len(K), 64):
+                rows = K[lo : lo + 64]
+                X = np.zeros((len(rows), blocks, n), dtype=np.int8)
+                Z = np.zeros((len(rows), blocks, n), dtype=np.int8)
+                (X if side == "X" else Z)[:, b] = rows
+                IX, IZ = _image(gate, pinv, p, X, Z, blocks, match)
+                if not in_group((IX ^ X).astype(np.int8), (IZ ^ Z).astype(np.int8)):
+                    return True
+    return False
+
+
+def _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z, kernels=None):
+    """([preservation errors], [action errors], computed) for one claim.
+
+    `kernels` is a zero-argument callable returning (ker(H_Z), ker(H_X)),
+    used only by a basis-free claim (no `logical_action`).
+    """
     gate = g["gate"]
     blocks = 2 if gate == "CX" else 1
     computed = {"gate": gate, "blocks": blocks, "name": g.get("name"), "verified": False, "action": {}}
@@ -316,6 +358,19 @@ def _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z):
                 f"stabilizer times -1 or +-i and leaves the code "
                 f"space (phase the GF(2) image cannot see)"
             )
+
+    # basis-free claim: no declared action, so check only that the gate is
+    # a logical gate (moves some logical operator modulo stabilizers)
+    if "logical_action" not in g:
+        computed["basis_free"] = True
+        aerrs = []
+        if not _nontrivial(gate, pinv, p, blocks, match, in_group, kernels(), n):
+            aerrs.append(
+                f"gates[{idx}] ({gate}) acts trivially on every logical operator: "
+                "a code automorphism, not a logical gate"
+            )
+        computed["verified"] = not perrs and not aerrs
+        return perrs, aerrs, computed
 
     # action: image of each logical generator against the claim
     labels = _generator_labels(k, blocks)
@@ -412,27 +467,40 @@ def verify_gates(doc, HX, HZ):
     checks = []
     computed = []
     logicals = cb.get("logicals")
-    if logicals is None:
+    explicit = [i for i, g in enumerate(gates) if isinstance(g, dict) and "logical_action" in g]
+    LX = LZ = None
+    if logicals is None and explicit:
         checks.append(
             (
                 "transversal_logicals_valid",
                 False,
-                f"{source}.gates needs {source}.logicals, the symplectic logical basis the claims are written in",
+                f"{source}.gates[{explicit[0]}] declares a logical_action, which needs {source}.logicals, "
+                "the symplectic logical basis the action is written in (or omit logical_action for a "
+                "basis-free claim)",
             )
         )
         return checks, computed
-    berrs, LX, LZ = _basis_errors(logicals, n, k, HX, HZ)
-    checks.append(
-        (
-            "transversal_logicals_valid",
-            not berrs,
-            "; ".join(berrs[:4]) or f"k={k} X and Z logical representatives with identity pairing over GF(2)",
+    if logicals is not None:
+        berrs, LX, LZ = _basis_errors(logicals, n, k, HX, HZ)
+        checks.append(
+            (
+                "transversal_logicals_valid",
+                not berrs,
+                "; ".join(berrs[:4]) or f"k={k} X and Z logical representatives with identity pairing over GF(2)",
+            )
         )
-    )
-    if berrs:
-        return checks, computed
+        if berrs:
+            return checks, computed
+
+    cache = {}
+
+    def kernels():
+        if "k" not in cache:
+            cache["k"] = (gf2.kernel_basis(HZ), gf2.kernel_basis(HX))
+        return cache["k"]
+
     for idx, g in enumerate(gates):
-        perrs, aerrs, comp = _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z)
+        perrs, aerrs, comp = _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z, kernels)
         computed.append(comp)
         what = comp["gate"]
         if comp["gate"] == "match" and "clifford" in comp:
@@ -452,13 +520,20 @@ def verify_gates(doc, HX, HZ):
                 "; ".join(perrs[:4]) or f"{what}: every stabilizer generator maps into the stabilizer group",
             )
         )
+        if comp.get("basis_free"):
+            ok_detail = (
+                "basis-free claim: the gate moves a logical operator modulo stabilizers, so it is a "
+                "logical gate, not a code automorphism (no logical basis declared, so no action is recorded)"
+            )
+        else:
+            ok_detail = "induced action on the logical generators matches the claim modulo stabilizers: " + ", ".join(
+                f"{a} -> {' '.join(b)}" for a, b in comp["action"].items() if b != [a]
+            )
         checks.append(
             (
                 f"gate_{idx}_logical_action",
                 not aerrs,
-                "; ".join(aerrs[:4])
-                or "induced action on the logical generators matches the claim modulo stabilizers: "
-                + ", ".join(f"{a} -> {' '.join(b)}" for a, b in comp["action"].items() if b != [a]),
+                "; ".join(aerrs[:4]) or ok_detail,
             )
         )
     return checks, computed

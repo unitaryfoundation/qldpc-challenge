@@ -267,9 +267,12 @@ def test_code_automorphism_with_trivial_action_rejected():
 
 
 def test_schema_requires_logicals_and_permutation():
+    # an explicit action without a basis passes the schema (basis-free claims
+    # need none) and is refused by the gate verifier instead
     doc = with_gates(STEANE, STEANE_LOGICALS, [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}])
     del doc["circuit"]["logicals"]
-    assert qv.structure_errors(doc)
+    r = qv.verify(doc)
+    assert not r["ok"] and not status(r, "transversal_logicals_valid")
     doc = with_gates(STEANE, STEANE_LOGICALS, [{"gate": "permutation", "logical_action": {"X0": ["Z0"]}}])
     assert qv.structure_errors(doc)
     doc = with_gates(STEANE, STEANE_LOGICALS, [{"gate": "T", "logical_action": {"X0": ["Z0"]}}])
@@ -420,10 +423,16 @@ def test_top_level_gates_schema_version_and_placement():
     doc["transversal_gates"] = copy.deepcopy(base["transversal_gates"])
     assert qv.structure_errors(doc)
 
-    # A missing logical basis or gate type is refused by the schema.
+    # A missing gate list or gate type is refused by the schema. A missing
+    # logical basis is not (basis-free claims need none); an explicit action
+    # without one is refused by the gate verifier.
+    doc = copy.deepcopy(base)
+    del doc["transversal_gates"]["gates"]
+    assert qv.structure_errors(doc)
     doc = copy.deepcopy(base)
     del doc["transversal_gates"]["logicals"]
-    assert qv.structure_errors(doc)
+    assert qv.structure_errors(doc) == []
+    assert not status(qv.verify(doc), "transversal_logicals_valid")
     doc = copy.deepcopy(base)
     doc["transversal_gates"]["gates"][0]["gate"] = "T"
     assert qv.structure_errors(doc)
@@ -804,3 +813,83 @@ def test_malformed_match_claims_rejected():
     assert r["ok"], [c for c in r["checks"] if not c["ok"]]
     [g] = r["computed"]["transversal_gates"]
     assert g["action"] == {"X0": ["X0", "Z1"], "X1": ["X1", "Z0", "Z1"], "Z0": ["Z0"], "Z1": ["Z1"]}
+
+
+# --- basis-free claims (no logical_action, no logicals) ---------------------
+
+
+def basis_free(base, gates, *, top_level=True):
+    """Return the base code with basis-free gate claims and no logical basis."""
+    doc = (with_top_level_gates if top_level else with_gates)(base, STEANE_LOGICALS, gates)
+    (doc["transversal_gates"] if top_level else doc["circuit"]).pop("logicals")
+    return doc
+
+
+def test_basis_free_h_s_cx_verify_without_a_basis():
+    for top in (True, False):
+        doc = basis_free(STEANE, [{"gate": "H"}, {"gate": "S"}, {"gate": "CX"}], top_level=top)
+        assert qv.structure_errors(doc) == []
+        r = qv.verify(doc)
+        assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+        assert not any(c["check"] == "transversal_logicals_valid" for c in r["checks"])
+        gates = r["computed"]["transversal_gates"]
+        assert [g["gate"] for g in gates] == ["H", "S", "CX"]
+        assert all(g["verified"] and g["basis_free"] and g["action"] == {} for g in gates)
+
+
+def test_basis_free_and_explicit_claims_may_share_a_block():
+    doc = with_top_level_gates(
+        STEANE,
+        STEANE_LOGICALS,
+        [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}, {"gate": "S"}],
+    )
+    r = qv.verify(doc)
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+    assert status(r, "transversal_logicals_valid")
+    h, s = r["computed"]["transversal_gates"]
+    assert not h.get("basis_free") and h["action"] == {"X0": ["Z0"], "Z0": ["X0"]}
+    assert s["basis_free"]
+
+
+def test_basis_free_automorphism_rejected():
+    # the Steane automorphism of test_code_automorphism_with_trivial_action_rejected,
+    # now without a basis: the kernel test must still see that it fixes every logical
+    doc = basis_free(STEANE, [{"gate": "permutation", "permutation": [1, 0, 2, 3, 5, 4, 6]}])
+    r = qv.verify(doc)
+    assert not r["ok"]
+    assert status(r, "gate_0_preserves_stabilizers")
+    assert not status(r, "gate_0_logical_action")
+
+
+def test_basis_free_logical_swap_on_422_verifies():
+    # the [[4,2,2]] swap 1 <-> 2 exchanges the logical qubits: non-trivial
+    doc = basis_free(FOUR22, [{"gate": "permutation", "permutation": [0, 2, 1, 3]}])
+    r = qv.verify(doc)
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+
+
+def test_basis_free_claims_keep_the_preservation_and_phase_checks():
+    # H on a code whose X and Z check spaces differ leaves the code space
+    shor = json.load(open(os.path.join(ROOT, "codes", "9-1-3.json")))
+    r = qv.verify(basis_free(shor, [{"gate": "H"}]))
+    assert not r["ok"] and not status(r, "gate_0_preserves_stabilizers")
+    # S on the [[6,4,2]] code, whose weight-6 X check is 2 mod 4
+    r = qv.verify(basis_free(SIX42, [{"gate": "S"}]))
+    assert not r["ok"] and not status(r, "gate_0_preserves_stabilizers")
+
+
+def test_site_shows_basis_free_gates_without_a_basis_section(tmp_path):
+    spec = importlib.util.spec_from_file_location("site_build_basis_free", os.path.join(ROOT, "site", "build.py"))
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    codes = tmp_path / "codes"
+    codes.mkdir()
+    doc = basis_free(STEANE, [{"gate": "H", "name": "logical Hadamard"}, {"gate": "CX"}])
+    (codes / "7-1-3.json").write_text(json.dumps(doc))
+    build.ROOT = str(tmp_path)
+    [e] = build.load_entries()
+    page = "".join(build.detail_page(e))
+    assert "transversal gates</b> 2 verified" in page
+    assert "basis-free claim" in page
+    assert "logical basis the gate actions refer to" not in page
+    assert build.verified_gate_kinds(e) == ["H", "CX"]

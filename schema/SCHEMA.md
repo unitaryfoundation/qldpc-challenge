@@ -121,7 +121,8 @@ Two principles drive the format:
     0.8; see below). Checked over GF(2) by `verify/transversal_gates.py` and
     listed on the code page. Witness-backed and penalty-only: a verified gate
     is a listed property and never ranks; a wrong claim fails verification.
-    `gates` requires `logicals`.
+    A claim with a `logical_action` requires `logicals`; a block whose
+    claims are all basis-free (below) may omit it.
     - `logicals`: `{X: [...], Z: [...]}`, k X-type and k Z-type logical
       representatives as sparse supports, the basis every gate claim is
       written in. `X_i` must lie in `ker(H_Z)`, `Z_i` in `ker(H_X)`, and
@@ -150,6 +151,16 @@ Two principles drive the format:
       induced action fixes every logical operator is rejected as a code
       automorphism rather than a logical gate. Surgery gadgets (stage 2 of
       the issue) are not part of this field.
+    - Basis-free claims: `logical_action` may be omitted. The claim then
+      states only that the gate is a logical gate of the code, which is what
+      the board shows and filters on. Preservation and the phase conditions
+      are checked as above, and in place of the action check the verifier
+      confirms, from the check matrices alone, that the gate moves some
+      logical operator (an element of `ker(H_Z)` or `ker(H_X)`, on either
+      block of a CX) outside its coset of the stabilizer group. No action is
+      recorded. Prefer this form on a high-rate code: an explicit action is
+      basis-dependent, and in an arbitrary basis it is a dense `k x k` table
+      (about 2 MB for H and S on a `k = 438` entry, plus the basis itself).
   - `ler` (optional): the measured logical-error-rate tier, on
     the same committed circuits. `d_circ` is a floor; this is the rate a
     simulation actually sees, prefactors included. Since 0.5 each basis
@@ -260,8 +271,9 @@ Two principles drive the format:
   - `logicals`: `{X: [...], Z: [...]}`, the symplectic logical basis the gate
     claims are written in, with the same pairing and feasibility checks as
     `circuit.logicals`.
+  - `logicals` may be omitted when every claim is basis-free.
   - `gates`: the claimed transversal gates, each `{gate, permutation?,
-    logical_action, name?, notes?}`, with the same types and checks as
+    logical_action?, name?, notes?}`, with the same types and checks as
     `circuit.gates`. Gate claims are non-ranking facts about the code;
     non-author additions are bound through appended `provenance.notes` naming
     the PR author, while existing claims and the logical basis stay intact

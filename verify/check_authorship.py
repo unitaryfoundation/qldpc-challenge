@@ -442,8 +442,11 @@ def _gate_claim_block_ok(base_block, new_block, label):
             return False, f"a new {label}.gates claim must be absent from the existing claims"
         if gate in added_gates[i + 1 :]:
             return False, f"{label}.gates may not add the same claim twice"
-    if not isinstance(new_block.get("logicals"), dict):
-        return False, f"{label}.gates requires {label}.logicals"
+    # a basis-free claim (no logical_action) needs no basis; an explicit
+    # action is written in one, so the block must carry it
+    explicit = any(isinstance(g, dict) and "logical_action" in g for g in new_gates)
+    if explicit and not isinstance(new_block.get("logicals"), dict):
+        return False, f"{label}.gates with a logical_action requires {label}.logicals"
     if "logicals" in base_block and base_block["logicals"] != new_block["logicals"]:
         return False, (
             f"{label}.logicals changed (the existing logical basis must be preserved when adding gate claims)"

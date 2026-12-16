@@ -458,11 +458,6 @@
         "gates": {
           "$ref": "#/$defs/transversalGateClaims"
         }
-      },
-      "dependentRequired": {
-        "gates": [
-          "logicals"
-        ]
       }
     },
     "transversal_gates": {
@@ -1458,10 +1453,9 @@
     },
     "transversalGate": {
       "type": "object",
-      "description": "one claimed transversal logical gate. `gate` is `permutation` (a bare qubit permutation, which must then be given), `H` or `S` (that Clifford on every qubit, composed with the optional permutation), `CX` (a CX from qubit i of one block, the control, to qubit permutation[i] of a second block, the target; identity pairing when omitted), or `match` (issue #2894: a W<=2 diagonal layer, `clifford` S on the qubits of `support` with CZ on the disjoint matching `pairs`, or SHS on the support with CZ# = (H x H) CZ (H x H) on the matching; no permutation). `logical_action` maps each logical generator label to the list of generator labels whose product it is sent to, checked up to stabilizers only (a logical factor the gate introduces belongs in this list); a generator not listed is claimed fixed. Labels are X0..X{k-1}, Z0..Z{k-1} for the (control) block and X0'..Z{k-1}' for the target block of a CX.",
+      "description": "one claimed transversal logical gate. `gate` is `permutation` (a bare qubit permutation, which must then be given), `H` or `S` (that Clifford on every qubit, composed with the optional permutation), `CX` (a CX from qubit i of one block, the control, to qubit permutation[i] of a second block, the target; identity pairing when omitted), or `match` (issue #2894: a W<=2 diagonal layer, `clifford` S on the qubits of `support` with CZ on the disjoint matching `pairs`, or SHS on the support with CZ# = (H x H) CZ (H x H) on the matching; no permutation). `logical_action` maps each logical generator label to the list of generator labels whose product it is sent to, checked up to stabilizers only (a logical factor the gate introduces belongs in this list); a generator not listed is claimed fixed. Labels are X0..X{k-1}, Z0..Z{k-1} for the (control) block and X0'..Z{k-1}' for the target block of a CX. `logical_action` may be omitted for a basis-free claim: the verifier then checks stabilizer preservation and that the gate moves some logical operator modulo stabilizers, with no logical basis needed and no action recorded. An explicit action requires the block's `logicals`.",
       "required": [
-        "gate",
-        "logical_action"
+        "gate"
       ],
       "additionalProperties": false,
       "properties": {
@@ -2052,9 +2046,8 @@
     },
     "transversalGateBlock": {
       "type": "object",
-      "description": "verified transversal logical gates (issue #1850; schema 0.8 top-level form): a symplectic logical basis in `logicals` and the claimed transversal gates in `gates`, with the same fields and GF(2) verification as the in-circuit `circuit.logicals` / `circuit.gates` form. This top-level block lets an entry carry verified gate facts without a committed memory circuit tier. CSS-only; witness-backed and penalty-only: a verified gate is listed on the code page and never ranks, and a wrong claim fails verification.",
+      "description": "verified transversal logical gates (issue #1850; schema 0.8 top-level form): a symplectic logical basis in `logicals` and the claimed transversal gates in `gates`, with the same fields and GF(2) verification as the in-circuit `circuit.logicals` / `circuit.gates` form. This top-level block lets an entry carry verified gate facts without a committed memory circuit tier. `logicals` may be omitted when every claim is basis-free (no `logical_action`). CSS-only; witness-backed and penalty-only: a verified gate is listed on the code page and never ranks, and a wrong claim fails verification.",
       "required": [
-        "logicals",
         "gates"
       ],
       "additionalProperties": false,
