@@ -11,8 +11,8 @@ supported gate types the entry could carry but does not:
   only when that claim verifies, so a missing ``H`` or ``S`` here is one the
   backfill helper can file as is.
 * ``CX``: block-to-block CX is a logical gate of every CSS code with k >= 1, so
-  it is reported separately and never counted as a gap. Whether it is stored
-  per entry or derived is an open decision in #11597.
+  it is never counted as a gap. It is derived, not stored (the #11597
+  decision), and the count of entries that store none is informational.
 * ``permutation`` and ``match``: not searched yet. Existing claims of these
   types are counted as present.
 
@@ -159,7 +159,7 @@ def main(argv=None):
         f"  missing a verifiable claim: H {s['missing_by_type']['H']}, S {s['missing_by_type']['S']} "
         f"({s['entries_with_gap']} entries)"
     )
-    print(f"  CX not stored on {s['cx_not_stored']} (valid on every CSS code; representation undecided, #11597)")
+    print(f"  CX not stored on {s['cx_not_stored']} (derived for every CSS code with k >= 1, not stored; #11597)")
     print("  not searched: permutation, match")
     for r in rows:
         if r["missing"]:
