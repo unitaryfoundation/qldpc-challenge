@@ -766,6 +766,31 @@ def main():
         base_doc=GATE_TOP_H_BASE,
     )
 
+    def no_basis(d):
+        d["transversal_gates"].pop("logicals", None)
+
+    run_case(
+        "basis-free top-level gate claims bind without a logical basis",
+        lambda: adds_top_gates(gates=[{"gate": "H"}, {"gate": "CX"}], edit=no_basis),
+        True,
+        rename=False,
+        base_doc=GATE_TOP_BASE,
+    )
+    run_case(
+        "a top-level logical_action without a logical basis rejected",
+        lambda: adds_top_gates(edit=no_basis),
+        False,
+        rename=False,
+        base_doc=GATE_TOP_BASE,
+    )
+    run_case(
+        "dropping the existing basis while adding a basis-free claim rejected",
+        lambda: adds_top_gates(base=GATE_TOP_H_BASE, gates=[GATE_H, {"gate": "S"}], edit=no_basis),
+        False,
+        rename=False,
+        base_doc=GATE_TOP_H_BASE,
+    )
+
     print("\ncircuits/<slug>/ is part of the entry's claim surface:")
     run_case(
         "swapping committed circuits with the JSON untouched rejected",

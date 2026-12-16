@@ -3684,9 +3684,21 @@ def detail_page(e):
                 kind = f"{g['clifford']} on {g.get('support_size')} qubits with {ent} on {g.get('pairs')} pairs"
             if g["gate"] != "permutation" and not g.get("permutation_trivial", True):
                 kind += " with a qubit permutation"
-            label = html.escape(g.get("name") or g["gate"])
-            moves = [f"{html.escape(a)} &rarr; {html.escape(' '.join(b))}" for a, b in g["action"].items() if b != [a]]
-            out.append(f"<div class=kv><b>{label}</b> {html.escape(kind)} &middot; {', '.join(moves)}</div>")
+            # A basis-free claim verifies only that the gate is a non-trivial
+            # logical gate, not which logical operation it is (transversal H on
+            # a k > 1 code is generally logical H composed with a permutation or
+            # basis change), so its free-text name is not shown beside
+            # "verified": the label is the gate type.
+            label = html.escape(g["gate"] if g.get("basis_free") else (g.get("name") or g["gate"]))
+            if g.get("basis_free"):
+                # basis-free claim: verified to be a logical gate, with no
+                # basis declared and so no action to show
+                how = "logical gate (basis-free claim: no logical basis declared, action not recorded)"
+            else:
+                how = ", ".join(
+                    f"{html.escape(a)} &rarr; {html.escape(' '.join(b))}" for a, b in g["action"].items() if b != [a]
+                )
+            out.append(f"<div class=kv><b>{label}</b> {html.escape(kind)} &middot; {how}</div>")
             perm = spec.get("permutation")
             if perm and not g.get("permutation_trivial", True):
                 out.append(
@@ -3695,12 +3707,13 @@ def detail_page(e):
                     f"{html.escape(str(perm))}</div></details>"
                 )
         lg = gate_src.get("logicals") or {}
-        basis = "; ".join(f"{p}{i} = {sup}" for p in ("X", "Z") for i, sup in enumerate(lg.get(p) or []))
-        out.append(
-            f"<details><summary>logical basis the gate actions "
-            f"refer to</summary><div class=wit>{html.escape(basis)}"
-            f"</div></details>"
-        )
+        if lg:
+            basis = "; ".join(f"{p}{i} = {sup}" for p in ("X", "Z") for i, sup in enumerate(lg.get(p) or []))
+            out.append(
+                f"<details><summary>logical basis the gate actions "
+                f"refer to</summary><div class=wit>{html.escape(basis)}"
+                f"</div></details>"
+            )
         return out
 
     if circ:

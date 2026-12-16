@@ -1142,8 +1142,11 @@ def structure_errors(doc):
                 tg = doc.get("transversal_gates")
                 if not isinstance(tg, dict):
                     errs.append("transversal_gates must be an object")
-                elif "logicals" not in tg or "gates" not in tg:
-                    errs.append("transversal_gates requires logicals and gates")
+                elif "gates" not in tg:
+                    # logicals is optional: basis-free claims (no
+                    # logical_action) need no basis, and transversal_gates.py
+                    # refuses an explicit action declared without one
+                    errs.append("transversal_gates requires gates")
                 if isinstance(doc.get("circuit"), dict) and (
                     "gates" in doc["circuit"] or "logicals" in doc["circuit"]
                 ):
@@ -2633,8 +2636,10 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
     #     logical basis. Pure GF(2): the gate must map every stabilizer
     #     generator into the stabilizer group and induce exactly the claimed
     #     action modulo stabilizers (transversal_gates.py documents the phase
-    #     condition S additionally needs). Witness-backed and penalty-only: a
-    #     verified gate is recorded in the computed block and listed on the
+    #     condition S additionally needs). A claim may omit its action
+    #     (basis-free): it is then checked to preserve the stabilizers and to
+    #     move some logical operator, and the block may omit the basis.
+    #     Witness-backed and penalty-only: a verified gate is recorded in the computed block and listed on the
     #     code page, never ranked; a wrong claim fails the entry. Entries
     #     without the field are untouched.
     #     Gate claims remain CSS-only (the schema forbids them on stabilizer
