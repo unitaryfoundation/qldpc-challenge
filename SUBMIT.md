@@ -122,8 +122,7 @@ Both must exit 0. In a fork, add `upstream` first:
 - **Revision** (changing an existing slug's d) must fold the old note forward (>=70% of body lines) or reclassify into `fieldnotes/`.
 - **Family tag** must match `provenance.construction`. `verify/test_family_tag_consistency.py` checks the declared tag against the construction text, so a mismatch fails it.
 - **One new code per PR.** No stray files under `research/` or directories under `repro/`.
-- **No committed `.dem` files** — derived from `.stim`.
-- **A `codes/` entry has a size budget.** `verify/check_added_blobs.py` refuses a `codes/` file a PR adds or grows past 512 KiB, and an existing entry that grows by more than 128 KiB. Shrinking is never refused. If your diff hits either cap, the entry is carrying data it should not: read the diff before asking for an `--allow` glob.
+- **No `.dem` files or oversized `codes/` entries** — see `verify/check_added_blobs.py`.
 - **Code artifact is one file** `codes/<slug>.json`, never a directory.
 - **The body must match the file.** A distance is `upper_bound` until a certificate says otherwise: do not call a witnessed bound certified.
 - **A deleted or renamed code** leaves `research/provenance/derived.json` stale; run `uv run python research/derive_provenance.py --top-up` and commit it in the same PR.
