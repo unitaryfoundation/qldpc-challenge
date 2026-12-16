@@ -12,6 +12,33 @@
 # workflow, so the only real defense on workflow edits is merge-time review.
 /.github/                       @FarLab @vprusso @MathysRennela
 
+# Local git hooks (git config core.hooksPath .githooks): executed on every
+# contributor's machine at commit and push time, so a change to them is
+# reviewed like a workflow change. Pinned in validator_manifest.json.
+/.githooks/                     @FarLab @vprusso @MathysRennela
+
+# Agent-facing configuration: the skills agents load and the scripts they run
+# (unattended autoresearch among them), and the .claude/skills entries that
+# point at them. Instructions an agent follows are the rules of the challenge.
+/.agents/                       @FarLab @vprusso @MathysRennela
+/.claude/                       @FarLab @vprusso @MathysRennela
+
+# Shell helpers contributors and agents run (bulk_submit.sh among them).
+/scripts/                       @FarLab @vprusso @MathysRennela
+
+# The working rules and the submission rules agents and contributors follow.
+/AGENTS.md                      @FarLab @vprusso @MathysRennela
+/SUBMIT.md                      @FarLab @vprusso @MathysRennela
+/CONTRIBUTING.md                @FarLab @vprusso @MathysRennela
+
+# Executed by every pytest run before it collects anything.
+/conftest.py                    @FarLab @vprusso @MathysRennela
+
+# The submission CLI and its launcher: contributors and agents run them to
+# package, gate and submit codes, so they run whatever is merged.
+/cli/qldpc.py                   @FarLab @vprusso @MathysRennela
+/qldpc                          @FarLab @vprusso @MathysRennela
+
 # The verifier stack, the schema, and the site builder that renders verdicts.
 /verify/                        @FarLab @vprusso @MathysRennela
 /decode/                        @FarLab @vprusso @MathysRennela

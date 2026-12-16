@@ -53,6 +53,11 @@ TRUSTED = (
     ".github/workflows/reproduce.yml",
     ".github/workflows/site.yml",
     ".github/workflows/verify.yml",
+    # Local git hooks (core.hooksPath=.githooks): executed on every
+    # contributor's machine at commit and push time, like the workflows are
+    # executed on runners. A change to them is a reviewable manifest diff.
+    ".githooks/pre-commit",
+    ".githooks/pre-push",
     # Environment definition and the optional C++ accelerator build inputs.
     "Makefile",
     "pyproject.toml",

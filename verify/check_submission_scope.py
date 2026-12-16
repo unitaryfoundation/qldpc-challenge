@@ -37,17 +37,32 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 CRITICAL_PREFIXES = (
+    ".agents/",
+    ".claude/",
     ".github/",
+    ".githooks/",
     "decode/",
     "schema/",
+    "scripts/",
     "verify/",
 )
 CRITICAL_FILES = {
+    # What agents in unattended mode and contributors follow; a change to them
+    # changes what agents do (AGENTS.md, "Two tiers of change"), so it is a
+    # challenge operation.
+    "AGENTS.md",
+    "SUBMIT.md",
+    "CONTRIBUTING.md",
     "Makefile",  # builds the optional refutation accelerator
+    "conftest.py",  # pytest imports it before collecting any test
     "site/build.py",
     "pyproject.toml",
     "uv.lock",
     "run_tests.py",  # executes the self-tests CI relies on
+    # Contributors and agents run this pair to package and submit codes, and
+    # `./qldpc` execs cli/qldpc.py with uv: they run whatever is merged.
+    "qldpc",
+    "cli/qldpc.py",
     # Executed by pr-diagnosis.yml (issue #9011) with a write token on
     # untrusted receipts/logs; its sanitization is part of the trust boundary.
     "cli/diagnose_pr_failure.py",
