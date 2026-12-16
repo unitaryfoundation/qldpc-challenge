@@ -26,6 +26,18 @@ each `--by` handle is appended to `provenance.notes`, which is where
 `verify/check_authorship.py` reads non-author gate-claim credit;
 `circuit.contributed_by` and the rest of the circuit block are left
 untouched.
+
+Size. A new logical basis is put in canonical form for its Gram matrix
+(X_i . X_j over GF(2): orthonormal pairs, hyperbolic pairs, and a radical),
+which makes the H and S actions O(k) instead of a dense k x k table. That
+cut the actions written for [[512,438,4]] from 2.1 MB to 26 KB. The basis
+itself is still k supports of weight up to n, so on a high-rate code it can
+outweigh the claims. When an explicit claim would grow the entry by more than
+GROWTH_BUDGET_BYTES, the helper writes basis-free claims (no `logical_action`,
+no `logicals`) if the trusted schema accepts them, and otherwise refuses with
+status `too_large` and writes nothing. `--basis-free` asks for that form
+outright. The budget is half the growth cap `verify/check_added_blobs.py`
+applies to an existing codes/ entry in CI.
 """
 
 import argparse
@@ -45,6 +57,7 @@ import qldpc_verify  # noqa: E402
 import transversal_gates  # noqa: E402
 
 GATE_TYPES = ("H", "S", "CX")
+GROWTH_BUDGET_BYTES = 64 * 1024
 GATE_NAMES = {"H": "logical Hadamard", "S": "logical phase", "CX": "block-to-block logical CX"}
 DEFAULT_NOTE = (
     "transversal-gate claims computed from the code's check matrices with an explicit "
@@ -200,14 +213,66 @@ def _from_logicals(logicals, k):
     return lx, lz
 
 
+def _gram_canonical(lx):
+    """Re-choose the X logicals so their Gram matrix G_ij = X_i . X_j is canonical.
+
+    The result is a sequence of single vectors with X_i . X_i = 1 and zero
+    overlap with everything after, hyperbolic pairs (X_i . X_i = X_j . X_j = 0,
+    X_i . X_j = 1), and a radical orthogonal to all. Each step takes the first
+    remaining vector and clears its overlaps from the rest, so it is O(k^2)
+    overlap tests. The H and S actions are rows of G, so they become O(k).
+    """
+    rem = list(lx)
+    out = []
+
+    def b(u, v):
+        return (u & v).bit_count() & 1
+
+    while rem:
+        u = rem.pop(0)
+        if b(u, u):
+            out.append(u)
+            rem = [w ^ u if b(w, u) else w for w in rem]
+            continue
+        j = next((j for j, w in enumerate(rem) if b(u, w)), None)
+        if j is None:
+            out.append(u)  # radical: orthogonal to every remaining vector
+            continue
+        v = rem.pop(j)
+        if b(v, v):
+            # v is odd: take it alone first, and revisit u against the rest
+            out.append(v)
+            rem = [w ^ v if b(w, v) else w for w in rem]
+            rem.insert(0, u ^ v)
+            continue
+        out += [u, v]
+        rem = [w ^ (u if b(w, v) else 0) ^ (v if b(w, u) else 0) for w in rem]
+    return out
+
+
 def _new_logicals(doc):
     n, k = doc["n"], doc["k"]
     hx, hz = _rows_bits(doc["checks"]["X"]), _rows_bits(doc["checks"]["Z"])
     bz = _quotient_logical_basis(hx, hz, n, k)
     bx = _quotient_logical_basis(hz, hx, n, k)
     A = _pairing_inverse(bx, bz, k)
-    lx = [_combo(bx, A[i]) for i in range(k)]
-    return lx, bz
+    lx = _gram_canonical([_combo(bx, A[i]) for i in range(k)])
+    # the Z logicals dual to the new X logicals: rows of the inverse of the
+    # pairing between bz and lx, applied to bz
+    B = _pairing_inverse(bz, lx, k)
+    lz = [_combo(bz, B[i]) for i in range(k)]
+    return lx, lz
+
+
+def basis_free_supported():
+    """Report whether the trusted schema accepts a gate claim without `logical_action`."""
+    path = os.path.join(_ROOT, "schema", "code.schema.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            gate = json.load(f)["$defs"]["transversalGate"]
+    except (OSError, KeyError, ValueError):
+        return False
+    return "logical_action" not in gate.get("required", [])
 
 
 def _h_action(lx, lz, k):
@@ -240,12 +305,14 @@ def _cx_action(k):
     return action
 
 
-def compute_claims(doc, gates=GATE_TYPES):
+def compute_claims(doc, gates=GATE_TYPES, *, basis_free=False):
     """Return (logicals, all_gates, added_types, skipped) for one CSS doc.
 
     Existing logicals / gate claims are preserved. Each requested gate type
     absent from the entry is added only when it applies and verifies; a gate
-    that is inapplicable is returned in skipped rather than guessed.
+    that is inapplicable is returned in skipped rather than guessed. With
+    basis_free, new claims carry no `logical_action` and no new basis is
+    built (logicals is None unless the entry already has one).
     """
     tg = doc.get("transversal_gates")
     block = tg if isinstance(tg, dict) else (doc.get("circuit") or {})
@@ -253,6 +320,9 @@ def compute_claims(doc, gates=GATE_TYPES):
     if block.get("logicals"):
         lx, lz = _from_logicals(block["logicals"], k)
         logicals = copy.deepcopy(block["logicals"])
+    elif basis_free:
+        lx = lz = None
+        logicals = None
     else:
         lx, lz = _new_logicals(doc)
         logicals = {"X": [_supports(v, n) for v in lx], "Z": [_supports(v, n) for v in lz]}
@@ -272,17 +342,22 @@ def compute_claims(doc, gates=GATE_TYPES):
             if not _rowspace_equal(hx_bits, hz_bits, n):
                 skipped.append([gate, "not a self-dual CSS code (rowspace(H_X) != rowspace(H_Z))"])
                 continue
-            action = _h_action(lx, lz, k)
+            action = None if basis_free else _h_action(lx, lz, k)
         elif gate == "S":
             if any(len(row) % 4 for row in doc["checks"]["X"]):
                 skipped.append([gate, "some X-check has weight not 0 mod 4 (S phase condition)"])
                 continue
-            action = _s_action(lx, k)
-            if not action:
+            action = None if basis_free else _s_action(lx, k)
+            if not basis_free and not action:
                 skipped.append([gate, "S acts trivially on the logicals"])
                 continue
         else:
-            action = _cx_action(k)
+            action = None if basis_free else _cx_action(k)
+        if basis_free:
+            # the verifier checks non-triviality itself for a basis-free claim
+            new_gates.append({"gate": gate, "name": GATE_NAMES[gate]})
+            added.append(gate)
+            continue
         if not action:
             skipped.append([gate, "acts trivially on the logicals"])
             continue
@@ -297,13 +372,12 @@ def _verify_gate_block(doc, logicals, gates):
     use_top = not isinstance(trial.get("circuit"), dict) or isinstance(trial.get("transversal_gates"), dict)
     if use_top:
         trial["schema_version"] = "0.8"
-        trial.setdefault("transversal_gates", {})
-        trial["transversal_gates"]["logicals"] = logicals
-        trial["transversal_gates"]["gates"] = gates
+        block = trial.setdefault("transversal_gates", {})
     else:
-        trial.setdefault("circuit", {})
-        trial["circuit"]["logicals"] = logicals
-        trial["circuit"]["gates"] = gates
+        block = trial.setdefault("circuit", {})
+    if logicals is not None:
+        block["logicals"] = logicals
+    block["gates"] = gates
     serrs = qldpc_verify.structure_errors(trial)
     if serrs:
         return [f"structure: {e}" for e in serrs[:4]]
@@ -327,8 +401,35 @@ def _credit_contributor(doc, by, note, added):
         prov["notes"] = old_notes + sep + text
 
 
-def backfill_one(slug, *, by, gates=GATE_TYPES, note=None, write=True, root=_ROOT):
-    """Compute, verify and optionally write gate claims for one entry."""
+def _build(doc, has_circuit, by, note, gates, basis_free):
+    """(new_doc, added, skipped) with the claims applied, or (None, [], skipped) when none apply."""
+    logicals, all_gates, added, skipped = compute_claims(doc, gates, basis_free=basis_free)
+    if not added:
+        return None, logicals, all_gates, added, skipped
+    new = copy.deepcopy(doc)
+    if not has_circuit:
+        # Top-level gate claims live in schema 0.8; leave legacy circuit
+        # entries otherwise untouched.
+        new["schema_version"] = "0.8"
+        block = new.setdefault("transversal_gates", {})
+    else:
+        block = new["circuit"]
+    if logicals is not None:
+        block["logicals"] = logicals
+    block["gates"] = all_gates
+    _credit_contributor(new, by, note or DEFAULT_NOTE, added)
+    return new, logicals, all_gates, added, skipped
+
+
+def backfill_one(
+    slug, *, by, gates=GATE_TYPES, note=None, write=True, root=_ROOT, basis_free=False, budget=GROWTH_BUDGET_BYTES
+):
+    """Compute, verify and optionally write gate claims for one entry.
+
+    The entry may grow by at most `budget` bytes. An explicit claim over the
+    budget falls back to basis-free claims when the schema accepts them, and
+    is refused (status `too_large`, nothing written) otherwise.
+    """
     code_path = os.path.join(root, "codes", f"{slug}.json")
     with open(code_path, encoding="utf-8") as f:
         doc = json.load(f)
@@ -342,28 +443,44 @@ def backfill_one(slug, *, by, gates=GATE_TYPES, note=None, write=True, root=_ROO
             "status": "failed",
             "detail": "entry declares both circuit and transversal_gates gate blocks",
         }
-    logicals, all_gates, added, skipped = compute_claims(doc, gates)
-    if not added:
+    supported = basis_free_supported()
+    if basis_free and not supported:
+        return {
+            "slug": slug,
+            "status": "failed",
+            "detail": "--basis-free needs a schema that accepts gate claims without logical_action",
+        }
+    with open(code_path, encoding="utf-8") as f:
+        old_bytes = len(f.read().encode("utf-8"))
+    new, logicals, all_gates, added, skipped = _build(doc, has_circuit, by, note, gates, basis_free)
+    if new is None:
         status = "has_gates" if all(reason == "already claimed" for _, reason in skipped) else "unavailable"
         return {"slug": slug, "status": status, "skipped": skipped}
-    new = copy.deepcopy(doc)
-    if not has_circuit:
-        # Top-level gate claims live in schema 0.8; leave legacy circuit
-        # entries otherwise untouched.
-        new["schema_version"] = "0.8"
-        block = new.setdefault("transversal_gates", {})
-    else:
-        block = new["circuit"]
-    block["logicals"] = logicals
-    block["gates"] = all_gates
-    _credit_contributor(new, by, note or DEFAULT_NOTE, added)
+    text = check_codes_format.canonical(new)
+    growth = len(text.encode("utf-8")) - old_bytes
+    form = "basis-free" if basis_free else "explicit"
+    if growth > budget and not basis_free and supported:
+        new, logicals, all_gates, added, skipped = _build(doc, has_circuit, by, note, gates, True)
+        text = check_codes_format.canonical(new)
+        growth = len(text.encode("utf-8")) - old_bytes
+        form = "basis-free"
+    if growth > budget:
+        return {
+            "slug": slug,
+            "status": "too_large",
+            "detail": (
+                f"the {form} claims grow codes/{slug}.json by {growth:,} bytes, over the {budget:,}-byte "
+                "budget; nothing was written"
+                + ("" if supported else " (this checkout's schema has no basis-free claims)")
+            ),
+        }
     problems = _verify_gate_block(new, logicals, all_gates)
     if problems:
         return {"slug": slug, "status": "failed", "detail": "; ".join(problems[:4])}
-    rec = {"slug": slug, "status": "verified", "added": added, "skipped": skipped}
+    rec = {"slug": slug, "status": "verified", "added": added, "skipped": skipped, "form": form, "growth": growth}
     if write:
         with open(code_path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(check_codes_format.canonical(new))
+            f.write(text)
         rec["wrote"] = os.path.relpath(code_path, root)
     return rec
 
@@ -375,6 +492,17 @@ def main(argv=None):
     ap.add_argument("--gates", nargs="+", choices=GATE_TYPES, default=list(GATE_TYPES))
     ap.add_argument("--note", default=None, help="note text appended with the provenance.notes credit")
     ap.add_argument("--dry-run", action="store_true", help="compute and verify, write nothing")
+    ap.add_argument(
+        "--basis-free",
+        action="store_true",
+        help="write claims without logical_action or a basis (needs a schema that accepts them)",
+    )
+    ap.add_argument(
+        "--budget",
+        type=int,
+        default=GROWTH_BUDGET_BYTES,
+        help="largest growth of the entry in bytes (default %(default)s)",
+    )
     a = ap.parse_args(argv)
     out = []
     for slug in a.slugs:
@@ -385,6 +513,8 @@ def main(argv=None):
             gates=tuple(dict.fromkeys(a.gates)),
             note=a.note,
             write=not a.dry_run,
+            basis_free=a.basis_free,
+            budget=a.budget,
         )
         print(json.dumps(rec), flush=True)
         out.append(rec)
