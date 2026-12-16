@@ -156,3 +156,58 @@ def test_the_entry_cap_scales_with_the_entry_n(tmp_path):
     assert C.entry_cap(str(junk), 524_288) == 524_288
     # the densest large entry without gate claims (682-182-50, 432 B/qubit) clears it
     assert 432 < C.CODES_BYTES_PER_QUBIT
+
+
+def test_an_added_symlink_is_refused(tmp_path, capsys):
+    repo = _repo(tmp_path)
+    (repo / "notes").mkdir()
+    (repo / "notes" / "real.md").write_text("ok\n")
+    (repo / "notes" / "link.md").symlink_to("real.md")
+    (repo / "notes" / "outside.md").symlink_to("/etc/passwd")
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "links")
+    assert C.main(["--base", "base", "--root", str(repo)]) == 1
+    out = capsys.readouterr().out
+    assert "notes/link.md: a symlink to 'real.md'; the repository takes regular files only" in out
+    assert "notes/outside.md: a symlink to '/etc/passwd'; the repository takes regular files only" in out
+    assert "notes/real.md" not in out
+
+
+def test_an_added_gitlink_is_refused(tmp_path, capsys):
+    repo = _repo(tmp_path)
+    _git(repo, "update-index", "--add", "--cacheinfo", f"160000,{'a' * 40},vendor/sub")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "gitlink")
+    assert C.main(["--base", "base", "--root", str(repo)]) == 1
+    assert "vendor/sub: a gitlink (submodule); the repository takes regular files only" in capsys.readouterr().out
+
+
+def test_a_skill_mirror_symlink_is_allowed_but_another_target_is_not(tmp_path, capsys):
+    repo = _repo(tmp_path)
+    (repo / ".agents" / "skills" / "new-skill").mkdir(parents=True)
+    (repo / ".agents" / "skills" / "new-skill" / "SKILL.md").write_text("# new\n")
+    (repo / ".claude" / "skills").mkdir(parents=True)
+    (repo / ".claude" / "skills" / "new-skill").symlink_to("../../.agents/skills/new-skill")
+    (repo / ".claude" / "skills" / "elsewhere").symlink_to("/etc/passwd")
+    (repo / ".claude" / "skills" / "wrong-link").symlink_to("../../.agents/skills/other")
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "skills")
+    assert C.main(["--base", "base", "--root", str(repo)]) == 1
+    out = capsys.readouterr().out
+    assert ".claude/skills/new-skill" not in out
+    assert ".claude/skills/elsewhere: a symlink to '/etc/passwd'" in out
+    assert ".claude/skills/wrong-link: a symlink to '../../.agents/skills/other'" in out
+    assert ".agents/skills/new-skill/SKILL.md" not in out
+
+
+def test_a_modified_regular_file_is_still_checked_when_the_mode_is_regular(tmp_path, capsys):
+    repo = _repo(tmp_path)
+    (repo / "qldpc").write_text("#!/bin/sh\n")
+    (repo / "qldpc").chmod(0o755)
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "exec")
+    _git(repo, "branch", "-f", "base")
+    (repo / "qldpc").write_text("#!/bin/sh\necho hi\n")
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "exec2")
+    assert C.main(["--base", "base", "--root", str(repo)]) == 0
+    assert "added blobs ok (1 added or modified file(s)" in capsys.readouterr().out
