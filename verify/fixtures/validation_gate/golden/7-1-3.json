@@ -1,5 +1,5 @@
 {
- "doc_sha256": "a2623a2a089aaaac94cc914a25a868db0e68a1326f939b618baa65dc93e6a8e0",
+ "doc_sha256": "28e35f95d9a4e1d66dbd150cfa9107569050340acd52dcddb9ec0c2bec84e73b",
  "report": {
   "checks": [
    {
@@ -125,6 +125,26 @@
    {
     "check": "gate_0_logical_action",
     "detail": "induced action on the logical generators matches the claim modulo stabilizers: X0 -> Z0, Z0 -> X0",
+    "ok": true
+   },
+   {
+    "check": "gate_1_preserves_stabilizers",
+    "detail": "S: every stabilizer generator maps into the stabilizer group",
+    "ok": true
+   },
+   {
+    "check": "gate_1_logical_action",
+    "detail": "induced action on the logical generators matches the claim modulo stabilizers: X0 -> X0 Z0",
+    "ok": true
+   },
+   {
+    "check": "gate_2_preserves_stabilizers",
+    "detail": "CX between two blocks: every stabilizer generator maps into the stabilizer group",
+    "ok": true
+   },
+   {
+    "check": "gate_2_logical_action",
+    "detail": "induced action on the logical generators matches the claim modulo stabilizers: X0 -> X0 X0', Z0' -> Z0 Z0'",
     "ok": true
    }
   ],
@@ -335,6 +355,45 @@
      "blocks": 1,
      "gate": "H",
      "name": "logical Hadamard",
+     "permutation_trivial": true,
+     "verified": true
+    },
+    {
+     "action": {
+      "X0": [
+       "X0",
+       "Z0"
+      ],
+      "Z0": [
+       "Z0"
+      ]
+     },
+     "blocks": 1,
+     "gate": "S",
+     "name": "logical phase",
+     "permutation_trivial": true,
+     "verified": true
+    },
+    {
+     "action": {
+      "X0": [
+       "X0",
+       "X0'"
+      ],
+      "X0'": [
+       "X0'"
+      ],
+      "Z0": [
+       "Z0"
+      ],
+      "Z0'": [
+       "Z0",
+       "Z0'"
+      ]
+     },
+     "blocks": 2,
+     "gate": "CX",
+     "name": "block-to-block logical CX",
      "permutation_trivial": true,
      "verified": true
     }
