@@ -14,7 +14,9 @@ list of names, so a workflow added later is covered.
 Scope is one entry per PR: the unit the board files under a slug is
 `codes/<slug>.json` plus `notes/<slug>.md`, so a PR carrying several code
 records is a batch to read rather than one to merge, and it is reported and
-skipped.
+skipped. A PR touching a verifier-critical path, or any path outside the
+submission surface, is reported and skipped too: those need a code owner's
+review whatever the checks say.
 
 Exception: a PR whose every changed code record is a first-layout addition
 (`locality` block added to an existing entry, with nothing else changed) is a
@@ -28,6 +30,7 @@ evaluation and merge loops keep that order.
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -35,6 +38,14 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import quote, urlencode
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+sys.path.insert(0, os.path.join(_ROOT, "verify"))
+
+# The same critical-set and submission-surface rules verify/check_submission_scope.py
+# applies to a submission PR; importing them keeps one definition.
+import check_submission_scope as scope  # noqa: E402
 
 DEFAULT_REPO = "unitaryfoundation/qldpc-challenge"
 DEFAULT_BASE = "main"
@@ -182,6 +193,31 @@ def changed_code_paths(files: list[dict[str, Any]]) -> list[str]:
             if slug:
                 paths.add(f"codes/{slug}.json")
     return sorted(paths)
+
+
+def out_of_scope_reason(files: list[dict[str, Any]]) -> str | None:
+    """Return why a PR changes paths auto-merge never covers, or None.
+
+    Auto-merge is for code submissions. The path rules verify/check_submission_scope.py
+    applies to a submission PR are checked here as well: a verifier-critical path
+    needs a code owner's review, and a path outside the submission surface is not
+    part of any submission. Both are refused whatever the checks say.
+    """
+    changed: set[str] = set()
+    for item in files:
+        for filename in (item.get("filename"), item.get("previous_filename")):
+            if isinstance(filename, str) and filename:
+                changed.add(filename)
+    critical = sorted(f for f in changed if scope.is_critical(f))
+    outside = sorted(f for f in scope.outside_surface(changed) if f not in critical)
+    parts = []
+    if critical:
+        parts.append("changes verifier-critical path(s) " + ", ".join(critical))
+    if outside:
+        parts.append("changes path(s) outside the submission surface " + ", ".join(outside))
+    if not parts:
+        return None
+    return "; ".join(parts) + "; auto-merge covers a code submission only, so a maintainer reviews this PR"
 
 
 def too_many_codes_reason(code_paths: list[str]) -> str | None:
@@ -456,6 +492,9 @@ def evaluate_pr(repo: str, pr: dict[str, Any], base: str) -> Evaluation:
     try:
         files = list_pr_files(repo, number)
         result.claim_paths = _claim_paths(files)
+        path_problem = out_of_scope_reason(files)
+        if path_problem:
+            result.reasons.append(path_problem)
         code_paths = changed_code_paths(files)
         if not code_paths:
             result.reasons.append("no changed code JSON or associated circuit artifacts")
