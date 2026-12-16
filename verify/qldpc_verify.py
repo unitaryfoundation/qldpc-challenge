@@ -2638,8 +2638,8 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
     #     action modulo stabilizers (transversal_gates.py documents the phase
     #     condition S additionally needs). A claim may omit its action
     #     (basis-free): it is then checked to preserve the stabilizers and to
-    #     move some logical operator, and the block may omit the basis. Witness-backed and penalty-only: a
-    #     verified gate is recorded in the computed block and listed on the
+    #     move some logical operator, and the block may omit the basis.
+    #     Witness-backed and penalty-only: a verified gate is recorded in the computed block and listed on the
     #     code page, never ranked; a wrong claim fails the entry. Entries
     #     without the field are untouched.
     #     Gate claims remain CSS-only (the schema forbids them on stabilizer

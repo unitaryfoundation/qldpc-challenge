@@ -884,7 +884,7 @@ def test_site_shows_basis_free_gates_without_a_basis_section(tmp_path):
     spec.loader.exec_module(build)
     codes = tmp_path / "codes"
     codes.mkdir()
-    doc = basis_free(STEANE, [{"gate": "H", "name": "logical Hadamard"}, {"gate": "CX"}])
+    doc = basis_free(STEANE, [{"gate": "H", "name": "SWAP of logical qubits 0 and 1"}, {"gate": "CX"}])
     (codes / "7-1-3.json").write_text(json.dumps(doc))
     build.ROOT = str(tmp_path)
     [e] = build.load_entries()
@@ -893,3 +893,7 @@ def test_site_shows_basis_free_gates_without_a_basis_section(tmp_path):
     assert "basis-free claim" in page
     assert "logical basis the gate actions refer to" not in page
     assert build.verified_gate_kinds(e) == ["H", "CX"]
+    # the verifier did not check which logical operation a basis-free claim
+    # implements, so its free-text name is not shown beside "verified"
+    assert "SWAP of logical qubits" not in page
+    assert "<b>H</b>" in page
