@@ -74,3 +74,55 @@ def test_an_uncomputable_diff_fails_closed(tmp_path, capsys):
 def test_the_cap_clears_every_file_a_pr_legitimately_adds():
     """The largest entry, circuit file, and research file on the board sit under the cap."""
     assert C.MAX_BLOB_BYTES >= 1_500_000
+
+
+def _caps(repo, *extra):
+    return ["--base", "base", "--root", str(repo), "--codes-max-bytes", "5000", "--codes-growth-bytes", "1000", *extra]
+
+
+def test_an_existing_codes_entry_may_not_grow_past_the_growth_cap(tmp_path, capsys):
+    repo = _repo(tmp_path)
+    _commit(repo, {"codes/a.json": 1000, "codes/b.json": 1000})
+    _git(repo, "branch", "-f", "base")
+    _commit(repo, {"codes/a.json": 2500, "codes/b.json": 1900})
+    assert C.main(_caps(repo)) == 1
+    out = capsys.readouterr().out
+    assert "codes/a.json: grew by 1,500 bytes (1,000 to 2,500), over the 1,000-byte cap" in out
+    assert "codes/b.json" not in out
+
+
+def test_a_new_or_grown_codes_entry_is_held_to_the_entry_cap(tmp_path, capsys):
+    repo = _repo(tmp_path)
+    _commit(repo, {"codes/new.json": 6000, "notes/new.md": 6000})
+    assert C.main(_caps(repo)) == 1
+    out = capsys.readouterr().out
+    assert "codes/new.json: 6,000 bytes, over the 5,000-byte cap for a codes/ entry" in out
+    assert "notes/new.md" not in out
+
+
+def test_shrinking_an_oversized_codes_entry_is_never_refused(tmp_path, capsys):
+    """Cleaning up a bloated entry must stay possible: only growth is capped."""
+    repo = _repo(tmp_path)
+    _commit(repo, {"codes/fat.json": 9000})
+    _git(repo, "branch", "-f", "base")
+    _commit(repo, {"codes/fat.json": 8000})
+    assert C.main(_caps(repo)) == 0
+
+
+def test_an_allow_glob_exempts_the_codes_caps(tmp_path, capsys):
+    repo = _repo(tmp_path)
+    _commit(repo, {"codes/a.json": 1000})
+    _git(repo, "branch", "-f", "base")
+    _commit(repo, {"codes/a.json": 9000})
+    assert C.main(_caps(repo, "--allow", "codes/a.json")) == 0
+
+
+def test_the_codes_caps_stop_the_gate_backfills_and_clear_ordinary_growth():
+    """Keep the codes/ caps between ordinary growth and the gate backfills.
+
+    The December 2026 gate backfills grew entries by 285 KB to 4.2 MB; ordinary
+    changes (distance witnesses, layouts) by at most 54 KB; the largest entry
+    added before them was 0.3 MB.
+    """
+    assert 54_273 < C.MAX_CODES_GROWTH_BYTES < 285_186
+    assert 294_801 < C.MAX_CODES_ENTRY_BYTES < 929_292
