@@ -524,11 +524,12 @@ It preserves existing `circuit.logicals` / `circuit.gates` claims and appends a
 credit line naming `--by` to `provenance.notes` without touching
 `circuit.contributed_by` (that field credits the schedule artifacts). For an
 entry without a circuit tier, the same `logicals` and `gates` fields live in
-the top-level `transversal_gates` block (schema 0.8). A non-author contributing
-gate claims is bound through the appended `provenance.notes`, which must name
-the PR author: keep existing claims, the logical basis,
-`circuit.contributed_by`, and all other fields unchanged (see
-`verify/check_authorship.py`).
+the top-level `transversal_gates` block (schema 0.8); the helper writes that
+block and bumps `schema_version` to 0.8, while circuitful entries keep the
+legacy in-circuit form. A non-author contributing gate claims is bound through
+the appended `provenance.notes`, which must name the PR author: keep existing
+claims, the logical basis, `circuit.contributed_by`, and all other fields
+unchanged (see `verify/check_authorship.py`).
 
 ## Recording a comparison against the surface code
 

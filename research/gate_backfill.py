@@ -2,11 +2,13 @@
 
 Issue #11082, proposal 1: verified transversal gates are non-ranking code
 facts. This is the gate counterpart of `research/circuit_backfill.py`: for a
-CSS entry that already carries a circuit block, it builds an explicit
-symplectic logical basis when the entry has none, computes the `H`, `S`, and
+CSS entry with or without a circuit block, it builds an explicit symplectic
+logical basis when the entry has none, computes the `H`, `S`, and
 block-to-block `CX` logical actions when the code permits them, verifies the
 claims with `verify/transversal_gates.py` and the document schema, and writes
-the canonical `codes/<slug>.json` only after it passes.
+the canonical `codes/<slug>.json` only after it passes. A circuitful entry
+keeps the legacy in-circuit `circuit.logicals` / `circuit.gates` fields; a
+circuitless entry uses the schema-0.8 top-level `transversal_gates` block.
 
     python research/gate_backfill.py 7-1-3 4-2-2 --by @yourhandle
     python research/gate_backfill.py 7-1-3 --by @yourhandle --gates S CX
@@ -18,11 +20,12 @@ Applicability (checked from the check matrices, then by the verifier):
   * block-to-block CX is valid for any CSS code.
 Not every eligible CSS code has all three gates; an inapplicable requested
 gate is reported in `skipped` and left out, never guessed. Existing
-`circuit.logicals` and `circuit.gates` claims are preserved; only missing
-gate types are appended. A credit line naming each `--by` handle is appended
-to `provenance.notes`, which is where `verify/check_authorship.py` reads
-non-author gate-claim credit; `circuit.contributed_by` and the rest of the
-circuit block are left untouched.
+`circuit.logicals` / `circuit.gates` or top-level `transversal_gates` claims
+are preserved; only missing gate types are appended. A credit line naming
+each `--by` handle is appended to `provenance.notes`, which is where
+`verify/check_authorship.py` reads non-author gate-claim credit;
+`circuit.contributed_by` and the rest of the circuit block are left
+untouched.
 """
 
 import argparse
@@ -244,15 +247,16 @@ def compute_claims(doc, gates=GATE_TYPES):
     absent from the entry is added only when it applies and verifies; a gate
     that is inapplicable is returned in skipped rather than guessed.
     """
-    circ = doc.get("circuit") or {}
+    tg = doc.get("transversal_gates")
+    block = tg if isinstance(tg, dict) else (doc.get("circuit") or {})
     n, k = doc["n"], doc["k"]
-    if circ.get("logicals"):
-        lx, lz = _from_logicals(circ["logicals"], k)
-        logicals = copy.deepcopy(circ["logicals"])
+    if block.get("logicals"):
+        lx, lz = _from_logicals(block["logicals"], k)
+        logicals = copy.deepcopy(block["logicals"])
     else:
         lx, lz = _new_logicals(doc)
         logicals = {"X": [_supports(v, n) for v in lx], "Z": [_supports(v, n) for v in lz]}
-    existing = list(circ.get("gates") or [])
+    existing = list(block.get("gates") or [])
     present = {g.get("gate") for g in existing}
     hx_bits, hz_bits = _rows_bits(doc["checks"]["X"]), _rows_bits(doc["checks"]["Z"])
     added, skipped, new_gates = [], [], []
@@ -290,9 +294,16 @@ def compute_claims(doc, gates=GATE_TYPES):
 
 def _verify_gate_block(doc, logicals, gates):
     trial = copy.deepcopy(doc)
-    trial.setdefault("circuit", {})
-    trial["circuit"]["logicals"] = logicals
-    trial["circuit"]["gates"] = gates
+    use_top = not isinstance(trial.get("circuit"), dict) or isinstance(trial.get("transversal_gates"), dict)
+    if use_top:
+        trial["schema_version"] = "0.8"
+        trial.setdefault("transversal_gates", {})
+        trial["transversal_gates"]["logicals"] = logicals
+        trial["transversal_gates"]["gates"] = gates
+    else:
+        trial.setdefault("circuit", {})
+        trial["circuit"]["logicals"] = logicals
+        trial["circuit"]["gates"] = gates
     serrs = qldpc_verify.structure_errors(trial)
     if serrs:
         return [f"structure: {e}" for e in serrs[:4]]
@@ -323,19 +334,28 @@ def backfill_one(slug, *, by, gates=GATE_TYPES, note=None, write=True, root=_ROO
         doc = json.load(f)
     if doc.get("code_type", "CSS") != "CSS":
         return {"slug": slug, "status": "not_css", "detail": "transversal gate claims are CSS-only"}
-    if not isinstance(doc.get("circuit"), dict):
+    has_circuit = isinstance(doc.get("circuit"), dict)
+    has_top = isinstance(doc.get("transversal_gates"), dict)
+    if has_circuit and has_top:
         return {
             "slug": slug,
-            "status": "no_circuit",
-            "detail": "transversal gate claims currently require a committed circuit block",
+            "status": "failed",
+            "detail": "entry declares both circuit and transversal_gates gate blocks",
         }
     logicals, all_gates, added, skipped = compute_claims(doc, gates)
     if not added:
         status = "has_gates" if all(reason == "already claimed" for _, reason in skipped) else "unavailable"
         return {"slug": slug, "status": status, "skipped": skipped}
     new = copy.deepcopy(doc)
-    new["circuit"]["logicals"] = logicals
-    new["circuit"]["gates"] = all_gates
+    if not has_circuit:
+        # Top-level gate claims live in schema 0.8; leave legacy circuit
+        # entries otherwise untouched.
+        new["schema_version"] = "0.8"
+        block = new.setdefault("transversal_gates", {})
+    else:
+        block = new["circuit"]
+    block["logicals"] = logicals
+    block["gates"] = all_gates
     _credit_contributor(new, by, note or DEFAULT_NOTE, added)
     problems = _verify_gate_block(new, logicals, all_gates)
     if problems:

@@ -69,6 +69,7 @@ def test_backfill_one_writes_canonical_and_appends_notes_credit(tmp_path):
     out = json.loads(written)
     assert written == check_codes_format.canonical(out)
     assert out["circuit"]["contributed_by"] == cb
+    assert "transversal_gates" not in out
     assert out["provenance"]["notes"].startswith(old_notes)
     appended = out["provenance"]["notes"][len(old_notes) :]
     assert "@newcontrib" in appended
@@ -81,13 +82,41 @@ def test_backfill_one_writes_canonical_and_appends_notes_credit(tmp_path):
     assert (root / "codes" / "4-2-2.json").read_text(encoding="utf-8") == before
 
 
-def test_backfill_one_refuses_without_a_circuit_block(tmp_path):
+def test_backfill_one_uses_top_level_block_without_a_circuit(tmp_path):
     root = tmp_path
     (root / "codes").mkdir()
     doc = _load("4-2-2")
     doc.pop("circuit")
+    doc["schema_version"] = "0.7"
+    old_notes = doc["provenance"]["notes"]
     with open(root / "codes" / "4-2-2.json", "w", encoding="utf-8") as f:
         json.dump(doc, f)
     rec = gb.backfill_one("4-2-2", by=["@newcontrib"], write=True, root=str(root))
-    assert rec["status"] == "no_circuit"
-    assert "circuit" not in json.loads((root / "codes" / "4-2-2.json").read_text(encoding="utf-8"))
+    assert rec["status"] == "verified" and rec["added"] == ["H", "S", "CX"]
+    written = (root / "codes" / "4-2-2.json").read_text(encoding="utf-8")
+    out = json.loads(written)
+    assert written == check_codes_format.canonical(out)
+    assert out["schema_version"] == "0.8"
+    assert "circuit" not in out
+    assert [g["gate"] for g in out["transversal_gates"]["gates"]] == ["H", "S", "CX"]
+    assert "X" in out["transversal_gates"]["logicals"] and "Z" in out["transversal_gates"]["logicals"]
+    assert out["provenance"]["notes"].startswith(old_notes)
+    appended = out["provenance"]["notes"][len(old_notes) :]
+    assert "@newcontrib" in appended and "H, S, CX" in appended
+    assert not gb._verify_gate_block(out, out["transversal_gates"]["logicals"], out["transversal_gates"]["gates"])
+
+    # Re-running on the top-level entry is idempotent.
+    rec2 = gb.backfill_one("4-2-2", by=["@newcontrib"], write=False, root=str(root))
+    assert rec2["status"] == "has_gates"
+
+    # An existing top-level claim is preserved while the missing gates are added.
+    out_h = copy.deepcopy(out)
+    out_h["transversal_gates"]["gates"] = [g for g in out_h["transversal_gates"]["gates"] if g["gate"] == "H"]
+    with open(root / "codes" / "4-2-2.json", "w", encoding="utf-8") as f:
+        json.dump(out_h, f)
+    rec3 = gb.backfill_one("4-2-2", by=["@newcontrib"], write=True, root=str(root))
+    assert rec3["status"] == "verified" and rec3["added"] == ["S", "CX"]
+    assert [
+        g["gate"]
+        for g in json.loads((root / "codes" / "4-2-2.json").read_text(encoding="utf-8"))["transversal_gates"]["gates"]
+    ] == ["H", "S", "CX"]
