@@ -493,6 +493,36 @@ def test_placeholder_construction_is_refused():
     assert any("provenance.construction" in b for b in rep["blocked_by"])
 
 
+def test_bullets_treat_a_bare_string_as_one_item():
+    # A plan that carries dead_ends as one string used to render one bullet
+    # per character; the note read as a vertical word.
+    assert P._bullets("468 of 469 draws failed the bar.") == "- 468 of 469 draws failed the bar."
+
+
+def test_lane_placeholder_author_is_refused():
+    doc = _doc()
+    doc["provenance"]["authors"] = ["@lane-c-1213"]
+    rep = P.promote(doc, _evidence(), write=False)
+    assert any("lane placeholder" in b for b in rep["blocked_by"])
+
+
+def test_lane_placeholder_in_witness_credit_is_refused():
+    doc = _doc()
+    side = doc["distance"]["X"] if "X" in doc["distance"] else doc["distance"]["Z"]
+    side["witness_provenance"] = {"found_by": ["@lane-c-1213"]}
+    rep = P.promote(doc, _evidence(), write=False)
+    assert any("lane placeholder" in b for b in rep["blocked_by"])
+
+
+def test_clean_tree_prose_check_skips_without_a_git_head(monkeypatch):
+    def _fail(*args, **kwargs):
+        raise subprocess.CalledProcessError(128, "git")
+
+    monkeypatch.setattr(P.subprocess, "check_output", _fail)
+    out = P._run_check_prose_clean(ROOT, os.path.join(ROOT, "no-body.md"), [])
+    assert out["ok"] is True and "skipped" in out
+
+
 def test_model_disagreement_between_note_and_provenance_is_refused():
     doc = _doc()
     doc["provenance"]["model"] = "Claude Opus 4.8"
