@@ -74,7 +74,7 @@ def test_weight_six_self_dual_code_skips_s():
     assert any(gate == "S" and "0 mod 4" in reason for gate, reason in skipped2)
 
 
-def test_backfill_one_writes_canonical_and_appends_notes_credit(tmp_path):
+def test_backfill_one_writes_a_valid_board_form_and_appends_notes_credit(tmp_path):
     root = tmp_path
     (root / "codes").mkdir()
     doc = _strip_gates(_load("4-2-2"))
@@ -86,9 +86,13 @@ def test_backfill_one_writes_canonical_and_appends_notes_credit(tmp_path):
     assert rec["status"] == "verified" and rec["added"] == ["H", "S"]
     written = (root / "codes" / "4-2-2.json").read_text(encoding="utf-8")
     out = json.loads(written)
-    assert written == check_codes_format.canonical(out)
+    assert check_codes_format.check_text(written) is None
     assert out["circuit"]["contributed_by"] == cb
-    assert "transversal_gates" not in out
+    # a circuitful entry with no in-circuit gate block takes the top-level
+    # block (the schema-0.8 forward location, and what the #11752 migration
+    # moves every entry to); the circuit block itself is left untouched
+    assert "gates" not in out["circuit"] and "logicals" not in out["circuit"]
+    assert out["transversal_gates"]["gates"][0]["gate"] == "H"
     assert out["provenance"]["notes"].startswith(old_notes)
     appended = out["provenance"]["notes"][len(old_notes) :]
     assert "@newcontrib" in appended
@@ -99,6 +103,23 @@ def test_backfill_one_writes_canonical_and_appends_notes_credit(tmp_path):
     rec2 = gb.backfill_one("4-2-2", by=["@newcontrib"], write=False, root=str(root))
     assert rec2["status"] == "has_gates"
     assert (root / "codes" / "4-2-2.json").read_text(encoding="utf-8") == before
+
+
+def test_backfill_one_keeps_in_circuit_gate_claims_in_circuit(tmp_path):
+    """An entry already carrying circuit.gates keeps new claims there (legacy path)."""
+    root = tmp_path
+    (root / "codes").mkdir()
+    doc = _load("4-2-2")  # its gate claims live in circuit.gates
+    assert {g["gate"] for g in doc["circuit"]["gates"]} >= {"H", "S"}
+    doc["circuit"]["gates"] = [g for g in doc["circuit"]["gates"] if g["gate"] != "S"]
+    with open(root / "codes" / "4-2-2.json", "w", encoding="utf-8") as f:
+        json.dump(doc, f)
+    assert gb._gate_location(doc) == "circuit"
+    rec = gb.backfill_one("4-2-2", by=["@newcontrib"], write=True, root=str(root))
+    assert rec["status"] == "verified" and "S" in rec["added"]
+    out = json.loads((root / "codes" / "4-2-2.json").read_text(encoding="utf-8"))
+    assert "transversal_gates" not in out
+    assert "S" in {g["gate"] for g in out["circuit"]["gates"]}
 
 
 def test_backfill_one_uses_top_level_block_without_a_circuit(tmp_path):
@@ -115,11 +136,13 @@ def test_backfill_one_uses_top_level_block_without_a_circuit(tmp_path):
     assert rec["status"] == "verified" and rec["added"] == ["H", "S"]
     written = (root / "codes" / "4-2-2.json").read_text(encoding="utf-8")
     out = json.loads(written)
-    assert written == check_codes_format.canonical(out)
+    # the writer emits a valid board form (it follows the entry's own whitespace style)
+    assert check_codes_format.check_text(written) is None
     assert out["schema_version"] == "0.8"
     assert "circuit" not in out
     assert [g["gate"] for g in out["transversal_gates"]["gates"]] == ["H", "S"]
     assert "X" in out["transversal_gates"]["logicals"] and "Z" in out["transversal_gates"]["logicals"]
+
     assert out["provenance"]["notes"].startswith(old_notes)
     appended = out["provenance"]["notes"][len(old_notes) :]
     assert "@newcontrib" in appended and "H, S" in appended
@@ -213,3 +236,83 @@ def test_basis_free_flag_is_refused_without_schema_support(tmp_path, monkeypatch
     monkeypatch.setattr(gb, "basis_free_supported", lambda: False)
     rec = gb.backfill_one("4-2-2", by=["@newcontrib"], write=False, root=str(tmp_path), basis_free=True)
     assert rec["status"] == "failed" and "basis-free" in rec["detail"]
+
+
+def test_serialize_preserves_the_entry_whitespace_form():
+    """A plain indent-1 entry stays indent-1; a compact-row entry stays compact."""
+    doc = _load("4-2-2")
+    plain = json.dumps(doc, indent=1) + "\n"
+    compact = check_codes_format.canonical(doc)
+    assert gb._looks_compact(plain) is False
+    assert gb._looks_compact(compact) is True
+    assert gb._serialize(doc, plain) == plain
+    assert gb._serialize(doc, compact) == compact
+
+
+def test_backfill_one_does_not_reformat_an_expanded_entry(tmp_path):
+    """Only the new claim shows: an indent-1 entry is not rewritten into compact rows."""
+    root = tmp_path
+    (root / "codes").mkdir()
+    doc = _strip_gates(_load("100-50-2"))
+    before = json.dumps(doc, indent=1) + "\n"
+    (root / "codes" / "100-50-2.json").write_text(before, encoding="utf-8")
+    rec = gb.backfill_one("100-50-2", by=["@newcontrib"], gates=("permutation",), write=True, root=str(root))
+    assert rec["status"] == "verified"
+    after = (root / "codes" / "100-50-2.json").read_text(encoding="utf-8")
+    # the check rows are untouched: only the new top-level block (and the credit
+    # line) is added, not a full reformat of every row
+    assert after.count("\n") - before.count("\n") < 220
+    assert after.startswith('{\n "schema_version"')
+    assert check_codes_format.check_text(after) is None
+
+
+def test_search_claim_finds_a_verified_permutation_and_is_basis_free():
+    """A found permutation claim is verifier-accepted (issue #11597)."""
+    doc = _strip_gates(_load("100-50-2"))
+    claim = gb.search_claim(doc, "permutation", max_seconds=8)
+    assert claim is not None and claim["gate"] == "permutation"
+    assert len(claim["permutation"]) == doc["n"]
+    assert claim["permutation"] != list(range(doc["n"]))
+    assert not gb._verify_gate_block(doc, None, [claim])
+
+
+def test_compute_claims_writes_permutation_and_match_without_a_basis():
+    """Check that permutation / match are basis-free: compute_claims returns no logicals."""
+    doc = _strip_gates(_load("12-5-2-d"))
+    logicals, gates, added, _ = gb.compute_claims(doc, ("permutation", "match"))
+    assert logicals is None
+    assert sorted(added) == ["match", "permutation"]
+    assert {g["gate"] for g in gates} == {"permutation", "match"}
+    for g in gates:
+        assert "logical_action" not in g  # a searched claim is basis-free by nature
+    assert not gb._verify_gate_block(doc, logicals, gates)
+
+
+def test_gate_location_prefers_the_top_level_block_and_respects_the_legacy_one():
+    """New claims go top-level unless the entry already carries in-circuit claims."""
+    no_gates = _strip_gates(_load("4-2-2"))  # circuitful, no in-circuit gate block
+    assert gb._gate_location(no_gates) == "transversal_gates"
+    legacy = _load("4-2-2")  # its claims live in circuit.gates
+    assert "gates" in legacy["circuit"] and gb._gate_location(legacy) == "circuit"
+    top = gb._build(no_gates, True, ["@x"], None, ("H", "S"), False)[0]
+    assert gb._gate_location(top) == "transversal_gates"
+
+
+def test_backfill_one_writes_a_top_level_permutation_claim(tmp_path):
+    root = tmp_path
+    (root / "codes").mkdir()
+    doc = _strip_gates(_load("100-50-2"))
+    old_notes = doc["provenance"]["notes"]
+    with open(root / "codes" / "100-50-2.json", "w", encoding="utf-8") as f:
+        json.dump(doc, f)
+    rec = gb.backfill_one("100-50-2", by=["@newcontrib"], gates=("permutation",), write=True, root=str(root))
+    assert rec["status"] == "verified" and rec["added"] == ["permutation"]
+    out = json.loads((root / "codes" / "100-50-2.json").read_text(encoding="utf-8"))
+    assert "logicals" not in out["transversal_gates"]
+    assert [g["gate"] for g in out["transversal_gates"]["gates"]] == ["permutation"]
+    assert "circuit" in out and "gates" not in out["circuit"]  # circuit block untouched
+    assert out["provenance"]["notes"].startswith(old_notes)
+    assert "@newcontrib" in out["provenance"]["notes"][len(old_notes) :]
+    # idempotent: a re-run finds the claim already present and writes nothing
+    rec2 = gb.backfill_one("100-50-2", by=["@newcontrib"], gates=("permutation",), write=False, root=str(root))
+    assert rec2["status"] == "has_gates"

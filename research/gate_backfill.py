@@ -16,18 +16,37 @@ fixed by k, so storing it records nothing the basis does not already. The site
 derives it. `--gates H S CX` still writes one when a code's CX needs a
 nontrivial block pairing.
 
+`permutation` and `match` are the two gate kinds that need a bounded search
+rather than a formula; the helper delegates to `research/audits/gate_discovery.py`
+(reused, not reimplemented) and files the claim it returns. Both are basis-free:
+the verifier derives their logical action from the check matrices, so requesting
+only them writes no logical basis.
+
     python research/gate_backfill.py 7-1-3 4-2-2 --by @yourhandle
     python research/gate_backfill.py 7-1-3 --by @yourhandle --gates S CX
+    python research/gate_backfill.py 12-5-2-d --by @yourhandle --gates permutation match
     python research/gate_backfill.py 7-1-3 --by @yourhandle --dry-run
 
 Applicability (checked from the check matrices, then by the verifier):
   * H requires a self-dual CSS code (rowspace(H_X) == rowspace(H_Z));
   * S requires every X-check to have weight 0 mod 4 and a non-trivial action;
-  * block-to-block CX is valid for any CSS code.
-Not every eligible CSS code has all three gates; an inapplicable requested
+  * block-to-block CX is valid for any CSS code;
+  * permutation and match are whatever the bounded search finds and the
+    verifier accepts.
+Not every eligible CSS code has all gates; an inapplicable requested
 gate is reported in `skipped` and left out, never guessed. Existing
 `circuit.logicals` / `circuit.gates` or top-level `transversal_gates` claims
-are preserved; only missing gate types are appended. A credit line naming
+are preserved; only missing gate types are appended.
+
+Where the claims are written. The schema refuses an entry that declares both a
+`transversal_gates` block and an in-circuit `circuit.gates` / `circuit.logicals`
+block, so new claims go where the entry's existing ones are: an entry already
+carrying in-circuit claims keeps them there (legacy; the migration in #11752
+moves them), and every other entry takes the schema-0.8 top-level
+`transversal_gates` block -- which the verifier accepts on a circuitful entry
+that has no in-circuit gate block.
+
+A credit line naming
 each `--by` handle is appended to `provenance.notes`, which is where
 `verify/check_authorship.py` reads non-author gate-claim credit;
 `circuit.contributed_by` and the rest of the circuit block are left
@@ -62,7 +81,13 @@ import check_codes_format  # noqa: E402
 import qldpc_verify  # noqa: E402
 import transversal_gates  # noqa: E402
 
-GATE_TYPES = ("H", "S", "CX")
+GATE_TYPES = ("H", "S", "CX", "permutation", "match")
+# `permutation` and `match` need a bounded search rather than a formula: see
+# research/audits/gate_discovery.py. The helper reuses that search, verifies the
+# claim it returns through the trusted verifier, and files it. They are
+# basis-free by nature (the verifier derives the action from the check
+# matrices), so requesting them never builds or writes a logical basis.
+SEARCHED_GATE_TYPES = ("permutation", "match")
 # The gate types the helper writes by default. `CX` is deliberately not among
 # them: a block-to-block CX is available to every CSS code with a declared
 # logical basis, and with the identity block pairing its action is fixed by k
@@ -77,6 +102,13 @@ GATE_NAMES = {"H": "logical Hadamard", "S": "logical phase", "CX": "block-to-blo
 DEFAULT_NOTE = (
     "transversal-gate claims computed from the code's check matrices with an explicit "
     "symplectic logical basis and verified by verify/transversal_gates.py"
+)
+# A basis-free claim (H/S/CX under --basis-free, or any permutation/match, which
+# are basis-free by nature) writes no logical basis, so the note must not claim one.
+BASIS_FREE_NOTE = (
+    "transversal-gate claims computed from the code's check matrices (no logical basis "
+    "is stored; the verifier derives each action from the checks) and verified by "
+    "verify/transversal_gates.py"
 )
 
 
@@ -320,6 +352,41 @@ def _cx_action(k):
     return action
 
 
+def _import_gate_discovery():
+    """Import the sibling discovery search, or None when it is not checked out."""
+    path = os.path.join(_ROOT, "research", "audits")
+    if path not in sys.path:
+        sys.path.insert(0, path)
+    try:
+        import gate_discovery  # noqa: PLC0415
+    except ImportError:
+        return None
+    return gate_discovery
+
+
+def search_claim(doc, gate, *, max_seconds=25.0):
+    """Return a trusted-verifier-accepted `permutation` or `match` claim, or None.
+
+    `permutation` and `match` are the two gate kinds that need a bounded search
+    (research/audits/gate_discovery.py) instead of a formula, so the backfill
+    delegates to that tool's searches rather than reimplementing them. The
+    returned claim already passed `verify/transversal_gates.py` inside the
+    search, so it is filed as is.
+    """
+    gd = _import_gate_discovery()
+    if gd is None:
+        return None
+    if gate == "permutation":
+        for p in gd.permutation_candidates(doc, max_seconds=max_seconds):
+            claim = {"gate": "permutation", "permutation": p}
+            if gd._verify_claim(doc, claim):
+                return claim
+        return None
+    if gate == "match":
+        return gd.find_match(doc, max_seconds=max_seconds)
+    return None
+
+
 def compute_claims(doc, gates=DEFAULT_GATE_TYPES, *, basis_free=False):
     """Return (logicals, all_gates, added_types, skipped) for one CSS doc.
 
@@ -329,41 +396,65 @@ def compute_claims(doc, gates=DEFAULT_GATE_TYPES, *, basis_free=False):
     basis_free, new claims carry no `logical_action` and no new basis is
     built (logicals is None unless the entry already has one). The default
     request is `DEFAULT_GATE_TYPES` (H and S); `CX` is derived by the site
-    and stored only when asked for explicitly.
+    and stored only when asked for explicitly. `permutation` and `match` are
+    found by a bounded search (research/audits/gate_discovery.py); they are
+    basis-free, so requesting only them writes no logical basis.
     """
     tg = doc.get("transversal_gates")
     block = tg if isinstance(tg, dict) else (doc.get("circuit") or {})
     n, k = doc["n"], doc["k"]
-    if block.get("logicals"):
-        lx, lz = _from_logicals(block["logicals"], k)
-        logicals = copy.deepcopy(block["logicals"])
-    elif basis_free:
-        lx = lz = None
-        logicals = None
-    else:
-        lx, lz = _new_logicals(doc)
-        logicals = {"X": [_supports(v, n) for v in lx], "Z": [_supports(v, n) for v in lz]}
     existing = list(block.get("gates") or [])
     present = {g.get("gate") for g in existing}
     hx_bits, hz_bits = _rows_bits(doc["checks"]["X"]), _rows_bits(doc["checks"]["Z"])
     added, skipped, new_gates = [], [], []
+    need_basis = False
+
+    # Build the logical basis lazily: only an explicit H / S / CX claim needs
+    # one. A `permutation` or `match` claim is basis-free (the verifier derives
+    # its action from the check matrices), so requesting only those must not
+    # write a basis the entry did not have.
+    _basis = {}
+
+    def _basis_ops():
+        if "lx" not in _basis:
+            if block.get("logicals"):
+                _basis["lx"], _basis["lz"] = _from_logicals(block["logicals"], k)
+            else:
+                _basis["lx"], _basis["lz"] = _new_logicals(doc)
+        return _basis["lx"], _basis["lz"]
+
+    def _basis_block():
+        if block.get("logicals"):
+            return copy.deepcopy(block["logicals"])
+        lx, lz = _basis_ops()
+        return {"X": [_supports(v, n) for v in lx], "Z": [_supports(v, n) for v in lz]}
 
     for gate in gates:
         if gate not in GATE_TYPES:
-            skipped.append([gate, "unsupported gate type (choose from H, S, CX)"])
+            skipped.append([gate, f"unsupported gate type (choose from {', '.join(GATE_TYPES)})"])
             continue
         if gate in present:
             skipped.append([gate, "already claimed"])
+            continue
+        if gate in SEARCHED_GATE_TYPES:
+            claim = search_claim(doc, gate)
+            if claim is None:
+                skipped.append([gate, f"no nontrivial {gate} found by the bounded search"])
+                continue
+            new_gates.append(claim)
+            added.append(gate)
             continue
         if gate == "H":
             if not _rowspace_equal(hx_bits, hz_bits, n):
                 skipped.append([gate, "not a self-dual CSS code (rowspace(H_X) != rowspace(H_Z))"])
                 continue
+            lx, lz = (None, None) if basis_free else _basis_ops()
             action = None if basis_free else _h_action(lx, lz, k)
         elif gate == "S":
             if any(len(row) % 4 for row in doc["checks"]["X"]):
                 skipped.append([gate, "some X-check has weight not 0 mod 4 (S phase condition)"])
                 continue
+            lx, _ = (None, None) if basis_free else _basis_ops()
             action = None if basis_free else _s_action(lx, k)
             if not basis_free and not action:
                 skipped.append([gate, "S acts trivially on the logicals"])
@@ -381,14 +472,16 @@ def compute_claims(doc, gates=DEFAULT_GATE_TYPES, *, basis_free=False):
             skipped.append([gate, "acts trivially on the logicals"])
             continue
         new_gates.append({"gate": gate, "name": GATE_NAMES[gate], "logical_action": action})
+        need_basis = True
         added.append(gate)
 
+    logicals = _basis_block() if need_basis and not basis_free else None
     return logicals, existing + new_gates, added, skipped
 
 
 def _verify_gate_block(doc, logicals, gates):
     trial = copy.deepcopy(doc)
-    use_top = not isinstance(trial.get("circuit"), dict) or isinstance(trial.get("transversal_gates"), dict)
+    use_top = _gate_location(trial) == "transversal_gates"
     if use_top:
         trial["schema_version"] = "0.8"
         block = trial.setdefault("transversal_gates", {})
@@ -407,6 +500,30 @@ def _verify_gate_block(doc, logicals, gates):
     return [f"{label}: {detail}" for label, ok, detail in checks if not ok]
 
 
+def _looks_compact(original_text):
+    """Return True when the entry is stored in compact-row form, False for indent-1.
+
+    Works on the original text alone (the document changes, so an exact match
+    against a re-serialization cannot be used). The compact form puts a check or
+    witness row on one line; the indent-1 form puts each number on its own line.
+    """
+    return check_codes_format.canonical(json.loads(original_text)) == original_text
+
+
+def _serialize(doc, original_text):
+    """Serialize `doc` in the same whitespace form the entry already uses.
+
+    The board's entries are stored either in the compact-row canonical form
+    (`check_codes_format.canonical`) or as plain indent-1 JSON; both pass
+    `verify/check_codes_format.py`. Re-emitting a plain indent-1 entry in
+    compact form would rewrite every check row and swamp the diff, so keep the
+    original form and let only the new claim show.
+    """
+    if _looks_compact(original_text):
+        return check_codes_format.canonical(doc)
+    return json.dumps(doc, indent=1, ensure_ascii=True) + "\n"
+
+
 def _credit_contributor(doc, by, note, added):
     """Append a gate-claim credit line to provenance.notes, preserving the prefix."""
     prov = doc.setdefault("provenance", {})
@@ -420,23 +537,42 @@ def _credit_contributor(doc, by, note, added):
         prov["notes"] = old_notes + sep + text
 
 
+def _gate_location(doc):
+    """Return 'transversal_gates', 'circuit', or None for where this entry's claims belong.
+
+    The schema refuses an entry that declares both blocks, so new claims must go
+    where existing ones are. An entry already carrying in-circuit
+    `circuit.gates` / `circuit.logicals` keeps them there (legacy; the migration
+    in #11752 moves them). Every other entry takes the schema-0.8 top-level
+    `transversal_gates` block, which is the forward location and which the
+    verifier accepts on a circuitful entry that has no in-circuit gate block.
+    """
+    tg = doc.get("transversal_gates")
+    if isinstance(tg, dict):
+        return "transversal_gates"
+    circ = doc.get("circuit")
+    if isinstance(circ, dict) and ("gates" in circ or "logicals" in circ):
+        return "circuit"
+    return "transversal_gates"
+
+
 def _build(doc, has_circuit, by, note, gates, basis_free):
     """(new_doc, added, skipped) with the claims applied, or (None, [], skipped) when none apply."""
     logicals, all_gates, added, skipped = compute_claims(doc, gates, basis_free=basis_free)
     if not added:
         return None, logicals, all_gates, added, skipped
     new = copy.deepcopy(doc)
-    if not has_circuit:
-        # Top-level gate claims live in schema 0.8; leave legacy circuit
-        # entries otherwise untouched.
+    if _gate_location(doc) == "circuit":
+        block = new["circuit"]
+    else:
         new["schema_version"] = "0.8"
         block = new.setdefault("transversal_gates", {})
-    else:
-        block = new["circuit"]
     if logicals is not None:
         block["logicals"] = logicals
     block["gates"] = all_gates
-    _credit_contributor(new, by, note or DEFAULT_NOTE, added)
+    searched_only = added and all(g in SEARCHED_GATE_TYPES for g in added)
+    default_note = BASIS_FREE_NOTE if (basis_free or searched_only) else DEFAULT_NOTE
+    _credit_contributor(new, by, note or default_note, added)
     return new, logicals, all_gates, added, skipped
 
 
@@ -464,11 +600,15 @@ def backfill_one(
         return {"slug": slug, "status": "not_css", "detail": "transversal gate claims are CSS-only"}
     has_circuit = isinstance(doc.get("circuit"), dict)
     has_top = isinstance(doc.get("transversal_gates"), dict)
-    if has_circuit and has_top:
+    circ_carries = has_circuit and ("gates" in doc["circuit"] or "logicals" in doc["circuit"])
+    if has_top and circ_carries:
+        # the verifier refuses an entry that declares a top-level gate block and
+        # in-circuit gate claims at once; a bare circuit block (no gate content)
+        # alongside a top-level block is fine.
         return {
             "slug": slug,
             "status": "failed",
-            "detail": "entry declares both circuit and transversal_gates gate blocks",
+            "detail": "entry declares both circuit gate claims and transversal_gates gate claims",
         }
     supported = basis_free_supported()
     if basis_free and not supported:
@@ -478,17 +618,21 @@ def backfill_one(
             "detail": "--basis-free needs a schema that accepts gate claims without logical_action",
         }
     with open(code_path, encoding="utf-8") as f:
-        old_bytes = len(f.read().encode("utf-8"))
+        original_text = f.read()
+    old_bytes = len(original_text.encode("utf-8"))
     new, logicals, all_gates, added, skipped = _build(doc, has_circuit, by, note, gates, basis_free)
     if new is None:
         status = "has_gates" if all(reason == "already claimed" for _, reason in skipped) else "unavailable"
         return {"slug": slug, "status": status, "skipped": skipped}
-    text = check_codes_format.canonical(new)
+    text = _serialize(new, original_text)
     growth = len(text.encode("utf-8")) - old_bytes
-    form = "basis-free" if basis_free else "explicit"
-    if growth > budget and not basis_free and supported:
+    # `permutation` and `match` are basis-free by nature (no logical_action, no
+    # basis); H/S/CX are "explicit" unless a budget fallback made them basis-free.
+    searched_only = added and all(g in SEARCHED_GATE_TYPES for g in added)
+    form = "basis-free" if (basis_free or searched_only) else "explicit"
+    if growth > budget and not basis_free and supported and not searched_only:
         new, logicals, all_gates, added, skipped = _build(doc, has_circuit, by, note, gates, True)
-        text = check_codes_format.canonical(new)
+        text = _serialize(new, original_text)
         growth = len(text.encode("utf-8")) - old_bytes
         form = "basis-free"
     if growth > budget:
