@@ -697,18 +697,25 @@ def main():
         base_doc=GATE_MIG_BASE,
     )
     run_case(
-        "a relocation that also appends provenance.notes binds",
+        "a relocation that appends provenance.notes is rejected",
         lambda: migrates(note=" Migrated by @bob."),
-        True,
+        False,
         rename=False,
         base_doc=GATE_MIG_BASE,
     )
 
-    # a relocation that changes the claims is not accepted by the migration
-    # path (it falls through to the legacy branch, which refuses a removal)
+    # a relocation that changes the basis or drops a claim is rejected directly
+    # by _gate_claim_migration_ok
+    run_case(
+        "a relocation that changes the basis is rejected",
+        lambda: migrates(edit=lambda d: d["transversal_gates"].__setitem__("logicals", {"X": [[0]], "Z": [[0]]})),
+        False,
+        rename=False,
+        base_doc=GATE_MIG_BASE,
+    )
     run_case(
         "a relocation that drops a claim is rejected",
-        lambda: migrates(edit=lambda d: d["transversal_gates"].__setitem__("logicals", {"X": [[0]], "Z": [[0]]})),
+        lambda: migrates(edit=lambda d: d["transversal_gates"].__setitem__("gates", [])),
         False,
         rename=False,
         base_doc=GATE_MIG_BASE,
