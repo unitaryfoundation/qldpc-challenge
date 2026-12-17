@@ -14,6 +14,7 @@ import importlib.util
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import textwrap
@@ -117,6 +118,30 @@ def paths_of(env):
     return run.Paths(ns)
 
 
+def cli(env, *args, extra_env=None, check=True):
+    """Run one run.py command in its own process.
+
+    The worker installs a SIGTERM handler and starts heartbeat threads, and stage and
+    summarize import much of research/; run in-process, any of that would outlive the test
+    in pytest's process and reach whatever test the shard runs next (a forked decoder pool
+    inherits a signal handler, for one). Only plan and the pure helpers run in-process.
+    """
+    proc = subprocess.run(  # noqa: PLW1510 - the exit code is asserted below, with the output
+        [sys.executable, os.path.join(HERE, "run.py"), *env["argv"], *args],
+        capture_output=True,
+        text=True,
+        timeout=300,
+        env={**os.environ, **(extra_env or {})},
+    )
+    if check:
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+    return proc
+
+
+def run_worker(env, extra_env=None):
+    return cli(env, "worker", "--rung", "A", "--binary", env["fake"], extra_env=extra_env).stdout
+
+
 def test_full_pipeline(env):
     a = env["argv"]
     assert run.main(a + ["plan", "--rung", "A", "--chunk-trials", "4000000"]) == 0
@@ -139,12 +164,13 @@ def test_full_pipeline(env):
         r = json.load(open(os.path.join(p.unit("A", u["id"]), "result.json")))
         assert r["status"] == "ok" and r["found"] == 4
 
-    readings = run.collect(p, "A")
-    e = readings["entries"]["16-2-4"]
+    cli(env, "collect", "--rung", "A")
+    e = json.load(open(p.readings("A")))["entries"]["16-2-4"]
     assert e["complete"] and e["sides"]["X"]["reading"] == "refuted" and e["sides"]["Z"]["reading"] == "holds"
     assert e["sides"]["X"]["trials_run"] == 10_000_000
 
-    rows = run.stage(p, handle="tester", date="2026-12-16")
+    cli(env, "stage", "--handle", "tester", "--date", "2026-12-16")
+    rows = json.load(open(os.path.join(p.stage, "stage.json")))["rows"]
     assert rows[0]["d_new"] == 4 and rows[0]["new_slug"] == "16-2-4"
     new = json.load(open(os.path.join(p.stage, "revisions", "16-2-4.json")))
     assert new["distance"]["X"]["value"] == 4
@@ -153,7 +179,9 @@ def test_full_pipeline(env):
     body = open(os.path.join(p.stage, "revisions", "16-2-4.body.md")).read()
     assert "verify/ris_gpu.py" in body and "revision_harvest" not in body
 
-    summary = run.summarize(p, status_word="completed", out=str(env["tmp"] / "summary.json"))
+    out = env["tmp"] / "summary.json"
+    cli(env, "summarize", "--status", "completed", "--out", str(out))
+    summary = json.loads(out.read_text())
     assert len(summary["experiments"]) == 6
     assert summary["status"] == "completed"
     assert summary["stopped_by"]["type"] == "planned_complete"
@@ -166,26 +194,26 @@ def test_replan_clears_give_up_when_entry_changes(env):
     doc = json.load(open(env["codes"] / "16-2-4.json"))
     doc["distance"]["X"]["value"] = 6
     json.dump(doc, open(env["codes"] / "16-2-4.json", "w"))
-    run.worker(p, "A", binary=env["fake"], log=lambda *_: None)
+    run_worker(env)
     run.main(a + ["plan", "--rung", "A", "--chunk-trials", "10000000", "--force"])
-    run.worker(p, "A", binary=env["fake"], log=lambda *_: None)
+    run_worker(env)
     states = {run.unit_state(p.unit("A", u["id"])) for u in json.load(open(p.plan("A")))["units"]}
     assert states == {"done"}
 
 
-def test_failure_is_retried_then_given_up(env, monkeypatch):
+def test_failure_is_retried_then_given_up(env):
     a = env["argv"]
     run.main(a + ["plan", "--rung", "A", "--chunk-trials", "10000000"])
     p = paths_of(env)
-    monkeypatch.setenv("FAKE_RIS_FAIL", "1")
     for _ in range(run.MAX_ATTEMPTS):
-        run.worker(p, "A", binary=env["fake"], log=lambda *_: None)
+        run_worker(env, extra_env={"FAKE_RIS_FAIL": "1"})
     states = [run.unit_state(p.unit("A", u["id"])) for u in json.load(open(p.plan("A")))["units"]]
     assert states == ["failed", "failed"]
     # a further worker does nothing, and the journals hold errors, not readings
-    assert run.worker(p, "A", binary=env["fake"], log=lambda *_: None) == 0
-    summary = run.summarize(p, out=str(env["tmp"] / "summary.json"))
-    assert len(summary["errors"]) == 2 * run.MAX_ATTEMPTS
+    assert "0 units" in run_worker(env, extra_env={"FAKE_RIS_FAIL": "1"})
+    out = env["tmp"] / "summary.json"
+    cli(env, "summarize", "--out", str(out))
+    assert len(json.loads(out.read_text())["errors"]) == 2 * run.MAX_ATTEMPTS
 
 
 def test_stale_claim_is_taken_over(env):
@@ -210,17 +238,20 @@ def test_changed_entry_is_not_run(env):
     doc = json.load(open(env["codes"] / "16-2-4.json"))
     doc["distance"]["X"]["value"] = 6
     json.dump(doc, open(env["codes"] / "16-2-4.json", "w"))
-    run.worker(p, "A", binary=env["fake"], log=lambda *_: None)
+    run_worker(env)
     states = {run.unit_state(p.unit("A", u["id"])) for u in json.load(open(p.plan("A")))["units"]}
     assert states == {"failed"}
 
 
-def test_stop_file_drains(env):
+def test_stop_file_drains_and_the_signal_handler_is_restored(env):
     a = env["argv"]
     run.main(a + ["plan", "--rung", "A", "--chunk-trials", "10000000"])
     p = paths_of(env)
     open(p.stop_file(), "w").close()
+    before = signal.getsignal(signal.SIGTERM)
+    # in-process on purpose, and safe: with STOP present the worker runs no unit and starts no thread
     assert run.worker(p, "A", binary=env["fake"], log=lambda *_: None) == 0
+    assert signal.getsignal(signal.SIGTERM) is before
 
 
 def test_rung_c_adds_inconclusive_entries(env):

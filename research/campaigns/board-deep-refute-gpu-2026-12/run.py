@@ -455,10 +455,15 @@ def execute_unit(paths, rung, unit, unit_dir, binary, ledger):
         write_json(os.path.join(unit_dir, "result.json"), row)
     else:
         row.update(status="error", error=err, request=req)
-        write_json(os.path.join(unit_dir, f"attempt-{len(attempts(unit_dir)) + 1}.json"), row)
+        attempt_no = len(attempts(unit_dir)) + 1
+        row["attempt"] = attempt_no
+        write_json(os.path.join(unit_dir, f"attempt-{attempt_no}.json"), row)
         if hard:  # no retry can succeed; the unit waits for a re-plan
             write_json(os.path.join(unit_dir, "gave_up.json"), {"reason": err, "at": now()})
 
+    # Ledger.merge drops an error equal to one it already holds, so each names its attempt and executor:
+    # three failures of one unit on three workers are three errors, not one.
+    where = f"{row['host']} pid {os.getpid()} at {row['finished']}"
     # One ledger experiment per unit. A failed attempt carries no seed, so a later
     # successful retry at that seed is not dropped by Ledger.merge as the same work.
     ledger.start_experiment(
@@ -473,10 +478,10 @@ def execute_unit(paths, rung, unit, unit_dir, binary, ledger):
         ledger.record_verdict("not_run")
         ledger.end_experiment()
     elif ok:
-        ledger.record_error(unit["id"], "ris_gpu reported zero trials")
+        ledger.record_error(f"{unit['id']} ({where})", "ris_gpu reported zero trials")
         ledger.end_experiment()
     else:
-        ledger.record_error(unit["id"], err)
+        ledger.record_error(f"{unit['id']} attempt {row['attempt']} ({where})", err)
         ledger.end_experiment()
     return row
 
@@ -509,34 +514,39 @@ def worker(paths, rung, *, binary, stale_minutes=15, max_units=None, log=print):
             release(current["claim"])
         raise SystemExit(128 + signum)
 
-    signal.signal(signal.SIGTERM, on_term)
+    # Restored on return: a handler left behind would outlive this call in its process, and a child
+    # forked later (a multiprocessing pool, say) would inherit it and survive its own terminate().
+    previous = signal.signal(signal.SIGTERM, on_term)
     done_here = 0
-    for unit in plan["units"]:
-        if stopping["flag"] or os.path.exists(paths.stop_file()):
-            log("STOP present; draining")
-            break
-        if max_units is not None and done_here >= max_units:
-            break
-        unit_dir = paths.unit(rung, unit["id"])
-        if unit_state(unit_dir) in ("done", "failed"):
-            continue
-        claim = try_claim(unit_dir, stale_minutes)
-        if not claim:
-            continue
-        current["claim"] = claim
-        try:
-            if unit_state(unit_dir) in ("done", "failed"):  # finished by the stale owner after all
+    try:
+        for unit in plan["units"]:
+            if stopping["flag"] or os.path.exists(paths.stop_file()):
+                log("STOP present; draining")
+                break
+            if max_units is not None and done_here >= max_units:
+                break
+            unit_dir = paths.unit(rung, unit["id"])
+            if unit_state(unit_dir) in ("done", "failed"):
                 continue
-            with Heartbeat(claim):
-                row = execute_unit(paths, rung, unit, unit_dir, binary, ledger)
-            mark = "" if row["status"] == "ok" else f" ERROR {row['error']}"
-            found = row.get("found")
-            flag = " LIGHTER" if found is not None and found < unit["claim"] else ""
-            log(f"{unit['id']}: claim {unit['claim']}, found {found}, {row['seconds']:.0f}s{flag}{mark}")
-            done_here += 1
-        finally:
-            release(claim)
-            current["claim"] = None
+            claim = try_claim(unit_dir, stale_minutes)
+            if not claim:
+                continue
+            current["claim"] = claim
+            try:
+                if unit_state(unit_dir) in ("done", "failed"):  # finished by the stale owner after all
+                    continue
+                with Heartbeat(claim):
+                    row = execute_unit(paths, rung, unit, unit_dir, binary, ledger)
+                mark = "" if row["status"] == "ok" else f" ERROR {row['error']}"
+                found = row.get("found")
+                flag = " LIGHTER" if found is not None and found < unit["claim"] else ""
+                log(f"{unit['id']}: claim {unit['claim']}, found {found}, {row['seconds']:.0f}s{flag}{mark}")
+                done_here += 1
+            finally:
+                release(claim)
+                current["claim"] = None
+    finally:
+        signal.signal(signal.SIGTERM, previous)
     log(f"worker {tag}: {done_here} units")
     return done_here
 
