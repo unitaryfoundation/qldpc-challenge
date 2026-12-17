@@ -90,25 +90,27 @@ def test_stabilizer_code_page_shows_pauli_weight_and_generators(tmp_path):
     assert "X/Z asymmetry" not in page
     assert "d_X" not in page and "d_Z" not in page
     assert "tropidist backend (research/certs/tropidist_certify.py), a solver verdict" in page
-    # the witness and every generator as Pauli strings
+    # the witness as a Pauli string in the page; the generators as two
+    # collapsed blocks the page's script fills from the code's JSON (Pauli
+    # strings, then symplectic rows), so no generator is written out here.
+    # site/test_detail_js.py checks the text the script produces.
     wit = doc["distance"]["P"]["witness"]
     assert build.pauli_string(wit, 5) in page
     assert "<h3>Stabilizer generators</h3>" in page
-    for g in doc["checks"]["S"]:
-        assert build.pauli_string(g, 5) in page
+    assert (
+        '<details data-rows=pauli data-json="5-1-3.json"><summary>generators (4, Pauli strings on 5 qubits)'
+        "</summary><div class=wit></div></details>"
+    ) in page
+    assert (
+        '<details data-rows=symplectic data-json="5-1-3.json"><summary>symplectic rows (A | B) (4, sparse supports)'
+        "</summary><div class=wit></div></details>"
+    ) in page
     assert "H_X" not in page and "H_Z" not in page
     # diagnostics come from the one generator Tanner graph (side S)
     assert "<b>girth</b> S " in page
 
     # the download artifact is the submission itself
     assert json.loads(_read(build, "codes", "5-1-3.json")) == doc
-
-
-def test_large_stabilizer_page_renders_sparse_generators(tmp_path):
-    """Large stabilizer codes (n > 64) render sparse Pauli terms instead of dense I... strings."""
-    build = load_site_build()
-    assert build.pauli_sparse({"X": [0, 3], "Z": [3, 7]}) == "X0 Y3 Z7"
-    assert build.pauli_sparse({"X": [], "Z": []}) == "I"
 
 
 def test_stabilizer_board_has_its_own_headline_cards_and_leaderboard(tmp_path):
