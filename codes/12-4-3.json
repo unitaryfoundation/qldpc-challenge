@@ -1,5 +1,5 @@
 {
- "schema_version": "0.5",
+ "schema_version": "0.8",
  "name": "[[12,4,3]]",
  "code_type": "CSS",
  "n": 12,
@@ -145,7 +145,7 @@
   "references": [
    "arXiv:2306.16400 (isomorphic to the archive row 6 2 4 3 [ 3 ] [ 2, 3, 6 ] of the abelian enumeration, github.com/QEC-pages/2BGA-codes @ 403d194c3f98, rebuilt on research/kit/groups/smallgroup_6_2.json; issue #3658)"
   ],
-  "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 2.2361 (research/local2d/layout_sweep.py, screen stage)."
+  "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 2.2361 (research/local2d/layout_sweep.py, screen stage). Verified transversal gate claims (permutation) added by @mathysrennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
  },
  "family": "2bga-coset",
  "circuit": {
@@ -318,5 +318,26 @@
    "date": "2026-11-17",
    "method": "torus_grid.py: the two-block index convention read off as a Z_2 x Z_3 grid, one qubit of each block per site, no search; radius measured with the verifier's rule (research/local2d/layout_sweep.py)"
   }
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "permutation",
+    "permutation": [
+     0,
+     5,
+     4,
+     3,
+     2,
+     1,
+     9,
+     8,
+     7,
+     6,
+     11,
+     10
+    ]
+   }
+  ]
  }
 }

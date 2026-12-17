@@ -1,5 +1,5 @@
 {
- "schema_version": "0.3",
+ "schema_version": "0.8",
  "name": "[[66,44,2]] pair-partition v0.3.1rc (p=11 L=6 all0-pairwise)",
  "code_type": "CSS",
  "n": 66,
@@ -220,7 +220,7 @@
    "tool": "code-calculus v0.3.1rc consumer + qldpc-challenge gate",
    "notes": "deterministic L-PAIR-PARTITION grid at untried p values; connectivity via Tanner block structure; gate verdict board_advancing before submission"
   },
-  "notes": "Layout added 2026-12-05 by @Mizar-107: single-layer square-lattice coordinates with interaction radius 3.6056."
+  "notes": "Layout added 2026-12-05 by @Mizar-107: single-layer square-lattice coordinates with interaction radius 3.6056. Verified transversal gate claims (permutation) added by @mathysrennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
  },
  "family": "pair-partition-cpm",
  "circuit": {
@@ -529,5 +529,80 @@
    "date": "2026-12-05",
    "method": "Hinge-loss simulated annealing on a 2D square lattice (1 layer); interaction radius and site spacing re-measured with verify/qldpc_verify.py."
   }
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "permutation",
+    "permutation": [
+     11,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     0,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62,
+     63,
+     64,
+     65
+    ]
+   }
+  ]
  }
 }

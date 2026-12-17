@@ -1,5 +1,5 @@
 {
- "schema_version": "0.5",
+ "schema_version": "0.8",
  "name": "priced-calculus-15-3-3",
  "code_type": "CSS",
  "n": 15,
@@ -134,7 +134,7 @@
   "construction": "priced calculus E-PUNCTURE transform of codes/16-2-4.json",
   "references": [],
   "date": "2026-10-31",
-  "notes": "Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 3.1623 replaces the 1-layer, radius None layout contributed by @vprusso on 2026-11-04.",
+  "notes": "Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 3.1623 replaces the 1-layer, radius None layout contributed by @vprusso on 2026-11-04. Verified transversal gate claims (permutation) added by @mathysrennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py.",
   "model": "Beam 1.0"
  },
  "family": "topological",
@@ -297,5 +297,29 @@
     }
    ]
   }
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "permutation",
+    "permutation": [
+     0,
+     4,
+     8,
+     11,
+     1,
+     5,
+     9,
+     12,
+     2,
+     6,
+     13,
+     3,
+     7,
+     10,
+     14
+    ]
+   }
+  ]
  }
 }
