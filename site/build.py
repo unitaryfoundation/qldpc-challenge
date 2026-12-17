@@ -8,7 +8,9 @@ certs/<slug>.json (d_exact), the interval d_lb <= d <= d when that file is a
 partial certificate (a proven lower bound below the witness, issue #4230),
 and otherwise d<= (the witness upper bound the cheap
 verifier confirmed). Detail pages expose the actual witness, certificate, and
-parity checks so the verification is transparent.
+parity checks so the verification is transparent. The check matrices and the
+layout figure are not written into each page a second time: the page's script
+draws them from codes/<slug>.json, the verified submission served beside it.
 """
 
 import collections
@@ -338,17 +340,6 @@ CLAUDE_MARK = (
     " 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457"
     '-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>'
 )
-
-
-def _num(v):
-    """Round a pixel coordinate to one decimal, dropping a trailing ".0"."""
-    v = round(v, 1)
-    return int(v) if v == int(v) else v
-
-
-def _supp(s):
-    """Render a sparse support as compact JSON, e.g. [0,3,45]."""
-    return "[" + ",".join(map(str, s)) + "]"
 
 
 def prune_sprite(page):
@@ -1204,6 +1195,7 @@ margin-right:5px;vertical-align:-1px;opacity:.55}}
 background:var(--ink);margin-right:5px}}
 .lolegend .rg{{display:inline-block;width:10px;height:10px;border-radius:50%;
 border:1.5px solid var(--ink);margin-right:5px;vertical-align:-1px}}
+.lofail{{color:var(--mut);margin-top:8px}}
 details{{margin:8px 0}}summary{{cursor:pointer;color:var(--ac);font-size:14px}}
 .cert-ok{{color:var(--ex);font-weight:600}}.cert-no{{color:var(--mut)}}
 .ref{{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--ln);
@@ -1774,16 +1766,6 @@ def pauli_string(gen, n):
     """
     xs, zs = set(gen["X"]), set(gen["Z"])
     return "".join("Y" if q in xs and q in zs else "X" if q in xs else "Z" if q in zs else "I" for q in range(n))
-
-
-def pauli_sparse(gen):
-    """Render one {"X": [...], "Z": [...]} generator as sparse Pauli terms (e.g. 'X0 Y3 Z7')."""
-    xs, zs = set(gen["X"]), set(gen["Z"])
-    terms = []
-    for q in sorted(xs | zs):
-        op = "Y" if q in xs and q in zs else "X" if q in xs else "Z"
-        terms.append(f"{op}{q}")
-    return " ".join(terms) if terms else "I"
 
 
 def asym_ratio(d_x, d_z):
@@ -3021,13 +3003,24 @@ def models_compact(model):
     return f"{html.escape(parts[0])} <span class=etal>+{len(parts) - 1}</span>"
 
 
-def layout_svg(doc):
-    """Inline SVG of a verified 2D layout (issue #289): qubit sites, one
-    translucent polygon per check, and the qubit pair attaining the measured
-    interaction radius. Returns figure+legend HTML, or None when the code has
-    no usable layout. Mirrors the verifier's reading of the layout (checks
-    drawn over `locality.coordinates`); it draws what the class was earned
-    from, never a prettified abstraction.
+def layout_figure(doc, slug):
+    """Return the shell of a verified 2D layout's figure, or None without a usable layout.
+
+    The shell (issue #289) is an empty SVG already sized to the layout, and
+    the legend. The marks (one translucent polygon per check, a dot per qubit
+    site, the dashed pair attaining the interaction radius) are drawn by
+    `DETAIL_JS` from the code's own JSON, which the site serves beside the
+    page as codes/<slug>.json. Drawn here they were the coordinates and the
+    checks a second time, and the largest part of the built site: on the
+    2026-12-17 board, taking them and the matrix rows (`rows_block`) out of
+    the pages took the site from 375 MB to 225 MB. The figure still reads the
+    layout as the verifier does (checks drawn over `locality.coordinates`);
+    it draws what the class was earned from, never a prettified abstraction.
+
+    What stays in the page is what a reader without the script, or a crawler,
+    can use: the size of the figure (so the page does not move when the marks
+    arrive), its label, the legend with the site count, and a line saying
+    where the data is.
     """
     loc = doc.get("locality")
     if not loc or "coordinates" not in loc or layout_dimension(doc) != 2:
@@ -3041,16 +3034,16 @@ def layout_svg(doc):
     if is_stabilizer(doc):
         # one kind of check: every generator drawn over its qubit support
         # (a Y factor is one qubit), in the same style as an X check
-        X, Z = generator_supports(doc), []
+        n_checks = len(doc["checks"]["S"])
         selfdual = False
-        groups = [("lo-x", X)]
     else:
         X, Z = doc["checks"]["X"], doc["checks"]["Z"]
         selfdual = sorted(map(sorted, X)) == sorted(map(sorted, Z))
-        groups = [("lo-x", X)] + ([] if selfdual else [("lo-z", Z)])
+        n_checks = len(X) + len(Z)
 
     # scale: coordinate units -> px, clamped so tiny codes don't balloon and
-    # large ones stay legible; y flipped (SVG y grows downward)
+    # large ones stay legible. The script repeats this arithmetic on the same
+    # numbers, so its marks land inside the viewBox written here.
     xs = [p[0] for p in coords]
     ys = [p[1] for p in coords]
     w_u = max(xs) - min(xs) or 1.0
@@ -3060,74 +3053,20 @@ def layout_svg(doc):
     W = w_u * S + 2 * pad
     H = h_u * S + 2 * pad
 
-    def T(p):
-        return (_num((p[0] - min(xs)) * S + pad), _num(H - ((p[1] - min(ys)) * S + pad)))
-
-    # the pair attaining the interaction radius (the verifier's r)
-    r_best, r_pair = 0.0, None
-    for sup in X + Z:
-        for i, a in enumerate(sup):
-            for b in sup[i + 1 :]:
-                dd = math.dist(coords[a], coords[b])
-                if dd > r_best:
-                    r_best, r_pair = dd, (coords[a], coords[b])
-
     # dense boards (many overlapping checks) drop the fill so structure stays
     # readable; the class is on the root and CSS does the rest
-    dense = " lo-dense" if len(X) + len(Z) > 80 else ""
+    dense = " lo-dense" if n_checks > 80 else ""
+    mult = collections.Counter(coords)
+    stacked = any(m > 1 for m in mult.values())
     parts = [
         f'<svg viewBox="0 0 {round(W)} {round(H)}" role="img" '
-        f'class="lofig{dense}" '
+        f'class="lofig{dense}" data-json="{slug}.json" '
         f'aria-label="verified 2D layout: {doc["n"]} qubit sites and '
-        f'{len(X) + len(Z)} checks">'
+        f'{n_checks} checks"></svg>',
+        '<noscript><div class=kv style="color:var(--mut)">this figure is '
+        "drawn by a script from the coordinates and checks in "
+        f'<a href="{slug}.json">this code&rsquo;s JSON</a></div></noscript>',
     ]
-    # site index for the hover interaction: a check names the sites its qubits
-    # occupy (data-sites) and every dot names its own site (data-s), so a
-    # click/hover can isolate one check's qubits without any geometry at
-    # runtime
-    site_ids = {}
-    for p in coords:
-        site_ids.setdefault(p, len(site_ids))
-    for cls, checks in groups:
-        for sup in checks:
-            pts = [coords[q] for q in sup]
-            sids = " ".join(str(s) for s in sorted({site_ids[coords[q]] for q in sup}))
-            if len(pts) < 2:
-                continue
-            if len(pts) == 2:
-                (x1, y1), (x2, y2) = map(T, pts)
-                parts.append(f'<line class="lo-chk {cls}" data-sites="{sids}" x1={x1} y1={y1} x2={x2} y2={y2} />')
-                continue
-            cx = sum(p[0] for p in pts) / len(pts)
-            cy = sum(p[1] for p in pts) / len(pts)
-            ordered = sorted(pts, key=lambda p: math.atan2(p[1] - cy, p[0] - cx))
-            body = " ".join(f"{x},{y}" for x, y in map(T, ordered))
-            parts.append(f'<polygon class="lo-chk {cls}" data-sites="{sids}" points="{body}"/>')
-    # sites: a dot per site, a ring where layers stack more than one qubit
-    mult = collections.Counter(coords)
-    rq = _num(min(6.0, max(2.6, S * 0.11)))
-    stacked = False
-    for site, m in mult.items():
-        x, y = T(site)
-        sid = site_ids[site]
-        if m > 1:
-            stacked = True
-            parts.append(f"<circle class=lo-q2 data-s={sid} cx={x} cy={y} r={_num(rq + 3.2)} />")
-        parts.append(f"<circle class=lo-q data-s={sid} cx={x} cy={y} r={rq} />")
-    # the radius pair goes on top: on dense boards it is the one thing the
-    # reader must still be able to find
-    if r_pair:
-        (x1, y1), (x2, y2) = map(T, r_pair)
-        parts.append(f"<line class=lo-r x1={x1} y1={y1} x2={x2} y2={y2} />")
-        tx, ty = (x1 + x2) / 2, (y1 + y2) / 2
-        anchor = "start" if tx < W / 2 else "end"
-        dx = 10 if anchor == "start" else -10
-        parts.append(
-            f'<text class=lo-rt x="{round(tx + dx, 1)}" '
-            f'y="{round(ty - 8, 1)}" text-anchor="{anchor}">'
-            f"r = {r_best:.4g}</text>"
-        )
-    parts.append("</svg>")
 
     legend = ["<div class=lolegend>"]
     if is_stabilizer(doc):
@@ -3340,44 +3279,283 @@ def cert_side_notes(cert):
     return "; ".join(out)
 
 
-# Copy-link buttons and the layout figure's hover/click interaction.
-DETAIL_JS = (
-    "document.querySelectorAll('[data-copy]').forEach("
-    "b=>b.addEventListener('click',()=>{navigator.clipboard"
-    ".writeText(b.dataset.copy);const o=b.innerHTML;"
-    "plausible('Result Link Copied');"
-    "b.innerHTML='\\u2713';b.title='link copied';"
-    "setTimeout(()=>{b.innerHTML=o;b.title='Copy link';},1400);}));"
-    # layout figure: hover a check to isolate its member qubits
-    # (membership is corner-hood, which overlapping polygons obscure);
-    # click pins the selection for touch devices
-    "document.querySelectorAll('.lofig').forEach(svg=>{"
-    "const dots={};"
-    "svg.querySelectorAll('[data-s]').forEach(d=>{"
-    "(dots[d.dataset.s]=dots[d.dataset.s]||[]).push(d);});"
-    "let pin=null;"
-    "const clear=()=>{svg.classList.remove('lo-hover');"
-    "svg.querySelectorAll('.lo-cur,.lo-mem').forEach("
-    "e=>e.classList.remove('lo-cur','lo-mem'));};"
-    "const show=el=>{clear();svg.classList.add('lo-hover');"
-    "el.classList.add('lo-cur');"
-    "el.dataset.sites.split(' ').forEach(s=>"
-    "(dots[s]||[]).forEach(d=>d.classList.add('lo-mem')));};"
-    "svg.querySelectorAll('.lo-chk').forEach(el=>{"
-    "el.addEventListener('mouseenter',()=>{if(!pin)show(el);});"
-    "el.addEventListener('mouseleave',()=>{if(!pin)clear();});"
-    # click cycles through ALL checks under the cursor (topmost
-    # first), so a polygon buried under later-drawn ones is still
-    # reachable; click empty space to release
-    "el.addEventListener('click',e=>{e.stopPropagation();"
-    "const stack=document.elementsFromPoint(e.clientX,e.clientY)"
-    ".filter(x=>x.classList&&x.classList.contains('lo-chk')"
-    "&&svg.contains(x));"
-    "if(!stack.length)return;"
-    "const i=pin?stack.indexOf(pin):-1;"
-    "pin=stack[(i+1)%stack.length];show(pin);});});"
-    "svg.addEventListener('click',()=>{if(pin){pin=null;clear();}});"
-    "});"
+# The script every code page loads, served once as docs/detail.js: the
+# copy-link buttons, and the two parts of a code page that are drawn in the
+# browser from the code's own JSON (codes/<slug>.json, already served for
+# download) instead of being written into every page a second time:
+#
+#   - the layout figure: `layout_figure` writes an empty <svg class=lofig
+#     data-json=...> of the right size, and `layoutGeometry` below computes
+#     the marks, the same reading of the layout the page used to carry;
+#   - the matrix blocks: `rows_block` writes a collapsed <details data-rows=...>
+#     and `rowsText` fills it the first time it is opened.
+#
+# The JSON is fetched once per page, when a figure is present or a block is
+# first opened. Everything read from it reaches the page as a number in an
+# attribute or as text content, never as markup.
+#
+# `layoutGeometry` and `rowsText` touch no DOM, and the script exports them
+# when it is loaded as a module, so site/test_detail_js.py runs them under
+# node against a Python reference.
+DETAIL_JS = r"""(function(){
+"use strict";
+var numeric=function(a,b){return a-b;};
+// a pixel coordinate to one decimal
+function num(v){return Math.round(v*10)/10;}
+function supp(s){return "["+s.join(",")+"]";}
+function pauliString(g,n){
+  var xs=new Set(g.X),zs=new Set(g.Z),out="";
+  for(var q=0;q<n;q++)out+=xs.has(q)?(zs.has(q)?"Y":"X"):(zs.has(q)?"Z":"I");
+  return out;
+}
+function pauliSparse(g){
+  var xs=new Set(g.X),zs=new Set(g.Z);
+  var qs=Array.from(new Set(g.X.concat(g.Z))).sort(numeric);
+  if(!qs.length)return "I";
+  return qs.map(function(q){return (xs.has(q)?(zs.has(q)?"Y":"X"):"Z")+q;}).join(" ");
+}
+// The text of one matrix block, one row per line: H_X or H_Z as sparse
+// supports, or a stabilizer code's generators as Pauli strings, as sparse
+// Pauli terms, or as symplectic rows (A | B).
+function rowsText(doc,kind){
+  var ck=doc.checks;
+  if(kind==="X"||kind==="Z")return ck[kind].map(supp).join("\n");
+  if(kind==="pauli")return ck.S.map(function(g){return pauliString(g,doc.n);}).join("\n");
+  if(kind==="sparse")return ck.S.map(pauliSparse).join("\n");
+  if(kind==="symplectic")return ck.S.map(function(g){return "X: "+supp(g.X)+"  Z: "+supp(g.Z);}).join("\n");
+  return null;
+}
+// The marks of the layout figure, or null when the document has no planar
+// layout with one point per qubit. Scale and padding repeat layout_figure's
+// arithmetic, so the marks land inside the viewBox the page already carries.
+function layoutGeometry(doc){
+  var loc=doc.locality;
+  if(!loc||!Array.isArray(loc.coordinates)||loc.coordinates.length!==doc.n)return null;
+  var coords=[],i;
+  for(i=0;i<loc.coordinates.length;i++){
+    var c=loc.coordinates[i];
+    if(!Array.isArray(c)||c.length!==2)return null;
+    var px=Number(c[0]),py=Number(c[1]);
+    if(!isFinite(px)||!isFinite(py))return null;
+    coords.push([px,py]);
+  }
+  // a stabilizer code has one kind of check: every generator drawn over its
+  // qubit support (a Y factor is one qubit), in the style of an X check
+  var stab=doc.code_type==="stabilizer",X,Z,selfdual=false;
+  if(stab){
+    X=doc.checks.S.map(function(g){return Array.from(new Set(g.X.concat(g.Z))).sort(numeric);});
+    Z=[];
+  }else{
+    X=doc.checks.X;Z=doc.checks.Z;
+    var canon=function(H){return H.map(function(s){return s.slice().sort(numeric).join(",");}).sort().join(";");};
+    selfdual=canon(X)===canon(Z);
+  }
+  var groups=[["lo-x",X]];
+  if(!stab&&!selfdual)groups.push(["lo-z",Z]);
+  var all=X.concat(Z);
+  for(i=0;i<all.length;i++)for(var j=0;j<all[i].length;j++)if(!coords[all[i][j]])return null;
+
+  // coordinate units -> px, clamped so tiny codes don't balloon and large
+  // ones stay legible; y flipped (SVG y grows downward)
+  var minx=Infinity,maxx=-Infinity,miny=Infinity,maxy=-Infinity;
+  coords.forEach(function(p){
+    if(p[0]<minx)minx=p[0];if(p[0]>maxx)maxx=p[0];
+    if(p[1]<miny)miny=p[1];if(p[1]>maxy)maxy=p[1];
+  });
+  var wu=(maxx-minx)||1,hu=(maxy-miny)||1;
+  var S=Math.min(84,Math.max(24,560/Math.max(wu,hu))),pad=26;
+  var W=wu*S+2*pad,H=hu*S+2*pad;
+  var T=function(p){return [num((p[0]-minx)*S+pad),num(H-((p[1]-miny)*S+pad))];};
+
+  // the pair attaining the interaction radius (the verifier's r)
+  var rBest=0,rPair=null;
+  all.forEach(function(sup){
+    for(var a=0;a<sup.length;a++)for(var b=a+1;b<sup.length;b++){
+      var p=coords[sup[a]],q=coords[sup[b]],dd=Math.hypot(p[0]-q[0],p[1]-q[1]);
+      if(dd>rBest){rBest=dd;rPair=[p,q];}
+    }
+  });
+
+  // site index for the hover interaction: a check names the sites its qubits
+  // occupy and every dot names its own site, so hovering needs no geometry
+  var siteId=new Map(),sites=[];
+  var key=function(p){return p[0]+","+p[1];};
+  coords.forEach(function(p){
+    var k=key(p);
+    if(!siteId.has(k)){siteId.set(k,sites.length);sites.push({p:p,m:0});}
+    sites[siteId.get(k)].m++;
+  });
+
+  var shapes=[];
+  groups.forEach(function(gr){gr[1].forEach(function(sup){
+    if(sup.length<2)return;
+    var pts=sup.map(function(q){return coords[q];});
+    var ids=Array.from(new Set(pts.map(function(p){return siteId.get(key(p));}))).sort(numeric).join(" ");
+    if(pts.length===2){
+      var a=T(pts[0]),b=T(pts[1]);
+      shapes.push({tag:"line",cls:gr[0],sites:ids,x1:a[0],y1:a[1],x2:b[0],y2:b[1]});
+      return;
+    }
+    var cx=0,cy=0;
+    pts.forEach(function(p){cx+=p[0];cy+=p[1];});
+    cx/=pts.length;cy/=pts.length;
+    var ordered=pts.map(function(p){return [Math.atan2(p[1]-cy,p[0]-cx),p];}).sort(function(u,v){return u[0]-v[0];});
+    shapes.push({tag:"polygon",cls:gr[0],sites:ids,
+      points:ordered.map(function(u){var t=T(u[1]);return t[0]+","+t[1];}).join(" ")});
+  });});
+
+  // a dot per site, a ring where layers stack more than one qubit
+  var rq=num(Math.min(6,Math.max(2.6,S*0.11))),dots=[];
+  sites.forEach(function(s,sid){
+    var t=T(s.p);
+    if(s.m>1)dots.push({cls:"lo-q2",s:sid,cx:t[0],cy:t[1],r:num(rq+3.2)});
+    dots.push({cls:"lo-q",s:sid,cx:t[0],cy:t[1],r:rq});
+  });
+
+  // the radius pair goes on top: on a dense figure it is the one thing the
+  // reader must still be able to find
+  var rline=null;
+  if(rPair){
+    var e1=T(rPair[0]),e2=T(rPair[1]),tx=(e1[0]+e2[0])/2,ty=(e1[1]+e2[1])/2,start=tx<W/2;
+    rline={x1:e1[0],y1:e1[1],x2:e2[0],y2:e2[1],tx:num(tx+(start?10:-10)),ty:num(ty-8),
+      anchor:start?"start":"end",r:rBest,label:"r = "+Number(rBest.toPrecision(4))};
+  }
+  return {W:W,H:H,shapes:shapes,dots:dots,rline:rline};
+}
+if(typeof module!=="undefined"&&module.exports)
+  module.exports={layoutGeometry:layoutGeometry,rowsText:rowsText};
+if(typeof document==="undefined")return;
+
+document.querySelectorAll("[data-copy]").forEach(function(b){
+  b.addEventListener("click",function(){
+    navigator.clipboard.writeText(b.dataset.copy);
+    var o=b.innerHTML;
+    plausible("Result Link Copied");
+    b.innerHTML="✓";b.title="link copied";
+    setTimeout(function(){b.innerHTML=o;b.title="Copy link";},1400);
+  });
+});
+
+// the code's JSON, fetched once per page however many parts ask for it
+var docs={};
+function load(url){
+  if(!docs[url])docs[url]=fetch(url).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).catch(function(err){delete docs[url];throw err;});
+  return docs[url];
+}
+
+var SVG="http://www.w3.org/2000/svg";
+function mark(tag,attrs){
+  var el=document.createElementNS(SVG,tag);
+  for(var k in attrs)el.setAttribute(k,attrs[k]);
+  return el;
+}
+function draw(svg,g){
+  var f=document.createDocumentFragment();
+  g.shapes.forEach(function(s){
+    f.appendChild(s.tag==="line"
+      ?mark("line",{"class":"lo-chk "+s.cls,"data-sites":s.sites,x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2})
+      :mark("polygon",{"class":"lo-chk "+s.cls,"data-sites":s.sites,points:s.points}));
+  });
+  g.dots.forEach(function(d){
+    f.appendChild(mark("circle",{"class":d.cls,"data-s":d.s,cx:d.cx,cy:d.cy,r:d.r}));
+  });
+  if(g.rline){
+    var r=g.rline;
+    f.appendChild(mark("line",{"class":"lo-r",x1:r.x1,y1:r.y1,x2:r.x2,y2:r.y2}));
+    var t=mark("text",{"class":"lo-rt",x:r.tx,y:r.ty,"text-anchor":r.anchor});
+    t.textContent=r.label;
+    f.appendChild(t);
+  }
+  svg.appendChild(f);
+}
+// hover a check to isolate its member qubits (membership is corner-hood,
+// which overlapping polygons obscure); click pins the selection for touch
+// devices
+function interact(svg){
+  var dots={};
+  svg.querySelectorAll("[data-s]").forEach(function(d){
+    (dots[d.dataset.s]=dots[d.dataset.s]||[]).push(d);
+  });
+  var pin=null;
+  var clear=function(){
+    svg.classList.remove("lo-hover");
+    svg.querySelectorAll(".lo-cur,.lo-mem").forEach(function(e){e.classList.remove("lo-cur","lo-mem");});
+  };
+  var show=function(el){
+    clear();svg.classList.add("lo-hover");el.classList.add("lo-cur");
+    el.dataset.sites.split(" ").forEach(function(s){
+      (dots[s]||[]).forEach(function(d){d.classList.add("lo-mem");});
+    });
+  };
+  svg.querySelectorAll(".lo-chk").forEach(function(el){
+    el.addEventListener("mouseenter",function(){if(!pin)show(el);});
+    el.addEventListener("mouseleave",function(){if(!pin)clear();});
+    // click cycles through ALL checks under the cursor (topmost first), so a
+    // polygon buried under later-drawn ones is still reachable; click empty
+    // space to release
+    el.addEventListener("click",function(e){
+      e.stopPropagation();
+      var stack=document.elementsFromPoint(e.clientX,e.clientY).filter(function(x){
+        return x.classList&&x.classList.contains("lo-chk")&&svg.contains(x);
+      });
+      if(!stack.length)return;
+      var i=pin?stack.indexOf(pin):-1;
+      pin=stack[(i+1)%stack.length];show(pin);
+    });
+  });
+  svg.addEventListener("click",function(){if(pin){pin=null;clear();}});
+}
+document.querySelectorAll("svg.lofig[data-json]").forEach(function(svg){
+  load(svg.dataset.json).then(function(doc){
+    var g=layoutGeometry(doc);
+    if(!g)throw new Error("no planar layout");
+    draw(svg,g);interact(svg);
+  }).catch(function(){
+    var note=document.createElement("div");
+    note.className="kv lofail";
+    note.textContent="The figure could not be drawn from this code’s JSON. "
+      +"The download JSON link further down the page has the coordinates and checks.";
+    svg.parentNode.insertBefore(note,svg.nextSibling);
+  });
+});
+document.querySelectorAll("details[data-rows]").forEach(function(d){
+  var box=d.querySelector(".wit");
+  d.addEventListener("toggle",function(){
+    if(!d.open||d.dataset.filled)return;
+    d.dataset.filled="1";
+    box.textContent="loading…";
+    load(d.dataset.json).then(function(doc){
+      var text=rowsText(doc,d.dataset.rows);
+      if(text===null)throw new Error("unknown block");
+      box.textContent=text;
+    }).catch(function(){
+      delete d.dataset.filled;
+      box.textContent="The rows did not load. The download JSON link below has them.";
+    });
+  });
+});
+})();
+"""
+
+
+def rows_block(slug, kind, label):
+    """Return a collapsed matrix block whose rows the browser fills in when it is opened.
+
+    The rows are read from the code's JSON (`rowsText` in `DETAIL_JS`).
+    `kind` is "X" or "Z" for a CSS check matrix as sparse supports, and
+    "pauli", "sparse" or "symplectic" for a stabilizer code's generators.
+    """
+    return (
+        f'<details data-rows={kind} data-json="{slug}.json"><summary>{label}</summary><div class=wit></div></details>'
+    )
+
+
+ROWS_NOSCRIPT = (
+    '<noscript><div class=kv style="color:var(--mut)">the rows are filled '
+    "in by a script from this code&rsquo;s JSON, linked below</div></noscript>"
 )
 
 
@@ -3912,7 +4090,7 @@ def detail_page(e):
 
     # verified 2D layout (issue #289): draw the layout the locality class was
     # earned from, not just its numbers
-    fig = layout_svg(doc)
+    fig = layout_figure(doc, e["slug"])
     if e["geo_dim"] == 3 and e["layout"]:
         P.append(layout3d_section(doc, e["layout"]))
     if fig:
@@ -4027,7 +4205,11 @@ def detail_page(e):
         )
 
     # parity checks: H_X / H_Z as sparse supports, or a stabilizer code's
-    # generators as Pauli strings (the symplectic rows (A | B) underneath)
+    # generators as Pauli strings (the symplectic rows (A | B) underneath).
+    # The counts and weights are written here; the rows themselves are the
+    # code's JSON over again, so each block is filled from that file when a
+    # reader opens it (rows_block).
+    slug = e["slug"]
     if stab:
         S = doc["checks"]["S"]
         P.append("<section class=blk><h3>Stabilizer generators</h3>")
@@ -4039,17 +4221,10 @@ def detail_page(e):
             "both)</span></div>"
         )
         if n <= 64:
-            body = "\n".join(html.escape(pauli_string(g, n)) for g in S)
-            gen_label = f"generators ({len(S)}, Pauli strings on {n} qubits)"
+            P.append(rows_block(slug, "pauli", f"generators ({len(S)}, Pauli strings on {n} qubits)"))
         else:
-            body = "\n".join(html.escape(pauli_sparse(g)) for g in S)
-            gen_label = f"generators ({len(S)}, sparse Pauli support on {n} qubits)"
-        P.append(f"<details><summary>{gen_label}</summary><div class=wit>{body}</div></details>")
-        body = "\n".join(f"X: {_supp(g['X'])}  Z: {_supp(g['Z'])}" for g in S)
-        P.append(
-            f"<details><summary>symplectic rows (A | B) ({len(S)}, sparse "
-            f"supports)</summary><div class=wit>{body}</div></details>"
-        )
+            P.append(rows_block(slug, "sparse", f"generators ({len(S)}, sparse Pauli support on {n} qubits)"))
+        P.append(rows_block(slug, "symplectic", f"symplectic rows (A | B) ({len(S)}, sparse supports)"))
     else:
         X, Z = doc["checks"]["X"], doc["checks"]["Z"]
         P.append("<section class=blk><h3>Parity checks</h3>")
@@ -4058,12 +4233,9 @@ def detail_page(e):
             f'&middot; <b style="min-width:auto">Z-checks</b> {len(Z)} '
             f"(max weight {e['w_Z']})</div>"
         )
-        for nm, H in (("H_X", X), ("H_Z", Z)):
-            body = "\n".join(_supp(s) for s in H)
-            P.append(
-                f"<details><summary>{nm} ({len(H)} checks, sparse supports)"
-                f"</summary><div class=wit>{body}</div></details>"
-            )
+        for side, H in (("X", X), ("Z", Z)):
+            P.append(rows_block(slug, side, f"H_{side} ({len(H)} checks, sparse supports)"))
+    P.append(ROWS_NOSCRIPT)
     P.append(
         f'<div class=kv style="margin-top:10px">'
         f"<b>Code ID</b> <code>{e['slug']}</code> &middot; "
