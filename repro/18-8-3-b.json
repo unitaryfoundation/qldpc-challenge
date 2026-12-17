@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "dcab47ded75fed4269172c63ad0e62b546142b87d8162c90e549ffd0c3e5167b",
+  "environment": {
+    "extras": [
+      "research"
+    ]
+  },
+  "manifest_version": "1",
+  "notes": "Emitted by research/kit/submit.write_repro_manifest from the screening spec; the construction stage replays the recipe with research/kit/rebuild.py and compares fingerprints.",
+  "slug": "18-8-3-b",
+  "spec_context": {
+    "description": "[[18,8,3]] one-block group-algebra stabilizer construction; no kit constructor replays this rule and the shipped check matrix is pinned directly in codes/18-8-3-b.json"
+  },
+  "stages": {
+    "certify": {
+      "status": "applicable",
+      "tlim_seconds": 600
+    },
+    "circuits": {
+      "reason": "the entry has no circuit block",
+      "status": "not_applicable"
+    },
+    "construction": {
+      "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+      "status": "not_reproducible"
+    },
+    "ler": {
+      "reason": "the entry has no measured rate",
+      "status": "not_applicable"
+    },
+    "verify": {
+      "status": "applicable"
+    }
+  }
+}
