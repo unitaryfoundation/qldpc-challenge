@@ -45,7 +45,7 @@ def marker_for(head_sha: str) -> str:
 
 
 def _clean_text(text: str, *, max_len: int = 240) -> str:
-    """Collapse whitespace, neutralize Markdown/HTML/@mentions, and bound length."""
+    """Collapse whitespace, neutralize Markdown/HTML/@mentions and bare URLs, and bound length."""
     s = " ".join(str(text).split())
     s = s.replace("<!--", "").replace("-->", "").replace("<", "&lt;").replace(">", "&gt;")
     # Escape backslashes before adding escapes below, so an untrusted backslash
@@ -58,6 +58,15 @@ def _clean_text(text: str, *, max_len: int = 240) -> str:
     s = s.replace("[", "\\[").replace("]", "\\]").replace("!", "\\!")
     # Neutralize every @handle, regardless of what precedes it.
     s = re.sub(r"@([A-Za-z0-9_-]+)", r"`@\1`", s)
+
+    # GitHub turns a bare URL or a www address into a link even when the rest
+    # of the line is escaped; a code span renders it as literal text. Trailing
+    # punctuation stays outside the span, as GitHub's autolinker leaves it.
+    def _literal_url(m):
+        found = m.group(0).rstrip(".,;:!?)]}'\"")
+        return f"`{found}`{m.group(0)[len(found) :]}"
+
+    s = re.sub(r"https?://[^\s`]+|www\.[^\s`]+", _literal_url, s)
     if len(s) > max_len:
         cut = s[: max_len - 3]
         if cut.count("`") % 2:
