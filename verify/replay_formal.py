@@ -277,12 +277,15 @@ def replay(slug, cert, *, timeout, keep=False, workdir=None, head=False):
                 rc, _ = _run(["git", "checkout", "--quiet", "--end-of-options", "origin/HEAD"], src, deadline(), log)
                 detail = f"the default branch of {repo} could not be checked out"
             else:
+                # git clone fetched refs/heads/* and tags, never refs/pull/*;
+                # do not fetch by SHA, or a PR/fork commit hosted under an
+                # admitted repository's URL could be checked out and built.
                 rc, _ = _run(
-                    ["git", "fetch", "--quiet", "--end-of-options", "origin", r["commit"]], src, deadline(), log
+                    ["git", "cat-file", "-e", f"{r['commit']}^{{commit}}"], src, deadline(), log
                 )
                 if rc == 0:
                     rc, _ = _run(["git", "checkout", "--quiet", "--end-of-options", r["commit"]], src, deadline(), log)
-                detail = f"commit {r['commit']} is not reachable from {repo}"
+                detail = f"commit {r['commit']} is not reachable from a branch or tag of {repo}"
             if rc != 0:
                 result.update(status="checkout_failed" if rc != "timeout" else "timeout", detail=detail)
             else:

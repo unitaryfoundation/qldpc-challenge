@@ -11,10 +11,15 @@ certificate.
 
 An entry is the github.com `owner/repo` of the development, lower-case,
 without a scheme or a `.git` suffix. The commit stays the one the
-certificate records and has to be a full SHA, so what runs is the content at
-an immutable commit of a repository a code owner has admitted. Admitting a
-repository says its builds may run in CI; it is not a judgement that its
-proof is correct, which is what the review of the certificate is for.
+certificate records, has to be a full SHA, and must be reachable from a
+branch or tag of that repository (enforced by verify/replay_formal.py, which
+never fetches arbitrary SHAs such as `refs/pull/*`). Admitting a repository
+trusts every account with push access to it with a shell on the replay runner
+at any later commit on its branches or tags; review an addition against the
+repository's collaborators (e.g. that it belongs to the certificate's listed
+author and its build has been read once). Admitting a repository says its
+builds may run in CI; it is not a judgement that its proof is correct, which
+is what the review of the certificate is for.
 """
 
 import re
@@ -59,5 +64,6 @@ def problem(repo):
         return None
     return (
         f"{repo!r} is not a repository whose builds CI may run; a formal certificate's build is a shell "
-        "command, so a repository is admitted in verify/formal_repos.py and not by a certificate"
+        "command, so open an issue or separate Tier 1 PR to request admission in verify/formal_repos.py "
+        "first (replay also requires the recorded commit to be reachable from a branch or tag)"
     )

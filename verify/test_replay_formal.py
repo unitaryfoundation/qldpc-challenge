@@ -116,6 +116,23 @@ def test_a_certificate_without_a_recipe_is_unreplayable():
     assert res["status"] == "unreplayable" and "lacks" in res["detail"]
 
 
+def test_a_commit_only_under_refs_pull_is_refused(repo, tmp_path):
+    """A commit reachable only from refs/pull/* (not a branch or tag) must not run."""
+    r, base_sha = repo
+    _git(r, "checkout", "-q", "--detach", base_sha)
+    (r / "marker").write_text("from-pr\n")
+    _git(r, "add", "-A")
+    _git(r, "commit", "-q", "-m", "pr-only")
+    pr_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=r, check=True, capture_output=True, text=True).stdout.strip()
+    _git(r, "update-ref", "refs/pull/1/head", pr_sha)
+    _git(r, "checkout", "-q", "-")
+    pwned = tmp_path / "pwned"
+    res = rf.replay("t", _cert(r, pr_sha, f"touch {pwned}"), timeout=60, workdir=str(tmp_path / "w"))
+    assert res["status"] == "checkout_failed", res
+    assert "branch or tag" in res["detail"]
+    assert not pwned.exists()
+
+
 def test_a_repository_that_is_not_admitted_is_not_run(tmp_path):
     """Refuse a recipe whose repository is not on verify/formal_repos.py's list.
 
@@ -124,11 +141,11 @@ def test_a_repository_that_is_not_admitted_is_not_run(tmp_path):
     it clones anything.
     """
     cert = _cert(None, "a" * 40, "touch pwned", recorded="https://github.com/someone/else.git")
-    assert rf.recipe_problems(cert["verification"]) == [
-        "replay 'https://github.com/someone/else.git' is not a repository whose builds CI may run; "
-        "a formal certificate's build is a shell command, so a repository is admitted in "
-        "verify/formal_repos.py and not by a certificate"
-    ]
+    probs = rf.recipe_problems(cert["verification"])
+    assert len(probs) == 1
+    assert "not a repository whose builds CI may run" in probs[0]
+    assert "verify/formal_repos.py" in probs[0]
+    assert "open an issue or separate Tier 1 PR" in probs[0]
     res = rf.replay("t", cert, timeout=60, workdir=str(tmp_path / "w"))
     assert res["status"] == "unreplayable" and "verify/formal_repos.py" in res["detail"]
     assert not (tmp_path / "w").exists(), "nothing was cloned, written or run"
