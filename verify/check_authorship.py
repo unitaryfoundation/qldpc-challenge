@@ -454,6 +454,45 @@ def _gate_claim_block_ok(base_block, new_block, label):
     return True, ""
 
 
+def _gate_claim_migration_ok(base_doc, new_doc):
+    """Check a pure relocation of legacy in-circuit gate claims to the top level.
+
+    The base carries `circuit.logicals` / `circuit.gates` and no top-level
+    block; the new doc carries the same `logicals` and `gates` under
+    `transversal_gates` and drops them from `circuit`. Nothing else moves: every
+    other top-level field (including `provenance`) stays byte-identical except
+    `schema_version` (which must become 0.8, the version the top-level block
+    requires). Every other `circuit` field (d_circ, rounds, stim_version, notes,
+    ler, contributed_by, ...) stays byte-identical. Returns (ok, detail).
+    """
+    bc, nc = base_doc.get("circuit"), new_doc.get("circuit")
+    if not isinstance(bc, dict) or not isinstance(nc, dict):
+        return False, "the migration needs a circuit tier on both sides"
+    if not ("gates" in bc or "logicals" in bc):
+        return False, "the base circuit carries no legacy gate claims to migrate"
+    if "gates" in nc or "logicals" in nc:
+        return False, "circuit.gates/circuit.logicals were not moved out of the circuit block"
+    nt = new_doc.get("transversal_gates")
+    if not isinstance(nt, dict):
+        return False, "the migration must add a top-level transversal_gates block"
+    # the same claims and basis, byte-identically, under the new location
+    if bc.get("gates") != nt.get("gates"):
+        return False, "the migrated transversal_gates.gates differ from the legacy circuit.gates"
+    if bc.get("logicals") != nt.get("logicals"):
+        return False, "the migrated transversal_gates.logicals differ from the legacy circuit.logicals"
+    if (set(nt) - {"gates", "logicals"}):
+        return False, "the migrated transversal_gates block may carry only gates and logicals"
+    for key in (set(base_doc) | set(new_doc)) - {"circuit", "transversal_gates", "schema_version"}:
+        if base_doc.get(key) != new_doc.get(key):
+            return False, f"field '{key}' changed (a gate-claim migration may move only the gate block)"
+    for key in (set(bc) | set(nc)) - {"gates", "logicals"}:
+        if bc.get(key) != nc.get(key):
+            return False, f"circuit.{key} changed (a gate-claim migration leaves the circuit tier unchanged)"
+    if new_doc.get("schema_version") != "0.8":
+        return False, "the top-level transversal_gates block requires schema_version 0.8"
+    return True, ""
+
+
 def gate_claims_binding(author, base_doc, new_doc):
     """Allow adding only verified gate claims, credited in provenance.notes.
 
@@ -467,10 +506,23 @@ def gate_claims_binding(author, base_doc, new_doc):
     byte-identical; in the legacy circuit form every other circuit field
     (d_circ, rounds, stim_version, notes, ler, contributed_by, ...) stays
     byte-identical. Outside the gate block only name, schema_version, and an
-    append to provenance.notes may change. The claims themselves are verified
-    mechanically by verify/transversal_gates.py; this binding only decides
-    who may add them.
+    append to provenance.notes may change. A pure relocation of legacy
+    in-circuit claims to the top-level block (the representation cleanup of
+    issue #11597) binds for anyone, because no claim changes and provenance
+    stays byte-identical. The claims themselves are verified mechanically by
+    verify/transversal_gates.py; this binding only decides who may add or
+    relocate them.
     """
+    migrating = (
+        "transversal_gates" not in base_doc
+        and isinstance(base_doc.get("circuit"), dict)
+        and ("gates" in base_doc["circuit"] or "logicals" in base_doc["circuit"])
+        and "transversal_gates" in new_doc
+    )
+    if migrating:
+        # binds for anyone, because a pure relocation changes no claim and
+        # leaves provenance byte-identical (same policy as family_binding)
+        return _gate_claim_migration_ok(base_doc, new_doc)
     if "transversal_gates" in base_doc or "transversal_gates" in new_doc:
         bc = base_doc.get("transversal_gates")
         nc = new_doc.get("transversal_gates")

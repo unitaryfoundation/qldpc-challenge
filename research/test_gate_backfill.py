@@ -22,6 +22,9 @@ def _load(slug):
 
 def _strip_gates(doc):
     doc = copy.deepcopy(doc)
+    doc.pop("transversal_gates", None)
+    if doc.get("schema_version") == "0.8":
+        doc["schema_version"] = "0.7"
     doc["circuit"].pop("logicals", None)
     doc["circuit"].pop("gates", None)
     return doc
@@ -103,6 +106,7 @@ def test_backfill_one_uses_top_level_block_without_a_circuit(tmp_path):
     (root / "codes").mkdir()
     doc = _load("4-2-2")
     doc.pop("circuit")
+    doc.pop("transversal_gates", None)
     doc["schema_version"] = "0.7"
     old_notes = doc["provenance"]["notes"]
     with open(root / "codes" / "4-2-2.json", "w", encoding="utf-8") as f:
