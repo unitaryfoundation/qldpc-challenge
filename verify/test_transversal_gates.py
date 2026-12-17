@@ -368,12 +368,17 @@ def test_site_lists_verified_gates_on_code_page(tmp_path):
     assert len(e["gates"]) == 2 and all(g["verified"] for g in e["gates"])
     page = "".join(build.detail_page(e))
     assert "transversal gates</b> 2 verified" in page
-    assert "logical Hadamard</b> H on every qubit &middot; X0 &rarr; Z0, Z0 &rarr; X0" in page
+    # the site names the action it read from the verified mapping, and a
+    # short mapping list stays inline beside it
+    assert (
+        "logical Hadamard</b> H on every qubit &middot; logical H on every logical qubit "
+        "<span class=claimed>(X0 \u2192 Z0, Z0 \u2192 X0)</span>"
+    ) in page
     # the free-text label renders escaped (site/test_security's coverage
     # list points here), and notes never render
     assert "CX &quot;&gt;&lt;img src=x" in page
     assert hostile not in page and "<img src=x" not in page
-    assert "X0 &rarr; X0 X0&#x27;" in page
+    assert "X0 \u2192 X0 X0&#x27;" in page
     assert "logical basis the gate actions refer to" in page
 
 

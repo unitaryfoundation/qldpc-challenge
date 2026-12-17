@@ -1157,6 +1157,10 @@ display:inline-flex;align-items:center;justify-content:center;
 text-decoration:none;line-height:0}}
 .sharebtn:hover{{border-color:var(--ac);color:var(--ac)}}
 .sharebtn svg{{display:block}}
+.gatewrap{{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin:6px 0}}
+.gatemat text{{font-size:10px;fill:var(--mut)}}
+.gatecap{{max-width:32em;font-size:12px;color:var(--mut)}}
+.gatelist{{white-space:pre;overflow:auto;max-height:18em}}
 .wit{{font-family:ui-monospace,monospace;font-size:12px;background:var(--soft);
 border:1px solid var(--ln);border-radius:8px;padding:10px;
 white-space:pre-wrap;word-break:break-word}}
@@ -3935,11 +3939,33 @@ def detail_page(e):
                 # basis-free claim: verified to be a logical gate, with no
                 # basis declared and so no action to show
                 how = "logical gate (basis-free claim: no logical basis declared, action not recorded)"
-            else:
-                how = ", ".join(
-                    f"{html.escape(a)} &rarr; {html.escape(' '.join(b))}" for a, b in g["action"].items() if b != [a]
-                )
+            detail = None
+            if not g.get("basis_free"):
+                # The logical action is a 2m x 2m binary symplectic matrix;
+                # at k = 30 its generator-by-generator listing runs to
+                # thousands of words. The page leads with what the matrix is
+                # (gate_action_summary, the site's reading of the verified
+                # mapping), shows it as a picture, and keeps the listing one
+                # mapping per line behind a toggle. A short listing (k = 1, 2)
+                # stays inline.
+                qubits, rows = gate_action_matrix(g["action"])
+                moves = [f"{a} \u2192 {' '.join(b)}" for a, b in g["action"].items() if b != [a]]
+                how = html.escape(gate_action_summary(qubits, rows))
+                if sum(len(t) for t in moves) <= 120:
+                    how += f" <span class=claimed>({html.escape(', '.join(moves))})</span>"
+                else:
+                    detail = (
+                        f"<details class=gateact><summary>logical action: {2 * len(qubits)} x "
+                        f"{2 * len(qubits)} matrix and {len(moves)} mappings</summary>"
+                        f"<div class=gatewrap>{gate_action_svg(qubits, rows)}"
+                        "<div class=gatecap>Row r is the image of logical generator r (the X generators, then "
+                        "the Z generators, each in qubit order); its X part is left of the line and its Z "
+                        "part right. A filled cell is a 1.</div></div>"
+                        f"<div class='wit gatelist'>{html.escape(chr(10).join(moves))}</div></details>"
+                    )
             out.append(f"<div class=kv><b>{label}</b> {html.escape(kind)} &middot; {how}</div>")
+            if detail:
+                out.append(detail)
             perm = spec.get("permutation")
             if perm and not g.get("permutation_trivial", True):
                 out.append(
@@ -6489,6 +6515,158 @@ def board_controls(entries, records):
         "<code>gate-match</code> narrow that to one kind (listed, never ranked)."
         "</p>"
         "</section>"
+    )
+
+
+_GATE_LABEL = re.compile(r"^([XZ])([0-9]+)('?)$")
+
+
+def gate_action_matrix(action):
+    """Return (qubits, rows) for a verified logical action over GF(2).
+
+    `qubits` lists the logical qubits as (block, index) pairs, unprimed block
+    first; `rows` holds one bitmask per input generator, X0..X(m-1) then
+    Z0..Z(m-1), where bit c < m is the X part of the image on qubit c and bit
+    m + c its Z part. Generators the action leaves out map to themselves.
+    """
+    qubits = set()
+    for lab, prod in action.items():
+        for t in [lab, *prod]:
+            m = _GATE_LABEL.match(t)
+            qubits.add((1 if m.group(3) else 0, int(m.group(2))))
+    qubits = sorted(qubits)
+    pos = {q: i for i, q in enumerate(qubits)}
+    m = len(qubits)
+
+    def bit(label):
+        g = _GATE_LABEL.match(label)
+        i = pos[(1 if g.group(3) else 0, int(g.group(2)))]
+        return i if g.group(1) == "X" else m + i
+
+    rows = [1 << r for r in range(2 * m)]
+    for lab, prod in action.items():
+        r = 0
+        for t in prod:
+            r ^= 1 << bit(t)
+        rows[bit(lab)] = r
+    return qubits, rows
+
+
+def _block(rows, m, r0, c0):
+    """Return the m x m block of `rows` at row offset r0 and column offset c0, as bitmasks."""
+    mask = (1 << m) - 1
+    return [(rows[r0 + i] >> c0) & mask for i in range(m)]
+
+
+def _is_identity(b):
+    return all(r == 1 << i for i, r in enumerate(b))
+
+
+def _is_permutation(b):
+    return all(r and r & (r - 1) == 0 for r in b) and len(set(b)) == len(b)
+
+
+def _symmetric_pairs(b, m):
+    """For a symmetric block return (diagonal ones, off-diagonal pairs i < j); None otherwise."""
+    diag, pairs = [], []
+    for i in range(m):
+        for j in range(m):
+            if (b[i] >> j & 1) != (b[j] >> i & 1):
+                return None
+        if b[i] >> i & 1:
+            diag.append(i)
+        pairs += [(i, j) for j in range(i + 1, m) if b[i] >> j & 1]
+    return diag, pairs
+
+
+def _count(n, word):
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def gate_action_summary(qubits, rows):
+    """Describe a logical Clifford action (gate_action_matrix) in words.
+
+    Recognizes a logical permutation, a layer of disjoint logical CNOTs, a
+    general logical CNOT circuit, a diagonal phase layer (S on some logical
+    qubits and CZ on some pairs) and its Hadamard conjugate, and the X/Z
+    exchange (logical H on every logical qubit, possibly composed with a
+    permutation or a CNOT circuit). Anything else is a general logical
+    Clifford.
+    """
+    m = len(qubits)
+    A, B = _block(rows, m, 0, 0), _block(rows, m, 0, m)
+    C, D = _block(rows, m, m, 0), _block(rows, m, m, m)
+    zero = [0] * m
+    every = "every logical qubit"
+    if B == zero and C == zero:
+        if _is_permutation(A):
+            moved = sum(1 for i, r in enumerate(A) if r != 1 << i)
+            return f"permutes the logical qubits ({_count(moved, 'qubit')} moved)"
+        off = [(i, j) for i, r in enumerate(A) for j in range(m) if j != i and r >> j & 1]
+        controls, targets = [i for i, _ in off], [j for _, j in off]
+        if all(A[i] >> i & 1 for i in range(m)) and len(set(controls)) == len(off) == len(set(targets)):
+            if not set(controls) & set(targets):
+                partners = all(qubits[i][1] == qubits[j][1] and qubits[i][0] != qubits[j][0] for i, j in off)
+                if partners and len(off) * 2 == m:
+                    return "logical CNOT from each logical qubit of one block to its partner in the other"
+                return f"logical CNOT on {_count(len(off), 'disjoint pair')}"
+        return f"a logical CNOT circuit ({_count(len(off), 'off-diagonal one')} in the X block)"
+    if _is_identity(A) and _is_identity(D) and zero in (C, B):
+        sym = _symmetric_pairs(B if C == zero else C, m)
+        if sym is not None:
+            diag, pairs = sym
+            one, two = ("S", "CZ") if C == zero else ("HSH", "CZ conjugated by H on both qubits")
+            parts = []
+            if diag:
+                parts.append(f"{one} on " + (every if len(diag) == m else _count(len(diag), "logical qubit")))
+            if pairs:
+                parts.append(f"{two} on {_count(len(pairs), 'pair')}")
+            return "logical " + " and ".join(parts)
+    if A == zero and D == zero:
+        if _is_identity(B) and _is_identity(C):
+            return f"logical H on {every}"
+        if _is_permutation(B):
+            return f"logical H on {every} composed with a permutation of the logical qubits"
+        return f"logical H on {every} composed with a logical CNOT circuit"
+    return "a general logical Clifford"
+
+
+def gate_action_svg(qubits, rows):
+    """Draw the 2m x 2m action matrix as an inline SVG.
+
+    Row r is the image of input generator r (X block above Z block), the
+    columns are its X part then its Z part, and a filled cell is a 1.
+    """
+    m = len(qubits)
+    n = 2 * m
+    s = max(1, min(8, 300 // n))
+    side, pad = n * s, 16
+    runs = []
+    for r, bits in enumerate(rows):
+        c = 0
+        while c < n:
+            if bits >> c & 1:
+                c0 = c
+                while c < n and bits >> c & 1:
+                    c += 1
+                runs.append(f"M{pad + c0 * s} {pad + r * s}h{(c - c0) * s}v{s}h-{(c - c0) * s}z")
+            else:
+                c += 1
+    mid = pad + m * s
+    return (
+        f'<svg class=gatemat width="{side + pad + 2}" height="{side + pad + 2}" '
+        f'viewBox="0 0 {side + pad + 2} {side + pad + 2}" role="img" '
+        f'aria-label="logical action matrix, {n} by {n}">'
+        f'<rect x="{pad}" y="{pad}" width="{side}" height="{side}" fill="var(--soft)" stroke="var(--ln)"/>'
+        f'<path d="{"".join(runs)}" fill="var(--ink)"/>'
+        f'<path d="M{mid} {pad}v{side}M{pad} {mid}h{side}" stroke="var(--ac)" stroke-width="1"/>'
+        f'<text x="{pad + side / 4}" y="11" text-anchor="middle">X part</text>'
+        f'<text x="{pad + 3 * side / 4}" y="11" text-anchor="middle">Z part</text>'
+        f'<text x="11" y="{pad + side / 4}" text-anchor="middle" '
+        f'transform="rotate(-90 11 {pad + side / 4})">X rows</text>'
+        f'<text x="11" y="{pad + 3 * side / 4}" text-anchor="middle" '
+        f'transform="rotate(-90 11 {pad + 3 * side / 4})">Z rows</text>'
+        "</svg>"
     )
 
 

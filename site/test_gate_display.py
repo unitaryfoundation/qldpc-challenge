@@ -1,8 +1,11 @@
 """Verified transversal gates on the board table (issue #11082)."""
 
+import glob
 import importlib.util
 import json
 import os
+
+import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -67,3 +70,70 @@ def test_no_tab_without_a_verified_gate(tmp_path):
         index = f.read()
     assert 'data-q="with-gates"' not in index
     assert 'class="tchip gate"' not in index
+
+
+build = load_site_build()
+
+
+def _summary(action):
+    return build.gate_action_summary(*build.gate_action_matrix(action))
+
+
+def test_the_action_summary_names_the_common_logical_cliffords():
+    assert _summary({"X0": ["Z0"], "Z0": ["X0"]}) == "logical H on every logical qubit"
+    assert _summary({"X0": ["Z1"], "X1": ["Z0"], "Z0": ["X1"], "Z1": ["X0"]}) == (
+        "logical H on every logical qubit composed with a permutation of the logical qubits"
+    )
+    assert _summary({"X0": ["Z0", "Z1"], "X1": ["Z1"], "Z0": ["X0"], "Z1": ["X0", "X1"]}) == (
+        "logical H on every logical qubit composed with a logical CNOT circuit"
+    )
+    assert _summary({"X0": ["X0", "Z0"]}) == "logical S on every logical qubit"
+    assert _summary({"X0": ["X0", "Z1"], "X1": ["X1", "Z0"], "X2": ["X2", "Z2"]}) == (
+        "logical S on 1 logical qubit and CZ on 1 pair"
+    )
+    # the Hadamard conjugate of a phase layer: Z_i -> Z_i X_j and Z_j -> Z_j X_i
+    # with every X fixed is CZ conjugated by H on both qubits, and Z_i -> Z_i X_i
+    # is HSH
+    assert _summary({"Z0": ["Z0", "X1"], "Z1": ["Z1", "X0"], "Z2": ["Z2", "X2"]}) == (
+        "logical HSH on 1 logical qubit and CZ conjugated by H on both qubits on 1 pair"
+    )
+    assert _summary({"X0": ["X0", "X0'"], "Z0'": ["Z0", "Z0'"]}) == (
+        "logical CNOT from each logical qubit of one block to its partner in the other"
+    )
+    assert _summary({"X0": ["X1"], "X1": ["X0"], "Z0": ["Z1"], "Z1": ["Z0"]}) == (
+        "permutes the logical qubits (2 qubits moved)"
+    )
+
+
+def test_the_action_matrix_puts_images_in_rows_x_part_first():
+    qubits, rows = build.gate_action_matrix({"X0": ["Z1"], "Z1": ["X0", "Z1"]})
+    assert qubits == [(0, 0), (0, 1)]
+    # rows X0, X1, Z0, Z1; bits X0, X1, Z0, Z1
+    assert rows == [0b1000, 0b0010, 0b0100, 0b1001]
+
+
+def test_a_long_action_is_summarized_and_drawn_not_inlined():
+    k = 30
+    action = {f"X{i}": [f"X{i}"] + [f"Z{j}" for j in range(k) if j != i] for i in range(k)}
+    qubits, rows = build.gate_action_matrix(action)
+    assert build.gate_action_summary(qubits, rows) == f"logical CZ on {k * (k - 1) // 2} pairs"
+    svg = build.gate_action_svg(qubits, rows)
+    assert svg.startswith("<svg") and 'aria-label="logical action matrix, 60 by 60"' in svg
+
+
+@pytest.mark.board
+def test_every_verified_gate_on_the_board_gets_a_named_summary():
+    """No committed claim falls back to "a general logical Clifford"."""
+    fallback = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "codes", "*.json"))):
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+        circ = doc.get("circuit") if isinstance(doc.get("circuit"), dict) else {}
+        src = doc["transversal_gates"] if isinstance(doc.get("transversal_gates"), dict) else circ
+        for i, g in enumerate(src.get("gates") or []):
+            action = g.get("logical_action")
+            if not action:
+                continue  # a basis-free claim carries no action to name
+            if build.gate_action_summary(*build.gate_action_matrix(action)) == "a general logical Clifford":
+                fallback.append(f"{os.path.basename(path)} gates[{i}]")
+    assert not fallback, f"claims with no named summary: {fallback}"
