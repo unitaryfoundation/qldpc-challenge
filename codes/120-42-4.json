@@ -1,0 +1,143 @@
+{
+ "schema_version": "0.3",
+ "name": "[[120,42,4]] matched-permutation QC r=2 s=3 over C_20 (draw 8)",
+ "code_type": "CSS",
+ "n": 120,
+ "k": 42,
+ "checks": {
+  "X": [
+   [19, 27, 42, 68, 97, 103],
+   [0, 28, 43, 69, 98, 104],
+   [1, 29, 44, 70, 99, 105],
+   [2, 30, 45, 71, 80, 106],
+   [3, 31, 46, 72, 81, 107],
+   [4, 32, 47, 73, 82, 108],
+   [5, 33, 48, 74, 83, 109],
+   [6, 34, 49, 75, 84, 110],
+   [7, 35, 50, 76, 85, 111],
+   [8, 36, 51, 77, 86, 112],
+   [9, 37, 52, 78, 87, 113],
+   [10, 38, 53, 79, 88, 114],
+   [11, 39, 54, 60, 89, 115],
+   [12, 20, 55, 61, 90, 116],
+   [13, 21, 56, 62, 91, 117],
+   [14, 22, 57, 63, 92, 118],
+   [15, 23, 58, 64, 93, 119],
+   [16, 24, 59, 65, 94, 100],
+   [17, 25, 40, 66, 95, 101],
+   [18, 26, 41, 67, 96, 102],
+   [11, 20, 45, 78, 81, 117],
+   [12, 21, 46, 79, 82, 118],
+   [13, 22, 47, 60, 83, 119],
+   [14, 23, 48, 61, 84, 100],
+   [15, 24, 49, 62, 85, 101],
+   [16, 25, 50, 63, 86, 102],
+   [17, 26, 51, 64, 87, 103],
+   [18, 27, 52, 65, 88, 104],
+   [19, 28, 53, 66, 89, 105],
+   [0, 29, 54, 67, 90, 106],
+   [1, 30, 55, 68, 91, 107],
+   [2, 31, 56, 69, 92, 108],
+   [3, 32, 57, 70, 93, 109],
+   [4, 33, 58, 71, 94, 110],
+   [5, 34, 59, 72, 95, 111],
+   [6, 35, 40, 73, 96, 112],
+   [7, 36, 41, 74, 97, 113],
+   [8, 37, 42, 75, 98, 114],
+   [9, 38, 43, 76, 99, 115],
+   [10, 39, 44, 77, 80, 116]
+  ],
+  "Z": [
+   [12, 23, 57, 61, 93, 118],
+   [13, 24, 58, 62, 94, 119],
+   [14, 25, 59, 63, 95, 100],
+   [15, 26, 40, 64, 96, 101],
+   [16, 27, 41, 65, 97, 102],
+   [17, 28, 42, 66, 98, 103],
+   [18, 29, 43, 67, 99, 104],
+   [19, 30, 44, 68, 80, 105],
+   [0, 31, 45, 69, 81, 106],
+   [1, 32, 46, 70, 82, 107],
+   [2, 33, 47, 71, 83, 108],
+   [3, 34, 48, 72, 84, 109],
+   [4, 35, 49, 73, 85, 110],
+   [5, 36, 50, 74, 86, 111],
+   [6, 37, 51, 75, 87, 112],
+   [7, 38, 52, 76, 88, 113],
+   [8, 39, 53, 77, 89, 114],
+   [9, 20, 54, 78, 90, 115],
+   [10, 21, 55, 79, 91, 116],
+   [11, 22, 56, 60, 92, 117],
+   [2, 39, 43, 69, 80, 115],
+   [3, 20, 44, 70, 81, 116],
+   [4, 21, 45, 71, 82, 117],
+   [5, 22, 46, 72, 83, 118],
+   [6, 23, 47, 73, 84, 119],
+   [7, 24, 48, 74, 85, 100],
+   [8, 25, 49, 75, 86, 101],
+   [9, 26, 50, 76, 87, 102],
+   [10, 27, 51, 77, 88, 103],
+   [11, 28, 52, 78, 89, 104],
+   [12, 29, 53, 79, 90, 105],
+   [13, 30, 54, 60, 91, 106],
+   [14, 31, 55, 61, 92, 107],
+   [15, 32, 56, 62, 93, 108],
+   [16, 33, 57, 63, 94, 109],
+   [17, 34, 58, 64, 95, 110],
+   [18, 35, 59, 65, 96, 111],
+   [19, 36, 40, 66, 97, 112],
+   [0, 37, 41, 67, 98, 113],
+   [1, 38, 42, 68, 99, 114]
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "X": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [22, 71, 83, 117],
+   "witness_provenance": {
+    "found_by": [
+     "@Ming-yuan-Liang"
+    ],
+    "date": "2026-12-18",
+    "found_at_samples": 20000,
+    "survived_samples": 20000,
+    "tool": "research/kit/surrogate.distance_rand_witness (gf2_fast)",
+    "seeds": [121828]
+   }
+  },
+  "Z": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [25, 50, 95, 111],
+   "witness_provenance": {
+    "found_by": [
+     "@Ming-yuan-Liang"
+    ],
+    "date": "2026-12-18",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [121829]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@Ming-yuan-Liang"
+  ],
+  "construction": "Matched-permutation quasi-cyclic CSS code over C_20: let R=F2[x]/(x^20-1); A (2x3) and B (2x3) are block matrices over R with monomial entries (exponents mod 20); H_X=[A|B], H_Z=[B^*|A^*] with ^* sending x^e to x^(-e). A=[[19, 7, 2], [11, 0, 5]], B=[[8, 17, 3], [18, 1, 17]] (B row 0 = [8, 17, 3], B row 1 built by B[1][k]=A[1][pi(k)]+B[0][pi(k)]-A[0][k] mod 20, pi=[1, 2, 0]). CSS commutation holds because the two off-diagonal block entries of H_X H_Z^T match term-by-term under the 3-cycle pi. n=6*20=120, max check weight 6, k=42.",
+  "references": [],
+  "date": "2026-12-18",
+  "notes": "Lane K preregistered family screen draw 8 (seed 121828); screen witness is the lightest logical from a 20,000-trial fast screen; the other side is from an 8000-trial NumPy lightest_logical search.",
+  "harness": "ZCode CLI agent session (Lane K high-rate CSS sweep); 20k fast screen + gate deep ladder + 2M fresh-seed estimates",
+  "origin": "submission",
+  "search_budget": {
+   "tool": "verify/validate_candidate.py gate deep ladder (gf2_fast RIS, 2,000,000 trials/side); 20,000-trial fast screen; heuristic_distance 2,000,000-trial estimates at seeds 3 and 4",
+   "notes": "Lane K matched-permutation quasi-cyclic CSS draw 8 (L=20): 50 preregistered draws screened at 20,000 fast trials/side, 25/50 in-band at d=4; the staged draw passed a fresh-seed 2,000,000-trial/side gate ladder and refutation pass and two independent 2,000,000-trial fresh-seed estimates at seeds 3 and 4 both read 4 on both sides.",
+   "ris_trials_per_side": 2000000
+  }
+ },
+ "family": "other"
+}
