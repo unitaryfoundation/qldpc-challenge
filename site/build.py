@@ -2142,107 +2142,114 @@ def load_entries():
         diag = rep["computed"].get("diagnostics") or {}
         girths = [g for g in (diag.get("tanner_girth") or {}).values() if isinstance(g, int)]
         ldiams = list((diag.get("logical_diameter") or {}).values())
-        entries.append(
-            {
-                "slug": slug,
-                "name": doc["name"],
-                "n": n,
-                "k": k,
-                "d": d,
-                "code_type": doc.get("code_type", "CSS"),
-                "eff": float(f"{k * d * d / n:.6g}"),
-                "tier": tier,
-                "d_X": d_x,
-                "d_Z": d_z,
-                "tier_X": tiers.get("X"),
-                "tier_Z": tiers.get("Z"),
-                "tier_P": tiers.get("P"),
-                # proven lower bounds (issue #4230): d itself on the exact tier,
-                # a partial certificate's d_lower below it, else None
-                "d_lb": lbs["d"],
-                "lb_X": lbs["X"],
-                "lb_Z": lbs["Z"],
-                "lb_P": lbs["P"],
-                "asym": asym,
-                "w_X": w_x,
-                "w_Z": w_z,
-                "geo": round(geo, 4) if geo is not None else None,
-                "geo_r": round(geo_r, 4) if geo_r is not None else None,
-                "geo_rho": geo_rho,
-                "route_total": route["total_swaps"] if route else None,
-                "route_max": route["max_swaps_per_check"] if route else None,
-                "route_step": route["lattice_step"] if route else None,
-                # layout dimension (issue #1849): 2 or 3, None without a layout;
-                # the verifier's layout diagnostics travel with it for the page.
-                "geo_dim": layout_dimension(doc) if geo is not None else None,
-                "layout": rep["computed"].get("locality"),
-                "w": rep["computed"].get("max_check_weight"),
-                "family": doc.get("family", "other"),
-                "locality_class": loc_cls,
-                "weight_class": rep["computed"].get("weight_class", "weight-9plus"),
-                "origin": doc["provenance"].get("origin", "submission"),
-                "novelty": doc["provenance"].get("novelty", "unknown"),
-                # a declared block-Clifford image of another entry (issue #2802):
-                # same n, k and code space as the parent, d bought with w
-                "relabel_of": doc["provenance"].get("clifford_relabel_of"),
-                "relabel_m": doc["provenance"].get("clifford_block_size"),
-                "authors": ", ".join(doc["provenance"]["authors"]),
-                "authors_list": doc["provenance"]["authors"],
-                # layout credit (issue #648): who retrofitted the layout, when the
-                # layout was contributed by someone other than the code's authors
-                # (the #643 binding). None for self-laid-out and layout-less codes.
-                "layout_cb": (doc.get("locality") or {}).get("contributed_by"),
-                "model": _model_str(doc["provenance"].get("model", "")),
-                "harness": doc["provenance"].get("harness", ""),
-                "date": doc["provenance"].get("date", ""),
-                "construction": doc["provenance"].get("construction", ""),
-                "note_md": load_note(slug),
-                # circuit tier (issue #505): min d_circ when the entry ships
-                # verified memory circuits, plus whether a measured rate exists.
-                "d_circ": (
-                    min(v["value"] for v in (doc.get("circuit", {}).get("d_circ") or {}).values())
-                    if doc.get("circuit")
-                    else None
-                ),
-                "has_ler": bool((doc.get("circuit") or {}).get("ler")),
-                # schedule diagnostics (issue #5807): depth, width, and
-                # parallelism of the committed circuits, for the code page.
-                "sched": schedule_diagnostics(doc, slug),
-                "sched_depth": schedule_depth_label(schedule_diagnostics(doc, slug)),
-                # measured logical error rate: the worse of the two
-                # per-round side rates, the same worst-side convention as d =
-                # min(d_X, d_Z). The schema pins p and the decoder, so the number
-                # is comparable across entries; ler_key carries both anyway so
-                # the frontier only ever compares like with like.
-                "ler": ler_worst(doc),
-                "ler_key": ler_setting(doc),
-                # every measured point with its verification status (issue
-                # #1278): the highest-rate point verified at PR time, the rest
-                # by the weekly post-merge receipt under receipts/ler/
-                "ler_points": ler_points(doc, slug),
-                "ler_by_p": ler_by_p(doc, slug),
-                "ler_by_pd": ler_by_pd(doc, slug),
-                # transversal gates (issue #1850): the verifier's per-gate results,
-                # listed on the code page and never ranked.
-                "gates": rep["computed"].get("transversal_gates") or [],
-                # modular layout (issue #1846): the verifier's module diagnostics
-                # when the layout assigns every qubit to a module; a Layer-3 flag
-                # plus numbers, never a track axis or a score input.
-                "modular": bool(rep["computed"].get("flags", {}).get("modular")),
-                "modules": rep["computed"].get("modules"),
-                "diag": diag,
-                # the shorter girth of the two sides (None when both are acyclic)
-                # and the larger witness diameter (None without a layout): the
-                # sortable one-number summaries of the table columns
-                "girth": min(girths) if girths else None,
-                "ldiam": max(ldiams) if ldiams else None,
-                # non-scoring erasure failure rate at p=0.1 from the committed
-                # audit (issue #5808); None when the entry is not audited
-                "erasure_fail": _erasure_fail(erasure_audit.get(slug)),
-                "doc": doc,
-                "cert": cert,
-            }
-        )
+        entry = {
+            "slug": slug,
+            "name": doc["name"],
+            "n": n,
+            "k": k,
+            "d": d,
+            "code_type": doc.get("code_type", "CSS"),
+            "eff": float(f"{k * d * d / n:.6g}"),
+            "tier": tier,
+            "d_X": d_x,
+            "d_Z": d_z,
+            "tier_X": tiers.get("X"),
+            "tier_Z": tiers.get("Z"),
+            "tier_P": tiers.get("P"),
+            # proven lower bounds (issue #4230): d itself on the exact tier,
+            # a partial certificate's d_lower below it, else None
+            "d_lb": lbs["d"],
+            "lb_X": lbs["X"],
+            "lb_Z": lbs["Z"],
+            "lb_P": lbs["P"],
+            "asym": asym,
+            "w_X": w_x,
+            "w_Z": w_z,
+            "geo": round(geo, 4) if geo is not None else None,
+            "geo_r": round(geo_r, 4) if geo_r is not None else None,
+            "geo_rho": geo_rho,
+            "route_total": route["total_swaps"] if route else None,
+            "route_max": route["max_swaps_per_check"] if route else None,
+            "route_step": route["lattice_step"] if route else None,
+            # layout dimension (issue #1849): 2 or 3, None without a layout;
+            # the verifier's layout diagnostics travel with it for the page.
+            "geo_dim": layout_dimension(doc) if geo is not None else None,
+            "layout": rep["computed"].get("locality"),
+            "w": rep["computed"].get("max_check_weight"),
+            "family": doc.get("family", "other"),
+            "locality_class": loc_cls,
+            "weight_class": rep["computed"].get("weight_class", "weight-9plus"),
+            "origin": doc["provenance"].get("origin", "submission"),
+            "novelty": doc["provenance"].get("novelty", "unknown"),
+            # a declared block-Clifford image of another entry (issue #2802):
+            # same n, k and code space as the parent, d bought with w
+            "relabel_of": doc["provenance"].get("clifford_relabel_of"),
+            "relabel_m": doc["provenance"].get("clifford_block_size"),
+            "authors": ", ".join(doc["provenance"]["authors"]),
+            "authors_list": doc["provenance"]["authors"],
+            # layout credit (issue #648): who retrofitted the layout, when the
+            # layout was contributed by someone other than the code's authors
+            # (the #643 binding). None for self-laid-out and layout-less codes.
+            "layout_cb": (doc.get("locality") or {}).get("contributed_by"),
+            "model": _model_str(doc["provenance"].get("model", "")),
+            "harness": doc["provenance"].get("harness", ""),
+            "date": doc["provenance"].get("date", ""),
+            "construction": doc["provenance"].get("construction", ""),
+            "note_md": load_note(slug),
+            # circuit tier (issue #505): min d_circ when the entry ships
+            # verified memory circuits, plus whether a measured rate exists.
+            "d_circ": (
+                min(v["value"] for v in (doc.get("circuit", {}).get("d_circ") or {}).values())
+                if doc.get("circuit")
+                else None
+            ),
+            "has_ler": bool((doc.get("circuit") or {}).get("ler")),
+            # schedule diagnostics (issue #5807): depth, width, and
+            # parallelism of the committed circuits, for the code page.
+            "sched": schedule_diagnostics(doc, slug),
+            "sched_depth": schedule_depth_label(schedule_diagnostics(doc, slug)),
+            # measured logical error rate: the worse of the two
+            # per-round side rates, the same worst-side convention as d =
+            # min(d_X, d_Z). The schema pins p and the decoder, so the number
+            # is comparable across entries; ler_key carries both anyway so
+            # the frontier only ever compares like with like.
+            "ler": ler_worst(doc),
+            "ler_key": ler_setting(doc),
+            # every measured point with its verification status (issue
+            # #1278): the highest-rate point verified at PR time, the rest
+            # by the weekly post-merge receipt under receipts/ler/
+            "ler_points": ler_points(doc, slug),
+            "ler_by_p": ler_by_p(doc, slug),
+            "ler_by_pd": ler_by_pd(doc, slug),
+            # transversal gates (issue #1850): the verifier's per-gate results,
+            # listed on the code page and never ranked.
+            "gates": rep["computed"].get("transversal_gates") or [],
+            # modular layout (issue #1846): the verifier's module diagnostics
+            # when the layout assigns every qubit to a module; a Layer-3 flag
+            # plus numbers, never a track axis or a score input.
+            "modular": bool(rep["computed"].get("flags", {}).get("modular")),
+            "modules": rep["computed"].get("modules"),
+            "diag": diag,
+            # the shorter girth of the two sides (None when both are acyclic)
+            # and the larger witness diameter (None without a layout): the
+            # sortable one-number summaries of the table columns
+            "girth": min(girths) if girths else None,
+            "ldiam": max(ldiams) if ldiams else None,
+            # non-scoring erasure failure rate at p=0.1 from the committed
+            # audit (issue #5808); None when the entry is not audited
+            "erasure_fail": _erasure_fail(erasure_audit.get(slug)),
+            "doc": doc,
+            "cert": cert,
+        }
+        # A block-to-block CX is a logical gate of every CSS code with a
+        # declared, verified logical basis, and with the identity pairing its
+        # action is fixed by k; the board derives and shows it rather than
+        # storing it (issue #11597). A stored CX claim, if any, already came
+        # from the verifier above.
+        cx = derived_cx_gate(entry, rep)
+        if cx is not None:
+            entry["gates"] = [*(entry.get("gates") or []), cx]
+        entries.append(entry)
     return entries
 
 
@@ -3913,8 +3920,13 @@ def detail_page(e):
         )
         # computed.transversal_gates has one entry per claim, in claim
         # order (verify_gates appends as it walks the gate block), so the
-        # two lists align by index.
-        for g, spec in zip(e.get("gates") or [], gate_src.get("gates") or []):
+        # two lists align by index. A derived CX claim (issue #11597) has no
+        # stored spec; it is appended after the stored ones, so pad the spec
+        # list to keep the alignment.
+        stored_specs = list(gate_src.get("gates") or [])
+        computed_gates = e.get("gates") or []
+        specs = stored_specs + [{}] * max(0, len(computed_gates) - len(stored_specs))
+        for g, spec in zip(computed_gates, specs):
             if not g.get("verified"):
                 continue
             kind = {
@@ -6674,6 +6686,63 @@ def gate_action_svg(qubits, rows):
 GATE_CHIP = {"H": "H", "S": "S", "CX": "CX", "permutation": "perm", "match": "diag"}
 GATE_LABEL = {"H": "Hadamard", "S": "phase", "CX": "CX", "permutation": "qubit permutation", "match": "diagonal layer"}
 GATE_SEARCH = {"H": "hadamard", "S": "phase", "CX": "cnot", "permutation": "permutation perm", "match": "diagonal cz"}
+
+
+def derived_cx_action(k):
+    """Return the logical action of the identity-paired block-to-block CX, for k logical qubits.
+
+    Control block 0, target block 1: X_i -> X_i X_i' and Z_i' -> Z_i Z_i', with
+    the untouched X_i' / Z_i sent to themselves. This is the action
+    verify/transversal_gates.py computes for a stored CX claim with the trivial
+    block pairing, for the same k.
+    """
+    action = {}
+    for i in range(k):
+        action[f"X{i}"] = [f"X{i}", f"X{i}'"]
+        action[f"Z{i}'"] = [f"Z{i}", f"Z{i}'"]
+        action[f"X{i}'"] = [f"X{i}'"]
+        action[f"Z{i}"] = [f"Z{i}"]
+    return action
+
+
+def derived_cx_gate(e, rep):
+    """Return a computed CX entry for a CSS code with a verified basis and no stored CX, else None.
+
+    A block-to-block CX is a logical gate of every CSS code with a declared
+    logical basis, and with the identity block pairing its action is fixed by k.
+    The verifier accepts a stored version of exactly this claim, so the board
+    shows it for such a code rather than storing 4k redundant action lines per
+    entry (issue #11597). Anything the entry stores itself is left to the
+    verifier: this fires only when no verified CX claim is present.
+    """
+    if e.get("code_type", "CSS") != "CSS":
+        return None
+    if any(g.get("gate") == "CX" and g.get("verified") for g in e.get("gates") or []):
+        return None
+    doc = e.get("doc") or {}
+    src = (
+        doc["transversal_gates"]
+        if isinstance(doc.get("transversal_gates"), dict)
+        else (doc.get("circuit") if isinstance(doc.get("circuit"), dict) else {})
+    )
+    logicals = src.get("logicals") if isinstance(src, dict) else None
+    k = doc.get("k")
+    if not logicals or not k or k < 1:
+        return None
+    # the basis must be the one the verifier accepted: a basis-free or invalid
+    # basis has no action to write a CX claim in.
+    basis_ok = any(c.get("check") == "transversal_logicals_valid" and c.get("ok") for c in (rep.get("checks") or []))
+    if not basis_ok:
+        return None
+    return {
+        "gate": "CX",
+        "blocks": 2,
+        "name": "block-to-block logical CX",
+        "permutation_trivial": True,
+        "verified": True,
+        "derived": True,
+        "action": derived_cx_action(k),
+    }
 
 
 def verified_gate_kinds(e):
