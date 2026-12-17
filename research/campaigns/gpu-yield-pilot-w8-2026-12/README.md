@@ -90,9 +90,10 @@ pilot alone: it is a complete result on its own, a yield table and its negatives
 
 ## Still to do before launch
 
-- A runner. None exists for this campaign yet. The queue, ledger journals and calibration of
-  `research/campaigns/board-deep-refute-gpu-2026-12/run.py` (PR #11760) are the natural base:
-  its units become (arm, batch, seed), and its stage step becomes the gate.
+- A runner. None exists for this campaign yet. The runner proposed with the
+  board-deep-refute-gpu-2026-12 campaign in PR #11760 (work queue, ledger journals,
+  calibration) is the natural base: its units become (arm, batch, seed), and its stage step
+  becomes the gate.
 - `python3 .agents/skills/campaign-review/campaign_review.py start gpu-yield-pilot-w8-2026-12`.
 - Recompute the cell's census and bar on launch day.
 
