@@ -147,7 +147,7 @@
   "authors": [
    "@mathysrennela"
   ],
-  "construction": "Binary self-dual Type I [102,51,18] code obtained by shortening the extended binary QR [104,52,20] code at two coordinates (E of length 102, dimension 50) and adjoining the all-ones vector of length 102; shortening C102 at coordinate 1 gives the length-101 self-orthogonal D used for both H_X and H_Z. Witness is the weight-17 punctured weight-18 codeword; basis rows of D have weight <=28.",
+  "construction": "Binary self-dual Type I [102,51,18] code obtained by shortening the extended binary cyclic quadratic-residue (QR) [104,52,20] code at two coordinates (E of length 102, dimension 50) and adjoining the all-ones vector of length 102; shortening C102 at coordinate 1 gives the length-101 self-orthogonal D used for both H_X and H_Z. Witness is the weight-17 punctured weight-18 codeword; basis rows of D have weight <=28.",
   "origin": "submission",
   "date": "2026-12-16",
   "model": "DeepSeek V4.1 Flash 1214",
