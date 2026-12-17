@@ -103,3 +103,26 @@ def test_main_writes_the_body_and_the_github_output(tmp_path):
     gho.unlink()
     assert R.main(["--ledger", path, "--out", str(out), "--github-output", str(gho)]) == 0
     assert gho.read_text(encoding="utf-8") == "backlog=0\nclean=true\n"
+
+
+def test_a_paper_title_is_escaped_in_the_issue_markdown(tmp_path):
+    """An arXiv title is third-party text: it cannot add Markdown, a link or a mention."""
+    title = "Quantum [LDPC](https://evil.example/x) <img src=x> @unitaryfoundation `x` https://evil.example/y"
+    rows = [_row("2611.00099", "strong", title=title)]
+    text, _ = R.body(R.W.load_ledger(_ledger(tmp_path, rows)))
+    line = next(row_line for row_line in text.splitlines() if row_line.startswith("- `2611.00099`"))
+    assert line == (
+        "- `2611.00099` v1 (strong) "
+        r"[Quantum \[LDPC\]\(https\://evil\.example/x\) \<img src=x\> `@unitaryfoundation` \`x\` https\://evil\.example/y]"
+        "(https://arxiv.org/abs/2611.00099v1)"
+    )
+    assert line.count("](") == 1, "the only link is the arXiv one"
+
+
+def test_a_paper_id_is_safe_in_its_code_span_and_link(tmp_path):
+    rows = [_row("2611.00001`) [x](y", "strong", title="A paper")]
+    text, _ = R.body(R.W.load_ledger(_ledger(tmp_path, rows)))
+    line = next(row_line for row_line in text.splitlines() if row_line.startswith("- `2611.00001%29"))
+    assert line == (
+        "- `2611.00001%29%20%5Bx%5D%28y` v1 (strong) [A paper](https://arxiv.org/abs/2611.00001%29%20%5Bx%5D%28yv1)"
+    )

@@ -27,6 +27,12 @@ file that grew past the cap counts; a deletion never does):
      up an oversized entry is always possible. Renames are not detected
      (``--no-renames``): a renamed file is an added file, so renaming an
      entry cannot carry growth past these caps.
+  4. No added or modified entry is a symlink (mode 120000) or a gitlink
+     (mode 160000, a submodule): the repository takes regular files only.
+     The one exception is the repository's own skill mirror,
+     ``.claude/skills/<name>`` -> ``../../.agents/skills/<name>``, which points
+     inside the tree. A symlink is a tiny blob whose target the checks would
+     otherwise follow into a file the PR never added.
 
 The cap is set from the tree: the largest entry under codes/ is 0.3 MB, the
 largest circuit file 1.3 MB, and research/ files are held to 200 KB by
@@ -66,18 +72,78 @@ CODES_PREFIX = "codes/"
 MAX_CODES_ENTRY_BYTES = 512 * 1024
 MAX_CODES_GROWTH_BYTES = 128 * 1024
 CODES_BYTES_PER_QUBIT = 600
+REGULAR_MODES = ("100644", "100755")
+MIRROR_PREFIX = ".claude/skills/"
 
 
 def changed_paths(base, root):
-    """Paths the tree adds or modifies against ``base`` (two-dot, so a shallow fetch of the base works)."""
+    """Paths the tree adds, modifies, or changes the type of against ``base``.
+
+    Two-dot, so a shallow fetch of the base works. A type change (T) is a
+    regular file replaced by a symlink or a gitlink, or the reverse, so it is
+    listed with the additions and modifications.
+    """
     try:
         out = subprocess.check_output(
-            ["git", "diff", "--name-only", "--no-renames", "--diff-filter=AM", base, "HEAD"], cwd=root, text=True
+            ["git", "diff", "--name-only", "--no-renames", "--diff-filter=AMT", base, "HEAD"], cwd=root, text=True
         )
     except Exception as e:  # noqa: BLE001 - an uncomputable diff is a refusal, not a pass
         print(f"could not diff against {base}: {e}")
         return None
     return [p for p in out.splitlines() if p.strip()]
+
+
+def _skill_mirror(rel, target):
+    """Return True for the repository's own skill mirror: .claude/skills/<name> -> ../../.agents/skills/<name>."""
+    if not rel.startswith(MIRROR_PREFIX):
+        return False
+    name = rel[len(MIRROR_PREFIX) :]
+    return bool(name) and "/" not in name and target == f"../../.agents/skills/{name}"
+
+
+def non_regular_problems(paths, root):
+    """Return (path, reason) pairs for added or modified entries that are not regular files.
+
+    ``git ls-tree`` reports the mode and object of each path at HEAD: 100644
+    and 100755 are regular files, 120000 is a symlink and 160000 a gitlink
+    (submodule). Only regular files are accepted, plus the repository's skill
+    mirror symlinks whose target is inside the tree. Return None when git
+    cannot report the entries, so the caller fails closed.
+    """
+    if not paths:
+        return []
+    try:
+        out = subprocess.check_output(["git", "ls-tree", "-z", "HEAD", "--", *sorted(paths)], cwd=root, text=True)
+    except Exception as e:  # noqa: BLE001 - an unreadable tree is a refusal, not a pass
+        print(f"could not read entry modes from HEAD: {e}")
+        return None
+    entries = {}
+    for record in out.split("\0"):
+        if not record:
+            continue
+        meta, sep, rel = record.partition("\t")
+        parts = meta.split()
+        if sep and len(parts) >= 3:
+            entries[rel] = (parts[0], parts[2])
+    problems = []
+    for rel in sorted(paths):
+        mode, oid = entries.get(rel, ("", ""))
+        if mode in REGULAR_MODES:
+            continue
+        if mode == "120000":
+            try:
+                target = subprocess.check_output(["git", "cat-file", "blob", oid], cwd=root, text=True).strip()
+            except Exception as e:  # noqa: BLE001 - an unreadable link is a refusal, not a pass
+                print(f"could not read symlink {rel} from HEAD: {e}")
+                return None
+            if _skill_mirror(rel, target):
+                continue
+            problems.append((rel, f"a symlink to {target!r}; the repository takes regular files only"))
+        elif mode == "160000":
+            problems.append((rel, "a gitlink (submodule); the repository takes regular files only"))
+        else:
+            problems.append((rel, f"an entry of mode {mode or 'unknown'}; the repository takes regular files only"))
+    return problems
 
 
 def base_size(base, rel, root):
@@ -159,6 +225,9 @@ def main(argv=None):
     paths = changed_paths(a.base, a.root)
     if paths is None:
         return 2
+    mode_problems = non_regular_problems(paths, a.root)
+    if mode_problems is None:
+        return 2
     try:
         problems = audit(
             paths,
@@ -172,6 +241,7 @@ def main(argv=None):
     except Exception as e:  # noqa: BLE001 - an unreadable base size is a refusal, not a pass
         print(f"could not read base sizes from {a.base}: {e}")
         return 2
+    problems = sorted(mode_problems + problems)
     if not problems:
         print(f"added blobs ok ({len(paths)} added or modified file(s) checked against {a.base})")
         return 0
@@ -182,7 +252,9 @@ def main(argv=None):
         "\nA .dem is regenerated by the verifier, so leave it out. A codes/ entry that grew "
         "past its cap is carrying data the board should not store: read the diff before anything "
         "else. A large file that belongs needs an --allow glob in .github/workflows/pr-checks.yml, "
-        "with the reason in the PR."
+        "with the reason in the PR. A symlink or a gitlink is not a file the repository takes: "
+        "add the real file, or for a skill mirror point .claude/skills/<name> at "
+        "../../.agents/skills/<name>."
     )
     return 1
 

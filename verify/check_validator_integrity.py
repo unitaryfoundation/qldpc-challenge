@@ -40,6 +40,7 @@ TRUSTED = (
     ".github/workflows/certify-weekly.yml",
     ".github/workflows/erasure-weekly.yml",
     ".github/workflows/formal-replay.yml",
+    ".github/workflows/gate-coverage-weekly.yml",
     ".github/workflows/hygiene.yml",
     ".github/workflows/layouts-weekly.yml",
     ".github/workflows/ler-weekly.yml",

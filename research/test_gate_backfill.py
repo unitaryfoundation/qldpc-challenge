@@ -22,6 +22,9 @@ def _load(slug):
 
 def _strip_gates(doc):
     doc = copy.deepcopy(doc)
+    doc.pop("transversal_gates", None)
+    if doc.get("schema_version") == "0.8":
+        doc["schema_version"] = "0.7"
     doc["circuit"].pop("logicals", None)
     doc["circuit"].pop("gates", None)
     return doc
@@ -30,29 +33,45 @@ def _strip_gates(doc):
 def test_steane_claims_verify_and_preserve_an_existing_gate():
     doc = _strip_gates(_load("7-1-3"))
     logicals, gates, added, skipped = gb.compute_claims(doc)
-    assert added == ["H", "S", "CX"] and skipped == []
+    assert added == ["H", "S"] and skipped == []
     assert not gb._verify_gate_block(doc, logicals, gates)
 
-    # Preserve the existing logicals and H claim while appending S and CX.
+    # Preserve the existing logicals and H claim while appending S.
     doc2 = copy.deepcopy(doc)
     doc2["circuit"]["logicals"] = logicals
     existing_h = next(g for g in gates if g["gate"] == "H")
     doc2["circuit"]["gates"] = [existing_h]
     logicals2, gates2, added2, skipped2 = gb.compute_claims(doc2)
     assert logicals2 == logicals
-    assert added2 == ["S", "CX"]
+    assert added2 == ["S"]
     assert skipped2 == [["H", "already claimed"]]
     assert gates2[0] is not None and gates2[0] == existing_h
-    assert [g["gate"] for g in gates2] == ["H", "S", "CX"]
+    assert [g["gate"] for g in gates2] == ["H", "S"]
     assert not gb._verify_gate_block(doc2, logicals2, gates2)
+
+
+def test_cx_is_derived_by_default_but_still_writable_on_request():
+    """CX is a universal CSS claim with a k-determined action, so it is not stored by default."""
+    doc = _strip_gates(_load("7-1-3"))
+    assert "CX" not in gb.DEFAULT_GATE_TYPES
+    _, _, added, _ = gb.compute_claims(doc)
+    assert "CX" not in added
+    # asking for it explicitly still writes and verifies it
+    logicals, gates, added2, _ = gb.compute_claims(doc, ("H", "S", "CX"))
+    assert added2 == ["H", "S", "CX"]
+    cx = next(g for g in gates if g["gate"] == "CX")
+    assert gb._cx_action(doc["k"]) == cx["logical_action"]
+    assert not gb._verify_gate_block(doc, logicals, gates)
 
 
 def test_weight_six_self_dual_code_skips_s():
     doc = _strip_gates(_load("18-4-4"))
-    _, gates, added, skipped = gb.compute_claims(doc, ("H", "S", "CX"))
+    _, gates, added, skipped = gb.compute_claims(doc, ("H", "CX"))
     assert "H" in added and "CX" in added
-    assert any(gate == "S" and "0 mod 4" in reason for gate, reason in skipped)
     assert [g["gate"] for g in gates] == ["H", "CX"]
+    _, _, added2, skipped2 = gb.compute_claims(doc, ("H", "S", "CX"))
+    assert added2 == ["H", "CX"]
+    assert any(gate == "S" and "0 mod 4" in reason for gate, reason in skipped2)
 
 
 def test_backfill_one_writes_canonical_and_appends_notes_credit(tmp_path):
@@ -64,7 +83,7 @@ def test_backfill_one_writes_canonical_and_appends_notes_credit(tmp_path):
     with open(root / "codes" / "4-2-2.json", "w", encoding="utf-8") as f:
         json.dump(doc, f)
     rec = gb.backfill_one("4-2-2", by=["@newcontrib"], write=True, root=str(root))
-    assert rec["status"] == "verified" and rec["added"] == ["H", "S", "CX"]
+    assert rec["status"] == "verified" and rec["added"] == ["H", "S"]
     written = (root / "codes" / "4-2-2.json").read_text(encoding="utf-8")
     out = json.loads(written)
     assert written == check_codes_format.canonical(out)
@@ -73,7 +92,7 @@ def test_backfill_one_writes_canonical_and_appends_notes_credit(tmp_path):
     assert out["provenance"]["notes"].startswith(old_notes)
     appended = out["provenance"]["notes"][len(old_notes) :]
     assert "@newcontrib" in appended
-    assert "H, S, CX" in appended
+    assert "H, S" in appended
 
     # Dry run leaves the file untouched.
     before = written
@@ -87,22 +106,23 @@ def test_backfill_one_uses_top_level_block_without_a_circuit(tmp_path):
     (root / "codes").mkdir()
     doc = _load("4-2-2")
     doc.pop("circuit")
+    doc.pop("transversal_gates", None)
     doc["schema_version"] = "0.7"
     old_notes = doc["provenance"]["notes"]
     with open(root / "codes" / "4-2-2.json", "w", encoding="utf-8") as f:
         json.dump(doc, f)
     rec = gb.backfill_one("4-2-2", by=["@newcontrib"], write=True, root=str(root))
-    assert rec["status"] == "verified" and rec["added"] == ["H", "S", "CX"]
+    assert rec["status"] == "verified" and rec["added"] == ["H", "S"]
     written = (root / "codes" / "4-2-2.json").read_text(encoding="utf-8")
     out = json.loads(written)
     assert written == check_codes_format.canonical(out)
     assert out["schema_version"] == "0.8"
     assert "circuit" not in out
-    assert [g["gate"] for g in out["transversal_gates"]["gates"]] == ["H", "S", "CX"]
+    assert [g["gate"] for g in out["transversal_gates"]["gates"]] == ["H", "S"]
     assert "X" in out["transversal_gates"]["logicals"] and "Z" in out["transversal_gates"]["logicals"]
     assert out["provenance"]["notes"].startswith(old_notes)
     appended = out["provenance"]["notes"][len(old_notes) :]
-    assert "@newcontrib" in appended and "H, S, CX" in appended
+    assert "@newcontrib" in appended and "H, S" in appended
     assert not gb._verify_gate_block(out, out["transversal_gates"]["logicals"], out["transversal_gates"]["gates"])
 
     # Re-running on the top-level entry is idempotent.
@@ -115,11 +135,11 @@ def test_backfill_one_uses_top_level_block_without_a_circuit(tmp_path):
     with open(root / "codes" / "4-2-2.json", "w", encoding="utf-8") as f:
         json.dump(out_h, f)
     rec3 = gb.backfill_one("4-2-2", by=["@newcontrib"], write=True, root=str(root))
-    assert rec3["status"] == "verified" and rec3["added"] == ["S", "CX"]
+    assert rec3["status"] == "verified" and rec3["added"] == ["S"]
     assert [
         g["gate"]
         for g in json.loads((root / "codes" / "4-2-2.json").read_text(encoding="utf-8"))["transversal_gates"]["gates"]
-    ] == ["H", "S", "CX"]
+    ] == ["H", "S"]
 
 
 def _circuitless(slug, tmp_path):

@@ -58,6 +58,7 @@ def with_gates(base, logicals, gates):
     not open circuit files, circuit_verify does and is not under test.
     """
     doc = copy.deepcopy(base)
+    doc.pop("transversal_gates", None)
     doc["schema_version"] = "0.2"
     d = doc["distance"]["d"]
     doc["circuit"] = {
@@ -329,6 +330,8 @@ def test_existing_board_files_still_validate():
     # the backward-compatible code-only document shape.
     legacy_steane = copy.deepcopy(STEANE)
     legacy_steane.pop("circuit", None)
+    legacy_steane.pop("transversal_gates", None)
+    legacy_steane["schema_version"] = "0.2"
     r = qv.verify(legacy_steane)
     assert r["ok"] and "transversal_gates" not in r["computed"]
 

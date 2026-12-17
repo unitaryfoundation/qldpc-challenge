@@ -142,7 +142,7 @@ def test_geometric_efficiency_by_dimension():
     mixed = copy.deepcopy(lifted)
     mixed["locality"]["coordinates"][0] = mixed["locality"]["coordinates"][0][:2]
     assert build.geo_score(mixed, n, k, d, "x") == (None, None, None)
-    assert build.layout_svg(lifted) is None and build.layout_svg(plain)
+    assert build.layout_figure(lifted, "72-6-6") is None and build.layout_figure(plain, "72-6-6")
 
 
 def test_3d_layout_renders(tmp_path):
