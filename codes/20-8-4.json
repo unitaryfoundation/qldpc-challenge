@@ -1,5 +1,5 @@
 {
- "schema_version": "0.5",
+ "schema_version": "0.8",
  "name": "[[20,8,4]] self-orthogonal CSS single-layer search candidate",
  "code_type": "CSS",
  "n": 20,
@@ -139,7 +139,9 @@
      "ci95": [0.02782792, 0.031486825]
     }
    ]
-  },
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [0, 2, 4, 7, 10, 11],
