@@ -37,17 +37,23 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 CRITICAL_PREFIXES = (
+    ".agents/skills/audit-pipeline/scripts/",
     ".github/",
+    ".githooks/",
     "decode/",
     "schema/",
+    "scripts/",
     "verify/",
 )
 CRITICAL_FILES = {
+    ".agents/skills/campaign-review/campaign_review.py",
     "Makefile",  # builds the optional refutation accelerator
+    "conftest.py",  # pytest imports it before collecting any test
     "site/build.py",
     "pyproject.toml",
     "uv.lock",
     "run_tests.py",  # executes the self-tests CI relies on
+    "qldpc",  # submission launcher script run on contributor/agent machines
     # Executed by pr-diagnosis.yml (issue #9011) with a write token on
     # untrusted receipts/logs; its sanitization is part of the trust boundary.
     "cli/diagnose_pr_failure.py",

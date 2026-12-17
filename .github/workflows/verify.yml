@@ -27,12 +27,12 @@ env:
   LER_STACK: verify/verify_all.py verify/ler_verify.py verify/ler_tools.py verify/circuit_tools.py verify/gf2.py verify/gf2_fast.cpp verify/setup_gf2_fast.py decode pyproject.toml uv.lock Makefile
   # The validator closure: everything verify/check_validator_integrity.py
   # pins (verify/, the schemas, the decoder pin, the dependency pins, the
-  # accelerator's Makefile, and the workflows), as pathspecs. A pull
+  # accelerator's Makefile, the workflows, and the git hooks), as pathspecs. A pull
   # request that changes any of it has the whole board re-verified under
   # its verifier by the compat-sweep job below, in parallel shards, and
   # not inline in `verify` (issue #7252). verify/test_verify_all.py pins
   # the list to cover every CIRCUIT_STACK file and every manifest entry.
-  CLOSURE: verify schema decode pyproject.toml uv.lock Makefile .github/workflows site/build.py cli/diagnose_pr_failure.py research/arxiv_watch.py research/literature/watch_report.py research/certs/certification_queue.py research/certs/trivial_bound.py research/certs/certify_sweep.py research/certs/qedist_certify.py research/certs/qedist_stabilizer_certify.py research/certs/routed_certify.py research/certs/tropidist_certify.py research/audits/erasure_board.py research/audits/recapture.py research/local2d/layout_sweep.py research/local2d/fold_layout.py research/local2d/hinge_anneal.py research/local2d/torus_grid.py research/local2d/tri_hinge_anneal.py research/derive_provenance.py research/kit/erasure.py research/kit/qedist.py
+  CLOSURE: verify schema decode pyproject.toml uv.lock Makefile .github/workflows .githooks site/build.py cli/diagnose_pr_failure.py research/arxiv_watch.py research/literature/watch_report.py research/certs/certification_queue.py research/certs/trivial_bound.py research/certs/certify_sweep.py research/certs/qedist_certify.py research/certs/qedist_stabilizer_certify.py research/certs/routed_certify.py research/certs/tropidist_certify.py research/audits/erasure_board.py research/audits/recapture.py research/local2d/layout_sweep.py research/local2d/fold_layout.py research/local2d/hinge_anneal.py research/local2d/torus_grid.py research/local2d/tri_hinge_anneal.py research/derive_provenance.py research/kit/erasure.py research/kit/qedist.py
 
 on:
   pull_request:

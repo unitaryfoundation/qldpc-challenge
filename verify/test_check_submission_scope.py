@@ -24,6 +24,28 @@ def test_verifier_stack_is_critical_not_code_data():
         assert S.is_critical(f) and not S.is_code_submission(f)
 
 
+def test_contributor_and_agent_executed_paths_are_critical():
+    """Hooks, skill scripts, scripts/, launcher and conftest.py are Tier 1.
+
+    They execute on contributor and agent machines (the hooks at every commit
+    and push, conftest.py on every pytest run, the launcher and helper scripts
+    when invoked), so a change to them is a challenge operation and a code
+    submission may not carry them.
+    """
+    for f in (
+        ".githooks/pre-commit",
+        ".githooks/pre-push",
+        ".agents/skills/audit-pipeline/scripts/run.py",
+        ".agents/skills/campaign-review/campaign_review.py",
+        "conftest.py",
+        "qldpc",
+        "scripts/bulk_submit.sh",
+    ):
+        assert S.is_critical(f) and not S.is_code_submission(f), f
+    # a code submission that also edits an executable hook is refused
+    assert S.classify(["codes/72-6-6.json", ".githooks/pre-commit"]) == (1, [".githooks/pre-commit"])
+
+
 def test_one_entry_with_its_circuit_artifacts_is_one_submission():
     # A first circuit tier adds four files under circuits/<slug>/ next to an
     # existing codes/<slug>.json; that is one submission, not five.

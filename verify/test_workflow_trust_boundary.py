@@ -206,6 +206,27 @@ def test_privileged_scripts_are_pinned_critical_and_code_owned():
         assert not scope.is_critical(path), f"{path} should stay Tier 0"
 
 
+def test_the_critical_set_is_code_owned():
+    """Every path check_submission_scope.py calls critical has a CODEOWNERS line.
+
+    The CODEOWNERS header says its paths cover the critical set; this holds
+    the two together, so a new critical path cannot land without its owners
+    being named.
+    """
+    owners = []
+    with open(os.path.join(_ROOT, ".github", "CODEOWNERS"), encoding="utf-8") as fh:
+        for raw in fh:
+            line = raw.strip()
+            if line and not line.startswith("#"):
+                owners.append(line.split()[0].lstrip("/"))
+
+    def owned(path):
+        return any(path == p or (p.endswith("/") and path.startswith(p)) for p in owners)
+
+    for path in (*scope.CRITICAL_FILES, *(p + "guarded-path" for p in scope.CRITICAL_PREFIXES)):
+        assert owned(path), f"{path} is critical but not protected by CODEOWNERS"
+
+
 def _kit_imports(rel):
     """Return the research/kit modules a script imports by name."""
     with open(os.path.join(_ROOT, rel), encoding="utf-8") as fh:

@@ -12,6 +12,24 @@
 # workflow, so the only real defense on workflow edits is merge-time review.
 /.github/                       @FarLab @vprusso @MathysRennela
 
+# Local git hooks (git config core.hooksPath .githooks): executed on every
+# contributor's machine at commit and push time, so a change to them is
+# reviewed like a workflow change. Pinned in validator_manifest.json.
+/.githooks/                     @FarLab @vprusso @MathysRennela
+
+# Executable scripts under .agents/skills/ run by agents and contributors.
+/.agents/skills/audit-pipeline/scripts/ @FarLab @vprusso @MathysRennela
+/.agents/skills/campaign-review/campaign_review.py @FarLab @vprusso @MathysRennela
+
+# Shell helpers contributors and agents run (bulk_submit.sh among them).
+/scripts/                       @FarLab @vprusso @MathysRennela
+
+# Executed by every pytest run before it collects anything.
+/conftest.py                    @FarLab @vprusso @MathysRennela
+
+# The submission launcher script.
+/qldpc                          @FarLab @vprusso @MathysRennela
+
 # The verifier stack, the schema, and the site builder that renders verdicts.
 /verify/                        @FarLab @vprusso @MathysRennela
 /decode/                        @FarLab @vprusso @MathysRennela
