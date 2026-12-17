@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "87674b42d1aef4dfd893bb0ba9d4f120a75d1c01939f8f33f9464ad0254fce77",
+  "environment": {
+    "extras": [
+      "research"
+    ]
+  },
+  "manifest_version": "1",
+  "notes": "Emitted by research/kit/submit.write_repro_manifest from the screening spec; the construction stage replays the recipe with research/kit/rebuild.py and compares fingerprints.",
+  "slug": "312-2-40",
+  "spec_context": {
+    "description": "affine-coset 2BGA over the metacyclic realization of Aff(F_13), q=13, weight-8 checks; the check matrix is pinned in codes/ and the label-addressed constructor bbga_labels.build_2bga_affine is proposed separately, so the kit construction stage is not_reproducible here"
+  },
+  "stages": {
+    "certify": {
+      "reason": "above the certifier's demonstrated range",
+      "status": "not_applicable"
+    },
+    "circuits": {
+      "reason": "the entry has no circuit block",
+      "status": "not_applicable"
+    },
+    "construction": {
+      "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+      "status": "not_reproducible"
+    },
+    "ler": {
+      "reason": "the entry has no measured rate",
+      "status": "not_applicable"
+    },
+    "verify": {
+      "status": "applicable"
+    }
+  }
+}
