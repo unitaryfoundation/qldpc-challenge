@@ -1,10 +1,10 @@
 {
- "d": 78,
+ "d": 76,
  "d_exact": false,
  "d_lower": 13,
  "encoding": "css-sides",
  "logical_classes": 142,
- "name": "[[682,142,78]] cyclic GB over Z_341, w=32",
+ "name": "[[682,142,76]] cyclic GB over Z_341, w=32",
  "sides": {
   "X": {
    "exact": false,
@@ -13,7 +13,7 @@
    "proved_min": 13,
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 78
+   "value": 76
   },
   "Z": {
    "exact": false,
