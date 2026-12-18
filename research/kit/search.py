@@ -33,7 +33,7 @@ import time
 
 import gf2poly
 import numpy as np
-from bb import build_bb
+from bb import build_bb, canonical_presentation
 from css import compute_k, rref, verify_css
 from frontier import dominators as board_dominators
 from frontier import weight_class
@@ -731,7 +731,18 @@ def bb_shape(l, m, A, B):  # noqa: E741
     return 2 * l * m, len(A) + len(B)
 
 
-def sample_bb(num, *, l_range=(4, 12), m_range=(3, 10), weight=3, seed=0, n_range=None, max_weight=None, audit=None):
+def sample_bb(
+    num,
+    *,
+    l_range=(4, 12),
+    m_range=(3, 10),
+    weight=3,
+    seed=0,
+    n_range=None,
+    max_weight=None,
+    dedup_presentations=False,
+    audit=None,
+):
     """Yield ``num`` random bivariate-bicycle candidates ``(spec, HX, HZ)``.
 
     Each picks a random torus Z_l x Z_m and two sets of ``weight`` distinct
@@ -745,7 +756,22 @@ def sample_bb(num, *, l_range=(4, 12), m_range=(3, 10), weight=3, seed=0, n_rang
     using the exact (n, w) that ``bb_shape`` reads off the parameters. Both are
     facts about the construction rather than estimates, so nothing that could
     have passed is discarded. Pass ``audit`` as a dict to receive counts under
-    ``sampled``, ``rejected_n``, ``rejected_w`` and ``built``.
+    ``sampled``, ``rejected_n``, ``rejected_w``, ``rejected_duplicate`` and
+    ``built``.
+
+    ``dedup_presentations=True`` reduces each draw to its canonical BB
+    presentation (``bb.canonical_presentation``: independent support
+    translations, a simultaneous group automorphism, block swap and torus-factor
+    swap) before ``build_bb`` runs, and skips a draw whose canonical
+    presentation was already seen (counted under ``rejected_duplicate``).
+    Equal canonical presentations are isomorphic codes, so the filter never
+    drops a distinct code; the savings are concentrated on dense fixed-torus
+    sweeps, where many draws are equivalent presentations of the same code.
+    Off by default, so the existing sweep sequence is unchanged unless asked
+    for; pass ``{"dedup_presentations": true}`` through ``--sampler-args`` to
+    enable it from the command line. The canonical automorphism table grows
+    with ``|Aut(Z_l x Z_m)|``, which is large when ``l`` and ``m`` share big
+    factors, so this is aimed at modest/default-size tori.
 
     Reach at the defaults: n = 2lm, so l <= 12 and m <= 10 cap n at 240, and
     weight=3 caps the check weight at 6. Raise ``l_range``/``m_range`` for
@@ -769,8 +795,9 @@ def sample_bb(num, *, l_range=(4, 12), m_range=(3, 10), weight=3, seed=0, n_rang
     """
     rng = np.random.default_rng(seed)
     tally = audit if audit is not None else {}
-    for key in ("sampled", "rejected_n", "rejected_w", "built"):
+    for key in ("sampled", "rejected_n", "rejected_w", "rejected_duplicate", "built"):
         tally.setdefault(key, 0)
+    seen_presentations = set()
 
     def distinct_monomials(l, m):  # noqa: E741
         grid = [(a, b) for a in range(l) for b in range(m)]
@@ -792,6 +819,12 @@ def sample_bb(num, *, l_range=(4, 12), m_range=(3, 10), weight=3, seed=0, n_rang
         if max_weight is not None and w > max_weight:
             tally["rejected_w"] += 1
             continue
+        if dedup_presentations:
+            presentation = canonical_presentation(l, m, A, B)
+            if presentation in seen_presentations:
+                tally["rejected_duplicate"] += 1
+                continue
+            seen_presentations.add(presentation)
         tally["built"] += 1
         HX, HZ = build_bb(l, m, A, B)
         yield ({"family": "bb", "l": l, "m": m, "A": A, "B": B}, HX, HZ)
