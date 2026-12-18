@@ -54,6 +54,32 @@ congruence because 2p == -2p (mod 4). Checked against dense conjugation on
 [[4,2,2]], the weight-6 [[6,4,2]] test code, and the Steane code (every
 support, every matching) in test_transversal_gates.py.
 
+Stage 3 (issue #11702) adds the `signed_s` type, the signed-sublattice gate
+of arXiv:2610.03920 (eqs. 166 and 190): XS on every qubit of `support_a`,
+XS^dagger on every qubit of `support_b` (disjoint), identity elsewhere, no
+permutation. By dense conjugation (test_transversal_gates.py)
+
+    (XS) X (XS)^dagger = -i XZ,                (XS) Z (XS)^dagger = -Z,
+    (XS^dagger) X (XS^dagger)^dagger = +i XZ,  (XS^dagger) Z (XS^dagger)^dagger = -Z,
+
+so the GF(2) image is that of S on A | B (an X check row a gains the Z-part
+a AND 1_{A|B}, Z parts are fixed), and the phases it cannot see are, with
+A = support_a and B = support_b,
+
+    X check a:  i^{|a & B| - |a & A|} X^a Z^{a & (A|B)},
+                so |a & B| - |a & A| == 0 (mod 4);
+    Z check b:  (-1)^{|b & (A|B)|} Z^b,  so |b & (A|B)| == 0 (mod 2).
+
+The X factor is what flips the Z checks, so unlike `match` this layer does
+not fix them exactly. Once the GF(2) image of a lies in rowspace(H_Z),
+|a & (A|B)| is even (the image commutes with a), so the X-check difference
+is even and the mod-4 clause is a balance condition: a weight-6 check split
+3/3 between the sublattices passes where uniform S fails. With A every qubit
+and B empty the X-check clause is the uniform-S rule |a| == 0 (mod 4).
+Checked against dense conjugation for every assignment of the qubits to
+A, B or neither on [[4,2,2]], the [[6,4,2]] test code and a [[5,2,1]] code
+whose Z checks are not all even on a set the X checks miss.
+
 `computed["action"]` in the report is the claim as the verifier accepted
 it (sorted), not an independent recomputation: it is only populated when
 the induced action matched the claim modulo stabilizers, so it is safe to
@@ -79,7 +105,7 @@ import re
 import gf2
 import numpy as np
 
-GATES = ("permutation", "H", "S", "CX", "match")
+GATES = ("permutation", "H", "S", "CX", "match", "signed_s")
 MATCH_CLIFFORDS = ("S", "SHS")
 _LABEL = re.compile(r"^([XZ])([0-9]+)('?)$")
 
@@ -174,7 +200,14 @@ def _image(gate, pinv, p, X, Z, blocks, match=None):
     For `match`, `match` is (clifford, indicator, P): S on the indicated
     qubits and CZ on the matching P send X^x to X^x Z^{(x & ind) ^ P x};
     SHS and CZ# send Z^z to X^{(z & ind) ^ P z} Z^z (no permutation).
+    For `signed_s`, `match` is the indicator of support_a | support_b, and
+    X^x goes to X^x Z^{x & ind} with Z parts fixed (no permutation): the
+    X factors and the sublattice signs only move phases.
     """
+    if gate == "signed_s":
+        Z2 = Z.copy()
+        Z2[:, 0] ^= (X[:, 0] & match).astype(np.int8)
+        return X, Z2
     if gate == "match":
         clifford, ind, P = match
         if clifford == "S":
@@ -246,6 +279,36 @@ def _match_errors(g, idx, n):
     return [], (clifford, ind, P)
 
 
+def _signed_errors(g, idx, n):
+    """Return ([errors], (ind_a, ind_b)) for a `signed_s` claim.
+
+    `support_a` and `support_b` must list distinct qubits below n, share
+    none, and not both be empty (that would be the identity).
+    """
+    errs = []
+    sa, sb = g.get("support_a"), g.get("support_b")
+    if not isinstance(sa, list) or not isinstance(sb, list):
+        errs.append(f"gates[{idx}] (signed_s) needs `support_a` and `support_b` lists")
+        return errs, None
+    for name, sup in (("support_a", sa), ("support_b", sb)):
+        if len(set(sup)) != len(sup) or any(not isinstance(q, int) or q < 0 or q >= n for q in sup):
+            errs.append(f"gates[{idx}].{name} must list distinct qubit indices below n={n}")
+    if errs:
+        return errs, None
+    both = sorted(set(sa) & set(sb))
+    if both:
+        errs.append(f"gates[{idx}] (signed_s): qubits {both[:4]} are in both support_a and support_b")
+    if not sa and not sb:
+        errs.append(f"gates[{idx}] (signed_s) has empty support_a and support_b: the identity")
+    if errs:
+        return errs, None
+    ind_a = np.zeros(n, dtype=np.int8)
+    ind_b = np.zeros(n, dtype=np.int8)
+    ind_a[sa] = 1
+    ind_b[sb] = 1
+    return [], (ind_a, ind_b)
+
+
 def _nontrivial(gate, pinv, p, blocks, match, in_group, kernels, n):
     """Test whether the gate moves some logical operator modulo stabilizers.
 
@@ -281,6 +344,21 @@ def _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z, kernels=None):
     computed = {"gate": gate, "blocks": blocks, "name": g.get("name"), "verified": False, "action": {}}
     p = g.get("permutation")
     match = None
+    signed = None
+    if gate == "signed_s":
+        serrs, signed = _signed_errors(g, idx, n)
+        if serrs:
+            return serrs, [], computed
+        computed["support_a_size"] = int(signed[0].sum())
+        computed["support_b_size"] = int(signed[1].sum())
+        if p is not None:
+            return (
+                [f"gates[{idx}] (signed_s) does not take a permutation; file the permutation as its own gate"],
+                [],
+                computed,
+            )
+        # _image reads the union indicator where `match` reads its triple
+        match = (signed[0] | signed[1]).astype(np.int8)
     if gate == "match":
         merrs, match = _match_errors(g, idx, n)
         if merrs:
@@ -357,6 +435,28 @@ def _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z, kernels=None):
                 f"check) not 0 mod 4, so the layer sends them to a "
                 f"stabilizer times -1 or +-i and leaves the code "
                 f"space (phase the GF(2) image cannot see)"
+            )
+
+    if gate == "signed_s":
+        ind_a, ind_b = signed
+        # phases the GF(2) image cannot see (module docstring): an X check a
+        # picks up i^{|a & B| - |a & A|}, a Z check b picks up
+        # (-1)^{|b & (A|B)|} from the X factors
+        diff = (HX & ind_b).sum(axis=1).astype(np.int64) - (HX & ind_a).sum(axis=1).astype(np.int64)
+        bad = [int(i) for i in np.flatnonzero(diff % 4)]
+        if bad:
+            perrs.append(
+                f"gates[{idx}] (signed_s): X checks {bad[:4]} are not balanced across the "
+                f"sublattices: |check & support_b| - |check & support_a| is not 0 mod 4, so "
+                f"the layer sends them to a stabilizer times -1 or +-i and leaves the code "
+                f"space (phase the GF(2) image cannot see)"
+            )
+        odd = [int(i) for i in np.flatnonzero((HZ & (ind_a | ind_b)).sum(axis=1) % 2)]
+        if odd:
+            perrs.append(
+                f"gates[{idx}] (signed_s): Z checks {odd[:4]} overlap support_a | support_b "
+                f"on an odd number of qubits, so the X factors send them to minus a "
+                f"stabilizer (phase the GF(2) image cannot see)"
             )
 
     # basis-free claim: no declared action, so check only that the gate is
@@ -509,6 +609,8 @@ def verify_gates(doc, HX, HZ):
                 f"with {'CZ' if comp['clifford'] == 'S' else 'CZ#'} on "
                 f"{comp['pairs']} pairs"
             )
+        if comp["gate"] == "signed_s" and "support_a_size" in comp:
+            what = f"XS on {comp['support_a_size']} qubits and XS^dagger on {comp['support_b_size']} qubits"
         if comp["blocks"] == 2:
             what += " between two blocks"
         if not comp.get("permutation_trivial", True):

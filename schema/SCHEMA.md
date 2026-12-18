@@ -132,11 +132,17 @@ Two principles drive the format:
     - `gates`: a list of claims, each `{gate, permutation?, logical_action,
       name?, notes?}`. `gate` is `"permutation"` (a bare qubit permutation,
       then required), `"H"` or `"S"` (that Clifford on every qubit, composed
-      with the optional permutation), or `"CX"` (a CX from qubit `i` of one
+      with the optional permutation), `"CX"` (a CX from qubit `i` of one
       block, the control, to qubit `permutation[i]` of a second block, the
-      target; identity pairing when omitted). `permutation` lists the image
-      of each qubit. `logical_action` maps each logical generator label to
-      the list of generator labels whose product it is sent to; a generator
+      target; identity pairing when omitted), `"match"` (issue #2894: a
+      W <= 2 diagonal layer, `clifford` S on `support` with CZ on the
+      matching `pairs`, or its SHS / CZ# mirror; no permutation), or
+      `"signed_s"` (issue #11702: XS on every qubit of `support_a` and
+      XS^dagger on every qubit of `support_b`, two disjoint lists of
+      distinct qubits, not both empty, identity elsewhere; no permutation).
+      `permutation` lists the image of each qubit. `logical_action` maps
+      each logical generator label to the list of generator labels whose
+      product it is sent to; a generator
       not listed is claimed fixed, and a CX names the target block's
       generators with a prime (`X0'`, `Z0'`).
     - Verification: the gate must map every stabilizer generator into the
@@ -144,7 +150,14 @@ Two principles drive the format:
       reduced modulo stabilizers, must equal the claimed product. For `S`
       every X-check must have weight `0 mod 4`: `S` on every qubit sends `X`
       on a weight-`w` support to `i^w XZ` on it, a phase the GF(2) image
-      cannot see, and for `w = 2 mod 4` the image is minus a stabilizer. The
+      cannot see, and for `w = 2 mod 4` the image is minus a stabilizer.
+      For `signed_s` the GF(2) image is that of `S` on
+      `support_a | support_b`, and the phases are checked per sublattice:
+      `XS` sends `X` to `-i XZ` and `XS^dagger` sends it to `+i XZ`, so every
+      X check `a` must satisfy `|a & support_b| - |a & support_a| = 0 mod 4`
+      (a weight-6 check split 3/3 passes where uniform `S` fails); both send
+      `Z` to `-Z`, so every Z check must overlap `support_a | support_b` on
+      an even number of qubits. The
       action is checked up to stabilizers only: a logical factor the gate
       introduces belongs in the claim's product list. Phases are invisible
       to the GF(2) image, so `S` and `S^dagger` share a claim. A claim whose

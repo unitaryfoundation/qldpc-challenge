@@ -3935,10 +3935,13 @@ def detail_page(e):
                 "S": "S on every qubit",
                 "CX": "CX between two blocks (control unprimed, target primed)",
                 "match": "W<=2 diagonal layer",
+                "signed_s": "XS on one sublattice, XS^dagger on the other",
             }[g["gate"]]
             if g["gate"] == "match" and "clifford" in g:
                 ent = "CZ" if g["clifford"] == "S" else "CZ#"
                 kind = f"{g['clifford']} on {g.get('support_size')} qubits with {ent} on {g.get('pairs')} pairs"
+            if g["gate"] == "signed_s" and "support_a_size" in g:
+                kind = f"XS on {g['support_a_size']} qubits, XS^dagger on {g.get('support_b_size')} qubits"
             if g["gate"] != "permutation" and not g.get("permutation_trivial", True):
                 kind += " with a qubit permutation"
             # A basis-free claim verifies only that the gate is a non-trivial
@@ -6683,9 +6686,23 @@ def gate_action_svg(qubits, rows):
 
 
 # Short chip text per transversal-gate kind (computed.transversal_gates "gate").
-GATE_CHIP = {"H": "H", "S": "S", "CX": "CX", "permutation": "perm", "match": "diag"}
-GATE_LABEL = {"H": "Hadamard", "S": "phase", "CX": "CX", "permutation": "qubit permutation", "match": "diagonal layer"}
-GATE_SEARCH = {"H": "hadamard", "S": "phase", "CX": "cnot", "permutation": "permutation perm", "match": "diagonal cz"}
+GATE_CHIP = {"H": "H", "S": "S", "CX": "CX", "permutation": "perm", "match": "diag", "signed_s": "sXS"}
+GATE_LABEL = {
+    "H": "Hadamard",
+    "S": "phase",
+    "CX": "CX",
+    "permutation": "qubit permutation",
+    "match": "diagonal layer",
+    "signed_s": "signed-sublattice XS",
+}
+GATE_SEARCH = {
+    "H": "hadamard",
+    "S": "phase",
+    "CX": "cnot",
+    "permutation": "permutation perm",
+    "match": "diagonal cz",
+    "signed_s": "signed xs sublattice",
+}
 
 
 def derived_cx_action(k):

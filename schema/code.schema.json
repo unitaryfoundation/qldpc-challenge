@@ -1453,7 +1453,7 @@
     },
     "transversalGate": {
       "type": "object",
-      "description": "one claimed transversal logical gate. `gate` is `permutation` (a bare qubit permutation, which must then be given), `H` or `S` (that Clifford on every qubit, composed with the optional permutation), `CX` (a CX from qubit i of one block, the control, to qubit permutation[i] of a second block, the target; identity pairing when omitted), or `match` (issue #2894: a W<=2 diagonal layer, `clifford` S on the qubits of `support` with CZ on the disjoint matching `pairs`, or SHS on the support with CZ# = (H x H) CZ (H x H) on the matching; no permutation). `logical_action` maps each logical generator label to the list of generator labels whose product it is sent to, checked up to stabilizers only (a logical factor the gate introduces belongs in this list); a generator not listed is claimed fixed. Labels are X0..X{k-1}, Z0..Z{k-1} for the (control) block and X0'..Z{k-1}' for the target block of a CX. `logical_action` may be omitted for a basis-free claim: the verifier then checks stabilizer preservation and that the gate moves some logical operator modulo stabilizers, with no logical basis needed and no action recorded. An explicit action requires the block's `logicals`.",
+      "description": "one claimed transversal logical gate. `gate` is `permutation` (a bare qubit permutation, which must then be given), `H` or `S` (that Clifford on every qubit, composed with the optional permutation), `CX` (a CX from qubit i of one block, the control, to qubit permutation[i] of a second block, the target; identity pairing when omitted), or `match` (issue #2894: a W<=2 diagonal layer, `clifford` S on the qubits of `support` with CZ on the disjoint matching `pairs`, or SHS on the support with CZ# = (H x H) CZ (H x H) on the matching; no permutation), or `signed_s` (issue #11702: XS on every qubit of `support_a` and XS^dagger on every qubit of `support_b`, two disjoint sets, identity elsewhere; no permutation; every X check must satisfy |check & support_b| - |check & support_a| = 0 mod 4 and every Z check must overlap support_a | support_b evenly). `logical_action` maps each logical generator label to the list of generator labels whose product it is sent to, checked up to stabilizers only (a logical factor the gate introduces belongs in this list); a generator not listed is claimed fixed. Labels are X0..X{k-1}, Z0..Z{k-1} for the (control) block and X0'..Z{k-1}' for the target block of a CX. `logical_action` may be omitted for a basis-free claim: the verifier then checks stabilizer preservation and that the gate moves some logical operator modulo stabilizers, with no logical basis needed and no action recorded. An explicit action requires the block's `logicals`.",
       "required": [
         "gate"
       ],
@@ -1465,7 +1465,8 @@
             "H",
             "S",
             "CX",
-            "match"
+            "match",
+            "signed_s"
           ]
         },
         "permutation": {
@@ -1505,6 +1506,24 @@
               "type": "integer",
               "minimum": 0
             }
+          }
+        },
+        "support_a": {
+          "type": "array",
+          "description": "signed_s only: the qubits that carry XS (distinct, below n, disjoint from support_b; may be empty when support_b is not)",
+          "maxItems": 1000,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "support_b": {
+          "type": "array",
+          "description": "signed_s only: the qubits that carry XS^dagger (distinct, below n, disjoint from support_a; may be empty when support_a is not)",
+          "maxItems": 1000,
+          "items": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "logical_action": {
@@ -1584,6 +1603,42 @@
                 {
                   "required": [
                     "pairs"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "gate": {
+                "const": "signed_s"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "support_a",
+              "support_b"
+            ],
+            "not": {
+              "required": [
+                "permutation"
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "support_a"
+                  ]
+                },
+                {
+                  "required": [
+                    "support_b"
                   ]
                 }
               ]
