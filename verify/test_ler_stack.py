@@ -81,6 +81,9 @@ def test_the_workflow_list_is_the_import_closure():
 
 def test_every_diff_rule_reads_the_list():
     _, text = workflow_ler_stack()
+    # The pull_request rule lives in the script the `verify` job runs (issue #9074).
+    with open(os.path.join(_ROOT, "verify", "ci_detect_changes.sh"), encoding="utf-8") as f:
+        text += f.read()
     assert text.count("...HEAD -- $LER_STACK; then") == 3, (
         "the pull_request and push diff rules in `verify` and the closure detection in "
         "`compat-sweep` must all diff against $LER_STACK"

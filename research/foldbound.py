@@ -37,8 +37,8 @@ import sys
 
 import numpy as np
 
-MAXFOLD = int(os.environ.get("FOLD_MAXFOLD", 160))
-TRIALS = int(os.environ.get("FOLD_TRIALS", 200_000))
+MAXFOLD = int(os.environ.get("FOLD_MAXFOLD", "160"))
+TRIALS = int(os.environ.get("FOLD_TRIALS", "200000"))
 SEEDS = tuple(int(x) for x in os.environ.get("FOLD_SEEDS", "5,131,211").split(","))
 
 
@@ -127,7 +127,6 @@ def bound(n, HX, HZ, repo=None):
                 chk = HZ if side == "X" else HX
                 if (chk @ u % 2).any():
                     continue
-                stab = HX if side == "X" else HZ
                 if in_span(spanX if side == "X" else spanZ, u):
                     continue
                 best = (w, b, t, r, str(side), [int(c) for c in np.nonzero(u)[0]])

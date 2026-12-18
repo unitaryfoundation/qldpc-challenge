@@ -452,7 +452,6 @@ def build_local_cnf(
     else:
         _n_vars = len(aux)
 
-    own_vars = set(aux.values())
     # distinct-code blocking: freeze only the check-incidence pattern, so
     # anchor/counter re-derivations of the SAME code stay reachable and
     # genuinely different codes stay enumerable (blocking every aux var
@@ -609,8 +608,9 @@ def orbit_selftest(side=6, G=4, seed=0):
         M = np.vstack([HX, HZ])
         for p in perms:
             Mp = M[:, list(p)]
-            A = np.vstack([Mp[G:], Mp[:G]])
             if orbit_canonical_key(side, G, Mp[:G], Mp[G:], perms=perms) != ref:
+                raise AssertionError("orbit key not invariant under D4")
+            if orbit_canonical_key(side, G, Mp[G:], Mp[:G], perms=perms) != ref:
                 raise AssertionError("orbit key not invariant under D4+XZ")
     return True
 

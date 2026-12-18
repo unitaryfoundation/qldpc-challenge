@@ -141,9 +141,16 @@ def cite(s, rel=""):
 
 REPO_ROOT = "https://github.com/unitaryfoundation/qldpc-challenge"
 REPO = REPO_ROOT + "/blob/main"
-# Public base URL of the deployed site, used to build shareable per-code links.
-# Update this to the real domain once the board is hosted.
-SITE_URL = "https://unitaryfoundation.github.io/qldpc-challenge"
+# Public base URL of the deployed site: share links, canonical URLs, the
+# sitemap and the 404 page's base path. site.yml serves docs/ under this custom
+# domain (its CNAME); the old github.io project URL redirects here (#10613).
+SITE_URL = "https://qecchallenge.com"
+SITE_NAME = "QEC Challenge"
+SITE_DESCRIPTION = (
+    "An open, automatically verified leaderboard for quantum low-density "
+    "parity-check (qLDPC) codes: every entry's parameters are machine-checked "
+    "and ranked on per-track Pareto frontiers."
+)
 
 # Plausible's per-site script URL is public configuration, not a secret.  Keep
 # it here (rather than in a CI variable) so local and CI builds produce exactly
@@ -1632,12 +1639,37 @@ def check_analytics_coverage():
         raise RuntimeError("invalid Plausible coverage: " + ", ".join(failures))
 
 
-def head(title, rel="", page_properties=None):
+def discovery_meta(title, path, description):
+    """Return the description, canonical URL and OpenGraph/Twitter tags (#10613).
+
+    ``path`` is the page's path below SITE_URL ("" for the board). There is no
+    share image, so the Twitter card is the text-only "summary" and og:image is
+    left out; Twitter reads the title and description from the og: tags.
+    """
+    url = html.escape(f"{SITE_URL}/{path}", quote=True)
+    t = html.escape(title, quote=True)
+    dsc = html.escape(description, quote=True)
+    return (
+        f'<meta name=description content="{dsc}">'
+        f'<link rel=canonical href="{url}">'
+        f'<meta property=og:type content=website><meta property=og:site_name content="{SITE_NAME}">'
+        f'<meta property=og:title content="{t}"><meta property=og:description content="{dsc}">'
+        f'<meta property=og:url content="{url}"><meta name=twitter:card content=summary>'
+    )
+
+
+def head(title, rel="", page_properties=None, path=None, description=None):
+    """Return the page head.
+
+    Pass ``path`` (below SITE_URL) to give the page a canonical URL and share
+    tags; ``description`` defaults to the site's.
+    """
     return "".join(
         [
             "<!doctype html><html lang=en><head><meta charset=utf-8>",
             '<meta name=viewport content="width=device-width,initial-scale=1">',
             f"<title>{html.escape(title)}</title>",
+            discovery_meta(title, path, description or SITE_DESCRIPTION) if path is not None else "",
             f'<link rel=icon type="image/svg+xml" href="{rel}favicon.svg">',
             '<link rel=preconnect href="https://fonts.googleapis.com">',
             '<link rel=preconnect href="https://fonts.gstatic.com" crossorigin>',
@@ -2908,7 +2940,14 @@ def research_log_page(entries, fieldnotes):
         )
     items.sort(key=lambda i: i["date"], reverse=True)
 
-    P = [head("Research log · QEC Challenge", page_properties={"page_type": "research_log"})]
+    P = [
+        head(
+            "Research log · QEC Challenge",
+            page_properties={"page_type": "research_log"},
+            path="research-log.html",
+            description="Field notes and code notes from QEC Challenge searches, newest first.",
+        )
+    ]
     P.append("<div class=wrap>")
     P.append('<a class=back href="./">&larr; back to the board</a>')
     P.append("<h1>Research log</h1>")
@@ -3575,8 +3614,10 @@ def detail_page(e):
     n, k, d = e["n"], e["k"], e["d"]
     P = [
         head(
-            f"[[{n},{k},{d}]] · QEC Challenge",
+            f"[[{n},{k},{d}]] {family_label(e['family'])} code ({e['slug']}) · QEC Challenge",
             rel="../",
+            path=f"codes/{e['slug']}.html",
+            description=code_description(e),
             page_properties={
                 "page_type": "code_detail",
                 "code_tier": e["tier"],
@@ -4377,7 +4418,15 @@ def references_page(entries):
             k = resolve_ref(r)
             if k and ent["slug"] not in [c[0] for c in citers.get(k, [])]:
                 citers.setdefault(k, []).append((ent["slug"], ent["n"], ent["k"], ent["d"]))
-    P = [head("References | QEC Challenge", rel="", page_properties={"page_type": "references"})]
+    P = [
+        head(
+            "References | QEC Challenge",
+            rel="",
+            page_properties={"page_type": "references"},
+            path="references.html",
+            description="The papers QEC Challenge entries cite for their constructions.",
+        )
+    ]
     P.append("<div class=wrap>")
     P.append('<a class=back href="./">&larr; back to the board</a>')
     P.append('<h1 style="margin:.4rem 0 0">References</h1>')
@@ -5202,7 +5251,15 @@ FAQ = [
 
 
 def faq_page():
-    P = [head("FAQ | QEC Challenge", rel="", page_properties={"page_type": "faq"})]
+    P = [
+        head(
+            "FAQ | QEC Challenge",
+            rel="",
+            page_properties={"page_type": "faq"},
+            path="faq.html",
+            description="How the QEC Challenge verifies, scores and ranks quantum LDPC codes.",
+        )
+    ]
     P.append("<div class=wrap>")
     P.append('<a class=back href="./">&larr; back to the board</a>')
     P.append('<h1 style="margin:.4rem 0 0">FAQ</h1>')
@@ -7099,6 +7156,146 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset()):
     )
 
 
+def code_description(e):
+    """One-sentence summary of a code page for search results and shares."""
+    dist = "certified exact distance" if e["tier"] == "exact" else "verified upper bound on d"
+    kind = "CSS" if e["code_type"] == "CSS" else "stabilizer"
+    return (
+        f"[[{e['n']},{e['k']},{e['d']}]] {family_label(e['family'])} {kind} code on the "
+        f"QEC Challenge: check weight {e['w']}, {dist}, kd\u00b2/n = {e['eff']:g}."
+    )
+
+
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def entry_date(e):
+    """Return the entry's provenance date when it is a full YYYY-MM-DD, else None."""
+    return e["date"] if _ISO_DATE.fullmatch(e["date"] or "") else None
+
+
+def latest_date(entries):
+    return max((d for d in map(entry_date, entries) if d), default=None)
+
+
+def dataset_jsonld(entries):
+    """Return the board page's schema.org Dataset (#10613).
+
+    Name, creator and license follow CITATION.cff and LICENSE; the
+    distributions are the exports the build already writes.
+    """
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": "QEC Challenge: a verified leaderboard for quantum LDPC codes",
+        "description": SITE_DESCRIPTION,
+        "url": f"{SITE_URL}/",
+        "sameAs": REPO_ROOT,
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "isAccessibleForFree": True,
+        "keywords": ["quantum error correction", "qLDPC codes", "leaderboard"],
+        "creator": {"@type": "Organization", "name": "Unitary Foundation", "url": "https://unitary.foundation"},
+        "publisher": {"@type": "Organization", "name": "Unitary Foundation", "url": "https://unitary.foundation"},
+        "distribution": [
+            {
+                "@type": "DataDownload",
+                "name": "Code index",
+                "encodingFormat": "application/json",
+                "contentUrl": f"{SITE_URL}/codes/{INDEX_MANIFEST}",
+            },
+            {
+                "@type": "DataDownload",
+                "name": "Board statistics",
+                "encodingFormat": "application/json",
+                "contentUrl": f"{SITE_URL}/stats.json",
+            },
+        ],
+    }
+    modified = latest_date(entries)
+    if modified:
+        data["dateModified"] = modified
+    return f'<script type="application/ld+json">{json_for_html(data, separators=(",", ":"))}</script>'
+
+
+# The pages build() writes besides the code pages, as (path, title) for the
+# sitemap and llms.txt. "" is the board.
+SITE_PAGES = (
+    ("", "CSS board"),
+    ("stabilizer.html", "Stabilizer board"),
+    ("faq.html", "FAQ"),
+    ("research-log.html", "Research log (field notes)"),
+    ("references.html", "References"),
+)
+
+
+def robots_txt():
+    return f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n"
+
+
+def sitemap_xml(entries):
+    """Return the sitemap of every page the build emits.
+
+    lastmod is the newest entry date for the site pages and each code's own
+    provenance date for its page.
+    """
+    latest = latest_date(entries)
+
+    def url(path, lastmod):
+        loc = html.escape(f"{SITE_URL}/{path}")
+        return f"<url><loc>{loc}</loc>" + (f"<lastmod>{lastmod}</lastmod>" if lastmod else "") + "</url>"
+
+    rows = [url(path, latest) for path, _ in SITE_PAGES]
+    rows += [url(f"codes/{e['slug']}.html", entry_date(e)) for e in sorted(entries, key=lambda e: e["slug"])]
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(rows) + "\n</urlset>\n"
+    )
+
+
+def llms_txt():
+    """Return a plain-text map of the site for language-model readers (llmstxt.org)."""
+    pages = "\n".join(f"- [{t}]({SITE_URL}/{p})" for p, t in SITE_PAGES)
+    return f"""# {SITE_NAME}
+
+> {SITE_DESCRIPTION}
+
+Submissions are pull requests to {REPO_ROOT}; CI runs a trusted verifier on each
+one. Codes are ranked by track: a locality class (local-2d-single,
+local-2d-bilayer, unrestricted) crossed with a check-weight class (weight-4,
+weight-6, weight-8, any weight), with CSS and general stabilizer codes on
+separate boards. Within a track the ranking is a Pareto frontier over
+(n, k, d, w); kd^2/n is a headline figure, not a global rank. A distance is
+either certified exact or a verified upper bound; each code page says which.
+
+## Pages
+
+{pages}
+- Code pages: {SITE_URL}/codes/<id>.html, one per entry; the sitemap lists them all.
+
+## Data
+
+- [Code index]({SITE_URL}/codes/{INDEX_MANIFEST}): every code's id, n, k, d, tier, code type and verified gates.
+- {SITE_URL}/codes/<id>.json: the verified submission JSON for one code.
+- [Board statistics]({SITE_URL}/stats.json): counts and headline figures.
+- [Sitemap]({SITE_URL}/sitemap.xml)
+
+## Contributing
+
+- [SUBMIT.md]({REPO}/SUBMIT.md): the rules for submitting a code.
+- [TRACKS.md]({REPO}/TRACKS.md): tracks and ranking.
+- [schema/SCHEMA.md]({REPO}/schema/SCHEMA.md): the submission format.
+
+## Citing
+
+Cite as "QEC Challenge, Unitary Foundation. {REPO_ROOT}" (see
+[CITATION.cff]({REPO}/CITATION.cff) and the "Citing" section of
+[README.md]({REPO}/README.md)). The board changes with every merged PR, so pin
+the commit of main or the access date; cite one code by its codes/<id>.json
+path and commit. Do not cite the challenge as a paper or attach a DOI or version
+number. License: Apache-2.0.
+"""
+
+
 def not_found_page():
     """Project-aware GitHub Pages 404, including Plausible's special event."""
     base_path = urllib.parse.urlparse(SITE_URL).path.rstrip("/") + "/"
@@ -7263,7 +7460,14 @@ def stabilizer_page(entries):
     # board's, computed over the generator supports (geo_score)
     geo_pool = [e for e in ranked if e["geo"] is not None and e["d"] >= GEO_MIN_D]
     best_geo_e = max(geo_pool, key=lambda e: (e["geo"], -e["n"]), default=None)
-    P = [head("Stabilizer board · QEC Challenge", page_properties={"page_type": "leaderboard_stabilizer"})]
+    P = [
+        head(
+            "Stabilizer board · QEC Challenge",
+            page_properties={"page_type": "leaderboard_stabilizer"},
+            path="stabilizer.html",
+            description="Verified general (non-CSS) stabilizer codes, ranked on their own QEC Challenge board.",
+        )
+    ]
     P.append(
         page_hero(
             "Stabilizer board",
@@ -7366,7 +7570,14 @@ def build():
     lrec = ler_frontier(ranked)
     crec = circuit_frontier(ranked)
 
-    P = [head("QEC Challenge", page_properties={"page_type": "leaderboard"})]
+    P = [
+        head(
+            "QEC Challenge: verified quantum LDPC code leaderboard",
+            page_properties={"page_type": "leaderboard"},
+            path="",
+        )
+    ]
+    P.append(dataset_jsonld(all_entries))
     P.append(page_hero("QEC Challenge", "Find better quantum LDPC codes.", ("stabilizer.html", "Stabilizer board")))
     P.append("<div class=wrap>")
     P.append(progress_panel(ranked, best_geo_e))
@@ -7482,6 +7693,13 @@ def build():
         f.write(not_found_page())
     write_code_artifacts(all_entries)
     check_analytics_coverage()
+    for name, text in (
+        ("robots.txt", robots_txt()),
+        ("sitemap.xml", sitemap_xml(all_entries)),
+        ("llms.txt", llms_txt()),
+    ):
+        with open(os.path.join(DOCS, name), "w", encoding="utf-8") as f:
+            f.write(text)
 
     # machine-readable stats; the README badges (shields.io dynamic JSON) read
     # this file from the live site, so there is no committed badge image to fall
