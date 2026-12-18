@@ -75,8 +75,10 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
+import tempfile
 import textwrap
 import types
 
@@ -336,6 +338,30 @@ def _revision_info(new, old, code_rel):
     }
 
 
+_LANE_PLACEHOLDER = re.compile(r"(?i)@lane[-_][\w-]*")
+
+
+def _lane_placeholders(node, path="doc"):
+    """Return every '@lane-*' placeholder handle under ``node``.
+
+    Each is given as ``"<handle> at <path>"``. A campaign's lane handle is not a GitHub
+    login and must not reach provenance.authors or witness found_by; CI's
+    authorship check rejects the whole PR for it, so refuse here instead.
+    """
+    found = []
+    if isinstance(node, dict):
+        for key, value in node.items():
+            found += _lane_placeholders(value, f"{path}.{key}")
+    elif isinstance(node, (list, tuple)):
+        for i, value in enumerate(node):
+            found += _lane_placeholders(value, f"{path}[{i}]")
+    elif isinstance(node, str):
+        m = _LANE_PLACEHOLDER.search(node)
+        if m:
+            found.append(f"{m.group(0)} at {path}")
+    return found
+
+
 def build_doc(candidate, evidence, facts, *, authors=None, date=None):
     """Return the document to submit: the validated candidate plus its provenance.
 
@@ -349,6 +375,13 @@ def build_doc(candidate, evidence, facts, *, authors=None, date=None):
         prov["authors"] = list(authors)
     if not prov.get("authors"):
         raise PromoteError("no authors: pass --authors or set provenance.authors")
+    _placeholders = _lane_placeholders(prov["authors"])
+    if _placeholders:
+        raise PromoteError(
+            "provenance.authors carries a lane placeholder ("
+            + ", ".join(_placeholders)
+            + "); pass --authors @handle with the submitter's GitHub login"
+        )
     construction = (evidence.get("construction") or "").strip() or (prov.get("construction") or "").strip()
     if not construction or construction == _CLI_DEFAULT_CONSTRUCTION:
         raise PromoteError(
@@ -373,6 +406,13 @@ def build_doc(candidate, evidence, facts, *, authors=None, date=None):
     budget["ris_trials_per_side"] = facts["deepest_fresh_trials"]
     prov["search_budget"] = budget
     doc["provenance"] = prov
+    _placeholders = _lane_placeholders(doc)
+    if _placeholders:
+        raise PromoteError(
+            "lane placeholder in the submission document: "
+            + "; ".join(_placeholders[:6])
+            + "; replace it with the submitter's @handle"
+        )
     # search_budget is a schema 0.3 field; an older declared version would make
     # the document invalid against its own schema.
     if str(doc.get("schema_version", "0.1")) < "0.3":
@@ -419,6 +459,13 @@ def _wrap(text, width=NOTE_WIDTH):
 
 
 def _bullets(items):
+    # A plan may carry one dead end as a bare string; iterating it would render
+    # one bullet per character (the note reads as a vertical word). Treat a
+    # string as a one-item list, and any other non-iterable as its str().
+    if isinstance(items, str):
+        items = [items]
+    elif not isinstance(items, (list, tuple)):
+        items = [str(items)]
     return "\n".join(
         textwrap.fill(
             f"- {str(x).strip()}",
@@ -935,6 +982,91 @@ def _run_check_prose(root, body_file, files, pr_author=None):
     }
 
 
+# The base check_prose.py diffs against when no --base is given; the files it
+# reads beyond the bundle are the prose and code files changed since then.
+_PROSE_BASE = "origin/main"
+
+
+def _fill_clean_tree(root, dest):
+    """Fill ``dest`` with the tree a commit of HEAD would hold; False if git fails.
+
+    Every path tracked at HEAD gets an empty placeholder, because
+    ``check_prose.resolves`` only asks whether a path exists. The notes,
+    fieldnotes and codes changed since ``_PROSE_BASE`` get their real HEAD
+    contents, because the checker also reads those (rename and revision checks).
+    Nothing untracked in the working tree reaches ``dest``.
+    """
+    try:
+        names = subprocess.check_output(
+            ["git", "ls-tree", "-r", "--name-only", "-z", "HEAD"], cwd=root, text=True, stderr=subprocess.DEVNULL
+        ).split("\0")
+    except (OSError, subprocess.CalledProcessError):
+        return False
+    for name in names:
+        if not name:
+            continue
+        path = os.path.join(dest, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8"):
+            pass
+    try:
+        changed = subprocess.check_output(
+            ["git", "diff", "--name-only", "--diff-filter=AMR", f"{_PROSE_BASE}...HEAD", "--"]
+            + ["notes", "fieldnotes", "codes"],
+            cwd=root,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).splitlines()
+    except (OSError, subprocess.CalledProcessError):
+        changed = []
+    for name in changed:
+        try:
+            blob = subprocess.check_output(["git", "show", f"HEAD:{name}"], cwd=root, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.CalledProcessError):
+            continue
+        with open(os.path.join(dest, name), "wb") as f:
+            f.write(blob)
+    return True
+
+
+def _run_check_prose_clean(root, body_file, files, pr_author=None):
+    """Run the prose gate against HEAD plus this bundle, the tree CI sees.
+
+    The working-tree run resolves a citation against any untracked file on
+    disk -- a kit module from a sibling branch, for instance -- so it can pass
+    a note that a clean checkout rejects. This run builds the tree of HEAD in a
+    temporary directory, copies the bundle into it, asks the same checker
+    again, and removes the tree.
+    """
+    with tempfile.TemporaryDirectory(prefix="promote-head-tree-") as clean:
+        if not _fill_clean_tree(root, clean):
+            return {"ok": True, "skipped": "no git HEAD to build a clean tree from"}
+        for rel in files:
+            dst = os.path.join(clean, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(os.path.join(root, rel), dst)
+        # Run the real checker (its path in ``root``) with --root pointed at the
+        # clean tree, and git's work tree pointed there too.
+        cmd = check_prose_cmd(root, body_file, files, pr_author)
+        cmd[cmd.index("--root") + 1] = clean
+        env = dict(os.environ)
+        try:
+            env["GIT_DIR"] = subprocess.check_output(
+                ["git", "rev-parse", "--absolute-git-dir"], cwd=root, text=True, stderr=subprocess.DEVNULL
+            ).strip()
+            env["GIT_WORK_TREE"] = clean
+        except (OSError, subprocess.CalledProcessError):
+            pass
+        proc = subprocess.run(cmd, cwd=clean, capture_output=True, text=True, check=False, env=env)
+    return {
+        "ok": proc.returncode == 0,
+        "returncode": proc.returncode,
+        "output": (proc.stdout + proc.stderr).strip(),
+        "command": " ".join(cmd[1:]),
+        "clean_tree": True,
+    }
+
+
 def promote(
     candidate,
     evidence,
@@ -1199,6 +1331,16 @@ def promote(
         report["gates"]["check_prose"] = prose
         if not prose["ok"]:
             blocked.append("verify/check_prose.py rejected the bundle; its output is in gates.check_prose.output")
+        # The same gate against the tree a commit would make: HEAD plus this
+        # bundle. An untracked file in the working tree (a kit module waiting
+        # on its own PR) must not be what makes a citation resolve.
+        prose_clean = _run_check_prose_clean(root, body_file, [rel for _, rel in written], pr_author=pr_author)
+        report["gates"]["check_prose_clean_tree"] = prose_clean
+        if not prose_clean["ok"]:
+            blocked.append(
+                "verify/check_prose.py rejected the bundle against the committed tree "
+                "(HEAD + bundle); its output is in gates.check_prose_clean_tree.output"
+            )
     else:
         report["note_markdown"], report["body_markdown"] = note_md, body
         report["gates"]["check_prose"] = {"ok": None, "skipped": "dry run: nothing was written for the checker to read"}
