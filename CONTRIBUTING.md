@@ -840,8 +840,8 @@ overrides the location and an empty value turns the memo off; CI never uses
 it unless the job names a directory of its own.
 
 
-- Pre-submission: `./qldpc preflight` runs the scope, ruff, family-tag,
-  board-marked, and prose checks in one command. `scripts/prepush_check.sh`
+- Pre-submission: `./qldpc preflight` runs the scope, codes-format, ruff,
+  family-tag, board-marked, and prose checks in one command. `scripts/prepush_check.sh`
   does the same inside a clean worktree of HEAD.
 - Lint before pushing: `uv run ruff check .` and `uv run ruff format --check .`
   use the repository's pinned configuration (see `[tool.ruff]` in
