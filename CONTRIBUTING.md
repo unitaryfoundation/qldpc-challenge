@@ -3,6 +3,18 @@
 You bring `H_X` and `H_Z`; one command turns them into a verified, PR-ready
 submission.
 
+## Which command for which task
+
+| Task | Command | Read |
+|---|---|---|
+| New code | `./qldpc submit code.npz --authors @you --json` | `SUBMIT.md`, "Happy path" |
+| Batch of candidates | `./qldpc submit-batch <files...> --authors @you --open-pr --json` | `SUBMIT.md`, "Bulk submission" |
+| Gain over an entry on d alone | `uv run python research/audits/leader_audit.py pair <candidate>.json --json-out <file>`, then `./qldpc submit ... --peer-audit <file>` | `research/audits/README.md`, "The pair audit: a win that is only a win on d" |
+| Circuit tier for an entry that has none | `uv run python research/circuit_backfill.py <slug> --by @you` | `research/circuit_backfill.py` docstring; a better schedule for an entry that has one: `CONTRIBUTING.md`, "Raising a circuit fault distance already on the board" |
+| First layout for an existing entry | add a `locality` block credited in `locality.contributed_by`, then `./qldpc gate codes/<slug>.json` | `schema/SCHEMA.md`, `locality`; `TRACKS.md`, how the class is derived |
+| Certify an entry's distance | `uv run python research/certs/routed_certify.py codes/<slug>.json --qedist <dir> --json` | `research/certs/README.md`, "The QEDist backend"; `CONTRIBUTING.md`, "What exact certification currently costs, and where it stops" |
+| Lower an entry's distance | rename the entry, lower the side, store the witness | `CONTRIBUTING.md`, "Correcting a distance already on the board"; `research/audits/README.md`, "Filing a distance revision" |
+
 ## Clone options
 
 The working tree is about 0.55 GB, about 0.3 GB of it `circuits/`. A partial
