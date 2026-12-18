@@ -33,13 +33,27 @@ translation with the trusted verifier:
 | `codes/108-18-7.json` (pair-partition) | 3 | 0 | 3 | 3.0 s |
 
 On `72-12-6` the 3 claims are two `S` + CZ matchings and one `SHS` + CZ#
-matching (support empty, 36 pairs each); they are now filed in
-`codes/72-12-6.json` and `verify/qldpc_verify.py` exits 0. The 11 rejected fold
+matching (support empty, 36 pairs each); a companion verified-gate claims PR
+files them in `codes/72-12-6.json`, where `verify/qldpc_verify.py` exits 0. The 11 rejected fold
 layers have only sign (`-1`) phases on some checks; AutKit's `physical_ops`
 carries the Pauli correction that fixes them, but the challenge `match` claim has
 no correction field, so they cannot be expressed today and are reported as
 `needs_correction`. On the `[[8,3,2]]` cube test code, 3 of 4 fold layers verify
 (the fourth acts trivially on the logicals).
+
+### Bounded sweep
+
+19 board-record CSS entries with no existing gate claims, across seven families
+(3 per family, 2 for quantum Tanner and lifted product; `20 <= n <= 200`,
+`k <= 40`, 10 s per entry): 18 completed `ok`, one timed out (`68-34-2-b` at
+10 s). Across them AutKit returned 71 fold layers: **10 verified `match`
+claims on 4 entries** (`30-2-5`: 2, `24-4-5`: 2, `112-12-10`: 2, `200-40-12`:
+4), 61 `needs_correction`, 0 rejected. The companion verified-gate claims PR
+files all 10 claims in those four entries; `verify/qldpc_verify.py` exits 0 on
+each. Hits by family: lifted
+product 1/2, quantum Tanner 1/2, 2BGA non-abelian 1/3, 2BGA coset 1/3,
+bivariate bicycle 0/3, generalized bicycle 0/3, pair-partition 0/3. The sweep
+took about 38 s total for the 19 entries (longest 10.01 s, the timeout).
 
 Comparison with the incumbent bounded search: `gate_discovery.find_match` on
 `72-12-6` returns `None` at its 20 s cap, while AutKit's fold-only search finds
@@ -68,15 +82,16 @@ against both check rowspaces before being returned.
 - Optional external dependency (`autkit==0.1.0`), not added to `pyproject.toml`;
   install with `uv run --with autkit==0.1.0 ...`. Missing or mismatched versions
   fail closed with the install command.
-- The `match` schema gap: sign-corrected fold layers (`needs_correction`) cannot
-  be claimed without a Tier 1 schema/verifier extension. Y-basis folds
-  (`sqrt_y`/`ycx`), AutKit diagonal `T`/`CCZ` and per-qubit Clifford layers are
-  outside the accepted gate kinds too.
+- The `match` schema gap: sign-corrected fold layers (`needs_correction`,
+  61 of the 71 sampled fold layers) cannot be claimed without a Tier 1
+  schema and verifier extension. Y-basis folds (`sqrt_y`/`ycx`), AutKit diagonal
+  `T`/`CCZ` and per-qubit Clifford layers are outside the accepted gate kinds
+  too.
 - Equivalence probing is not yet reliable at board sizes: a relabeled
   `[[72,12,6]]` returned `inconclusive` after 29.2 s under a 30 s cap (a
   relabeled Steane code returned a verified map in 0.39 s).
 - Times are single runs on one Linux x86-64 host with AutKit's default thread
-  setting; no benchmark distribution or sweep was run.
+  setting; the 19-entry sweep is a bounded sample, not a board-wide benchmark.
 
 ## What this implies
 
@@ -85,5 +100,5 @@ against both check rowspaces before being returned.
 - Use `census_generators` to supply verified symmetry to the CSS census and other
   orbit-reduced research searches.
 - If maintainers want the sign-corrected fold layers, the next step is a Tier 1
-  design for a Pauli correction field on `match`; no verifier/schema change was
-  made here.
+  design for a Pauli correction field on `match`; no verifier or schema change
+  was made here.
