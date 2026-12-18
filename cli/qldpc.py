@@ -66,6 +66,7 @@ sys.path.insert(0, os.path.join(_ROOT, "research", "audits"))
 
 # Reuse the site's computed-cell + Pareto-frontier helpers so the PR body
 # states exactly what the board will show (no drift between the two).
+import board_index  # noqa: E402
 import board_memo  # noqa: E402
 import bounds  # noqa: E402
 import coordination  # noqa: E402
@@ -4810,6 +4811,34 @@ def _cell_matches(query, L, W):
     return all(tok in hay for tok in toks)
 
 
+def _load_board_summary(quiet=False):
+    """Load the board from the entries' metadata, for read-only triage (issue #9072).
+
+    ``research/kit/board_index.py`` reads n, k, d, w, the classes and the family
+    from each ``codes/*.json`` with no structural pass, cached per file by its
+    sha256, so a cold machine answers in seconds instead of minutes. It
+    verifies nothing, so only commands that print a table read it (``targets``
+    by default, ``targets --verified`` for the site's own verified load);
+    nothing that gates or labels novelty does. Returns [] when the summary
+    cannot be built.
+    """
+    t0 = time.time()
+    stats = {}
+    try:
+        rows = board_index.load(os.path.join(_ROOT, "codes"), os.path.join(_ROOT, "certs"), stats=stats)
+    except Exception as e:  # noqa: BLE001 - a triage table falls back to nothing, not a traceback
+        print(f"  note: could not read the board summary ({e})", file=sys.stderr)
+        return []
+    if not quiet:
+        print(
+            f"  read {_plural(len(rows), 'entry', 'entries')} from their metadata in {time.time() - t0:.1f}s "
+            f"({stats.get('computed', 0)} summarized, the rest cached; not verified, "
+            "--verified runs the structural pass)",
+            file=sys.stderr,
+        )
+    return rows
+
+
 def cmd_targets(args):
     """Print per-cell occupancy and frontier, so a newcomer can see what to aim at.
 
@@ -4834,7 +4863,7 @@ def cmd_targets(args):
         print(f"pruned {gone} expired claim(s)")
         return 0
 
-    entries = _load_board_entries()
+    entries = _load_board_entries() if getattr(args, "verified", False) else _load_board_summary()
     if not entries:
         raise SystemExit("could not load the board; run this from a checkout")
 
@@ -7048,6 +7077,13 @@ def build_parser():
     )
     g.add_argument(
         "--stale", action="store_true", help="sort cells stalest first, by the record date and then the frontier date"
+    )
+    g.add_argument(
+        "--verified",
+        action="store_true",
+        help="load the board through the verifier's structural pass, as the site does, instead of the "
+        "metadata summary (research/kit/board_index.py, issue #9072). The pass takes minutes on a cold "
+        "memo; the summary takes seconds and verifies nothing",
     )
     g.add_argument(
         "--json",

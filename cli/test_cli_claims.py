@@ -73,6 +73,7 @@ def claims_dir(tmp_path, monkeypatch):
 def one_cell(monkeypatch):
     """Stub a board holding one populated cell, so the listing stays short."""
     monkeypatch.setattr(qldpc, "_load_board_entries", lambda: [ENTRY])
+    monkeypatch.setattr(qldpc, "_load_board_summary", lambda: [ENTRY])
 
 
 # -- taking and dropping a claim -------------------------------------------
@@ -103,6 +104,7 @@ def test_claiming_does_not_read_the_board(claims_dir, monkeypatch):
         raise AssertionError("the board should not be read to take a claim")
 
     monkeypatch.setattr(qldpc, "_load_board_entries", boom)
+    monkeypatch.setattr(qldpc, "_load_board_summary", boom)
     assert _say(qldpc.cmd_targets, _args(claim="weight-6/unrestricted"))[0] == 0
 
 
