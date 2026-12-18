@@ -294,6 +294,36 @@ def test_fold_without_autkit_fails_closed(tmp_path, monkeypatch):
     assert "transversal_gates" not in json.loads(path.read_text(encoding="utf-8"))
 
 
+def test_census_cli_runs_without_and_with_supplied_automorphisms(monkeypatch):
+    import importlib.util
+
+    path = os.path.join(_ROOT, "research", "css_structural_census", "run_census.py")
+    spec = importlib.util.spec_from_file_location("run_census_script", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    plain = mod.run_one("4-2-2", root=_ROOT, limit=2)
+    assert plain["automorphisms"]["source"] == "none"
+    assert plain["census"]["status"].startswith("complete")
+    monkeypatch.setattr(
+        ak,
+        "census_generators",
+        lambda doc, timeout_sec=60: {
+            "status": "ok",
+            "tool": "autkit",
+            "version": "0.1.0",
+            "commit": "test",
+            "order": "1",
+            "certified": True,
+            "group_scope": "complete-qubit-permutation-group",
+            "generators": [list(range(doc["n"]))],
+        },
+    )
+    supplied = mod.run_one("4-2-2", root=_ROOT, limit=2, automorphisms="autkit")
+    assert supplied["automorphisms"]["source"] == "autkit"
+    assert supplied["automorphisms"]["generator_count"] == 1
+    assert supplied["census"]["status"].startswith("complete")
+
+
 def test_real_autkit_end_to_end():
     """Optional real run; skipped when the pinned package is not installed."""
     try:

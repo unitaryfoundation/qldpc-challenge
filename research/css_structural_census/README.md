@@ -6,3 +6,5 @@ Verification: 500 random sector comparisons against exhaustive search, public 7/
 Known work: Rowshan and Devitt https://arxiv.org/abs/2609.39395 already describe translation-anchored exact enumeration. This is an integrated census prototype, not a new distance algorithm or a claim of novelty. No verifier modifications. MathemaSpace-inspired workflow only; original engine not executed. AI assisted.
 
 Review follow-up: final support expansion is capped; cyclic symmetry control passed. Run tests from this directory using repository codes/ fixtures. AI assisted. No original MathemaSpace engine runtime claimed.
+
+Run the census from the repository root with `python research/css_structural_census/run_census.py <slug> --limit 12`. Pass `--automorphisms autkit` (optional `uv run --with autkit==0.1.0 ...`) to supply verified automorphism generators from `research/kit/autkit_adapter.py`; each generator is checked against both check rowspaces before use.
