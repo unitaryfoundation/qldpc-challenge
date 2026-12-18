@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[132,30,12]] GALA self-dual code",
  "code_type": "CSS",
  "n": 132,
@@ -315,7 +315,9 @@
    ],
    "date": "2026-12-08",
    "method": "Symmetry-aware SAT interleaved X+Z + CEGAR flag schedule search, verified by verify/circuit_verify.py"
-  },
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [0, 2, 4, 10, 12, 14, 16, 17, 18, 19, 20, 23, 26, 30, 31, 37, 38, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 57, 60, 63, 65, 66, 67, 71, 72, 73, 75, 88],

@@ -1,5 +1,5 @@
 {
- "schema_version": "0.5",
+ "schema_version": "0.8",
  "name": "[[37,1,7]] triangular 6.6.6 colour code, single-layer 2D-local layout",
  "code_type": "CSS",
  "n": 37,
@@ -200,7 +200,9 @@
      "ci95": [0.002159729, 0.002914342]
     }
    ]
-  },
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [0, 1, 2, 3, 4, 5, 6]

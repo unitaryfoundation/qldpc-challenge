@@ -1064,7 +1064,8 @@ def deep_verify(doc, *, trials=None, seed=None, threads=DEEP_THREADS):
     best, witness, rows = claimed, None, []
     for i, t in enumerate(rungs):
         t0 = time.monotonic()
-        found = _deep_search(HX, HZ, t, base_seed + 1_000_003 * i, threads)
+        rung_seed = base_seed + 1_000_003 * i
+        found = _deep_search(HX, HZ, t, rung_seed, threads)
         weight = int(found.weight) if found and found.weight != float("inf") else None
         rows.append(
             {
@@ -1076,7 +1077,17 @@ def deep_verify(doc, *, trials=None, seed=None, threads=DEEP_THREADS):
         )
         if weight is not None and weight < best:
             best = weight
-            witness = {"side": found.side, "weight": weight, "support": [int(q) for q in found.support]}
+            # The rung's budget, seed and tool travel with the witness, so a
+            # re-staged candidate can record the depth it was found at
+            # (issue #11938).
+            witness = {
+                "side": found.side,
+                "weight": weight,
+                "support": [int(q) for q in found.support],
+                "trials": t,
+                "seed": rung_seed,
+                "tool": f"research/kit/surrogate.distance_rand_witness ({backend})",
+            }
             break
     out = {
         "status": "ran",
@@ -1098,6 +1109,40 @@ def deep_verify(doc, *, trials=None, seed=None, threads=DEEP_THREADS):
             f"below the claimed d = {claimed}; re-stage the candidate at the corrected distance with this witness"
         )
     return out
+
+
+def _restage_provenance(dist, side, other, other_val, old_d, wit, reading):
+    """Bring ``witness_provenance`` in line with what the ladder showed (issue #11938).
+
+    The tightened side's witness was found at the rung's budget, and that
+    rung kept the lightest logical it saw, so nothing lighter turned up in
+    those trials: ``found_at_samples`` and ``survived_samples`` are both the
+    rung's trials, whatever the old witness had survived. The other side is
+    raised only as far as the ladder proves: each rung reports the lighter of
+    the two sides, so the rungs before the tightening one found nothing below
+    the old claim on either side, which bounds the other side only when its
+    value is that claim. A side with no provenance block is left without one,
+    since ``found_by`` cannot be invented here.
+    """
+    trials = wit.get("trials")
+    prov = dist[side].get("witness_provenance")
+    if trials and isinstance(prov, dict):
+        prov = dict(prov)
+        prov["found_at_samples"] = int(trials)
+        prov["survived_samples"] = int(trials)
+        prov["date"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        if wit.get("tool"):
+            prov["tool"] = str(wit["tool"])[:80]
+        if wit.get("seed") is not None:
+            prov["seeds"] = [int(wit["seed"])]
+        dist[side]["witness_provenance"] = prov
+    other_prov = (dist.get(other) or {}).get("witness_provenance")
+    rungs = list((reading or {}).get("rungs") or [])[:-1]
+    earlier = [int(r["trials"]) for r in rungs if r.get("weight") is None or int(r["weight"]) >= old_d]
+    if other_val == old_d and earlier and isinstance(other_prov, dict):
+        other_prov = dict(other_prov)
+        other_prov["survived_samples"] = max(int(other_prov.get("survived_samples") or 0), *earlier)
+        dist[other]["witness_provenance"] = other_prov
 
 
 def restage_tightened(path, doc, reading):
@@ -1124,6 +1169,7 @@ def restage_tightened(path, doc, reading):
     dist[side]["confidence"] = "upper_bound"
     other = "Z" if side == "X" else "X"
     other_val = int((dist.get(other) or {}).get("value", weight))
+    _restage_provenance(dist, side, other, other_val, old_d, wit, reading)
     new_d = min(weight, other_val)
     dist["d"] = new_d
     updated["distance"] = dist

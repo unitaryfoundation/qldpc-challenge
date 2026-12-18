@@ -1004,7 +1004,14 @@ def test_deep_verify_stops_at_the_rung_that_lowers_the_claim(monkeypatch):
     assert r["status"] == "ran" and r["backend"] == "fast"
     assert [row["trials"] for row in r["rungs"]] == [2_000, 20_000], "nothing deeper can make the claim true again"
     assert r["screened_d"] == 2 and r["corrected_d"] == 1 and r["submittable"] is False
-    assert r["witness"] == {"side": "Z", "weight": 1, "support": [3]}, "the lighter logical is kept, never lost"
+    assert r["witness"] == {
+        "side": "Z",
+        "weight": 1,
+        "support": [3],
+        "trials": 20_000,
+        "seed": calls[1][1],
+        "tool": "research/kit/surrogate.distance_rand_witness (fast)",
+    }, "the lighter logical is kept, never lost, with the rung that found it (issue #11938)"
     assert "weight-1 Z logical at 20,000 trials" in r["reason"] and "re-stage" in r["reason"]
     assert calls[0][1] != calls[1][1], "each rung draws its own seed"
 

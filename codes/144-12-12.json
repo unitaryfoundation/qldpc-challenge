@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[144,12,12]] bivariate bicycle code",
  "code_type": "CSS",
  "n": 144,
@@ -365,7 +365,9 @@
    ],
    "date": "2026-11-06",
    "method": "circuit_autogen schedule search (two-block interleaved, then layout, then generic), verified by verify/circuit_verify.py before writing"
-  },
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [0, 1, 2, 5, 7, 11, 15, 17, 73, 75, 81, 83],

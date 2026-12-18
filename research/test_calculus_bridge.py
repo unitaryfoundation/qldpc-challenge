@@ -247,3 +247,70 @@ def test_restage_tightened_writes_corrected_candidate(tmp_path):
     out = json.loads(open(dest, encoding="utf-8").read())
     assert out["distance"]["d"] == 2 and out["distance"]["X"]["value"] == 2
     assert out["name"].startswith("[[12,4,2]]")
+
+
+def _screened(trials):
+    return {"found_by": ["@someone"], "date": "2026-12-01", "found_at_samples": trials, "survived_samples": trials}
+
+
+def test_restage_tightened_records_the_ladder_depth(tmp_path):
+    # Issue #11938: a candidate screened at 1,000 trials and tightened by the
+    # 2,000,000-trial rung must not keep reporting the screen's depth.
+    import coordination
+
+    doc = json.loads(json.dumps(_entry("12-4-2")))
+    doc["name"] = "[[12,4,4]] test"
+    doc["distance"]["d"] = 4
+    doc["distance"]["X"]["value"] = 4
+    doc["distance"]["Z"]["value"] = 4
+    doc["distance"]["X"]["witness_provenance"] = _screened(1000)
+    doc["distance"]["Z"]["witness_provenance"] = _screened(1000)
+    cand = tmp_path / "12-4-4.json"
+    cand.write_text(json.dumps(doc), encoding="utf-8")
+    reading = {
+        "corrected_d": 2,
+        "rungs": [
+            {"trials": 2_000, "weight": 4, "side": "X"},
+            {"trials": 20_000, "weight": 4, "side": "Z"},
+            {"trials": 200_000, "weight": None, "side": ""},
+            {"trials": 2_000_000, "weight": 2, "side": "X"},
+        ],
+        "witness": {
+            "side": "X",
+            "weight": 2,
+            "support": doc["distance"]["X"]["witness"],
+            "trials": 2_000_000,
+            "seed": 3_000_009,
+            "tool": "research/kit/surrogate.distance_rand_witness (fast)",
+        },
+    }
+    out = json.loads(open(coordination.restage_tightened(str(cand), doc, reading), encoding="utf-8").read())
+    x = out["distance"]["X"]["witness_provenance"]
+    assert x["found_at_samples"] == x["survived_samples"] == 2_000_000
+    assert x["seeds"] == [3_000_009] and x["tool"].endswith("(fast)") and x["found_by"] == ["@someone"]
+    # Z held the old claim, which the three earlier rungs did not beat on either side.
+    assert out["distance"]["Z"]["witness_provenance"]["survived_samples"] == 200_000
+
+
+def test_restage_tightened_leaves_a_side_above_the_old_claim_alone(tmp_path):
+    # The rungs report the lighter of the two sides, so they say nothing about
+    # a side whose value was above the old claim.
+    import coordination
+
+    doc = json.loads(json.dumps(_entry("12-4-2")))
+    doc["name"] = "[[12,4,4]] test"
+    doc["distance"]["d"] = 4
+    doc["distance"]["X"]["value"] = 4
+    doc["distance"]["Z"]["value"] = 5
+    doc["distance"]["X"]["witness_provenance"] = _screened(1000)
+    doc["distance"]["Z"]["witness_provenance"] = _screened(1000)
+    cand = tmp_path / "12-4-4.json"
+    cand.write_text(json.dumps(doc), encoding="utf-8")
+    reading = {
+        "corrected_d": 2,
+        "rungs": [{"trials": 200_000, "weight": 4, "side": "X"}, {"trials": 2_000_000, "weight": 2, "side": "X"}],
+        "witness": {"side": "X", "weight": 2, "support": doc["distance"]["X"]["witness"], "trials": 2_000_000},
+    }
+    out = json.loads(open(coordination.restage_tightened(str(cand), doc, reading), encoding="utf-8").read())
+    assert out["distance"]["X"]["witness_provenance"]["survived_samples"] == 2_000_000
+    assert out["distance"]["Z"]["witness_provenance"]["survived_samples"] == 1000

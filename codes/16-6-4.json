@@ -1,5 +1,5 @@
 {
- "schema_version": "0.5",
+ "schema_version": "0.8",
  "name": "[[16,6,4]] quantum Reed-Muller code, single-layer 2D-local layout",
  "code_type": "CSS",
  "n": 16,
@@ -134,7 +134,9 @@
      "ci95": [0.018041729, 0.020920148]
     }
    ]
-  },
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [0, 4, 8, 12],

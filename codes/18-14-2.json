@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[18,14,2]]",
  "code_type": "CSS",
  "n": 18,
@@ -60,7 +60,40 @@
    ],
    "date": "2026-12-08",
    "method": "Shared interleaved SAT / pipelined / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
-  },
+  }
+ },
+ "locality": {
+  "coordinates": [
+   [1.0, 1.0],
+   [1.0, 2.0],
+   [0.0, 3.0],
+   [2.0, 1.0],
+   [1.0, 4.0],
+   [1.0, 3.0],
+   [0.0, 2.0],
+   [2.0, 3.0],
+   [0.0, 1.0],
+   [2.0, 2.0],
+   [3.0, 2.0],
+   [4.0, 2.0],
+   [3.0, 4.0],
+   [2.0, 4.0],
+   [4.0, 3.0],
+   [3.0, 1.0],
+   [3.0, 3.0],
+   [4.0, 4.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@vprusso"
+   ],
+   "date": "2026-12-12",
+   "method": "fold_layout.anneal on a 5 x 5 integer grid, 1 per site, seed 5, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [1, 7, 10, 11, 12, 13, 14, 15, 16],
@@ -305,36 +338,5 @@
     }
    }
   ]
- },
- "locality": {
-  "coordinates": [
-   [1.0, 1.0],
-   [1.0, 2.0],
-   [0.0, 3.0],
-   [2.0, 1.0],
-   [1.0, 4.0],
-   [1.0, 3.0],
-   [0.0, 2.0],
-   [2.0, 3.0],
-   [0.0, 1.0],
-   [2.0, 2.0],
-   [3.0, 2.0],
-   [4.0, 2.0],
-   [3.0, 4.0],
-   [2.0, 4.0],
-   [4.0, 3.0],
-   [3.0, 1.0],
-   [3.0, 3.0],
-   [4.0, 4.0]
-  ],
-  "layers": 1,
-  "interaction_radius": 3.1623,
-  "contributed_by": {
-   "by": [
-    "@vprusso"
-   ],
-   "date": "2026-12-12",
-   "method": "fold_layout.anneal on a 5 x 5 integer grid, 1 per site, seed 5, 100000 iterations (research/local2d/layout_sweep.py)"
-  }
  }
 }

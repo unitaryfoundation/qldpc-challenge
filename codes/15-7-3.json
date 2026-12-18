@@ -1,5 +1,5 @@
 {
- "schema_version": "0.5",
+ "schema_version": "0.8",
  "name": "[[15,7,3]] quantum Hamming code, single-layer 2D-local layout",
  "code_type": "CSS",
  "n": 15,
@@ -149,7 +149,9 @@
      "ci95": [0.012818298, 0.015571542]
     }
    ]
-  },
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [0, 1, 2, 4, 5, 8, 9],
