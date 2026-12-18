@@ -17,8 +17,11 @@ reported as unreplayable and is not run.
 --head replays against the repository's current default branch with that
 branch's own toolchain instead of the recorded commit and toolchain. A
 verbatim replay keeps building the frozen snapshot, so a Lean or mathlib bump
-upstream never turns it red; the head replay does. It is advisory and should
-not gate anything. Every result also carries the release date of its Lean
+upstream never turns it red; the head replay does. It is advisory, gates
+nothing, and is for a maintainer to run locally: CI never runs it, because it
+builds whatever the repository's default branch holds today, code nobody
+here has reviewed, and a CI job on the default branch can write cache entries
+other workflows restore. Every result also carries the release date of its Lean
 toolchain and the commit date of its mathlib revision, from the GitHub API
 (--offline skips the lookup), so a green line comes with a date.
 
@@ -340,8 +343,8 @@ def main(argv=None):
     ap.add_argument(
         "--head",
         action="store_true",
-        help="advisory: build at the repository's current default branch with "
-        "its own toolchain instead of the recorded commit",
+        help="advisory, local only: build at the repository's current default branch with "
+        "its own toolchain instead of the recorded commit (CI never runs this)",
     )
     ap.add_argument("--offline", action="store_true", help="skip the GitHub lookups for toolchain and mathlib dates")
     ap.add_argument("--timeout", type=int, default=3600, help="wall-clock cap per certificate, seconds (default 3600)")

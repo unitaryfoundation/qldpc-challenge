@@ -594,6 +594,49 @@ A general stabilizer code (`code_type: "stabilizer"`, `schema_version:
 `./qldpc submit` builds such an entry from an `.npz` holding `s` (an
 `m x 2n` array `(A | B)`) or `a` and `b`.
 
+## Distance certificates: an external formal proof
+
+A distance certificate (`certs/<slug>.json`, schema
+`schema/cert.schema.json`) earns its `verification.level` only from a check
+the challenge runs itself: `solver` or `proof_log`. A machine-checked proof
+in Lean, Coq or another proof assistant is attached as an optional,
+top-level `formal_reference`, a pinned pointer that readers can follow and
+that nothing here ever builds:
+
+```json
+"formal_reference": {
+  "repo": "github.com/owner/repo",
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "theorem": "Code72.distance_eq_6",
+  "checker": "Lean 4 v4.34.0",
+  "axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "build": "lake build",
+  "note": "optional, up to 500 characters"
+}
+```
+
+- `repo` is a github.com repository (`owner/repo`, `github.com/owner/repo`
+  or `https://github.com/owner/repo`), `commit` a full 40-character
+  lower-case SHA, and `theorem` and `checker` non-empty strings; `axioms`,
+  `build` and `note` are optional, and no other field is accepted.
+- It is never evidence. `d_exact`, `d_lower`, the level and the ranking
+  ignore it, and an exact certificate that carries one must still close every
+  side through its own check (`verify/check_certs.py`).
+- CI never clones the repository or runs `build`; `axioms` and `build` are
+  the author's report, shown as they are.
+- The code page shows it as "Formal proof (external, not checked by the
+  challenge)", with the repository, the short commit, the theorem and the
+  checker.
+- It is attached with an ordinary certs/ pull request (Tier 0). Admission
+  of a repository to `verify/formal_repos.py` is no longer the route for a
+  new proof.
+
+`verification.level: formal` is deprecated. CI clones the repository such a
+certificate records and runs its `build` command, which runs third-party
+code on the project's runners. Existing formal certificates stay valid until
+they are re-certified in-house; then the level is removed (issue #2996). Do
+not file a new one.
+
 ## What the verifier reports
 
 `python verify/qldpc_verify.py codes/<your-entry>.json` prints a JSON report:
