@@ -85,3 +85,26 @@ def test_discover_skips_a_stabilizer_entry():
     out = mod.discover("7-1-3", kinds=("permutation",))
     assert out["slug"] == "7-1-3"
     assert "found" in out
+
+
+def test_signed_s_search_finds_a_verified_claim_where_uniform_s_fails():
+    # [[6,4,2]]: the weight-6 X check fails uniform S (6 != 0 mod 4) but a
+    # signed split verifies (module docstring of the verifier, #12003)
+    mod = _script()
+    doc = _entry("6-4-2")
+    claim = mod.find_signed_s(doc, max_seconds=15)
+    assert claim is not None and claim["gate"] == "signed_s"
+    assert claim["support_a"] and claim["support_b"]
+    assert mod._verify_claim(doc, claim)
+
+
+def test_signed_s_search_never_reports_the_degenerate_uniform_split():
+    # A = every qubit, B empty is uniform S, a separate claim type; the finder
+    # must return a genuine split or nothing
+    mod = _script()
+    for slug in ("4-2-2", "6-4-2"):
+        doc = _entry(slug)
+        claim = mod.find_signed_s(doc, max_seconds=15)
+        assert claim is not None
+        assert claim["support_a"] and claim["support_b"]
+        assert mod._verify_claim(doc, claim)

@@ -88,13 +88,13 @@ import check_codes_format  # noqa: E402
 import qldpc_verify  # noqa: E402
 import transversal_gates  # noqa: E402
 
-GATE_TYPES = ("H", "S", "CX", "permutation", "match")
-# `permutation` and `match` need a bounded search rather than a formula: see
-# research/audits/gate_discovery.py. The helper reuses that search, verifies the
-# claim it returns through the trusted verifier, and files it. They are
-# basis-free by nature (the verifier derives the action from the check
+GATE_TYPES = ("H", "S", "CX", "permutation", "match", "signed_s")
+# `permutation`, `match`, and `signed_s` need a bounded search rather than a
+# formula: see research/audits/gate_discovery.py. The helper reuses that search,
+# verifies the claim it returns through the trusted verifier, and files it. They
+# are basis-free by nature (the verifier derives the action from the check
 # matrices), so requesting them never builds or writes a logical basis.
-SEARCHED_GATE_TYPES = ("permutation", "match")
+SEARCHED_GATE_TYPES = ("permutation", "match", "signed_s")
 # The gate types the helper writes by default. `CX` is deliberately not among
 # them: a block-to-block CX is available to every CSS code with a declared
 # logical basis, and with the identity block pairing its action is fixed by k
@@ -377,9 +377,9 @@ def _import_gate_discovery():
 
 
 def search_claim(doc, gate, *, max_seconds=25.0):
-    """Return a trusted-verifier-accepted `permutation` or `match` claim, or None.
+    """Return a trusted-verifier-accepted `permutation`, `match`, or `signed_s` claim, or None.
 
-    `permutation` and `match` are the two gate kinds that need a bounded search
+    These are the gate kinds that need a bounded search
     (research/audits/gate_discovery.py) instead of a formula, so the backfill
     delegates to that tool's searches rather than reimplementing them. The
     returned claim already passed `verify/transversal_gates.py` inside the
@@ -396,6 +396,8 @@ def search_claim(doc, gate, *, max_seconds=25.0):
         return None
     if gate == "match":
         return gd.find_match(doc, max_seconds=max_seconds)
+    if gate == "signed_s":
+        return gd.find_signed_s(doc, max_seconds=max_seconds)
     return None
 
 
@@ -408,9 +410,9 @@ def compute_claims(doc, gates=DEFAULT_GATE_TYPES, *, basis_free=False):
     basis_free, new claims carry no `logical_action` and no new basis is
     built (logicals is None unless the entry already has one). The default
     request is `DEFAULT_GATE_TYPES` (H and S); `CX` is derived by the site
-    and stored only when asked for explicitly. `permutation` and `match` are
-    found by a bounded search (research/audits/gate_discovery.py); they are
-    basis-free, so requesting only them writes no logical basis.
+    and stored only when asked for explicitly. `permutation`, `match`, and
+    `signed_s` are found by a bounded search (research/audits/gate_discovery.py);
+    they are basis-free, so requesting only them writes no logical basis.
     """
     tg = doc.get("transversal_gates")
     block = tg if isinstance(tg, dict) else (doc.get("circuit") or {})
