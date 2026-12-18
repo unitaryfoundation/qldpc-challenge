@@ -124,3 +124,14 @@ def test_the_workflow_runs_the_shards_it_declares():
     # the blobless checkout gets the blobs of codes/ history in bulk before the
     # replay tests read them one at a time (issue #7801)
     assert "backfill --sparse" in job and job.index("backfill --sparse") < job.index("run_tests.py --shard")
+
+
+def test_every_history_reader_exists_and_the_workflow_reads_the_list():
+    # verify.yml backfills codes/ history blobs only in a shard holding one of
+    # these files, so a stale or misspelled path would silently drop the fetch
+    for path in run_tests.HISTORY_READERS:
+        assert os.path.isfile(os.path.join(_ROOT, path)), path
+    with open(os.path.join(_ROOT, ".github", "workflows", "verify.yml"), encoding="utf-8") as f:
+        workflow = f.read()
+    assert "run_tests.HISTORY_READERS" in workflow
+    assert "test_frontier_history.py\", \"test_cli_targets.py" not in workflow

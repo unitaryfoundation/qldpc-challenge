@@ -894,15 +894,15 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         # The checkout is blobless, so a blob is fetched from GitHub the first
-        # time something reads it. research/audits/test_frontier_history.py and
-        # verify/test_cli_targets.py replay codes/ history; other shards never
-        # touch historical blobs, so skip the 39 MB backfill on those shards.
+        # time something reads it. The files in run_tests.py's HISTORY_READERS
+        # read codes/ history; other shards never touch historical blobs, so
+        # skip the 39 MB backfill on those shards.
         run: |
           need=$(python3 - "$SHARD" "$SHARDS" <<'PY'
           import sys, run_tests
           idx, count = int(sys.argv[1]), int(sys.argv[2])
           paths, _ = run_tests.shard_plan(count)[idx]
-          print("1" if any(p.endswith(("test_frontier_history.py", "test_cli_targets.py")) for p in paths) else "0")
+          print("1" if any(p in run_tests.HISTORY_READERS for p in paths) else "0")
           PY
           )
           if [ "$need" = "1" ]; then
