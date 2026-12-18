@@ -22,9 +22,16 @@ rather than a formula; the helper delegates to `research/audits/gate_discovery.p
 the verifier derives their logical action from the check matrices, so requesting
 only them writes no logical basis.
 
+`--fold` additionally asks the optional AutKit adapter (`research/kit/autkit_adapter.py`,
+pinned to `autkit==0.1.0`) for fold-transversal layers and appends every verified
+unique basis-free `match` claim it finds. AutKit stays a helper: nothing here
+depends on it unless `--fold` is passed, and claims that need a Pauli sign
+correction the schema cannot represent are reported as skipped, not written.
+
     python research/gate_backfill.py 7-1-3 4-2-2 --by @yourhandle
     python research/gate_backfill.py 7-1-3 --by @yourhandle --gates S CX
     python research/gate_backfill.py 12-5-2-d --by @yourhandle --gates permutation match
+    python research/gate_backfill.py 72-12-6 --by @yourhandle --fold --dry-run
     python research/gate_backfill.py 7-1-3 --by @yourhandle --dry-run
 
 Applicability (checked from the check matrices, then by the verifier):
@@ -103,6 +110,11 @@ DEFAULT_NOTE = (
     "transversal-gate claims computed from the code's check matrices with an explicit "
     "symplectic logical basis and verified by verify/transversal_gates.py"
 )
+FOLD_NOTE = (
+    "fold-transversal match gate claims computed with AutKit 0.1.0 "
+    "(arXiv:2612.29357, commit bf2287144d2b) and verified by verify/transversal_gates.py"
+)
+DEFAULT_FOLD_TIMEOUT = 60.0
 # A basis-free claim (H/S/CX under --basis-free, or any permutation/match, which
 # are basis-free by nature) writes no logical basis, so the note must not claim one.
 BASIS_FREE_NOTE = (
@@ -556,9 +568,29 @@ def _gate_location(doc):
     return "transversal_gates"
 
 
-def _build(doc, has_circuit, by, note, gates, basis_free):
-    """(new_doc, added, skipped) with the claims applied, or (None, [], skipped) when none apply."""
+def _build(doc, has_circuit, by, note, gates, basis_free, fold=False, fold_timeout=DEFAULT_FOLD_TIMEOUT):
+    """(new_doc, logicals, all_gates, added, skipped) with the claims applied, or new_doc None."""
     logicals, all_gates, added, skipped = compute_claims(doc, gates, basis_free=basis_free)
+    if fold:
+        from kit import autkit_adapter
+
+        report = autkit_adapter.fold_gate_claims(doc, timeout_sec=fold_timeout, existing=all_gates)
+        if report.get("status") != "ok":
+            raise RuntimeError(f"AutKit fold gate search ended with status={report.get('status')!r}; nothing written")
+        new_fold = report.get("claims") or []
+        if new_fold:
+            all_gates = all_gates + new_fold
+            if "match" not in added:
+                added.append("match")
+        for item in report.get("needs_correction") or []:
+            skipped.append(["match", f"needs Pauli correction: {item.get('id')}"])
+        for item in report.get("rejected") or []:
+            skipped.append(["match", f"{item.get('id')}: {str(item.get('reason'))[:160]}"])
+        for item in report.get("unsupported") or []:
+            if item.get("reason") == "already claimed":
+                skipped.append(["match", "already claimed"])
+            else:
+                skipped.append(["match", f"{item.get('id')}: {str(item.get('reason'))[:160]}"])
     if not added:
         return None, logicals, all_gates, added, skipped
     new = copy.deepcopy(doc)
@@ -571,7 +603,10 @@ def _build(doc, has_circuit, by, note, gates, basis_free):
         block["logicals"] = logicals
     block["gates"] = all_gates
     searched_only = added and all(g in SEARCHED_GATE_TYPES for g in added)
-    default_note = BASIS_FREE_NOTE if (basis_free or searched_only) else DEFAULT_NOTE
+    if fold and "match" in added and all(g == "match" for g in added):
+        default_note = FOLD_NOTE
+    else:
+        default_note = BASIS_FREE_NOTE if (basis_free or searched_only) else DEFAULT_NOTE
     _credit_contributor(new, by, note or default_note, added)
     return new, logicals, all_gates, added, skipped
 
@@ -586,6 +621,8 @@ def backfill_one(
     root=_ROOT,
     basis_free=False,
     budget=GROWTH_BUDGET_BYTES,
+    fold=False,
+    fold_timeout=DEFAULT_FOLD_TIMEOUT,
 ):
     """Compute, verify and optionally write gate claims for one entry.
 
@@ -620,9 +657,14 @@ def backfill_one(
     with open(code_path, encoding="utf-8") as f:
         original_text = f.read()
     old_bytes = len(original_text.encode("utf-8"))
-    new, logicals, all_gates, added, skipped = _build(doc, has_circuit, by, note, gates, basis_free)
+    try:
+        new, logicals, all_gates, added, skipped = _build(
+            doc, has_circuit, by, note, gates, basis_free, fold=fold, fold_timeout=fold_timeout
+        )
+    except RuntimeError as e:
+        return {"slug": slug, "status": "failed", "detail": str(e)}
     if new is None:
-        status = "has_gates" if all(reason == "already claimed" for _, reason in skipped) else "unavailable"
+        status = "has_gates" if any(reason == "already claimed" for _, reason in skipped) else "unavailable"
         return {"slug": slug, "status": status, "skipped": skipped}
     text = _serialize(new, original_text)
     growth = len(text.encode("utf-8")) - old_bytes
@@ -631,7 +673,14 @@ def backfill_one(
     searched_only = added and all(g in SEARCHED_GATE_TYPES for g in added)
     form = "basis-free" if (basis_free or searched_only) else "explicit"
     if growth > budget and not basis_free and supported and not searched_only:
-        new, logicals, all_gates, added, skipped = _build(doc, has_circuit, by, note, gates, True)
+        try:
+            new, logicals, all_gates, added, skipped = _build(
+                doc, has_circuit, by, note, gates, True, fold=fold, fold_timeout=fold_timeout
+            )
+        except RuntimeError as e:
+            return {"slug": slug, "status": "failed", "detail": str(e)}
+        if new is None:
+            return {"slug": slug, "status": "unavailable", "skipped": skipped}
         text = _serialize(new, original_text)
         growth = len(text.encode("utf-8")) - old_bytes
         form = "basis-free"
@@ -681,6 +730,18 @@ def main(argv=None):
         default=GROWTH_BUDGET_BYTES,
         help="largest growth of the entry in bytes (default %(default)s)",
     )
+    ap.add_argument(
+        "--fold",
+        action="store_true",
+        help="also add verified AutKit fold-transversal match gate claims "
+        "(needs optional autkit==0.1.0; see research/kit/autkit_adapter.py)",
+    )
+    ap.add_argument(
+        "--fold-timeout",
+        type=float,
+        default=DEFAULT_FOLD_TIMEOUT,
+        help="AutKit gate-search deadline in seconds for --fold (default %(default)s)",
+    )
     a = ap.parse_args(argv)
     out = []
     for slug in a.slugs:
@@ -693,6 +754,8 @@ def main(argv=None):
             write=not a.dry_run,
             basis_free=a.basis_free,
             budget=a.budget,
+            fold=a.fold,
+            fold_timeout=a.fold_timeout,
         )
         print(json.dumps(rec), flush=True)
         out.append(rec)
