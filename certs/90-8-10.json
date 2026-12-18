@@ -1,29 +1,34 @@
 {
   "d": 10,
   "d_exact": true,
+  "d_lower": 10,
   "name": "[[90,8,10]] bivariate bicycle code",
   "sides": {
     "X": {
       "exact": true,
-      "note": "no logical < 10 exists",
+      "note": "no nontrivial X-logical of weight < 10 exists (formalized in Lean 4 v4.34.0 kernel via QldpcFormal.Cert90.bb_90_8_10_exact_css_certificate)",
+      "proved_min": 10,
       "value": 10
     },
     "Z": {
       "exact": true,
-      "note": "no logical < 10 exists",
+      "note": "no nontrivial Z-logical of weight < 10 exists (transferred from d_X >= 10 via verified X/Z swap permutation in Lean 4 v4.34.0 kernel)",
+      "proved_min": 10,
       "value": 10
     }
   },
-  "solver": "scipy/HiGHS MILP",
+  "solver": "Lean 4 v4.34.0 pure-kernel 2-orbit branch-and-bound refutation verifier (QldpcFormal)",
   "verification": {
-    "checker": "drat-trim sha256:f58f63b0f76945d4",
-    "cnf_sha256": "X=fc4592c7677cb251f68465e2ee8e0656c2b740e4b0d5667fe93f00fdd8c50fbe;Z=8e8d98fd409a40aa243b5371116a4e37488ae936eb47b9f76aaf5c180182aa33",
-    "level": "proof_log",
-    "note": "pure-CNF re-encoding refuted by kissat 4.0.4 and checked by drat-trim; the XOR path agrees. Confirms the CNF is unsatisfiable, not that it asks the distance question",
+    "checker": "Lean 4 v4.34.0 (Init-only, no Mathlib, axioms [propext, Classical.choice, Quot.sound])",
+    "checks_sha256": "26ab836d65362e3010d5708a75d33e22113b88343ae9abe2f4996a6fb1d3557b",
+    "level": "formal",
+    "note": "QldpcFormal.Cert90.bb_90_8_10_exact_css_certificate proves CSS commutation, rank(H_X)=rank(H_Z)=41, and exact d_X=d_Z=10 directly in the Lean 4 v4.34.0 kernel (2-orbit anchored refutation streams) with no Mathlib, no sorry, and no native_decide. Bound to codes/90-8-10.json by checks_sha256 and scripts/check_binding.py.",
     "replay": {
-      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
-      "emit": "python verify/replay_proofs.py 90-8-10",
-      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
+      "build": "lake build QldpcFormal.Cert90 && python3 scripts/check_binding.py --module Cert90Data",
+      "commit": "4c1cca9bc9ea432ea666a972e81e9b1bf195daa1",
+      "repo": "github.com/drillablehq/qldpc-formal-certs",
+      "theorem": "QldpcFormal.Cert90.bb_90_8_10_exact_css_certificate",
+      "toolchain": "leanprover/lean4:v4.34.0"
     }
   }
 }
