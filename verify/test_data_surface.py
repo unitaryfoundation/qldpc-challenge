@@ -9,10 +9,10 @@ not, so a submission that carried its own certificate was a legal submission
 that ran about an hour of self-tests, nearly none of which read a certificate.
 
 The first half of this file pins the two lists together. The second half runs
-the workflow's own shell, the script of the `detect changed code submissions`
-step, against small git repositories, because the rule is thirty lines of
-shell inside a YAML string and nothing else executes it before a pull request
-does. Slugs here are fictitious, for the reason test_check_submission_scope.py
+the workflow's own shell, verify/ci_detect_changes.sh, which the `detect
+changed code submissions` step runs (it was inline in the YAML until issue
+#9074), against small git repositories, because nothing else executes it
+before a pull request does. Slugs here are fictitious, for the reason test_check_submission_scope.py
 gives: the workflow runs any test that names a changed entry.
 
   uv run pytest verify/test_data_surface.py
@@ -29,6 +29,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 _WORKFLOW = os.path.join(_ROOT, ".github", "workflows", "verify.yml")
 _STEP = "detect changed code submissions"
+_SCRIPT = os.path.join(_HERE, "ci_detect_changes.sh")
 
 
 def workflow_text():
@@ -43,8 +44,8 @@ def workflow_env(name):
     return match.group(1).split()
 
 
-def step_script(name):
-    """Return the `run: |` script of the named step, dedented.
+def step_run(name):
+    """Return the one-line `run:` command of the named step.
 
     Read by indentation rather than by a YAML parser (the repo has no yaml
     dependency), as test_workflow_paths.py reads the paths block.
@@ -53,13 +54,25 @@ def step_script(name):
     header = f"      - name: {name}"
     assert lines.count(header) == 1, f"{_WORKFLOW}: no single {header!r} line; update this test"
     start = lines.index(header) + 1
-    run = next(i for i in range(start, len(lines)) if lines[i] == "        run: |")
-    body = []
-    for line in lines[run + 1 :]:
-        if line.strip() and not line.startswith(" " * 10):
+    for line in lines[start:]:
+        if line.startswith("      - "):
             break
-        body.append(line[10:])
-    return "\n".join(body) + "\n"
+        if line.startswith("        run: "):
+            return line[len("        run: ") :]
+    raise AssertionError(f"{_WORKFLOW}: step {name!r} has no `run:` line; update this test")
+
+
+def script_text():
+    with open(_SCRIPT, encoding="utf-8") as f:
+        return f.read()
+
+
+def test_the_step_runs_the_script_from_the_submitted_tree_against_the_base():
+    """The step hands the script the PR's base branch and nothing else (issue #9074)."""
+    assert step_run(_STEP) == 'bash verify/ci_detect_changes.sh "origin/${{ github.base_ref }}"'
+    lines = workflow_text().splitlines()
+    start = lines.index(f"      - name: {_STEP}") + 1
+    assert "        working-directory: submitted" in lines[start : start + 4]
 
 
 def test_the_workflow_list_is_the_submission_surface():
@@ -77,7 +90,7 @@ def test_the_workflow_list_is_the_submission_surface():
 
 
 def test_the_data_only_rule_reads_the_list():
-    script = step_script(_STEP)
+    script = script_text()
     assert "for d in $DATA_SURFACE; do" in script and "...HEAD -- $DATA_SURFACE &&" in script, (
         "the data-only rule in verify.yml must build both of its diffs from $DATA_SURFACE"
     )
@@ -154,11 +167,7 @@ def repo(tmp_path, change):
 
 def run_step(root):
     """Run the step's script in `root` as a pull request into main; return its outputs."""
-    script = step_script(_STEP)
-    assert script.count("${{ github.base_ref }}") == 1 and script.count("${{") == 1, (
-        "the step interpolates something this test does not supply; update this test"
-    )
-    script = script.replace("${{ github.base_ref }}", "main")
+    assert "${{" not in script_text(), "the script holds a workflow expression; it is not run by Actions"
     out = root.parent / "github_output"
     out.write_text("")
     env = dict(
@@ -170,10 +179,9 @@ def run_step(root):
         LER_STACK=" ".join(workflow_env("LER_STACK")),
         CLOSURE=" ".join(workflow_env("CLOSURE")),
     )
-    # `bash -e`, without pipefail, is what GitHub gives a `run:` step that
-    # names no shell, and no step in verify.yml names one.
+    # As the step runs it: plain bash, the script setting -e itself.
     done = subprocess.run(
-        ["bash", "--noprofile", "--norc", "-e", "-c", script],
+        ["bash", "--noprofile", "--norc", _SCRIPT, "origin/main"],
         cwd=root,
         env=env,
         capture_output=True,
@@ -310,7 +318,7 @@ def test_the_workflow_reads_the_goldens_where_the_gate_keeps_them():
         "GATE_GOLDENS in .github/workflows/verify.yml is not where verify/validation_gate.py "
         "keeps its goldens; a data-only PR that changes a pinned entry would skip the gate's test"
     )
-    script = step_script(_STEP)
+    script = script_text()
     assert '"$GATE_GOLDENS/$slug.json"' in script and "verify/test_validation_gate.py" in script
     assert os.path.exists(os.path.join(_ROOT, "verify", "test_validation_gate.py"))
 

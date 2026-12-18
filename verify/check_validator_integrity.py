@@ -107,6 +107,8 @@ TRUSTED = (
     "verify/check_submission_scope.py",
     "verify/check_tree_consistency.py",
     "verify/check_validator_integrity.py",
+    "verify/ci_detect_changes.sh",
+    "verify/ci_gate_budget.py",
     "verify/circuit_tools.py",
     "verify/circuit_verify.py",
     "verify/family_rules.py",
