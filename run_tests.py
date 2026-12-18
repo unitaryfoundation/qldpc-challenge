@@ -140,6 +140,18 @@ BOARD_READERS = [
     "verify/test_verifier.py",
 ]
 
+# Test files that read blobs from codes/ history: a replay of past board
+# states, or the board at a pinned past commit. CI's checkout is blobless, and
+# verify.yml backfills those blobs only in the self-test shard that holds one of
+# these files ("fetch the blobs of codes/ history"), so a reader left off the
+# list fails with `git cat-file` exiting 128 as soon as the shard plan moves it
+# away from a listed one. A new test that reads past board states belongs here.
+HISTORY_READERS = [
+    "research/audits/test_frontier_history.py",
+    "research/test_floor_audit.py",
+    "verify/test_cli_targets.py",
+]
+
 
 def test_files(root=ROOT):
     """Every test_*.py pytest collects under DIRECTORIES, repo-relative and sorted.
