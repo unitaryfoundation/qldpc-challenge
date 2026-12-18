@@ -146,8 +146,11 @@ Useful flags:
   at or above 1,000,000 (the floor `research/kit/promote.py` reuses a witness
   at; `--min-fast-trials` lowers it knowingly). A draft that records no
   survival depth is refused rather than filed thin. The verifier's own
-  refutation still runs, and the PR body says the claim rests on the draft's
-  ladder. `submit-batch` takes the same two flags;
+  refutation still runs, unless `research/kit/coordination.py gate` left a
+  verdict beside the draft for the same content under the same verifier pin
+  (issue #9071; `promote.py` reuses it the same way, and CI always runs the
+  full gate). The PR body says the claim rests on the draft's ladder.
+  `submit-batch` takes the same two flags;
 - `--anonymous` explicitly proceed without an `@handle` (the submission will
   not be bound to a GitHub account);
 - `--dry-run` build and verify without writing.

@@ -288,8 +288,9 @@ def build_parser():
         action="store_true",
         help="run no distance search: carry the draft's witnesses and the ladder their witness_provenance "
         "records (every side must record survived_samples at or above --min-fast-trials, the floor "
-        "research/kit/promote.py reuses a witness at); the verifier's own refutation still runs, and the "
-        "PR body says the claim rests on the draft's ladder (issue #7570)",
+        "research/kit/promote.py reuses a witness at); the verifier's own refutation still runs unless "
+        "coordination.py gate left a fresh verdict beside the draft for the same content and verifier pin "
+        "(issue #9071), and the PR body says the claim rests on the draft's ladder (issue #7570)",
     )
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--out", default=os.path.join(common._ROOT, "codes"))

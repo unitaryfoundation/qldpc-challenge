@@ -172,6 +172,41 @@ def test_no_deep_submits_the_draft_without_a_search(tmp_path, capsys, _no_board)
     assert rc == 2 and "no JSON draft" in record["error"]["message"]
 
 
+def test_no_deep_reuses_a_fresh_gate_verdict_and_ignores_a_stale_one(tmp_path, capsys, monkeypatch, _no_board):
+    """The refutation coordination.py gate recorded beside the draft is not run again (issue #9071)."""
+    import coordination
+
+    path, _ = _draft(tmp_path)
+    ran = {"refuted": False, "seed": 3, "detail": "no lighter logical in 2500 RIS trials (seed 3)"}
+    verdict = {"passed": True, "gates": {"refute": ran}, "labels": [], "validator": {"seed": 3}}
+    verdict["validator"]["source_sha256"] = coordination.validator_sha256()
+    cache = coordination.VerdictCache(root=str(tmp_path / "cache"))
+    coordination.gate_and_record(path, cache=cache, validator=lambda d, *, seed=None, refute=True: verdict, deep=False)
+    real, refutes = qldpc.verify, []
+
+    def spy(doc, refute=False, **kw):
+        refutes.append(refute)
+        return real(doc, refute=refute, **kw)
+
+    monkeypatch.setattr(qldpc, "verify", spy)
+    argv = ["submit", path, "--authors", "@me", "--out", str(tmp_path / "codes"), "--no-circuit", "--no-deep"]
+    rc = qldpc.main(argv + ["--dry-run", "--json"])
+    record, err = _record(capsys)
+    assert rc == 0 and record["ok"], record.get("error")
+    assert refutes == [False] and record["gate_reused"]["verdict"] == coordination.verdict_path(path)
+    assert "refutation reused" in err
+    # a record from another verifier pin is ignored and the refutation runs
+    with open(coordination.verdict_path(path), encoding="utf-8") as f:
+        rec = json.load(f)
+    rec["recorded"]["verifier_pin"] = "0" * 64
+    with open(coordination.verdict_path(path), "w", encoding="utf-8") as f:
+        json.dump(rec, f)
+    rc = qldpc.main(argv + ["--dry-run", "--json"])
+    record, err = _record(capsys)
+    assert rc == 0 and refutes[-1] is True and record["gate_reused"] is None
+    assert "different verifier pin" in record["gate_reuse_ignored"]
+
+
 # -- the search-depth comparison against dominated peers (issue #8884):
 # submit reads it through the gate's own helpers (validate_candidate
 # .depth_peer_rows/.depth_comparison) over frontier.novelty's beaten list,

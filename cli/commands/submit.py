@@ -867,11 +867,15 @@ def _compare_status_doc(new, old):
         return "strictly better"
     if _strictly_improves_doc(old, new):
         return "strictly worse"
-    n_n, k_n, d_n, w_n = _code_axes_doc(new)
-    n_o, k_o, d_o, w_o = _code_axes_doc(old)
-    if (n_n, k_n, d_n, w_n) == (n_o, k_o, d_o, w_o):
-        return "lateral"
     return "lateral"
+
+
+def _may_overwrite(new, old):
+    """Report whether ``new`` may replace ``old`` in place: the same checks, n, k and w, at d no higher."""
+    if not _same_code_doc(new, old):
+        return False
+    (n_n, k_n, d_n, w_n), (n_o, k_o, d_o, w_o) = _code_axes_doc(new), _code_axes_doc(old)
+    return (n_n, k_n, w_n) == (n_o, k_o, w_o) and d_n <= d_o
 
 
 def _suggested_slug_doc(slug, out_dir):
@@ -904,12 +908,7 @@ def _revision_check(doc, report, args, res, slug=None):
         return 0
     old_slug = os.path.basename(code_path)
     same = _same_code_doc(doc, old_doc)
-    allowed = False
-    if same:
-        n_n, k_n, d_n, w_n = _code_axes_doc(doc)
-        n_o, k_o, d_o, w_o = _code_axes_doc(old_doc)
-        if n_n == n_o and k_n == k_o and w_n == w_o and d_n <= d_o:
-            allowed = True
+    allowed = _may_overwrite(doc, old_doc)
     status = _compare_status_doc(doc, old_doc)
     res["revision"] = {
         "is_revision": True,
@@ -927,7 +926,6 @@ def _revision_check(doc, report, args, res, slug=None):
     res["comparison"] = status if same else "distinct code collides"
     if allowed:
         return 0
-    status = _compare_status_doc(doc, old_doc)
     if not same and getattr(args, "auto_slug", False):
         # A distinct code whose (n, k, d) an entry already holds is a new entry
         # under the next free suffix, the convention the board already uses
@@ -1260,6 +1258,31 @@ def _mint_trivial_cert(doc, slug, certs_dir=None):
     return path
 
 
+def _verify_reusing_gate(doc, args, draft, res):
+    """Return ``verify(doc, refute=True)``, reusing a fresh gate verdict's refutation (issue #9071).
+
+    Only under ``--no-deep`` with a JSON draft whose ``coordination.py gate``
+    verdict ``coordination.reusable_refutation`` accepts; every other check
+    still runs on ``doc``. ``res["gate_reused"]`` names the record used.
+    """
+    res["gate_reused"] = None
+    ref = None
+    if getattr(args, "no_deep", False) and isinstance(draft, dict) and str(args.code).endswith(".json"):
+        ref, reuse = coordination.reusable_refutation(args.code, draft, doc)
+        if reuse and ref is None:
+            res["gate_reuse_ignored"] = reuse
+            print(f"  recorded gate verdict not reused: {reuse}", flush=True)
+    if ref is None:
+        return verify(doc, refute=True)
+    report = verify(doc, refute=False)
+    if "d" in report["earned_distance"]:
+        detail = f"{ref['detail']}; reused from {os.path.basename(reuse['verdict'])}"
+        report["checks"].append({"check": "distance_not_refuted", "ok": True, "detail": detail})
+        res["gate_reused"] = reuse
+        print(f"  refutation reused from {reuse['verdict']} (same content and verifier pin)", flush=True)
+    return report
+
+
 def cmd_submit(args):
     # refused before anything is read or searched (issue #8375)
     title_error = pr_title_problem(args.pr_title) if getattr(args, "pr_title", "") else None
@@ -1370,7 +1393,7 @@ def cmd_submit(args):
         res["error"] = fam_err
         return 1
     res["stage"] = "verify"
-    report = verify(doc, refute=True)
+    report = _verify_reusing_gate(doc, args, _draft, res)
     for c in report["checks"]:
         if not c["ok"]:
             print(f"    FAIL  {c['check']}: {c['detail']}")
@@ -1706,6 +1729,23 @@ def _prose_preflight_text(err):
     return "\n".join(lines)
 
 
+def prose_check_cmd(root, body_file, files, pr_author=None, base=None):
+    """Return the ``verify/check_prose.py`` command line for a body and its files.
+
+    ``--pr-author`` is included whenever the handle is known: CI always passes
+    it, so a local run without it proves nothing about the attribution gate
+    (issue #2328, R2). ``research/kit/promote.py`` builds its command here
+    too, so the two packaging paths ask the checker the same question.
+    """
+    cmd = [sys.executable, os.path.join(root, "verify", "check_prose.py"), "--root", root]
+    cmd += ["--body-file", body_file, "--files", *files]
+    if pr_author:
+        cmd += ["--pr-author", pr_author.lstrip("@")]
+    if base:
+        cmd += ["--base", base]
+    return cmd
+
+
 def open_pr(
     slug,
     out,
@@ -1736,26 +1776,13 @@ def open_pr(
     # body the gate would reject stops here with the checker's own output.
     root = root or common._ROOT
     if body_file:
-        checker = os.path.join(root, "verify", "check_prose.py")
-        if os.path.exists(checker):
+        if os.path.exists(os.path.join(root, "verify", "check_prose.py")):
             files = [os.path.relpath(out, root)] + ([os.path.relpath(note_out, root)] if note_out else [])
-            cmd = [
-                sys.executable,
-                os.path.relpath(checker, root),
-                "--root",
-                root,
-                "--body-file",
-                body_file,
-                "--files",
-                *files,
-            ]
-            if pr_author:
-                cmd += ["--pr-author", pr_author]
             # The base the scope check below diffs against, so both read one
             # base: check_prose.py defaults to origin/main, which in an unsynced
             # fork is behind upstream, and every fieldnote added upstream since
             # then read as added by this PR with an author mismatch (issue #8374).
-            cmd += ["--base", base_ref or "origin/main"]
+            cmd = prose_check_cmd(root, body_file, files, pr_author, base=base_ref or "origin/main")
             # Captured, not inherited: the checker's report goes where this
             # process's prose goes (stderr under --json, so the one record on
             # stdout stays parseable) and into the error record (issue #7559).

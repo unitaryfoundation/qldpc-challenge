@@ -28,7 +28,11 @@ What it does NOT do, on purpose:
   runs the trusted gate (``validate_candidate``, full refutation on a fresh
   seed) on the FINAL document, and then ``verify/check_prose.py`` on the body
   and the files, in that order. A failure is a blocker, and the checker's own
-  output is carried into the report verbatim.
+  output is carried into the report verbatim. The one exception is the
+  refutation: a fresh verdict ``coordination.py gate`` kept beside the
+  candidate, for the same content under the same verifier pin, stands in
+  for that search (issue #9071); the board-dependent gates still run, and CI
+  runs the whole gate again.
 * **It never re-searches for a witness.** The candidate arrives validated and
   its witnesses are already checked by the verifier; searching again is the
   45 minutes issue #2328 measures. Because skipping that search also removes
@@ -90,9 +94,11 @@ for _rel in ("verify", "site", "cli", os.path.join("research", "kit")):
         sys.path.insert(0, _p)
 
 import attribution  # noqa: E402
+import board_memo  # noqa: E402
 import bounds  # noqa: E402
 import check_codes_format  # noqa: E402
 import check_prose  # noqa: E402
+import coordination  # noqa: E402
 import equivalence  # noqa: E402
 import escalation  # noqa: E402
 import frontier  # noqa: E402
@@ -155,12 +161,14 @@ class PromoteError(ValueError):
 # inputs
 # ----------------------------------------------------------------------------
 def load_plan(path):
-    """Read a plan file and return its list of ``(candidate_doc, evidence, recipe)``.
+    """Read a plan file and return its list of ``(candidate_doc, evidence, recipe, candidate_path)``.
 
     ``recipe`` is the plan's own ``recipe`` key when it has one, else the spec
     ``submit.save_submission`` kept beside a candidate given by path
     (``<stem>.recipe.json``), else None; it becomes ``repro/<slug>.json`` in
-    the bundle (issue #2955, item 3).
+    the bundle (issue #2955, item 3). ``candidate_path`` is None for a
+    candidate given inline; with one, a fresh verdict ``coordination.py gate``
+    kept beside it can spare the gate's refutation (issue #9071).
     """
     with open(path, encoding="utf-8") as f:
         raw = json.load(f)
@@ -171,6 +179,7 @@ def load_plan(path):
             raise PromoteError(f"{path}[{i}]: a plan needs a 'candidate' key")
         cand = plan["candidate"]
         recipe = plan.get("recipe")
+        cand_path = None
         if isinstance(cand, str):
             cand_path = cand if os.path.isabs(cand) else os.path.join(os.path.dirname(os.path.abspath(path)), cand)
             if not os.path.exists(cand_path):
@@ -179,7 +188,7 @@ def load_plan(path):
                 cand = json.load(f)
             if recipe is None:
                 recipe = read_recipe(cand_path)
-        out.append((cand, plan.get("evidence") or {}, recipe))
+        out.append((cand, plan.get("evidence") or {}, recipe, cand_path))
     return out
 
 
@@ -266,67 +275,15 @@ def candidate_slug(doc):
     return f"{doc['n']}-{doc['k']}-{doc['distance']['d']}"
 
 
-def _code_axes(doc):
-    n = int(doc["n"])
-    k = int(doc["k"])
-    d = int(doc["distance"]["d"])
-    checks = doc.get("checks") or {}
-    if "S" in checks:
-        w = max(len(set(s.get("X", [])) | set(s.get("Z", []))) for s in checks["S"])
-    elif "X" in checks:
-        w = max({*(len(r) for r in checks["X"]), *(len(r) for r in checks["Z"])})
-    else:
-        w = None
-    return n, k, d, int(w) if w is not None else None
-
-
-def _same_code(new, old):
-    return new.get("checks") == old.get("checks")
-
-
-def _strictly_improves(new, old):
-    n_n, k_n, d_n, w_n = _code_axes(new)
-    n_o, k_o, d_o, w_o = _code_axes(old)
-    if w_n is None or w_o is None:
-        return False
-    return (
-        n_n <= n_o and k_n >= k_o and d_n >= d_o and w_n <= w_o and (n_n < n_o or k_n > k_o or d_n > d_o or w_n < w_o)
-    )
-
-
-def _compare_status(new, old):
-    if _strictly_improves(new, old):
-        return "strictly better"
-    if _strictly_improves(old, new):
-        return "strictly worse"
-    n_n, k_n, d_n, w_n = _code_axes(new)
-    n_o, k_o, d_o, w_o = _code_axes(old)
-    if (n_n, k_n, d_n, w_n) == (n_o, k_o, d_o, w_o):
-        return "lateral"
-    return "lateral"
-
-
-def _suggested_slug(slug, root):
-    codes_dir = os.path.join(root, "codes")
-    for letter in "bcdefghijklmnopqrstuvwxyz":
-        cand = f"{slug}-{letter}.json"
-        if not os.path.exists(os.path.join(codes_dir, cand)):
-            return f"{slug}-{letter}"
-    i = 2
-    while os.path.exists(os.path.join(codes_dir, f"{slug}-{i}.json")):
-        i += 1
-    return f"{slug}-{i}"
+# The revision rules (axes, same code, strict improvement, the next free
+# suffix) are ``./qldpc submit``'s, called here so the two cannot drift.
 
 
 def _revision_info(new, old, code_rel):
-    status = (
-        "strictly better"
-        if _strictly_improves(new, old)
-        else ("strictly worse" if _strictly_improves(old, new) else "lateral")
-    )
-    n_n, k_n, d_n, w_n = _code_axes(new)
-    n_o, k_o, d_o, w_o = _code_axes(old)
-    same = _same_code(new, old)
+    status = cli._compare_status_doc(new, old)
+    n_n, k_n, d_n, w_n = cli._code_axes_doc(new)
+    n_o, k_o, d_o, w_o = cli._code_axes_doc(old)
+    same = cli._same_code_doc(new, old)
     if same and n_n == n_o and k_n == k_o and w_n == w_o and d_n <= d_o and d_n != d_o:
         status = "strictly better"
     return {
@@ -969,27 +926,9 @@ def _git_commands(slug, title, code_rel, note_rel, body_file, base="main", extra
     ]
 
 
-def check_prose_cmd(root, body_file, files, pr_author=None):
-    """Return the ``verify/check_prose.py`` command line for a bundle.
-
-    ``--pr-author`` is included whenever the handle is known. CI always passes
-    it and the local command in ``AGENTS.md`` does not, so a green local run
-    proved nothing about the attribution gate (issue #2328, R2). Building the
-    command in one place is what keeps the two the same.
-    """
-    cmd = [
-        sys.executable,
-        os.path.join(root, "verify", "check_prose.py"),
-        "--root",
-        root,
-        "--body-file",
-        body_file,
-        "--files",
-        *files,
-    ]
-    if pr_author:
-        cmd += ["--pr-author", pr_author.lstrip("@")]
-    return cmd
+# The checker's command line is ``./qldpc submit``'s, so the two packaging
+# paths run it the same way (``--pr-author`` whenever the handle is known).
+check_prose_cmd = cli.prose_check_cmd
 
 
 def _run_check_prose(root, body_file, files, pr_author=None):
@@ -1105,6 +1044,7 @@ def promote(
     recipe=None,
     allow_implausible_distance=False,
     slug=None,
+    candidate_path=None,
 ):
     """Build one submission bundle and return its report.
 
@@ -1127,6 +1067,13 @@ def promote(
     rates implausible (past the nondegenerate Hamming bound, or far above the
     Gilbert-Varshamov reference); ``report["bounds"]`` carries the record. A
     claim past the quantum Singleton bound is refused whatever is passed.
+
+    ``candidate_path`` is the file ``candidate`` was read from. When a fresh
+    verdict ``coordination.py gate`` recorded beside it passes
+    ``coordination.reusable_refutation``, the gate runs with ``refute=False``
+    and that search is spliced back in, which can only clear ``passed``;
+    ``report["gate_reused"]`` names the record. A stale or mismatched record is
+    ignored, with the reason in ``report["gate_reuse_ignored"]``.
     """
     report = {
         "schema": REPORT_SCHEMA,
@@ -1144,6 +1091,7 @@ def promote(
         "frontier": None,
         "revision": None,
         "bounds": None,
+        "gate_reused": None,
     }
     blocked = report["blocked_by"]
 
@@ -1206,7 +1154,14 @@ def promote(
         return report
 
     # 1. the trusted gate, on the document that will be committed.
-    verdict = gate.validate_candidate(doc, seed=seed)
+    ref, reuse = coordination.reusable_refutation(candidate_path, candidate, doc) if candidate_path else (None, None)
+    if ref is not None:
+        verdict = coordination._with_refutation(gate.validate_candidate(doc, seed=seed, refute=False), ref)
+        report["gate_reused"] = reuse
+    else:
+        if reuse:
+            report["gate_reuse_ignored"] = reuse
+        verdict = gate.validate_candidate(doc, seed=seed)
     report["gates"]["validate_candidate"] = verdict
     if not verdict.get("passed"):
         blocked.append(
@@ -1270,17 +1225,11 @@ def promote(
             old_doc = None
     if old_doc is not None:
         report["revision"] = _revision_info(doc, old_doc, code_rel)
-        same = _same_code(doc, old_doc)
-        allowed = False
-        if same:
-            n_n, k_n, d_n, w_n = _code_axes(doc)
-            n_o, k_o, d_o, w_o = _code_axes(old_doc)
-            if n_n == n_o and k_n == k_o and w_n == w_o and d_n <= d_o:
-                allowed = True
-        if not allowed:
-            status = _compare_status(doc, old_doc)
+        same = cli._same_code_doc(doc, old_doc)
+        if not cli._may_overwrite(doc, old_doc):
+            status = cli._compare_status_doc(doc, old_doc)
             if not same:
-                suggested = _suggested_slug(slug, root)
+                suggested = cli._suggested_slug_doc(slug, os.path.join(root, "codes"))
                 blocked.append(
                     f"{code_rel} overwrites existing entry "
                     f"{os.path.basename(code_path)}; new version is "
@@ -1457,11 +1406,12 @@ def needs_human(doc, verdict, body_file, evidence=None, equivalence_record=None)
 
 
 def promote_all(plans, **kwargs):
-    """Promote each ``(candidate, evidence[, recipe])`` plan and return the reports."""
+    """Promote each ``(candidate, evidence[, recipe[, candidate_path]])`` plan and return the reports."""
     out = []
     for plan in plans:
         cand, ev, *rest = plan
-        out.append(promote(cand, ev, recipe=rest[0] if rest else None, **kwargs))
+        extra = {"candidate_path": rest[1]} if len(rest) > 1 and rest[1] else {}
+        out.append(promote(cand, ev, recipe=rest[0] if rest else None, **kwargs, **extra))
     return out
 
 
@@ -1514,6 +1464,9 @@ def main(argv=None):
     ap.add_argument("--json", default=None, metavar="FILE", help="write the reports here as well as to stdout")
     ap.add_argument("--script", default=None, metavar="FILE", help="write the branch/commit/push/PR commands here")
     args = ap.parse_args(argv)
+    # the per-user structural-pass memo the CLI and coordination.py gate use,
+    # so the gate here does not pay a cold pass over the board (issue #7740)
+    board_memo.apply_default()
 
     plans = []
     for path in args.plans:
