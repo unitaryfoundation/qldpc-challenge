@@ -1,5 +1,5 @@
 {
- "schema_version": "0.5",
+ "schema_version": "0.8",
  "name": "[[23,1,7]]",
  "code_type": "CSS",
  "n": 23,
@@ -120,7 +120,46 @@
      "ci95": [0.019654087, 0.022076659]
     }
    ]
-  },
+  }
+ },
+ "locality": {
+  "coordinates": [
+   [1.0, 1.0],
+   [3.0, 0.0],
+   [2.0, 5.0],
+   [1.0, 0.0],
+   [2.0, 0.0],
+   [0.0, 4.0],
+   [3.0, 5.0],
+   [0.0, 5.0],
+   [0.0, 0.0],
+   [0.0, 2.0],
+   [1.0, 2.0],
+   [1.0, 5.0],
+   [0.0, 3.0],
+   [3.0, 2.0],
+   [2.0, 3.0],
+   [2.0, 1.0],
+   [2.0, 4.0],
+   [1.0, 3.0],
+   [3.0, 1.0],
+   [3.0, 3.0],
+   [1.0, 4.0],
+   [3.0, 4.0],
+   [2.0, 2.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 4.0,
+  "contributed_by": {
+   "by": [
+    "@QuantumParadox",
+    "@MathysRennela"
+   ],
+   "date": "2026-12-01",
+   "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py), annealed against the 4.0 single-layer cap"
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [0, 1, 4, 5, 7, 8, 9]
@@ -167,42 +206,5 @@
     }
    }
   ]
- },
- "locality": {
-  "coordinates": [
-   [1.0, 1.0],
-   [3.0, 0.0],
-   [2.0, 5.0],
-   [1.0, 0.0],
-   [2.0, 0.0],
-   [0.0, 4.0],
-   [3.0, 5.0],
-   [0.0, 5.0],
-   [0.0, 0.0],
-   [0.0, 2.0],
-   [1.0, 2.0],
-   [1.0, 5.0],
-   [0.0, 3.0],
-   [3.0, 2.0],
-   [2.0, 3.0],
-   [2.0, 1.0],
-   [2.0, 4.0],
-   [1.0, 3.0],
-   [3.0, 1.0],
-   [3.0, 3.0],
-   [1.0, 4.0],
-   [3.0, 4.0],
-   [2.0, 2.0]
-  ],
-  "layers": 1,
-  "interaction_radius": 4.0,
-  "contributed_by": {
-   "by": [
-    "@QuantumParadox",
-    "@MathysRennela"
-   ],
-   "date": "2026-12-01",
-   "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py), annealed against the 4.0 single-layer cap"
-  }
  }
 }
