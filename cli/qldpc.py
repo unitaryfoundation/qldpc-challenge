@@ -6238,7 +6238,8 @@ def _warn_if_hooks_unset(root=_ROOT, stream=None):
 def cmd_preflight(args):
     """Run the cheap pre-submission checks and exit non-zero on the first failure.
 
-    The checks are: submission scope, ruff, family tag, board tests, prose.
+    The checks are: submission scope, codes format, ruff, family tag, board
+    tests, prose.
     """
     import subprocess as _sp
 
@@ -6302,6 +6303,13 @@ def cmd_preflight(args):
     run(
         "submission scope",
         ["uv", "run", "--frozen", "python", "verify/check_submission_scope.py", "--root", _ROOT, "--base", base],
+    )
+    # canonical JSON and <n>-<k>-<d> naming of changed codes/ entries, as
+    # pr-checks runs it: a hand-written indent-2 file passes every other
+    # local check and is refused only in CI.
+    run(
+        "codes format",
+        ["uv", "run", "--frozen", "python", "verify/check_codes_format.py", "--root", _ROOT, "--base", base],
     )
 
     # ruff on added Python files
@@ -6832,7 +6840,9 @@ def build_parser():
     )
     sb.set_defaults(func=cmd_submit_batch)
 
-    pf = sub.add_parser("preflight", help="run pre-submission checks (scope, ruff, family tag, board tests, prose)")
+    pf = sub.add_parser(
+        "preflight", help="run pre-submission checks (scope, codes format, ruff, family tag, board tests, prose)"
+    )
     pf.add_argument("--body-file", default="", help="PR body file to also run the prose check against")
     pf.add_argument("--base-ref", default="", help="base ref to diff against (default: upstream/main or origin/main)")
     pf.add_argument(

@@ -118,12 +118,13 @@ Both must exit 0. In a fork, add `upstream` first:
 - **d-only gain over an entry** (same n,k,w) needs `--peer-audit <file>` from `research/audits/leader_audit.py pair`.
 - **Dominated code** is refused, with no opt-in.
 - **Implausible distance** (past Singleton, Hamming, or 1.5x Gilbert-Varshamov) is refused; `--allow-implausible-distance` overrides all but Singleton. Re-measure first.
-- **CI refutes the distance** when its search beats the claim; the fix is a lower claim with the lighter witness, not a refile. Run `./qldpc gate` first; a claim that survives it can still fall in CI, which draws its own seed, but a claim no local search ever tested falls most often.
+- **CI refutes the distance** when its search beats the claim; the fix is a lower claim with the lighter witness, not a refile. Run `./qldpc gate` first, at more than one `--seed`: CI draws its own.
 - **Revision** (changing an existing slug's d) must fold the old note forward (>=70% of body lines) or reclassify into `fieldnotes/`.
-- **Family tag** must match `provenance.construction`. `verify/test_family_tag_consistency.py` checks the declared tag against the construction text, so a mismatch fails it.
+- **Family tag** must match `provenance.construction`; `verify/test_family_tag_consistency.py` fails a mismatch.
 - **One new code per PR.** No stray files under `research/` or directories under `repro/`.
 - **No `.dem` files or oversized `codes/` entries** — see `verify/check_added_blobs.py`.
 - **Code artifact is one file** `codes/<slug>.json`, never a directory.
+- **Hand-written `codes/` JSON** (indent 2, a misnamed file) fails `pr-checks`; `preflight` runs `verify/check_codes_format.py`, whose `--fix` rewrites it.
 - **The body must match the file.** A distance is `upper_bound` until a certificate says otherwise: do not call a witnessed bound certified.
 - **A deleted or renamed code** leaves `research/provenance/derived.json` stale; run `uv run python research/derive_provenance.py --top-up` and commit it in the same PR.
 - **A fieldnote you add** credits your own GitHub handle in its frontmatter `author:` line; CI passes `--pr-author` to the prose check.
