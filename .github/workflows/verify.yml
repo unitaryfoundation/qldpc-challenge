@@ -376,15 +376,13 @@ jobs:
       # run unchanged without it, so a failed build only costs the extra depth.
       # For code PRs the gate runs from the trusted tree, so the extension is
       # compiled from BASE-BRANCH source -- a PR cannot alter the C++ it is gated by.
-      - name: cache optional refutation accelerator (trusted tree)
-        if: github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true'
-        id: accel_trusted
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: trusted/verify/gf2_fast*.so
-          key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('trusted/.python-version', 'trusted/verify/gf2_fast.cpp', 'trusted/verify/setup_gf2_fast.py', 'trusted/Makefile') }}
+      # It is compiled on every run and never restored from the Actions cache:
+      # a PR's later runs restore its own cache scope first, and code a PR
+      # runs earlier in a job (the submitted tree's scripts and tests) can
+      # write entries there, so a cached extension could be one the PR built.
+      # The build takes seconds; the extension is native code the gate imports.
       - name: build optional refutation accelerator (trusted tree)
-        if: github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true' && steps.accel_trusted.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true'
         working-directory: trusted
         continue-on-error: true
         run: make fast
@@ -415,12 +413,11 @@ jobs:
         # (issue #9354). The cache key hashes those sources and has no
         # restore-keys, so a hit is the build of exactly what is checked out.
         run: touch verify/gf2_fast*.so
-      - name: cache Sisyphus Numba kernels (proposer-only; witnesses are re-validated by pinned Python)
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.cache/numba
-          key: numba-sisyphus-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('trusted/.python-version', 'trusted/uv.lock') }}
+      # Sisyphus's Numba kernels are compiled in this job and not restored
+      # from the Actions cache. Numba's cache index is pickled, so loading a
+      # cache runs code, and a PR's later runs restore its own cache scope,
+      # which code the PR runs earlier in a job can write. Compiling costs
+      # about 13 s per process.
       - name: reconcile derived provenance table (top-up, issue #4023)
         # research/provenance/derived.json lags the board between weekly
         # top-ups, and a code PR is never asked to update it. Reconcile it
