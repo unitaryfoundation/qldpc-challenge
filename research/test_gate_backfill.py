@@ -20,22 +20,6 @@ def _load(slug):
         return json.load(f)
 
 
-def _as_legacy(doc):
-    """Return ``doc`` with its gate claims in the legacy in-circuit form.
-
-    The #11597 migration moves every board entry's claims to the top-level
-    ``transversal_gates`` block, so a test of the legacy path builds its own
-    legacy entry instead of finding one on the board.
-    """
-    doc = copy.deepcopy(doc)
-    block = doc.pop("transversal_gates", None)
-    if block is not None:
-        for key in ("logicals", "gates"):
-            if key in block:
-                doc["circuit"][key] = block[key]
-    return doc
-
-
 def _strip_gates(doc):
     doc = copy.deepcopy(doc)
     doc.pop("transversal_gates", None)
@@ -125,7 +109,7 @@ def test_backfill_one_keeps_in_circuit_gate_claims_in_circuit(tmp_path):
     """An entry already carrying circuit.gates keeps new claims there (legacy path)."""
     root = tmp_path
     (root / "codes").mkdir()
-    doc = _as_legacy(_load("4-2-2"))  # its gate claims, in circuit.gates
+    doc = _load("4-2-2")  # its gate claims live in circuit.gates
     assert {g["gate"] for g in doc["circuit"]["gates"]} >= {"H", "S"}
     doc["circuit"]["gates"] = [g for g in doc["circuit"]["gates"] if g["gate"] != "S"]
     with open(root / "codes" / "4-2-2.json", "w", encoding="utf-8") as f:
@@ -308,7 +292,7 @@ def test_gate_location_prefers_the_top_level_block_and_respects_the_legacy_one()
     """New claims go top-level unless the entry already carries in-circuit claims."""
     no_gates = _strip_gates(_load("4-2-2"))  # circuitful, no in-circuit gate block
     assert gb._gate_location(no_gates) == "transversal_gates"
-    legacy = _as_legacy(_load("4-2-2"))  # its claims, in circuit.gates
+    legacy = _load("4-2-2")  # its claims live in circuit.gates
     assert "gates" in legacy["circuit"] and gb._gate_location(legacy) == "circuit"
     top = gb._build(no_gates, True, ["@x"], None, ("H", "S"), False)[0]
     assert gb._gate_location(top) == "transversal_gates"
