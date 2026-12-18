@@ -1,0 +1,152 @@
+{
+ "schema_version": "0.3",
+ "name": "[[176,90,4]] distinct-offset matched-permutation QC r=2 s=4 over C_22",
+ "code_type": "CSS",
+ "n": 176,
+ "k": 90,
+ "checks": {
+  "X": [
+   [14, 26, 56, 85, 108, 111, 139, 159],
+   [15, 27, 57, 86, 109, 112, 140, 160],
+   [16, 28, 58, 87, 88, 113, 141, 161],
+   [17, 29, 59, 66, 89, 114, 142, 162],
+   [18, 30, 60, 67, 90, 115, 143, 163],
+   [19, 31, 61, 68, 91, 116, 144, 164],
+   [20, 32, 62, 69, 92, 117, 145, 165],
+   [21, 33, 63, 70, 93, 118, 146, 166],
+   [0, 34, 64, 71, 94, 119, 147, 167],
+   [1, 35, 65, 72, 95, 120, 148, 168],
+   [2, 36, 44, 73, 96, 121, 149, 169],
+   [3, 37, 45, 74, 97, 122, 150, 170],
+   [4, 38, 46, 75, 98, 123, 151, 171],
+   [5, 39, 47, 76, 99, 124, 152, 172],
+   [6, 40, 48, 77, 100, 125, 153, 173],
+   [7, 41, 49, 78, 101, 126, 132, 174],
+   [8, 42, 50, 79, 102, 127, 133, 175],
+   [9, 43, 51, 80, 103, 128, 134, 154],
+   [10, 22, 52, 81, 104, 129, 135, 155],
+   [11, 23, 53, 82, 105, 130, 136, 156],
+   [12, 24, 54, 83, 106, 131, 137, 157],
+   [13, 25, 55, 84, 107, 110, 138, 158],
+   [11, 33, 64, 78, 108, 115, 137, 162],
+   [12, 34, 65, 79, 109, 116, 138, 163],
+   [13, 35, 44, 80, 88, 117, 139, 164],
+   [14, 36, 45, 81, 89, 118, 140, 165],
+   [15, 37, 46, 82, 90, 119, 141, 166],
+   [16, 38, 47, 83, 91, 120, 142, 167],
+   [17, 39, 48, 84, 92, 121, 143, 168],
+   [18, 40, 49, 85, 93, 122, 144, 169],
+   [19, 41, 50, 86, 94, 123, 145, 170],
+   [20, 42, 51, 87, 95, 124, 146, 171],
+   [21, 43, 52, 66, 96, 125, 147, 172],
+   [0, 22, 53, 67, 97, 126, 148, 173],
+   [1, 23, 54, 68, 98, 127, 149, 174],
+   [2, 24, 55, 69, 99, 128, 150, 175],
+   [3, 25, 56, 70, 100, 129, 151, 154],
+   [4, 26, 57, 71, 101, 130, 152, 155],
+   [5, 27, 58, 72, 102, 131, 153, 156],
+   [6, 28, 59, 73, 103, 110, 132, 157],
+   [7, 29, 60, 74, 104, 111, 133, 158],
+   [8, 30, 61, 75, 105, 112, 134, 159],
+   [9, 31, 62, 76, 106, 113, 135, 160],
+   [10, 32, 63, 77, 107, 114, 136, 161]
+  ],
+  "Z": [
+   [2, 43, 59, 83, 96, 128, 142, 157],
+   [3, 22, 60, 84, 97, 129, 143, 158],
+   [4, 23, 61, 85, 98, 130, 144, 159],
+   [5, 24, 62, 86, 99, 131, 145, 160],
+   [6, 25, 63, 87, 100, 110, 146, 161],
+   [7, 26, 64, 66, 101, 111, 147, 162],
+   [8, 27, 65, 67, 102, 112, 148, 163],
+   [9, 28, 44, 68, 103, 113, 149, 164],
+   [10, 29, 45, 69, 104, 114, 150, 165],
+   [11, 30, 46, 70, 105, 115, 151, 166],
+   [12, 31, 47, 71, 106, 116, 152, 167],
+   [13, 32, 48, 72, 107, 117, 153, 168],
+   [14, 33, 49, 73, 108, 118, 132, 169],
+   [15, 34, 50, 74, 109, 119, 133, 170],
+   [16, 35, 51, 75, 88, 120, 134, 171],
+   [17, 36, 52, 76, 89, 121, 135, 172],
+   [18, 37, 53, 77, 90, 122, 136, 173],
+   [19, 38, 54, 78, 91, 123, 137, 174],
+   [20, 39, 55, 79, 92, 124, 138, 175],
+   [21, 40, 56, 80, 93, 125, 139, 154],
+   [0, 41, 57, 81, 94, 126, 140, 155],
+   [1, 42, 58, 82, 95, 127, 141, 156],
+   [2, 39, 61, 80, 99, 121, 134, 164],
+   [3, 40, 62, 81, 100, 122, 135, 165],
+   [4, 41, 63, 82, 101, 123, 136, 166],
+   [5, 42, 64, 83, 102, 124, 137, 167],
+   [6, 43, 65, 84, 103, 125, 138, 168],
+   [7, 22, 44, 85, 104, 126, 139, 169],
+   [8, 23, 45, 86, 105, 127, 140, 170],
+   [9, 24, 46, 87, 106, 128, 141, 171],
+   [10, 25, 47, 66, 107, 129, 142, 172],
+   [11, 26, 48, 67, 108, 130, 143, 173],
+   [12, 27, 49, 68, 109, 131, 144, 174],
+   [13, 28, 50, 69, 88, 110, 145, 175],
+   [14, 29, 51, 70, 89, 111, 146, 154],
+   [15, 30, 52, 71, 90, 112, 147, 155],
+   [16, 31, 53, 72, 91, 113, 148, 156],
+   [17, 32, 54, 73, 92, 114, 149, 157],
+   [18, 33, 55, 74, 93, 115, 150, 158],
+   [19, 34, 56, 75, 94, 116, 151, 159],
+   [20, 35, 57, 76, 95, 117, 152, 160],
+   [21, 36, 58, 77, 96, 118, 153, 161],
+   [0, 37, 59, 78, 97, 119, 132, 162],
+   [1, 38, 60, 79, 98, 120, 133, 163]
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "X": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [36, 76, 117, 153],
+   "witness_provenance": {
+    "found_by": [
+     "@Ming-yuan-Liang"
+    ],
+    "date": "2026-12-18",
+    "found_at_samples": 20000,
+    "survived_samples": 20000,
+    "tool": "research/kit/surrogate.distance_rand_witness (gf2_fast)",
+    "seeds": [151401]
+   }
+  },
+  "Z": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [57, 135, 155, 160],
+   "witness_provenance": {
+    "found_by": [
+     "@Ming-yuan-Liang"
+    ],
+    "date": "2026-12-18",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [151402]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@Ming-yuan-Liang"
+  ],
+  "construction": "Distinct-offset matched-permutation quasi-cyclic CSS code over C_22: let R=F2[x]/(x^22-1); A (2x4) and B (2x4) are block matrices over R with monomial entries (exponents mod 22); H_X=[A|B], H_Z=[B^*|A^*] with ^* sending x^e to x^(-e). A=[[14, 4, 12, 19], [11, 11, 20, 12]], B=[[20, 1, 7, 5], [20, 5, 5, 8]] (B row 0 = [20, 1, 7, 5], B row 1 from B[1][k]=A[1][pi(k)]+B[0][pi(k)]-A[0][k] mod 22, pi=[1, 0, 3, 2] (cycle structure 2+2, no fixed points)). CSS commutation holds because the two off-diagonal block entries of H_X H_Z^T match term-by-term under pi. The 2s block offsets dA=[19, 7, 8, 15] (A[1][j]-A[0][j]) and dB=[0, 4, 20, 3] (B[1][k]-B[0][k]) are all distinct mod 22 and disjoint, with sum over each pi-cycle of dB equal to the sum of dA on the same cycle mod 22, so B0 is solvable cycle-by-cycle and no two columns of H_X or of H_Z coincide. n=2*4*22=176, max check weight 8, k=90.",
+  "references": [],
+  "date": "2026-12-19",
+  "notes": "Structured distinct-offset matched-permutation r=2 quasi-cyclic CSS family s=4, w=8, over C_22; the X witness is the lightest logical from a 20,000-trial fast screen (tool research/kit/surrogate.py with gf2_fast), and the Z side is from an 8,000-trial NumPy lightest_logical search. Fresh-seed 2,000,000-trial/side fast estimates at seeds [3, 4] read d=4 on both sides. Provenance: model deepseek-flash-2, harness ZCode CLI agent harness.",
+  "model": "deepseek-flash-2",
+  "harness": "ZCode CLI agent session (Lane AE); 20k fast screen + gate ladder + 2M fresh-seed estimates",
+  "origin": "submission",
+  "search_budget": {
+   "tool": "verify/validate_candidate.py gate deep ladder (gf2_fast RIS, 2,000,000 trials/side); 20,000-trial screen; 2,000,000-trial fresh-seed estimates at seeds 3 and 4",
+   "notes": "Lane AE structured distinct-offset matched-permutation quasi-cyclic CSS screen (C_22, s=4); the candidate passed a fresh-seed 2,000,000-trial/side gate ladder and refutation pass, and two 2,000,000-trial fresh-seed estimates at seeds 3 and 4 read 4 on both sides.",
+   "ris_trials_per_side": 2000000
+  }
+ },
+ "family": "other"
+}
