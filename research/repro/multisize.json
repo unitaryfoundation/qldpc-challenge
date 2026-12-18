@@ -3,9 +3,9 @@
  "counts": {
   "constructor_missing": 0,
   "lifted": 20,
-  "manifests": 159,
+  "manifests": 162,
   "no_lift_rule": 4,
-  "no_recipe": 135,
+  "no_recipe": 138,
   "sizes_passed": 142,
   "sizes_tried": 146
  },
@@ -9331,6 +9331,10 @@
    "status": "lifted",
    "tried": 7
   },
+  "308-180-4": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
+  },
   "308-4-30": {
    "constructor": "bb.build_bb",
    "own": {
@@ -11565,6 +11569,10 @@
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
   },
+  "432-240-4": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
+  },
   "432-290-4": {
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
@@ -11630,6 +11638,10 @@
    "status": "no_recipe"
   },
   "62-31-3-b": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
+  },
+  "64-32-3": {
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
   },
@@ -11702,7 +11714,7 @@
    "status": "no_recipe"
   }
  },
- "head": "949b3fd58210546c075983fec5c24001c4f8e362",
+ "head": "ed4948d03db465a914117e911577d0b71924213f",
  "issue": 4031,
  "lifts": {
   "bb.build_bb": "l +- 1, m +- 1, and each side halved or doubled, same monomials (reduced modulo the new torus)",
