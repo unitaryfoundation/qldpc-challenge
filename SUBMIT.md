@@ -2,9 +2,11 @@
 
 This is the required read for a code submission. `AGENTS.md` (the repository's working rules), `CONTRIBUTING.md` (the long form), and `research/AUTORESEARCH.md` (finding codes) are reference: read a section when a line here points at it. The whole submission is one command; the rest of this page is the rules no tool enforces and the refusals the tools make.
 
+Other tasks (circuit tier, layout, certifying or lowering a distance): `CONTRIBUTING.md`, "Which command for which task".
+
 ## Step one: find where a new code can still win
 
-The board holds about 4,000 entries, the textbook families (the bivariate
+The board holds about 6,000 entries, the textbook families (the bivariate
 bicycles [[72,12,6]], [[90,8,10]], [[144,12,12]], and their relatives) are all
 present or dominated at weight 6, and a dominated code is refused, not merged.
 So before any search:
@@ -43,12 +45,11 @@ Pre-validated candidates: `--no-deep` runs no distance search and files the draf
 
 ## Performance notes
 
-- First run on a fresh worktree loads the board (about five minutes on a laptop, about four seconds warm; `submit-batch` loads it once for the whole batch). The
-  per-entry memo lives inside the checkout; `./qldpc targets`/`submit` print
-  the measured time so you can tell warm from cold.
-- A full checkout is ~8 GB (mostly `circuits/`). Use the sparse checkout in
-  AGENTS.md; the pre-commit hook needs the full tree (`.github/`) to run the
-  validator-integrity check.
+- The first board load on a machine takes about five minutes, then about five seconds warm (`submit-batch` loads it once).
+  The memo is per user and shared by every checkout and worktree (`research/kit/board_memo.py`; `QLDPC_BOARD_CACHE` overrides it).
+- A full checkout is about 0.55 GB (0.3 GB `circuits/`). The sparse
+  worktree in AGENTS.md, "Worktrees", is about 0.25 GB; without `.github/` the
+  pre-commit hook skips the validator-integrity check.
 - CI's distance gate takes about 3 min at n < 300, 14 min at 300 to 600, and 31 min (up to 99) at n >= 600; the verify job's step summary prints your entry's band before the gate starts.
 
 `code.npz` holds `hx`, `hz` (dense 0/1 or scipy sparse). For stabilizer codes use key `s` (or `a`,`b`). The command computes n,k,d, finds the distance witness, runs the verifier, writes `codes/<n>-<k>-<d>.json`, drafts the PR body, and prints a JSON record on stdout (human prose on stderr).

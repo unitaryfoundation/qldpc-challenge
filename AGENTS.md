@@ -267,21 +267,22 @@ rules that would have stopped it:
 
 ## Worktrees
 
-A full checkout of this repository is about 8 GB, and 7.6 GB of it is
-`circuits/`. Worktrees share the object store but not the checkout, so every
+A full checkout of this repository is about 0.55 GB, and about 0.3 GB of it
+is `circuits/` (it was about 8 GB until the derived `.dem` files were deleted in #6924).
+Worktrees share the object store but not the checkout, so every
 `git worktree add` copies that tree, and a machine that makes one worktree per
-PR fills up (issue #6515). Make worktrees sparse, and remove them once the
-branch is pushed.
+PR still fills up (issue #6515). Make worktrees sparse, and remove them once
+the branch is pushed.
 
 Create one with cone-mode sparse checkout. It holds the top-level files and
 the directories a submission, a kit change, or a site change reads, about
-225 MB, and takes seconds:
+0.25 GB (most of it `codes/`), and takes seconds:
 
 ```
 git worktree add --no-checkout --detach <path> origin/main
 git -C <path> sparse-checkout set --cone codes notes fieldnotes repro certs research verify schema cli site receipts decode .agents
 git -C <path> checkout -b <branch> origin/main
-git -C <path> sparse-checkout add circuits/<slug>    # only for a circuit-tier PR, about 2 MB per entry
+git -C <path> sparse-checkout add circuits/<slug>    # only for a circuit-tier PR, at most about 3.5 MB per entry
 make -C <path> fast                                 # build the accelerator for <path>'s own Python
 ```
 
