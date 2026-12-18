@@ -945,6 +945,83 @@ def verdict_path(path):
     return base + VERDICT_SUFFIX
 
 
+def verifier_pin():
+    """Return the trusted verifier's pin: ``qldpc_verify.validator_closure_digest()``.
+
+    A digest of ``verify/validator_manifest.json``'s file map, the reviewed
+    list of every file the gate's behaviour depends on, so it moves whenever
+    the closure is re-pinned. The board memo keys on the same number.
+    """
+    vdir = os.path.join(_ROOT, "verify")
+    if vdir not in sys.path:
+        sys.path.insert(0, vdir)
+    import qldpc_verify
+
+    return qldpc_verify.validator_closure_digest()
+
+
+# What the refutation reads of a document (``heuristic_distance.estimate``:
+# the code type, n, the checks and the claimed distance). A packaging path
+# that rewrites provenance but leaves these alone asks the same question.
+REFUTATION_KEYS = ("code_type", "n", "k", "checks", "distance")
+
+
+def reusable_refutation(path, candidate, final=None):
+    """Return ``(refute, info)`` from a fresh verdict beside ``path``, or ``(None, why)``.
+
+    Lets ``./qldpc submit --no-deep`` and ``promote.py`` reuse the refutation
+    search ``coordination.py gate`` already ran, and nothing else (issue
+    #9071). The record at :func:`verdict_path` is used only when all of these
+    hold, and is otherwise ignored so the caller runs the search:
+
+    * its ``recorded.content_digest`` is ``content_digest(candidate)``, the
+      document read from ``path`` now;
+    * its ``recorded.verifier_pin`` is :func:`verifier_pin` and its
+      ``validator.source_sha256`` is :func:`validator_sha256`, so the same
+      pinned verifier produced it;
+    * it passed and is ``submittable``, and its ``gates.refute`` is a search
+      that ran (not the ``refute=False`` placeholder) and found nothing;
+    * ``final``, the document the caller will file, agrees with ``candidate``
+      on :data:`REFUTATION_KEYS`.
+
+    ``why`` is None when there is no record, else the reason it was refused.
+    The caller still runs the verifier's structural checks and the
+    board-dependent gates on ``final``; CI runs the full gate regardless.
+    """
+    out = verdict_path(os.fspath(path))
+    try:
+        with open(out, encoding="utf-8") as f:
+            rec = json.load(f)
+    except FileNotFoundError:
+        return None, None
+    except (OSError, ValueError) as e:
+        return None, f"{out}: unreadable ({e})"
+    if not isinstance(rec, dict):
+        return None, f"{out}: not a verdict record"
+    recorded = rec.get("recorded") or {}
+    digest = content_digest(candidate)
+    ref = _refutation(rec) or {}
+    problems = [
+        (recorded.get("content_digest") != digest, "recorded for different candidate content"),
+        (recorded.get("verifier_pin") != verifier_pin(), "recorded under a different verifier pin, or none"),
+        ((rec.get("validator") or {}).get("source_sha256") != validator_sha256(), "validator source changed"),
+        (rec.get("passed") is not True, "the gate did not pass it"),
+        (rec.get("submittable") is not True, "not submittable"),
+        (
+            ref.get("refuted") is not False or not str(ref.get("detail", "")).startswith("no lighter logical in "),
+            "no completed refutation search in it",
+        ),
+        (
+            final is not None and any(final.get(k) != candidate.get(k) for k in REFUTATION_KEYS),
+            "the document to file differs from the candidate in what the refutation reads",
+        ),
+    ]
+    why = [text for bad, text in problems if bad]
+    if why:
+        return None, f"{out}: " + "; ".join(why)
+    return ref, {"verdict": out, "digest": digest, "verifier_pin": recorded["verifier_pin"], "refute": ref}
+
+
 def seed_cache_from_record(cache, doc, record_path):
     """Feed a refutation recorded beside a candidate back into the cache.
 
@@ -1256,6 +1333,7 @@ def gate_and_record(
         "candidate": os.path.basename(path),
         "content_digest": content_digest(doc),
         "refutation_reused": bool(reused),
+        "verifier_pin": verifier_pin(),
         "run_id": run_id(),
         "recorded_at": datetime.now(timezone.utc).isoformat(),
     }

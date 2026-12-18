@@ -757,6 +757,43 @@ def test_a_spec_without_a_recipe_gives_an_honest_manifest(tmp_path, monkeypatch)
         assert "declared not reproducible" in f.read()
 
 
+def test_a_fresh_gate_verdict_beside_the_candidate_spares_the_refutation(tmp_path, monkeypatch):
+    """A verdict coordination.py gate kept for these bytes under this pin stands in for the search (issue #9071)."""
+    import coordination
+    from submit import save_submission
+
+    ran = {"refuted": False, "seed": 5, "detail": "no lighter logical in 8000 RIS trials (seed 5)"}
+    recorded = dict(_passing_verdict(None), validator={"source_sha256": coordination.validator_sha256(), "seed": 5})
+    recorded["gates"] = dict(recorded["gates"], refute=ran)
+    doc = _doc()
+    path = str(tmp_path / "72-12-6.json")
+    save_submission(doc, path)
+    coordination.gate_and_record(
+        path,
+        cache=coordination.VerdictCache(root=str(tmp_path / "cache")),
+        validator=lambda d, *, seed=None, refute=True: recorded,
+        deep=False,
+    )
+    calls = []
+
+    def gate(d, seed=None, refute=True):
+        calls.append(refute)
+        return _passing_verdict(d)
+
+    monkeypatch.setattr(P.gate, "validate_candidate", gate)
+    root = _farm(tmp_path)
+    rep = P.promote(doc, _evidence(), root=root, write=False, candidate_path=path)
+    assert rep["ok"], rep["blocked_by"]
+    assert calls == [False] and rep["gate_reused"]["verdict"] == coordination.verdict_path(path)
+    assert rep["gates"]["validate_candidate"]["gates"]["refute"] == ran
+    # an edited candidate no longer matches its record: the full gate runs
+    edited = json.loads(json.dumps(doc))
+    edited["distance"]["X"]["witness_provenance"] = {"note": "edited"}
+    rep = P.promote(edited, _evidence(), root=root, write=False, candidate_path=path)
+    assert calls[-1] is True and rep["gate_reused"] is None
+    assert "different candidate content" in rep["gate_reuse_ignored"]
+
+
 def test_without_a_recipe_no_manifest_is_written(tmp_path, monkeypatch):
     monkeypatch.setattr(P.gate, "validate_candidate", _passing_verdict)
     root = _farm(tmp_path)
