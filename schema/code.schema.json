@@ -785,7 +785,8 @@
           "items": {
             "type": "string"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "the human account(s) responsible for the code: GitHub @handles (the PR opener must be listed) and/or plain human names. Never a model, harness, or tool name; that goes in provenance.model / provenance.harness."
         },
         "origin": {
           "enum": [
@@ -823,12 +824,12 @@
               "maxItems": 8
             }
           ],
-          "description": "optional, self-reported: the AI model that produced the code, named to a specific version (e.g. 'Claude Opus 4.8', not a bare 'Claude'), or 'human'. Claimed, not verified -- there is no way to certify which model generated a result, but if one is named the verifier requires a version so the claim is reproducible. May also be a list when a code was produced by an ensemble of models rather than a single one; the site joins them for display."
+          "description": "self-reported: the exact AI model and version that produced the code/search (e.g. 'Claude Opus 4.8', not a bare 'Claude'), or 'human' only when a person produced the code. Required when a new entry is filed (the merge gate refuses an empty value); preserve a staged candidate's recorded model rather than retyping the promoter's model. Recognised spellings are canonicalized by verify/attribution.py so the board and by-model chart do not fragment. May also be a list when a code was produced by an ensemble of models; the site joins them for display. Claimed, not verified -- there is no way to certify which model generated a result, but if one is named the verifier requires a version so the claim is reproducible."
         },
         "harness": {
           "type": "string",
           "maxLength": 120,
-          "description": "optional, self-reported: the agent harness or tooling that ran the model (e.g. 'OpenCode agent harness'). Independent of provenance.model so a code's model attribution stays clean while still crediting the harness; claimed, not verified. Omit when no harness was involved or when the harness is already named inside provenance.model."
+          "description": "optional, self-reported: the agent harness or tooling that ran the model (e.g. 'OpenCode agent harness'). Independent of provenance.model so a code's model attribution stays clean while still crediting the harness; claimed, not verified. Omit when no harness was involved; known model suffixes such as '(Claude Code)' are moved here automatically."
         },
         "references": {
           "type": "array",

@@ -6,6 +6,12 @@ GitHub user opening the PR is listed among the @handle authors of every code
 they add or change. Literature baselines (no @handle authors) are exempt, and a
 maintainer submitting on someone's behalf just adds themselves as a co-author.
 
+It also checks attribution metadata that a change adds or rewrites: a
+provenance.model that names no version or is not in its canonical spelling is
+refused (with the canonical value in the message), and an author value that
+names a model or tool instead of a person/account is refused. Existing legacy
+spellings are left alone when an unrelated change does not touch them.
+
 Refutation binding (issue #611): a PR author who is NOT an author of a code may
 still tighten its distance claim, provided the change is exactly a refutation
 and nothing else. The alternative binding holds when every difference from the
@@ -113,10 +119,11 @@ import sys
 from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import attribution
 from qldpc_verify import is_stabilizer, sides
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HANDLE = re.compile(r"^@([A-Za-z0-9-]+)$")
+HANDLE = attribution.HANDLE
 
 
 def changed_codes(base, root=ROOT):
@@ -1058,6 +1065,37 @@ def evident_binding(base_doc, new_doc):
     return "refutation"
 
 
+def attribution_violation(doc, base_doc=None):
+    """Return an attribution metadata violation for a new/changed entry, or None.
+
+    Only fields that the change adds or rewrites are checked, so a legacy
+    entry's existing spelling does not block an unrelated author edit.  A new
+    submission is checked in full (base_doc is None).
+    """
+    prov = (doc or {}).get("provenance") or {}
+    base_prov = ((base_doc or {}).get("provenance") or {}) if isinstance(base_doc, dict) else {}
+    model = prov.get("model")
+    base_model = base_prov.get("model") if isinstance(base_prov, dict) else None
+    if model and model != base_model:
+        suggestion = attribution.model_suggestion(model)
+        if suggestion is not None:
+            return f"provenance.model {model!r} is not canonical; use {suggestion!r}"
+        if not attribution.model_versioned(model):
+            return (
+                f"provenance.model {model!r} names no version; give the exact model+version "
+                "(e.g. 'Claude Opus 4.8'), or 'human' only when a person produced the code"
+            )
+    old_authors = base_prov.get("authors") if isinstance(base_prov, dict) else []
+    old_authors = set(old_authors) if isinstance(old_authors, list) else set()
+    for author in prov.get("authors") or []:
+        if author in old_authors:
+            continue
+        why = attribution.author_problem(author, model)
+        if why:
+            return f"provenance.authors: {why}"
+    return None
+
+
 def main(argv):
     author = None
     if "--author" in argv:
@@ -1116,6 +1154,12 @@ def main(argv):
         except Exception as e:
             print(f"(could not parse {f}: {e}); skipping it")  # fail open
             continue
+        base_path = base_counterpart(f, doc, changes)
+        base_doc = load_base_doc(base, base_path, root) if base_path else None
+        attr_problem = attribution_violation(doc, base_doc)
+        if attr_problem:
+            violations.append((f, handles(doc), attr_problem))
+            continue
         hs = handles(doc)
         if not hs:
             # A new submission with no @handle binds to no account, so it
@@ -1136,8 +1180,6 @@ def main(argv):
                 continue
             print(f"ok    {f}: no @handle authors (baseline), exempt")
             continue
-        base_path = base_counterpart(f, doc, changes)
-        base_doc = load_base_doc(base, base_path, root) if base_path else None
         if author in hs:
             # Being listed binds -- but on a change to an existing code, the
             # author list itself may only be edited by an existing author.
@@ -1274,7 +1316,13 @@ def main(argv):
             "appended provenance.notes)."
         )
         for f, hs, extra in violations:
-            print(f"  {f}: authors {['@' + h for h in hs]} do not include @{author}" + (f"; {extra}" if extra else ""))
+            if isinstance(extra, str) and extra.startswith("provenance."):
+                print(f"  {f}: {extra}")
+            else:
+                print(
+                    f"  {f}: authors {['@' + h for h in hs]} do not include @{author}"
+                    + (f"; {extra}" if extra else "")
+                )
         print("If you are submitting on someone's behalf, add yourself as a co-author, or have them open the PR.")
         return 1
     return 1 if orphaned else 0

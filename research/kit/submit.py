@@ -27,7 +27,7 @@ The result is a dict you can write to ``codes/your-code.json`` and submit.
 
     from submit import make_submission, save_submission
     doc = make_submission(HX, HZ, name="...", construction="...",
-                          authors=["you"], tracks=["bivariate bicycle (periodic)"])
+                          authors=["@yourhandle"], model="Claude Opus 4.8")
     save_submission(doc, "codes/my-code.json")
     # then: uv run python verify/qldpc_verify.py codes/my-code.json
 """
@@ -50,6 +50,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _VERIFY = os.path.abspath(os.path.join(_HERE, "..", "..", "verify"))
 if _VERIFY not in sys.path:
     sys.path.insert(0, _VERIFY)
+import attribution  # noqa: E402
 import check_codes_format  # noqa: E402
 
 _SCHEMA_PATH = os.path.join(_HERE, "..", "..", "schema", "code.schema.json")
@@ -170,6 +171,7 @@ def make_submission(
     witnesses=None,
     witness=None,
     model=None,
+    harness=None,
 ):
     """Build a submission dict for the CSS code (HX, HZ).
 
@@ -242,11 +244,17 @@ def make_submission(
         to a version (``"Claude Opus 4.8"``): the verifier's
         ``model_version_specified`` refuses a name with no version, so a
         placeholder such as ``"unspecified"`` fails the gate. ``"human"``
-        only for a code a person produced; when the exact model is not
-        known, omit it (issue #7740). Empty/whitespace values are dropped.
-        ``save_submission`` refuses ``"human"`` on a candidate staged under
-        ``research/candidates/`` (``prescreen.model_attribution``, issue
-        #7554): a campaign or an agent produced it.
+        only for a code a person produced. Empty/whitespace values are
+        dropped. Recognised aliases and known harness suffixes are
+        canonicalised by :mod:`verify.attribution`; a suffix such as
+        ``(Claude Code)`` is recorded in ``harness`` when ``harness`` is not
+        given. A candidate staged under ``research/candidates/`` must carry
+        a model (``save_submission`` refuses a missing value or ``"human"``,
+        issues #451 and #7554).
+    harness : optional str
+        The agent harness or tooling that ran the model, written to
+        ``provenance.harness``. Kept separate from ``model`` so the board's
+        model attribution stays clean.
 
     Returns
     -------
@@ -338,17 +346,18 @@ def make_submission(
     if handles:
         doc["distance"]["X"]["witness_provenance"] = _provenance("X", seed)
         doc["distance"]["Z"]["witness_provenance"] = _provenance("Z", seed + 1)
-    if model is None:
-        pass
-    elif isinstance(model, (list, tuple)):
-        cleaned = [str(x).strip() for x in model]
-        cleaned = [x for x in cleaned if x]
-        if cleaned:
-            doc["provenance"]["model"] = cleaned
-    else:
-        s = str(model).strip()
-        if s:
-            doc["provenance"]["model"] = s
+    if model is not None:
+        canonical = attribution.canonical_model(model)
+        if canonical:
+            doc["provenance"]["model"] = canonical
+        hint = attribution.model_harness_hint(model)
+        chosen_harness = str(harness).strip() if harness is not None else ""
+        if chosen_harness:
+            doc["provenance"]["harness"] = chosen_harness
+        elif hint:
+            doc["provenance"]["harness"] = hint
+    elif harness is not None and str(harness).strip():
+        doc["provenance"]["harness"] = str(harness).strip()
     if family is None or family == "other":
         inferred = infer_family(construction)
         if inferred is not None:
@@ -392,6 +401,12 @@ def save_submission(doc, path, *, on_collision="error", preflight=True, spec=Non
     part, and a spec that is not a JSON object raises ``TypeError`` after
     that write.
 
+    Before writing, a present ``provenance.model`` is canonicalized and a
+    known harness suffix such as ``(Claude Code)`` is moved to
+    ``provenance.harness``; a candidate under ``research/candidates/`` must
+    carry a model (the model that ran the search) and may not claim ``human``
+    (issues #451, #7554).
+
     With ``preflight`` (the default) the document is first run through
     ``prescreen.preflight``, which is ``qldpc_verify.verify(doc,
     refute=False)``: the checks the gate makes before its random distance
@@ -428,6 +443,15 @@ def save_submission(doc, path, *, on_collision="error", preflight=True, spec=Non
         raise ValueError(f"{path} is a directory; a code submission must be a single file codes/<slug>.json")
     if not str(path).endswith(".json"):
         raise ValueError(f"{path} must end in .json; a code submission is a single file codes/<slug>.json")
+    prov = doc.get("provenance") if isinstance(doc, dict) else None
+    if isinstance(prov, dict) and prov.get("model"):
+        raw_model = prov["model"]
+        canonical = attribution.canonical_model(raw_model)
+        if canonical:
+            prov["model"] = canonical
+        hint = attribution.model_harness_hint(raw_model)
+        if hint and not str(prov.get("harness") or "").strip():
+            prov["harness"] = hint
     if on_collision == "error" and os.path.exists(path) and not holds_same_candidate(path, doc):
         raise CandidateCollision(
             f"{path} already holds a different candidate. Overwriting it would "

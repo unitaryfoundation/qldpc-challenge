@@ -62,6 +62,7 @@ import numpy as np
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, "..", "..", "verify"))
+import attribution  # noqa: E402
 import board_memo  # noqa: E402
 import frontier  # noqa: E402
 import qldpc_verify  # noqa: E402
@@ -344,39 +345,71 @@ def _family_contradictions(doc):
     ]
 
 
-# ``provenance.model`` is self-reported and the verifier cannot check it, so
-# it accepts "human" as the explicit non-model sentinel. That is right for a
-# code a person transcribed or built, and wrong for a candidate a campaign or
-# an agent staged under ``research/candidates/``: a script found that one, and
-# "human" credits a person with a machine's search (issue #7554). The
-# preflight refuses the sentinel on staged candidates only; the honest
-# alternatives are the model's versioned name or no field. The verifier is
-# not changed.
+# ``provenance.model`` is self-reported and the verifier cannot check which
+# model ran, but it can require the field when a submission is filed. For a
+# staged candidate under ``research/candidates/`` the kit records the model
+# that ran the search: leaving it out makes a later promoter guess (issue #451),
+# and "human" credits a person with a machine's search (issue #7554).  A
+# present model must also be canonical so aliases do not fragment the board's
+# model column or its by-model chart.
 MODEL_PLACEHOLDERS = frozenset({"human"})
 
 
-def model_attribution(doc):
-    """Return the preflight failure for a ``provenance.model`` of "human", or None.
+def _attribution_failure(check, detail):
+    return {"check": check, "detail": detail, "kind": "packaging"}
 
-    The field may be a string or a list (an ensemble); a member that is a
-    placeholder (``MODEL_PLACEHOLDERS``, case and surrounding space ignored)
-    fails. Filed as ``packaging``: the document is wrong, the code may be
-    fine, and ``KINDS`` names only the verifier's checks.
+
+def model_attribution(doc, *, staged=False):
+    """Return the preflight failure for a missing/placeholder/non-canonical model, or None.
+
+    On a candidate staged under ``research/candidates/`` the model that ran the
+    search is required: a campaign or an agent produced it, so leaving the
+    field out makes a later promoter guess (issue #451), and ``human`` credits
+    a person with a machine's search (issue #7554).  Outside the staging tree
+    ``human`` is allowed for a person's transcription, but a present model
+    must still have its canonical spelling so the board's model chart does
+    not fragment.
     """
-    model = (doc.get("provenance") or {}).get("model")
+    prov = (doc or {}).get("provenance") or {}
+    model = prov.get("model")
     names = model if isinstance(model, (list, tuple)) else [model]
-    bad = [m for m in names if isinstance(m, str) and m.strip().lower() in MODEL_PLACEHOLDERS]
-    if not bad:
+    names = [m for m in names if isinstance(m, str) and m.strip()]
+    if not names:
+        if staged:
+            return _attribution_failure(
+                "provenance_model_attribution",
+                "provenance.model is missing on a candidate staged under research/candidates/; "
+                "pass model=... to make_submission so the model that ran the search is recorded "
+                "(e.g. 'Claude Opus 4.8'), not guessed by a later promoter",
+            )
         return None
-    return {
-        "check": "provenance_model_attribution",
-        "detail": (
+    bad = [m for m in names if m.strip().lower() in MODEL_PLACEHOLDERS]
+    if bad and staged:
+        return _attribution_failure(
+            "provenance_model_attribution",
             f"provenance.model is {bad[0]!r} on a candidate staged under research/candidates/, "
-            "which a campaign or an agent produced; name the model that ran the search "
-            "(e.g. 'Claude Opus 4.8') or leave it out (issue #7554)"
-        ),
-        "kind": "packaging",
-    }
+            "which a campaign or an agent produced; name the model and version that ran the "
+            "search (e.g. 'Claude Opus 4.8'), not the 'human' sentinel",
+        )
+    if not bad:
+        suggestion = attribution.model_suggestion(model)
+        if suggestion is not None:
+            return _attribution_failure(
+                "provenance_model_attribution",
+                f"provenance.model {model!r} is not canonical; use {suggestion!r} "
+                "(the kit's submit.make_submission canonicalizes it for you)",
+            )
+    return None
+
+
+def author_attribution(doc):
+    """Return the preflight failure for an author that names a model/tool, or None."""
+    prov = (doc or {}).get("provenance") or {}
+    problems = attribution.authors_problems(prov.get("authors"), prov.get("model"))
+    if not problems:
+        return None
+    author, why = problems[0]
+    return _attribution_failure("provenance_author_attribution", why)
 
 
 def preflight(doc, report=None, *, staged=False):
@@ -400,10 +433,10 @@ def preflight(doc, report=None, *, staged=False):
     ``qldpc_verify.verify(doc, refute=False)`` result already in hand.
 
     With ``staged`` (a candidate under ``research/candidates/``, as
-    ``coordination.is_staged`` decides from its path) one more check is the
-    kit's own: ``model_attribution`` refuses ``provenance.model: "human"``
-    (issue #7554), which the verifier accepts because it cannot tell who ran
-    a search.
+    ``coordination.is_staged`` decides from its path) the kit's own attribution
+    checks apply: a staged candidate must record the model that ran the search
+    (not omit it and not write ``human``), every present model must be in its
+    canonical spelling, and no author may name a model or tool.
     """
     rep = qldpc_verify.verify(doc, refute=False) if report is None else report
     failed = [
@@ -412,9 +445,9 @@ def preflight(doc, report=None, *, staged=False):
         if not c["ok"] and c["check"] != "distance_not_refuted"
     ]
     failed = failed + _family_contradictions(doc)
-    attribution = model_attribution(doc) if staged else None
-    if attribution:
-        failed.append(attribution)
+    for failure in (model_attribution(doc, staged=staged), author_attribution(doc)):
+        if failure:
+            failed.append(failure)
     kinds = sorted({f["kind"] for f in failed})
     comp = rep.get("computed") or {}
     keep = ("code_type", "n", "k", "max_check_weight", "weight_class")

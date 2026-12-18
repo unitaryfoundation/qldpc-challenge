@@ -161,3 +161,51 @@ def test_reuse_inherits_the_drafts_model(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="build reached"):
         qldpc.main(_submit_argv(npz, out, "--reuse-witnesses", "--open-pr"))
     assert seen == ["Beam 1.0"]  # the draft's attribution, not a refusal
+
+
+def test_an_ordinary_submit_also_inherits_the_drafts_model(tmp_path, monkeypatch):
+    """A promoter filing a draft must not have to retype or accidentally replace its model."""
+    npz, out = _npz(tmp_path), str(tmp_path / "codes")
+    draft = {
+        "checks": {
+            "X": [[0, 1, 2, 3, 4, 5], [3, 4, 5, 6, 7, 8]],
+            "Z": [[0, 1], [1, 2], [3, 4], [4, 5], [6, 7], [7, 8]],
+        },
+        "provenance": {"model": "Claude Opus 4.8"},
+    }
+    seen = []
+    monkeypatch.setattr(qldpc, "load_checks", lambda _path: (None, None, None, draft))
+    monkeypatch.setattr(qldpc, "_reuse_accelerator_requirement", lambda _args: None)
+    monkeypatch.setattr(qldpc, "_accelerator_requirement", lambda _args: None)
+
+    def raise_at_build(_hx, _hz, args):
+        seen.append(args.model)
+        raise RuntimeError("build reached")
+
+    monkeypatch.setattr(qldpc, "build_submission", raise_at_build)
+    with pytest.raises(RuntimeError, match="build reached"):
+        qldpc.main(_submit_argv(npz, out, "--open-pr"))
+    assert seen == ["Claude Opus 4.8"]
+
+
+def test_model_aliases_are_canonicalized_and_a_harness_suffix_is_split(tmp_path, monkeypatch, capsys):
+    npz, out = _npz(tmp_path), str(tmp_path / "codes")
+    seen = {}
+
+    def raise_at_build(_hx, _hz, args):
+        seen.update(model=args.model, harness=args.harness)
+        raise RuntimeError("build reached")
+
+    monkeypatch.setattr(qldpc, "build_submission", raise_at_build)
+    with pytest.raises(RuntimeError, match="build reached"):
+        qldpc.main(_submit_argv(npz, out, "--dry-run", "--model", "Claude Fable 5.2 (Claude Code)"))
+    assert seen == {"model": "Claude Fable 5.2", "harness": "Claude Code"}
+    err = capsys.readouterr().err
+    assert "canonicalized --model" in err and "recorded --harness" in err
+
+
+def test_placeholder_model_words_are_refused(tmp_path, capsys):
+    npz, out = _npz(tmp_path), str(tmp_path / "codes")
+    rc = qldpc.main(_submit_argv(npz, out, "--dry-run", "--model", "none"))
+    record, _ = _record(capsys)
+    assert rc == 2 and "not a model claim" in record["error"]["message"]

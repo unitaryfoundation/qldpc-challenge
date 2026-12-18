@@ -674,15 +674,45 @@ def test_a_staged_candidate_may_not_credit_a_human_model(tmp_path, monkeypatch, 
     assert ("provenance_model_attribution", "packaging") in [(x["check"], x["kind"]) for x in rep["failed"]]
 
 
-@pytest.mark.parametrize("model", [None, "Claude Opus 4.8"])
-def test_a_named_or_absent_model_is_staged(tmp_path, monkeypatch, model):
+def test_a_staged_candidate_without_a_model_is_refused(tmp_path, monkeypatch):
     import coordination
 
     monkeypatch.setattr(coordination, "CANDIDATES", str(tmp_path))
     doc = candidate()
-    if model is not None:
-        doc["provenance"]["model"] = model
-    assert save_submission(doc, str(tmp_path / "4-2-2.json")) == []
+    path = tmp_path / "4-2-2.json"
+    with pytest.raises(PreflightFailure) as info:
+        save_submission(doc, str(path))
+    assert not path.exists()
+    with open(info.value.kept[1], encoding="utf-8") as f:
+        rep = json.load(f)
+    assert ("provenance_model_attribution", "packaging") in [(x["check"], x["kind"]) for x in rep["failed"]]
+    assert "pass model=..." in rep["failed"][-1]["detail"]
+
+
+def test_a_named_model_is_staged_and_canonicalized(tmp_path, monkeypatch):
+    import coordination
+
+    monkeypatch.setattr(coordination, "CANDIDATES", str(tmp_path))
+    doc = candidate()
+    doc["provenance"]["model"] = "Mimo-V2.6-Flash"
+    save_submission(doc, str(tmp_path / "4-2-2.json"))
+    saved = json.load(open(tmp_path / "4-2-2.json"))
+    assert saved["provenance"]["model"] == "MiMo-V2.6-Flash"
+
+
+def test_a_staged_candidate_may_not_put_a_model_in_authors(tmp_path, monkeypatch):
+    import coordination
+
+    monkeypatch.setattr(coordination, "CANDIDATES", str(tmp_path))
+    doc = candidate()
+    doc["provenance"]["model"] = "Claude Opus 4.8"
+    doc["provenance"]["authors"] = ["@tester", "Claude Opus 4.8"]
+    path = tmp_path / "4-2-2.json"
+    with pytest.raises(PreflightFailure) as info:
+        save_submission(doc, str(path))
+    with open(info.value.kept[1], encoding="utf-8") as f:
+        rep = json.load(f)
+    assert ("provenance_author_attribution", "packaging") in [(x["check"], x["kind"]) for x in rep["failed"]]
 
 
 def test_a_human_model_is_accepted_outside_the_staging_tree(tmp_path):

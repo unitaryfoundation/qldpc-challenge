@@ -282,6 +282,22 @@ def test_preflight_passes_a_packaged_code():
     assert P.describe_preflight(r) == "the verifier's structural checks all pass"
 
 
+def test_preflight_refuses_a_noncanonical_model_spelling():
+    doc = _packaged(STEANE, STEANE)
+    doc["provenance"]["model"] = "Mimo-V2.6-Flash"
+    r = P.preflight(doc)
+    assert [(f["check"], f["kind"]) for f in r["failed"]] == [("provenance_model_attribution", "packaging")]
+    assert "not canonical" in r["failed"][0]["detail"] and "MiMo-V2.6-Flash" in r["failed"][0]["detail"]
+
+
+def test_preflight_refuses_a_model_or_tool_name_in_authors():
+    doc = _packaged(STEANE, STEANE)
+    doc["provenance"]["authors"] = ["@tester", "Claude Opus 5"]
+    r = P.preflight(doc)
+    assert [(f["check"], f["kind"]) for f in r["failed"]] == [("provenance_author_attribution", "packaging")]
+    assert "--model" in r["failed"][0]["detail"]
+
+
 def test_preflight_refuses_a_direct_sum_in_the_verifiers_words():
     r = P.preflight(_direct_sum_doc())
     assert [f["check"] for f in r["failed"]] == ["tanner_connected", "stabilizer_group_connected"]

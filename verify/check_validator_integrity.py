@@ -96,6 +96,7 @@ TRUSTED = (
     "research/kit/erasure.py",
     "research/kit/qedist.py",
     # CI and autoresearch entrypoints plus their in-tree Python dependencies.
+    "verify/attribution.py",
     "verify/board_frontier_audit.py",
     "verify/build_receipt.py",
     "verify/check_authorship.py",

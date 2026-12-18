@@ -580,6 +580,14 @@ def test_model_disagreement_between_note_and_provenance_is_refused():
     assert any("disagree" in b for b in rep["blocked_by"])
 
 
+def test_promoting_keeps_the_candidates_model_and_accepts_its_alias():
+    doc = _doc()
+    doc["provenance"]["model"] = "Mimo-V2.6-Flash"
+    facts = P.ladder_facts(SETTLED, 6)
+    out = P.build_doc(doc, _evidence(tools={"model": "MiMo-V2.6-Flash"}), facts, authors=["@tester"])
+    assert out["provenance"]["model"] == "MiMo-V2.6-Flash"
+
+
 def test_script_skips_bundles_that_are_not_ready():
     ready = {
         "ok": True,

@@ -16,6 +16,7 @@ BUDGET_WORDS = 1500
 SECTIONS = (
     "## Step one",
     "## Happy path",
+    "## Attribution",
     "## Bulk submission",
     "## Before pushing",
     "## Common failure modes",

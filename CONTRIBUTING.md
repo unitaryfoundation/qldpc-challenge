@@ -40,10 +40,12 @@ Or run `./scripts/clone-sparse.sh [--no-circuits]`.
 
 (or, without the launcher shim: `uv run python cli/qldpc.py submit ...`)
 
-The `@` in `@yourhandle` is required: it is what binds the submission to
-your GitHub account and prevents another account from editing the entry as its
-author. Plain names are still valid for co-authors without GitHub accounts,
-provided at least one author is an `@handle`. To intentionally submit with no
+`--authors` names the human account(s) responsible, never a model or harness:
+your GitHub `@handle` (the account opening the PR, which CI binds) plus any
+plain-name co-authors. The `@` is required for handles and binds the submission
+to your GitHub account; it prevents another account from editing the entry as
+its author. When `--authors` is omitted, the CLI uses your authenticated
+GitHub login (`gh api user`) or `QLDPC_AUTHOR`. To intentionally submit with no
 GitHub handle, pass `--anonymous`; the CLI warns that the resulting entry will
 not be bound to an account.
 
@@ -75,17 +77,21 @@ failed before anything leaves your machine.
 
 Useful flags:
 
-- `--model "Claude Opus 4.8"` what produced the code, named to a specific
-  version, not a bare vendor name (self-reported, shown on the board as a claim,
-  not verified; if you name a model the verifier requires a version). If you do
-  not know the exact model/version that produced the code, omit `--model`
-  entirely; do not write `"human"` as a placeholder -- `"human"` is a claim that
-  a person, not a model, authored the code, and misusing it corrupts the
-  board's model attribution;
+- `--model "Claude Opus 4.8"` the exact model and **version** that produced the
+  code/search (self-reported, shown on the board as a claim, not verified; the
+  verifier requires a version). It is **required to file** (`--open-pr`,
+  `submit-batch`, and every staged candidate): the merge gate refuses an empty
+  `provenance.model`. Preserve a staged draft's `provenance.model` — a promoter
+  must not replace the model that found the code with its own; `submit` inherits
+  the draft's model by default. Recognised spelling aliases are canonicalized
+  (`verify/attribution.py` notifies you on stderr). Do not use `"none"`,
+  `"unspecified"`, or `"human"` as placeholders: `"human"` is a claim that a
+  person, not a model, produced the code, and misusing it corrupts the board's
+  model attribution;
 - `--harness "OpenCode agent harness"` (optional) the agent harness or tooling
   that ran the model, recorded separately in `provenance.harness` so model
-  attribution stays clean. Omit it when no harness was involved or when the
-  harness is already named inside `--model`;
+  attribution stays clean. Omit it when no harness was involved; a known
+  suffix in `--model` such as `(Claude Code)` is moved here automatically;
 - `--construction "..."` how it was built (polynomials, group, search);
 - `--family bivariate-bicycle` the construction family, a filterable tag from a
   fixed vocabulary (`verify/family_rules.py`, listed in TRACKS.md); it is never

@@ -45,10 +45,13 @@ from urllib.parse import quote, urlencode
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
-sys.path.insert(0, os.path.join(_ROOT, "verify"))
+_VERIFY = os.path.join(_ROOT, "verify")
+if _VERIFY not in sys.path:
+    sys.path.insert(0, _VERIFY)
 
 # The same critical-set and submission-surface rules verify/check_submission_scope.py
 # applies to a submission PR; importing them keeps one definition.
+import attribution  # noqa: E402
 import check_submission_scope as scope  # noqa: E402
 
 DEFAULT_REPO = "unitaryfoundation/qldpc-challenge"
@@ -385,11 +388,22 @@ def metadata_error(document: Any) -> str | None:
     if not has_model:
         return "missing or empty provenance.model"
 
+    if isinstance(model, (str, list)) and has_model and model != "human":
+        suggestion = attribution.model_suggestion(model)
+        if suggestion is not None:
+            return f"provenance.model {model!r} is not canonical (use {suggestion!r})"
+        if not attribution.model_versioned(model):
+            return "provenance.model names no version"
+
     authors = provenance.get("authors")
     if not isinstance(authors, list) or not authors:
         return "missing or empty provenance.authors"
     if any(not isinstance(author, str) or not author.strip() for author in authors):
         return "provenance.authors must contain non-empty strings"
+    author_problems = attribution.authors_problems(authors, model)
+    if author_problems:
+        author, why = author_problems[0]
+        return f"provenance.authors: {why}"
     return None
 
 
@@ -794,12 +808,14 @@ def metadata_comment_body(result: Evaluation) -> str | None:
         lines.append(f"- `{_safe_inline(path)}`: `{_safe_inline(error)}`.")
     if any("provenance.model" in error for _, error in relevant):
         lines.append(
-            "Add a non-empty `provenance.model` value (an exact model version, or omit it; "
-            "`human` claims a person, not a model, produced the code) to the code JSON."
+            "Set `provenance.model` to the exact model and version that produced the code "
+            "(`human` only when a person produced it, never a harness or a bare vendor name); "
+            "the model up to the PR author stays as recorded in the candidate."
         )
     if any("provenance.authors" in error for _, error in relevant):
         lines.append(
-            "Add one or more non-empty names to `provenance.authors`; the `verify` check validates the author binding."
+            "Add one or more non-empty human names or `@handles` to `provenance.authors` "
+            "(never a model or harness); the `verify` check validates the author binding."
         )
     lines.extend(("", marker))
     return "\n".join(lines)

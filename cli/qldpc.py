@@ -27,7 +27,7 @@ before anything leaves your machine.
 Usage:
   uv run python cli/qldpc.py submit mycode.npz --authors @me
   uv run python cli/qldpc.py submit mycode.npz --authors @me "Jane Roe" \
-      --construction "bivariate bicycle (x^3+y+y^2, ...)" --model "Opus 4.8"
+      --construction "bivariate bicycle (x^3+y+y^2, ...)" --model "Claude Opus 4.8"
   ./qldpc submit mycode.npz --authors @me        # via the launcher shim
   ./qldpc submit mycode.npz --authors @me --no-circuit   # code tier only
 

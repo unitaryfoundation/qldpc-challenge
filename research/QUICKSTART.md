@@ -131,13 +131,19 @@ HX, HZ = build_bb(**spec["params"])
 d = distance_rand(HX, HZ, trials=600)        # an upper bound, never a proof
 doc = make_submission(HX, HZ, name=f"[[72,12,{d}]] my BB code",
                       construction="Bivariate bicycle on Z_6 x Z_6.",
-                      authors=["your-handle"], family="bivariate-bicycle",
-                      confidence="upper_bound")  # model="<name>" when a model
-                                                  # produced the code; never "human" for one
+                      authors=["@yourhandle"], model="Claude Opus 4.8",
+                      family="bivariate-bicycle", confidence="upper_bound")
 path = unique_path(f"{staging_dir()}/72-12-6.json", doc)   # research/candidates/<run_id>/...
 save_submission(doc, path, spec=spec)        # a second [[72,12,6]] gets its own name;
 print(path)                                  # the recipe is kept beside the candidate
 ```
+
+Use your own canonical `@handle` (the human account responsible) and the exact
+model and version that produced the code (`model=`; never put a model or tool
+in `authors`, and never use `"human"` for a machine's search); a staged
+candidate without `model` is refused with the field named. Known model aliases
+and a trailing harness suffix such as `(Claude Code)` are canonicalized and
+moved to `provenance.harness` automatically.
 
 ```bash
 uv run --extra research python research/kit/coordination.py gate <the path it printed>
