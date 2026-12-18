@@ -12,27 +12,23 @@ shipped a solver's verdict and a sentence.
     solver     a solver said UNSAT or optimal. No artifact a third party can
                check without re-running our encoding.
     proof_log  a machine-checkable refutation artifact accompanies the run.
-    formal     a machine-checked proof of the distance statement, with the
-               reduction verified too.
 
-The distinction between the last two is the load-bearing one and is easy to
-blur. A DRAT proof establishes that the CNF we handed the solver is
-unsatisfiable; it says nothing about whether that CNF asks the distance
-question. #2273 is exactly that failure: the CNF was fine and it asked the
-wrong thing, because the pairing set spanned the wrong space. Only `formal`
-closes that, because the reduction is part of what is proved.
+`proof_log` is easy to over-read. A DRAT proof establishes that the CNF we
+handed the solver is unsatisfiable; it says nothing about whether that CNF
+asks the distance question. #2273 is exactly that failure: the CNF was fine
+and it asked the wrong thing, because the pairing set spanned the wrong space.
 
 So this checker enforces the one rule that keeps the tier honest: a
 certificate may not claim a level it carries no evidence for. Claiming
-`proof_log` or `formal` requires an artifact that exists and a checker that
-produced it.
+`proof_log` requires an artifact that exists, or the recipe that re-derives
+it, and a checker that produced it.
 
-`formal` is deprecated. CI clones the repository a formal certificate names
-and runs its `build` command, so the level makes a certs/ PR decide what
-third-party code runs on the project's runners. It stays valid so the
-certificates that hold it keep their standing, and it will be removed once
-they are re-certified in-house (issue #2996). A new formal proof is attached
-as `formal_reference` instead (below).
+There was a third level, `formal`, for a machine-checked proof of the
+distance statement. CI cloned the repository such a certificate named and
+ran its `build` command, so the level let a certs/ PR decide what
+third-party code ran on the project's runners. Its certificates were
+re-certified in-house and the level was removed (issue #2996); an external
+proof is attached as `formal_reference` instead (below).
 
 `formal_reference` is a top-level, optional pointer to an external formal
 proof (Lean, Coq, ...) of the certificate's statement: a github.com
@@ -76,7 +72,7 @@ ROOT = os.path.dirname(HERE)
 # tree it reads (codes/, certs/, evidence artifacts). That keeps a PR's copy of
 # the schema from weakening the checker that judges its certificates.
 SCHEMA = os.path.join(os.path.dirname(HERE), "schema", "cert.schema.json")
-LEVELS = ("solver", "proof_log", "formal")
+LEVELS = ("solver", "proof_log")
 
 
 def load_schema():
@@ -107,10 +103,6 @@ def _inside_tree(art):
     return os.path.isfile(full)
 
 
-# The list of repositories whose builds a formal certificate's recipe may
-# run in CI; it travels with this checker, never with the data tree.
-import formal_repos  # noqa: E402
-
 # checks_sha256 lives with the verifier (qldpc_verify), which binds a
 # certificate's lower bounds to an entry with it (issue #6812); re-exported
 # here for the site and the tests that import it from this module.
@@ -122,7 +114,7 @@ def codes_dir_problem(root=None):
 
     Every rule below that names codes/<slug>.json reads the entry from the
     tree the checker runs in. A cone-mode sparse worktree that holds certs/
-    but not codes/ would report each partial or formal certificate as not on
+    but not codes/ would report each partial certificate as not on
     the board, which is the wrong diagnosis: the board is there and the
     checkout is not. Say so once instead of once per certificate, and refuse
     to run; the recipe in AGENTS.md under "Worktrees" keeps codes/ in the
@@ -168,12 +160,11 @@ def evidence_problems(slug, cert):
         return out
     # A stronger level needs evidence a third party can act on. That can be
     # a file in the tree, or it can be the instance plus the recipe that
-    # re-derives the check, which is what the proof tiers actually ship: a
-    # refutation of a formula regenerated from the entry, and a theorem in
-    # a development. A committed blob nobody opens is not better evidence
-    # than a command anyone can run, and for these proofs it is 95.8 MB of
-    # it, so the rule is "point at something checkable", not "attach a
-    # file".
+    # re-derives the check, which is what proof_log actually ships: a
+    # refutation of a formula regenerated from the entry. A committed blob
+    # nobody opens is not better evidence than a command anyone can run,
+    # and for these proofs it is 95.8 MB of it, so the rule is "point at
+    # something checkable", not "attach a file".
     art = v.get("artifact")
     replay = v.get("replay")
     if art and not _inside_tree(art):
@@ -193,37 +184,6 @@ def evidence_problems(slug, cert):
             "not the one that was refuted proves nothing about this "
             "entry"
         )
-    if level == "formal":
-        # Deprecated (see the module docstring): still validated so the
-        # certificates that hold it stay valid until they are re-certified
-        # in-house; a new external proof goes in formal_reference instead.
-        # The binding is checked, not just present. The theorem is about a
-        # matrix pair inside the development; the hash says it is this
-        # entry's pair, and a stale or copied hash is the #2273-shaped bug
-        # this tier can still have.
-        want = v.get("checks_sha256")
-        doc = _code_doc(slug)
-        if doc is None:
-            out.append(
-                f"{slug}: level 'formal' but codes/{slug}.json is not "
-                "on the board, so there is nothing for the proof to "
-                "be about"
-            )
-        elif want != checks_sha256(doc):
-            out.append(
-                f"{slug}: level 'formal' checks_sha256 does not match "
-                f"codes/{slug}.json (recorded {str(want)[:16]}, the "
-                f"entry hashes to {checks_sha256(doc)[:16]}); the "
-                "theorem is bound to some other matrix pair"
-            )
-        # The recipe is run, not just read: replay_formal.py clones the
-        # recorded repository and runs `build` through a shell. Which
-        # repositories those may be is decided in verify/formal_repos.py, so
-        # a certificate alone cannot point CI at a repository of its own.
-        if isinstance(replay, dict) and replay.get("repo"):
-            admitted = formal_repos.problem(replay["repo"])
-            if admitted:
-                out.append(f"{slug}: level 'formal' replays a repository that is not admitted: {admitted}")
     return out
 
 
@@ -232,16 +192,38 @@ FORMAL_REFERENCE_KEYS = FORMAL_REFERENCE_REQUIRED + ("axioms", "build", "note")
 FORMAL_REFERENCE_COMMIT = re.compile(r"[0-9a-f]{40}")
 # github.com owner and repository names: the owner is ASCII letters, digits
 # and single hyphens; the repository is letters, digits, '.', '_' and '-',
-# and never '.' or '..' (the key is lower-case, see formal_repos.repo_key).
+# and never '.' or '..' (the key is lower-case, see _repo_key).
 _GH_OWNER = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,38})")
 _GH_REPO = re.compile(r"[a-z0-9._-]{1,100}")
+_SSH_USER = re.compile(r"^(?:ssh://)?git@github\.com[:/]")
+_SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*://")
+
+
+def _repo_key(repo):
+    """Return the lower-case github.com `owner/repo` a recorded repo names, or None.
+
+    Accepts `github.com/o/r`, `https://github.com/o/r`, `https://github.com/o/r.git/`
+    and `git@github.com:o/r`. Anything that does not name a github.com
+    repository (another host, a `file://` URL, a bare path) has no key.
+    """
+    s = str(repo or "").strip().lower().rstrip("/")
+    s = _SSH_USER.sub("github.com/", s)
+    s = _SCHEME.sub("", s)
+    host, sep, path = s.partition("/")
+    if not sep or host != "github.com":
+        return None
+    path = path.rstrip("/").removesuffix(".git")
+    parts = path.split("/")
+    if len(parts) != 2 or not all(parts):
+        return None
+    return path
 
 
 def formal_reference_repo(repo):
     """Return the github.com `owner/repo` a formal_reference names, or None.
 
     Accepts `owner/repo`, `github.com/owner/repo` and `https://github.com/owner/repo`
-    (a trailing `.git` or `/` is dropped), through formal_repos.repo_key, then
+    (a trailing `.git` or `/` is dropped), through _repo_key, then
     holds the result to GitHub's own name rules, so the value is safe to put
     in a link. Anything else, another host included, has no key.
     """
@@ -250,7 +232,7 @@ def formal_reference_repo(repo):
     s = repo.strip()
     if "://" not in s and not s.lower().startswith(("github.com/", "git@")):
         s = "github.com/" + s
-    key = formal_repos.repo_key(s)
+    key = _repo_key(s)
     if key is None:
         return None
     owner, _, name = key.partition("/")
@@ -435,7 +417,7 @@ def main(argv):
     ap.add_argument(
         "--checks-sha256",
         metavar="SLUG",
-        help="print the binding hash of codes/<SLUG>.json for a formal certificate and exit",
+        help="print the binding hash of codes/<SLUG>.json for a certificate and exit",
     )
     ap.add_argument(
         "--root",

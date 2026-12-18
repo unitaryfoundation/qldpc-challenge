@@ -11,12 +11,9 @@ code they execute is whatever merged. This file pins two properties (issue
 """
 
 import ast
-import json
 import os
 import re
-import subprocess
 import sys
-import textwrap
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
@@ -118,22 +115,6 @@ def _run_text(step, comments=False):
     return "\n".join(out)
 
 
-def test_formal_replay_keeps_issues_write_out_of_the_pr_job():
-    text = _read("formal-replay.yml")
-    assert _permissions(text, 0) == {"contents": "read"}
-    replay = _job(text, "replay")
-    assert "issues: write" not in replay
-    assert "GH_TOKEN" not in replay
-    report = _job(text, "report")
-    perms = _permissions(report, 4)
-    assert perms == {"contents": "read", "issues": "write"}
-    assert "needs: replay" in report
-    assert "github.event_name != 'pull_request'" in report
-    # The scheduled-job guard test also reads this exact clause.
-    guard = "github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'"
-    assert guard in report
-    assert "ref: main" not in replay and "actions/checkout" not in report
-
 
 def test_site_scopes_contents_write_and_pages_oidc_to_their_jobs():
     text = _read("site.yml")
@@ -182,10 +163,8 @@ def test_privileged_scripts_are_pinned_critical_and_code_owned():
         "research/kit/qedist.py",
         "verify/check_certs.py",
         "verify/check_size_budget.py",
-        "verify/formal_repos.py",
         "verify/ler_replicate.py",
         "verify/ler_tracking_issue.py",
-        "verify/replay_formal.py",
         "verify/sat_certify.py",
     }
     with open(os.path.join(_ROOT, ".github", "CODEOWNERS"), encoding="utf-8") as fh:
@@ -257,68 +236,3 @@ def test_every_kit_module_a_pinned_script_imports_is_pinned():
         for mod in _kit_imports(rel):
             assert mod in pinned, f"{rel} imports {mod}, which is not pinned"
             todo.append(mod)
-
-
-def _report_program():
-    """Return the Python the report job of formal-replay.yml runs, as written."""
-    report = _read("formal-replay.yml").split("\n  report:\n", 1)[1]
-    marker = "python3 - <<'EOF'\n"
-    assert report.count(marker) == 1, "the report job no longer runs one Python heredoc"
-    start = report.index(marker) + len(marker)
-    # YAML strips the block's indentation before the shell sees the heredoc
-    return textwrap.dedent(report[start : report.index("\n          EOF\n", start)])
-
-
-def test_formal_replay_report_prints_certificate_fields_as_literal_text(tmp_path):
-    """Hold that the report job prints a certificate's fields as literal text.
-
-    The report job holds issues: write and posts one table row per formal
-    certificate to the tracking issue. A certificate is data under certs/,
-    and nothing constrains its commit, theorem, toolchain or mathlib strings,
-    so a field could otherwise render as markup, a mention or a link. Run the
-    job's own Python on results whose every field tries to, and hold that
-    each field is printed inside a code span, where GitHub renders none of
-    those.
-    """
-    hostile = {
-        "slug": "72-12-6",
-        "status": "build_failed",
-        "detail": "exited 3 <img src=x onerror=alert(1)> @unitaryfoundation | ok",
-        "seconds": 1.5,
-        "repo": "https://attacker.example/a](https://attacker.example/b) @everyone",
-        "commit": "@all `x` |y",
-        "theorem": "T`](https://attacker.example) <b>",
-        "toolchain": "leanprover/lean4:v4.35.0`",
-        "mathlib": "abc `def`",
-        "toolchain_date": "2026-01-01",
-        "toolchain_age_days": 300,
-        "latest_toolchain": "v4.36.0",
-    }
-    (tmp_path / "formal-replay.json").write_text(json.dumps([hostile]), encoding="utf-8")
-    run = subprocess.run(
-        [sys.executable, "-c", _report_program()],
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert run.returncode == 0, run.stderr
-    rows = [line for line in run.stdout.splitlines() if line.startswith("| `72-12-6` |")]
-    assert len(rows) == 1, run.stdout
-    row = rows[0]
-    assert row.count("|") == 8, "a field closed its cell early"
-    inside = "".join(row.split("`")[1::2])
-    outside = "".join(row.split("`")[0::2])
-    # every field is still there, as text
-    for field in (
-        "https://attacker.example/a](https://attacker.example/b) @everyone",
-        "T](https://attacker.example) <b>",
-        "exited 3 <img src=x onerror=alert(1)> @unitaryfoundation  ok",
-        "@all x y",
-        "leanprover/lean4:v4.35.0",
-        "abc def",
-    ):
-        assert field in inside, field
-    # and none of it is outside a code span, where GitHub would act on it
-    for needle in ("<", ">", "[", "]", "@everyone", "@unitaryfoundation", "@all", "http"):
-        assert needle not in outside, needle

@@ -141,14 +141,7 @@ def test_a_partial_certificate_may_carry_a_reference_and_stays_partial():
 
 
 def test_the_reference_repository_needs_no_admission():
-    """A reference is never built, so formal_repos.py has no say in it."""
+    """A reference is never built, so any github.com repository may be named."""
     c = _cert(repo="github.com/nobody-admitted/anything")
-    assert C.formal_repos.problem(c["formal_reference"]["repo"]) is not None
     assert C.formal_reference_problems("s", c) == []
     assert C.evidence_problems("s", c) == []
-
-
-def test_formal_is_still_a_valid_level_for_now():
-    """Step one of #2996 keeps the existing formal certificates valid."""
-    assert "formal" in C.LEVELS
-    assert "formal" in C.load_schema()["properties"]["verification"]["properties"]["level"]["enum"]

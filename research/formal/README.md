@@ -1,15 +1,17 @@
-# Formal certificates: binding a Lean development to a board entry
+# Formal proofs: binding a Lean development to a board entry
 
-A `formal` certificate (`certs/<slug>.json`, `verification.level: formal`)
-records a theorem in a Lean development and a replay recipe for it, and
-`verification.checks_sha256` binds the theorem to this entry's matrix pair:
-`verify/check_certs.py` refuses the certificate when the hash is not the
-entry's (`verify/qldpc_verify.py`, `checks_sha256`). The hash is of the
-presentation, so a development that numbers the qubits differently has
-proved a theorem about a relabeled code, and nothing in the certificate
-can say so. Issue #7254 hit this for the Gross `[[144,12,12]]` code. This
+A formal proof of an entry's distance is attached to its certificate as a
+`formal_reference` (`certs/<slug>.json`; `schema/SCHEMA.md`, "Distance
+certificates: an external formal proof"): a repository, a commit and a
+theorem that a reader can follow, which CI never builds. The theorem is
+about the matrix pair defined inside the development, and a development
+that numbers the qubits differently has proved a theorem about a relabeled
+code. Issue #7254 hit this for the Gross `[[144,12,12]]` code. This
 directory holds the tool that makes the binding checkable and the
-relabeling explicit.
+relabeling explicit, so the reference's note can say how the development's
+definitions were checked against the entry. (`verification.level: formal`,
+which bound the theorem through `verification.checks_sha256` and had CI
+build it, was removed in issue #2996.)
 
 ## Two conventions
 

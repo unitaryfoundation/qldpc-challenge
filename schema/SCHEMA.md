@@ -627,15 +627,13 @@ that nothing here ever builds:
 - The code page shows it as "Formal proof (external, not checked by the
   challenge)", with the repository, the short commit, the theorem and the
   checker.
-- It is attached with an ordinary certs/ pull request (Tier 0). Admission
-  of a repository to `verify/formal_repos.py` is no longer the route for a
-  new proof.
+- It is attached with an ordinary certs/ pull request (Tier 0).
 
-`verification.level: formal` is deprecated. CI clones the repository such a
-certificate records and runs its `build` command, which runs third-party
-code on the project's runners. Existing formal certificates stay valid until
-they are re-certified in-house; then the level is removed (issue #2996). Do
-not file a new one.
+`verification.level` is `solver` or `proof_log`. A third level, `formal`,
+had CI clone the repository a certificate recorded and run its `build`
+command, which ran third-party code on the project's runners; its
+certificates were re-certified in-house and the level was removed (issue
+#2996).
 
 ## What the verifier reports
 

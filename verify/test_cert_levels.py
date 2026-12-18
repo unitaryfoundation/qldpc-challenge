@@ -42,8 +42,8 @@ def test_the_board_claims_no_level_it_cannot_evidence():
     carrying a checked refutation. The tripwire that used to pin the set to
     solver alone fired when that landed, which is what it was for; what is
     pinned now is the thing worth pinning, that no entry claims a level
-    whose artifact is missing, and that formal has not appeared without the
-    replay recipe #2511 specifies for it.
+    whose artifact is missing. The formal level was removed (#2996), so no
+    certificate holds it.
     """
     import glob
 
@@ -53,7 +53,7 @@ def test_the_board_claims_no_level_it_cannot_evidence():
             cert = json.load(f)
         v = cert.get("verification") or {}
         levels.setdefault(v.get("level"), []).append((p, v))
-    assert set(levels) <= {"solver", "proof_log", "formal"}, f"unknown level: {sorted(set(levels))}"
+    assert set(levels) <= {"solver", "proof_log"}, f"unknown level: {sorted(set(levels))}"
     for level, rows in levels.items():
         if level == "solver":
             continue
@@ -74,16 +74,9 @@ def test_the_board_claims_no_level_it_cannot_evidence():
                 if level == "proof_log":
                     assert v.get("cnf_sha256"), f"{slug}: replayed proof_log without cnf_sha256"
             assert v.get("checker"), f"{slug}: level {level} with no checker"
-    for path, v in levels.get("formal", []):
-        assert v.get("replay") and v.get("checks_sha256"), (
-            f"{os.path.basename(path)}: a formal certificate needs the "
-            "replay recipe and the hash binding it to this code, since the "
-            "proof is a theorem rather than a file"
-        )
 
 
-@pytest.mark.parametrize("level", ["proof_log", "formal"])
-def test_a_stronger_level_needs_an_artifact_that_exists(level):
+def test_a_stronger_level_needs_an_artifact_that_exists(level="proof_log"):
     c = copy.deepcopy(BASE)
     c["verification"] = {"level": level, "checker": "drat-trim 2024-05"}
     assert C.evidence_problems("x", c), "no artifact must be refused"
@@ -95,8 +88,7 @@ def test_a_stronger_level_needs_an_artifact_that_exists(level):
     )
 
 
-@pytest.mark.parametrize("level", ["proof_log", "formal"])
-def test_a_stronger_level_needs_a_named_checker(level):
+def test_a_stronger_level_needs_a_named_checker(level="proof_log"):
     c = copy.deepcopy(BASE)
     c["verification"] = {"level": level, "artifact": "schema/cert.schema.json"}
     probs = C.evidence_problems("x", c)
@@ -119,8 +111,7 @@ def test_an_unknown_level_is_refused():
 def test_a_well_formed_stronger_certificate_passes():
     """The path has to work, or nobody will use it.
 
-    An artifact in the tree carries proof_log; formal is bound to a board
-    entry by its hash and is exercised below with a real one.
+    An artifact in the tree carries proof_log.
     """
     c = copy.deepcopy(BASE)
     c["verification"] = {
@@ -237,32 +228,7 @@ def test_this_tree_holds_codes():
     assert C.codes_dir_problem() is None
 
 
-# -- the formal tier's binding (issue #2511) ---------------------------------
-
-# A repository verify/formal_repos.py admits: the recipe is run in CI, not
-# only read, so a well-formed recipe has to name one of them.
-FORMAL_REPLAY = {
-    "repo": "github.com/vprusso/Lean-QEC",
-    "commit": "e0b90148694c",
-    "theorem": "BB72_dist_6",
-    "build": "lake exe cache get && lake build",
-    "toolchain": "leanprover/lean4:v4.30.0-rc2",
-    "mathlib": "5450b53e5ddc",
-}
-
-
-def _formal(slug="72-12-6", **over):
-    c = copy.deepcopy(BASE)
-    with open(os.path.join(_ROOT, "codes", f"{slug}.json"), encoding="utf-8") as f:
-        doc = json.load(f)
-    c["verification"] = {
-        "level": "formal",
-        "checker": "Lean 4 v4.30.0-rc2",
-        "replay": dict(FORMAL_REPLAY),
-        "checks_sha256": C.checks_sha256(doc),
-    }
-    c["verification"].update(over)
-    return c
+# -- the binding hash (issue #2511) ------------------------------------------
 
 
 def test_the_binding_hash_names_the_presentation_not_the_file():
@@ -275,55 +241,18 @@ def test_the_binding_hash_names_the_presentation_not_the_file():
     assert len(C.checks_sha256(doc)) == 64
 
 
-def test_a_formal_certificate_bound_to_its_code_passes():
-    assert C.evidence_problems("72-12-6", _formal()) == []
+def test_the_removed_formal_level_is_refused():
+    """The formal level was removed (#2996); a certificate that claims it is refused.
 
-
-def test_a_formal_certificate_bound_to_another_code_is_refused():
-    with open(os.path.join(_ROOT, "codes", "16-6-4.json"), encoding="utf-8") as f:
-        other = json.load(f)
-    probs = C.evidence_problems("72-12-6", _formal(checks_sha256=C.checks_sha256(other)))
-    assert probs and "some other matrix pair" in probs[0]
-
-
-def test_a_formal_certificate_for_an_absent_entry_is_refused():
-    probs = C.evidence_problems("999-1-1", _formal())
-    assert probs and "not on the board" in probs[0]
-
-
-# -- the repositories a formal recipe may run (verify/formal_repos.py) ---------
-
-
-@pytest.mark.parametrize(
-    "recorded",
-    ["https://github.com/someone/else", "github.com/vprusso/Lean-QEC-2", "gitlab.com/vprusso/Lean-QEC", "/tmp/proof"],
-)
-def test_a_formal_recipe_naming_an_unadmitted_repository_is_refused(recorded):
-    """Refuse a formal recipe whose repository is not on the list.
-
-    `build` is a shell command that formal-replay runs from a clone of
-    `repo`, and a certificate is data under certs/. Which repositories those
-    may be is not the certificate's to decide.
+    An external proof is attached as formal_reference on a certificate whose
+    level comes from a check the challenge runs.
     """
-    probs = C.evidence_problems("72-12-6", _formal(replay={**FORMAL_REPLAY, "repo": recorded}))
-    assert len(probs) == 1 and "not admitted" in probs[0] and "verify/formal_repos.py" in probs[0]
-    assert recorded in probs[0]
-
-
-@pytest.mark.parametrize("recorded", ["https://github.com/vprusso/Lean-QEC.git", "git@github.com:vprusso/Lean-QEC"])
-def test_every_spelling_of_an_admitted_repository_passes(recorded):
-    assert C.evidence_problems("72-12-6", _formal(replay={**FORMAL_REPLAY, "repo": recorded})) == []
-
-
-def test_the_admitted_repositories_are_the_checkers_own_list(monkeypatch):
-    """Keep the list with the checker (verify/), never with the data tree.
-
-    A certificate is data, so it cannot carry its own admission: emptying the
-    checker's list refuses a recipe that otherwise passes.
-    """
-    monkeypatch.setattr(C.formal_repos, "FORMAL_REPOS", ())
-    probs = C.evidence_problems("72-12-6", _formal())
-    assert probs and "not admitted" in probs[0]
+    c = copy.deepcopy(BASE)
+    c["verification"] = {"level": "formal", "checker": "Lean 4", "replay": {"repo": "github.com/a/b"}}
+    probs = C.evidence_problems("72-12-6", c)
+    assert probs and "is not one of" in probs[0]
+    assert "formal" not in C.LEVELS
+    assert "formal" not in C.load_schema()["properties"]["verification"]["properties"]["level"]["enum"]
 
 
 # --- partial certificates: a proven lower bound below the claim (issue #4230) ----------------

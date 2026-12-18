@@ -327,7 +327,7 @@ def test_the_path_scope_covers_every_submission_surface_prefix():
     ]
     assert merge_eligible_prs.out_of_scope_reason(files) is None
     assert merge_eligible_prs.out_of_scope_reason([{"filename": "scripts/bulk_submit.sh"}]) is not None
-    assert merge_eligible_prs.out_of_scope_reason([{"filename": "verify/replay_formal.py"}]) is not None
+    assert merge_eligible_prs.out_of_scope_reason([{"filename": "verify/check_certs.py"}]) is not None
 
 
 def test_path_scope_mirrors_submission_shape_rules():
@@ -546,8 +546,8 @@ def test_the_latest_run_of_every_workflow_must_pass():
     passed = _workflow_run("proof-replay.yml", "success", "2")
     assert failures([passed, _workflow_run("reproduce.yml", "skipped", "1")], "abc123") == []
     # a job name two workflows share cannot hide one behind the other
-    assert failures([_workflow_run("formal-replay.yml", "failure", "1"), passed], "abc123") == [
-        "workflow formal-replay.yml is completed/failure"
+    assert failures([_workflow_run("verify.yml", "failure", "1"), passed], "abc123") == [
+        "workflow verify.yml is completed/failure"
     ]
     # a rerun supersedes the run before it, either way
     cancelled = _workflow_run("proof-replay.yml", "cancelled", "1")

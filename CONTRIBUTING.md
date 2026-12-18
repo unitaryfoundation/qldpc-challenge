@@ -782,31 +782,27 @@ interval `d_lower <= d <= d`. The gap is how much of the claim is unproven;
 a later witness below `d_lower` fails `verify/check_certs.py`, since one of
 the two is then wrong.
 
-A `formal` certificate (`verification.level: formal`) records a theorem in
-a Lean development and its replay recipe, and binds the theorem to this
-entry through `verification.checks_sha256`, the hash of the entry's exact
-matrix pair. The hash is of the presentation: a development that numbers
-the qubits in another order (QECLean's bivariate-bicycle complex interleaves
-them by group element where the board is block-major) has proved a theorem
-about a relabeled code, and `check_certs.py` refuses the certificate. A
-cited development therefore states its qubit numbering, and the
-certificate's note says how its definitions were checked against the entry:
-`research/formal/lean_binding.py check` decodes a development's `BitVec`
-literals and compares them with the entry row for row, `emit` generates the
-literals from `codes/<slug>.json` so a new development starts bound, and
-`relabel` writes the permutation between QECLean's numbering and the
-board's for a bivariate-bicycle entry (`research/formal/README.md`, issue
-#7254).
+A formal proof of an entry's distance (Lean, Coq, ...) is about the code
+defined inside its development, and a perfect proof about a relabeled code
+says nothing about this entry: a development that numbers the qubits in
+another order (QECLean's bivariate-bicycle complex interleaves them by group
+element where the board is block-major) has proved a theorem about another
+matrix pair. A cited development therefore states its qubit numbering, and
+the reference's note says how its definitions were checked against the
+entry: `research/formal/lean_binding.py check` decodes a development's
+`BitVec` literals and compares them with the entry row for row, `emit`
+generates the literals from `codes/<slug>.json` so a new development starts
+bound, and `relabel` writes the permutation between QECLean's numbering and
+the board's for a bivariate-bicycle entry (`research/formal/README.md`,
+issue #7254).
 
-`level: formal` is deprecated, and no new formal certificate should be
-filed. Its replay recipe is a shell command CI runs against a third-party
-repository, so a certs/ PR would decide what code runs on the project's
-runners. The existing formal certificates stay valid until they are
-re-certified in-house, after which the level, `verify/formal_repos.py` and
-the formal replay workflow are removed (issue #2996). Admission to
-`verify/formal_repos.py` is no longer the route for a new proof.
+There used to be a `formal` certificate level, whose replay recipe was a
+shell command CI ran against a third-party repository, so a certs/ PR
+decided what code ran on the project's runners. Its certificates were
+re-certified in-house and the level, its repository allowlist and the
+formal replay workflow were removed (issue #2996).
 
-A formal proof is now an optional, never-executed reference. Certify the
+A formal proof is attached as an optional, never-executed reference. Certify the
 distance with a check the challenge runs itself (`solver` or `proof_log`),
 then attach the proof as a top-level `formal_reference` on that
 certificate in an ordinary certs/ pull request (Tier 0): the github.com

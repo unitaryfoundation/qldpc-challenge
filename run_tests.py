@@ -105,7 +105,6 @@ WEIGHTS = {
     "research/audits/test_recapture_census.py": 9.0,
     "research/test_sat_rungs.py": 8.0,
     "verify/test_cli_reuse_witnesses.py": 7.0,
-    "verify/test_replay_formal.py": 6.0,
     "research/certs/test_certification_queue.py": 6.0,
     "research/test_screen_adaptive.py": 6.0,
     "research/test_multisize.py": 5.0,
