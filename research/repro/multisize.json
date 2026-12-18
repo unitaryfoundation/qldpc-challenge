@@ -3,9 +3,9 @@
  "counts": {
   "constructor_missing": 0,
   "lifted": 20,
-  "manifests": 54,
+  "manifests": 55,
   "no_lift_rule": 4,
-  "no_recipe": 30,
+  "no_recipe": 31,
   "sizes_passed": 142,
   "sizes_tried": 146
  },
@@ -6000,6 +6000,10 @@
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
   },
+  "262-144-4": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
+  },
   "264-4-26": {
    "constructor": "bb.build_bb",
    "own": {
@@ -11282,7 +11286,7 @@
    "status": "no_recipe"
   }
  },
- "head": "bf574db630dc110a7a0e3e60f964166eeffe2fd2",
+ "head": "d39b89bb713ecebda747f4eeae221baee0da364d",
  "issue": 4031,
  "lifts": {
   "bb.build_bb": "l +- 1, m +- 1, and each side halved or doubled, same monomials (reduced modulo the new torus)",
