@@ -96,8 +96,11 @@ fi
 
 changed_md=$(git diff --name-only --diff-filter=AMR "$BASE"...HEAD -- 'notes/*.md' 'fieldnotes/*.md' 2>/dev/null || true)
 if [ -n "$changed_md" ] && [ -f verify/check_prose.py ]; then
+    # Same base as the steps above: check_prose.py defaults to origin/main,
+    # which in a fork is the fork's own main, and a stale one makes notes
+    # this push never touched read as changed or as citing removed entries.
     # shellcheck disable=SC2086
-    "$PY" verify/check_prose.py --files $changed_md
+    "$PY" verify/check_prose.py --base "$BASE" --files $changed_md
 fi
 
 if [ -d .github/workflows ] && [ -f verify/check_validator_integrity.py ]; then
