@@ -6,6 +6,7 @@ PRs claiming the same code record, the head-SHA pin on the merge command, and
 that comments are only ever posted in --merge mode.
 """
 
+import json
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -550,6 +551,52 @@ def test_the_latest_run_of_every_workflow_must_pass():
     queued = _workflow_run("proof-replay.yml", None, None, status="queued")
     queued["id"] = 99
     assert failures([passed, queued], "abc123") == ["workflow proof-replay.yml is queued/no conclusion"]
+
+
+def _workflow_run_on_base(path: str, base_sha: str, run_id: int, conclusion: str = "success"):
+    run = _workflow_run(path, conclusion, "2")
+    run["id"] = run_id
+    run["pull_requests"] = [{"base": {"ref": "main", "sha": base_sha}}]
+    return run
+
+
+def test_stale_base_blocks_workflows_checked_against_an_older_base():
+    stale = _workflow_run_on_base("verify.yml", "old-base", 10)
+    assert merge_eligible_prs.stale_base_reason([stale], "abc123", "old-base") is None
+    reason = merge_eligible_prs.stale_base_reason([stale], "abc123", "new-base")
+    assert reason is not None
+    assert "verify.yml" in reason and "base branch moved" in reason
+
+    # A newer run of the same workflow on the current base supersedes the old one.
+    fresh = _workflow_run_on_base("verify.yml", "new-base", 11)
+    assert merge_eligible_prs.stale_base_reason([stale, fresh], "abc123", "new-base") is None
+    # A different workflow still checked against the old base still blocks.
+    other = _workflow_run_on_base("reproduce.yml", "old-base", 12)
+    reason = merge_eligible_prs.stale_base_reason([stale, fresh, other], "abc123", "new-base")
+    assert reason is not None and "reproduce.yml" in reason
+
+
+def test_evaluate_pr_blocks_when_workflow_checks_are_stale(monkeypatch):
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_pr_files",
+        lambda _repo, _number: [{"filename": "codes/10-2-3.json", "status": "modified"}],
+    )
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "_read_code_document",
+        lambda _repo, _path, _sha: _code_document(),
+    )
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_workflow_runs",
+        lambda _repo, _sha: [_workflow_run_on_base("verify.yml", "old-base", 10)],
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_current_base_sha", lambda _repo, _base: "new-base")
+    result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
+    assert not result.eligible
+    assert any("base branch moved since workflow run(s) verify.yml" in reason for reason in result.reasons)
 
 
 def test_pr_eligibility_requires_changed_code_metadata_and_required_checks(monkeypatch):
@@ -1111,3 +1158,25 @@ def test_a_failed_review_read_blocks_the_merge(monkeypatch):
     result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
     assert not result.eligible
     assert any("could not verify PR" in reason for reason in result.reasons)
+
+
+def test_json_out_writes_machine_readable_audit_report(monkeypatch, tmp_path):
+    result = merge_eligible_prs.Evaluation(
+        17,
+        "Add a code",
+        "https://github.com/example/repo/pull/17",
+        "abc123",
+        eligible=True,
+    )
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [_pr()])
+    monkeypatch.setattr(merge_eligible_prs, "evaluate_pr", lambda _repo, _pr, _base: result)
+    report_path = tmp_path / "merge-report.json"
+
+    assert merge_eligible_prs.main(["--dry-run", "--json-out", str(report_path)]) == 0
+    payload = json.loads(report_path.read_text(encoding="utf-8"))
+    assert payload["repo"] == "unitaryfoundation/qldpc-challenge"
+    assert payload["mode"] == "report"
+    assert payload["overall_error"] is False
+    assert payload["evaluations"][0]["number"] == 17
+    assert payload["evaluations"][0]["eligible"] is True
+    assert payload["events"][0]["action"] == "REPORT"

@@ -421,12 +421,8 @@ def check_failures(runs: list[dict[str, Any]], head_sha: str) -> list[str]:
     return failures
 
 
-def workflow_failures(runs: list[dict[str, Any]], head_sha: str) -> list[str]:
-    """Name each workflow whose latest run on this SHA did not pass.
-
-    Runs are grouped by workflow file, not by job name: two workflows have a
-    job called ``replay``, and one passing must not hide the other failing.
-    """
+def _latest_workflow_runs(runs: list[dict[str, Any]], head_sha: str) -> dict[str, dict[str, Any]]:
+    """Return the latest run per workflow file for this head."""
     latest: dict[str, dict[str, Any]] = {}
     for run in sorted(
         runs,
@@ -438,13 +434,65 @@ def workflow_failures(runs: list[dict[str, Any]], head_sha: str) -> list[str]:
     ):
         if run.get("head_sha") == head_sha:
             latest[str(run.get("path") or run.get("name"))] = run
+    return latest
+
+
+def workflow_failures(runs: list[dict[str, Any]], head_sha: str) -> list[str]:
+    """Name each workflow whose latest run on this SHA did not pass.
+
+    Runs are grouped by workflow file, not by job name: two workflows have a
+    job called ``replay``, and one passing must not hide the other failing.
+    """
     failures = []
-    for _, run in sorted(latest.items()):
+    for _, run in sorted(_latest_workflow_runs(runs, head_sha).items()):
         if run.get("status") != "completed" or run.get("conclusion") not in ("success", "skipped", "neutral"):
             status = run.get("status", "unknown")
             conclusion = run.get("conclusion") or "no conclusion"
             failures.append(f"workflow {run.get('name')} is {status}/{conclusion}")
     return failures
+
+
+def stale_base_reason(runs: list[dict[str, Any]], head_sha: str, current_base_sha: str) -> str | None:
+    """Name workflows whose latest run on this head tested an older base branch revision.
+
+    A PR's checks run against the base branch revision at the time the workflow
+    was triggered. If the base branch has moved since then, the old green run
+    does not cover the new base and the PR must be rechecked before merging.
+    """
+    if not current_base_sha:
+        return None
+    stale = []
+    for _, run in sorted(_latest_workflow_runs(runs, head_sha).items()):
+        pull_requests = run.get("pull_requests")
+        if not isinstance(pull_requests, list):
+            continue
+        base_shas = set()
+        for entry in pull_requests:
+            if not isinstance(entry, dict):
+                continue
+            base_obj = entry.get("base")
+            sha = base_obj.get("sha") if isinstance(base_obj, dict) else None
+            if isinstance(sha, str) and sha:
+                base_shas.add(sha)
+        if base_shas and current_base_sha not in base_shas:
+            stale.append(str(run.get("name") or run.get("path") or "workflow"))
+    if not stale:
+        return None
+    return (
+        f"base branch moved since workflow run(s) {', '.join(sorted(set(stale)))}; "
+        "rerun checks on the current base before auto-merging"
+    )
+
+
+def _current_base_sha(repo: str, base: str) -> str:
+    """Return the current commit SHA of the base branch."""
+    endpoint = f"repos/{repo}/git/ref/heads/{quote(base, safe='/')}"
+    payload = _api_json(endpoint)
+    obj = payload.get("object") if isinstance(payload, dict) else None
+    sha = obj.get("sha") if isinstance(obj, dict) else None
+    if not isinstance(sha, str) or not sha:
+        raise GitHubCLIError(f"GitHub returned no SHA for base branch {base}")
+    return sha
 
 
 def _read_code_document(repo: str, path: str, head_sha: str) -> Any:
@@ -697,7 +745,12 @@ def evaluate_pr(
 
         runs = list_check_runs(repo, head_sha)
         result.reasons.extend(check_failures(runs, head_sha))
-        result.reasons.extend(workflow_failures(list_workflow_runs(repo, head_sha), head_sha))
+        workflow_runs = list_workflow_runs(repo, head_sha)
+        result.reasons.extend(workflow_failures(workflow_runs, head_sha))
+        if workflow_runs:
+            stale = stale_base_reason(workflow_runs, head_sha, _current_base_sha(repo, base))
+            if stale:
+                result.reasons.append(stale)
     except Exception as exc:
         result.reasons.append(f"could not verify PR: {exc}")
 
@@ -850,6 +903,24 @@ def _format_result(result: Evaluation, action: str) -> str:
     return f"{action:<10} {status:<8} #{result.number} {result.title} — {details}"
 
 
+def evaluation_payload(result: Evaluation) -> dict[str, Any]:
+    """Return the JSON-serializable audit record for one PR evaluation."""
+    return {
+        "number": result.number,
+        "title": result.title,
+        "url": result.url,
+        "head_sha": result.head_sha,
+        "eligible": result.eligible,
+        "reasons": list(result.reasons),
+        "models": list(result.models),
+        "authors": list(result.authors),
+        "pr_author": result.pr_author,
+        "claim_paths": list(result.claim_paths),
+        "metadata_errors": [{"path": path, "error": error} for path, error in result.metadata_errors],
+        "inherited_gaps": [{"path": path, "error": error} for path, error in result.inherited_gaps],
+    }
+
+
 @contextmanager
 def _single_instance_lock(repo: str):
     """Hold an exclusive per-repo lock so overlapping cron runs cannot race."""
@@ -879,6 +950,7 @@ def _run(args: argparse.Namespace) -> int:
 
     overall_error = False
     evaluations: list[Evaluation] = []
+    events: list[dict[str, Any]] = []
 
     # Drafts are reported (and skipped) up front so the parallel evaluation
     # below only handles PRs that actually need API work.
@@ -886,6 +958,15 @@ def _run(args: argparse.Namespace) -> int:
         if pr.get("draft"):
             number = pr.get("number", "?")
             print(f"SKIP       BLOCKED  #{number} draft PR")
+            events.append(
+                {
+                    "number": pr.get("number"),
+                    "action": "SKIP",
+                    "status": "BLOCKED",
+                    "eligible": False,
+                    "reasons": ["draft PR"],
+                }
+            )
 
     non_draft_prs = [pr for pr in prs if not pr.get("draft")]
 
@@ -910,11 +991,21 @@ def _run(args: argparse.Namespace) -> int:
             else:
                 overall_error = True
                 print(f"ERROR      BLOCKED  #{pr.get('number', '?')} could not verify PR: {outcome[1]}")
+                events.append(
+                    {
+                        "number": pr.get("number"),
+                        "action": "ERROR",
+                        "status": "BLOCKED",
+                        "eligible": False,
+                        "reasons": [f"could not verify PR: {outcome[1]}"],
+                    }
+                )
 
     block_overlapping_prs(evaluations)
     merged = 0
     for result in evaluations:
         if not result.eligible or not args.merge:
+            action = "REPORT" if not args.merge else "SKIP"
             if args.merge and args.comment and metadata_only_blocker(result):
                 try:
                     posted = comment_if_metadata_is_still_missing(
@@ -925,14 +1016,52 @@ def _run(args: argparse.Namespace) -> int:
                     )
                     if posted:
                         print(f"COMMENTED  BLOCKED  #{result.number} missing provenance metadata")
+                        events.append(
+                            {
+                                "number": result.number,
+                                "action": "COMMENTED",
+                                "status": "BLOCKED",
+                                "eligible": False,
+                                "reasons": list(result.reasons),
+                            }
+                        )
                 except Exception as exc:
                     overall_error = True
                     print(f"ERROR      BLOCKED  #{result.number} metadata comment failed: {exc}")
-            print(_format_result(result, "REPORT" if not args.merge else "SKIP"))
+                    events.append(
+                        {
+                            "number": result.number,
+                            "action": "ERROR",
+                            "status": "BLOCKED",
+                            "eligible": False,
+                            "reasons": [f"metadata comment failed: {exc}"],
+                        }
+                    )
+            print(_format_result(result, action))
+            events.append(
+                {
+                    "number": result.number,
+                    "action": action,
+                    "status": "ELIGIBLE" if result.eligible else "BLOCKED",
+                    "eligible": result.eligible,
+                    "reasons": list(result.reasons),
+                    "head_sha": result.head_sha,
+                }
+            )
             continue
 
         if args.max_merges and merged >= args.max_merges:
             print(f"SKIP       BLOCKED  #{result.number} merge cap of {args.max_merges} reached; queued for next run")
+            events.append(
+                {
+                    "number": result.number,
+                    "action": "SKIP",
+                    "status": "BLOCKED",
+                    "eligible": True,
+                    "reasons": [f"merge cap of {args.max_merges} reached"],
+                    "head_sha": result.head_sha,
+                }
+            )
             continue
 
         try:
@@ -940,6 +1069,16 @@ def _run(args: argparse.Namespace) -> int:
             refreshed_sha = (refreshed.get("head") or {}).get("sha")
             if refreshed_sha != result.head_sha or refreshed.get("state") != "open":
                 print(f"SKIP       BLOCKED  #{result.number} PR changed or closed during evaluation")
+                events.append(
+                    {
+                        "number": result.number,
+                        "action": "SKIP",
+                        "status": "BLOCKED",
+                        "eligible": False,
+                        "reasons": ["PR changed or closed during evaluation"],
+                        "head_sha": result.head_sha,
+                    }
+                )
                 continue
             if args.require_label:
                 refreshed_result = evaluate_pr(args.repo, refreshed, args.base, required_label=args.require_label)
@@ -950,14 +1089,75 @@ def _run(args: argparse.Namespace) -> int:
                     posted = post_metadata_comment(args.repo, refreshed_result)
                     if posted:
                         print(f"COMMENTED  BLOCKED  #{result.number} missing provenance metadata")
+                        events.append(
+                            {
+                                "number": result.number,
+                                "action": "COMMENTED",
+                                "status": "BLOCKED",
+                                "eligible": False,
+                                "reasons": list(refreshed_result.reasons),
+                                "head_sha": refreshed_result.head_sha,
+                            }
+                        )
                 print(_format_result(refreshed_result, "SKIP"))
+                events.append(
+                    {
+                        "number": refreshed_result.number,
+                        "action": "SKIP",
+                        "status": "BLOCKED",
+                        "eligible": False,
+                        "reasons": list(refreshed_result.reasons),
+                        "head_sha": refreshed_result.head_sha,
+                    }
+                )
                 continue
             merge_pr(args.repo, result.number, result.head_sha)
             merged += 1
             print(_format_result(result, "MERGED"))
+            events.append(
+                {
+                    "number": result.number,
+                    "action": "MERGED",
+                    "status": "MERGED",
+                    "eligible": True,
+                    "reasons": [],
+                    "head_sha": result.head_sha,
+                    "metadata": evaluation_payload(result),
+                }
+            )
         except Exception as exc:
             overall_error = True
             print(f"ERROR      BLOCKED  #{result.number} merge failed: {exc}")
+            events.append(
+                {
+                    "number": result.number,
+                    "action": "ERROR",
+                    "status": "BLOCKED",
+                    "eligible": False,
+                    "reasons": [f"merge failed: {exc}"],
+                    "head_sha": result.head_sha,
+                }
+            )
+
+    if args.json_out:
+        report = {
+            "repo": args.repo,
+            "base": args.base,
+            "mode": "merge" if args.merge else "report",
+            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "max_merges": args.max_merges,
+            "require_label": args.require_label,
+            "overall_error": overall_error,
+            "evaluations": [evaluation_payload(result) for result in evaluations],
+            "events": events,
+        }
+        try:
+            with open(args.json_out, "w", encoding="utf-8") as handle:
+                json.dump(report, handle, indent=2, sort_keys=True)
+                handle.write("\n")
+        except OSError as exc:
+            overall_error = True
+            print(f"error: could not write JSON report {args.json_out}: {exc}", file=sys.stderr)
 
     return 1 if overall_error else 0
 
@@ -992,6 +1192,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         metavar="LABEL",
         help="only merge PRs carrying this label",
+    )
+    parser.add_argument(
+        "--json-out",
+        default=None,
+        metavar="PATH",
+        help="write a machine-readable JSON audit report to PATH",
     )
     args = parser.parse_args(argv)
     if args.max_merges < 0:
