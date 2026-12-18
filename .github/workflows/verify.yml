@@ -3,6 +3,7 @@ name: verify
 permissions:
   contents: read
   pull-requests: read   # check_pr_duplicates.py lists the open PRs (issue #4107)
+  actions: read         # the verdict skip asks the Actions API about the run it names
 
 env:
   PYTHONUNBUFFERED: "1"   # a killed step still leaves its log
@@ -228,10 +229,14 @@ jobs:
         if: github.event_name != 'pull_request'
         working-directory: submitted
         run: git worktree add --detach ../trusted HEAD
+      # No uv cache in this job: it restores from the pull request's own
+      # cache scope, which the PR's code can write, and uv trusts unpacked
+      # wheels on a hit, so the trusted gate's numpy, numba and stim would be
+      # whatever the entry held. A cold install of the locked environment
+      # takes about 15 s.
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
         with:
-          enable-cache: true
-          cache-dependency-glob: "**/uv.lock"
+          enable-cache: false
       # The early exit (issue #2615). The gate and verify_all read the
       # submitted tree's codes/, circuits/, schema/ and decode/ and the trusted
       # tree's verifier stack; a digest over exactly those tree objects names
@@ -268,8 +273,53 @@ jobs:
         with:
           path: passed-verdict
           key: verify-passed-${{ github.event.pull_request.number }}-${{ steps.digest.outputs.digest }}
-      - name: say what is being skipped
+      # The restored marker is only a hint: a pull request's own cache scope
+      # can be written by its code (a push that edits this workflow can save
+      # any key), and the digest of a later push can be computed in advance.
+      # The skip is taken only when GitHub, not the marker, says the run the
+      # marker names is a successful pull_request run of this workflow in this
+      # repository at this PR's current head commit, so it ran this same
+      # workflow on these same bytes, and the base branch has not touched the
+      # trusted files since that run started.
+      - name: check the passing verdict against the run it names
         if: github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit == 'true'
+        id: passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          THIS_RUN: ${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          reject() { echo "restored verdict not used: $1" | tee -a "$GITHUB_STEP_SUMMARY"; echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          run_id=$(python3 -c 'import json,re,sys; v=str(json.load(open("passed-verdict/marker.json")).get("run_id","")); print(v if re.fullmatch(r"[0-9]{1,20}", v) else "")' 2>/dev/null) || run_id=""
+          [ -n "$run_id" ] || reject "the marker names no run"
+          [ "$run_id" != "$THIS_RUN" ] || reject "the marker names this run"
+          gh api "repos/$REPO/actions/runs/$run_id" > run.json 2>/dev/null || reject "run $run_id not found"
+          started=$(python3 - <<'EOF'
+          import json, os, sys
+          r = json.load(open("run.json"))
+          want = {
+              "path": ".github/workflows/verify.yml",
+              "event": "pull_request",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": os.environ["HEAD_SHA"],
+          }
+          bad = [k for k, v in want.items() if str(r.get(k, "")).split("@")[0] != v]
+          if (r.get("repository") or {}).get("full_name") != os.environ["REPO"]:
+              bad.append("repository")
+          if bad:
+              sys.exit("mismatch: " + ", ".join(bad))
+          print(r.get("run_started_at") or r.get("created_at"))
+          EOF
+          ) || reject "run $run_id is not a successful run of this workflow at this head commit"
+          last=$(git -C trusted log -1 --format=%cI -- verify schema decode pyproject.toml uv.lock Makefile)
+          python3 -c 'import sys,datetime as d; f=lambda t: d.datetime.fromisoformat(t.replace("Z","+00:00")); sys.exit(0 if f(sys.argv[1]) < f(sys.argv[2]) else 1)' "$last" "$started" \
+            || reject "the base branch changed the trusted files after run $run_id started"
+          echo "skip=true" >> "$GITHUB_OUTPUT"
+      - name: say what is being skipped
+        if: github.event_name == 'pull_request' && steps.passed.outputs.skip == 'true'
         run: |
           echo "nothing the gate reads changed since a run that passed on these bytes; skipping verify_all and the gate (issue #2615)" | tee -a "$GITHUB_STEP_SUMMARY"
           cat passed-verdict/marker.json | tee -a "$GITHUB_STEP_SUMMARY"
@@ -382,7 +432,7 @@ jobs:
       # write entries there, so a cached extension could be one the PR built.
       # The build takes seconds; the extension is native code the gate imports.
       - name: build optional refutation accelerator (trusted tree)
-        if: github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.passed.outputs.skip != 'true'
         working-directory: trusted
         continue-on-error: true
         run: make fast
@@ -471,11 +521,11 @@ jobs:
       # accelerated pass runs to 8,000,000 trials or a 90-minute cap,
       # whichever first, so the cap is what binds at large n.
       - name: expected gate budget by n
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.passed.outputs.skip != 'true'
         working-directory: submitted
         run: python3 verify/ci_gate_budget.py "${{ github.event.pull_request.base.sha }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: verify all submissions (trusted verifier for code changes)
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.passed.outputs.skip != 'true'
         working-directory: trusted
         # --ler-base: the sampled LER replica (~4 min/entry on the runner) runs only
         # for entries this PR changed; unchanged claims are re-measured by the
@@ -527,7 +577,7 @@ jobs:
         run: |
           uv run --frozen --extra research python verify/verify_all.py --root ../submitted --ler-base "$BASE_REF" --circuit-base "$BASE_REF" --board-base "$BASE_REF" --jobs 0 --circuit-jobs 0
       - name: verify all submissions (LER stack unchanged)
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed != 'true' && steps.changes.outputs.ler_stack_changed != 'true' && steps.changes.outputs.closure_changed != 'true' && steps.verdict.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed != 'true' && steps.changes.outputs.ler_stack_changed != 'true' && steps.changes.outputs.closure_changed != 'true' && steps.passed.outputs.skip != 'true'
         working-directory: submitted
         # A non-code PR that leaves verify/, decode/ and the pinned dependencies
         # alone cannot have changed what any existing ler claim measures, so it
@@ -717,7 +767,7 @@ jobs:
       # one's record at all. GitHub scopes caches to the PR's own ref, so the
       # prefix cannot reach another PR's entries.
       - name: restore completed searches
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.passed.outputs.skip != 'true'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: search-cache
@@ -727,7 +777,7 @@ jobs:
       # The gate's dedup and frontier checks read the base board's identity
       # keys and classes, not full reports (qldpc_verify.board_for_comparison).
       - name: distance refutation gate (trusted verifier for code changes)
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.passed.outputs.skip != 'true'
         working-directory: trusted
         run: uv run --frozen --extra research python verify/gate_changed.py --code-root ../submitted origin/${{ github.base_ref || 'main' }} --receipt-dir ../receipts --search-cache ../search-cache --pr-number "${{ github.event.pull_request.number }}" --pr-author "${{ github.event.pull_request.user.login }}" --base-sha "${{ github.event.pull_request.base.sha }}" --head-sha "${{ github.event.pull_request.head.sha }}"
       # Saved on failure as well as success, which is the case this exists
@@ -736,7 +786,7 @@ jobs:
       # restore/save rather than actions/cache for exactly that reason, and
       # keyed per run and attempt because cache entries are immutable.
       - name: save completed searches
-        if: always() && github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
+        if: always() && github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.passed.outputs.skip != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: search-cache
@@ -758,7 +808,7 @@ jobs:
       # Only a run in which every step above succeeded records a verdict, and
       # the record carries the receipts so a skipping run can re-upload them.
       - name: record the passing verdict on these bytes
-        if: success() && github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true'
+        if: success() && github.event_name == 'pull_request' && steps.passed.outputs.skip != 'true'
         run: |
           mkdir -p passed-verdict
           [ -d receipts ] && cp -r receipts passed-verdict/receipts || true
@@ -766,7 +816,7 @@ jobs:
             "${{ steps.digest.outputs.digest }}" "${{ github.run_id }}" "${{ github.run_attempt }}" \
             "${{ github.event.pull_request.head.sha }}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > passed-verdict/marker.json
       - name: save the passing verdict
-        if: success() && github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true'
+        if: success() && github.event_name == 'pull_request' && steps.passed.outputs.skip != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: passed-verdict
