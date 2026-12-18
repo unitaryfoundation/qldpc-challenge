@@ -31,8 +31,7 @@ AUTKIT_SOURCE = "https://github.com/StergiosKou/autkit"
 AUTKIT_PAPER = "arXiv:2612.29357"
 AUTKIT_INSTALL = (
     "AutKit is not installed (this adapter is pinned to autkit==%s): "
-    "run `uv run --with autkit==%s python ...` or `pip install autkit==%s`"
-    % (AUTKIT_PIN, AUTKIT_PIN, AUTKIT_PIN)
+    "run `uv run --with autkit==%s python ...` or `pip install autkit==%s`" % (AUTKIT_PIN, AUTKIT_PIN, AUTKIT_PIN)
 )
 AUTKIT_VERSION_ERROR = (
     "AutKit %s is installed, but this adapter is pinned to autkit==%s "
@@ -87,8 +86,8 @@ def _dense_rows(rows: Iterable[Iterable[int]], n: int) -> list[list[int]]:
     out = []
     for row in rows:
         vec = [0] * n
-        for q in row:
-            q = int(q)
+        for raw_q in row:
+            q = int(raw_q)
             if q < 0 or q >= n:
                 raise ValueError(f"qubit index {q} out of range for n={n}")
             if vec[q]:
@@ -137,7 +136,7 @@ def _rowspace_bits(rows: Iterable[Iterable[int]]) -> dict[int, int]:
 
 
 def _verify_permutation(doc: dict, p: list[int]) -> bool:
-    """True when ``p`` is a qubit permutation preserving both check rowspaces."""
+    """Return True when ``p`` is a qubit permutation preserving both check rowspaces."""
     n = int(doc["n"])
     if sorted(p) != list(range(n)):
         return False
@@ -159,8 +158,8 @@ def _qubit_generators(doc: dict, result: dict) -> list[list[int]]:
     raw = list(aut.get("generators") or [])
     degree = (result.get("resolved") or {}).get("action_degree")
     out = []
-    for idx, gen in enumerate(raw):
-        gen = [int(x) for x in gen]
+    for idx, raw_gen in enumerate(raw):
+        gen = [int(x) for x in raw_gen]
         if len(gen) == n:
             p = gen
         elif len(gen) == 2 * n:
@@ -271,7 +270,7 @@ def _claim_key(claim: dict) -> tuple:
 
 
 def _has_imaginary_phase(doc: dict, claim: dict) -> bool:
-    """True when a match layer has an odd phase residue on some check.
+    """Return True when a match layer has an odd phase residue on some check.
 
     Pauli corrections flip signs only, so an odd residue (i or -i) cannot be
     repaired by a Pauli sign correction and must be rejected, not filed under
@@ -394,7 +393,9 @@ def convert_fold_result(doc: dict, result: dict, *, existing: Optional[Iterable[
             and "automor" not in detail.lower()
         )
         if phase_only and meta["correction"] and not _has_imaginary_phase(doc, claim):
-            needs_correction.append({"claim": claim, "id": meta["id"], "correction": meta["correction"], "detail": detail})
+            needs_correction.append(
+                {"claim": claim, "id": meta["id"], "correction": meta["correction"], "detail": detail}
+            )
         else:
             rejected.append({"id": meta["id"], "reason": detail[:500]})
     rec = _tool_record()
