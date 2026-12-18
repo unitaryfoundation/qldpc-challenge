@@ -26,8 +26,13 @@ _CAMP = os.path.join(_HERE, "campaigns", "cc-unscreened-sampler")
 sys.path.insert(0, _CAMP)
 
 import cost  # noqa: E402
-import run_draw  # noqa: E402
 import split_draw  # noqa: E402
+
+try:
+    import run_draw  # noqa: E402
+except SystemExit:  # calculus_bridge.require() stops without a code-calculus checkout
+    run_draw = None
+needs_calculus = pytest.mark.skipif(run_draw is None, reason="code-calculus not found")
 
 # --- the cost model -----------------------------------------------------------
 
@@ -111,6 +116,7 @@ def _draw(*slug_n_fams):
     return {"draw": items}
 
 
+@needs_calculus
 def test_drawn_by_parent_preserves_draw_order_not_slug_order():
     # The draw is cheap-first; a slug sort would put 'z-small' (n=8) after
     # 'a-big' (n=930). Insertion order must be the draw's own.
@@ -118,6 +124,7 @@ def test_drawn_by_parent_preserves_draw_order_not_slug_order():
     assert list(run_draw.drawn_by_parent(doc)) == ["z-small", "a-big"]
 
 
+@needs_calculus
 def test_drawn_by_parent_merges_families_per_parent():
     doc = _draw(("p", 8, ["E-GRAFT", "E-PEEL"]), ("p", 8, ["E-GRAFT"]))
     got = run_draw.drawn_by_parent(doc)
