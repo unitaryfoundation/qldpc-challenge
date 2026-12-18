@@ -1225,7 +1225,10 @@ def test_the_closure_covers_the_stack_and_the_manifest():
 
     uncovered = sorted(rel for rel in set(VA.CIRCUIT_STACK) | pinned if not covered(rel))
     assert not uncovered, f"CLOSURE in verify.yml does not cover {uncovered}"
-    # detect decides for the fan-out jobs, and verify and compat-sweep make the same diff themselves
+    # detect decides for the fan-out jobs, and verify and compat-sweep make the same diff themselves;
+    # verify's is in the script its `detect changed code submissions` step runs (issue #9074)
+    with open(os.path.join(root, "verify", "ci_detect_changes.sh"), encoding="utf-8") as f:
+        text += f.read()
     assert text.count("...HEAD -- $CLOSURE; then") == 3, "every job that diffs the closure does it the same way"
 
 
