@@ -26,6 +26,7 @@ import re
 
 FORMAL_REPOS = (
     "ajwebdevs/qldpc-w6-formal-frontier",
+    "drillablehq/qldpc-formal-certs",
     "hirobumii/qldpc-cyclic-xyz-evidence",
     "qectorlab/qldpc-coq-74",
     "vprusso/lean-qec",

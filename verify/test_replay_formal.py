@@ -155,14 +155,13 @@ def test_a_repository_that_is_not_admitted_is_not_run(tmp_path):
 
 @pytest.mark.board
 def test_only_formal_certificates_are_selected_and_the_real_one_is_replayable():
+    # The formal level is deprecated (formal proofs move to a never-executed
+    # formal_reference), so the board may carry none; whatever remains must
+    # still have a recipe CI may run.
     certs = rf.formal_certs()
-    assert certs, "the board carries at least one formal certificate"
     for slug, cert in certs.items():
         assert cert["verification"]["level"] == "formal"
         assert rf.recipe_problems(cert["verification"]) == [], slug
-    assert "72-12-6" in certs
-    r = certs["72-12-6"]["verification"]["replay"]
-    assert r["repo"] == "github.com/vprusso/Lean-QEC" and r["build"].startswith("git lfs pull")
     # every repository the board's formal certificates replay is on the list
     assert {rf.formal_repos.repo_key(c["verification"]["replay"]["repo"]) for c in certs.values()} <= set(
         rf.formal_repos.FORMAL_REPOS

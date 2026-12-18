@@ -798,6 +798,27 @@ literals from `codes/<slug>.json` so a new development starts bound, and
 board's for a bivariate-bicycle entry (`research/formal/README.md`, issue
 #7254).
 
+`level: formal` is deprecated, and no new formal certificate should be
+filed. Its replay recipe is a shell command CI runs against a third-party
+repository, so a certs/ PR would decide what code runs on the project's
+runners. The existing formal certificates stay valid until they are
+re-certified in-house, after which the level, `verify/formal_repos.py` and
+the formal replay workflow are removed (issue #2996). Admission to
+`verify/formal_repos.py` is no longer the route for a new proof.
+
+A formal proof is now an optional, never-executed reference. Certify the
+distance with a check the challenge runs itself (`solver` or `proof_log`),
+then attach the proof as a top-level `formal_reference` on that
+certificate in an ordinary certs/ pull request (Tier 0): the github.com
+`repo`, the full lower-case `commit`, the `theorem`, the `checker` and its
+version, and optionally the `axioms` the author reports, an informational
+`build` and a `note` (`schema/SCHEMA.md`, "Distance certificates: an
+external formal proof"). CI never clones the repository or runs the build,
+and the reference never counts as evidence: `d_exact`, `d_lower`, the level
+and the ranking ignore it, and an exact certificate that carries one must
+still close every side itself. The code page lists it as "Formal proof
+(external, not checked by the challenge)".
+
 ## Reproducing an entry
 
 Every board entry is self-verifying: anyone can run the trusted gate against `codes/<slug>.json` and re-check its structure, `k`, witnesses, layout and distance upper bound. `qldpc reproduce` re-runs the whole evidence chain instead of that one stage, and writes down what happened.

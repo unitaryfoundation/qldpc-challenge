@@ -6,14 +6,18 @@ permissions:
 # Re-runs the build recipe recorded in every `formal` certificate
 # (verify/replay_formal.py): weekly, on dispatch, and on PRs touching certs/
 # or the replayer. Scheduled runs post one line per certificate to #2996,
-# with the dates of the recorded toolchain and mathlib and an advisory
-# second replay at the repository's current default branch, which is where a
-# Lean or mathlib bump that breaks the proof shows up first (#2955, m13v).
-# Both replays inherit a pinned toolchain (the certificate's, or upstream's
-# own), so a build can stay green on an old Lean forever; each toolchain cell
-# therefore also says how many Lean releases it is behind the current one,
-# and two or more is marked stale. Only the pinned replay fails the run;
-# re-pinning is a maintainer decision.
+# with the dates of the recorded toolchain and mathlib (#2955, m13v). The
+# replay inherits the certificate's pinned toolchain, so a build can stay
+# green on an old Lean forever; each toolchain cell therefore also says how
+# many Lean releases it is behind the current one, and two or more is marked
+# stale. Re-pinning is a maintainer decision.
+#
+# Only the commit a certificate records is ever built. This workflow used to
+# add an advisory replay at each admitted repository's current default
+# branch, which ran code nobody here had reviewed on the default branch every
+# week, where a job can write cache entries that other workflows on main
+# restore. That step is gone; verify/replay_formal.py --head still exists
+# for a maintainer to run locally.
 #
 # The report job turns the replay results into a comment on #2996. A
 # certificate's repository, commit, theorem, toolchain and mathlib are in
@@ -178,19 +182,6 @@ jobs:
           set -o pipefail
           uv run --frozen python verify/replay_formal.py $ARGS --timeout 2400 --json formal-replay.json \
             | tee formal-replay.txt
-      - name: advisory replay at the repository's current default branch
-        if: steps.have.outputs.count != '0' && steps.select.outputs.run == 'true' && github.event_name != 'pull_request'
-        continue-on-error: true
-        env:
-          ARGS: ${{ steps.select.outputs.args }}
-          # lake runs one lean per core by default; two at once keeps a heavy
-          # module (8.5 GB in the 160-8-14-w6 recipe) inside the runner's memory
-          LEAN_NUM_THREADS: "2"
-        run: |
-          # without pipefail the step takes tee's status and a failed replay stays green
-          set -o pipefail
-          uv run --frozen python verify/replay_formal.py $ARGS --head --timeout 2400 --json formal-replay-head.json \
-            | tee formal-replay-head.txt
       - name: upload replay results
         if: always() && steps.select.outputs.run == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -198,7 +189,6 @@ jobs:
           name: formal-replay-results
           path: |
             formal-replay.json
-            formal-replay-head.json
           if-no-files-found: ignore
       - name: fail the run if a recipe did not replay
         if: steps.have.outputs.count != '0' && steps.select.outputs.run == 'true' && steps.replay.outcome != 'success'
@@ -236,8 +226,8 @@ jobs:
           {
             echo "Replay of ${{ github.event_name == 'schedule' && 'the weekly schedule' || 'a manual dispatch' }}, run [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) at $(date -u +%Y-%m-%dT%H:%MZ), main at ${{ github.sha }}."
             echo
-            echo '| certificate | pinned replay | seconds | repository @ commit | theorem | toolchain (released) | mathlib (committed) | head replay (advisory) |'
-            echo '|---|---|---|---|---|---|---|---|'
+            echo '| certificate | pinned replay | seconds | repository @ commit | theorem | toolchain (released) | mathlib (committed) |'
+            echo '|---|---|---|---|---|---|---|'
             python3 - <<'EOF'
           import json, os, re
           STALE_RELEASES = 2   # this many Lean releases behind the current one is stale
@@ -267,33 +257,21 @@ jobs:
                   return "current", False
               word = f"{behind} release{'s' if behind != 1 else ''} behind {cell(latest)}"
               return (word + ", stale", True) if behind >= STALE_RELEASES else (word, False)
-          head = {}
-          if os.path.exists("formal-replay-head.json"):
-              head = {r["slug"]: r for r in json.load(open("formal-replay-head.json"))}
           rows = json.load(open("formal-replay.json"))
-          stale_pinned = stale_head = 0
+          stale_pinned = 0
           for r in rows:
               latest = r.get("latest_toolchain")
               cur, stale = currency(r.get("toolchain"), latest)
               stale_pinned += stale
               tc = dated(r.get('toolchain'), r.get('toolchain_date'), r.get('toolchain_age_days')) + f"; {cur}"
-              h = head.get(r["slug"])
-              if h is None:
-                  hcol = "not run"
-              else:
-                  hcur, hstale = currency(h.get("toolchain"), h.get("latest_toolchain") or latest)
-                  stale_head += hstale
-                  hcol = (f"{status(h)} at {cell(str(h.get('commit'))[:12])} in {h['seconds']} s, toolchain "
-                          f"{dated(h.get('toolchain'), h.get('toolchain_date'), h.get('toolchain_age_days'))}; {hcur}, "
-                          f"mathlib {dated(h.get('mathlib'), h.get('mathlib_date'), h.get('mathlib_age_days'))}")
-              print(f"| {cell(r['slug'])} | {status(r)} | {r['seconds']} | {cell(r.get('repo'))} @ {cell(str(r.get('commit'))[:12])} | {cell(r.get('theorem'))} | {tc} | {dated(r.get('mathlib'), r.get('mathlib_date'), r.get('mathlib_age_days'))} | {hcol} |")
+              print(f"| {cell(r['slug'])} | {status(r)} | {r['seconds']} | {cell(r.get('repo'))} @ {cell(str(r.get('commit'))[:12])} | {cell(r.get('theorem'))} | {tc} | {dated(r.get('mathlib'), r.get('mathlib_date'), r.get('mathlib_age_days'))} |")
           print()
-          if stale_pinned or stale_head:
-              print(f"Stale toolchains: {stale_pinned} of {len(rows)} recorded recipe(s) and {stale_head} of {len(head)} head build(s) are {STALE_RELEASES} or more Lean releases behind the current release. Green there means the proof builds on a frozen snapshot, not on current Lean; moving the toolchain is upstream's upkeep, and this line is where the lag shows.")
+          if stale_pinned:
+              print(f"Stale toolchains: {stale_pinned} of {len(rows)} recorded recipe(s) are {STALE_RELEASES} or more Lean releases behind the current release. Green there means the proof builds on a frozen snapshot, not on current Lean; moving the toolchain is upstream's upkeep, and this line is where the lag shows.")
           else:
-              print(f"No stale toolchains: every recorded recipe and head build is within {STALE_RELEASES - 1} release(s) of the current Lean release.")
+              print(f"No stale toolchains: every recorded recipe is within {STALE_RELEASES - 1} release(s) of the current Lean release.")
           EOF
             echo
-            echo "A status other than ok in the pinned column means the recorded recipe did not reach the theorem under the run's cap. The certificate is unchanged; re-pinning is a maintainer decision. The head column is advisory: it rebuilds the theorem at the repository's current default branch with that branch's own toolchain and mathlib, so a bump that breaks the proof shows there first. Nothing gates on it. Each toolchain cell says how many Lean releases that toolchain is behind the current release, since both replays build on a pinned toolchain and would stay green on an old one; two or more is marked stale."
+            echo "A status other than ok in the pinned column means the recorded recipe did not reach the theorem under the run's cap. The certificate is unchanged; re-pinning is a maintainer decision. Each toolchain cell says how many Lean releases that toolchain is behind the current release, since the replay builds on a pinned toolchain and would stay green on an old one; two or more is marked stale."
           } > comment.md
           gh issue comment "$TRACKING_ISSUE" --body-file comment.md
