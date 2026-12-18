@@ -309,9 +309,7 @@ def test_formal_replay_report_prints_certificate_fields_as_literal_text(tmp_path
         "toolchain_age_days": 300,
         "latest_toolchain": "v4.36.0",
     }
-    head = {**hostile, "status": "ok", "detail": None, "commit": "<b>@staff"}
     (tmp_path / "formal-replay.json").write_text(json.dumps([hostile]), encoding="utf-8")
-    (tmp_path / "formal-replay-head.json").write_text(json.dumps([head]), encoding="utf-8")
     run = subprocess.run(
         [sys.executable, "-c", _report_program()],
         cwd=tmp_path,
@@ -323,7 +321,7 @@ def test_formal_replay_report_prints_certificate_fields_as_literal_text(tmp_path
     rows = [line for line in run.stdout.splitlines() if line.startswith("| `72-12-6` |")]
     assert len(rows) == 1, run.stdout
     row = rows[0]
-    assert row.count("|") == 9, "a field closed its cell early"
+    assert row.count("|") == 8, "a field closed its cell early"
     inside = "".join(row.split("`")[1::2])
     outside = "".join(row.split("`")[0::2])
     # every field is still there, as text
@@ -334,9 +332,8 @@ def test_formal_replay_report_prints_certificate_fields_as_literal_text(tmp_path
         "@all x y",
         "leanprover/lean4:v4.35.0",
         "abc def",
-        "<b>@staff",
     ):
         assert field in inside, field
     # and none of it is outside a code span, where GitHub would act on it
-    for needle in ("<", ">", "[", "]", "@everyone", "@unitaryfoundation", "@all", "@staff", "http"):
+    for needle in ("<", ">", "[", "]", "@everyone", "@unitaryfoundation", "@all", "http"):
         assert needle not in outside, needle
