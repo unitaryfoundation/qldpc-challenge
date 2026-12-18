@@ -78,7 +78,7 @@ def family_coeffs(Sf, Sg, row_axis):
         return c
 
     fc, gc = build(pf), build(pg)
-    D = max(max(fc), max(gc))
+    D = max(*fc, *gc)
     return fc, gc, D
 
 
