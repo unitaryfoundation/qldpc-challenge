@@ -137,3 +137,56 @@ def test_every_verified_gate_on_the_board_gets_a_named_summary():
             if build.gate_action_summary(*build.gate_action_matrix(action)) == "a general logical Clifford":
                 fallback.append(f"{os.path.basename(path)} gates[{i}]")
     assert not fallback, f"claims with no named summary: {fallback}"
+
+
+def test_derived_cx_for_a_css_code_with_a_verified_basis_and_no_stored_cx():
+    """A block-to-block CX is derived for a basis-bearing CSS code (issue #11597)."""
+    import sys
+
+    sys.path.insert(0, os.path.join(ROOT, "verify"))
+    import qldpc_verify
+
+    build = load_site_build()
+
+    def entry_for(path):
+        with open(os.path.join(ROOT, "codes", path)) as f:
+            doc = json.load(f)
+        rep = qldpc_verify.verify(doc, refute=False)
+        gates = rep["computed"].get("transversal_gates") or []
+        return {"code_type": doc.get("code_type", "CSS"), "doc": doc, "gates": gates}, rep
+
+    # 18-4-4 is a circuitful CSS entry with a declared logical basis and no stored CX
+    e, rep = entry_for("18-4-4.json")
+    assert not any(g.get("gate") == "CX" for g in e["gates"]), "the entry stores no CX"
+    cx = build.derived_cx_gate(e, rep)
+    assert cx is not None
+    assert cx["gate"] == "CX" and cx["blocks"] == 2 and cx["verified"] and cx["derived"]
+    assert cx["action"]["X0"] == ["X0", "X0'"] and cx["action"]["Z0'"] == ["Z0", "Z0'"]
+    # the action matches exactly what the verifier computes for a stored CX of the same k
+    _, rep_stored = entry_for("20-2-6.json")
+    verifier_cx = next(g for g in rep_stored["computed"]["transversal_gates"] if g["gate"] == "CX")
+    assert build.derived_cx_action(2) == verifier_cx["action"]
+
+
+def test_derived_cx_is_suppressed_by_a_stored_claim_and_by_a_missing_basis():
+    import sys
+
+    sys.path.insert(0, os.path.join(ROOT, "verify"))
+    import qldpc_verify
+
+    build = load_site_build()
+
+    def entry_for(path):
+        with open(os.path.join(ROOT, "codes", path)) as f:
+            doc = json.load(f)
+        rep = qldpc_verify.verify(doc, refute=False)
+        gates = rep["computed"].get("transversal_gates") or []
+        return {"code_type": doc.get("code_type", "CSS"), "doc": doc, "gates": gates}, rep
+
+    # a stored CX claim: the verifier's own entry wins, nothing is derived
+    e, rep = entry_for("20-2-6.json")
+    assert any(g.get("gate") == "CX" and g.get("verified") for g in e["gates"])
+    assert build.derived_cx_gate(e, rep) is None
+    # no declared logical basis: there is no action to write a CX claim in
+    e, rep = entry_for("7-1-3.json")
+    assert build.derived_cx_gate(e, rep) is None
