@@ -13,13 +13,15 @@ supported gate types the entry could carry but does not:
 * ``CX``: block-to-block CX is a logical gate of every CSS code with k >= 1, so
   it is never counted as a gap. It is derived, not stored (the #11597
   decision), and the count of entries that store none is informational.
-* ``permutation`` and ``match``: **reported, never failing**. The bounded search
-  ``research/gate_backfill.py`` uses is run, and a type it finds on an entry
-  that lacks the claim is listed in the row's ``searched_missing``. It is not
-  part of ``missing`` and never sets the ``--check`` exit status, because the
-  search is bounded and can return nothing on a code it cannot finish in time:
-  a red weekly run would then report the budget, not a coverage gap. Existing
-  claims of these types are counted as present.
+* ``permutation``, ``match`` and ``signed_s``: **reported, never failing**. The
+  bounded search ``research/gate_backfill.py`` uses is run, and a type it finds
+  on an entry that lacks the claim is listed in the row's ``searched_missing``.
+  It is not part of ``missing`` and never sets the ``--check`` exit status,
+  because the search is bounded and can return nothing on a code it cannot
+  finish in time: a red weekly run would then report the budget, not a coverage
+  gap. Existing claims of these types are counted as present. ``signed_s`` is
+  searched only where uniform ``S`` is not claimed: where ``S`` holds, a signed
+  split is redundant with it, so it is not a coverage target.
 
 Claims are read from the top-level ``transversal_gates`` block when present,
 else from ``circuit.gates``.
@@ -27,7 +29,7 @@ else from ``circuit.gates``.
     python research/audits/gate_coverage.py                       # summary and the gaps
     python research/audits/gate_coverage.py --json coverage.json  # full record
     python research/audits/gate_coverage.py --check               # exit 1 when an H or S gap exists
-    python research/audits/gate_coverage.py --no-search           # skip the permutation/match search
+    python research/audits/gate_coverage.py --no-search           # skip the searched-kind search
     python research/audits/gate_coverage.py --include-circuitless # also entries without a circuit tier
 """
 
@@ -50,7 +52,7 @@ import gate_changed  # noqa: E402
 GAP_TYPES = ("H", "S")
 # Searched kinds: reported when absent, but never counted as a gap and never
 # affecting --check (see the module docstring).
-SEARCHED_TYPES = ("permutation", "match")
+SEARCHED_TYPES = ("permutation", "match", "signed_s")
 DEFAULT_SEARCH_SECONDS = 10.0
 
 
@@ -59,6 +61,19 @@ def present_types(doc):
     tg = doc.get("transversal_gates")
     block = tg if isinstance(tg, dict) else (doc.get("circuit") if isinstance(doc.get("circuit"), dict) else {})
     return sorted({g.get("gate") for g in block.get("gates") or [] if isinstance(g, dict) and g.get("gate")})
+
+
+def _search_targets(have):
+    """Return the searched kinds worth looking for on an entry that already claims ``have``.
+
+    ``signed_s`` is an S-type gate: where uniform ``S`` is already claimed a
+    signed split is redundant with it, so it is only searched where ``S`` is
+    absent.
+    """
+    out = [t for t in SEARCHED_TYPES if t not in have]
+    if "signed_s" in out and "S" in have:
+        out.remove("signed_s")
+    return out
 
 
 def _contained(a, b, n):
@@ -134,11 +149,7 @@ def audit(root=ROOT, include_circuitless=False, slugs=None, search=True, search_
         have = present_types(doc)
         todo = [g for g in screen(doc) if g not in have]
         missing, reasons = verified_missing(doc, todo)
-        searched = (
-            [g for g in searched_missing(doc, [t for t in SEARCHED_TYPES if t not in have], search_seconds)]
-            if search
-            else []
-        )
+        searched = searched_missing(doc, _search_targets(have), search_seconds) if search else []
         rows.append(
             {
                 "slug": slug,
@@ -184,12 +195,12 @@ def main(argv=None):
     ap.add_argument("--json", default=None, help="write the summary and every row here")
     ap.add_argument("--check", action="store_true", help="exit 1 when any entry misses a verifiable H or S claim")
     ap.add_argument("--slugs", nargs="+", default=None, help="audit these entries instead of the board's records")
-    ap.add_argument("--no-search", action="store_true", help="skip the permutation/match search (H and S only)")
+    ap.add_argument("--no-search", action="store_true", help="skip the searched-kind search (H and S only)")
     ap.add_argument(
         "--search-seconds",
         type=float,
         default=DEFAULT_SEARCH_SECONDS,
-        help=f"per-entry budget for the permutation/match search (default {DEFAULT_SEARCH_SECONDS:g})",
+        help=f"per-entry budget for the searched-kind search (default {DEFAULT_SEARCH_SECONDS:g})",
     )
     a = ap.parse_args(argv)
     rows = audit(
@@ -207,11 +218,11 @@ def main(argv=None):
     )
     print(f"  CX not stored on {s['cx_not_stored']} (derived for every CSS code with k >= 1, not stored; #11597)")
     if a.no_search:
-        print("  permutation/match search skipped (--no-search)")
+        print("  searched-kind search skipped (--no-search)")
     else:
+        counts = ", ".join(f"{t} {s['searched_missing_by_type'][t]}" for t in SEARCHED_TYPES)
         print(
-            f"  permutation/match found but not claimed: permutation {s['searched_missing_by_type']['permutation']}, "
-            f"match {s['searched_missing_by_type']['match']} "
+            f"  searched claim found but not filed: {counts} "
             f"({s['entries_with_searched_claim']} entries; reported, never a --check failure)"
         )
     for r in rows:
