@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[63,41,3]] E-PUNCTURE of 64-34-6 (code-calculus child)",
  "code_type": "CSS",
  "n": 63,
@@ -167,7 +167,9 @@
    ],
    "date": "2026-12-15",
    "method": "circuit_autogen schedule search (two-block interleaved, then layout, then generic), verified by verify/circuit_verify.py before writing"
-  },
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [1, 3, 6, 9, 11, 13, 14, 17, 19, 20, 23, 25, 27, 28, 31, 33, 35, 36, 39, 40, 42, 45, 49, 53, 56, 58],
