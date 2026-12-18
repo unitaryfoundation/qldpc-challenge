@@ -2330,14 +2330,16 @@ def write_code_artifacts(entries):
     """
     os.makedirs(os.path.join(DOCS, "codes"), exist_ok=True)
     slugs = {e["slug"] for e in entries}
+    # Read once, not once per page; json.dumps encodes in C where json.dump
+    # streams through the pure-Python encoder, a third of the build.
+    recipes = multisize_table().get("entries") or {}
     for e in entries:
         with open(os.path.join(DOCS, "codes", e["slug"] + ".html"), "w", encoding="utf-8") as f:
-            f.write(prune_sprite(detail_page(e)))
+            f.write(prune_sprite(detail_page(e, recipes.get(e["slug"]))))
         with open(os.path.join(DOCS, "codes", e["slug"] + ".json"), "w", encoding="utf-8") as f:
-            json.dump(e["doc"], f, separators=(",", ":"))
-            f.write("\n")
+            f.write(json.dumps(e["doc"], separators=(",", ":")) + "\n")
     with open(os.path.join(DOCS, "codes", INDEX_MANIFEST), "w", encoding="utf-8") as f:
-        json.dump(codes_index(entries), f, separators=(",", ":"))
+        f.write(json.dumps(codes_index(entries), separators=(",", ":")))
     for f in glob.glob(os.path.join(DOCS, "codes", "*")):
         stem, ext = os.path.splitext(os.path.basename(f))
         if ext not in (".html", ".json") or stem == INDEX_MANIFEST[: -len(".json")]:
@@ -3616,7 +3618,8 @@ ROWS_NOSCRIPT = (
 )
 
 
-def detail_page(e):
+def detail_page(e, recipe=None):
+    """Return the detail page of entry ``e``; ``recipe`` is its row of the multi-size table, if any."""
     doc, cert = e["doc"], e["cert"]
     n, k, d = e["n"], e["k"], e["d"]
     P = [
@@ -3870,7 +3873,7 @@ def detail_page(e):
     # the recipe at other sizes (issue #4031): display-only, like the
     # diagnostics below; present when the entry's repro manifest carries a
     # recipe the kit can lift.
-    P.append(multisize_block((multisize_table().get("entries") or {}).get(e["slug"])))
+    P.append(multisize_block(recipe))
 
     # diagnostics (issue #1844): decoder-friendliness read off H and the
     # spread of the stored witnesses read off the layout, as the verifier
