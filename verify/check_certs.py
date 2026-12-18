@@ -27,6 +27,22 @@ certificate may not claim a level it carries no evidence for. Claiming
 `proof_log` or `formal` requires an artifact that exists and a checker that
 produced it.
 
+`formal` is deprecated. CI clones the repository a formal certificate names
+and runs its `build` command, so the level makes a certs/ PR decide what
+third-party code runs on the project's runners. It stays valid so the
+certificates that hold it keep their standing, and it will be removed once
+they are re-certified in-house (issue #2996). A new formal proof is attached
+as `formal_reference` instead (below).
+
+`formal_reference` is a top-level, optional pointer to an external formal
+proof (Lean, Coq, ...) of the certificate's statement: a github.com
+repository, a full commit, a theorem name and the checker the author used.
+It is allowed on a certificate at any level, is checked for shape only, and
+is never evidence: nothing here or on the board reads it to decide d_exact,
+d_lower, a level or a rank, and nothing ever builds it. The third rule is
+that it cannot stand in for the challenge's own check: an exact certificate
+that carries one must still close every side itself.
+
 A certificate with `d_exact: false` is a partial certificate (issue #4230):
 it proves `d >= d_lower`, the bound an ascending ladder of UNSAT verdicts
 reached below the claim, and the board shows the entry as an interval. The
@@ -51,6 +67,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -177,6 +194,9 @@ def evidence_problems(slug, cert):
             "entry"
         )
     if level == "formal":
+        # Deprecated (see the module docstring): still validated so the
+        # certificates that hold it stay valid until they are re-certified
+        # in-house; a new external proof goes in formal_reference instead.
         # The binding is checked, not just present. The theorem is about a
         # matrix pair inside the development; the hash says it is this
         # entry's pair, and a stale or copied hash is the #2273-shaped bug
@@ -204,6 +224,85 @@ def evidence_problems(slug, cert):
             admitted = formal_repos.problem(replay["repo"])
             if admitted:
                 out.append(f"{slug}: level 'formal' replays a repository that is not admitted: {admitted}")
+    return out
+
+
+FORMAL_REFERENCE_REQUIRED = ("repo", "commit", "theorem", "checker")
+FORMAL_REFERENCE_KEYS = FORMAL_REFERENCE_REQUIRED + ("axioms", "build", "note")
+FORMAL_REFERENCE_COMMIT = re.compile(r"[0-9a-f]{40}")
+# github.com owner and repository names: the owner is ASCII letters, digits
+# and single hyphens; the repository is letters, digits, '.', '_' and '-',
+# and never '.' or '..' (the key is lower-case, see formal_repos.repo_key).
+_GH_OWNER = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,38})")
+_GH_REPO = re.compile(r"[a-z0-9._-]{1,100}")
+
+
+def formal_reference_repo(repo):
+    """Return the github.com `owner/repo` a formal_reference names, or None.
+
+    Accepts `owner/repo`, `github.com/owner/repo` and `https://github.com/owner/repo`
+    (a trailing `.git` or `/` is dropped), through formal_repos.repo_key, then
+    holds the result to GitHub's own name rules, so the value is safe to put
+    in a link. Anything else, another host included, has no key.
+    """
+    if not isinstance(repo, str) or not repo.strip():
+        return None
+    s = repo.strip()
+    if "://" not in s and not s.lower().startswith(("github.com/", "git@")):
+        s = "github.com/" + s
+    key = formal_repos.repo_key(s)
+    if key is None:
+        return None
+    owner, _, name = key.partition("/")
+    if not _GH_OWNER.fullmatch(owner) or not _GH_REPO.fullmatch(name) or name in (".", ".."):
+        return None
+    return key
+
+
+def formal_reference_problems(slug, cert):
+    """Shape rules for the optional `formal_reference`, and the rule that it is not evidence.
+
+    A formal_reference records where an external proof lives so a reader can
+    follow it. CI never clones or builds it, and nothing that decides what the
+    board says (d_exact, d_lower, verification.level, the ranking) reads it.
+    What can go wrong is therefore a malformed pointer, and an exact
+    certificate that leans on the pointer for a side its own check did not
+    close; both are refused here.
+    """
+    if "formal_reference" not in cert:
+        return []
+    ref = cert["formal_reference"]
+    if not isinstance(ref, dict):
+        return [f"{slug}: formal_reference must be an object"]
+    out = []
+    for key in sorted(set(ref) - set(FORMAL_REFERENCE_KEYS)):
+        out.append(f"{slug}: formal_reference has unknown field {key!r}; allowed: {', '.join(FORMAL_REFERENCE_KEYS)}")
+    for key in FORMAL_REFERENCE_REQUIRED:
+        if not isinstance(ref.get(key), str) or not ref[key].strip():
+            out.append(f"{slug}: formal_reference.{key} is required and must be a non-empty string")
+    if isinstance(ref.get("repo"), str) and ref["repo"].strip() and formal_reference_repo(ref["repo"]) is None:
+        out.append(
+            f"{slug}: formal_reference.repo {ref['repo']!r} is not a github.com repository "
+            "(owner/repo, github.com/owner/repo or https://github.com/owner/repo)"
+        )
+    if isinstance(ref.get("commit"), str) and not FORMAL_REFERENCE_COMMIT.fullmatch(ref["commit"]):
+        out.append(f"{slug}: formal_reference.commit must be a full 40-character lower-case hex SHA")
+    if "axioms" in ref and (
+        not isinstance(ref["axioms"], list) or not all(isinstance(a, str) and a.strip() for a in ref["axioms"])
+    ):
+        out.append(f"{slug}: formal_reference.axioms must be a list of non-empty strings")
+    for key in ("build", "note"):
+        if key in ref and not isinstance(ref[key], str):
+            out.append(f"{slug}: formal_reference.{key} must be a string")
+    if cert.get("d_exact"):
+        sides = cert.get("sides") or {}
+        open_sides = sorted(s for s, blk in sides.items() if not (blk or {}).get("exact"))
+        if not sides or open_sides:
+            out.append(
+                f"{slug}: d_exact with a formal_reference but side(s) {open_sides or 'none recorded'} "
+                "not closed by the certificate's own check; a formal_reference is a pointer CI never "
+                "builds, not evidence, so exactness has to come from the sides"
+            )
     return out
 
 
@@ -392,6 +491,7 @@ def main(argv):
                 problems.append(f"{slug}: {where}: {e.message}")
         problems.extend(evidence_problems(slug, cert))
         problems.extend(bound_problems(slug, cert))
+        problems.extend(formal_reference_problems(slug, cert))
         lv = (cert.get("verification") or {}).get("level")
         if lv in mix:
             mix[lv] += 1

@@ -32,7 +32,12 @@ import family_rules  # noqa: E402
 import ler_receipts as lr  # noqa: E402
 import ler_tools as lt  # noqa: E402
 import stim  # noqa: E402
-from check_certs import checks_sha256  # noqa: E402
+from check_certs import (  # noqa: E402
+    FORMAL_REFERENCE_COMMIT,
+    checks_sha256,
+    formal_reference_problems,
+    formal_reference_repo,
+)
 from ler_verify import gate_point, points_of  # noqa: E402
 from qldpc_verify import board_reports, generator_supports, is_stabilizer
 
@@ -3316,6 +3321,45 @@ def cert_level_label(level):
     return f"<span class=claimed>{html.escape(text)}</span>"
 
 
+def formal_reference_block(cert):
+    """Return the code page's line for a certificate's external formal proof, or "".
+
+    ``formal_reference`` (schema/cert.schema.json) points at a proof the
+    challenge never builds, so it is shown as a reference and never as a
+    verification level, and it changes nothing the board says about the
+    distance. Every field is certificate data (Tier 0, untrusted) and is
+    rendered as escaped text in a code span; the repository links to the
+    pinned tree only when the repository and commit pass the strict checks
+    of verify/check_certs.py, and a malformed reference is not shown at all.
+    """
+    ref = (cert or {}).get("formal_reference")
+    if not isinstance(ref, dict) or formal_reference_problems("", {"formal_reference": ref}):
+        return ""
+    key = formal_reference_repo(ref["repo"])
+    commit = ref["commit"]
+
+    def code(value):
+        return f"<code>{html.escape(str(value))}</code>"
+
+    repo_html = code(key)
+    if key and FORMAL_REFERENCE_COMMIT.fullmatch(commit):
+        href = safe_url(f"https://github.com/{key}/tree/{commit}", allow_relative=False)
+        repo_html = f'<a href="{href}">{repo_html}</a>'
+    parts = [
+        f"repository {repo_html} @ {code(commit[:12])}",
+        f"theorem {code(ref['theorem'])}",
+        f"checker {code(ref['checker'])}",
+    ]
+    if ref.get("axioms"):
+        parts.append("axioms (as reported) " + ", ".join(code(a) for a in ref["axioms"]))
+    return (
+        "<div class=kv><b>formal proof</b> "
+        "<span class=claimed>Formal proof (external, not checked by the challenge)</span>: "
+        + " &middot; ".join(parts)
+        + "</div>"
+    )
+
+
 def cert_side_notes(cert):
     """One line per certified side, for the certificate row of a code page.
 
@@ -3865,6 +3909,7 @@ def detail_page(e):
             "<span class=cert-no>none yet &middot; distance stands as a "
             "self-certified upper bound (d &le;)</span></div>"
         )
+    P.append(formal_reference_block(cert))
     P.append("</section>")
 
     # the recipe at other sizes (issue #4031): display-only, like the
