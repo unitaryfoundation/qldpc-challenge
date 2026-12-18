@@ -11,6 +11,8 @@ import importlib.util
 import json
 import os
 
+import site_rules
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -95,7 +97,7 @@ def test_stabilizer_code_page_shows_pauli_weight_and_generators(tmp_path):
     # strings, then symplectic rows), so no generator is written out here.
     # site/test_detail_js.py checks the text the script produces.
     wit = doc["distance"]["P"]["witness"]
-    assert build.pauli_string(wit, 5) in page
+    assert site_rules.pauli_string(wit, 5) in page
     assert "<h3>Stabilizer generators</h3>" in page
     assert (
         '<details data-rows=pauli data-json="5-1-3.json"><summary>generators (4, Pauli strings on 5 qubits)'
@@ -140,8 +142,7 @@ def test_stabilizer_board_has_its_own_headline_cards_and_leaderboard(tmp_path):
 
 
 def test_pauli_string_marks_y_once():
-    build = load_site_build()
-    assert build.pauli_string({"X": [0, 2], "Z": [2, 3]}, 5) == "XIYZI"
+    assert site_rules.pauli_string({"X": [0, 2], "Z": [2, 3]}, 5) == "XIYZI"
 
 
 def test_empty_stabilizer_board_still_renders(tmp_path):

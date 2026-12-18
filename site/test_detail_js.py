@@ -27,6 +27,8 @@ import shutil
 import subprocess
 
 import pytest
+import site_detail
+import site_rules
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -360,16 +362,15 @@ def test_layout_geometry_matches_the_reference_on_the_bilayer_fixture(tmp_path):
 
 
 def test_layout_geometry_refuses_what_the_page_builder_refuses(tmp_path):
-    build = load_site_build()
     no_layout = _fixture("5-1-3.json")
     three_d = copy.deepcopy(SYNTHETIC)
     three_d["locality"]["coordinates"] = [c + [0] for c in three_d["locality"]["coordinates"]]
     short = copy.deepcopy(SYNTHETIC)
     short["locality"]["coordinates"].pop()
     for doc in (no_layout, three_d, short):
-        assert build.layout_figure(doc, "x") is None
+        assert site_detail.layout_figure(doc, "x") is None
         assert _js(tmp_path, "layoutGeometry", doc) is None
-    assert build.layout_figure(SYNTHETIC, "x")
+    assert site_detail.layout_figure(SYNTHETIC, "x")
 
 
 def _pauli_sparse(gen):
@@ -379,7 +380,6 @@ def _pauli_sparse(gen):
 
 
 def test_rows_text_is_the_text_the_page_used_to_carry(tmp_path):
-    build = load_site_build()
     css = _fixture("72-6-6.json")
     for side in ("X", "Z"):
         want = "\n".join("[" + ",".join(map(str, s)) + "]" for s in css["checks"][side])
@@ -387,7 +387,7 @@ def test_rows_text_is_the_text_the_page_used_to_carry(tmp_path):
 
     stab = _fixture("17-1-7.json")
     S = stab["checks"]["S"]
-    assert _js(tmp_path, "rowsText", stab, "pauli") == "\n".join(build.pauli_string(g, 17) for g in S)
+    assert _js(tmp_path, "rowsText", stab, "pauli") == "\n".join(site_rules.pauli_string(g, 17) for g in S)
     assert _js(tmp_path, "rowsText", stab, "sparse") == "\n".join(_pauli_sparse(g) for g in S)
     want = "\n".join("X: [" + ",".join(map(str, g["X"])) + "]  Z: [" + ",".join(map(str, g["Z"])) + "]" for g in S)
     assert _js(tmp_path, "rowsText", stab, "symplectic") == want

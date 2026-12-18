@@ -13,6 +13,9 @@ import json
 import os
 import re
 
+import site_charts
+import site_rules
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -57,7 +60,7 @@ BOARD = [
 
 def test_cell_frontiers_are_what_the_star_reads():
     b = load_site_build()
-    fronts = b.cell_frontiers(BOARD)
+    fronts = site_rules.cell_frontiers(BOARD)
     union = set().union(*fronts.values())
     assert union == b.compute_records(BOARD)
     assert 1 not in union, "a dominated code is on no cell's frontier"
@@ -67,10 +70,9 @@ def test_cell_frontiers_are_what_the_star_reads():
 
 
 def test_frontier_cells_membership_matches_cell_frontiers():
-    b = load_site_build()
-    cells, default, member = b.frontier_cells(BOARD)
+    cells, default, member = site_charts.frontier_cells(BOARD)
     assert cells[default][:3] == ("unrestricted", "weight-any", "CSS")
-    fronts = b.cell_frontiers(BOARD)
+    fronts = site_rules.cell_frontiers(BOARD)
     for ci, (L, W, T, _label) in enumerate(cells):
         key = (L, W) if T == "CSS" else (L, W, T)
         assert {i for i, m in enumerate(member) if ci in m} == fronts[key]
@@ -83,8 +85,7 @@ def _anchors(svg):
 
 
 def test_frontier_map_draws_exactly_the_cell_frontier_as_links():
-    b = load_site_build()
-    cells, default, member = b.frontier_cells(BOARD)
+    cells, default, member = site_charts.frontier_cells(BOARD)
     rows = [
         {
             "n": e["n"],
@@ -99,23 +100,22 @@ def test_frontier_map_draws_exactly_the_cell_frontier_as_links():
         for i, e in enumerate(BOARD)
         if default in member[i]
     ]
-    svg = b.frontier_map(rows)
+    svg = site_charts.frontier_map(rows)
     assert set(_anchors(svg)) == {"72-6-6", "72-4-8", "72-6-4"}
     assert len(_anchors(svg)) == 3, "one link per record"
     # each link wraps a coloured point and a hit target carrying the tooltip
     assert svg.count("class=pt data-code=") == 3
     assert svg.count('class=hit data-code="72-4-8" data-tip="[[72,4,8]] · w=4') == 1
     # colour is the distance band, size the check weight
-    assert f'fill="{b.FR_RAMP[b.d_band(8)]}"' in svg
-    assert f'r="{b.fr_radius(4)}"' in svg and f'r="{b.fr_radius(6)}"' in svg
-    legend = b.frontier_legend(3)
-    assert legend.count("data-band=") == len(b.D_BANDS) == 7
-    assert all(col in legend for col in b.FR_RAMP)
+    assert f'fill="{site_charts.FR_RAMP[site_charts.d_band(8)]}"' in svg
+    assert f'r="{site_charts.fr_radius(4)}"' in svg and f'r="{site_charts.fr_radius(6)}"' in svg
+    legend = site_charts.frontier_legend(3)
+    assert legend.count("data-band=") == len(site_charts.D_BANDS) == 7
+    assert all(col in legend for col in site_charts.FR_RAMP)
 
 
 def test_d_bands_cover_every_distance():
-    b = load_site_build()
-    assert [b.d_band(d) for d in (1, 3, 4, 5, 6, 8, 9, 12, 13, 20, 21, 40, 41, 999)] == [
+    assert [site_charts.d_band(d) for d in (1, 3, 4, 5, 6, 8, 9, 12, 13, 20, 21, 40, 41, 999)] == [
         0,
         0,
         1,
@@ -131,15 +131,14 @@ def test_d_bands_cover_every_distance():
         6,
         6,
     ]
-    assert [b.fr_radius(w) for w in (3, 4, 5, 6, 7, 8, 9, 40)] == [6.0, 6.0, 5.0, 5.0, 4.0, 4.0, 3.2, 3.2]
+    assert [site_charts.fr_radius(w) for w in (3, 4, 5, 6, 7, 8, 9, 40)] == [6.0, 6.0, 5.0, 5.0, 4.0, 4.0, 3.2, 3.2]
 
 
 def test_frontier_cells_default_follows_the_board():
     """A page charts one board; a stabilizer-only board defaults to ITS
     global cell rather than to a CSS cell that is not there.
     """
-    b = load_site_build()
-    cells, default, _ = b.frontier_cells([e for e in BOARD if e["code_type"] != "CSS"])
+    cells, default, _ = site_charts.frontier_cells([e for e in BOARD if e["code_type"] != "CSS"])
     assert cells[default][:3] == ("unrestricted", "weight-any", "stabilizer")
     assert all(c[2] == "stabilizer" for c in cells)
 
@@ -170,7 +169,7 @@ def test_front_page_frontier_section(tmp_path):
     assert "data-t=" not in index, "one board per page -> no board picker"
     assert "data-l=local-2d-bilayer" in index and "data-c=weight-4" in index
     plot = re.search(r'<div class="plot frplot" id=frplot>(.*?)</div>', index, re.S).group(1)
-    want = build.cell_frontiers(entries)[("unrestricted", "weight-any")]
+    want = site_rules.cell_frontiers(entries)[("unrestricted", "weight-any")]
     assert set(_anchors(plot)) == {entries[i]["slug"] for i in want}
     legend = re.search(r"<div class=chartlegend id=frlegend>(.*?)</div>", index, re.S).group(1)
     assert legend.count("data-band=") == 7
@@ -178,12 +177,12 @@ def test_front_page_frontier_section(tmp_path):
     cells = json.loads(re.search(r'<script id="rccells" type="application/json">(.*?)</script>', index).group(1))
     data = json.loads(re.search(r'<script id="rcdata" type="application/json">(.*?)</script>', index).group(1))
     assert cells["def"] == ["unrestricted", "weight-any", "CSS"]
-    assert cells["ramp"] == build.FR_RAMP
+    assert cells["ramp"] == site_charts.FR_RAMP
     by_slug = {r["slug"]: r for r in data}
     starred = {entries[i]["slug"] for i in build.compute_records(entries)}
     assert {s for s, r in by_slug.items() if r["fr"]} == starred
     # membership decodes through rccells to the same per-cell frontiers
-    fronts = build.cell_frontiers(entries)
+    fronts = site_rules.cell_frontiers(entries)
     for ci, (L, W, T, _lab) in enumerate(cells["cells"]):
         key = (L, W) if T == "CSS" else (L, W, T)
         assert {s for s, r in by_slug.items() if ci in r["fr"]} == {entries[i]["slug"] for i in fronts[key]}
@@ -228,18 +227,18 @@ def test_family_concentration_reads_the_cell_frontier_and_the_move():
     fc2 = build.family_concentration([e for e in FAMILIES if e["origin"] != "baseline"])
     c2 = fc2["cells"]["unrestricted~weight-any"]
     assert c2["incumbent"] is None and c2["moved"] is False and fc2["cells_moved"] == 0
-    assert "self-declared" in fc["caveat"] and "self-declared" in build.FAMILY_CAVEAT
+    assert "self-declared" in fc["caveat"] and "self-declared" in site_rules.FAMILY_CAVEAT
 
 
 def test_family_legend_item_carries_the_caveat_and_is_absent_without_data():
     build = load_site_build()
     fc = build.family_concentration(FAMILIES)
-    item = build.family_legend_item(fc["cells"]["unrestricted~weight-any"])
+    item = site_charts.family_legend_item(fc["cells"]["unrestricted~weight-any"])
     assert "declared family: generalized-bicycle 50% of records, top two 75%, HHI 0.31" in item
     assert 'title="' in item and "self-declared" in item
-    assert build.family_legend_item(None) == "" and build.family_legend_item({"top": []}) == ""
-    assert build.frontier_legend(3).endswith("3 records</span>")
+    assert site_charts.family_legend_item(None) == "" and site_charts.family_legend_item({"top": []}) == ""
+    assert site_charts.frontier_legend(3).endswith("3 records</span>")
     assert (
-        build.frontier_legend(3, fc["cells"]["unrestricted~weight-any"]).count("<span class=ci")
-        == build.frontier_legend(3).count("<span class=ci") + 1
+        site_charts.frontier_legend(3, fc["cells"]["unrestricted~weight-any"]).count("<span class=ci")
+        == site_charts.frontier_legend(3).count("<span class=ci") + 1
     )

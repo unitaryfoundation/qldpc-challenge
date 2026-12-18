@@ -14,6 +14,8 @@ import importlib.util
 import json
 import os
 
+import site_assets
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -86,7 +88,7 @@ def _with_ler(doc):
 
 def test_ler_frontier_gets_a_phone_cap_only_past_the_cap_rows():
     build = load_site_build()
-    cap = build.LER_PHONE_ROWS
+    cap = site_assets.LER_PHONE_ROWS
     long = [_ler_entry(i, 0.1 - 0.01 * i) for i in range(cap + 2)]
     html = build.ler_frontier_panel(long, set(range(len(long))))
     assert html.count("<li>") == cap + 2
@@ -110,7 +112,7 @@ def test_ler_frontier_scrolls_in_a_box_on_wide_screens_only():
     rows instead, lifts the bound again. Both rules have one specificity, so
     the phone one has to come second to win."""
     build = load_site_build()
-    box = f".lerfront .latestlist{{max-height:{build.LER_BOX_HEIGHT};overflow-y:auto;"
+    box = f".lerfront .latestlist{{max-height:{site_assets.LER_BOX_HEIGHT};overflow-y:auto;"
     lifted = ".lerfront .latestlist{max-height:none;overflow:hidden}"
     assert box in build.CSS and lifted in build.CSS
     phone = build.CSS.index("@media(max-width:820px){")

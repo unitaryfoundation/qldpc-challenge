@@ -102,3 +102,5 @@ convention = "pep257"       # plain-prose docstrings, no section headers
 [tool.ruff.lint.per-file-ignores]
 # Test files assert against literal expected values by design.
 "**/test_*.py" = ["PLR2004"]
+# The site's inline CSS and JavaScript ship byte for byte inside Python strings.
+"site/site_assets.py" = ["E501"]
