@@ -117,6 +117,7 @@ def main() -> None:
             "board_advancing": nov.get("board_advancing"),
             "dominated_by": nov.get("dominated_by"),
             "path": str(path.relative_to(ROOT)),
+            "schema_errors": errs,
         }
         results.append(rec)
         print(json.dumps(rec), flush=True)

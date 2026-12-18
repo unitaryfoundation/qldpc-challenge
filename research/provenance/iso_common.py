@@ -32,9 +32,12 @@ import json
 import os
 import sys
 from dataclasses import dataclass, field
-from typing import Iterable, Sequence
+from typing import TYPE_CHECKING, Iterable, Sequence
 
 import numpy as np
+
+if TYPE_CHECKING:
+    import networkx as nx
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -205,7 +208,7 @@ class Code:
 # --------------------------------------------------------------------------
 
 
-def tanner_graph(code: Code, swap: bool = False) -> "nx.Graph":
+def tanner_graph(code: Code, swap: bool = False) -> nx.Graph:
     """Typed Tanner graph on the normalized generating sets. Node attribute
     `t` is 'q' (qubit), 'x' (X-check) or 'z' (Z-check). With swap=True the
     X and Z rows exchange types (used to test equivalence up to X/Z swap).

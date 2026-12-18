@@ -139,7 +139,6 @@ def grid_coordinates(Lx, Ly, kept=None):
     ``boundary_engine.build_planar``'s cleanup info) restricts to the surviving
     qubits of a qubit-removal layout, in their post-cleanup order.
     """
-    n2 = Lx * Ly
     coords = [[i, j] for i in range(Lx) for j in range(Ly)] * 2
     if kept is not None:
         coords = [coords[int(q)] for q in kept]

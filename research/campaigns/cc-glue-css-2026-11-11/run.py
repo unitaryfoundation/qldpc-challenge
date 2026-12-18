@@ -69,7 +69,7 @@ def main():
             continue
         # export requires ledger witnesses; build a ledger from parent? Use a dummy interval ledger
         try:
-            ld1 = DistanceLedger.from_challenge(st1, d1)
+            DistanceLedger.from_challenge(st1, d1)
         except Exception:
             continue
         # We cannot easily build a glued ledger; skip export for now

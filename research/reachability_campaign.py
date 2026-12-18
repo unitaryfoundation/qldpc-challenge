@@ -143,7 +143,6 @@ def process_parent(args):
     ppath, pdoc, target_spec, seen_frozen = args
     mode = target_spec[0]
     children = []
-    error = None
     try:
         from machine import planner
         from machine.priced_calculus import CodeState, DistanceLedger
@@ -527,8 +526,10 @@ def write_outputs(reachable, results, pareto_frontier):
 def main():
     calculus_bridge.require(CODE_CALCULUS_RELEASE)  # stop a stale script before its first parent, not on each
     parser = argparse.ArgumentParser()
+    # --resume is accepted for the usage line above; the checkpoint is loaded
+    # whenever it exists, with or without the flag.
     parser.add_argument("--resume", action="store_true")
-    args = parser.parse_args()
+    parser.parse_args()
 
     # load docs
     docs = []

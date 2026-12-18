@@ -20,7 +20,6 @@ sys.path[:0] = [os.path.join(ROOT, "verify"), os.path.join(ROOT, "research"), os
 import circuit_autogen as ca  # noqa: E402
 import circuit_verify as cv  # noqa: E402
 import gate_changed as gc  # noqa: E402
-import stim  # noqa: E402
 
 
 def main(argv):

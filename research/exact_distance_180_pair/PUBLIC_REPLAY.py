@@ -221,7 +221,6 @@ def main():
     # Small independent sanity check with public seven-qubit Steane CSS code.
     small = "steane7"
     rows = [[0, 1, 2, 3], [0, 1, 4, 5], [0, 2, 4, 6]]
-    steane = {"n": 7, "checks": {"X": rows, "Z": rows}}
     for s in ["X", "Z"]:
         with open(wd / f"{small}.{s.lower()}", "w") as f:
             f.write("7 3\n")

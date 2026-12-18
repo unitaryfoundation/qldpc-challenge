@@ -69,7 +69,7 @@ def main():
             # apply move
             op = {"op": "C-ADD-CHECK", "sector": sec, "support": supp}
             try:
-                nst = apply_operation(st, op)
+                apply_operation(st, op)
             except Exception:
                 continue
             # need witness for export; skip if none found by support search? Use ledger propagate with no witness -> no valid witness
