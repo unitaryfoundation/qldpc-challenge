@@ -1,5 +1,5 @@
 {
- "schema_version": "0.5",
+ "schema_version": "0.8",
  "name": "[[15,5,3]]",
  "code_type": "CSS",
  "n": 15,
@@ -109,7 +109,7 @@
   "origin": "submission",
   "date": "2026-09-27",
   "model": "Mimo-V2.6-Free",
-  "notes": "Equivalence assessed against the board: no exact stabilizer-group fingerprint match and no Weisfeiler-Leman signature match to any existing entry."
+  "notes": "Equivalence assessed against the board: no exact stabilizer-group fingerprint match and no Weisfeiler-Leman signature match to any existing entry. Verified transversal gate claims (permutation) added by @mathysrennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
  },
  "family": "topological",
  "locality": {
@@ -270,5 +270,29 @@
     }
    ]
   }
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "permutation",
+    "permutation": [
+     1,
+     0,
+     12,
+     13,
+     4,
+     8,
+     14,
+     7,
+     5,
+     11,
+     10,
+     9,
+     2,
+     3,
+     6
+    ]
+   }
+  ]
  }
 }

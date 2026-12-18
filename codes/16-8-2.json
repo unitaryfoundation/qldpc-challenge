@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[16,8,2]] 2BGA",
  "code_type": "CSS",
  "n": 16,
@@ -164,7 +164,7 @@
   "construction": "2BGA (arXiv:2306.16400) on SmallGroup(8,1), from github.com/QEC-pages/2BGA-codes @ 403d194c3f98f0cadc236aecbc4a8b6139ccf23c, abelian.zip, diswtabelian_wt6wtL2_order8_k8.txt, line 1. nonidentity supports a=[4], b=[2, 4, 6].",
   "references": [],
   "date": "2026-09-19",
-  "notes": "Literature reproduction of a published 2BGA code (arXiv:2306.16400; github.com/QEC-pages/2BGA-codes @ 403d194c3f98f0cadc236aecbc4a8b6139ccf23c). Checked against the live board: not equivalent to any existing entry.",
+  "notes": "Literature reproduction of a published 2BGA code (arXiv:2306.16400; github.com/QEC-pages/2BGA-codes @ 403d194c3f98f0cadc236aecbc4a8b6139ccf23c). Checked against the live board: not equivalent to any existing entry. Verified transversal gate claims (permutation) added by @mathysrennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py.",
   "model": "DeepSeek V4 Flash 0731",
   "origin": "submission"
  },
@@ -275,5 +275,30 @@
    "date": "2026-12-08",
    "method": "Shared interleaved SAT / pipelined / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "permutation",
+    "permutation": [
+     3,
+     1,
+     2,
+     0,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ]
+   }
+  ]
  }
 }
