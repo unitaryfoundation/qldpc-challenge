@@ -22,6 +22,7 @@
   "tlim_per_solve": 1800.0,
   "verification": {
     "level": "solver",
+    "checks_sha256": "908c988350b457b7748cc2c3dcd8b2023b29a37d62a5b4125126c46f6879864c",
     "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 2 Tanner-graph symmetry generators supplied and verified by the tool."
   },
   "formal_reference": {
