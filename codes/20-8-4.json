@@ -45,7 +45,7 @@
   ],
   "model": "GPT-5.6 Luna",
   "date": "2026-09-10",
-  "notes": "Search candidate. Exhaustive enumeration found no nontrivial logical of weight <=3 and a weight-4 witness on each CSS side. Honest single-layer layout; verifier-derived interaction radius sqrt(13). Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py.",
+  "notes": "Search candidate. Exhaustive enumeration found no nontrivial logical of weight <=3 and a weight-4 witness on each CSS side. Honest single-layer layout; verifier-derived interaction radius sqrt(13). Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py. Verified transversal gate claims (signed_s) added by @mathysrennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py.",
   "novelty": "known_parameters"
  },
  "family": "other",
@@ -288,6 +288,11 @@
       "Z7'"
      ]
     }
+   },
+   {
+    "gate": "signed_s",
+    "support_a": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18],
+    "support_b": [14, 16, 17, 19]
    }
   ]
  }

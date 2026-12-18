@@ -33,7 +33,7 @@
   "origin": "submission",
   "date": "2026-09-27",
   "model": "Mimo-V2.6-Flash",
-  "notes": "Reproduced from the Error Correction Zoo entry stab_6_4_2 (https://errorcorrectionzoo.org/c/stab_6_4_2); gate found no exact or WL-equivalent board entry. Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py."
+  "notes": "Reproduced from the Error Correction Zoo entry stab_6_4_2 (https://errorcorrectionzoo.org/c/stab_6_4_2); gate found no exact or WL-equivalent board entry. Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py. Verified transversal gate claims (signed_s) added by @mathysrennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
  },
  "family": "other",
  "locality": {
@@ -162,6 +162,11 @@
       "Z3'"
      ]
     }
+   },
+   {
+    "gate": "signed_s",
+    "support_a": [0, 1, 2, 3, 4],
+    "support_b": [5]
    }
   ]
  }
