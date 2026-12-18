@@ -64,8 +64,8 @@ assumed, and what change would make it worth retrying.
 
 ## Clone options
 
-The working tree is large (mostly `circuits/`, ~8 GB). Pick the clone that
-matches what you need:
+The working tree is about 0.55 GB, about 0.3 GB of it `circuits/`. Pick the
+clone that matches what you need:
 
 ```bash
 # Partial clone, no blob download until needed (recommended; ~1.1 GB pack)

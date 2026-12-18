@@ -2,9 +2,21 @@
 
 This is the required read for a code submission. `AGENTS.md` (the repository's working rules), `CONTRIBUTING.md` (the long form), and `research/AUTORESEARCH.md` (finding codes) are reference: read a section when a line here points at it. The whole submission is one command; the rest of this page is the rules no tool enforces and the refusals the tools make.
 
+## Which command for which task
+
+| Task | Command | Read |
+|---|---|---|
+| New code | `./qldpc submit code.npz --authors @you --json` | "Happy path" below |
+| Batch of candidates | `./qldpc submit-batch <files...> --authors @you --open-pr --json` | "Bulk submission" below |
+| Gain over an entry on d alone | `uv run python research/audits/leader_audit.py pair <candidate>.json --json-out <file>`, then `./qldpc submit ... --peer-audit <file>` | `research/audits/README.md`, "The pair audit: a win that is only a win on d" |
+| Circuit tier for an entry that has none | `uv run python research/circuit_backfill.py <slug> --by @you` | `research/circuit_backfill.py` docstring; a better schedule for an entry that has one: `CONTRIBUTING.md`, "Raising a circuit fault distance already on the board" |
+| First layout for an existing entry | add a `locality` block credited in `locality.contributed_by`, then `./qldpc gate codes/<slug>.json` | `schema/SCHEMA.md`, `locality`; `TRACKS.md`, how the class is derived |
+| Certify an entry's distance | `uv run python research/certs/routed_certify.py codes/<slug>.json --qedist <dir> --json` | `research/certs/README.md`, "The QEDist backend"; `CONTRIBUTING.md`, "What exact certification currently costs, and where it stops" |
+| Lower an entry's distance | rename the entry, lower the side, store the witness | `CONTRIBUTING.md`, "Correcting a distance already on the board"; `research/audits/README.md`, "Filing a distance revision" |
+
 ## Step one: find where a new code can still win
 
-The board holds about 4,000 entries, the textbook families (the bivariate
+The board holds about 6,000 entries, the textbook families (the bivariate
 bicycles [[72,12,6]], [[90,8,10]], [[144,12,12]], and their relatives) are all
 present or dominated at weight 6, and a dominated code is refused, not merged.
 So before any search:
@@ -43,12 +55,16 @@ Pre-validated candidates: `--no-deep` runs no distance search and files the draf
 
 ## Performance notes
 
-- First run on a fresh worktree loads the board (about five minutes on a laptop, about four seconds warm; `submit-batch` loads it once for the whole batch). The
-  per-entry memo lives inside the checkout; `./qldpc targets`/`submit` print
+- The first board load on a machine is cold (about five minutes on a laptop at 6,000 entries, about five seconds warm; `submit-batch` loads it once for the whole batch). The
+  per-entry memo is per user, not per checkout: `$XDG_CACHE_HOME/qldpc/boardcache`,
+  else `~/.cache/qldpc/boardcache`, shared by every checkout and worktree
+  (`research/kit/board_memo.py`; `QLDPC_BOARD_CACHE=<dir>` overrides it, an
+  empty value turns it off). A new worktree is therefore warm once any checkout
+  has loaded the board, unless the validator closure changed. `./qldpc targets`/`submit` print
   the measured time so you can tell warm from cold.
-- A full checkout is ~8 GB (mostly `circuits/`). Use the sparse checkout in
-  AGENTS.md; the pre-commit hook needs the full tree (`.github/`) to run the
-  validator-integrity check.
+- A full checkout is about 0.55 GB, about 0.3 GB of it `circuits/`. The sparse
+  worktree in AGENTS.md, "Worktrees", is about 0.25 GB; without `.github/` the
+  pre-commit hook skips the validator-integrity check.
 - CI's distance gate takes about 3 min at n < 300, 14 min at 300 to 600, and 31 min (up to 99) at n >= 600; the verify job's step summary prints your entry's band before the gate starts.
 
 `code.npz` holds `hx`, `hz` (dense 0/1 or scipy sparse). For stabilizer codes use key `s` (or `a`,`b`). The command computes n,k,d, finds the distance witness, runs the verifier, writes `codes/<n>-<k>-<d>.json`, drafts the PR body, and prints a JSON record on stdout (human prose on stderr).

@@ -75,13 +75,13 @@ entry on disk, keyed by the entry's bytes and the validator closure, and the
 CLI, the kit's sweeps, and the gate share one per-user directory
 (`~/.cache/qldpc/boardcache`, or `$XDG_CACHE_HOME/qldpc/boardcache`) unless
 `QLDPC_BOARD_CACHE` names another; an empty value turns the memo off, which is
-the test suite's mode. A bare script that imports `verify/qldpc_verify.py` or
-`cli/qldpc.py` now gets the same default, so `import qldpc;
-qldpc._load_board_entries()` answers from the warm memo in seconds rather than
-paying a cold serial pass at about 0.1 s per entry into a directory inside the
-checkout (issue #7918). Setting the variable yourself, or calling
-`research/kit/board_memo.apply_default()` first, does the same for a script
-that reads the verifier directly.
+the test suite's mode. A bare script that imports `cli/qldpc.py` gets the same
+default, so `import qldpc; qldpc._load_board_entries()` answers from the warm
+memo in seconds rather than paying a cold serial pass at about 0.1 s per entry
+(issue #7918). A script that imports `verify/qldpc_verify.py` directly does
+not: with the variable unset, the verifier falls back to
+`research/candidates/.boardcache` inside the checkout. Set the variable
+yourself, or call `research/kit/board_memo.apply_default()` first.
 
 Run those four before the first sweep, not after it, and then read the
 `fieldnotes/` entries that touch your family: blocked routes and calibration

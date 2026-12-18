@@ -5,8 +5,8 @@ submission.
 
 ## Clone options
 
-The working tree is large (mostly `circuits/`, ~8 GB). Use a partial clone to
-avoid downloading everything:
+The working tree is about 0.55 GB, about 0.3 GB of it `circuits/`. A partial
+clone avoids downloading every blob up front:
 
 ```bash
 # Partial clone: blobs fetched on demand (recommended)
@@ -668,9 +668,9 @@ codes. Goal: find a CSS qLDPC code that advances a frontier, and submit it.
    setting they never run.
 
    If you work in a git worktree, make it sparse. A full checkout is about
-   8 GB, 7.6 GB of it circuits/, and a cone-mode sparse worktree holding
-   codes, notes, fieldnotes, repro, certs, research, verify, schema, cli,
-   site, receipts, decode, and .agents is about 225 MB; add circuits/<slug>
+   0.55 GB, about 0.3 GB of it circuits/, and a cone-mode sparse worktree
+   holding codes, notes, fieldnotes, repro, certs, research, verify, schema,
+   cli, site, receipts, decode, and .agents is about 0.25 GB; add circuits/<slug>
    only for a circuit-tier PR. The recipe, and the cleanup rule (remove the
    worktree once the branch is pushed), are in AGENTS.md under "Worktrees"
    (issue #6515). Keep codes/ in the set: verify/check_certs.py binds
