@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[24,4,5]] two-block code over D12",
  "code_type": "CSS",
  "n": 24,
@@ -308,7 +308,7 @@
    "arXiv:2610.13880"
   ],
   "date": "2026-10-12",
-  "notes": "Parameters and construction taken from the public database of arXiv:2610.13880v1. Distance is an upper bound certified by the witnesses attached here. Parameters and blocks taken from the public code database of arXiv:2610.13880v1 (Lee, 'Bicycle Race'), github.com/gideonlsx/bicycle-race @ aed705a, CC BY 4.0; rebuilt here with the repo's own group data. Distance is an upper bound certified by the attached witnesses, not the paper's exact distance.",
+  "notes": "Parameters and construction taken from the public database of arXiv:2610.13880v1. Distance is an upper bound certified by the witnesses attached here. Parameters and blocks taken from the public code database of arXiv:2610.13880v1 (Lee, 'Bicycle Race'), github.com/gideonlsx/bicycle-race @ aed705a, CC BY 4.0; rebuilt here with the repo's own group data. Distance is an upper bound certified by the attached witnesses, not the paper's exact distance. Verified transversal gate claims (match) added by @mathysrennela: fold-transversal match gate claims computed with AutKit 0.1.0 (arXiv:2612.29357, commit bf2287144d2b) and verified by verify/transversal_gates.py.",
   "origin": "baseline",
   "novelty": "known_parameters",
   "model": "Mimo-V2.6-Flash"
@@ -458,5 +458,121 @@
    "date": "2026-12-08",
    "method": "Shared interleaved SAT / pipelined / Bell-rung flag-ladder / interleaved-verify cat-tree shallower schedule search, verified by verify/circuit_verify.py"
   }
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "match",
+    "clifford": "S",
+    "support": [],
+    "pairs": [
+     [
+      0,
+      13
+     ],
+     [
+      1,
+      22
+     ],
+     [
+      2,
+      16
+     ],
+     [
+      3,
+      17
+     ],
+     [
+      4,
+      19
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      6,
+      20
+     ],
+     [
+      7,
+      21
+     ],
+     [
+      8,
+      12
+     ],
+     [
+      9,
+      18
+     ],
+     [
+      10,
+      23
+     ],
+     [
+      11,
+      15
+     ]
+    ],
+    "name": "fold-transversal S gate (AutKit fold:0)"
+   },
+   {
+    "gate": "match",
+    "clifford": "SHS",
+    "support": [],
+    "pairs": [
+     [
+      0,
+      13
+     ],
+     [
+      1,
+      22
+     ],
+     [
+      2,
+      16
+     ],
+     [
+      3,
+      17
+     ],
+     [
+      4,
+      19
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      6,
+      20
+     ],
+     [
+      7,
+      21
+     ],
+     [
+      8,
+      12
+     ],
+     [
+      9,
+      18
+     ],
+     [
+      10,
+      23
+     ],
+     [
+      11,
+      15
+     ]
+    ],
+    "name": "fold-transversal SHS gate (AutKit fold:1)"
+   }
+  ]
  }
 }
