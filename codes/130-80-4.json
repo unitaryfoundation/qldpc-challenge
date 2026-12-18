@@ -1,115 +1,702 @@
 {
- "schema_version": "0.3",
- "name": "[[130,80,4]] distinct-offset matched-permutation QC r=2 s=5 over C_13",
- "code_type": "CSS",
- "n": 130,
- "k": 80,
- "checks": {
-  "X": [
-   [2, 21, 30, 46, 53, 77, 89, 98, 111, 128],
-   [3, 22, 31, 47, 54, 65, 90, 99, 112, 129],
-   [4, 23, 32, 48, 55, 66, 78, 100, 113, 117],
-   [5, 24, 33, 49, 56, 67, 79, 101, 114, 118],
-   [6, 25, 34, 50, 57, 68, 80, 102, 115, 119],
-   [7, 13, 35, 51, 58, 69, 81, 103, 116, 120],
-   [8, 14, 36, 39, 59, 70, 82, 91, 104, 121],
-   [9, 15, 37, 40, 60, 71, 83, 92, 105, 122],
-   [10, 16, 38, 41, 61, 72, 84, 93, 106, 123],
-   [11, 17, 26, 42, 62, 73, 85, 94, 107, 124],
-   [12, 18, 27, 43, 63, 74, 86, 95, 108, 125],
-   [0, 19, 28, 44, 64, 75, 87, 96, 109, 126],
-   [1, 20, 29, 45, 52, 76, 88, 97, 110, 127],
-   [5, 18, 36, 50, 54, 66, 87, 92, 110, 120],
-   [6, 19, 37, 51, 55, 67, 88, 93, 111, 121],
-   [7, 20, 38, 39, 56, 68, 89, 94, 112, 122],
-   [8, 21, 26, 40, 57, 69, 90, 95, 113, 123],
-   [9, 22, 27, 41, 58, 70, 78, 96, 114, 124],
-   [10, 23, 28, 42, 59, 71, 79, 97, 115, 125],
-   [11, 24, 29, 43, 60, 72, 80, 98, 116, 126],
-   [12, 25, 30, 44, 61, 73, 81, 99, 104, 127],
-   [0, 13, 31, 45, 62, 74, 82, 100, 105, 128],
-   [1, 14, 32, 46, 63, 75, 83, 101, 106, 129],
-   [2, 15, 33, 47, 64, 76, 84, 102, 107, 117],
-   [3, 16, 34, 48, 52, 77, 85, 103, 108, 118],
-   [4, 17, 35, 49, 53, 65, 86, 91, 109, 119]
-  ],
-  "Z": [
-   [1, 15, 32, 45, 54, 76, 83, 100, 110, 129],
-   [2, 16, 33, 46, 55, 77, 84, 101, 111, 117],
-   [3, 17, 34, 47, 56, 65, 85, 102, 112, 118],
-   [4, 18, 35, 48, 57, 66, 86, 103, 113, 119],
-   [5, 19, 36, 49, 58, 67, 87, 91, 114, 120],
-   [6, 20, 37, 50, 59, 68, 88, 92, 115, 121],
-   [7, 21, 38, 51, 60, 69, 89, 93, 116, 122],
-   [8, 22, 26, 39, 61, 70, 90, 94, 104, 123],
-   [9, 23, 27, 40, 62, 71, 78, 95, 105, 124],
-   [10, 24, 28, 41, 63, 72, 79, 96, 106, 125],
-   [11, 25, 29, 42, 64, 73, 80, 97, 107, 126],
-   [12, 13, 30, 43, 52, 74, 81, 98, 108, 127],
-   [0, 14, 31, 44, 53, 75, 82, 99, 109, 128],
-   [12, 17, 38, 46, 62, 73, 86, 94, 106, 128],
-   [0, 18, 26, 47, 63, 74, 87, 95, 107, 129],
-   [1, 19, 27, 48, 64, 75, 88, 96, 108, 117],
-   [2, 20, 28, 49, 52, 76, 89, 97, 109, 118],
-   [3, 21, 29, 50, 53, 77, 90, 98, 110, 119],
-   [4, 22, 30, 51, 54, 65, 78, 99, 111, 120],
-   [5, 23, 31, 39, 55, 66, 79, 100, 112, 121],
-   [6, 24, 32, 40, 56, 67, 80, 101, 113, 122],
-   [7, 25, 33, 41, 57, 68, 81, 102, 114, 123],
-   [8, 13, 34, 42, 58, 69, 82, 103, 115, 124],
-   [9, 14, 35, 43, 59, 70, 83, 91, 116, 125],
-   [10, 15, 36, 44, 60, 71, 84, 92, 104, 126],
-   [11, 16, 37, 45, 61, 72, 85, 93, 105, 127]
-  ]
- },
- "distance": {
-  "d": 4,
-  "X": {
-   "value": 4,
-   "confidence": "upper_bound",
-   "witness": [7, 91, 114, 116],
-   "witness_provenance": {
-    "found_by": [
-     "@Ming-yuan-Liang"
+  "schema_version": "0.3",
+  "name": "[[130,80,4]] distinct-offset matched-permutation QC r=2 s=5 over C_13",
+  "code_type": "CSS",
+  "n": 130,
+  "k": 80,
+  "checks": {
+    "X": [
+      [
+        2,
+        21,
+        30,
+        46,
+        53,
+        77,
+        89,
+        98,
+        111,
+        128
+      ],
+      [
+        3,
+        22,
+        31,
+        47,
+        54,
+        65,
+        90,
+        99,
+        112,
+        129
+      ],
+      [
+        4,
+        23,
+        32,
+        48,
+        55,
+        66,
+        78,
+        100,
+        113,
+        117
+      ],
+      [
+        5,
+        24,
+        33,
+        49,
+        56,
+        67,
+        79,
+        101,
+        114,
+        118
+      ],
+      [
+        6,
+        25,
+        34,
+        50,
+        57,
+        68,
+        80,
+        102,
+        115,
+        119
+      ],
+      [
+        7,
+        13,
+        35,
+        51,
+        58,
+        69,
+        81,
+        103,
+        116,
+        120
+      ],
+      [
+        8,
+        14,
+        36,
+        39,
+        59,
+        70,
+        82,
+        91,
+        104,
+        121
+      ],
+      [
+        9,
+        15,
+        37,
+        40,
+        60,
+        71,
+        83,
+        92,
+        105,
+        122
+      ],
+      [
+        10,
+        16,
+        38,
+        41,
+        61,
+        72,
+        84,
+        93,
+        106,
+        123
+      ],
+      [
+        11,
+        17,
+        26,
+        42,
+        62,
+        73,
+        85,
+        94,
+        107,
+        124
+      ],
+      [
+        12,
+        18,
+        27,
+        43,
+        63,
+        74,
+        86,
+        95,
+        108,
+        125
+      ],
+      [
+        0,
+        19,
+        28,
+        44,
+        64,
+        75,
+        87,
+        96,
+        109,
+        126
+      ],
+      [
+        1,
+        20,
+        29,
+        45,
+        52,
+        76,
+        88,
+        97,
+        110,
+        127
+      ],
+      [
+        5,
+        18,
+        36,
+        50,
+        54,
+        66,
+        87,
+        92,
+        110,
+        120
+      ],
+      [
+        6,
+        19,
+        37,
+        51,
+        55,
+        67,
+        88,
+        93,
+        111,
+        121
+      ],
+      [
+        7,
+        20,
+        38,
+        39,
+        56,
+        68,
+        89,
+        94,
+        112,
+        122
+      ],
+      [
+        8,
+        21,
+        26,
+        40,
+        57,
+        69,
+        90,
+        95,
+        113,
+        123
+      ],
+      [
+        9,
+        22,
+        27,
+        41,
+        58,
+        70,
+        78,
+        96,
+        114,
+        124
+      ],
+      [
+        10,
+        23,
+        28,
+        42,
+        59,
+        71,
+        79,
+        97,
+        115,
+        125
+      ],
+      [
+        11,
+        24,
+        29,
+        43,
+        60,
+        72,
+        80,
+        98,
+        116,
+        126
+      ],
+      [
+        12,
+        25,
+        30,
+        44,
+        61,
+        73,
+        81,
+        99,
+        104,
+        127
+      ],
+      [
+        0,
+        13,
+        31,
+        45,
+        62,
+        74,
+        82,
+        100,
+        105,
+        128
+      ],
+      [
+        1,
+        14,
+        32,
+        46,
+        63,
+        75,
+        83,
+        101,
+        106,
+        129
+      ],
+      [
+        2,
+        15,
+        33,
+        47,
+        64,
+        76,
+        84,
+        102,
+        107,
+        117
+      ],
+      [
+        3,
+        16,
+        34,
+        48,
+        52,
+        77,
+        85,
+        103,
+        108,
+        118
+      ],
+      [
+        4,
+        17,
+        35,
+        49,
+        53,
+        65,
+        86,
+        91,
+        109,
+        119
+      ]
     ],
-    "date": "2026-12-18",
-    "found_at_samples": 20000,
-    "survived_samples": 20000,
-    "tool": "research/kit/surrogate.distance_rand_witness (gf2_fast)",
-    "seeds": [132502]
-   }
+    "Z": [
+      [
+        1,
+        15,
+        32,
+        45,
+        54,
+        76,
+        83,
+        100,
+        110,
+        129
+      ],
+      [
+        2,
+        16,
+        33,
+        46,
+        55,
+        77,
+        84,
+        101,
+        111,
+        117
+      ],
+      [
+        3,
+        17,
+        34,
+        47,
+        56,
+        65,
+        85,
+        102,
+        112,
+        118
+      ],
+      [
+        4,
+        18,
+        35,
+        48,
+        57,
+        66,
+        86,
+        103,
+        113,
+        119
+      ],
+      [
+        5,
+        19,
+        36,
+        49,
+        58,
+        67,
+        87,
+        91,
+        114,
+        120
+      ],
+      [
+        6,
+        20,
+        37,
+        50,
+        59,
+        68,
+        88,
+        92,
+        115,
+        121
+      ],
+      [
+        7,
+        21,
+        38,
+        51,
+        60,
+        69,
+        89,
+        93,
+        116,
+        122
+      ],
+      [
+        8,
+        22,
+        26,
+        39,
+        61,
+        70,
+        90,
+        94,
+        104,
+        123
+      ],
+      [
+        9,
+        23,
+        27,
+        40,
+        62,
+        71,
+        78,
+        95,
+        105,
+        124
+      ],
+      [
+        10,
+        24,
+        28,
+        41,
+        63,
+        72,
+        79,
+        96,
+        106,
+        125
+      ],
+      [
+        11,
+        25,
+        29,
+        42,
+        64,
+        73,
+        80,
+        97,
+        107,
+        126
+      ],
+      [
+        12,
+        13,
+        30,
+        43,
+        52,
+        74,
+        81,
+        98,
+        108,
+        127
+      ],
+      [
+        0,
+        14,
+        31,
+        44,
+        53,
+        75,
+        82,
+        99,
+        109,
+        128
+      ],
+      [
+        12,
+        17,
+        38,
+        46,
+        62,
+        73,
+        86,
+        94,
+        106,
+        128
+      ],
+      [
+        0,
+        18,
+        26,
+        47,
+        63,
+        74,
+        87,
+        95,
+        107,
+        129
+      ],
+      [
+        1,
+        19,
+        27,
+        48,
+        64,
+        75,
+        88,
+        96,
+        108,
+        117
+      ],
+      [
+        2,
+        20,
+        28,
+        49,
+        52,
+        76,
+        89,
+        97,
+        109,
+        118
+      ],
+      [
+        3,
+        21,
+        29,
+        50,
+        53,
+        77,
+        90,
+        98,
+        110,
+        119
+      ],
+      [
+        4,
+        22,
+        30,
+        51,
+        54,
+        65,
+        78,
+        99,
+        111,
+        120
+      ],
+      [
+        5,
+        23,
+        31,
+        39,
+        55,
+        66,
+        79,
+        100,
+        112,
+        121
+      ],
+      [
+        6,
+        24,
+        32,
+        40,
+        56,
+        67,
+        80,
+        101,
+        113,
+        122
+      ],
+      [
+        7,
+        25,
+        33,
+        41,
+        57,
+        68,
+        81,
+        102,
+        114,
+        123
+      ],
+      [
+        8,
+        13,
+        34,
+        42,
+        58,
+        69,
+        82,
+        103,
+        115,
+        124
+      ],
+      [
+        9,
+        14,
+        35,
+        43,
+        59,
+        70,
+        83,
+        91,
+        116,
+        125
+      ],
+      [
+        10,
+        15,
+        36,
+        44,
+        60,
+        71,
+        84,
+        92,
+        104,
+        126
+      ],
+      [
+        11,
+        16,
+        37,
+        45,
+        61,
+        72,
+        85,
+        93,
+        105,
+        127
+      ]
+    ]
   },
-  "Z": {
-   "value": 4,
-   "confidence": "upper_bound",
-   "witness": [14, 32, 70, 78],
-   "witness_provenance": {
-    "found_by": [
-     "@Ming-yuan-Liang"
+  "distance": {
+    "d": 4,
+    "X": {
+      "value": 4,
+      "confidence": "upper_bound",
+      "witness": [
+        7,
+        91,
+        114,
+        116
+      ],
+      "witness_provenance": {
+        "found_by": [
+          "@Ming-yuan-Liang"
+        ],
+        "date": "2026-12-18",
+        "found_at_samples": 20000,
+        "survived_samples": 20000,
+        "tool": "research/kit/surrogate.distance_rand_witness (gf2_fast)",
+        "seeds": [
+          132502
+        ]
+      }
+    },
+    "Z": {
+      "value": 4,
+      "confidence": "upper_bound",
+      "witness": [
+        14,
+        32,
+        70,
+        78
+      ],
+      "witness_provenance": {
+        "found_by": [
+          "@Ming-yuan-Liang"
+        ],
+        "date": "2026-12-18",
+        "found_at_samples": 8000,
+        "survived_samples": 8000,
+        "tool": "research/kit/surrogate.lightest_logical",
+        "seeds": [
+          132503
+        ]
+      }
+    }
+  },
+  "provenance": {
+    "authors": [
+      "@Ming-yuan-Liang"
     ],
+    "construction": "Distinct-offset matched-permutation quasi-cyclic CSS code over C_13: let R=F2[x]/(x^13-1); A (2x5) and B (2x5) are block matrices over R with monomial entries (exponents mod 13); H_X=[A|B], H_Z=[B^*|A^*] with ^* sending x^e to x^(-e). A=[[2, 8, 4, 7, 1], [5, 5, 10, 11, 2]], B=[[12, 11, 7, 7, 11], [1, 9, 1, 6, 3]] (B row 0 = [12, 11, 7, 7, 11], B row 1 from B[1][k]=A[1][pi(k)]+B[0][pi(k)]-A[0][k] mod 13, pi=[1, 2, 3, 4, 0] (cycle structure cyc5, no fixed points)). CSS commutation holds because the two off-diagonal block entries of H_X H_Z^T match term-by-term under pi. The 2s block offsets dA=[3, 10, 6, 4, 1] (A[1][j]-A[0][j]) and dB=[2, 11, 7, 12, 5] (B[1][k]-B[0][k]) are all distinct mod 13 and disjoint, with sum over each pi-cycle of dB equal to the sum of dA on the same cycle mod 13, so B0 is solvable cycle-by-cycle and no two columns of H_X or of H_Z coincide. n=2*5*13=130, max check weight 10, k=80.",
+    "references": [],
     "date": "2026-12-18",
-    "found_at_samples": 8000,
-    "survived_samples": 8000,
-    "tool": "research/kit/surrogate.lightest_logical",
-    "seeds": [132503]
-   }
-  }
- },
- "provenance": {
-  "authors": [
-   "@Ming-yuan-Liang"
-  ],
-  "construction": "Distinct-offset matched-permutation quasi-cyclic CSS code over C_13: let R=F2[x]/(x^13-1); A (2x5) and B (2x5) are block matrices over R with monomial entries (exponents mod 13); H_X=[A|B], H_Z=[B^*|A^*] with ^* sending x^e to x^(-e). A=[[2, 8, 4, 7, 1], [5, 5, 10, 11, 2]], B=[[12, 11, 7, 7, 11], [1, 9, 1, 6, 3]] (B row 0 = [12, 11, 7, 7, 11], B row 1 from B[1][k]=A[1][pi(k)]+B[0][pi(k)]-A[0][k] mod 13, pi=[1, 2, 3, 4, 0] (cycle structure cyc5, no fixed points)). CSS commutation holds because the two off-diagonal block entries of H_X H_Z^T match term-by-term under pi. The 2s block offsets dA=[3, 10, 6, 4, 1] (A[1][j]-A[0][j]) and dB=[2, 11, 7, 12, 5] (B[1][k]-B[0][k]) are all distinct mod 13 and disjoint, with sum over each pi-cycle of dB equal to the sum of dA on the same cycle mod 13, so B0 is solvable cycle-by-cycle and no two columns of H_X or of H_Z coincide. n=2*5*13=130, max check weight 10, k=80.",
-  "references": [],
-  "date": "2026-12-18",
-  "notes": "Structured distinct-offset matched-permutation r=2 quasi-cyclic CSS family s=5, w=10, over C_13; the X witness is the lightest logical from a 20,000-trial fast screen (tool research/kit/surrogate.py with gf2_fast), and the Z side is from an 8,000-trial NumPy lightest_logical search.",
-  "harness": "ZCode CLI agent session (Lane Z); 20k fast screen + gate ladder + 2M fresh-seed estimates",
-  "origin": "submission",
-  "search_budget": {
-   "tool": "verify/validate_candidate.py gate deep ladder (gf2_fast RIS, 2,000,000 trials/side); 20,000-trial screen; 2,000,000-trial fresh-seed estimates at seeds 3 and 4",
-   "notes": "Lane Z structured distinct-offset matched-permutation quasi-cyclic CSS screen (C_13, s=5); the candidate passed a fresh-seed 2,000,000-trial/side gate ladder and refutation pass, and two 2,000,000-trial fresh-seed estimates at seeds 3 and 4 read 4 on both sides.",
-   "ris_trials_per_side": 2000000
-  }
- },
- "family": "other"
+    "notes": "Structured distinct-offset matched-permutation r=2 quasi-cyclic CSS family s=5, w=10, over C_13; the X witness is the lightest logical from a 20,000-trial fast screen (tool research/kit/surrogate.py with gf2_fast), and the Z side is from an 8,000-trial NumPy lightest_logical search.",
+    "harness": "ZCode CLI agent session (Lane Z); 20k fast screen + gate ladder + 2M fresh-seed estimates",
+    "origin": "submission",
+    "search_budget": {
+      "tool": "verify/validate_candidate.py gate deep ladder (gf2_fast RIS, 2,000,000 trials/side); 20,000-trial screen; 2,000,000-trial fresh-seed estimates at seeds 3 and 4",
+      "notes": "Lane Z structured distinct-offset matched-permutation quasi-cyclic CSS screen (C_13, s=5); the candidate passed a fresh-seed 2,000,000-trial/side gate ladder and refutation pass, and two 2,000,000-trial fresh-seed estimates at seeds 3 and 4 read 4 on both sides.",
+      "ris_trials_per_side": 2000000
+    },
+    "model": "deepseek-flash-2"
+  },
+  "family": "other"
 }
