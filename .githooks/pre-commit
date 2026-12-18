@@ -36,7 +36,22 @@ fi
 # Prose (file-level paths; PR-body citations are checked by prepush_prose_check.sh)
 changed_md=$(git diff --cached --name-only --diff-filter=AMR -- 'notes/*.md' 'fieldnotes/*.md' || true)
 if [ -n "$changed_md" ]; then
-    python3 verify/check_prose.py --files $changed_md
+    # Diff against the canonical main, as pre-push does: check_prose.py
+    # defaults to origin/main, which in a fork is the fork's own main, and a
+    # stale one makes untouched notes read as changed or as citing removed
+    # entries. BASE overrides; an upstream remote wins over origin.
+    if [ -z "${BASE:-}" ]; then
+        if git remote get-url upstream >/dev/null 2>&1; then
+            BASE=upstream/main
+        else
+            BASE=origin/main
+        fi
+    fi
+    if git rev-parse --verify --quiet "$BASE" >/dev/null 2>&1; then
+        python3 verify/check_prose.py --base "$BASE" --files $changed_md
+    else
+        python3 verify/check_prose.py --files $changed_md
+    fi
 fi
 
 # Ruff on newly added Python files only
