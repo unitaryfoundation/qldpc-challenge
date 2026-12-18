@@ -1,34 +1,42 @@
 {
   "d": 10,
   "d_exact": true,
-  "d_lower": 10,
   "name": "[[108,8,10]] bivariate bicycle code",
   "sides": {
     "X": {
       "exact": true,
-      "note": "no nontrivial X-logical of weight < 10 exists (formalized in Lean 4 v4.34.0 kernel via QldpcFormal.Cert108.bb_108_8_10_exact_css_certificate)",
-      "proved_min": 10,
+      "note": "no logical < 10 exists",
       "value": 10
     },
     "Z": {
       "exact": true,
-      "note": "no nontrivial Z-logical of weight < 10 exists (transferred from d_X >= 10 via verified X/Z swap permutation in Lean 4 v4.34.0 kernel)",
-      "proved_min": 10,
+      "note": "no logical < 10 exists",
       "value": 10
     }
   },
-  "solver": "Lean 4 v4.34.0 pure-kernel 2-orbit branch-and-bound refutation verifier (QldpcFormal)",
+  "solver": "scipy/HiGHS MILP",
   "verification": {
-    "checker": "Lean 4 v4.34.0 (Init-only, no Mathlib, axioms [propext, Classical.choice, Quot.sound])",
-    "checks_sha256": "532a244bb707a9a43fdc8d05cfcc78ea4063d6419a8bd64e039261ef81ec2a55",
-    "level": "formal",
-    "note": "QldpcFormal.Cert108.bb_108_8_10_exact_css_certificate proves CSS commutation, rank(H_X)=rank(H_Z)=50, and exact d_X=d_Z=10 directly in the Lean 4 v4.34.0 kernel (2-orbit anchored refutation streams) with no Mathlib, no sorry, and no native_decide. Bound to codes/108-8-10.json by checks_sha256 and scripts/check_binding.py.",
+    "checker": "drat-trim sha256:f58f63b0f76945d4",
+    "cnf_sha256": "X=1b16b87c36d7a353cc14b2046edd969e7e90f792212079d8a39c6d49a904297c;Z=e2b3b925a64a4678e914ebdfd021387c38148be36babfc60f017b9faba46077f",
+    "level": "proof_log",
+    "note": "pure-CNF re-encoding refuted by kissat 4.0.4 and checked by drat-trim; the XOR path agrees. Confirms the CNF is unsatisfiable, not that it asks the distance question",
     "replay": {
-      "build": "lake build QldpcFormal.Cert108 && python3 scripts/check_binding.py --module Cert108Data",
-      "commit": "4c1cca9bc9ea432ea666a972e81e9b1bf195daa1",
-      "repo": "github.com/drillablehq/qldpc-formal-certs",
-      "theorem": "QldpcFormal.Cert108.bb_108_8_10_exact_css_certificate",
-      "toolchain": "leanprover/lean4:v4.34.0"
+      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+      "emit": "python verify/replay_proofs.py 108-8-10",
+      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
     }
+  },
+  "formal_reference": {
+    "repo": "github.com/drillablehq/qldpc-formal-certs",
+    "commit": "4c1cca9bc9ea432ea666a972e81e9b1bf195daa1",
+    "theorem": "QldpcFormal.Cert108.bb_108_8_10_exact_css_certificate",
+    "checker": "Lean 4 v4.34.0 (Init-only, no Mathlib, axioms [propext, Classical.choice, Quot.sound])",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "build": "lake build QldpcFormal.Cert108 && python3 scripts/check_binding.py --module Cert108Data",
+    "note": "QldpcFormal.Cert108.bb_108_8_10_exact_css_certificate proves CSS commutation, rank(H_X)=rank(H_Z)=50, and exact d_X=d_Z=10 directly in the Lean 4 v4.34.0 kernel (2-orbit anchored refutation streams) with no Mathlib, no sorry, and no native_decide. Bound to codes/108-8-10.json by checks_sha256 and scripts/check_binding.py."
   }
 }

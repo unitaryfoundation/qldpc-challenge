@@ -304,6 +304,31 @@ def test_compute_claims_writes_permutation_and_match_without_a_basis():
     assert not gb._verify_gate_block(doc, logicals, gates)
 
 
+def test_search_claim_finds_a_verified_signed_s_where_uniform_s_fails():
+    """A found signed_s claim is verifier-accepted (issue #11597).
+
+    [[6,4,2]] has a weight-6 X check, so uniform S fails its phase condition
+    (6 != 0 mod 4); a signed split is the only S-type gate available.
+    """
+    doc = _strip_gates(_load("6-4-2"))
+    assert any(len(row) % 4 for row in doc["checks"]["X"])  # uniform S inapplicable
+    claim = gb.search_claim(doc, "signed_s", max_seconds=15)
+    assert claim is not None and claim["gate"] == "signed_s"
+    assert claim["support_a"] and claim["support_b"]  # a genuine split, not uniform S
+    assert not gb._verify_gate_block(doc, None, [claim])
+
+
+def test_compute_claims_writes_signed_s_without_a_basis():
+    """Check that signed_s is basis-free: compute_claims returns no logicals for it."""
+    doc = _strip_gates(_load("6-4-2"))
+    logicals, gates, added, _ = gb.compute_claims(doc, ("signed_s",))
+    assert logicals is None
+    assert added == ["signed_s"]
+    assert [g["gate"] for g in gates] == ["signed_s"]
+    assert "logical_action" not in gates[0]
+    assert not gb._verify_gate_block(doc, logicals, gates)
+
+
 def test_gate_location_prefers_the_top_level_block_and_respects_the_legacy_one():
     """New claims go top-level unless the entry already carries in-circuit claims."""
     no_gates = _strip_gates(_load("4-2-2"))  # circuitful, no in-circuit gate block

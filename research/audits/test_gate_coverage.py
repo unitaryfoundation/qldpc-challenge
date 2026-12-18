@@ -131,5 +131,32 @@ def test_no_search_skips_the_searched_kinds_entirely(tmp_path):
     rows = mod.audit(root=root, slugs=["7-1-3"], search=False)
     (row,) = rows
     assert row["searched_missing"] == []
-    assert mod.summarize(rows)["searched_missing_by_type"] == {"permutation": 0, "match": 0}
+    assert mod.summarize(rows)["searched_missing_by_type"] == {"permutation": 0, "match": 0, "signed_s": 0}
     assert mod.summarize(rows)["not_searched"] == []
+
+
+def test_search_targets_skip_signed_s_where_uniform_s_is_claimed():
+    """signed_s is searched only where uniform S is absent (it is redundant with S)."""
+    mod = _script()
+    assert mod._search_targets([]) == ["permutation", "match", "signed_s"]
+    assert mod._search_targets(["S"]) == ["permutation", "match"]
+    assert mod._search_targets(["H"]) == ["permutation", "match", "signed_s"]
+    assert mod._search_targets(["permutation"]) == ["match", "signed_s"]
+
+
+def test_searched_missing_finds_signed_s_where_uniform_s_fails(tmp_path):
+    """A signed_s the search finds is reported, and never makes --check fail.
+
+    [[6,4,2]] has a weight-6 X check, so uniform S is inapplicable and a signed
+    split is the only S-type gate the search can file.
+    """
+    mod = _script()
+    root = str(tmp_path)
+    with open(os.path.join(ROOT, "codes", "6-4-2.json"), encoding="utf-8") as f:
+        doc = json.load(f)
+    doc.pop("transversal_gates", None)
+    doc["circuit"] = {k: v for k, v in doc["circuit"].items() if k not in ("gates", "logicals")}
+    _write(root, "6-4-2", doc)
+    (row,) = mod.audit(root=root, slugs=["6-4-2"], search_seconds=40.0)
+    assert "signed_s" in row["searched_missing"]
+    assert "signed_s" not in row["missing"]

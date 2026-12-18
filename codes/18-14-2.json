@@ -35,7 +35,7 @@
   "origin": "submission",
   "date": "2026-12-05",
   "model": "Claude Haiku 5.5",
-  "notes": "Layout added 2026-12-12 by @vprusso: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage). Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py."
+  "notes": "Layout added 2026-12-12 by @vprusso: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage). Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py. Verified transversal gate claims (signed_s) added by @mathysrennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
  },
  "family": "other",
  "circuit": {
@@ -336,6 +336,11 @@
       "Z13'"
      ]
     }
+   },
+   {
+    "gate": "signed_s",
+    "support_a": [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17],
+    "support_b": [9]
    }
   ]
  }

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Search board-advancing CSS entries for `permutation` and `match` transversal gates (issue #11597).
+"""Search board-advancing CSS entries for `permutation`, `match`, and `signed_s` transversal gates (issue #11597).
 
 Read-only discovery tool. The verified-gate tier (`verify/transversal_gates.py`)
-accepts five claim types: `H`, `S`, `CX`, `permutation`, and `match`. The
-backfill helper (`research/gate_backfill.py`) finds the first three from the
-check matrices; this script searches for the last two, which need a search:
+accepts six claim types: `H`, `S`, `CX`, `permutation`, `match`, and `signed_s`.
+The backfill helper (`research/gate_backfill.py`) finds the first three from the
+check matrices; this script searches for the ones that need a search:
 
 * ``permutation``: a nontrivial qubit permutation that maps the check matrices
   to themselves (a code automorphism, so it is a bare logical gate modulo
@@ -14,6 +14,12 @@ check matrices; this script searches for the last two, which need a search:
   matching `pairs`, or `SHS` on the support with `CZ#` on the pairs, that acts
   as a nontrivial logical gate. Found by a bounded search over supports built
   from the check structure and pairs from the code's qubit graph.
+* ``signed_s``: the signed-sublattice gate (arXiv:2610.03920, eqs. 166 and 190):
+  `XS` on `support_a`, `XS^dagger` on the disjoint `support_b`, identity
+  elsewhere. Its union ``s = support_a | support_b`` must meet every Z check
+  evenly and every masked X check ``a & s`` must lie in rowspace(H_Z); the split
+  of `s` into `support_a` and `support_b` is then a GF(2) system. Found by a
+  bounded search over union supports built from the check structure.
 
 Every candidate is verified with the trusted `verify/transversal_gates.py`
 before it is reported, so a finding here is a claim the backfill can file as
@@ -321,7 +327,148 @@ def find_match(doc, max_seconds=25.0):
     return None
 
 
-def discover(slug, root=ROOT, kinds=("permutation", "match"), max_seconds=25.0):
+def _signed_union_candidates(HX, HZ, n):
+    """Return union supports ``s = support_a | support_b`` worth trying for `signed_s`.
+
+    The layer is `XS` on `support_a` and `XS^dagger` on `support_b`; its union
+    `s` must meet every Z check evenly (`s` in ker(H_Z)) and, for every X check
+    row `a`, the masked row ``a & s`` must lie in rowspace(H_Z). Candidates come
+    from the check structure: the full qubit set (the case where the X checks
+    are Z-stabilizers, e.g. a self-dual code), single X checks and their
+    complements, unions of two X checks, and single Z checks and complements.
+    """
+    xr = [set(r) for r in HX]
+    zr = [set(r) for r in HZ]
+    full = set(range(n))
+    cands = [full]
+    cands.extend(xr)
+    cands.extend(full - r for r in xr[:32])
+    for i in range(min(len(xr), 24)):
+        for j in range(i + 1, min(len(xr), 24)):
+            cands.append(xr[i] | xr[j])
+    cands.extend(zr[:32])
+    cands.extend(full - r for r in zr[:32])
+    seen, out = set(), []
+    for c in cands:
+        key = frozenset(c)
+        if key and key not in seen:
+            seen.add(key)
+            out.append(sorted(c))
+    return out[:400]
+
+
+def _gf2_solve(rows, rhs):
+    """Return a particular GF(2) solution (int bitmask over the variables), or None.
+
+    ``rows`` is a list of int masks (bit i = coefficient of variable i), ``rhs``
+    a list of 0/1. Returns the solution with every free variable set to 0, or
+    None when the system is inconsistent. ``_gf2_nullspace`` gives the free
+    directions.
+    """
+    piv = {}
+    for r, b in zip(rows, rhs):
+        cr, cb = r, b
+        while cr:
+            p = cr.bit_length() - 1
+            if p in piv:
+                pr, pb = piv[p]
+                cr ^= pr
+                cb ^= pb
+            else:
+                piv[p] = (cr, cb)
+                break
+        else:
+            if cb:
+                return None
+    sol = 0
+    for p in sorted(piv):
+        pr, pb = piv[p]
+        if pb ^ ((pr & sol).bit_count() & 1):
+            sol |= 1 << p
+    return sol
+
+
+def _gf2_nullspace(rows, nvars):
+    """Return a basis (list of int masks) of the null space of the GF(2) system ``rows``."""
+    piv = {}
+    for r in rows:
+        cr = r
+        while cr:
+            p = cr.bit_length() - 1
+            if p in piv:
+                cr ^= piv[p]
+            else:
+                piv[p] = cr
+                break
+    free = [q for q in range(nvars) if q not in piv]
+    basis = []
+    for f in free:
+        v = 1 << f
+        for p, pr in piv.items():
+            if (pr >> f) & 1:
+                v |= 1 << p
+        basis.append(v)
+    return basis
+
+
+def _signed_split_candidates(s, sol, nulls, limit=64):
+    """`support_b` subsets of `s` to try, from a particular solution and its null space."""
+    out = []
+    if sol is not None:
+        out.append(sol)
+        for v in nulls[:limit]:
+            out.append(sol ^ v)
+    # structured splits, the natural 3/3 and interleaved cases
+    m = len(s)
+    out.append(sum(1 << i for i in range(m // 2, m)))  # second half
+    out.append(sum(1 << i for i in range(1, m, 2)))  # odd positions
+    return out[:limit]
+
+
+def find_signed_s(doc, max_seconds=25.0):
+    """Return a nontrivial `signed_s` claim (support_a, support_b), or None."""
+    HX, HZ, n = _incidence(doc)
+    if n > 256:
+        return None
+    started = time.time()
+    xrows = [frozenset(r) for r in HX]
+    zrows = [frozenset(r) for r in HZ]
+    for s in _signed_union_candidates(HX, HZ, n):
+        if time.time() - started > max_seconds:
+            return None
+        ss = set(s)
+        if any(len(b & ss) % 2 for b in zrows):
+            continue
+        widths = [len(a & ss) for a in xrows]
+        if any(w % 2 for w in widths):
+            continue
+        idx = {q: i for i, q in enumerate(s)}
+        rows = []
+        for a, w in zip(xrows, widths):
+            mask = 0
+            for q in a & ss:
+                mask |= 1 << idx[q]
+            rows.append(mask)
+        rhs = [(w // 2) & 1 for w in widths]
+        sol = _gf2_solve(rows, rhs)
+        if sol is None:
+            continue
+        nulls = _gf2_nullspace(rows, len(s))
+        for bmask in _signed_split_candidates(s, sol, nulls):
+            if bmask == 0 or bmask == (1 << len(s)) - 1:
+                # A = s (or B = s): the uniform S / S^dagger layer, a separate claim type
+                continue
+            bset = {s[i] for i in range(len(s)) if (bmask >> i) & 1}
+            aset = ss - bset
+            if not aset and not bset:
+                continue
+            claim = {"gate": "signed_s", "support_a": sorted(aset), "support_b": sorted(bset)}
+            if _verify_claim(doc, claim):
+                return claim
+    return None
+
+
+def discover(slug, root=ROOT, kinds=("permutation", "match", "signed_s"), max_seconds=25.0):
     """Search one entry; returns a record dict."""
     path = os.path.join(root, "codes", f"{slug}.json")
     with open(path, encoding="utf-8") as f:
@@ -339,6 +486,10 @@ def discover(slug, root=ROOT, kinds=("permutation", "match"), max_seconds=25.0):
         m = find_match(doc, max_seconds=max_seconds)
         if m is not None:
             out["found"]["match"] = m
+    if "signed_s" in kinds:
+        s = find_signed_s(doc, max_seconds=max_seconds)
+        if s is not None:
+            out["found"]["signed_s"] = s
     return out
 
 
@@ -349,13 +500,13 @@ def main(argv=None):
     ap.add_argument(
         "--include-circuitless", action="store_true", help="with --records, also entries without a circuit tier"
     )
-    ap.add_argument("--kind", action="append", choices=["permutation", "match"], default=None)
+    ap.add_argument("--kind", action="append", choices=["permutation", "match", "signed_s"], default=None)
     ap.add_argument("--limit", type=int, default=None, help="stop after this many entries")
     ap.add_argument("--max-seconds", type=float, default=25.0)
     ap.add_argument("--json", default=None)
     a = ap.parse_args(argv)
 
-    kinds = tuple(a.kind) if a.kind else ("permutation", "match")
+    kinds = tuple(a.kind) if a.kind else ("permutation", "match", "signed_s")
     if a.records:
         slugs = sorted(gate_changed.board_record_slugs(ROOT))
         if not a.include_circuitless:
