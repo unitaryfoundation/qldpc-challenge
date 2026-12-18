@@ -13,9 +13,8 @@ import time
 import board_index
 import coordination
 import frontier_history
-from campaign import curve_from_summary, write_curve
-
 from build import LOCALITY_LABEL, WEIGHT_LABEL, cells, pareto
+from campaign import curve_from_summary, write_curve
 
 from . import common
 

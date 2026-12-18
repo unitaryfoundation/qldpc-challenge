@@ -15,11 +15,10 @@ import frontier
 import heuristic_distance as hd
 import numpy as np
 import peer_audit
+from build import LOCALITY_LABEL, WEIGHT_LABEL, cells
 from check_authorship import HANDLE
 from check_codes_format import canonical as canonical_code_json
 from qldpc_verify import verify
-
-from build import LOCALITY_LABEL, WEIGHT_LABEL, cells
 
 from . import assemble, common, gate
 

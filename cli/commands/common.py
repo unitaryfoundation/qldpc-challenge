@@ -11,7 +11,6 @@ import time
 import board_memo
 import frontier
 import numpy as np
-
 from build import LOCALITY_LABEL, WEIGHT_LABEL, cells, pareto
 
 from . import _ROOT
