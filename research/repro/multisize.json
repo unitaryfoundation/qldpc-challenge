@@ -3,13 +3,13 @@
  "counts": {
   "constructor_missing": 0,
   "lifted": 20,
-  "manifests": 39,
+  "manifests": 48,
   "no_lift_rule": 4,
-  "no_recipe": 15,
+  "no_recipe": 24,
   "sizes_passed": 142,
   "sizes_tried": 146
  },
- "date": "2026-12-17",
+ "date": "2026-12-18",
  "entries": {
   "12-4-3-b": {
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
@@ -1569,6 +1569,10 @@
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
   },
+  "16-8-3": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
+  },
   "160-4-20": {
    "constructor": "bb.build_bb",
    "own": {
@@ -2954,6 +2958,10 @@
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
   },
+  "18-9-3": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
+  },
   "192-4-22": {
    "constructor": "bb.build_bb",
    "own": {
@@ -4075,6 +4083,10 @@
    "status": "lifted",
    "tried": 7
   },
+  "22-11-3": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
+  },
   "234-6-24": {
    "constructor": "bb.build_bb",
    "own": {
@@ -4524,6 +4536,10 @@
    "tried": 6
   },
   "24-10-4-c": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
+  },
+  "24-9-3": {
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
   },
@@ -5976,6 +5992,10 @@
    "reason": "the recipe names research/kit/paper_2609_24201.py (build_qd), which was not committed with the entry (#3911), so research/kit/rebuild.py cannot replay it; the constructor and params are kept here for when the module lands",
    "status": "no_recipe"
   },
+  "26-13-3": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
+  },
   "264-4-26": {
    "constructor": "bb.build_bb",
    "own": {
@@ -6985,6 +7005,10 @@
    ],
    "status": "lifted",
    "tried": 7
+  },
+  "28-14-3": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
   },
   "280-4-28": {
    "constructor": "bb.build_bb",
@@ -9576,6 +9600,10 @@
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
   },
+  "32-16-3-b": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
+  },
   "32-8-4-b": {
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
@@ -10704,6 +10732,10 @@
    "status": "lifted",
    "tried": 8
   },
+  "34-17-3-c": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
+  },
   "352-6-32": {
    "constructor": "bb.build_bb",
    "own": {
@@ -11209,6 +11241,10 @@
    "status": "lifted",
    "tried": 7
   },
+  "40-20-3-b": {
+   "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+   "status": "no_recipe"
+  },
   "544-18-76": {
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
@@ -11222,7 +11258,7 @@
    "status": "no_recipe"
   }
  },
- "head": "482fc63f3a1925d9305f84f1ca117b471fbcf07c",
+ "head": "072b8d5fa966eded758de615c5608e699cf7a96a",
  "issue": 4031,
  "lifts": {
   "bb.build_bb": "l +- 1, m +- 1, and each side halved or doubled, same monomials (reduced modulo the new torus)",
