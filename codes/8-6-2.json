@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[8,6,2]] 2BGA",
  "code_type": "CSS",
  "n": 8,
@@ -86,7 +86,9 @@
    ],
    "date": "2026-12-08",
    "method": "Shared interleaved SAT / pipelined / Bell-rung flag-ladder / interleaved-verify cat-tree shallower schedule search, verified by verify/circuit_verify.py"
-  },
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [0, 2, 3, 4, 5, 6],
