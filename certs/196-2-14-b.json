@@ -1,35 +1,36 @@
 {
-  "name": "[[196,2,14]]",
   "d": 14,
+  "d_exact": true,
+  "name": "[[196,2,14]]",
   "sides": {
     "X": {
-      "value": 14,
-      "secs": 0.1,
       "exact": true,
+      "note": "no logical < 14 exists",
+      "secs": 0.2,
       "status": "UNSAT",
-      "note": "no logical < 14 exists"
+      "value": 14
     },
     "Z": {
-      "value": 14,
-      "secs": 0.1,
       "exact": true,
+      "note": "no logical < 14 exists",
+      "secs": 0.2,
       "status": "UNSAT",
-      "note": "no logical < 14 exists"
+      "value": 14
     }
   },
-  "d_exact": true,
   "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search",
-  "tlim_per_solve": 1800.0,
+  "tlim_per_solve": 60.0,
   "verification": {
-    "level": "solver",
-    "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 3 Tanner-graph symmetry generators supplied and verified by the tool."
-  },
-  "formal_reference": {
-    "repo": "github.com/qectorlab/qldpc-coq-74",
-    "commit": "faca7e2dba60fe53999ee2565d708cfdd4943c9d",
-    "theorem": "L_196_2_14_b_X.distance, L_196_2_14_b_Z.distance",
     "checker": "Coq 8.20.1",
-    "build": "cd coq && sh build.sh 2 2400 196-2-14-b",
-    "note": "Reference: doi:10.5281/zenodo.25164039 (qector-qldpc-coq-74-r3-2026-12-13.tar.xz, SHA-256 9cd4f55370d1de4143cb78661bf5cf8c95c64f66ef4ec711150137179d9bb9a2). Theorem distance in coq/gen/L_196_2_14_b_X.v and _Z.v: every kernel vector outside the other side's row space has weight >= 14, and one of weight 14 exists; rowsA/rowsB are this entry's checks (qubit i = bit i). Lower bound by exhaustive search evaluated in Coq (native_compute or vm_compute);"
+    "checks_sha256": "17c1882161a2231293428455301a661d5911e7304f9f6b5ec542a60cb08f1102",
+    "level": "formal",
+    "note": "Theorem distance in coq/gen/L_196_2_14_b_X.v and _Z.v: every kernel vector outside the other side's row space has weight >= 14, and one of weight 14 exists; rowsA/rowsB are this entry's checks (qubit i = bit i). Lower bound by exhaustive search evaluated in Coq (native_compute or vm_compute); Print Assumptions: Coq primitive ints and arrays only. Signed archive: see reference; ED25519 key SHA256:BMPcvUKLEveRLmbAur6bWN+rp5awEuzPDwHiIaYtuDM. AI-assisted; not independently reviewed.",
+    "reference": "doi:10.5281/zenodo.25164039 (qector-qldpc-coq-74-r3-2026-12-13.tar.xz, SHA-256 9cd4f55370d1de4143cb78661bf5cf8c95c64f66ef4ec711150137179d9bb9a2)",
+    "replay": {
+      "build": "cd coq && sh build.sh 2 2400 196-2-14-b",
+      "commit": "faca7e2dba60fe53999ee2565d708cfdd4943c9d",
+      "repo": "github.com/qectorlab/qldpc-coq-74",
+      "theorem": "L_196_2_14_b_X.distance, L_196_2_14_b_Z.distance"
+    }
   }
 }
