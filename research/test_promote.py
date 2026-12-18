@@ -523,6 +523,56 @@ def test_clean_tree_prose_check_skips_without_a_git_head(monkeypatch):
     assert out["ok"] is True and "skipped" in out
 
 
+def _git(repo, *args):
+    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+
+
+def _prose_repo(tmp_path):
+    """Return a one-commit repository holding the prose checker, with origin/main at that commit."""
+    repo = tmp_path / "repo"
+    (repo / "verify").mkdir(parents=True)
+    for name in ("check_prose.py", "check_submission_scope.py"):
+        (repo / "verify" / name).write_text(open(os.path.join(ROOT, "verify", name), encoding="utf-8").read())
+    (repo / "fieldnotes").mkdir()
+    (repo / "fieldnotes" / "README.md").write_text("# Fieldnotes\n")
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "base")
+    _git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    return repo
+
+
+def test_clean_tree_holds_what_head_tracks_and_nothing_untracked(tmp_path):
+    repo = _prose_repo(tmp_path)
+    (repo / "untracked.py").write_text("x = 1\n")
+    dest = tmp_path / "clean"
+    dest.mkdir()
+    assert P._fill_clean_tree(str(repo), str(dest))
+    assert (dest / "fieldnotes" / "README.md").exists()
+    assert not (dest / "untracked.py").exists()
+
+
+def test_clean_tree_prose_check_refuses_an_untracked_citation_and_cleans_up(tmp_path, monkeypatch):
+    # The working-tree run resolves a citation against an untracked file; the
+    # clean-tree run must not, and must leave no temporary tree behind.
+    repo = _prose_repo(tmp_path)
+    (repo / "research" / "kit").mkdir(parents=True)
+    (repo / "research" / "kit" / "helper.py").write_text("x = 1\n")
+    note = "fieldnotes/2099-01-01-probe.md"
+    (repo / note).write_text("# Probe\n\nThe search used `research/kit/helper.py`.\n")
+    body = tmp_path / "body.md"
+    body.write_text("Probe.\n")
+    scratch = tmp_path / "tmp"
+    scratch.mkdir()
+    monkeypatch.setattr(P.tempfile, "tempdir", str(scratch))
+
+    assert P._run_check_prose(str(repo), str(body), [note])["ok"]
+    clean = P._run_check_prose_clean(str(repo), str(body), [note])
+    assert not clean["ok"]
+    assert "research/kit/helper.py" in clean["output"]
+    assert list(scratch.iterdir()) == []
+
+
 def test_model_disagreement_between_note_and_provenance_is_refused():
     doc = _doc()
     doc["provenance"]["model"] = "Claude Opus 4.8"

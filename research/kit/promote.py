@@ -342,8 +342,9 @@ _LANE_PLACEHOLDER = re.compile(r"(?i)@lane[-_][\w-]*")
 
 
 def _lane_placeholders(node, path="doc"):
-    """Return every '@lane-*' placeholder handle under ``node``, as
-    ``"<handle> at <path>"`` strings. A campaign's lane handle is not a GitHub
+    """Return every '@lane-*' placeholder handle under ``node``.
+
+    Each is given as ``"<handle> at <path>"``. A campaign's lane handle is not a GitHub
     login and must not reach provenance.authors or witness found_by; CI's
     authorship check rejects the whole PR for it, so refuse here instead.
     """
@@ -981,40 +982,51 @@ def _run_check_prose(root, body_file, files, pr_author=None):
     }
 
 
-_HEAD_TREE_CACHE = {}
+# The base check_prose.py diffs against when no --base is given; the files it
+# reads beyond the bundle are the prose and code files changed since then.
+_PROSE_BASE = "origin/main"
 
 
-def _clean_head_root(root):
-    """Return a scratch directory with an empty placeholder for every path
-    tracked at HEAD, or None when the tree cannot be read.
+def _fill_clean_tree(root, dest):
+    """Fill ``dest`` with the tree a commit of HEAD would hold; False if git fails.
 
-    ``check_prose.resolves`` only asks whether a path exists, so placeholders
-    answer exactly what a commit of HEAD plus the bundle would contain -- not
-    what happens to be lying untracked in the working tree.
+    Every path tracked at HEAD gets an empty placeholder, because
+    ``check_prose.resolves`` only asks whether a path exists. The notes,
+    fieldnotes and codes changed since ``_PROSE_BASE`` get their real HEAD
+    contents, because the checker also reads those (rename and revision checks).
+    Nothing untracked in the working tree reaches ``dest``.
     """
     try:
-        head = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=root, text=True, stderr=subprocess.DEVNULL
-        ).strip()
         names = subprocess.check_output(
-            ["git", "ls-tree", "-r", "--name-only", "-z", head], cwd=root, text=True
+            ["git", "ls-tree", "-r", "--name-only", "-z", "HEAD"], cwd=root, text=True, stderr=subprocess.DEVNULL
         ).split("\0")
     except (OSError, subprocess.CalledProcessError):
-        return None
-    key = (os.path.abspath(root), head)
-    cached = _HEAD_TREE_CACHE.get(key)
-    if cached and os.path.isdir(cached):
-        return cached
-    tmp = tempfile.mkdtemp(prefix="promote-head-tree-")
+        return False
     for name in names:
         if not name:
             continue
-        path = os.path.join(tmp, name)
+        path = os.path.join(dest, name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8"):
             pass
-    _HEAD_TREE_CACHE[key] = tmp
-    return tmp
+    try:
+        changed = subprocess.check_output(
+            ["git", "diff", "--name-only", "--diff-filter=AMR", f"{_PROSE_BASE}...HEAD", "--"]
+            + ["notes", "fieldnotes", "codes"],
+            cwd=root,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).splitlines()
+    except (OSError, subprocess.CalledProcessError):
+        changed = []
+    for name in changed:
+        try:
+            blob = subprocess.check_output(["git", "show", f"HEAD:{name}"], cwd=root, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.CalledProcessError):
+            continue
+        with open(os.path.join(dest, name), "wb") as f:
+            f.write(blob)
+    return True
 
 
 def _run_check_prose_clean(root, body_file, files, pr_author=None):
@@ -1022,30 +1034,30 @@ def _run_check_prose_clean(root, body_file, files, pr_author=None):
 
     The working-tree run resolves a citation against any untracked file on
     disk -- a kit module from a sibling branch, for instance -- so it can pass
-    a note that a clean checkout rejects. This run copies the bundle into a
-    placeholder tree of HEAD and asks the same checker again.
+    a note that a clean checkout rejects. This run builds the tree of HEAD in a
+    temporary directory, copies the bundle into it, asks the same checker
+    again, and removes the tree.
     """
-    clean = _clean_head_root(root)
-    if clean is None:
-        return {"ok": True, "skipped": "no git HEAD to build a clean tree from"}
-    for rel in files:
-        dst = os.path.join(clean, rel)
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copyfile(os.path.join(root, rel), dst)
-    # Run the real checker (its path in ``root``) with --root pointed at the
-    # placeholder tree: inside that tree every tracked file is an empty
-    # placeholder, including verify/check_prose.py itself.
-    cmd = check_prose_cmd(root, body_file, files, pr_author)
-    cmd[cmd.index("--root") + 1] = clean
-    env = dict(os.environ)
-    try:
-        env["GIT_DIR"] = subprocess.check_output(
-            ["git", "rev-parse", "--absolute-git-dir"], cwd=root, text=True, stderr=subprocess.DEVNULL
-        ).strip()
-        env["GIT_WORK_TREE"] = clean
-    except (OSError, subprocess.CalledProcessError):
-        pass
-    proc = subprocess.run(cmd, cwd=clean, capture_output=True, text=True, check=False, env=env)
+    with tempfile.TemporaryDirectory(prefix="promote-head-tree-") as clean:
+        if not _fill_clean_tree(root, clean):
+            return {"ok": True, "skipped": "no git HEAD to build a clean tree from"}
+        for rel in files:
+            dst = os.path.join(clean, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(os.path.join(root, rel), dst)
+        # Run the real checker (its path in ``root``) with --root pointed at the
+        # clean tree, and git's work tree pointed there too.
+        cmd = check_prose_cmd(root, body_file, files, pr_author)
+        cmd[cmd.index("--root") + 1] = clean
+        env = dict(os.environ)
+        try:
+            env["GIT_DIR"] = subprocess.check_output(
+                ["git", "rev-parse", "--absolute-git-dir"], cwd=root, text=True, stderr=subprocess.DEVNULL
+            ).strip()
+            env["GIT_WORK_TREE"] = clean
+        except (OSError, subprocess.CalledProcessError):
+            pass
+        proc = subprocess.run(cmd, cwd=clean, capture_output=True, text=True, check=False, env=env)
     return {
         "ok": proc.returncode == 0,
         "returncode": proc.returncode,
@@ -1322,9 +1334,7 @@ def promote(
         # The same gate against the tree a commit would make: HEAD plus this
         # bundle. An untracked file in the working tree (a kit module waiting
         # on its own PR) must not be what makes a citation resolve.
-        prose_clean = _run_check_prose_clean(
-            root, body_file, [rel for _, rel in written], pr_author=pr_author
-        )
+        prose_clean = _run_check_prose_clean(root, body_file, [rel for _, rel in written], pr_author=pr_author)
         report["gates"]["check_prose_clean_tree"] = prose_clean
         if not prose_clean["ok"]:
             blocked.append(
