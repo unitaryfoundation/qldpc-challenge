@@ -25,5 +25,18 @@
       "emit": "python verify/replay_proofs.py 90-8-10",
       "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
     }
+  },
+  "formal_reference": {
+    "repo": "github.com/drillablehq/qldpc-formal-certs",
+    "commit": "4c1cca9bc9ea432ea666a972e81e9b1bf195daa1",
+    "theorem": "QldpcFormal.Cert90.bb_90_8_10_exact_css_certificate",
+    "checker": "Lean 4 v4.34.0 (Init-only, no Mathlib, axioms [propext, Classical.choice, Quot.sound])",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "build": "lake build QldpcFormal.Cert90 && python3 scripts/check_binding.py --module Cert90Data",
+    "note": "QldpcFormal.Cert90.bb_90_8_10_exact_css_certificate proves CSS commutation, rank(H_X)=rank(H_Z)=41, and exact d_X=d_Z=10 directly in the Lean 4 v4.34.0 kernel (2-orbit anchored refutation streams) with no Mathlib, no sorry, and no native_decide. Bound to codes/90-8-10.json by checks_sha256 and scripts/check_binding.py."
   }
 }
