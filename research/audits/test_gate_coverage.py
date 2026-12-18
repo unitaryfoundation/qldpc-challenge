@@ -80,3 +80,56 @@ def test_check_exits_nonzero_only_when_a_gap_exists(tmp_path, monkeypatch):
     monkeypatch.setattr(mod, "audit", lambda **kw: orig(root=root, **kw))
     assert mod.main(["--slugs", "7-1-3", "--check"]) == 1
     assert mod.main(["--slugs", "7-1-3"]) == 0
+
+
+def test_searched_missing_lists_a_findable_claim_but_is_not_a_gap(tmp_path, monkeypatch):
+    """A permutation the search finds is reported, and never makes --check fail."""
+    mod = _script()
+    root = str(tmp_path)
+    # 12-8-2 carries a nontrivial permutation automorphism the search finds.
+    with open(os.path.join(ROOT, "codes", "12-8-2.json"), encoding="utf-8") as f:
+        doc = json.load(f)
+    doc.pop("transversal_gates", None)
+    if isinstance(doc.get("circuit"), dict):
+        doc["circuit"] = {k: v for k, v in doc["circuit"].items() if k not in ("gates", "logicals")}
+    _write(root, "12-8-2", doc)
+    (row,) = mod.audit(root=root, slugs=["12-8-2"], search_seconds=40.0)
+    assert "permutation" in row["searched_missing"]
+    assert "permutation" not in row["missing"]
+    monkeypatch.setattr(mod, "ROOT", root)
+    orig = mod.audit
+    monkeypatch.setattr(mod, "audit", lambda **kw: orig(root=root, **kw))
+    # reported, but the exit status is driven by H/S gaps only
+    assert mod.main(["--slugs", "12-8-2", "--check"]) == 0
+
+
+def test_searched_missing_omits_a_type_the_entry_already_claims(tmp_path):
+    mod = _script()
+    root = str(tmp_path)
+    with open(os.path.join(ROOT, "codes", "12-8-2.json"), encoding="utf-8") as f:
+        doc = json.load(f)
+    perm = next(
+        g
+        for b in (doc.get("transversal_gates"), doc.get("circuit"))
+        if isinstance(b, dict)
+        for g in (b.get("gates") or [])
+        if g.get("gate") == "permutation"
+    )
+    doc.pop("transversal_gates", None)
+    doc["circuit"] = {k: v for k, v in doc["circuit"].items() if k not in ("gates", "logicals")}
+    doc["circuit"]["gates"] = [perm]
+    _write(root, "12-8-2", doc)
+    (row,) = mod.audit(root=root, slugs=["12-8-2"], search_seconds=40.0)
+    assert "permutation" in row["present"]
+    assert "permutation" not in row["searched_missing"]
+
+
+def test_no_search_skips_the_searched_kinds_entirely(tmp_path):
+    mod = _script()
+    root = str(tmp_path)
+    _write(root, "7-1-3", _steane())
+    rows = mod.audit(root=root, slugs=["7-1-3"], search=False)
+    (row,) = rows
+    assert row["searched_missing"] == []
+    assert mod.summarize(rows)["searched_missing_by_type"] == {"permutation": 0, "match": 0}
+    assert mod.summarize(rows)["not_searched"] == []
