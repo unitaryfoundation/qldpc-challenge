@@ -61,6 +61,16 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_HERE)))
+for _p in ("verify", os.path.join("research", "kit")):
+    if os.path.join(_ROOT, _p) not in sys.path:
+        sys.path.insert(0, os.path.join(_ROOT, _p))
+CODE_CALCULUS_RELEASE = "0.3"  # the code-calculus consumer line this script was checked against
+import calculus_bridge  # noqa: E402
+
+_ = calculus_bridge.require(CODE_CALCULUS_RELEASE)  # stops on a missing or other-line checkout
+
 LEDGER_FORMAT = "qldpc/coverage-ledger"
 LEDGER_VERSION = 1
 
