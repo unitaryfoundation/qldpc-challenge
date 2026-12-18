@@ -27,7 +27,12 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-import coverage_ledger as cl  # noqa: E402
+import pytest  # noqa: E402
+
+try:
+    import coverage_ledger as cl  # noqa: E402
+except SystemExit as exc:  # calculus_bridge.require() stops without a code-calculus checkout
+    pytest.skip(str(exc).splitlines()[0], allow_module_level=True)
 
 
 def empty_ledger():
