@@ -1,6 +1,7 @@
 # gpu-yield-pilot-w8-2026-12: GPU yield pilot, then commit
 
 Status: draft, not run. It needs a GPU allocation (any CUDA GPUs) and a CPU pool beside it.
+The runner is `run.py`; "Running it" below says how to start it.
 
 ## Why this shape
 
@@ -54,9 +55,12 @@ Each arm gets the same slice: 400 GPU-hours and 2,000 CPU-hours. Within it:
    (n, k, d, w) would be board-advancing in the cell (`research/kit/frontier.py`, `novelty`).
    Screened distances are upper bounds, so this filter never drops a real advance for being
    too optimistic; it only spends GPU time where an advance is possible.
-3. **Confirm on GPU** with `verify/ris_gpu.py` at 1e8 trials per side, pair depth 32, two fresh
-   seeds. A candidate whose two rungs agree below the bar is dropped (the card's
-   `abandon_criterion`).
+3. **Confirm on GPU** with `verify/ris_gpu.py`: two rungs on fresh seeds, each 5e7 trials per
+   side at pair depth 32, so 1e8 trials per side in all (the card's `trials_cap`). The
+   candidate is dropped as soon as a logical found on either side lets a board entry
+   dominate it. That drop is sound: the logical is a witness, so the code is dominated at its
+   true distance too, and the rest of its GPU time is saved. A survivor of both rungs goes on,
+   and its record says whether the two rungs agreed (the card's `flat_fresh_rungs`).
 4. **Gate** what survives: `research/kit/coordination.py gate`, then the frontier check.
 
 Record per arm: candidates drawn, screened, sent to GPU, GPU-confirmed, gate-passed,
@@ -74,6 +78,57 @@ board-advancing, CPU-hours and GPU-hours. One ledger experiment per arm per batc
 - An arm whose smoothed yield falls below a third of the best arm's is closed the same way.
 - The campaign stops when the budget is spent or every arm is closed.
 
+## Running it
+
+`run.py` runs the two phases with three kinds of worker on one queue in a shared directory
+(`$YIELD_WORK_DIR`, default `work/` here):
+
+| worker | runs on | does |
+|---|---|---|
+| `screen-worker` | one CPU core each | draws a batch of 64 from the arm with the most CPU slice left, keeps the draws in the cell, screens them at 400 trials, and queues each survivor the board does not dominate at its screened distance |
+| `confirm-worker` | one GPU each | takes queued candidates (the arm furthest under its GPU slice first, then by kd^2/n) through the two rungs, one `verify/ris_gpu.py` call per rung and side |
+| `gate-worker` | a few CPU cores | packages a confirmed candidate with its GPU witnesses (`research/kit/submit.py`), stages it, and runs `research/kit/coordination.py gate` on it |
+
+An arm's yield counts the candidates the gate passed as submittable and board-advancing.
+`allocation.json` holds each arm's caps. Idle workers run `allocate`, which ends the pilot
+once every arm has spent its slice or run out of work and nothing is in flight, then closes
+arms and splits each next tranche by the rule in Phase 2. The arms, the cell and every depth
+are in `arms.json`.
+
+Once per checkout, on a machine with `nvcc`:
+
+```
+bash launch/setup.sh
+```
+
+Then:
+
+```
+python run.py init
+sbatch ... launch/confirm.sbatch                      # GPU workers (header gives the flags)
+ROLE=screen sbatch ... launch/cpu.sbatch              # screen workers, one task per core
+ROLE=gate HANDLE=@you sbatch ... launch/cpu.sbatch    # a few gate workers
+python run.py status                                  # the per-arm yield table
+```
+
+`launch/workers.sh` does the same on machines without Slurm. Touch `$YIELD_WORK_DIR/STOP`
+to drain every worker. A killed worker's candidate is taken over once its heartbeat is
+stale, and finished steps are not repeated.
+
+Staged candidates land in the gitignored staging directory. A human files them:
+`python run.py budget <staged path>` prints the `provenance.search_budget` block for
+`./qldpc submit --budget-json`, and `python run.py summarize` writes `summary.json` and
+`yield.json`, recording each closed arm as a negative result with its rule-of-three bound.
+
+Accounting: CPU-hours are the screen and gate workers' wall-clock hours, one core each.
+GPU-hours are the wall-clock hours of the `ris_gpu.py` calls, failed attempts included. A
+batch whose worker died before it finished keeps its number and seed and is not retried.
+
+Tests: `uv run --frozen --extra research python -m pytest
+research/campaigns/gpu-yield-pilot-w8-2026-12/test_gpu_yield_pilot_runner.py -q`. They use a
+stand-in for the GPU binary and for the gate; `YIELD_PILOT_REAL_GATE=1` adds a test through
+the real gate, which loads the committed board and takes minutes.
+
 ## Measuring cost per discovery
 
 Every submission from this campaign carries `provenance.search_budget` (`./qldpc submit
@@ -90,12 +145,10 @@ pilot alone: it is a complete result on its own, a yield table and its negatives
 
 ## Still to do before launch
 
-- A runner. None exists for this campaign yet. The runner proposed with the
-  board-deep-refute-gpu-2026-12 campaign in PR #11760 (work queue, ledger journals,
-  calibration) is the natural base: its units become (arm, batch, seed), and its stage step
-  becomes the gate.
 - `python3 .agents/skills/campaign-review/campaign_review.py start gpu-yield-pilot-w8-2026-12`.
 - Recompute the cell's census and bar on launch day.
+- Time one confirmation step (one side, one rung) on a candidate near n = 1000 on the GPUs the
+  run will use, and set `confirm.proc_timeout_hours` in `arms.json` to about four times it.
 
 ## Open decisions
 
