@@ -1,0 +1,322 @@
+{
+ "schema_version": "0.4",
+ "name": "[[136,68,3]]",
+ "code_type": "stabilizer",
+ "n": 136,
+ "k": 68,
+ "checks": {
+  "S": [
+   {
+    "X": [33, 47, 101],
+    "Z": [1, 3, 88, 93, 109]
+   },
+   {
+    "X": [32, 46, 100],
+    "Z": [0, 2, 89, 92, 108]
+   },
+   {
+    "X": [25, 55, 93],
+    "Z": [3, 7, 85, 96, 101]
+   },
+   {
+    "X": [24, 54, 92],
+    "Z": [2, 6, 84, 97, 100]
+   },
+   {
+    "X": [21, 59, 89],
+    "Z": [5, 11, 81, 97, 100]
+   },
+   {
+    "X": [20, 58, 88],
+    "Z": [4, 10, 80, 96, 101]
+   },
+   {
+    "X": [17, 63, 85],
+    "Z": [7, 13, 79, 93, 104]
+   },
+   {
+    "X": [16, 62, 84],
+    "Z": [6, 12, 78, 92, 105]
+   },
+   {
+    "X": [29, 51, 97],
+    "Z": [5, 9, 89, 92, 105]
+   },
+   {
+    "X": [28, 50, 96],
+    "Z": [4, 8, 88, 93, 104]
+   },
+   {
+    "X": [13, 67, 81],
+    "Z": [11, 17, 75, 89, 108]
+   },
+   {
+    "X": [12, 66, 80],
+    "Z": [10, 16, 74, 88, 109]
+   },
+   {
+    "X": [11, 65, 79],
+    "Z": [13, 21, 73, 85, 112]
+   },
+   {
+    "X": [10, 64, 78],
+    "Z": [12, 20, 72, 84, 113]
+   },
+   {
+    "X": [37, 43, 105],
+    "Z": [9, 15, 84, 97, 113]
+   },
+   {
+    "X": [36, 42, 104],
+    "Z": [8, 14, 85, 96, 112]
+   },
+   {
+    "X": [7, 61, 75],
+    "Z": [17, 25, 71, 81, 116]
+   },
+   {
+    "X": [6, 60, 74],
+    "Z": [16, 24, 70, 80, 117]
+   },
+   {
+    "X": [39, 41, 109],
+    "Z": [1, 19, 80, 101, 117]
+   },
+   {
+    "X": [38, 40, 108],
+    "Z": [0, 18, 81, 100, 116]
+   },
+   {
+    "X": [5, 57, 73],
+    "Z": [21, 29, 77, 79, 120]
+   },
+   {
+    "X": [4, 56, 72],
+    "Z": [20, 28, 76, 78, 121]
+   },
+   {
+    "X": [35, 45, 113],
+    "Z": [15, 23, 78, 105, 121]
+   },
+   {
+    "X": [34, 44, 112],
+    "Z": [14, 22, 79, 104, 120]
+   },
+   {
+    "X": [3, 53, 71],
+    "Z": [25, 33, 69, 75, 124]
+   },
+   {
+    "X": [2, 52, 70],
+    "Z": [24, 32, 68, 74, 125]
+   },
+   {
+    "X": [31, 49, 117],
+    "Z": [19, 27, 74, 109, 125]
+   },
+   {
+    "X": [30, 48, 116],
+    "Z": [18, 26, 75, 108, 124]
+   },
+   {
+    "X": [9, 49, 77],
+    "Z": [29, 37, 73, 83, 128]
+   },
+   {
+    "X": [8, 48, 76],
+    "Z": [28, 36, 72, 82, 129]
+   },
+   {
+    "X": [27, 53, 121],
+    "Z": [23, 31, 72, 113, 129]
+   },
+   {
+    "X": [26, 52, 120],
+    "Z": [22, 30, 73, 112, 128]
+   },
+   {
+    "X": [1, 45, 69],
+    "Z": [33, 41, 71, 87, 132]
+   },
+   {
+    "X": [0, 44, 68],
+    "Z": [32, 40, 70, 86, 133]
+   },
+   {
+    "X": [23, 57, 125],
+    "Z": [27, 35, 70, 117, 133]
+   },
+   {
+    "X": [22, 56, 124],
+    "Z": [26, 34, 71, 116, 132]
+   },
+   {
+    "X": [15, 41, 83],
+    "Z": [37, 45, 77, 91, 134]
+   },
+   {
+    "X": [14, 40, 82],
+    "Z": [36, 44, 76, 90, 135]
+   },
+   {
+    "X": [19, 61, 129],
+    "Z": [31, 39, 76, 121, 135]
+   },
+   {
+    "X": [18, 60, 128],
+    "Z": [30, 38, 77, 120, 134]
+   },
+   {
+    "X": [19, 37, 87],
+    "Z": [41, 49, 69, 95, 130]
+   },
+   {
+    "X": [18, 36, 86],
+    "Z": [40, 48, 68, 94, 131]
+   },
+   {
+    "X": [15, 65, 133],
+    "Z": [35, 43, 68, 125, 131]
+   },
+   {
+    "X": [14, 64, 132],
+    "Z": [34, 42, 69, 124, 130]
+   },
+   {
+    "X": [23, 33, 91],
+    "Z": [45, 53, 83, 99, 126]
+   },
+   {
+    "X": [22, 32, 90],
+    "Z": [44, 52, 82, 98, 127]
+   },
+   {
+    "X": [1, 67, 135],
+    "Z": [39, 47, 82, 127, 129]
+   },
+   {
+    "X": [0, 66, 134],
+    "Z": [38, 46, 83, 126, 128]
+   },
+   {
+    "X": [27, 29, 95],
+    "Z": [49, 57, 87, 103, 122]
+   },
+   {
+    "X": [26, 28, 94],
+    "Z": [48, 56, 86, 102, 123]
+   },
+   {
+    "X": [9, 63, 131],
+    "Z": [43, 51, 86, 123, 133]
+   },
+   {
+    "X": [8, 62, 130],
+    "Z": [42, 50, 87, 122, 132]
+   },
+   {
+    "X": [25, 31, 99],
+    "Z": [53, 61, 91, 107, 118]
+   },
+   {
+    "X": [24, 30, 98],
+    "Z": [52, 60, 90, 106, 119]
+   },
+   {
+    "X": [3, 59, 127],
+    "Z": [47, 55, 90, 119, 135]
+   },
+   {
+    "X": [2, 58, 126],
+    "Z": [46, 54, 91, 118, 134]
+   },
+   {
+    "X": [21, 35, 103],
+    "Z": [57, 65, 95, 111, 114]
+   },
+   {
+    "X": [20, 34, 102],
+    "Z": [56, 64, 94, 110, 115]
+   },
+   {
+    "X": [5, 55, 123],
+    "Z": [51, 59, 94, 115, 131]
+   },
+   {
+    "X": [4, 54, 122],
+    "Z": [50, 58, 95, 114, 130]
+   },
+   {
+    "X": [17, 39, 107],
+    "Z": [61, 67, 99, 110, 115]
+   },
+   {
+    "X": [16, 38, 106],
+    "Z": [60, 66, 98, 111, 114]
+   },
+   {
+    "X": [7, 51, 119],
+    "Z": [55, 63, 98, 111, 127]
+   },
+   {
+    "X": [6, 50, 118],
+    "Z": [54, 62, 99, 110, 126]
+   },
+   {
+    "X": [13, 43, 111],
+    "Z": [63, 65, 103, 106, 119]
+   },
+   {
+    "X": [12, 42, 110],
+    "Z": [62, 64, 102, 107, 118]
+   },
+   {
+    "X": [11, 47, 115],
+    "Z": [59, 67, 102, 107, 123]
+   },
+   {
+    "X": [10, 46, 114],
+    "Z": [58, 66, 103, 106, 122]
+   }
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "P": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [43],
+    "Z": [131, 133]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@Ming-yuan-Liang"
+    ],
+    "date": "2026-12-19",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "research/kit/pauli_ris.py+orbit-fold+gf2_fast",
+    "seeds": [3, 4, 5]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@Ming-yuan-Liang"
+  ],
+  "construction": "Orbit-of-Pauli stabilizer code with one seed Pauli operator of weight 8 under a finite-group permutation action: finite group G = D34xZ2 of order 68 acting by the left-regular action simultaneously on 2 disjoint qubit orbits of size 68 (n = 136; qubits are indexed as concatenated orbit blocks, orbit block o at offset 68*o with elements x=0..67 of G; group element t maps qubit 68*o+x to 68*o+(t*x), where t*x uses the Cayley table of G). seed 1 has weight 8 on support S1 = [1, 3, 33, 47, 88, 93, 101, 109]: X on [33, 47, 101], Y on [], Z on [1, 3, 88, 93, 109]. Concretely, the stabilizer is generated by all 68 group translates T_g(P) of that seed (deduplicated to 68 distinct Pauli rows of weight 8; every row has weight 8). The symplectic check matrix has rank 68, so k = 136 - 68 = 68. The code is connected (verifier stabilizer-group RREF block count 1) and non-CSS under any local Clifford (the verifier's is_css_up_to_local_clifford check and group_lc_css both return None). All pairwise commutations of the 68 rows were checked exactly.",
+  "references": [],
+  "date": "2026-12-19",
+  "origin": "submission",
+  "model": "deepseek-flash-2",
+  "harness": "ZCode CLI agent session (Lane AG); 20k fast screen + orbit-fold + pauli_ris + 2M deep checks",
+  "notes": "Found by structural enumeration and 20,000-trial fast / orbit-fold 1000 screening of orbit-of-Pauli non-CSS stabilizer codes (finite-group regular/permutation multi-orbit group action), in a thin unrestricted stabilizer cell that no accounted board/staged entry dominates or ties. Distance claim 3 is the lightest verified Pauli witness: 2,000,000 fast trials (gf2_fast, seeds 3,4) read Pauli weight 3; 2,000-trial orbit-fold per folded code (seeds 3,4,5) read Pauli weight 3; 20,000 pauli_ris trials (seeds 3,4) read Pauli weight 3; lightest verified reading is 3. Every collected witness re-validates as a nontrivial logical of weight 3.",
+  "search_budget": {
+   "tool": "research/kit/pauli_ris.py, orbit-fold, and gf2_fast deep probes; verify/validate_candidate.py gate with refute",
+   "notes": "Lane AG finite-group orbit-of-Pauli non-CSS stabilizer sweep: survivor verified with 2,000,000-trial gf2_fast Pauli probes, 2,000-trial orbit folds and 20,000-trial pauli_ris passes on seeds 3 and 4; lightest verified reading 3.",
+   "ris_trials_per_side": 2000000
+  }
+ },
+ "family": "other"
+}

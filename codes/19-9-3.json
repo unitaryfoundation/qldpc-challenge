@@ -60,7 +60,7 @@
   "construction": "priced calculus E-PUNCTURE transform of codes/20-8-4.json",
   "references": [],
   "date": "2026-10-31",
-  "notes": "Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 3.6056 replaces the 1-layer, radius None layout contributed by @vprusso on 2026-11-04. Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py.",
+  "notes": "Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 3.6056 replaces the 1-layer, radius None layout contributed by @vprusso on 2026-11-04. Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py. Verified transversal gate claims (signed_s) added by @mathysrennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py.",
   "model": "Beam 1.0"
  },
  "family": "other",
@@ -326,6 +326,11 @@
       "Z8'"
      ]
     }
+   },
+   {
+    "gate": "signed_s",
+    "support_a": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17],
+    "support_b": [15, 16, 18]
    }
   ]
  }

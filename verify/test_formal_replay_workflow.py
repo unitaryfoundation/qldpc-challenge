@@ -46,3 +46,16 @@ def test_failure_gate_ignores_a_skipped_replay(text):
 
 def test_slugs_are_validated_before_use(text):
     assert '*[!A-Za-z0-9._-]*|""' in text
+
+
+def test_ci_never_replays_at_the_default_branch(text):
+    """CI builds only the commit a certificate records, never `--head`.
+
+    A `--head` replay builds whatever an admitted repository's default branch
+    holds that week, code nobody here has reviewed, on the default branch
+    where a job can write cache entries other workflows restore. It is for a
+    maintainer to run locally (verify/replay_formal.py).
+    """
+    code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+    assert "--head" not in code
+    assert "formal-replay-head" not in code
