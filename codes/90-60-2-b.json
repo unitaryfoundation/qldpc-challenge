@@ -1,0 +1,94 @@
+{
+ "schema_version": "0.3",
+ "name": "[[90,60,2]] r=1 quasi-cyclic CSS s=3 over C_15",
+ "code_type": "CSS",
+ "n": 90,
+ "k": 60,
+ "checks": {
+  "X": [
+   [0, 16, 32, 46, 62, 78],
+   [1, 17, 33, 47, 63, 79],
+   [2, 18, 34, 48, 64, 80],
+   [3, 19, 35, 49, 65, 81],
+   [4, 20, 36, 50, 66, 82],
+   [5, 21, 37, 51, 67, 83],
+   [6, 22, 38, 52, 68, 84],
+   [7, 23, 39, 53, 69, 85],
+   [8, 24, 40, 54, 70, 86],
+   [9, 25, 41, 55, 71, 87],
+   [10, 26, 42, 56, 72, 88],
+   [11, 27, 43, 57, 73, 89],
+   [12, 28, 44, 58, 74, 75],
+   [13, 29, 30, 59, 60, 76],
+   [14, 15, 31, 45, 61, 77]
+  ],
+  "Z": [
+   [14, 28, 42, 45, 74, 88],
+   [0, 29, 43, 46, 60, 89],
+   [1, 15, 44, 47, 61, 75],
+   [2, 16, 30, 48, 62, 76],
+   [3, 17, 31, 49, 63, 77],
+   [4, 18, 32, 50, 64, 78],
+   [5, 19, 33, 51, 65, 79],
+   [6, 20, 34, 52, 66, 80],
+   [7, 21, 35, 53, 67, 81],
+   [8, 22, 36, 54, 68, 82],
+   [9, 23, 37, 55, 69, 83],
+   [10, 24, 38, 56, 70, 84],
+   [11, 25, 39, 57, 71, 85],
+   [12, 26, 40, 58, 72, 86],
+   [13, 27, 41, 59, 73, 87]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [74, 88],
+   "witness_provenance": {
+    "found_by": [
+     "@Ming-yuan-Liang"
+    ],
+    "date": "2026-12-19",
+    "found_at_samples": 20000,
+    "survived_samples": 20000,
+    "tool": "research/kit/surrogate.distance_rand_witness (gf2_fast)",
+    "seeds": [180604]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [9, 41],
+   "witness_provenance": {
+    "found_by": [
+     "@Ming-yuan-Liang"
+    ],
+    "date": "2026-12-19",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [180605]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@Ming-yuan-Liang"
+  ],
+  "construction": "r=1 matched-free one-block-row quasi-cyclic CSS code over C_15: let R=F2[x]/(x^15-1); A=(x^{0},...,x^{2}) and B=(x^{1},...,x^{3}) are 1x3 block rows over R with monomial entries a=[0, 1, 2], b=[1, 2, 3] (exponents mod 15); H_X=[A|B], H_Z=[B^*|A^*] with ^* sending x^e to x^(-e). With one block row CSS commutation is automatic in characteristic 2. The choice uses c=2 (smallest integer >=2 coprime to L), a_j=j and b_j=((c-1)j+1) mod L, so s_j=a_j+b_j satisfies s_j-s_k=c(j-k) and the Tanner graph is connected. Each side has rank 15, giving n=2*3*15=90, k=2*(3-1)*15=60, max check weight w=2*3=6. Each block pair j has identical-syndrome qubit pairs (weight-2 logical on both sides), while every qubit column is nonzero in both H_X and H_Z (no weight-1 logical), so d=2.",
+  "references": [],
+  "date": "2026-12-19",
+  "notes": "New r=1 matched-free one-block-row quasi-cyclic CSS code: s=3, w=6, L=15, n=90, k=60, d=2. The X witness is the weight-2 logical from a 20,000-trial fast screen; the Z witness is from an 8,000-trial NumPy lightest_logical search. Fresh-seed 2,000,000-trial/side fast estimates at seeds [3, 4] read d=2 on both sides. Provenance: model deepseek-flash-2, harness ZCode CLI agent harness.",
+  "model": "deepseek-flash-2",
+  "harness": "ZCode CLI agent session (Lane AQ); 20k fast screen + gate ladder + 2M fresh-seed estimates",
+  "origin": "submission",
+  "search_budget": {
+   "tool": "verify/validate_candidate.py gate deep ladder (gf2_fast RIS, 2,000,000 trials/side); 20,000-trial screen; 2,000,000-trial fresh-seed estimates at seeds 3 and 4",
+   "notes": "Lane AQ r=1 one-block-row quasi-cyclic CSS screen (C_15, s=3); the candidate passed a fresh-seed 2,000,000-trial/side gate ladder and refutation pass, and two 2,000,000-trial fresh-seed estimates at seeds 3 and 4 read 2 on both sides.",
+   "ris_trials_per_side": 2000000
+  }
+ },
+ "family": "other"
+}
