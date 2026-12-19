@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "Two orthogonal hexagon decompositions of K6,6",
  "code_type": "CSS",
  "n": 36,
@@ -102,5 +102,29 @@
    [2.5, 0.8660254037844386]
   ],
   "layers": 1
+ },
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 4,
+    "confidence": "upper_bound",
+    "witness": [318, 326, 568, 582]
+   },
+   "X": {
+    "value": 4,
+    "confidence": "upper_bound",
+    "witness": [39, 53, 108, 188]
+   }
+  },
+  "rounds": 4,
+  "stim_version": "1.16.0",
+  "notes": "submitter-provided circuits (qldpc submit --circuits)",
+  "contributed_by": {
+   "by": [
+    "@Murdo-C"
+   ],
+   "date": "2026-12-19",
+   "method": "Sequential X-then-Z extraction with exact 6-color bipartite edge coloring, ASAP layer compaction, and unshared mixed 1-flag (0,5) / 2-flag (0,4),(1,5) Johnson intervals (89 qubits, 22.0 layers/round); exact d_circ=4 verified by tropidist (sector+collapse and full DEM)"
+  }
  }
 }
