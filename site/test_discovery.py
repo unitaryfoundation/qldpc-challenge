@@ -6,6 +6,9 @@ import os
 import re
 import xml.etree.ElementTree as ET
 
+import site_pages
+import site_render
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -39,14 +42,14 @@ def _read(build, *parts):
 
 def test_discovery_files(tmp_path):
     build = _build(tmp_path)
-    site = build.SITE_URL
+    site = site_render.SITE_URL
 
     assert f"Sitemap: {site}/sitemap.xml" in _read(build, "robots.txt")
 
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     root = ET.fromstring(_read(build, "sitemap.xml"))
     urls = {u.find("s:loc", ns).text: u.find("s:lastmod", ns) for u in root.findall("s:url", ns)}
-    for path, _ in build.SITE_PAGES:
+    for path, _ in site_pages.SITE_PAGES:
         assert f"{site}/{path}" in urls
         assert os.path.exists(os.path.join(build.DOCS, path or "index.html"))
     assert urls[f"{site}/codes/72-6-6.html"].text == "2026-05-04"
@@ -60,7 +63,7 @@ def test_discovery_files(tmp_path):
 
 def test_page_metadata(tmp_path):
     build = _build(tmp_path)
-    site = build.SITE_URL
+    site = site_render.SITE_URL
     index = _read(build, "index.html")
     code = _read(build, "codes", "72-6-6.html")
 

@@ -3,6 +3,10 @@
 import importlib.util
 import os
 
+import site_render
+import site_rules
+from check_certs import checks_sha256
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(_HERE)
 
@@ -24,11 +28,10 @@ DOC = {
 
 
 def test_the_badge_reads_as_an_interval_below_the_witness():
-    build = load_site_build()
-    assert build.badge("exact") == '<span class="b exact">d =</span>' == build.badge("exact", 7)
-    assert 'class="b ub"' in build.badge("ub") and 'class="b ub"' in build.badge("ub", None)
-    assert 'class="b ub"' in build.badge("ub", 1), "d >= 1 is the trivial bound and earns nothing"
-    mark = build.badge("ub", 7)
+    assert site_render.badge("exact") == '<span class="b exact">d =</span>' == site_render.badge("exact", 7)
+    assert 'class="b ub"' in site_render.badge("ub") and 'class="b ub"' in site_render.badge("ub", None)
+    assert 'class="b ub"' in site_render.badge("ub", 1), "d >= 1 is the trivial bound and earns nothing"
+    mark = site_render.badge("ub", 7)
     assert 'class="b ivl"' in mark and mark.endswith(">7 &le; d &le;</span>")
 
 
@@ -39,7 +42,7 @@ def test_no_badge_modifier_is_also_a_standalone_rule():
     import re
 
     build = load_site_build()
-    marks = build.badge("exact") + build.badge("ub") + build.badge("ub", 7)
+    marks = site_render.badge("exact") + site_render.badge("ub") + site_render.badge("ub", 7)
     modifiers = {c for cls in re.findall(r'class="([^"]+)"', marks) for c in cls.split()} - {"b"}
     assert modifiers == {"exact", "ub", "ivl"}
     for name in modifiers:
@@ -53,7 +56,7 @@ def test_a_partial_certificate_is_honored_by_its_binding_hash_not_by_the_claim()
         "d_exact": False,
         "d_lower": 7,
         "sides": {"X": {"proved_min": 9}, "Z": {"proved_min": 7}},
-        "verification": {"level": "solver", "checks_sha256": build.checks_sha256(DOC)},
+        "verification": {"level": "solver", "checks_sha256": checks_sha256(DOC)},
     }
     # the certificate was made against a claim of 25 that has since been corrected to 20: the bound survives
     assert build.cert_lower_bounds(cert, DOC) == {"d": 7, "X": 9, "Z": 7, "P": None}
@@ -75,11 +78,10 @@ def test_a_partial_certificate_is_honored_by_its_binding_hash_not_by_the_claim()
 
 
 def test_the_per_side_marks_show_the_side_bounds():
-    build = load_site_build()
     e = {"tier_X": "ub", "tier_Z": "exact", "d_X": 21, "d_Z": 20, "lb_X": 9, "lb_Z": 20, "w_X": 4, "w_Z": 4}
-    assert build.asym_detail(e) == "9 &le; d_X &le; 21, d_Z = 20 &middot; w_X = 4, w_Z = 4"
+    assert site_rules.asym_detail(e) == "9 &le; d_X &le; 21, d_Z = 20 &middot; w_X = 4, w_Z = 4"
     e.update(lb_X=None)
-    assert build.asym_detail(e).startswith("d_X &le; 21")
+    assert site_rules.asym_detail(e).startswith("d_X &le; 21")
 
 
 def test_the_interval_mark_stays_inside_its_fixed_column(tmp_path):

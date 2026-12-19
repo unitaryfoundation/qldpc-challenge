@@ -1,0 +1,104 @@
+{
+ "schema_version": "0.3",
+ "name": "[[160,120,2]] r=1 quasi-cyclic CSS s=4 over C_20",
+ "code_type": "CSS",
+ "n": 160,
+ "k": 120,
+ "checks": {
+  "X": [
+   [0, 21, 42, 63, 81, 103, 125, 147],
+   [1, 22, 43, 64, 82, 104, 126, 148],
+   [2, 23, 44, 65, 83, 105, 127, 149],
+   [3, 24, 45, 66, 84, 106, 128, 150],
+   [4, 25, 46, 67, 85, 107, 129, 151],
+   [5, 26, 47, 68, 86, 108, 130, 152],
+   [6, 27, 48, 69, 87, 109, 131, 153],
+   [7, 28, 49, 70, 88, 110, 132, 154],
+   [8, 29, 50, 71, 89, 111, 133, 155],
+   [9, 30, 51, 72, 90, 112, 134, 156],
+   [10, 31, 52, 73, 91, 113, 135, 157],
+   [11, 32, 53, 74, 92, 114, 136, 158],
+   [12, 33, 54, 75, 93, 115, 137, 159],
+   [13, 34, 55, 76, 94, 116, 138, 140],
+   [14, 35, 56, 77, 95, 117, 139, 141],
+   [15, 36, 57, 78, 96, 118, 120, 142],
+   [16, 37, 58, 79, 97, 119, 121, 143],
+   [17, 38, 59, 60, 98, 100, 122, 144],
+   [18, 39, 40, 61, 99, 101, 123, 145],
+   [19, 20, 41, 62, 80, 102, 124, 146]
+  ],
+  "Z": [
+   [19, 37, 55, 73, 80, 119, 138, 157],
+   [0, 38, 56, 74, 81, 100, 139, 158],
+   [1, 39, 57, 75, 82, 101, 120, 159],
+   [2, 20, 58, 76, 83, 102, 121, 140],
+   [3, 21, 59, 77, 84, 103, 122, 141],
+   [4, 22, 40, 78, 85, 104, 123, 142],
+   [5, 23, 41, 79, 86, 105, 124, 143],
+   [6, 24, 42, 60, 87, 106, 125, 144],
+   [7, 25, 43, 61, 88, 107, 126, 145],
+   [8, 26, 44, 62, 89, 108, 127, 146],
+   [9, 27, 45, 63, 90, 109, 128, 147],
+   [10, 28, 46, 64, 91, 110, 129, 148],
+   [11, 29, 47, 65, 92, 111, 130, 149],
+   [12, 30, 48, 66, 93, 112, 131, 150],
+   [13, 31, 49, 67, 94, 113, 132, 151],
+   [14, 32, 50, 68, 95, 114, 133, 152],
+   [15, 33, 51, 69, 96, 115, 134, 153],
+   [16, 34, 52, 70, 97, 116, 135, 154],
+   [17, 35, 53, 71, 98, 117, 136, 155],
+   [18, 36, 54, 72, 99, 118, 137, 156]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [18, 118],
+   "witness_provenance": {
+    "found_by": [
+     "@Ming-yuan-Liang"
+    ],
+    "date": "2026-12-19",
+    "found_at_samples": 20000,
+    "survived_samples": 20000,
+    "tool": "research/kit/surrogate.distance_rand_witness (gf2_fast)",
+    "seeds": [180804]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [81, 125],
+   "witness_provenance": {
+    "found_by": [
+     "@Ming-yuan-Liang"
+    ],
+    "date": "2026-12-19",
+    "found_at_samples": 8000,
+    "survived_samples": 8000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [180805]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@Ming-yuan-Liang"
+  ],
+  "construction": "r=1 matched-free one-block-row quasi-cyclic CSS code over C_20: let R=F2[x]/(x^20-1); A=(x^{0},...,x^{3}) and B=(x^{1},...,x^{7}) are 1x4 block rows over R with monomial entries a=[0, 1, 2, 3], b=[1, 3, 5, 7] (exponents mod 20); H_X=[A|B], H_Z=[B^*|A^*] with ^* sending x^e to x^(-e). With one block row CSS commutation is automatic in characteristic 2. The choice uses c=3 (smallest integer >=2 coprime to L), a_j=j and b_j=((c-1)j+1) mod L, so s_j=a_j+b_j satisfies s_j-s_k=c(j-k) and the Tanner graph is connected. Each side has rank 20, giving n=2*4*20=160, k=2*(4-1)*20=120, max check weight w=2*4=8. Each block pair j has identical-syndrome qubit pairs (weight-2 logical on both sides), while every qubit column is nonzero in both H_X and H_Z (no weight-1 logical), so d=2.",
+  "references": [],
+  "date": "2026-12-19",
+  "notes": "New r=1 matched-free one-block-row quasi-cyclic CSS code: s=4, w=8, L=20, n=160, k=120, d=2. The X witness is the weight-2 logical from a 20,000-trial fast screen; the Z witness is from an 8,000-trial NumPy lightest_logical search. Fresh-seed 2,000,000-trial/side fast estimates at seeds [3, 4] read d=2 on both sides. Provenance: model deepseek-flash-2, harness ZCode CLI agent harness.",
+  "model": "deepseek-flash-2",
+  "harness": "ZCode CLI agent session (Lane AQ); 20k fast screen + gate ladder + 2M fresh-seed estimates",
+  "origin": "submission",
+  "search_budget": {
+   "tool": "verify/validate_candidate.py gate deep ladder (gf2_fast RIS, 2,000,000 trials/side); 20,000-trial screen; 2,000,000-trial fresh-seed estimates at seeds 3 and 4",
+   "notes": "Lane AQ r=1 one-block-row quasi-cyclic CSS screen (C_20, s=4); the candidate passed a fresh-seed 2,000,000-trial/side gate ladder and refutation pass, and two 2,000,000-trial fresh-seed estimates at seeds 3 and 4 read 2 on both sides.",
+   "ris_trials_per_side": 2000000
+  }
+ },
+ "family": "other"
+}

@@ -6,6 +6,8 @@ import json
 import os
 
 import pytest
+import site_detail
+import site_rules
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -76,7 +78,7 @@ build = load_site_build()
 
 
 def _summary(action):
-    return build.gate_action_summary(*build.gate_action_matrix(action))
+    return site_detail.gate_action_summary(*site_detail.gate_action_matrix(action))
 
 
 def test_the_action_summary_names_the_common_logical_cliffords():
@@ -106,7 +108,7 @@ def test_the_action_summary_names_the_common_logical_cliffords():
 
 
 def test_the_action_matrix_puts_images_in_rows_x_part_first():
-    qubits, rows = build.gate_action_matrix({"X0": ["Z1"], "Z1": ["X0", "Z1"]})
+    qubits, rows = site_detail.gate_action_matrix({"X0": ["Z1"], "Z1": ["X0", "Z1"]})
     assert qubits == [(0, 0), (0, 1)]
     # rows X0, X1, Z0, Z1; bits X0, X1, Z0, Z1
     assert rows == [0b1000, 0b0010, 0b0100, 0b1001]
@@ -115,9 +117,9 @@ def test_the_action_matrix_puts_images_in_rows_x_part_first():
 def test_a_long_action_is_summarized_and_drawn_not_inlined():
     k = 30
     action = {f"X{i}": [f"X{i}"] + [f"Z{j}" for j in range(k) if j != i] for i in range(k)}
-    qubits, rows = build.gate_action_matrix(action)
-    assert build.gate_action_summary(qubits, rows) == f"logical CZ on {k * (k - 1) // 2} pairs"
-    svg = build.gate_action_svg(qubits, rows)
+    qubits, rows = site_detail.gate_action_matrix(action)
+    assert site_detail.gate_action_summary(qubits, rows) == f"logical CZ on {k * (k - 1) // 2} pairs"
+    svg = site_detail.gate_action_svg(qubits, rows)
     assert svg.startswith("<svg") and 'aria-label="logical action matrix, 60 by 60"' in svg
 
 
@@ -134,7 +136,7 @@ def test_every_verified_gate_on_the_board_gets_a_named_summary():
             action = g.get("logical_action")
             if not action:
                 continue  # a basis-free claim carries no action to name
-            if build.gate_action_summary(*build.gate_action_matrix(action)) == "a general logical Clifford":
+            if site_detail.gate_action_summary(*site_detail.gate_action_matrix(action)) == "a general logical Clifford":
                 fallback.append(f"{os.path.basename(path)} gates[{i}]")
     assert not fallback, f"claims with no named summary: {fallback}"
 
@@ -165,7 +167,7 @@ def test_derived_cx_for_a_css_code_with_a_verified_basis_and_no_stored_cx():
     # the action matches exactly what the verifier computes for a stored CX of the same k
     _, rep_stored = entry_for("20-2-6.json")
     verifier_cx = next(g for g in rep_stored["computed"]["transversal_gates"] if g["gate"] == "CX")
-    assert build.derived_cx_action(2) == verifier_cx["action"]
+    assert site_rules.derived_cx_action(2) == verifier_cx["action"]
 
 
 def test_derived_cx_is_suppressed_by_a_stored_claim_and_by_a_missing_basis():

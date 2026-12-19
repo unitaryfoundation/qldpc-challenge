@@ -19,6 +19,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "verify"))
 import circuit_tools as ct  # noqa: E402
+import site_detail
 
 
 def load_site_build():
@@ -106,7 +107,6 @@ def test_per_round_figures_keep_a_decimal_when_rounds_do_not_divide():
 
 
 def test_schedule_table_collapses_equal_bases_and_keeps_unequal_ones():
-    build = load_site_build()
     row = {
         "qubits": 144,
         "layers": 56,
@@ -116,11 +116,11 @@ def test_schedule_table_collapses_equal_bases_and_keeps_unequal_ones():
         "mean_parallel": 61.7,
         "qubit_layers": 8064,
     }
-    one = build.schedule_table({"X": row, "Z": dict(row)})
+    one = site_detail.schedule_table({"X": row, "Z": dict(row)})
     assert one.count("<tr>") == 2 and "<td>X, Z</td>" in one
     assert "<td class=num>8,064</td>" in one and "<td class=num>61.7</td>" in one
     other = dict(row, layers=57, layers_per_round=9.2)
-    two = build.schedule_table({"X": row, "Z": other})
+    two = site_detail.schedule_table({"X": row, "Z": other})
     assert two.count("<tr>") == 3 and "<td>X</td>" in two and "<td>Z</td>" in two
     assert "<td class=num>9.2</td>" in two
 

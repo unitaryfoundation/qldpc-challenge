@@ -189,6 +189,21 @@ def test_privileged_scripts_are_pinned_critical_and_code_owned():
         assert not scope.is_critical(path), f"{path} should stay Tier 0"
 
 
+def test_every_site_module_is_pinned_and_critical():
+    """site/build.py renders every verdict, and so do the site_*.py modules it imports (issue #9070).
+
+    A module added beside it is trusted the same way or the test fails, so the
+    split cannot leave rendering code outside the pinned, critical set.
+    """
+    pinned = set(integrity.trusted_files())
+    site = os.path.join(_ROOT, "site")
+    modules = sorted(f"site/{n}" for n in os.listdir(site) if n.endswith(".py") and not n.startswith("test_"))
+    assert "site/build.py" in modules and len(modules) > 1, modules
+    for path in modules:
+        assert path in pinned, f"{path} is not pinned"
+        assert scope.is_critical(path), f"{path} is not classified as critical"
+
+
 def test_the_critical_set_is_code_owned():
     """Every path check_submission_scope.py calls critical has a CODEOWNERS line.
 
