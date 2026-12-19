@@ -12,6 +12,8 @@ import importlib.util
 import json
 import os
 
+import site_detail
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LABEL = "Formal proof (external, not checked by the challenge)"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
@@ -36,8 +38,7 @@ HOSTILE = {
 
 
 def test_the_block_escapes_every_field_and_links_the_pinned_tree():
-    build = load_site_build()
-    out = build.formal_reference_block({"formal_reference": HOSTILE})
+    out = site_detail.formal_reference_block({"formal_reference": HOSTILE})
     assert LABEL in out
     assert f'<a href="https://github.com/owner/repo/tree/{COMMIT}"><code>owner/repo</code></a>' in out
     assert f"<code>{COMMIT[:12]}</code>" in out
@@ -52,17 +53,16 @@ def test_the_block_escapes_every_field_and_links_the_pinned_tree():
 
 
 def test_a_malformed_reference_is_not_shown():
-    build = load_site_build()
     for over in (
         {"repo": "javascript:alert(1)//github.com/a/b"},
         {"repo": 'github.com/a/b"onmouseover="x'},
         {"commit": 'deadbeef"><script>'},
         {"unknown": "x"},
     ):
-        assert build.formal_reference_block({"formal_reference": dict(HOSTILE, **over)}) == ""
-    assert build.formal_reference_block({"formal_reference": "github.com/a/b"}) == ""
-    assert build.formal_reference_block(None) == ""
-    assert build.formal_reference_block({}) == ""
+        assert site_detail.formal_reference_block({"formal_reference": dict(HOSTILE, **over)}) == ""
+    assert site_detail.formal_reference_block({"formal_reference": "github.com/a/b"}) == ""
+    assert site_detail.formal_reference_block(None) == ""
+    assert site_detail.formal_reference_block({}) == ""
 
 
 def test_code_page_shows_the_reference_without_making_the_distance_exact(tmp_path):

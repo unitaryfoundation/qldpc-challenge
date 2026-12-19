@@ -35,6 +35,14 @@
 /decode/                        @FarLab @vprusso @MathysRennela
 /schema/                        @FarLab @vprusso @MathysRennela
 /site/build.py                  @FarLab @vprusso @MathysRennela
+/site/site_assets.py            @FarLab @vprusso @MathysRennela
+/site/site_board.py             @FarLab @vprusso @MathysRennela
+/site/site_charts.py            @FarLab @vprusso @MathysRennela
+/site/site_detail.py            @FarLab @vprusso @MathysRennela
+/site/site_pages.py             @FarLab @vprusso @MathysRennela
+/site/site_refs.py              @FarLab @vprusso @MathysRennela
+/site/site_render.py            @FarLab @vprusso @MathysRennela
+/site/site_rules.py             @FarLab @vprusso @MathysRennela
 
 # Dependency and build inputs the verifier runs under.
 /Makefile                       @FarLab @vprusso @MathysRennela

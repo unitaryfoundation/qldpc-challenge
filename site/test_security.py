@@ -8,6 +8,8 @@ import os
 import re
 
 import pytest
+import site_refs
+import site_render
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_SCRIPT = re.compile(
@@ -92,22 +94,21 @@ def test_free_form_schema_fields_are_deliberately_covered():
 
 
 def test_context_helpers_reject_active_content():
-    build = load_site_build()
     payload = "</script><script>globalThis.qldpcXssRegression=1</script>\u2028&<>"
 
-    encoded = build.json_for_html({"future_field": payload})
+    encoded = site_render.json_for_html({"future_field": payload})
     assert "</script>" not in encoded.lower()
     assert "\u2028" not in encoded
     assert "\\u003c/script\\u003e" in encoded.lower()
     assert json.loads(encoded)["future_field"] == payload
 
-    assert 'href="https://arxiv.org/abs/2504.08887v2"' in build.cite("arXiv:2504.08887v2")
-    malformed = build.cite('arxiv:"><img src=x onerror=alert(1)>')
+    assert 'href="https://arxiv.org/abs/2504.08887v2"' in site_refs.cite("arXiv:2504.08887v2")
+    malformed = site_refs.cite('arxiv:"><img src=x onerror=alert(1)>')
     assert "href=" not in malformed
     assert "<img" not in malformed
 
     with pytest.raises(ValueError, match="unsafe URL scheme"):
-        build.safe_url("javascript:alert(1)")
+        site_render.safe_url("javascript:alert(1)")
 
 
 def test_code_filenames_must_be_safe_slugs(tmp_path):

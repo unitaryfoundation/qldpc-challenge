@@ -3,6 +3,8 @@
 import importlib.util
 import os
 
+import site_rules
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -14,10 +16,9 @@ def load_site_build():
 
 
 def test_every_level_has_a_label_and_solver_is_called_a_verdict():
-    build = load_site_build()
-    assert set(build.CERT_LEVEL_LABELS) == {"solver", "proof_log", "formal"}
-    solver = build.cert_level_label("solver")
+    assert set(site_rules.CERT_LEVEL_LABELS) == {"solver", "proof_log", "formal"}
+    solver = site_rules.cert_level_label("solver")
     assert "solver verdict" in solver and "machine-checked" not in solver.split("no artifact")[0]
-    assert "drat-trim" in build.cert_level_label("proof_log")
-    assert "machine-checked proof" in build.cert_level_label("formal")
-    assert build.cert_level_label("mystery") == "<span class=claimed>level mystery</span>"
+    assert "drat-trim" in site_rules.cert_level_label("proof_log")
+    assert "machine-checked proof" in site_rules.cert_level_label("formal")
+    assert site_rules.cert_level_label("mystery") == "<span class=claimed>level mystery</span>"

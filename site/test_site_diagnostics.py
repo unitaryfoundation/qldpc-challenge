@@ -9,6 +9,8 @@ import json
 import os
 import re
 
+import site_detail
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -57,14 +59,13 @@ def test_diagnostics_render_and_sort(tmp_path):
 
 
 def test_summaries_handle_missing_data():
-    build = load_site_build()
-    assert build.ts_summary(None) == ""
-    assert build.ts_summary({"counts": [[1, 3, 5], [2, 4, 9], [2, 2, 1]]}) == "(1,3)×5 (2,2)×1"
-    assert build.side_girth({"tanner_girth": {"X": "acyclic"}}, "X") == "acyclic"
-    assert build.side_girth({}, "Z") == "&middot;"
+    assert site_detail.ts_summary(None) == ""
+    assert site_detail.ts_summary({"counts": [[1, 3, 5], [2, 4, 9], [2, 2, 1]]}) == "(1,3)×5 (2,2)×1"
+    assert site_detail.side_girth({"tanner_girth": {"X": "acyclic"}}, "X") == "acyclic"
+    assert site_detail.side_girth({}, "Z") == "&middot;"
     e = {"diag": {"tanner_girth": {"X": 6, "Z": "acyclic"}}, "ldiam": None}
-    assert "H_Z girth acyclic" in build.girth_cell_title(e)
-    assert "no verified layout" in build.ldiam_cell_title(e)
+    assert "H_Z girth acyclic" in site_detail.girth_cell_title(e)
+    assert "no verified layout" in site_detail.ldiam_cell_title(e)
 
 
 def test_the_recipe_at_other_sizes_block_is_display_only(tmp_path):
@@ -111,11 +112,11 @@ def test_the_recipe_at_other_sizes_block_is_display_only(tmp_path):
             },
         ],
     }
-    html_out = build.multisize_block(rec)
+    html_out = site_detail.multisize_block(rec)
     assert "Recipe at other sizes" in html_out and "passes at</b> 1 of 2 sizes" in html_out
     assert "[[72,12]] w=6, passes" in html_out and "[[156,0]] w=6, fails: k = 0" in html_out
     assert "no distance at any size" in html_out and "rebuilds this entry" in html_out
-    assert build.multisize_block({"status": "no_lift_rule"}) == "" and build.multisize_block(None) == ""
+    assert site_detail.multisize_block({"status": "no_lift_rule"}) == "" and site_detail.multisize_block(None) == ""
 
 
 def test_historical_portal_control_present(tmp_path):
