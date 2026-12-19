@@ -44,6 +44,75 @@
   "references": [
    "https://github.com/unitaryfoundation/qldpc-challenge/pull/10932"
   ],
-  "notes": "A four-block variant of the three-block construction in #10932. No new parameter record is claimed."
+  "notes": "A four-block variant of the three-block construction in #10932. No new parameter record is claimed. Layout added 2026-12-19 by @Ming-yuan-Liang: bilayer coordinates with interaction radius 6.7083 (research/local2d/layout_sweep.py, screen stage)."
+ },
+ "locality": {
+  "coordinates": [
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [0.0, 2.0],
+   [0.0, 3.0],
+   [0.0, 4.0],
+   [0.0, 5.0],
+   [0.0, 6.0],
+   [1.0, 0.0],
+   [1.0, 1.0],
+   [1.0, 2.0],
+   [1.0, 3.0],
+   [1.0, 4.0],
+   [1.0, 5.0],
+   [1.0, 6.0],
+   [2.0, 0.0],
+   [2.0, 1.0],
+   [2.0, 2.0],
+   [2.0, 3.0],
+   [2.0, 4.0],
+   [2.0, 5.0],
+   [2.0, 6.0],
+   [3.0, 0.0],
+   [3.0, 1.0],
+   [3.0, 2.0],
+   [3.0, 3.0],
+   [3.0, 4.0],
+   [3.0, 5.0],
+   [3.0, 6.0],
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [0.0, 2.0],
+   [0.0, 3.0],
+   [0.0, 4.0],
+   [0.0, 5.0],
+   [0.0, 6.0],
+   [1.0, 0.0],
+   [1.0, 1.0],
+   [1.0, 2.0],
+   [1.0, 3.0],
+   [1.0, 4.0],
+   [1.0, 5.0],
+   [1.0, 6.0],
+   [2.0, 0.0],
+   [2.0, 1.0],
+   [2.0, 2.0],
+   [2.0, 3.0],
+   [2.0, 4.0],
+   [2.0, 5.0],
+   [2.0, 6.0],
+   [3.0, 0.0],
+   [3.0, 1.0],
+   [3.0, 2.0],
+   [3.0, 3.0],
+   [3.0, 4.0],
+   [3.0, 5.0],
+   [3.0, 6.0]
+  ],
+  "layers": 2,
+  "interaction_radius": 6.7083,
+  "contributed_by": {
+   "by": [
+    "@Ming-yuan-Liang"
+   ],
+   "date": "2026-12-19",
+   "method": "torus_grid.py: the two-block index convention read off as a Z_4 x Z_7 grid, one qubit of each block per site, no search; radius measured with the verifier's rule (research/local2d/layout_sweep.py)"
+  }
  }
 }
