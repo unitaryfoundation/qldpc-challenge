@@ -12700,59 +12700,59 @@
   ]
  },
  "distance": {
-  "d": 29,
+  "d": 26,
   "P": {
-   "value": 29,
+   "value": 26,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     18,
-     34,
-     46,
-     56,
-     73,
-     91,
-     122,
-     164,
-     519,
-     558,
-     560,
-     576,
-     586,
-     594,
-     609,
-     633
+     2,
+     4,
+     51,
+     120,
+     204,
+     214,
+     257,
+     332,
+     336,
+     338,
+     385,
+     454,
+     538,
+     548,
+     591,
+     666
     ],
     "Z": [
-     34,
-     58,
-     73,
-     81,
-     91,
-     107,
-     109,
-     148,
-     170,
-     212,
-     243,
-     261,
-     278,
-     288,
-     300,
-     316
+     2,
+     77,
+     120,
+     130,
+     214,
+     283,
+     330,
+     332,
+     336,
+     411,
+     454,
+     464,
+     547,
+     616,
+     663,
+     665
     ]
    },
    "witness_provenance": {
     "found_by": [
-     "@MicheldeMessieres"
+     "@hybrid-density-system"
     ],
-    "date": "2026-12-04",
-    "found_at_samples": 12,
-    "tool": "telescope word (2 cancelled pairs, 1x2 cofactor), best block shift s = 49"
+    "date": "2026-12-19",
+    "found_at_samples": 1653673,
+    "tool": "custom C++20 solver"
    }
   }
  },
- "name": "[[668,336,29]] code",
+ "name": "[[668,336,26]] code",
  "provenance": {
   "authors": [
    "@mathysrennela"
@@ -12762,7 +12762,7 @@
   "references": [],
   "date": "2026-11-27",
   "novelty": "new_parameters",
-  "notes": "Alternating-sum obstructed telescoping reversing-fold stabilizer code over Z_P (PR 7367 family). Distance upper bound from verifier RIS+gate; witness retained. Distance revision 2026-12-01 (witness by @brunosag): P side 98 -> 87 (Pauli-weight random-information-set search (pauli_ris.cpp, qubit-paired columns) in 32 random local-Clifford frames, pair depth 8, 2,000,000 trials, seed 568735251). Distance revision 2026-12-03 (witnesses by @MicheldeMessieres): P side 87 -> 64 (a cofactor (2 x 2 minor) word of the quasi-cyclic check structure over F2[u]/(u^167 - 1), columns X on block 3, Z on block 0 and Z on block 3, moved by the block shift T_s (X on qubit 167c + t to 167c + t + s, Z on 167c + t to 167c + t - s, indices mod 167, all four blocks; T_1 maps every generator to a generator), s = 102). Distance revision 2026-12-04 (witnesses by @MicheldeMessieres): P side 64 -> 29 (a telescope word of the quasi-cyclic check structure over F2[u]/(u^167 - 1): row 0 cancelled by the pairs Z on block 0 with X on block 3 and Z on block 1 with X on block 0 (each block's X pattern is the Z pattern of its neighbour up to a power of u), row 1 solved by its 1 x 2 cofactor, moved by the block shift T_s (X on qubit 167c + t to 167c + t + s, Z on 167c + t to 167c + t - s, indices mod 167, all four blocks), s = 49).",
+  "notes": "Alternating-sum obstructed telescoping reversing-fold stabilizer code over Z_P (PR 7367 family). Distance upper bound from verifier RIS+gate; witness retained. Distance revision 2026-12-01 (witness by @brunosag): P side 98 -> 87 (Pauli-weight random-information-set search (pauli_ris.cpp, qubit-paired columns) in 32 random local-Clifford frames, pair depth 8, 2,000,000 trials, seed 568735251). Distance revision 2026-12-03 (witnesses by @MicheldeMessieres): P side 87 -> 64 (a cofactor (2 x 2 minor) word of the quasi-cyclic check structure over F2[u]/(u^167 - 1), columns X on block 3, Z on block 0 and Z on block 3, moved by the block shift T_s (X on qubit 167c + t to 167c + t + s, Z on 167c + t to 167c + t - s, indices mod 167, all four blocks; T_1 maps every generator to a generator), s = 102). Distance revision 2026-12-04 (witnesses by @MicheldeMessieres): P side 64 -> 29 (a telescope word of the quasi-cyclic check structure over F2[u]/(u^167 - 1): row 0 cancelled by the pairs Z on block 0 with X on block 3 and Z on block 1 with X on block 0 (each block's X pattern is the Z pattern of its neighbour up to a power of u), row 1 solved by its 1 x 2 cofactor, moved by the block shift T_s (X on qubit 167c + t to 167c + t + s, Z on 167c + t to 167c + t - s, indices mod 167, all four blocks), s = 49). Distance revision 2026-12-19 (witness by David Christie & Kristina Stefanitsis): P side 29 -> 26. Found by deterministic local search with iterative refinement and constraint propagation.",
   "model": "Beam 1.0"
  },
  "family": "other"
