@@ -18,5 +18,18 @@
   "verification": {
     "level": "solver",
     "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+  },
+  "formal_reference": {
+    "repo": "github.com/HeywoodGeblomi/qwe-lean",
+    "commit": "3f4172a6dd4f079af2395d768f9e6b9c832f9272",
+    "theorem": "QWE.Code1233.distance_12_3_3",
+    "checker": "Lean 4 v4.36.0-rc2",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "build": "lake exe cache get && lake build && lake env lean scripts/Axioms.lean",
+    "note": "QWE/Certs/Code1233.lean. distance_12_3_3 : HasCodeDistance pres.toCode 3 (exact distance). Same file also proves the Shor-Laflamme enumerators enumA_12_3_3 and enumB_12_3_3 and logicals_weight_three (36 weight-3 logicals). See issue #9200."
   }
 }
