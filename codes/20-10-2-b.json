@@ -60,7 +60,7 @@
   "construction": "r=1 matched-free one-block-row quasi-cyclic CSS code over C_5: let R=F2[x]/(x^5-1); A=(x^{0},...,x^{1}) and B=(x^{1},...,x^{2}) are 1x2 block rows over R with monomial entries a=[0, 1], b=[1, 2] (exponents mod 5); H_X=[A|B], H_Z=[B^*|A^*] with ^* sending x^e to x^(-e). With one block row CSS commutation is automatic in characteristic 2. The choice uses c=2 (smallest integer >=2 coprime to L), a_j=j and b_j=((c-1)j+1) mod L, so s_j=a_j+b_j satisfies s_j-s_k=c(j-k) and the Tanner graph is connected. Each side has rank 5, giving n=2*2*5=20, k=2*(2-1)*5=10, max check weight w=2*2=4. Each block pair j has identical-syndrome qubit pairs (weight-2 logical on both sides), while every qubit column is nonzero in both H_X and H_Z (no weight-1 logical), so d=2.",
   "references": [],
   "date": "2026-12-19",
-  "notes": "New r=1 matched-free one-block-row quasi-cyclic CSS code: s=2, w=4, L=5, n=20, k=10, d=2. The X witness is the weight-2 logical from a 20,000-trial fast screen; the Z witness is from an 8,000-trial NumPy lightest_logical search. Fresh-seed 2,000,000-trial/side fast estimates at seeds [3, 4] read d=2 on both sides. Provenance: model deepseek-flash-2, harness ZCode CLI agent harness.",
+  "notes": "New r=1 matched-free one-block-row quasi-cyclic CSS code: s=2, w=4, L=5, n=20, k=10, d=2. The X witness is the weight-2 logical from a 20,000-trial fast screen; the Z witness is from an 8,000-trial NumPy lightest_logical search. Fresh-seed 2,000,000-trial/side fast estimates at seeds [3, 4] read d=2 on both sides. Provenance: model deepseek-flash-2, harness ZCode CLI agent harness. Layout added 2026-12-19 by @Ming-yuan-Liang: single-layer coordinates with interaction radius 2.2361 (research/local2d/layout_sweep.py, fold stage).",
   "model": "deepseek-flash-2",
   "harness": "ZCode CLI agent session (Lane AQ); 20k fast screen + gate ladder + 2M fresh-seed estimates",
   "origin": "submission",
@@ -70,5 +70,38 @@
    "ris_trials_per_side": 2000000
   }
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.0, 2.0],
+   [2.0, 2.0],
+   [0.0, 0.0],
+   [2.0, 4.0],
+   [2.0, 1.0],
+   [3.0, 3.0],
+   [0.0, 1.0],
+   [2.0, 3.0],
+   [1.0, 1.0],
+   [0.0, 4.0],
+   [3.0, 1.0],
+   [1.0, 3.0],
+   [3.0, 2.0],
+   [1.0, 0.0],
+   [1.0, 4.0],
+   [0.0, 3.0],
+   [4.0, 2.0],
+   [1.0, 2.0],
+   [3.0, 4.0],
+   [2.0, 0.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 2.2361,
+  "contributed_by": {
+   "by": [
+    "@Ming-yuan-Liang"
+   ],
+   "date": "2026-12-19",
+   "method": "fold_layout.anneal on a 5 x 5 integer grid, 1 per site, seed 5, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }
