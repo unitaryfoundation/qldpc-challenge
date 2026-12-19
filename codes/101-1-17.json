@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[101,1,17]] Type I shortened-QR CSS code",
  "code_type": "CSS",
  "n": 101,
@@ -151,7 +151,32 @@
   "origin": "submission",
   "date": "2026-12-16",
   "model": "DeepSeek V4.1 Flash 1214",
-  "harness": "OpenCode agent harness"
+  "harness": "OpenCode agent harness",
+  "notes": "Verified transversal gate claims (H) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py."
  },
- "family": "other"
+ "family": "other",
+ "transversal_gates": {
+  "logicals": {
+   "X": [
+    [0, 1, 4, 7, 8, 9, 10, 11, 12, 15, 17, 20, 21, 25, 28, 32, 33, 34, 38, 41, 42, 44, 45, 47, 48, 49, 52]
+   ],
+   "Z": [
+    [0, 1, 4, 7, 8, 9, 10, 11, 12, 15, 17, 20, 21, 25, 28, 32, 33, 34, 38, 41, 42, 44, 45, 47, 48, 49, 52]
+   ]
+  },
+  "gates": [
+   {
+    "gate": "H",
+    "name": "logical Hadamard",
+    "logical_action": {
+     "X0": [
+      "Z0"
+     ],
+     "Z0": [
+      "X0"
+     ]
+    }
+   }
+  ]
+ }
 }
