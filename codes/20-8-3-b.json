@@ -1,0 +1,70 @@
+{
+ "schema_version": "0.2",
+ "name": "[[20,8,3]]",
+ "code_type": "CSS",
+ "n": 20,
+ "k": 8,
+ "checks": {
+  "X": [
+   [4, 5, 8, 11, 13, 19],
+   [5, 6, 9, 10, 12, 14],
+   [1, 7, 8, 12, 14, 16],
+   [0, 3, 9, 14, 16, 18],
+   [0, 1, 4, 15, 17, 19],
+   [2, 3, 6, 11, 17, 19]
+  ],
+  "Z": [
+   [1, 7, 9, 12, 15, 16],
+   [0, 2, 8, 13, 16, 17],
+   [0, 2, 4, 15, 18, 19],
+   [2, 4, 6, 10, 11, 17],
+   [3, 5, 7, 11, 12, 18],
+   [5, 7, 9, 10, 13, 14]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [1, 9, 14],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-19",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [2, 3, 18],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-19",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Group-algebra linear-ansatz (GALA) binary CSS code [[20,8,3]] with max check weight w=6 (palindromic/self-dual or asymmetric involution construction).",
+  "origin": "submission",
+  "date": "2026-12-19",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}
