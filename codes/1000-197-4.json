@@ -3246,7 +3246,8 @@
    "https://github.com/unitaryfoundation/qldpc-challenge/pull/9268",
    "https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/1000-116-4.json"
   ],
-  "notes": "Credits prior on-board unit-triangle bilayer (layers=2, r ~ 1) CSS geometry entries codes/927-107-4.json (#8611), codes/926-107-4.json (@bargainlandz-code), and codes/1000-116-4.json (#9268) for the oblique triangular bilayer embedding convention. This stabilizer code was synthesized from scratch via 1D-periodic symplectic-kernel local search and shares no parent patch, checks, or block-Clifford relabeling with existing CSS or stabilizer entries. Exhaustive enumeration of weight 1..3 commuting Paulis finds (0, 108, 96) commuting operators, all in the stabilizer span, excluding logicals below weight 4; repository confidence remains upper_bound (d <= 4) pending server-side certification. Surface-code parity bar: Bar 4 (Pointwise parity). Literature novelty is not claimed. Details in notes/1000-197-4.md."
+  "notes": "Credits prior on-board unit-triangle bilayer (layers=2, r ~ 1) CSS geometry entries codes/927-107-4.json (#8611), codes/926-107-4.json (@bargainlandz-code), and codes/1000-116-4.json (#9268) for the oblique triangular bilayer embedding convention. This stabilizer code was synthesized from scratch via 1D-periodic symplectic-kernel local search and shares no parent patch, checks, or block-Clifford relabeling with existing CSS or stabilizer entries. Exhaustive enumeration of weight 1..3 commuting Paulis finds (0, 108, 96) commuting operators, all in the stabilizer span, excluding logicals below weight 4; repository confidence remains upper_bound (d <= 4) pending server-side certification. Surface-code parity bar: Bar 4 (Pointwise parity). Literature novelty is not claimed. Details in notes/1000-197-4.md.",
+  "model": "Gemini 4 Carbon"
  },
  "family": "other",
  "locality": {
