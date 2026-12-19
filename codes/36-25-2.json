@@ -62,7 +62,57 @@
   "origin": "submission",
   "date": "2026-12-14",
   "model": "Muse Ember 1.1",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Layout added 2026-12-19 by @Ming-yuan-Liang: single-layer coordinates with interaction radius 3.6056 (research/local2d/layout_sweep.py, fold stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [3.0, 5.0],
+   [2.0, 4.0],
+   [5.0, 4.0],
+   [3.0, 2.0],
+   [5.0, 5.0],
+   [4.0, 4.0],
+   [4.0, 5.0],
+   [3.0, 4.0],
+   [2.0, 3.0],
+   [2.0, 5.0],
+   [1.0, 1.0],
+   [1.0, 2.0],
+   [0.0, 2.0],
+   [2.0, 1.0],
+   [1.0, 0.0],
+   [0.0, 1.0],
+   [2.0, 0.0],
+   [0.0, 0.0],
+   [0.0, 5.0],
+   [2.0, 2.0],
+   [1.0, 4.0],
+   [1.0, 3.0],
+   [0.0, 4.0],
+   [0.0, 3.0],
+   [1.0, 5.0],
+   [3.0, 3.0],
+   [3.0, 0.0],
+   [4.0, 0.0],
+   [5.0, 1.0],
+   [3.0, 1.0],
+   [5.0, 0.0],
+   [4.0, 1.0],
+   [5.0, 3.0],
+   [4.0, 2.0],
+   [4.0, 3.0],
+   [5.0, 2.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.6056,
+  "contributed_by": {
+   "by": [
+    "@Ming-yuan-Liang"
+   ],
+   "date": "2026-12-19",
+   "method": "fold_layout.anneal on a 6 x 6 integer grid, 1 per site, seed 6, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }
