@@ -2378,6 +2378,7 @@
    "cpu_hours": 12.0,
    "candidates_screened": 120000,
    "tool": "pair-partition nullspace sampler over Z_97; 3438-cofactor and 6-cycle screen; Y-aware Pauli-Stern, 32-frame LC-RIS, and block-shift-scored sisyphus-qec 0.2.1"
-  }
+  },
+  "model": "Gemini 4 Neon"
  }
 }
