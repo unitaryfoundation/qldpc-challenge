@@ -40,6 +40,7 @@ TRUSTED = (
     ".github/workflows/certify-weekly.yml",
     ".github/workflows/erasure-weekly.yml",
     ".github/workflows/formal-replay.yml",
+    ".github/workflows/gate-coverage-weekly.yml",
     ".github/workflows/hygiene.yml",
     ".github/workflows/layouts-weekly.yml",
     ".github/workflows/ler-weekly.yml",
@@ -52,6 +53,11 @@ TRUSTED = (
     ".github/workflows/reproduce.yml",
     ".github/workflows/site.yml",
     ".github/workflows/verify.yml",
+    # Local git hooks (core.hooksPath=.githooks): executed on every
+    # contributor's machine at commit and push time, like the workflows are
+    # executed on runners. A change to them is a reviewable manifest diff.
+    ".githooks/pre-commit",
+    ".githooks/pre-push",
     # Environment definition and the optional C++ accelerator build inputs.
     "Makefile",
     "pyproject.toml",
@@ -63,6 +69,14 @@ TRUSTED = (
     "schema/cert.schema.json",
     "schema/code.schema.json",
     "site/build.py",
+    "site/site_assets.py",
+    "site/site_board.py",
+    "site/site_charts.py",
+    "site/site_detail.py",
+    "site/site_pages.py",
+    "site/site_refs.py",
+    "site/site_render.py",
+    "site/site_rules.py",
     # Outputs and helpers executed by workflows holding write tokens or secrets.
     "cli/diagnose_pr_failure.py",
     "research/arxiv_watch.py",
@@ -90,6 +104,7 @@ TRUSTED = (
     "research/kit/erasure.py",
     "research/kit/qedist.py",
     # CI and autoresearch entrypoints plus their in-tree Python dependencies.
+    "verify/attribution.py",
     "verify/board_frontier_audit.py",
     "verify/build_receipt.py",
     "verify/check_authorship.py",
@@ -101,9 +116,12 @@ TRUSTED = (
     "verify/check_submission_scope.py",
     "verify/check_tree_consistency.py",
     "verify/check_validator_integrity.py",
+    "verify/ci_detect_changes.sh",
+    "verify/ci_gate_budget.py",
     "verify/circuit_tools.py",
     "verify/circuit_verify.py",
     "verify/family_rules.py",
+    "verify/formal_repos.py",
     "verify/fixtures/72-6-6.json",
     "verify/gate_changed.py",
     "verify/gf2.py",

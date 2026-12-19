@@ -158,11 +158,24 @@ def test_clean_text_neutralizes_mentions_and_markdown_controls():
     assert backtick == "a`@victim` done"
     assert backtick.count("`") % 2 == 0
     link = diag._clean_text("[urgent: re-run here](https://example.invalid/x)")
-    assert link == r"\[urgent: re-run here\](https://example.invalid/x)"
+    assert link == r"\[urgent: re-run here\](`https://example.invalid/x`)"
     image = diag._clean_text("![x](https://example.invalid/p.png)")
-    assert image == r"\!\[x\](https://example.invalid/p.png)"
+    assert image == r"\!\[x\](`https://example.invalid/p.png`)"
     for cleaned in (link, image):
         assert not re.search(r"(?<!\\)[\[\]!]", cleaned)
+
+
+def test_clean_text_wraps_bare_urls_so_github_does_not_autolink_them():
+    # GitHub turns http(s):// and www. addresses into links even in escaped
+    # text. A code span holds them as literal text, with trailing punctuation
+    # left outside.
+    assert diag._clean_text("see https://evil.example/x?y=1.") == "see `https://evil.example/x?y=1`."
+    assert diag._clean_text("(https://evil.example/x)") == "(`https://evil.example/x`)"
+    assert diag._clean_text("at www.evil.example now") == "at `www.evil.example` now"
+    with_mention = diag._clean_text("https://evil.example/@victim")
+    assert "`https://evil.example/`" in with_mention
+    assert "`@victim`" in with_mention
+    assert with_mention.count("`") % 2 == 0
 
 
 def test_witness_preview_cannot_break_out_of_its_code_span():

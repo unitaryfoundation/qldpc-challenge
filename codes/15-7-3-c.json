@@ -1,0 +1,110 @@
+{
+ "schema_version": "0.4",
+ "name": "[[15,7,3]]",
+ "code_type": "stabilizer",
+ "n": 15,
+ "k": 7,
+ "checks": {
+  "S": [
+   {
+    "X": [3, 4, 6, 10],
+    "Z": [0, 1, 4, 9, 10, 13]
+   },
+   {
+    "X": [4, 5, 7, 11],
+    "Z": [1, 2, 5, 10, 11, 14]
+   },
+   {
+    "X": [5, 6, 8, 12],
+    "Z": [0, 2, 3, 6, 11, 12]
+   },
+   {
+    "X": [6, 7, 9, 13],
+    "Z": [1, 3, 4, 7, 12, 13]
+   },
+   {
+    "X": [7, 8, 10, 14],
+    "Z": [2, 4, 5, 8, 13, 14]
+   },
+   {
+    "X": [0, 8, 9, 11],
+    "Z": [0, 3, 5, 6, 9, 14]
+   },
+   {
+    "X": [1, 9, 10, 12],
+    "Z": [0, 1, 4, 6, 7, 10]
+   },
+   {
+    "X": [2, 10, 11, 13],
+    "Z": [1, 2, 5, 7, 8, 11]
+   },
+   {
+    "X": [3, 11, 12, 14],
+    "Z": [2, 3, 6, 8, 9, 12]
+   },
+   {
+    "X": [0, 4, 12, 13],
+    "Z": [3, 4, 7, 9, 10, 13]
+   },
+   {
+    "X": [1, 5, 13, 14],
+    "Z": [4, 5, 8, 10, 11, 14]
+   },
+   {
+    "X": [0, 2, 6, 14],
+    "Z": [0, 5, 6, 9, 11, 12]
+   },
+   {
+    "X": [0, 1, 3, 7],
+    "Z": [1, 6, 7, 10, 12, 13]
+   },
+   {
+    "X": [1, 2, 4, 8],
+    "Z": [2, 7, 8, 11, 13, 14]
+   },
+   {
+    "X": [2, 3, 5, 9],
+    "Z": [0, 3, 8, 9, 12, 14]
+   }
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "P": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [5, 8, 14],
+    "Z": [14]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@Ming-yuan-Liang"
+    ],
+    "date": "2026-12-18",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "research/kit/pauli_ris.py+fold+gf2_fast",
+    "seeds": [3, 4, 5]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@Ming-yuan-Liang"
+  ],
+  "construction": "One-block cyclic group-algebra stabilizer code on G = Z_15 (n = 15, qubits indexed by residues 0..14 mod 15). The seed generator is a Pauli operator of weight 8 with support S = {0,1,3,4,6,9,10,13}: X on residues 3 and 6, Y on residues 4 and 10, and Z on residues 0, 1, 9 and 13 (X-union-Y support {3,4,6,10}, Z-union-Y support {0,1,4,9,10,13}). The stabilizer has 15 generators, all cyclic translates s -> s + t mod 15 of the seed. In F_2[Z_15] the support polynomials a and b satisfy a b* + b a* = 0, so all translates commute (verified by exact symplectic orthogonality of the 15 rows). The 15-row symplectic check matrix has rank 8, so k = 15 - 8 = 7; the code is connected and non-CSS under any local Clifford (is_css_up_to_local_clifford and group_lc_css both return None).",
+  "references": [],
+  "date": "2026-12-18",
+  "origin": "submission",
+  "model": "deepseek-flash-2",
+  "harness": "ZCode CLI agent session (Lane R); 20k fast screen + orbit-fold + pauli_ris + 2M fresh-seed estimates",
+  "notes": "Found by structural enumeration and 20,000-trial fast / orbit-fold screening of weight-8 one-orbit group-algebra stabilizer codes on finite groups of order 15-30 (cyclic group Z_15 in the sampled pool). Distance claim 3 is the lightest verified Pauli witness: 2,000,000 fast trials (gf2_fast, seeds 3,4), 2,000-trial orbit-fold per folded code (seeds 3,4,5) and 20,000 pauli_ris trials (seeds 3,4) all read Pauli weight >= 3 while the witness reads weight 3; every collected witness re-validates as a nontrivial logical of weight 3.",
+  "search_budget": {
+   "tool": "verify/heuristic_distance.py stabilizer estimate (gf2_fast doubled + orbit-fold 2000); verify/validate_candidate.py gate with refute",
+   "notes": "Lane R small-group weight-8 one-orbit screen: canonical support sampling at order 15; the survivor passed a fresh-seed refutation gate and two independent 2,000,000-trial fresh-seed estimates at seeds 3 and 4 both read Pauli weight 3.",
+   "ris_trials_per_side": 2000000
+  }
+ },
+ "family": "other"
+}

@@ -6,6 +6,12 @@ GitHub user opening the PR is listed among the @handle authors of every code
 they add or change. Literature baselines (no @handle authors) are exempt, and a
 maintainer submitting on someone's behalf just adds themselves as a co-author.
 
+It also checks attribution metadata that a change adds or rewrites: a
+provenance.model that names no version or is not in its canonical spelling is
+refused (with the canonical value in the message), and an author value that
+names a model or tool instead of a person/account is refused. Existing legacy
+spellings are left alone when an unrelated change does not touch them.
+
 Refutation binding (issue #611): a PR author who is NOT an author of a code may
 still tighten its distance claim, provided the change is exactly a refutation
 and nothing else. The alternative binding holds when every difference from the
@@ -113,10 +119,11 @@ import sys
 from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import attribution
 from qldpc_verify import is_stabilizer, sides
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HANDLE = re.compile(r"^@([A-Za-z0-9-]+)$")
+HANDLE = attribution.HANDLE
 
 
 def changed_codes(base, root=ROOT):
@@ -442,12 +449,54 @@ def _gate_claim_block_ok(base_block, new_block, label):
             return False, f"a new {label}.gates claim must be absent from the existing claims"
         if gate in added_gates[i + 1 :]:
             return False, f"{label}.gates may not add the same claim twice"
-    if not isinstance(new_block.get("logicals"), dict):
-        return False, f"{label}.gates requires {label}.logicals"
+    # a basis-free claim (no logical_action) needs no basis; an explicit
+    # action is written in one, so the block must carry it
+    explicit = any(isinstance(g, dict) and "logical_action" in g for g in new_gates)
+    if explicit and not isinstance(new_block.get("logicals"), dict):
+        return False, f"{label}.gates with a logical_action requires {label}.logicals"
     if "logicals" in base_block and base_block["logicals"] != new_block["logicals"]:
         return False, (
             f"{label}.logicals changed (the existing logical basis must be preserved when adding gate claims)"
         )
+    return True, ""
+
+
+def _gate_claim_migration_ok(base_doc, new_doc):
+    """Check a pure relocation of legacy in-circuit gate claims to the top level.
+
+    The base carries `circuit.logicals` / `circuit.gates` and no top-level
+    block; the new doc carries the same `logicals` and `gates` under
+    `transversal_gates` and drops them from `circuit`. Nothing else moves: every
+    other top-level field (including `provenance`) stays byte-identical except
+    `schema_version` (which must become 0.8, the version the top-level block
+    requires). Every other `circuit` field (d_circ, rounds, stim_version, notes,
+    ler, contributed_by, ...) stays byte-identical. Returns (ok, detail).
+    """
+    bc, nc = base_doc.get("circuit"), new_doc.get("circuit")
+    if not isinstance(bc, dict) or not isinstance(nc, dict):
+        return False, "the migration needs a circuit tier on both sides"
+    if not ("gates" in bc or "logicals" in bc):
+        return False, "the base circuit carries no legacy gate claims to migrate"
+    if "gates" in nc or "logicals" in nc:
+        return False, "circuit.gates/circuit.logicals were not moved out of the circuit block"
+    nt = new_doc.get("transversal_gates")
+    if not isinstance(nt, dict):
+        return False, "the migration must add a top-level transversal_gates block"
+    # the same claims and basis, byte-identically, under the new location
+    if bc.get("gates") != nt.get("gates"):
+        return False, "the migrated transversal_gates.gates differ from the legacy circuit.gates"
+    if bc.get("logicals") != nt.get("logicals"):
+        return False, "the migrated transversal_gates.logicals differ from the legacy circuit.logicals"
+    if (set(nt) - {"gates", "logicals"}):
+        return False, "the migrated transversal_gates block may carry only gates and logicals"
+    for key in (set(base_doc) | set(new_doc)) - {"circuit", "transversal_gates", "schema_version"}:
+        if base_doc.get(key) != new_doc.get(key):
+            return False, f"field '{key}' changed (a gate-claim migration may move only the gate block)"
+    for key in (set(bc) | set(nc)) - {"gates", "logicals"}:
+        if bc.get(key) != nc.get(key):
+            return False, f"circuit.{key} changed (a gate-claim migration leaves the circuit tier unchanged)"
+    if new_doc.get("schema_version") != "0.8":
+        return False, "the top-level transversal_gates block requires schema_version 0.8"
     return True, ""
 
 
@@ -464,10 +513,23 @@ def gate_claims_binding(author, base_doc, new_doc):
     byte-identical; in the legacy circuit form every other circuit field
     (d_circ, rounds, stim_version, notes, ler, contributed_by, ...) stays
     byte-identical. Outside the gate block only name, schema_version, and an
-    append to provenance.notes may change. The claims themselves are verified
-    mechanically by verify/transversal_gates.py; this binding only decides
-    who may add them.
+    append to provenance.notes may change. A pure relocation of legacy
+    in-circuit claims to the top-level block (the representation cleanup of
+    issue #11597) binds for anyone, because no claim changes and provenance
+    stays byte-identical. The claims themselves are verified mechanically by
+    verify/transversal_gates.py; this binding only decides who may add or
+    relocate them.
     """
+    migrating = (
+        "transversal_gates" not in base_doc
+        and isinstance(base_doc.get("circuit"), dict)
+        and ("gates" in base_doc["circuit"] or "logicals" in base_doc["circuit"])
+        and "transversal_gates" in new_doc
+    )
+    if migrating:
+        # binds for anyone, because a pure relocation changes no claim and
+        # leaves provenance byte-identical (same policy as family_binding)
+        return _gate_claim_migration_ok(base_doc, new_doc)
     if "transversal_gates" in base_doc or "transversal_gates" in new_doc:
         bc = base_doc.get("transversal_gates")
         nc = new_doc.get("transversal_gates")
@@ -1003,6 +1065,37 @@ def evident_binding(base_doc, new_doc):
     return "refutation"
 
 
+def attribution_violation(doc, base_doc=None):
+    """Return an attribution metadata violation for a new/changed entry, or None.
+
+    Only fields that the change adds or rewrites are checked, so a legacy
+    entry's existing spelling does not block an unrelated author edit.  A new
+    submission is checked in full (base_doc is None).
+    """
+    prov = (doc or {}).get("provenance") or {}
+    base_prov = ((base_doc or {}).get("provenance") or {}) if isinstance(base_doc, dict) else {}
+    model = prov.get("model")
+    base_model = base_prov.get("model") if isinstance(base_prov, dict) else None
+    if model and model != base_model:
+        suggestion = attribution.model_suggestion(model)
+        if suggestion is not None:
+            return f"provenance.model {model!r} is not canonical; use {suggestion!r}"
+        if not attribution.model_versioned(model):
+            return (
+                f"provenance.model {model!r} names no version; give the exact model+version "
+                "(e.g. 'Claude Opus 4.8'), or 'human' only when a person produced the code"
+            )
+    old_authors = base_prov.get("authors") if isinstance(base_prov, dict) else []
+    old_authors = set(old_authors) if isinstance(old_authors, list) else set()
+    for author in prov.get("authors") or []:
+        if author in old_authors:
+            continue
+        why = attribution.author_problem(author, model)
+        if why:
+            return f"provenance.authors: {why}"
+    return None
+
+
 def main(argv):
     author = None
     if "--author" in argv:
@@ -1061,6 +1154,12 @@ def main(argv):
         except Exception as e:
             print(f"(could not parse {f}: {e}); skipping it")  # fail open
             continue
+        base_path = base_counterpart(f, doc, changes)
+        base_doc = load_base_doc(base, base_path, root) if base_path else None
+        attr_problem = attribution_violation(doc, base_doc)
+        if attr_problem:
+            violations.append((f, handles(doc), attr_problem))
+            continue
         hs = handles(doc)
         if not hs:
             # A new submission with no @handle binds to no account, so it
@@ -1081,8 +1180,6 @@ def main(argv):
                 continue
             print(f"ok    {f}: no @handle authors (baseline), exempt")
             continue
-        base_path = base_counterpart(f, doc, changes)
-        base_doc = load_base_doc(base, base_path, root) if base_path else None
         if author in hs:
             # Being listed binds -- but on a change to an existing code, the
             # author list itself may only be edited by an existing author.
@@ -1219,7 +1316,13 @@ def main(argv):
             "appended provenance.notes)."
         )
         for f, hs, extra in violations:
-            print(f"  {f}: authors {['@' + h for h in hs]} do not include @{author}" + (f"; {extra}" if extra else ""))
+            if isinstance(extra, str) and extra.startswith("provenance."):
+                print(f"  {f}: {extra}")
+            else:
+                print(
+                    f"  {f}: authors {['@' + h for h in hs]} do not include @{author}"
+                    + (f"; {extra}" if extra else "")
+                )
         print("If you are submitting on someone's behalf, add yourself as a co-author, or have them open the PR.")
         return 1
     return 1 if orphaned else 0

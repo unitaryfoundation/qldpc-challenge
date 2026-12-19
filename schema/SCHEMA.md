@@ -121,7 +121,8 @@ Two principles drive the format:
     0.8; see below). Checked over GF(2) by `verify/transversal_gates.py` and
     listed on the code page. Witness-backed and penalty-only: a verified gate
     is a listed property and never ranks; a wrong claim fails verification.
-    `gates` requires `logicals`.
+    A claim with a `logical_action` requires `logicals`; a block whose
+    claims are all basis-free (below) may omit it.
     - `logicals`: `{X: [...], Z: [...]}`, k X-type and k Z-type logical
       representatives as sparse supports, the basis every gate claim is
       written in. `X_i` must lie in `ker(H_Z)`, `Z_i` in `ker(H_X)`, and
@@ -131,11 +132,17 @@ Two principles drive the format:
     - `gates`: a list of claims, each `{gate, permutation?, logical_action,
       name?, notes?}`. `gate` is `"permutation"` (a bare qubit permutation,
       then required), `"H"` or `"S"` (that Clifford on every qubit, composed
-      with the optional permutation), or `"CX"` (a CX from qubit `i` of one
+      with the optional permutation), `"CX"` (a CX from qubit `i` of one
       block, the control, to qubit `permutation[i]` of a second block, the
-      target; identity pairing when omitted). `permutation` lists the image
-      of each qubit. `logical_action` maps each logical generator label to
-      the list of generator labels whose product it is sent to; a generator
+      target; identity pairing when omitted), `"match"` (issue #2894: a
+      W <= 2 diagonal layer, `clifford` S on `support` with CZ on the
+      matching `pairs`, or its SHS / CZ# mirror; no permutation), or
+      `"signed_s"` (issue #11702: XS on every qubit of `support_a` and
+      XS^dagger on every qubit of `support_b`, two disjoint lists of
+      distinct qubits, not both empty, identity elsewhere; no permutation).
+      `permutation` lists the image of each qubit. `logical_action` maps
+      each logical generator label to the list of generator labels whose
+      product it is sent to; a generator
       not listed is claimed fixed, and a CX names the target block's
       generators with a prime (`X0'`, `Z0'`).
     - Verification: the gate must map every stabilizer generator into the
@@ -143,13 +150,30 @@ Two principles drive the format:
       reduced modulo stabilizers, must equal the claimed product. For `S`
       every X-check must have weight `0 mod 4`: `S` on every qubit sends `X`
       on a weight-`w` support to `i^w XZ` on it, a phase the GF(2) image
-      cannot see, and for `w = 2 mod 4` the image is minus a stabilizer. The
+      cannot see, and for `w = 2 mod 4` the image is minus a stabilizer.
+      For `signed_s` the GF(2) image is that of `S` on
+      `support_a | support_b`, and the phases are checked per sublattice:
+      `XS` sends `X` to `-i XZ` and `XS^dagger` sends it to `+i XZ`, so every
+      X check `a` must satisfy `|a & support_b| - |a & support_a| = 0 mod 4`
+      (a weight-6 check split 3/3 passes where uniform `S` fails); both send
+      `Z` to `-Z`, so every Z check must overlap `support_a | support_b` on
+      an even number of qubits. The
       action is checked up to stabilizers only: a logical factor the gate
       introduces belongs in the claim's product list. Phases are invisible
       to the GF(2) image, so `S` and `S^dagger` share a claim. A claim whose
       induced action fixes every logical operator is rejected as a code
       automorphism rather than a logical gate. Surgery gadgets (stage 2 of
       the issue) are not part of this field.
+    - Basis-free claims: `logical_action` may be omitted. The claim then
+      states only that the gate is a logical gate of the code, which is what
+      the board shows and filters on. Preservation and the phase conditions
+      are checked as above, and in place of the action check the verifier
+      confirms, from the check matrices alone, that the gate moves some
+      logical operator (an element of `ker(H_Z)` or `ker(H_X)`, on either
+      block of a CX) outside its coset of the stabilizer group. No action is
+      recorded. Prefer this form on a high-rate code: an explicit action is
+      basis-dependent, and in an arbitrary basis it is a dense `k x k` table
+      (about 2 MB for H and S on a `k = 438` entry, plus the basis itself).
   - `ler` (optional): the measured logical-error-rate tier, on
     the same committed circuits. `d_circ` is a floor; this is the rate a
     simulation actually sees, prefactors included. Since 0.5 each basis
@@ -260,8 +284,9 @@ Two principles drive the format:
   - `logicals`: `{X: [...], Z: [...]}`, the symplectic logical basis the gate
     claims are written in, with the same pairing and feasibility checks as
     `circuit.logicals`.
+  - `logicals` may be omitted when every claim is basis-free.
   - `gates`: the claimed transversal gates, each `{gate, permutation?,
-    logical_action, name?, notes?}`, with the same types and checks as
+    logical_action?, name?, notes?}`, with the same types and checks as
     `circuit.gates`. Gate claims are non-ranking facts about the code;
     non-author additions are bound through appended `provenance.notes` naming
     the PR author, while existing claims and the logical basis stay intact
@@ -395,6 +420,16 @@ Two principles drive the format:
   given). Recorded, not ranked.
 - `provenance`: `authors`, `construction` (how it was built), optional
   `references`, `date`, `notes`, `model`, `harness`.
+  - `authors` names the human account(s) responsible: GitHub `@handles` (the
+    PR opener must be listed) and/or plain human names; never a model, harness,
+    or tool name.
+  - `model` is self-reported: the exact AI model and version that produced the
+    code/search (a list for an ensemble), or `"human"` only when a person
+    produced it. Required when a new entry is filed (the merge gate refuses an
+    empty value); a staged candidate's model is preserved rather than replaced
+    by a promoter's. Recognised spelling aliases are canonicalized by
+    `verify/attribution.py`. `harness` names the tooling that ran the model
+    separately; known suffixes such as `(Claude Code)` move there automatically.
   - `origin`: `"baseline"` for a literature seed or `"submission"` for a code
     contributed through the challenge. This is provenance, not a novelty claim.
   - `novelty`: optional literature status for submissions:
@@ -558,6 +593,49 @@ A general stabilizer code (`code_type: "stabilizer"`, `schema_version:
 
 `./qldpc submit` builds such an entry from an `.npz` holding `s` (an
 `m x 2n` array `(A | B)`) or `a` and `b`.
+
+## Distance certificates: an external formal proof
+
+A distance certificate (`certs/<slug>.json`, schema
+`schema/cert.schema.json`) earns its `verification.level` only from a check
+the challenge runs itself: `solver` or `proof_log`. A machine-checked proof
+in Lean, Coq or another proof assistant is attached as an optional,
+top-level `formal_reference`, a pinned pointer that readers can follow and
+that nothing here ever builds:
+
+```json
+"formal_reference": {
+  "repo": "github.com/owner/repo",
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "theorem": "Code72.distance_eq_6",
+  "checker": "Lean 4 v4.34.0",
+  "axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "build": "lake build",
+  "note": "optional, up to 500 characters"
+}
+```
+
+- `repo` is a github.com repository (`owner/repo`, `github.com/owner/repo`
+  or `https://github.com/owner/repo`), `commit` a full 40-character
+  lower-case SHA, and `theorem` and `checker` non-empty strings; `axioms`,
+  `build` and `note` are optional, and no other field is accepted.
+- It is never evidence. `d_exact`, `d_lower`, the level and the ranking
+  ignore it, and an exact certificate that carries one must still close every
+  side through its own check (`verify/check_certs.py`).
+- CI never clones the repository or runs `build`; `axioms` and `build` are
+  the author's report, shown as they are.
+- The code page shows it as "Formal proof (external, not checked by the
+  challenge)", with the repository, the short commit, the theorem and the
+  checker.
+- It is attached with an ordinary certs/ pull request (Tier 0). Admission
+  of a repository to `verify/formal_repos.py` is no longer the route for a
+  new proof.
+
+`verification.level: formal` is deprecated. CI clones the repository such a
+certificate records and runs its `build` command, which runs third-party
+code on the project's runners. Existing formal certificates stay valid until
+they are re-certified in-house; then the level is removed (issue #2996). Do
+not file a new one.
 
 ## What the verifier reports
 

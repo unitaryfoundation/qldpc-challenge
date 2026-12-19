@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[4,2,2]] rotated toric code (2x2 torus)",
  "code_type": "CSS",
  "n": 4,
@@ -71,7 +71,9 @@
    ],
    "date": "2026-12-08",
    "method": "Shared interleaved SAT / pipelined / verified-tree shallower schedule search, verified by verify/circuit_verify.py"
-  },
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [0, 2],

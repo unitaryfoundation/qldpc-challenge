@@ -52,6 +52,34 @@
         }
       }
     },
+    "formal_reference": {
+      "type": "object",
+      "description": "Optional pointer to an external formal proof (Lean, Coq, ...) of this certificate's statement, for a reader to follow. It is never executed and never evidence: CI does not clone or build it, and d_exact, d_lower, verification.level and the board's ranking ignore it; an exact certificate that carries one must still close every side through its own check. Allowed on a certificate at any level, and attached by an ordinary certs/ pull request. It replaces verification.level formal, which is deprecated (issue #2996).",
+      "required": ["repo", "commit", "theorem", "checker"],
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "type": "string",
+          "pattern": "^(?:(?:https://)?github\\.com/)?[A-Za-z0-9][A-Za-z0-9-]{0,38}/(?!\\.{1,2}/?$)[A-Za-z0-9._-]{1,100}/?$",
+          "description": "the github.com repository holding the proof: owner/repo, github.com/owner/repo or https://github.com/owner/repo"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "description": "the full commit SHA, lower-case, at which the author checked the theorem"
+        },
+        "theorem": { "type": "string", "minLength": 1, "maxLength": 300, "description": "the theorem's name, e.g. BB72_dist_6" },
+        "checker": { "type": "string", "minLength": 1, "maxLength": 200, "description": "the proof checker and its version, e.g. 'Lean 4 v4.34.0'" },
+        "axioms": {
+          "type": "array",
+          "maxItems": 50,
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "description": "the axioms the theorem depends on, as the author reports them (e.g. the output of #print axioms); not checked here"
+        },
+        "build": { "type": "string", "maxLength": 1000, "description": "informational: how the author builds the proof. Nothing here ever runs it" },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    },
     "verification": {
       "type": "object",
       "description": "How strong this certificate is, kept separate from how it was produced. `solver` and `tlim_per_solve` say what ran; this says what the result is worth to someone who does not trust us.",
@@ -61,7 +89,7 @@
         "level": {
           "type": "string",
           "enum": ["solver", "proof_log", "formal"],
-          "description": "solver: a solver reported UNSAT or optimal, with no artifact a third party can check without re-running our encoding. This is the weakest level and the one every certificate held before #2511. proof_log: a machine-checkable refutation artifact accompanies the run, so the CNF handed to the solver is independently confirmed unsatisfiable. NOTE that this does NOT confirm the CNF encodes the distance question: the #2273 failure produced a satisfiable-checkable CNF that asked the wrong thing. formal: a machine-checked proof of the distance statement itself, in which the reduction from the code to the decision problem is also verified, so an encoding bug is unrepresentable rather than merely unlikely."
+          "description": "solver: a solver reported UNSAT or optimal, with no artifact a third party can check without re-running our encoding. This is the weakest level and the one every certificate held before #2511. proof_log: a machine-checkable refutation artifact accompanies the run, so the CNF handed to the solver is independently confirmed unsatisfiable. NOTE that this does NOT confirm the CNF encodes the distance question: the #2273 failure produced a satisfiable-checkable CNF that asked the wrong thing. formal: a machine-checked proof of the distance statement itself, in which the reduction from the code to the decision problem is also verified, so an encoding bug is unrepresentable rather than merely unlikely. formal is deprecated: CI builds the recorded replay recipe, which is third-party code, so no new formal certificate should be filed; attach the proof as the top-level formal_reference instead, on a certificate whose level comes from a check the challenge runs. The level will be removed once the existing formal certificates are re-certified in-house (issue #2996)."
         },
         "artifact": {
           "type": "string",

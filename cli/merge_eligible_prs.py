@@ -14,7 +14,9 @@ list of names, so a workflow added later is covered.
 Scope is one entry per PR: the unit the board files under a slug is
 `codes/<slug>.json` plus `notes/<slug>.md`, so a PR carrying several code
 records is a batch to read rather than one to merge, and it is reported and
-skipped.
+skipped. A PR touching a verifier-critical path, or any path outside the
+submission surface, is reported and skipped too: those need a code owner's
+review whatever the checks say.
 
 Exception: a PR whose every changed code record is a first-layout addition
 (`locality` block added to an existing entry, with nothing else changed) is a
@@ -27,18 +29,37 @@ evaluation and merge loops keep that order.
 """
 
 import argparse
+import fcntl
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import quote, urlencode
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+_VERIFY = os.path.join(_ROOT, "verify")
+if _VERIFY not in sys.path:
+    sys.path.insert(0, _VERIFY)
+
+# The same critical-set and submission-surface rules verify/check_submission_scope.py
+# applies to a submission PR; importing them keeps one definition.
+import attribution  # noqa: E402
+import check_submission_scope as scope  # noqa: E402
+
 DEFAULT_REPO = "unitaryfoundation/qldpc-challenge"
 DEFAULT_BASE = "main"
 PAGE_SIZE = 100
+GH_TIMEOUT_SECONDS = 120
+GH_MAX_RETRIES = 2
+DEFAULT_MAX_MERGES = 5
 REQUIRED_CHECKS = ("verify", "self-tests-summary", "pr-checks")
 # A head checked before pr-checks existed (issue #8813) has these three instead.
 # They are accepted only where there is no pr-checks run at all.
@@ -53,23 +74,58 @@ class GitHubCLIError(RuntimeError):
     """A gh CLI request failed or returned invalid JSON."""
 
 
-def _run_gh(args: list[str]) -> str:
-    """Run gh without a shell and return stdout, raising on any error."""
-    result = subprocess.run(
-        ["gh", *args],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    if result.returncode:
+_RETRYABLE_ERROR_MARKERS = (
+    "rate limit",
+    "secondary rate",
+    "502",
+    "503",
+    "504",
+    "timed out",
+    "timeout",
+    "connection reset",
+    "temporary failure",
+    "try again",
+)
+
+
+def _run_gh(args: list[str], retries: int = 0) -> str:
+    """Run gh without a shell and return stdout, raising on any error.
+
+    ``retries`` is used only for read-only API calls: retrying a mutation would
+    risk posting a duplicate comment or issuing a second merge. Every call has
+    a timeout so a wedged network request cannot hang an unattended run.
+    """
+    last_error: GitHubCLIError | None = None
+    for attempt in range(retries + 1):
+        try:
+            result = subprocess.run(
+                ["gh", *args],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+                timeout=GH_TIMEOUT_SECONDS,
+            )
+        except subprocess.TimeoutExpired:
+            last_error = GitHubCLIError(f"gh {' '.join(args)} timed out after {GH_TIMEOUT_SECONDS}s")
+            if attempt < retries:
+                time.sleep(min(2**attempt, 5))
+                continue
+            raise last_error
+        if not result.returncode:
+            return result.stdout
         detail = result.stderr.strip() or result.stdout.strip()
-        raise GitHubCLIError(f"gh {' '.join(args)} failed: {detail}")
-    return result.stdout
+        last_error = GitHubCLIError(f"gh {' '.join(args)} failed: {detail}")
+        if attempt < retries and any(marker in detail.lower() for marker in _RETRYABLE_ERROR_MARKERS):
+            time.sleep(min(2**attempt, 5))
+            continue
+        raise last_error
+    assert last_error is not None
+    raise last_error
 
 
 def _api_json(endpoint: str) -> Any:
-    output = _run_gh(["api", endpoint])
+    output = _run_gh(["api", endpoint], retries=GH_MAX_RETRIES)
     try:
         return json.loads(output)
     except json.JSONDecodeError as exc:
@@ -83,7 +139,8 @@ def _api_text(endpoint: str) -> str:
             "--header",
             "Accept: application/vnd.github.raw+json",
             endpoint,
-        ]
+        ],
+        retries=GH_MAX_RETRIES,
     )
 
 
@@ -184,6 +241,75 @@ def changed_code_paths(files: list[dict[str, Any]]) -> list[str]:
     return sorted(paths)
 
 
+def removed_code_artifacts(files: list[dict[str, Any]]) -> list[str]:
+    """Return code records or circuit files this PR deletes.
+
+    Deleting a board entry is a maintainer decision, not a routine code
+    submission. Counting only currently changed code records let a PR add one
+    entry and remove an unrelated one while looking like a one-record change.
+    """
+    removed: set[str] = set()
+    for item in files:
+        if item.get("status") != "removed":
+            continue
+        filename = item.get("filename")
+        if not isinstance(filename, str):
+            continue
+        if filename.startswith("codes/") and filename.endswith(".json"):
+            removed.add(filename)
+        elif filename.startswith("circuits/") and filename.count("/") >= 2:
+            removed.add(filename)
+    return sorted(removed)
+
+
+def out_of_scope_reason(files: list[dict[str, Any]]) -> str | None:
+    """Return why a PR changes paths auto-merge never covers, or None.
+
+    Auto-merge is for code submissions. The path rules verify/check_submission_scope.py
+    applies to a submission PR are checked here as well: a verifier-critical path
+    needs a code owner's review, a path outside the submission surface is not
+    part of any submission, and the remaining submission-surface shape rules
+    (single-file code paths, manifest-only repro entries, no added .dem files)
+    are applied so the merge tool does not depend on the gate alone.
+    """
+    changed: set[str] = set()
+    deleted: set[str] = set()
+    added: list[str] = []
+    for item in files:
+        for filename in (item.get("filename"), item.get("previous_filename")):
+            if isinstance(filename, str) and filename:
+                changed.add(filename)
+        filename = item.get("filename")
+        if isinstance(filename, str) and filename:
+            if item.get("status") == "removed":
+                deleted.add(filename)
+            elif item.get("status") == "added":
+                added.append(filename)
+    critical = sorted(f for f in changed if scope.is_critical(f))
+    outside = sorted(f for f in scope.outside_surface(changed) if f not in critical)
+    parts = []
+    if critical:
+        parts.append("changes verifier-critical path(s) " + ", ".join(critical))
+    if outside:
+        parts.append("changes path(s) outside the submission surface " + ", ".join(outside))
+    if parts:
+        return "; ".join(parts) + "; auto-merge covers a code submission only, so a maintainer reviews this PR"
+
+    slugs = {scope.submission_slug(f) for f in changed if scope.is_code_submission(f)}
+    misplaced_repro = sorted(scope.misplaced_repro(changed, slugs, deleted))
+    if misplaced_repro:
+        parts.append("changes repro path(s) that are not this PR's manifest " + ", ".join(misplaced_repro))
+    added_dems = sorted(scope.added_dems(added))
+    if added_dems:
+        parts.append("adds redundant .dem file(s) " + ", ".join(added_dems))
+    malformed_codes = sorted(f for f in changed if f.startswith("codes/") and f.endswith(".json") and f.count("/") != 1)
+    if malformed_codes:
+        parts.append("changes malformed code path(s) " + ", ".join(malformed_codes))
+    if not parts:
+        return None
+    return "; ".join(parts) + "; auto-merge covers a code submission only, so a maintainer reviews this PR"
+
+
 def too_many_codes_reason(code_paths: list[str]) -> str | None:
     """Return why a PR is out of scope for auto-merge, naming every record."""
     if len(code_paths) <= MAX_CODES_PER_PR:
@@ -192,6 +318,17 @@ def too_many_codes_reason(code_paths: list[str]) -> str | None:
         f"{len(code_paths)} code records in one PR ({', '.join(code_paths)}); "
         "auto-merge covers one code and its note per PR, so a maintainer reviews this one"
     )
+
+
+def required_label_reason(pr: dict[str, Any], required_label: str | None) -> str | None:
+    """Require an opt-in label before an eligible PR is merged."""
+    if not required_label:
+        return None
+    labels = pr.get("labels") or []
+    names = {str(label.get("name")) for label in labels if isinstance(label, dict) and label.get("name") is not None}
+    if required_label in names:
+        return None
+    return f"missing required label {required_label!r}"
 
 
 def is_first_layout_addition(repo: str, path: str, head_sha: str, base: str) -> bool:
@@ -251,11 +388,22 @@ def metadata_error(document: Any) -> str | None:
     if not has_model:
         return "missing or empty provenance.model"
 
+    if isinstance(model, (str, list)) and has_model and model != "human":
+        suggestion = attribution.model_suggestion(model)
+        if suggestion is not None:
+            return f"provenance.model {model!r} is not canonical (use {suggestion!r})"
+        if not attribution.model_versioned(model):
+            return "provenance.model names no version"
+
     authors = provenance.get("authors")
     if not isinstance(authors, list) or not authors:
         return "missing or empty provenance.authors"
     if any(not isinstance(author, str) or not author.strip() for author in authors):
         return "provenance.authors must contain non-empty strings"
+    author_problems = attribution.authors_problems(authors, model)
+    if author_problems:
+        author, why = author_problems[0]
+        return f"provenance.authors: {why}"
     return None
 
 
@@ -273,9 +421,12 @@ def check_failures(runs: list[dict[str, Any]], head_sha: str) -> list[str]:
         if not matching:
             failures.append(f"missing {check_name} check on current head")
             continue
+        # IDs are monotonic; started_at is null while a check run is queued, so
+        # relying on started_at first could pick an older completed success
+        # over a newer queued rerun.
         latest = max(
             matching,
-            key=lambda run: (run.get("started_at") or "", run.get("id") or 0),
+            key=lambda run: (run.get("id") or 0, run.get("started_at") or ""),
         )
         if latest.get("status") != "completed" or latest.get("conclusion") != "success":
             status = latest.get("status", "unknown")
@@ -284,23 +435,78 @@ def check_failures(runs: list[dict[str, Any]], head_sha: str) -> list[str]:
     return failures
 
 
+def _latest_workflow_runs(runs: list[dict[str, Any]], head_sha: str) -> dict[str, dict[str, Any]]:
+    """Return the latest run per workflow file for this head."""
+    latest: dict[str, dict[str, Any]] = {}
+    for run in sorted(
+        runs,
+        key=lambda r: (
+            r.get("id") or 0,
+            r.get("created_at") or "",
+            r.get("run_started_at") or "",
+        ),
+    ):
+        if run.get("head_sha") == head_sha:
+            latest[str(run.get("path") or run.get("name"))] = run
+    return latest
+
+
 def workflow_failures(runs: list[dict[str, Any]], head_sha: str) -> list[str]:
     """Name each workflow whose latest run on this SHA did not pass.
 
     Runs are grouped by workflow file, not by job name: two workflows have a
     job called ``replay``, and one passing must not hide the other failing.
     """
-    latest: dict[str, dict[str, Any]] = {}
-    for run in sorted(runs, key=lambda r: (r.get("run_started_at") or "", r.get("id") or 0)):
-        if run.get("head_sha") == head_sha:
-            latest[str(run.get("path") or run.get("name"))] = run
     failures = []
-    for _, run in sorted(latest.items()):
+    for _, run in sorted(_latest_workflow_runs(runs, head_sha).items()):
         if run.get("status") != "completed" or run.get("conclusion") not in ("success", "skipped", "neutral"):
             status = run.get("status", "unknown")
             conclusion = run.get("conclusion") or "no conclusion"
             failures.append(f"workflow {run.get('name')} is {status}/{conclusion}")
     return failures
+
+
+def stale_base_reason(runs: list[dict[str, Any]], head_sha: str, current_base_sha: str) -> str | None:
+    """Name workflows whose latest run on this head tested an older base branch revision.
+
+    A PR's checks run against the base branch revision at the time the workflow
+    was triggered. If the base branch has moved since then, the old green run
+    does not cover the new base and the PR must be rechecked before merging.
+    """
+    if not current_base_sha:
+        return None
+    stale = []
+    for _, run in sorted(_latest_workflow_runs(runs, head_sha).items()):
+        pull_requests = run.get("pull_requests")
+        if not isinstance(pull_requests, list):
+            continue
+        base_shas = set()
+        for entry in pull_requests:
+            if not isinstance(entry, dict):
+                continue
+            base_obj = entry.get("base")
+            sha = base_obj.get("sha") if isinstance(base_obj, dict) else None
+            if isinstance(sha, str) and sha:
+                base_shas.add(sha)
+        if base_shas and current_base_sha not in base_shas:
+            stale.append(str(run.get("name") or run.get("path") or "workflow"))
+    if not stale:
+        return None
+    return (
+        f"base branch moved since workflow run(s) {', '.join(sorted(set(stale)))}; "
+        "rerun checks on the current base before auto-merging"
+    )
+
+
+def _current_base_sha(repo: str, base: str) -> str:
+    """Return the current commit SHA of the base branch."""
+    endpoint = f"repos/{repo}/git/ref/heads/{quote(base, safe='/')}"
+    payload = _api_json(endpoint)
+    obj = payload.get("object") if isinstance(payload, dict) else None
+    sha = obj.get("sha") if isinstance(obj, dict) else None
+    if not isinstance(sha, str) or not sha:
+        raise GitHubCLIError(f"GitHub returned no SHA for base branch {base}")
+    return sha
 
 
 def _read_code_document(repo: str, path: str, head_sha: str) -> Any:
@@ -392,8 +598,8 @@ def circuit_regression(repo: str, path: str, document: Any, files: list[dict[str
     claim, so on 2026-11-17 two circuit-tier PRs (#5911, #5934) merged with
     d_circ below the committed schedule's. A PR that changes a file under
     circuits/<slug>/ has filed a new circuit; its reading may not fall on any
-    side. A lowered reading on the unchanged circuit is a refutation and is
-    left to the refutation binding.
+    side or disappear. A lowered reading on the unchanged circuit is a
+    refutation and is left to the refutation binding.
     """
     slug = path[len("codes/") : -len(".json")] if path.startswith("codes/") and path.endswith(".json") else None
     if slug is None:
@@ -401,16 +607,29 @@ def circuit_regression(repo: str, path: str, document: Any, files: list[dict[str
     prefix = f"circuits/{slug}/"
     if not any(isinstance(item.get("filename"), str) and item["filename"].startswith(prefix) for item in files):
         return None
+    base_path = path
+    added = False
+    for item in files:
+        if item.get("filename") == path:
+            if item.get("status") == "added":
+                added = True
+            elif item.get("status") == "renamed" and isinstance(item.get("previous_filename"), str):
+                base_path = item["previous_filename"]
     try:
-        base_doc = _cached_read_code_document(repo, path, base)
-    except GitHubCLIError:
-        return None  # a new entry: nothing to regress from
+        base_doc = _cached_read_code_document(repo, base_path, base)
+    except GitHubCLIError as exc:
+        if added:
+            return None  # a new entry: nothing to regress from
+        return f"{path}: could not read base entry for circuit comparison ({exc})"
     before, after = _circuit_sides(base_doc), _circuit_sides(document)
-    fallen = [
-        f"{side} {before[side]} -> {after[side]}"
-        for side in ("X", "Z")
-        if side in before and side in after and after[side] < before[side]
-    ]
+    fallen = []
+    for side in ("X", "Z"):
+        if side not in before:
+            continue
+        if side not in after:
+            fallen.append(f"{side} {before[side]} -> missing")
+        elif after[side] < before[side]:
+            fallen.append(f"{side} {before[side]} -> {after[side]}")
     if not fallen:
         return None
     return f"{path}: the replacement circuit lowers d_circ ({', '.join(fallen)}); the committed circuit is better"
@@ -432,7 +651,12 @@ class Evaluation:
     claim_paths: list[str] = field(default_factory=list)
 
 
-def evaluate_pr(repo: str, pr: dict[str, Any], base: str) -> Evaluation:
+def evaluate_pr(
+    repo: str,
+    pr: dict[str, Any],
+    base: str,
+    required_label: str | None = None,
+) -> Evaluation:
     _code_doc_cache().clear()
     number = int(pr["number"])
     head_sha = (pr.get("head") or {}).get("sha") or ""
@@ -449,6 +673,9 @@ def evaluate_pr(repo: str, pr: dict[str, Any], base: str) -> Evaluation:
         result.reasons.append("missing PR author identity")
     if (pr.get("base") or {}).get("ref") != base:
         result.reasons.append(f"base is not {base}")
+    label_problem = required_label_reason(pr, required_label)
+    if label_problem:
+        result.reasons.append(label_problem)
     if not head_sha:
         result.reasons.append("missing PR head SHA")
         return result
@@ -456,6 +683,16 @@ def evaluate_pr(repo: str, pr: dict[str, Any], base: str) -> Evaluation:
     try:
         files = list_pr_files(repo, number)
         result.claim_paths = _claim_paths(files)
+        path_problem = out_of_scope_reason(files)
+        if path_problem:
+            result.reasons.append(path_problem)
+        removed_artifacts = removed_code_artifacts(files)
+        if removed_artifacts:
+            result.reasons.append(
+                "removes code board artifact(s) "
+                + ", ".join(removed_artifacts)
+                + "; auto-merge does not delete board entries or circuit files"
+            )
         code_paths = changed_code_paths(files)
         if not code_paths:
             result.reasons.append("no changed code JSON or associated circuit artifacts")
@@ -494,8 +731,10 @@ def evaluate_pr(repo: str, pr: dict[str, Any], base: str) -> Evaluation:
                         # author's to close and does not block the PR.
                         result.inherited_gaps.append((path, error))
                         result.models.append("(entry predates provenance.model)")
-                        authors = (document.get("provenance") or {}).get("authors") or []
-                        result.authors.extend(str(a) for a in authors)
+                        provenance = document.get("provenance")
+                        authors = provenance.get("authors") if isinstance(provenance, dict) else None
+                        if isinstance(authors, list):
+                            result.authors.extend(str(a) for a in authors)
                         continue
                     result.metadata_errors.append((path, error))
                     result.reasons.append(f"{path}: {error}")
@@ -520,17 +759,35 @@ def evaluate_pr(repo: str, pr: dict[str, Any], base: str) -> Evaluation:
 
         runs = list_check_runs(repo, head_sha)
         result.reasons.extend(check_failures(runs, head_sha))
-        result.reasons.extend(workflow_failures(list_workflow_runs(repo, head_sha), head_sha))
-    except (GitHubCLIError, KeyError, ValueError) as exc:
+        workflow_runs = list_workflow_runs(repo, head_sha)
+        result.reasons.extend(workflow_failures(workflow_runs, head_sha))
+        if workflow_runs:
+            stale = stale_base_reason(workflow_runs, head_sha, _current_base_sha(repo, base))
+            if stale:
+                result.reasons.append(stale)
+    except Exception as exc:
         result.reasons.append(f"could not verify PR: {exc}")
 
     result.eligible = not result.reasons
     return result
 
 
+def _safe_inline(text: str) -> str:
+    """Collapse whitespace and strip backticks from untrusted text in a comment."""
+    return " ".join(str(text).split()).replace("`", "'")
+
+
 def _metadata_marker(head_sha: str) -> str:
     """Identify our auto-comment so one is posted per PR head at most."""
     return f"<!-- merge-eligibility-metadata:{head_sha} -->"
+
+
+def metadata_only_blocker(result: Evaluation) -> bool:
+    """Whether every reason this PR is blocked for is a metadata error."""
+    if not result.metadata_errors:
+        return False
+    metadata_reasons = {f"{path}: {error}" for path, error in result.metadata_errors}
+    return all(reason in metadata_reasons for reason in result.reasons)
 
 
 def metadata_comment_body(result: Evaluation) -> str | None:
@@ -548,15 +805,17 @@ def metadata_comment_body(result: Evaluation) -> str | None:
         "Auto-merge was skipped because this PR is missing required provenance metadata:",
     ]
     for path, error in relevant:
-        lines.append(f"- `{path}`: `{error}`.")
+        lines.append(f"- `{_safe_inline(path)}`: `{_safe_inline(error)}`.")
     if any("provenance.model" in error for _, error in relevant):
         lines.append(
-            "Add a non-empty `provenance.model` value (an exact model version, or omit it; "
-            "`human` claims a person, not a model, produced the code) to the code JSON."
+            "Set `provenance.model` to the exact model and version that produced the code "
+            "(`human` only when a person produced it, never a harness or a bare vendor name); "
+            "the model up to the PR author stays as recorded in the candidate."
         )
     if any("provenance.authors" in error for _, error in relevant):
         lines.append(
-            "Add one or more non-empty names to `provenance.authors`; the `verify` check validates the author binding."
+            "Add one or more non-empty human names or `@handles` to `provenance.authors` "
+            "(never a model or harness); the `verify` check validates the author binding."
         )
     lines.extend(("", marker))
     return "\n".join(lines)
@@ -584,14 +843,23 @@ def post_metadata_comment(repo: str, result: Evaluation) -> bool:
     return True
 
 
-def comment_if_metadata_is_still_missing(repo: str, base: str, result: Evaluation) -> bool:
+def comment_if_metadata_is_still_missing(
+    repo: str,
+    base: str,
+    result: Evaluation,
+    required_label: str | None = None,
+) -> bool:
     """Recheck a PR head before commenting on its missing provenance fields."""
     current = _refresh_pr(repo, result.number)
     current_sha = (current.get("head") or {}).get("sha")
     if current.get("state") != "open" or current_sha != result.head_sha:
         return False
-    current_result = evaluate_pr(repo, current, base)
-    if not current_result.metadata_errors:
+    current_result = (
+        evaluate_pr(repo, current, base, required_label=required_label)
+        if required_label
+        else evaluate_pr(repo, current, base)
+    )
+    if not current_result.metadata_errors or not metadata_only_blocker(current_result):
         return False
     return post_metadata_comment(repo, current_result)
 
@@ -651,21 +919,45 @@ def _format_result(result: Evaluation, action: str) -> str:
     return f"{action:<10} {status:<8} #{result.number} {result.title} — {details}"
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description=(
-            "Maintainer tool: report eligible code PRs. Report-only unless --merge is "
-            "given; the current head needs verify, self-tests-summary, and pr-checks (or the checks it "
-            "replaced) green, and no failed or unfinished workflow."
-        )
-    )
-    parser.add_argument("--repo", default=DEFAULT_REPO, help="GitHub owner/repo")
-    parser.add_argument("--base", default=DEFAULT_BASE, help="target branch (default: main)")
-    action = parser.add_mutually_exclusive_group()
-    action.add_argument("--merge", action="store_true", help="squash-merge eligible PRs")
-    action.add_argument("--dry-run", action="store_true", help="report only (the default)")
-    args = parser.parse_args(argv)
+def evaluation_payload(result: Evaluation) -> dict[str, Any]:
+    """Return the JSON-serializable audit record for one PR evaluation."""
+    return {
+        "number": result.number,
+        "title": result.title,
+        "url": result.url,
+        "head_sha": result.head_sha,
+        "eligible": result.eligible,
+        "reasons": list(result.reasons),
+        "models": list(result.models),
+        "authors": list(result.authors),
+        "pr_author": result.pr_author,
+        "claim_paths": list(result.claim_paths),
+        "metadata_errors": [{"path": path, "error": error} for path, error in result.metadata_errors],
+        "inherited_gaps": [{"path": path, "error": error} for path, error in result.inherited_gaps],
+    }
 
+
+@contextmanager
+def _single_instance_lock(repo: str):
+    """Hold an exclusive per-repo lock so overlapping cron runs cannot race."""
+    safe = "".join(ch if ch.isalnum() else "_" for ch in repo)[:80]
+    path = os.path.join(tempfile.gettempdir(), f"qldpc-merge-eligible-{safe}.lock")
+    handle = open(path, "a+", encoding="utf-8")
+    try:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError as exc:
+        handle.close()
+        raise GitHubCLIError(f"another merge_eligible_prs run is already active ({path})") from exc
+    try:
+        yield path
+    finally:
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+        finally:
+            handle.close()
+
+
+def _run(args: argparse.Namespace) -> int:
     try:
         prs = list_open_prs(args.repo, args.base)
     except GitHubCLIError as exc:
@@ -674,6 +966,7 @@ def main(argv: list[str] | None = None) -> int:
 
     overall_error = False
     evaluations: list[Evaluation] = []
+    events: list[dict[str, Any]] = []
 
     # Drafts are reported (and skipped) up front so the parallel evaluation
     # below only handles PRs that actually need API work.
@@ -681,13 +974,26 @@ def main(argv: list[str] | None = None) -> int:
         if pr.get("draft"):
             number = pr.get("number", "?")
             print(f"SKIP       BLOCKED  #{number} draft PR")
+            events.append(
+                {
+                    "number": pr.get("number"),
+                    "action": "SKIP",
+                    "status": "BLOCKED",
+                    "eligible": False,
+                    "reasons": ["draft PR"],
+                }
+            )
 
     non_draft_prs = [pr for pr in prs if not pr.get("draft")]
 
     def _safe_evaluate(pr: dict[str, Any]) -> tuple[str, Any]:
         try:
-            return ("ok", evaluate_pr(args.repo, pr, args.base))
-        except (GitHubCLIError, KeyError, ValueError) as exc:
+            if args.require_label:
+                result = evaluate_pr(args.repo, pr, args.base, required_label=args.require_label)
+            else:
+                result = evaluate_pr(args.repo, pr, args.base)
+            return ("ok", result)
+        except Exception as exc:
             return ("error", exc)
 
     if non_draft_prs:
@@ -701,19 +1007,77 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 overall_error = True
                 print(f"ERROR      BLOCKED  #{pr.get('number', '?')} could not verify PR: {outcome[1]}")
+                events.append(
+                    {
+                        "number": pr.get("number"),
+                        "action": "ERROR",
+                        "status": "BLOCKED",
+                        "eligible": False,
+                        "reasons": [f"could not verify PR: {outcome[1]}"],
+                    }
+                )
 
     block_overlapping_prs(evaluations)
+    merged = 0
     for result in evaluations:
         if not result.eligible or not args.merge:
-            if args.merge and result.metadata_errors:
+            action = "REPORT" if not args.merge else "SKIP"
+            if args.merge and args.comment and metadata_only_blocker(result):
                 try:
-                    posted = comment_if_metadata_is_still_missing(args.repo, args.base, result)
+                    posted = comment_if_metadata_is_still_missing(
+                        args.repo,
+                        args.base,
+                        result,
+                        required_label=args.require_label,
+                    )
                     if posted:
                         print(f"COMMENTED  BLOCKED  #{result.number} missing provenance metadata")
-                except (GitHubCLIError, KeyError, ValueError) as exc:
+                        events.append(
+                            {
+                                "number": result.number,
+                                "action": "COMMENTED",
+                                "status": "BLOCKED",
+                                "eligible": False,
+                                "reasons": list(result.reasons),
+                            }
+                        )
+                except Exception as exc:
                     overall_error = True
                     print(f"ERROR      BLOCKED  #{result.number} metadata comment failed: {exc}")
-            print(_format_result(result, "REPORT" if not args.merge else "SKIP"))
+                    events.append(
+                        {
+                            "number": result.number,
+                            "action": "ERROR",
+                            "status": "BLOCKED",
+                            "eligible": False,
+                            "reasons": [f"metadata comment failed: {exc}"],
+                        }
+                    )
+            print(_format_result(result, action))
+            events.append(
+                {
+                    "number": result.number,
+                    "action": action,
+                    "status": "ELIGIBLE" if result.eligible else "BLOCKED",
+                    "eligible": result.eligible,
+                    "reasons": list(result.reasons),
+                    "head_sha": result.head_sha,
+                }
+            )
+            continue
+
+        if args.max_merges and merged >= args.max_merges:
+            print(f"SKIP       BLOCKED  #{result.number} merge cap of {args.max_merges} reached; queued for next run")
+            events.append(
+                {
+                    "number": result.number,
+                    "action": "SKIP",
+                    "status": "BLOCKED",
+                    "eligible": True,
+                    "reasons": [f"merge cap of {args.max_merges} reached"],
+                    "head_sha": result.head_sha,
+                }
+            )
             continue
 
         try:
@@ -721,22 +1085,145 @@ def main(argv: list[str] | None = None) -> int:
             refreshed_sha = (refreshed.get("head") or {}).get("sha")
             if refreshed_sha != result.head_sha or refreshed.get("state") != "open":
                 print(f"SKIP       BLOCKED  #{result.number} PR changed or closed during evaluation")
+                events.append(
+                    {
+                        "number": result.number,
+                        "action": "SKIP",
+                        "status": "BLOCKED",
+                        "eligible": False,
+                        "reasons": ["PR changed or closed during evaluation"],
+                        "head_sha": result.head_sha,
+                    }
+                )
                 continue
-            refreshed_result = evaluate_pr(args.repo, refreshed, args.base)
+            if args.require_label:
+                refreshed_result = evaluate_pr(args.repo, refreshed, args.base, required_label=args.require_label)
+            else:
+                refreshed_result = evaluate_pr(args.repo, refreshed, args.base)
             if not refreshed_result.eligible:
-                if refreshed_result.metadata_errors:
+                if args.comment and metadata_only_blocker(refreshed_result):
                     posted = post_metadata_comment(args.repo, refreshed_result)
                     if posted:
                         print(f"COMMENTED  BLOCKED  #{result.number} missing provenance metadata")
+                        events.append(
+                            {
+                                "number": result.number,
+                                "action": "COMMENTED",
+                                "status": "BLOCKED",
+                                "eligible": False,
+                                "reasons": list(refreshed_result.reasons),
+                                "head_sha": refreshed_result.head_sha,
+                            }
+                        )
                 print(_format_result(refreshed_result, "SKIP"))
+                events.append(
+                    {
+                        "number": refreshed_result.number,
+                        "action": "SKIP",
+                        "status": "BLOCKED",
+                        "eligible": False,
+                        "reasons": list(refreshed_result.reasons),
+                        "head_sha": refreshed_result.head_sha,
+                    }
+                )
                 continue
             merge_pr(args.repo, result.number, result.head_sha)
+            merged += 1
             print(_format_result(result, "MERGED"))
-        except (GitHubCLIError, KeyError, ValueError) as exc:
+            events.append(
+                {
+                    "number": result.number,
+                    "action": "MERGED",
+                    "status": "MERGED",
+                    "eligible": True,
+                    "reasons": [],
+                    "head_sha": result.head_sha,
+                    "metadata": evaluation_payload(result),
+                }
+            )
+        except Exception as exc:
             overall_error = True
             print(f"ERROR      BLOCKED  #{result.number} merge failed: {exc}")
+            events.append(
+                {
+                    "number": result.number,
+                    "action": "ERROR",
+                    "status": "BLOCKED",
+                    "eligible": False,
+                    "reasons": [f"merge failed: {exc}"],
+                    "head_sha": result.head_sha,
+                }
+            )
+
+    if args.json_out:
+        report = {
+            "repo": args.repo,
+            "base": args.base,
+            "mode": "merge" if args.merge else "report",
+            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "max_merges": args.max_merges,
+            "require_label": args.require_label,
+            "overall_error": overall_error,
+            "evaluations": [evaluation_payload(result) for result in evaluations],
+            "events": events,
+        }
+        try:
+            with open(args.json_out, "w", encoding="utf-8") as handle:
+                json.dump(report, handle, indent=2, sort_keys=True)
+                handle.write("\n")
+        except OSError as exc:
+            overall_error = True
+            print(f"error: could not write JSON report {args.json_out}: {exc}", file=sys.stderr)
 
     return 1 if overall_error else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Maintainer tool: report eligible code PRs. Report-only unless --merge is "
+            "given; the current head needs verify, self-tests-summary, and pr-checks (or the checks it "
+            "replaced) green, and no failed or unfinished workflow."
+        )
+    )
+    parser.add_argument("--repo", default=DEFAULT_REPO, help="GitHub owner/repo")
+    parser.add_argument("--base", default=DEFAULT_BASE, help="target branch (default: main)")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--merge", action="store_true", help="squash-merge eligible PRs")
+    action.add_argument("--dry-run", action="store_true", help="report only (the default)")
+    parser.add_argument(
+        "--comment",
+        action="store_true",
+        help="post metadata comments on blocked PRs (only with --merge)",
+    )
+    parser.add_argument(
+        "--max-merges",
+        type=int,
+        default=DEFAULT_MAX_MERGES,
+        metavar="N",
+        help=f"stop after N merges in one run (default: {DEFAULT_MAX_MERGES}; 0 = unlimited)",
+    )
+    parser.add_argument(
+        "--require-label",
+        default=None,
+        metavar="LABEL",
+        help="only merge PRs carrying this label",
+    )
+    parser.add_argument(
+        "--json-out",
+        default=None,
+        metavar="PATH",
+        help="write a machine-readable JSON audit report to PATH",
+    )
+    args = parser.parse_args(argv)
+    if args.max_merges < 0:
+        parser.error("--max-merges must be >= 0")
+    try:
+        with _single_instance_lock(args.repo):
+            return _run(args)
+    except GitHubCLIError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

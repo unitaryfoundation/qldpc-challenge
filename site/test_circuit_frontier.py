@@ -51,6 +51,7 @@ def _board_doc(slug, d_circ=None):
     with open(os.path.join(ROOT, "codes", f"{slug}.json")) as f:
         doc = json.load(f)
     doc.pop("circuit", None)
+    doc.pop("transversal_gates", None)
     if d_circ is not None:
         doc["schema_version"] = "0.5"
         side = {"value": d_circ, "confidence": "upper_bound", "witness": list(range(d_circ))}

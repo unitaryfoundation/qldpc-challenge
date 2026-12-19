@@ -1028,12 +1028,12 @@ def test_each_kind_of_run_reaches_the_sweep_meant_for_it():
         " && steps.changes.outputs.codes_changed != 'true'"
         " && steps.changes.outputs.ler_stack_changed != 'true'"
         " && steps.changes.outputs.closure_changed != 'true'"
-        " && steps.verdict.outputs.cache-hit != 'true'"
+        " && steps.passed.outputs.skip != 'true'"
     )
     assert cond(_PR_SWEEPS[0]) == (
         "github.event_name == 'pull_request'"
         " && steps.changes.outputs.codes_changed == 'true'"
-        " && steps.verdict.outputs.cache-hit != 'true'"
+        " && steps.passed.outputs.skip != 'true'"
     )
     # The compatibility sweep runs when its own job found the closure changed.
     assert cond(_COMPAT) == "steps.closure.outputs.closure_changed == 'true'"
@@ -1225,7 +1225,10 @@ def test_the_closure_covers_the_stack_and_the_manifest():
 
     uncovered = sorted(rel for rel in set(VA.CIRCUIT_STACK) | pinned if not covered(rel))
     assert not uncovered, f"CLOSURE in verify.yml does not cover {uncovered}"
-    # detect decides for the fan-out jobs, and verify and compat-sweep make the same diff themselves
+    # detect decides for the fan-out jobs, and verify and compat-sweep make the same diff themselves;
+    # verify's is in the script its `detect changed code submissions` step runs (issue #9074)
+    with open(os.path.join(root, "verify", "ci_detect_changes.sh"), encoding="utf-8") as f:
+        text += f.read()
     assert text.count("...HEAD -- $CLOSURE; then") == 3, "every job that diffs the closure does it the same way"
 
 

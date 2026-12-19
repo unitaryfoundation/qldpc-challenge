@@ -25,5 +25,18 @@
  "d_exact": true,
  "verification": {
   "level": "solver"
+ },
+ "formal_reference": {
+  "repo": "github.com/drillablehq/qldpc-formal-certs",
+  "commit": "04e31448afd5d397275cea58ef1d188230f39e08",
+  "theorem": "QldpcFormal.Cert126.bb_126_12_10_exact_css_certificate",
+  "checker": "Lean 4 v4.34.0 (Init-only, no Mathlib, axioms [propext, Classical.choice, Quot.sound])",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "build": "lake build QldpcFormal.Cert126 && python3 scripts/check_binding.py --module Cert126Data",
+  "note": "QldpcFormal.Cert126.bb_126_12_10_exact_css_certificate proves CSS commutation, rank(H_X)=rank(H_Z)=57, and exact d_X=d_Z=10 directly in the Lean 4 v4.34.0 kernel (2-orbit anchored refutation streams) with no Mathlib, no sorry, and no native_decide. Bound to codes/126-12-10.json by checks_sha256 and scripts/check_binding.py."
  }
 }

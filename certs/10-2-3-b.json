@@ -19,5 +19,13 @@
   "verification": {
     "level": "solver",
     "note": "backfilled 2026-10-09 (issue #2955 item 5): a solver verdict with no proof object, as every certificate carried before #2511; proof_log upgrade via verify/proof_log_all.py"
+  },
+  "formal_reference": {
+    "repo": "github.com/qectorlab/qldpc-coq-small",
+    "commit": "74eeedcd258d7415017397a21dc121729e892f4b",
+    "theorem": "Code_10_2_3_b.distanceX, Code_10_2_3_b.distanceZ",
+    "checker": "Coq 8.20.1",
+    "build": "sh coq/build.sh 10-2-3-b",
+    "note": "Theorem exact_side in coq/gen/Code_10_2_3_b.v (distance X 3, Z 3): every kernel vector outside the other side's row space has weight >= d, and one of weight d exists; the matrices are this entry's checks (qubit i = bit i), checked by tools/binding.py. Lower bound by exhaustive scan in Coq (vm_compute); Print Assumptions closed. AI-assisted; not independently reviewed."
   }
 }

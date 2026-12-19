@@ -1,38 +1,33 @@
 {
- "d": 15,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[375,24,15]]",
- "sides": {
-  "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "name": "[[375,24,15]]",
+  "d": 15,
+  "d_exact": true,
+  "d_lower": 15,
+  "solver": "connected-cluster branch-and-bound (cluster_bnb) cross-checked by QEC-pages/dist-m4ri method=2",
+  "encoding": "stabilizer-minimal connected-cluster branch-and-bound with unit propagation and disjoint odd-check packing (no symmetry reduction); independently cross-checked by dist-m4ri method=2 with no symmetry reduction",
+  "symmetry": false,
+  "logical_classes": 24,
+  "sides": {
+    "X": {
+      "value": 15,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 0.4,
+      "proved_min": 15,
+      "note": "no nontrivial X-logical of weight <= 14 (cluster_bnb W=14 UNSAT in 0.40s, W=15 SAT positive control; QEC-pages/dist-m4ri method=2 exact d_X=15 in 0.31s)"
+    },
+    "Z": {
+      "value": 15,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 0.46,
+      "proved_min": 15,
+      "note": "no nontrivial Z-logical of weight <= 14 (cluster_bnb W=14 UNSAT in 0.46s, W=15 SAT positive control; QEC-pages/dist-m4ri method=2 exact d_Z=15 in 0.31s)"
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 15
   },
-  "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 15
+  "verification": {
+    "checks_sha256": "c063e169d155c62f969c9e213b1946a1a9d55eebedf6255d5140e97d34ffa319",
+    "level": "solver",
+    "note": "Two independent exact implementations with zero shared code agree on d_X = d_Z = 15 with no symmetry assumptions (|Aut| = 1): connected-cluster B&B (0.40 s X, 0.46 s Z) and upstream QEC-pages/dist-m4ri method=2 (0.31 s X, 0.31 s Z). Solver verdict only; no replayable proof object."
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "c063e169d155c62f969c9e213b1946a1a9d55eebedf6255d5140e97d34ffa319",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
- }
 }

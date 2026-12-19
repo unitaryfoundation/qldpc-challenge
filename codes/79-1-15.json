@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[79,1,15]] binary quadratic-residue CSS code",
  "code_type": "CSS",
  "n": 79,
@@ -129,7 +129,56 @@
   "origin": "submission",
   "date": "2026-12-16",
   "model": "DeepSeek V4.1 Flash 1214",
-  "harness": "OpenCode agent harness"
+  "harness": "OpenCode agent harness",
+  "notes": "Verified transversal gate claims (H, S, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py."
  },
- "family": "other"
+ "family": "other",
+ "transversal_gates": {
+  "logicals": {
+   "X": [
+    [0, 1, 2, 4, 5, 11, 13, 14, 16, 18, 19, 20, 21, 24, 25, 26, 27, 29, 30, 31, 35, 36, 39]
+   ],
+   "Z": [
+    [0, 1, 2, 4, 5, 11, 13, 14, 16, 18, 19, 20, 21, 24, 25, 26, 27, 29, 30, 31, 35, 36, 39]
+   ]
+  },
+  "gates": [
+   {
+    "gate": "H",
+    "name": "logical Hadamard",
+    "logical_action": {
+     "X0": [
+      "Z0"
+     ],
+     "Z0": [
+      "X0"
+     ]
+    }
+   },
+   {
+    "gate": "S",
+    "name": "logical phase",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "Z0"
+     ]
+    }
+   },
+   {
+    "gate": "CX",
+    "name": "block-to-block logical CX",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "X0'"
+     ],
+     "Z0'": [
+      "Z0",
+      "Z0'"
+     ]
+    }
+   }
+  ]
+ }
 }

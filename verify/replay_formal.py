@@ -6,6 +6,10 @@ verifies the recipe still builds: clone, check out the commit, init LFS,
 write the recorded toolchain, run the build under a cap, report one line per
 certificate. Exit 1 if any fails. Nothing is modified.
 
+The build is a shell command and the certificate is data, so the repository
+it names has to be one verify/formal_repos.py admits; anything else is
+reported as unreplayable and is not run.
+
     python verify/replay_formal.py --all [--timeout 1800] [--json out.json]
     python verify/replay_formal.py 72-12-6
     python verify/replay_formal.py --list
@@ -13,8 +17,11 @@ certificate. Exit 1 if any fails. Nothing is modified.
 --head replays against the repository's current default branch with that
 branch's own toolchain instead of the recorded commit and toolchain. A
 verbatim replay keeps building the frozen snapshot, so a Lean or mathlib bump
-upstream never turns it red; the head replay does. It is advisory and should
-not gate anything. Every result also carries the release date of its Lean
+upstream never turns it red; the head replay does. It is advisory, gates
+nothing, and is for a maintainer to run locally: CI never runs it, because it
+builds whatever the repository's default branch holds today, code nobody
+here has reviewed, and a CI job on the default branch can write cache entries
+other workflows restore. Every result also carries the release date of its Lean
 toolchain and the commit date of its mathlib revision, from the GitHub API
 (--offline skips the lookup), so a green line comes with a date.
 
@@ -34,6 +41,9 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import formal_repos  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CERTS = os.path.join(ROOT, "certs")
@@ -90,6 +100,14 @@ def recipe_problems(v):
         return ["replay commit is not a 40-hex SHA"]
     if _replay_url(r.get("repo")) is None:
         return ["replay repo is not a supported URL"]
+    # Last line for the same rule check_certs.py enforces on a pull request:
+    # a certificate is data under certs/, and this script runs its `build`
+    # through a shell, so the repository has to be one verify/formal_repos.py
+    # admits. A certificate that reached main without that is reported here
+    # and is not run.
+    admitted = formal_repos.problem(r.get("repo"))
+    if admitted:
+        return [f"replay {admitted}"]
     return []
 
 
@@ -262,12 +280,15 @@ def replay(slug, cert, *, timeout, keep=False, workdir=None, head=False):
                 rc, _ = _run(["git", "checkout", "--quiet", "--end-of-options", "origin/HEAD"], src, deadline(), log)
                 detail = f"the default branch of {repo} could not be checked out"
             else:
+                # git clone fetched refs/heads/* and tags, never refs/pull/*;
+                # do not fetch by SHA, or a PR/fork commit hosted under an
+                # admitted repository's URL could be checked out and built.
                 rc, _ = _run(
-                    ["git", "fetch", "--quiet", "--end-of-options", "origin", r["commit"]], src, deadline(), log
+                    ["git", "cat-file", "-e", f"{r['commit']}^{{commit}}"], src, deadline(), log
                 )
                 if rc == 0:
                     rc, _ = _run(["git", "checkout", "--quiet", "--end-of-options", r["commit"]], src, deadline(), log)
-                detail = f"commit {r['commit']} is not reachable from {repo}"
+                detail = f"commit {r['commit']} is not reachable from a branch or tag of {repo}"
             if rc != 0:
                 result.update(status="checkout_failed" if rc != "timeout" else "timeout", detail=detail)
             else:
@@ -322,8 +343,8 @@ def main(argv=None):
     ap.add_argument(
         "--head",
         action="store_true",
-        help="advisory: build at the repository's current default branch with "
-        "its own toolchain instead of the recorded commit",
+        help="advisory, local only: build at the repository's current default branch with "
+        "its own toolchain instead of the recorded commit (CI never runs this)",
     )
     ap.add_argument("--offline", action="store_true", help="skip the GitHub lookups for toolchain and mathlib dates")
     ap.add_argument("--timeout", type=int, default=3600, help="wall-clock cap per certificate, seconds (default 3600)")

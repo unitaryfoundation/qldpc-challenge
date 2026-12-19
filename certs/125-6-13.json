@@ -26,5 +26,13 @@
   "verification": {
     "level": "solver",
     "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. No symmetry generators supplied. Each side asked at its own claimed value."
+  },
+  "formal_reference": {
+    "repo": "github.com/qectorlab/qldpc-coq-74",
+    "commit": "faca7e2dba60fe53999ee2565d708cfdd4943c9d",
+    "theorem": "L_125_6_13_X.distance, L_125_6_13_Z.distance",
+    "checker": "Coq 8.20.1",
+    "build": "cd coq && sh build.sh 2 2400 125-6-13",
+    "note": "Reference: doi:10.5281/zenodo.25164039 (qector-qldpc-coq-74-r3-2026-12-13.tar.xz, SHA-256 9cd4f55370d1de4143cb78661bf5cf8c95c64f66ef4ec711150137179d9bb9a2). Theorem distance in coq/gen/L_125_6_13_X.v and _Z.v: every kernel vector outside the other side's row space has weight >= 14 (X) and 13 (Z), and one of that weight exists; rowsA/rowsB are this entry's checks (qubit i = bit i). Lower bound by exhaustive search evaluated in Coq (native_compute or vm_compute)."
   }
 }

@@ -1,117 +1,23 @@
 {
- "schema_version": "0.5",
+ "schema_version": "0.8",
  "name": "priced-calculus-19-9-3",
  "code_type": "CSS",
  "n": 19,
  "k": 9,
  "checks": {
   "X": [
-   [
-    4,
-    7,
-    8,
-    13,
-    14,
-    16,
-    17,
-    18
-   ],
-   [
-    0,
-    1,
-    3,
-    9,
-    10,
-    13,
-    15,
-    16
-   ],
-   [
-    6,
-    7,
-    9,
-    11,
-    13,
-    14,
-    15,
-    16
-   ],
-   [
-    1,
-    2,
-    8,
-    9,
-    10,
-    12,
-    15,
-    18
-   ],
-   [
-    1,
-    2,
-    3,
-    4,
-    5,
-    7,
-    9,
-    11,
-    13,
-    18
-   ]
+   [4, 7, 8, 13, 14, 16, 17, 18],
+   [0, 1, 3, 9, 10, 13, 15, 16],
+   [6, 7, 9, 11, 13, 14, 15, 16],
+   [1, 2, 8, 9, 10, 12, 15, 18],
+   [1, 2, 3, 4, 5, 7, 9, 11, 13, 18]
   ],
   "Z": [
-   [
-    4,
-    7,
-    8,
-    13,
-    14,
-    16,
-    17,
-    18
-   ],
-   [
-    0,
-    1,
-    3,
-    9,
-    10,
-    13,
-    15,
-    16
-   ],
-   [
-    6,
-    7,
-    9,
-    11,
-    13,
-    14,
-    15,
-    16
-   ],
-   [
-    1,
-    2,
-    8,
-    9,
-    10,
-    12,
-    15,
-    18
-   ],
-   [
-    1,
-    2,
-    3,
-    4,
-    5,
-    7,
-    9,
-    11,
-    13,
-    18
-   ]
+   [4, 7, 8, 13, 14, 16, 17, 18],
+   [0, 1, 3, 9, 10, 13, 15, 16],
+   [6, 7, 9, 11, 13, 14, 15, 16],
+   [1, 2, 8, 9, 10, 12, 15, 18],
+   [1, 2, 3, 4, 5, 7, 9, 11, 13, 18]
   ]
  },
  "distance": {
@@ -119,11 +25,7 @@
   "X": {
    "value": 3,
    "confidence": "upper_bound",
-   "witness": [
-    13,
-    15,
-    18
-   ],
+   "witness": [13, 15, 18],
    "witness_provenance": {
     "found_by": [
      "@mathys"
@@ -132,19 +34,13 @@
     "found_at_samples": 1000,
     "survived_samples": 1000,
     "tool": "research/kit/surrogate.lightest_logical",
-    "seeds": [
-     0
-    ]
+    "seeds": [0]
    }
   },
   "Z": {
    "value": 3,
    "confidence": "upper_bound",
-   "witness": [
-    1,
-    6,
-    9
-   ],
+   "witness": [1, 6, 9],
    "witness_provenance": {
     "found_by": [
      "@mathys"
@@ -153,9 +49,7 @@
     "found_at_samples": 1000,
     "survived_samples": 1000,
     "tool": "research/kit/surrogate.lightest_logical",
-    "seeds": [
-     1
-    ]
+    "seeds": [1]
    }
   }
  },
@@ -166,88 +60,31 @@
   "construction": "priced calculus E-PUNCTURE transform of codes/20-8-4.json",
   "references": [],
   "date": "2026-10-31",
-  "notes": "Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 3.6056 replaces the 1-layer, radius None layout contributed by @vprusso on 2026-11-04.",
+  "notes": "Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 3.6056 replaces the 1-layer, radius None layout contributed by @vprusso on 2026-11-04. Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py. Verified transversal gate claims (signed_s) added by @mathysrennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py.",
   "model": "Beam 1.0"
  },
  "family": "other",
  "locality": {
   "coordinates": [
-   [
-    4.0,
-    3.0
-   ],
-   [
-    2.0,
-    3.0
-   ],
-   [
-    1.0,
-    0.0
-   ],
-   [
-    2.0,
-    1.0
-   ],
-   [
-    0.0,
-    1.0
-   ],
-   [
-    0.0,
-    3.0
-   ],
-   [
-    1.0,
-    3.0
-   ],
-   [
-    0.0,
-    2.0
-   ],
-   [
-    2.0,
-    0.0
-   ],
-   [
-    3.0,
-    3.0
-   ],
-   [
-    4.0,
-    1.0
-   ],
-   [
-    1.0,
-    1.0
-   ],
-   [
-    4.0,
-    2.0
-   ],
-   [
-    3.0,
-    2.0
-   ],
-   [
-    1.0,
-    2.0
-   ],
-   [
-    3.0,
-    1.0
-   ],
-   [
-    3.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0
-   ],
-   [
-    2.0,
-    2.0
-   ]
+   [4.0, 3.0],
+   [2.0, 3.0],
+   [1.0, 0.0],
+   [2.0, 1.0],
+   [0.0, 1.0],
+   [0.0, 3.0],
+   [1.0, 3.0],
+   [0.0, 2.0],
+   [2.0, 0.0],
+   [3.0, 3.0],
+   [4.0, 1.0],
+   [1.0, 1.0],
+   [4.0, 2.0],
+   [3.0, 2.0],
+   [1.0, 2.0],
+   [3.0, 1.0],
+   [3.0, 0.0],
+   [0.0, 0.0],
+   [2.0, 2.0]
   ],
   "layers": 1,
   "interaction_radius": 3.6056,
@@ -265,20 +102,12 @@
    "Z": {
     "value": 3,
     "confidence": "upper_bound",
-    "witness": [
-     1647,
-     1649,
-     1674
-    ]
+    "witness": [1647, 1649, 1674]
    },
    "X": {
     "value": 3,
     "confidence": "upper_bound",
-    "witness": [
-     140,
-     154,
-     370
-    ]
+    "witness": [140, 154, 370]
    }
   },
   "rounds": 3,
@@ -300,10 +129,7 @@
      "seed": 20261006,
      "decoder": "bposd-cs-10",
      "ler_per_round": 0.071777665,
-     "ci95": [
-      0.06839448,
-      0.075326605
-     ]
+     "ci95": [0.06839448, 0.075326605]
     },
     {
      "p": 0.001,
@@ -312,10 +138,7 @@
      "seed": 20261006,
      "decoder": "bposd-cs-10",
      "ler_per_round": 0.020640321,
-     "ci95": [
-      0.019026206,
-      0.022388965
-     ]
+     "ci95": [0.019026206, 0.022388965]
     }
    ],
    "Z": [
@@ -326,10 +149,7 @@
      "seed": 20261006,
      "decoder": "bposd-cs-10",
      "ler_per_round": 0.07401612,
-     "ci95": [
-      0.070562288,
-      0.077637786
-     ]
+     "ci95": [0.070562288, 0.077637786]
     },
     {
      "p": 0.001,
@@ -338,12 +158,180 @@
      "seed": 20261006,
      "decoder": "bposd-cs-10",
      "ler_per_round": 0.020495303,
-     "ci95": [
-      0.018887479,
-      0.022237599
-     ]
+     "ci95": [0.018887479, 0.022237599]
     }
    ]
   }
+ },
+ "transversal_gates": {
+  "logicals": {
+   "X": [
+    [2, 3, 5, 6, 7, 9, 10, 12, 13],
+    [0, 3, 4, 5, 6, 9, 11, 12, 13],
+    [3, 4, 7, 8, 9, 10, 11, 12, 13],
+    [1, 3, 7, 8, 11],
+    [0, 3, 4, 8, 12],
+    [0, 4, 6, 13],
+    [0, 1, 3, 10],
+    [0, 1, 6, 11, 12],
+    [1, 3, 12]
+   ],
+   "Z": [
+    [2, 3, 5, 6, 7, 9, 10, 12, 13],
+    [0, 3, 4, 5, 6, 9, 11, 12, 13],
+    [3, 4, 7, 8, 9, 10, 11, 12, 13],
+    [1, 3, 7, 8, 11],
+    [0, 3, 4, 8, 12],
+    [0, 1, 3, 10],
+    [0, 4, 6, 13],
+    [0, 1, 6, 11, 12],
+    [1, 3, 12]
+   ]
+  },
+  "gates": [
+   {
+    "gate": "H",
+    "name": "logical Hadamard",
+    "logical_action": {
+     "X0": [
+      "Z0"
+     ],
+     "Z0": [
+      "X0"
+     ],
+     "X1": [
+      "Z1"
+     ],
+     "Z1": [
+      "X1"
+     ],
+     "X2": [
+      "Z2"
+     ],
+     "Z2": [
+      "X2"
+     ],
+     "X3": [
+      "Z3"
+     ],
+     "Z3": [
+      "X3"
+     ],
+     "X4": [
+      "Z4"
+     ],
+     "Z4": [
+      "X4"
+     ],
+     "X5": [
+      "Z6"
+     ],
+     "Z5": [
+      "X6"
+     ],
+     "X6": [
+      "Z5"
+     ],
+     "Z6": [
+      "X5"
+     ],
+     "X7": [
+      "Z7"
+     ],
+     "Z7": [
+      "X7"
+     ],
+     "X8": [
+      "Z8"
+     ],
+     "Z8": [
+      "X8"
+     ]
+    }
+   },
+   {
+    "gate": "CX",
+    "name": "block-to-block logical CX",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "X0'"
+     ],
+     "Z0'": [
+      "Z0",
+      "Z0'"
+     ],
+     "X1": [
+      "X1",
+      "X1'"
+     ],
+     "Z1'": [
+      "Z1",
+      "Z1'"
+     ],
+     "X2": [
+      "X2",
+      "X2'"
+     ],
+     "Z2'": [
+      "Z2",
+      "Z2'"
+     ],
+     "X3": [
+      "X3",
+      "X3'"
+     ],
+     "Z3'": [
+      "Z3",
+      "Z3'"
+     ],
+     "X4": [
+      "X4",
+      "X4'"
+     ],
+     "Z4'": [
+      "Z4",
+      "Z4'"
+     ],
+     "X5": [
+      "X5",
+      "X5'"
+     ],
+     "Z5'": [
+      "Z5",
+      "Z5'"
+     ],
+     "X6": [
+      "X6",
+      "X6'"
+     ],
+     "Z6'": [
+      "Z6",
+      "Z6'"
+     ],
+     "X7": [
+      "X7",
+      "X7'"
+     ],
+     "Z7'": [
+      "Z7",
+      "Z7'"
+     ],
+     "X8": [
+      "X8",
+      "X8'"
+     ],
+     "Z8'": [
+      "Z8",
+      "Z8'"
+     ]
+    }
+   },
+   {
+    "gate": "signed_s",
+    "support_a": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17],
+    "support_b": [15, 16, 18]
+   }
+  ]
  }
 }

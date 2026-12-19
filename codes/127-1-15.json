@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[127,1,15]]",
  "code_type": "CSS",
  "n": 127,
@@ -315,7 +315,9 @@
    ],
    "date": "2026-12-09",
    "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
-  },
+  }
+ },
+ "transversal_gates": {
   "logicals": {
    "X": [
     [0, 1, 2, 3, 8, 9, 10, 15, 24, 25, 26, 35, 48, 49, 50]

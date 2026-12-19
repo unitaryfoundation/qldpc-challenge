@@ -36,6 +36,8 @@ convention and measures the radius exactly (``scan``), and
 misses.
 """
 
+import math
+
 import numpy as np
 
 
@@ -81,6 +83,211 @@ def build_bb(l, m, A_terms, B_terms):
     HX = np.concatenate([A, B], axis=1).astype(np.int8)
     HZ = np.concatenate([B.T, A.T], axis=1).astype(np.int8)
     return HX, HZ
+
+
+# ---------------------------------------------------------------------------
+# Canonical BB presentations (sound duplicate filter for sweeps)
+# ---------------------------------------------------------------------------
+def _normalise_terms(terms, ell, m):
+    """Reduce monomial exponents modulo (ell, m), cancelling repeated terms mod 2."""
+    parity = {}
+    for a, b in terms:
+        point = (int(a) % ell, int(b) % m)
+        parity[point] = parity.get(point, 0) ^ 1
+    points = sorted(point for point, odd in parity.items() if odd)
+    if not points:
+        raise ValueError("a BB support must contain at least one monomial mod 2")
+    return points
+
+
+def _automorphisms(ell, m):
+    """All group automorphisms of Z_ell x Z_m as an (|Aut|, ell*m) int32 array.
+
+    A hom is fixed by the images of the two generators. With cell
+    (i, j) represented as i*e1 + j*e2 (id = i*m + j), a hom has the form
+    (i, j) -> (p*i + r*j mod ell, q*i + s*j mod m), where ell*q = 0 mod m and
+    m*r = 0 mod ell. A hom whose image has size ell*m is injective, hence an
+    automorphism.
+    """
+    g = math.gcd(ell, m)
+    ii, jj = np.meshgrid(np.arange(ell), np.arange(m), indexing="ij")
+    ii = ii.ravel()
+    jj = jj.ravel()
+    n = ell * m
+    out = []
+    for p in range(ell):
+        for q in range(0, m, m // g):
+            for r in range(0, ell, ell // g):
+                for s in range(m):
+                    ni = (ii * p + jj * r) % ell
+                    nj = (ii * q + jj * s) % m
+                    idx = ni * m + nj
+                    if np.unique(idx).size == n:
+                        out.append(idx)
+    if not out:
+        return np.zeros((0, n), dtype=np.int32)
+    return np.asarray(out, dtype=np.int32)
+
+
+class _PresentationCanon:
+    """Vectorised canonical presentation operations for one ordered torus ell <= m."""
+
+    def __init__(self, ell, m):
+        if ell > m:
+            raise ValueError("_PresentationCanon takes the ordered torus ell <= m")
+        self.ell, self.m = ell, m
+        self.n = ell * m
+        self.bits = max(1, (self.n - 1).bit_length())
+        self.add = np.zeros((self.n, self.n), dtype=np.int32)
+        self.neg = np.zeros(self.n, dtype=np.int32)
+        for a in range(self.n):
+            ai, aj = divmod(a, m)
+            self.neg[a] = ((-ai) % ell) * m + ((-aj) % m)
+            for b in range(self.n):
+                bi, bj = divmod(b, m)
+                self.add[a, b] = ((ai + bi) % ell) * m + ((aj + bj) % m)
+        self.autos = _automorphisms(ell, m)
+
+    def _encode(self, arr):
+        """Pack sorted ids along the last axis into int64, most significant first."""
+        out = np.zeros(arr.shape[:-1], dtype=np.int64)
+        for j in range(arr.shape[-1]):
+            out = (out << self.bits) | arr[..., j].astype(np.int64)
+        return out
+
+    def _norm_py(self, ids):
+        best_t = None
+        best_c = None
+        for x in ids:
+            translated = tuple(sorted(int(self.add[y, self.neg[x]]) for y in ids))
+            code = 0
+            for v in translated:
+                code = (code << self.bits) | v
+            if best_t is None or translated < best_t:
+                best_t, best_c = translated, code
+        return best_t, best_c
+
+    def _norm(self, ids):
+        """Canonical translation class of a support: (sorted ids, packed code)."""
+        ids = np.asarray(ids, dtype=np.int64)
+        s = ids.size
+        if self.bits * s > 63:
+            return self._norm_py([int(x) for x in ids])
+        shifts = self.neg[ids]
+        cand = self.add[ids[None, :], shifts[:, None]]
+        cand = np.sort(cand, axis=1)
+        codes = self._encode(cand)
+        best = int(np.argmin(codes))
+        row = cand[best]
+        return tuple(int(x) for x in row), int(codes[best])
+
+    def _norm_many(self, imgs):
+        """Translation-normalise every row of an (A, s) array; return codes (A,)."""
+        _, s = imgs.shape
+        best = None
+        for k in range(s):
+            shifts = self.neg[imgs[:, k]].astype(np.int64)
+            trans = self.add[imgs.astype(np.int64), shifts[:, None]]
+            trans = np.sort(trans, axis=1)
+            codes = self._encode(trans)
+            if best is None:
+                best = codes
+            else:
+                np.minimum(best, codes, out=best)
+        return best
+
+    def canonical(self, idsA, idsB):
+        """Return canonical (A ids, B ids, code A, code B) for this torus."""
+        tA, _cA = self._norm(idsA)
+        tB, _cB = self._norm(idsB)
+        sa, sb = len(tA), len(tB)
+        if self.bits * max(sa, sb) + max(sa, sb).bit_length() + 1 > 63:
+            best_key = None
+            best = None
+            for phi in self.autos:
+                u, cu = self._norm([int(phi[x]) for x in tA])
+                v, cv = self._norm([int(phi[x]) for x in tB])
+                if (len(u), cu) <= (len(v), cv):
+                    key = (len(u), cu, len(v), cv)
+                    candidate = (u, v, cu, cv)
+                else:
+                    key = (len(v), cv, len(u), cu)
+                    candidate = (v, u, cv, cu)
+                if best_key is None or key < best_key:
+                    best_key, best = key, candidate
+            return best
+        shift = self.bits * max(sa, sb) + 1
+        imgsA = self.autos[:, np.asarray(tA, dtype=np.int64)].astype(np.int64)
+        imgsB = self.autos[:, np.asarray(tB, dtype=np.int64)].astype(np.int64)
+        u_codes = self._norm_many(imgsA)
+        v_codes = self._norm_many(imgsB)
+        su = (sa << shift) | u_codes
+        sv = (sb << shift) | v_codes
+        lo = np.minimum(su, sv)
+        hi = np.maximum(su, sv)
+        order = np.lexsort((hi, lo))
+        best_idx = int(order[0])
+        phi = self.autos[best_idx]
+        u, cu = self._norm([int(phi[x]) for x in tA])
+        v, cv = self._norm([int(phi[x]) for x in tB])
+        if (len(u), cu) <= (len(v), cv):
+            return u, v, cu, cv
+        return v, u, cv, cu
+
+
+_CANON_CACHE = {}
+
+
+def _presentation_canon(ell, m):
+    key = (min(ell, m), max(ell, m))
+    canon = _CANON_CACHE.get(key)
+    if canon is None:
+        canon = _PresentationCanon(*key)
+        _CANON_CACHE[key] = canon
+    return canon
+
+
+def canonical_presentation(ell, m, A_terms, B_terms):
+    """Return a canonical representative ``(ell, m, A, B)`` of a BB presentation.
+
+    The orbit is generated by transformations that are all qubit permutations
+    (with a possible global X/Z swap) of the stabilizer code, so two
+    presentations with the same return value are isomorphic codes::
+
+      * translating the two supports independently on Z_ell x Z_m;
+      * applying one group automorphism of Z_ell x Z_m to both supports;
+      * swapping the two blocks A <-> B (swapping the two qubit halves);
+      * swapping the torus factors (``ell, m``) <-> (``m, ell``), canonicalized
+        to ``ell <= m`` with the coordinates swapped.
+
+    The return value is the canonical ``(ell, m)`` followed by sorted tuples of
+    exponent pairs for A and B, ordered by support size and packed translation
+    orbit code. Support terms are reduced modulo ``(ell, m)`` and repeated
+    terms cancel mod 2. This is a sound duplicate filter: equal results mean
+    the same code (up to the group above), but different results do not prove
+    inequivalence; use the permutation audit when a proof is required.
+
+    The automorphism table is cached per torus and its size grows quickly when
+    ``gcd(ell, m)`` is large (for example 288 for 6x6, 2880 for 10x10, 4608
+    for 12x12), so this option targets the kit's default-size tori and dense
+    small-torus sweeps rather than very large symmetric grids.
+    """
+    ell, m = int(ell), int(m)
+    if ell <= 0 or m <= 0:
+        raise ValueError("torus dimensions must be positive")
+    pointsA = _normalise_terms(A_terms, ell, m)
+    pointsB = _normalise_terms(B_terms, ell, m)
+    if ell > m:
+        ell, m = m, ell
+        pointsA = [(b, a) for a, b in pointsA]
+        pointsB = [(b, a) for a, b in pointsB]
+    canon = _presentation_canon(ell, m)
+    idsA = [a * canon.m + b for a, b in pointsA]
+    idsB = [a * canon.m + b for a, b in pointsB]
+    u, v, _cu, _cv = canon.canonical(idsA, idsB)
+    termsA = tuple((cell // canon.m, cell % canon.m) for cell in u)
+    termsB = tuple((cell // canon.m, cell % canon.m) for cell in v)
+    return canon.ell, canon.m, termsA, termsB
 
 
 # Known records (Bravyi et al.) for validation / as starting points.

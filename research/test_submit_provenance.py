@@ -93,6 +93,15 @@ def test_the_model_that_produced_the_code_is_recorded_only_when_given(code):
     assert validate(doc) == []
 
 
+def test_model_spelling_is_canonicalized_and_a_harness_suffix_is_split(code):
+    doc = _doc(code, model="Mimo-V2.6-Flash (OpenCode agent harness)")
+    assert doc["provenance"]["model"] == "MiMo-V2.6-Flash"
+    assert doc["provenance"]["harness"] == "OpenCode agent harness"
+    explicit = _doc(code, model="Claude Opus 5.5 (Claude Code)", harness="My harness")
+    assert explicit["provenance"]["model"] == "Claude Opus 5.5"
+    assert explicit["provenance"]["harness"] == "My harness"
+
+
 def test_a_screen_witness_is_taken_as_its_side_and_the_other_side_is_searched(code):
     from surrogate import distance_rand_witness, validate_logical
 

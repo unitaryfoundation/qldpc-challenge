@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "7fc4e91c978216549685645b39cc2ee9e13e0aa706958030c130226ad59eea57",
+  "environment": {
+    "extras": [
+      "research"
+    ]
+  },
+  "manifest_version": "1",
+  "notes": "Emitted by research/kit/submit.write_repro_manifest from the screening spec; the construction stage replays the recipe with research/kit/rebuild.py and compares fingerprints.",
+  "slug": "32-16-3-b",
+  "spec_context": {
+    "description": "[[32,16,3]] quasi-cyclic non-CSS stabilizer construction; no kit constructor replays this rule and the shipped check matrix is pinned directly in codes/32-16-3-b.json"
+  },
+  "stages": {
+    "certify": {
+      "status": "applicable",
+      "tlim_seconds": 600
+    },
+    "circuits": {
+      "reason": "the entry has no circuit block",
+      "status": "not_applicable"
+    },
+    "construction": {
+      "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+      "status": "not_reproducible"
+    },
+    "ler": {
+      "reason": "the entry has no measured rate",
+      "status": "not_applicable"
+    },
+    "verify": {
+      "status": "applicable"
+    }
+  }
+}

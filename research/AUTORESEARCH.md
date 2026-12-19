@@ -708,12 +708,20 @@ doc = make_submission(
     HX, HZ,
     name="[[72,12,6]] my BB code",
     construction="Bivariate bicycle on Z_6 x Z_6, A = x^3+y+y^2, B = y^3+x+x^2.",
-    authors=["your-handle"],
+    authors=["@yourhandle"],
+    model="Claude Opus 4.8",
     family="bivariate-bicycle",
     references=["arXiv:2308.07915"],
     confidence="upper_bound",
 )
 ```
+
+`authors` are the human account(s) responsible (`@handle`, or a human name),
+never a model or tool; `model` is the exact model and version that produced
+the code, and `harness` is the tooling that ran it. `make_submission` and
+`save_submission` canonicalise the model spelling, and `save_submission`
+refuses a staged candidate with no model (or one claiming `human`), so a
+later promoter inherits the original attribution instead of guessing.
 
 Stage the result under this session's own directory rather than a shared flat name:
 
@@ -1100,7 +1108,8 @@ something the next one should not have to re-learn.
   (and opens any PR — see `../CONTRIBUTING.md`). This stage-only rule governs unattended
   autoresearch runs; a contributor driving their own agent interactively submits under
   `../CONTRIBUTING.md` instead ("Contribute with an LLM"), where the agent may open the PR
-  from the contributor's account.
+  from the contributor's account. Attribution follows the same split: the human whose account
+  opens the PR is the author; the model recorded at staging is the model that found the code.
 
 ## Output & housekeeping
 
@@ -1148,6 +1157,7 @@ something the next one should not have to re-learn.
 | `kit/coset.py` | `build_coset` + `subgroup_closure`, `left_cosets`, `normalizer` |
 | `kit/amp_product.py` | `build_amp`, `build_from_base`, `lift_witness`: the amplifier-swapped level map — the tensor product of a base CSS cocomplex `X -> Q -> Z` with a small CSS amplifier `A`, truncated to grades 1–3 (`n' = n_A n + r_1 m_Z + r_2 m_X`, `k' = k_A k`, `d' >= d_A d`). With the all-ones `[[n_A, n_A-2, 2]]` amplifier this is the level map of arXiv:2612.02151 / arXiv:2610.02137 with a `d_A = 2` amplifier instead of the `k_A = d_A = 1` repetition code, so `k` and `d` multiply instead of `k` freezing. `build_from_base(base, n_A)` is the replayable recipe over a committed `codes/<base>.json`; `lift_witness` tensors a base logical with a weight-2 amplifier logical |
 | `kit/surrogate.py` | `distance_rand`, `lightest_logical` (witnesses), `mixed_volume` (k upper bound) |
+| `kit/pauli_ris.py` | `search`, `run_batch`, `PauliProblem`, `symplectic_matrices`, `get_backend`, `main`: random-information-set search by Pauli weight for any stabilizer code (CSS entries too), batched over trials on NumPy or CuPy, so it runs on a GPU without a CUDA build. `verify/ris_gpu.py` is CSS-only, and the doubled-code route through it scores a Y twice. Here each normalizer row carries its logical syndrome, so nontriviality is a nonzero check, the information sets are sets of qubits, and every proposal is re-checked with `verify/heuristic_distance.valid_pauli_logical` before it counts. Upper bounds only |
 | `kit/search.py` | `screen`, `screen_adaptive`, `pareto_frontier`, `update_leaderboard` (the funnel; `audit=` counts what the pre-pass dropped, `board=` sets how a board match is handled, `dominated=` applies the board's frontier at the screened d, `max_seconds=` returns what was screened at the deadline, `survivors_dir=` keeps each survivor as it is admitted; `python research/kit/search.py --sampler <family> ...` is the command-line sweep, issues #7693 and #7721) + samplers: `sample_bb`, `sample_dihedral`, `sample_metacyclic`, `sample_kasai_affine` (all capped at check weight 8 by default), `sample_cyclic_gb` (designed k, check weight 24 to 32; section 3c) |
 | `kit/prescreen.py` | `block_structure`, `identity`, `board_index`, `lookup`, `prescreen`: the two refusals the gate makes before any distance work (a direct sum, a code the board holds) and the WL flag it admits with, decided with the verifier's own arithmetic against the gate's own board index (issue #3620). `preflight`, `describe_preflight`: the verifier's structural half on a packaged document, the checks the gate's verify step would fail it on, in the verifier's words and sorted into a fault in the code or in the document (issue #3616). `verdict`: everything a generator can learn before the gate in one record with `schema_version`: the preflight, `family_tag`, the structure and dedup verdict, `novelty` (the gate's block: `board_advancing`, `advances_by`, `dominators`, `d_only_peers`), and `collisions` (slug taken, suggested suffix, ties, exact and WL matches), with `gate_would_refuse` and `frontier_submittable` (issue #7442). Run on a staged file: `python research/kit/prescreen.py <path> --json` |
 | `kit/escalation.py` | `rung_brief`, `apply_verdict`, `append_journal`, `exact_first` (certify small CSS candidates before the first deep rung), `cc_first` and `exact_or_cc_first` (the connected-cluster pre-stage beyond the certifier's band, a screen that aims the ladder and never ends it; a no-op without the Qubitserf build) — the rung-boundary escalation gate (step 3b): deterministic ladder facts + fenced judgment-model verdict; advisory only, never repo evidence |

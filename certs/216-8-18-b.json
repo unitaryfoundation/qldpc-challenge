@@ -1,38 +1,33 @@
 {
- "d": 18,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[216,8,18]]",
- "sides": {
-  "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "name": "[[216,8,18]]",
+  "d": 18,
+  "d_exact": true,
+  "d_lower": 18,
+  "solver": "connected-cluster branch-and-bound (cluster_bnb) cross-checked by QEC-pages/dist-m4ri method=2",
+  "encoding": "orbit-anchored stabilizer-minimal connected-cluster B&B over both 108-qubit automorphism orbits (|Aut|=108 verified via bliss) at W=17 and W=16 (with even-weight parity from col_wt=3); independently cross-checked by dist-m4ri method=2 with no symmetry reduction",
+  "symmetry": false,
+  "logical_classes": 8,
+  "sides": {
+    "X": {
+      "value": 18,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 0.76,
+      "proved_min": 18,
+      "note": "no nontrivial X-logical of weight <= 17 (cluster_bnb W=17 UNSAT over both orbits in 0.76s, W=18 SAT positive control; QEC-pages/dist-m4ri method=2 with no symmetry gives exact d_X=18 in 1.19s)"
+    },
+    "Z": {
+      "value": 18,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 0.79,
+      "proved_min": 18,
+      "note": "no nontrivial Z-logical of weight <= 17 (cluster_bnb W=17 UNSAT over both orbits in 0.79s, W=18 SAT positive control; QEC-pages/dist-m4ri method=2 with no symmetry gives exact d_Z=18 in 1.21s)"
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 18
   },
-  "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 18
+  "verification": {
+    "checks_sha256": "ecf6eb12d88ef9ebfcfec5afbed77129e9359ee4096382a833a20366b7b37d1d",
+    "level": "solver",
+    "note": "Two independent exact implementations with zero shared code agree on d_X = d_Z = 18: orbit-anchored connected-cluster B&B (0.76 s X, 0.79 s Z) and upstream QEC-pages/dist-m4ri method=2 with no symmetry reduction (1.19 s X, 1.21 s Z). Solver verdict only; no replayable proof object."
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "ecf6eb12d88ef9ebfcfec5afbed77129e9359ee4096382a833a20366b7b37d1d",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
- }
 }

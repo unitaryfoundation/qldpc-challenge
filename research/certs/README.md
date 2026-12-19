@@ -1,5 +1,28 @@
 # The certification queue
 
+## Certify one entry
+
+```
+command -v kissat drat-trim     # both missing: the run closes at the solver level, not proof_log
+uv run --extra research python research/certs/certify_sweep.py run --slugs <slug> --dry-run
+uv run --extra research python research/certs/certify_sweep.py run --slugs <slug> --ladder 300 \
+    --out-dir research/out/certify_sweep --attempts research/out/certify_sweep/attempts.jsonl
+uv run python research/certs/certify_sweep.py stage --out-dir research/out/certify_sweep
+uv run python verify/check_certs.py
+```
+
+`--dry-run` says whether the sweep would open the entry; a `d = 1` entry or
+one whose side values differ from `d` is skipped, since no certificate at `d`
+would be honored. Pass `--attempts` outside `research/certs/` on a local run:
+the default is the tracked `attempts.jsonl`, which the weekly workflow
+commits, and a row there holds a certified entry back for 14 days. The sweep
+does not check for `kissat` and `drat-trim` before solving, so check them
+first. `stage` copies what closed into `certs/`; open a PR that touches only
+`certs/`. With a tropidist or QEDist checkout, add `--backend qedist+sat
+--qedist <checkout> --tropidist <checkout>` (see the backend sections below).
+
+## The queue
+
 `todo.json` lists every board entry whose distance is a witnessed upper bound
 and no honored certificate, what certifying it would take, and the order the
 work should go in (issue #4027). `certification_queue.py` writes it from
@@ -21,7 +44,7 @@ Per entry:
 | `record` | on a cell's Pareto frontier or the global one (`compute_records`, the star on the board) |
 | `sides.X`, `sides.Z` | what `verify/certify.py` decides per side: `generators` (one MILP each, k per side), `lp_vars` (n + rank + 1) and `lp_constraints` (rank + 2) of each MILP, the rank being the side's kernel matrix's. A stabilizer entry has the single side `P`, which only the tropidist backend certifies |
 | `peers` | the honored solver and proof_log certificates within 25% of its n and within 2 of its d: how many, and the median of their recorded seconds (worse side) |
-| `band` | A: three or more peers, median under 600 s. B: a peer under 3,600 s, or n <= 400 and d <= 16 (what the October 2026 Perlmutter run closed at 2,400 s per solve). C: n <= 700 and d <= 24, beyond any peer but inside what the tier has reached (largest certified d is 19). D: n > 700 or d > 24, which nothing certified on main resembles. P: stabilizer, tropidist backend only |
+| `band` | A: three or more peers, median under 600 s. B: a peer under 3,600 s, or n <= 400 and d <= 16 (what the October 2026 Perlmutter run closed at 2,400 s per solve). C: n <= 700 and d <= 24, beyond any peer but inside what the SAT tier has reached (its largest exact certificate is d = 19, 361-1-19 at proof_log; the tropidist and QEDist backends have closed d = 26 and d = 24, 480-16-26 and 576-20-24). The peers pool every backend's seconds, so fast QEDist and tropidist certificates can put an entry in A or B that the SAT path alone would not close in minutes. D: n > 700 or d > 24, which nothing certified on main resembles. P: stabilizer, tropidist backend only |
 | `measured_shape` | when `research/cost/cost_table.json` exists, the nearest measured shape and how its certification run ended there (exact, MILP limit, wall cap) |
 | `certified_lower_bound` | when `certs/<slug>.json` is a partial certificate, its `d_lower`: the entry stays in the queue, and the sweep reopens it at that bound (issue #4718) |
 | `position` | rank under the rule below |

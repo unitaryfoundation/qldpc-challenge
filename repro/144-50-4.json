@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "029233ad422f447d1902b4574a3f75326519def776379973e9f5d2ce18e5bf13",
+  "environment": {
+    "extras": [
+      "research"
+    ]
+  },
+  "manifest_version": "1",
+  "notes": "Emitted by research/kit/submit.write_repro_manifest from the screening spec; the construction stage replays the recipe with research/kit/rebuild.py and compares fingerprints.",
+  "slug": "144-50-4",
+  "spec_context": {
+    "description": "matched-permutation r=2,s=3 dense quasi-cyclic CSS over C_24 with block matrices A=[[9, 10, 5], [23, 12, 23]], B=[[10, 0, 15], [3, 4, 4]] over F2[x]/(x^24-1) and 3-cycle permutation pi=[1, 2, 0]; no kit constructor replays this rule and the shipped check matrix is pinned directly in codes/144-50-4.json"
+  },
+  "stages": {
+    "certify": {
+      "status": "applicable",
+      "tlim_seconds": 600
+    },
+    "circuits": {
+      "reason": "the entry has no circuit block",
+      "status": "not_applicable"
+    },
+    "construction": {
+      "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+      "status": "not_reproducible"
+    },
+    "ler": {
+      "reason": "the entry has no measured rate",
+      "status": "not_applicable"
+    },
+    "verify": {
+      "status": "applicable"
+    }
+  }
+}

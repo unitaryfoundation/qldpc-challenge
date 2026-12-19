@@ -1142,8 +1142,11 @@ def structure_errors(doc):
                 tg = doc.get("transversal_gates")
                 if not isinstance(tg, dict):
                     errs.append("transversal_gates must be an object")
-                elif "logicals" not in tg or "gates" not in tg:
-                    errs.append("transversal_gates requires logicals and gates")
+                elif "gates" not in tg:
+                    # logicals is optional: basis-free claims (no
+                    # logical_action) need no basis, and transversal_gates.py
+                    # refuses an explicit action declared without one
+                    errs.append("transversal_gates requires gates")
                 if isinstance(doc.get("circuit"), dict) and (
                     "gates" in doc["circuit"] or "logicals" in doc["circuit"]
                 ):
@@ -2064,8 +2067,9 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
 
     # The model field is self-reported and unverifiable, but if one is claimed it
     # must name a specific version, not a bare vendor name: "Claude" tells a reader
-    # nothing reproducible, "Claude Opus 4.8" does. Omitting it (a human or unknown
-    # author) is fine; "human" is the explicit non-model sentinel.
+    # nothing reproducible, "Claude Opus 4.8" does. The verifier accepts an absent
+    # field for legacy/baseline documents; new submissions are required to record
+    # it by the CLI and merge gate, and "human" is the explicit non-model sentinel.
     model = (doc.get("provenance") or {}).get("model")
     if isinstance(model, (list, tuple)):
         # an ensemble of models: every named member must carry a version
@@ -2077,7 +2081,7 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
             specific,
             model
             if specific
-            else f"'{model}' names no version; give the exact model, e.g. 'Claude Opus 4.8', or omit the field",
+            else f"'{model}' names no version; give the exact model+version, e.g. 'Claude Opus 4.8', or 'human' only when a person produced the code",
         )
 
     # Layer-2 family tag: optional, but if present must be from the vocabulary.
@@ -2633,8 +2637,10 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
     #     logical basis. Pure GF(2): the gate must map every stabilizer
     #     generator into the stabilizer group and induce exactly the claimed
     #     action modulo stabilizers (transversal_gates.py documents the phase
-    #     condition S additionally needs). Witness-backed and penalty-only: a
-    #     verified gate is recorded in the computed block and listed on the
+    #     condition S additionally needs). A claim may omit its action
+    #     (basis-free): it is then checked to preserve the stabilizers and to
+    #     move some logical operator, and the block may omit the basis.
+    #     Witness-backed and penalty-only: a verified gate is recorded in the computed block and listed on the
     #     code page, never ranked; a wrong claim fails the entry. Entries
     #     without the field are untouched.
     #     Gate claims remain CSS-only (the schema forbids them on stabilizer

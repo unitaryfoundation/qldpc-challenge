@@ -58,6 +58,7 @@ def with_gates(base, logicals, gates):
     not open circuit files, circuit_verify does and is not under test.
     """
     doc = copy.deepcopy(base)
+    doc.pop("transversal_gates", None)
     doc["schema_version"] = "0.2"
     d = doc["distance"]["d"]
     doc["circuit"] = {
@@ -267,9 +268,12 @@ def test_code_automorphism_with_trivial_action_rejected():
 
 
 def test_schema_requires_logicals_and_permutation():
+    # an explicit action without a basis passes the schema (basis-free claims
+    # need none) and is refused by the gate verifier instead
     doc = with_gates(STEANE, STEANE_LOGICALS, [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}])
     del doc["circuit"]["logicals"]
-    assert qv.structure_errors(doc)
+    r = qv.verify(doc)
+    assert not r["ok"] and not status(r, "transversal_logicals_valid")
     doc = with_gates(STEANE, STEANE_LOGICALS, [{"gate": "permutation", "logical_action": {"X0": ["Z0"]}}])
     assert qv.structure_errors(doc)
     doc = with_gates(STEANE, STEANE_LOGICALS, [{"gate": "T", "logical_action": {"X0": ["Z0"]}}])
@@ -326,6 +330,8 @@ def test_existing_board_files_still_validate():
     # the backward-compatible code-only document shape.
     legacy_steane = copy.deepcopy(STEANE)
     legacy_steane.pop("circuit", None)
+    legacy_steane.pop("transversal_gates", None)
+    legacy_steane["schema_version"] = "0.2"
     r = qv.verify(legacy_steane)
     assert r["ok"] and "transversal_gates" not in r["computed"]
 
@@ -362,12 +368,17 @@ def test_site_lists_verified_gates_on_code_page(tmp_path):
     assert len(e["gates"]) == 2 and all(g["verified"] for g in e["gates"])
     page = "".join(build.detail_page(e))
     assert "transversal gates</b> 2 verified" in page
-    assert "logical Hadamard</b> H on every qubit &middot; X0 &rarr; Z0, Z0 &rarr; X0" in page
+    # the site names the action it read from the verified mapping, and a
+    # short mapping list stays inline beside it
+    assert (
+        "logical Hadamard</b> H on every qubit &middot; logical H on every logical qubit "
+        "<span class=claimed>(X0 \u2192 Z0, Z0 \u2192 X0)</span>"
+    ) in page
     # the free-text label renders escaped (site/test_security's coverage
     # list points here), and notes never render
     assert "CX &quot;&gt;&lt;img src=x" in page
     assert hostile not in page and "<img src=x" not in page
-    assert "X0 &rarr; X0 X0&#x27;" in page
+    assert "X0 \u2192 X0 X0&#x27;" in page
     assert "logical basis the gate actions refer to" in page
 
 
@@ -420,10 +431,16 @@ def test_top_level_gates_schema_version_and_placement():
     doc["transversal_gates"] = copy.deepcopy(base["transversal_gates"])
     assert qv.structure_errors(doc)
 
-    # A missing logical basis or gate type is refused by the schema.
+    # A missing gate list or gate type is refused by the schema. A missing
+    # logical basis is not (basis-free claims need none); an explicit action
+    # without one is refused by the gate verifier.
+    doc = copy.deepcopy(base)
+    del doc["transversal_gates"]["gates"]
+    assert qv.structure_errors(doc)
     doc = copy.deepcopy(base)
     del doc["transversal_gates"]["logicals"]
-    assert qv.structure_errors(doc)
+    assert qv.structure_errors(doc) == []
+    assert not status(qv.verify(doc), "transversal_logicals_valid")
     doc = copy.deepcopy(base)
     doc["transversal_gates"]["gates"][0]["gate"] = "T"
     assert qv.structure_errors(doc)
@@ -804,3 +821,324 @@ def test_malformed_match_claims_rejected():
     assert r["ok"], [c for c in r["checks"] if not c["ok"]]
     [g] = r["computed"]["transversal_gates"]
     assert g["action"] == {"X0": ["X0", "Z1"], "X1": ["X1", "Z0", "Z1"], "Z0": ["Z0"], "Z1": ["Z1"]}
+
+
+# --- basis-free claims (no logical_action, no logicals) ---------------------
+
+
+def basis_free(base, gates, *, top_level=True):
+    """Return the base code with basis-free gate claims and no logical basis."""
+    doc = (with_top_level_gates if top_level else with_gates)(base, STEANE_LOGICALS, gates)
+    (doc["transversal_gates"] if top_level else doc["circuit"]).pop("logicals")
+    return doc
+
+
+def test_basis_free_h_s_cx_verify_without_a_basis():
+    for top in (True, False):
+        doc = basis_free(STEANE, [{"gate": "H"}, {"gate": "S"}, {"gate": "CX"}], top_level=top)
+        assert qv.structure_errors(doc) == []
+        r = qv.verify(doc)
+        assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+        assert not any(c["check"] == "transversal_logicals_valid" for c in r["checks"])
+        gates = r["computed"]["transversal_gates"]
+        assert [g["gate"] for g in gates] == ["H", "S", "CX"]
+        assert all(g["verified"] and g["basis_free"] and g["action"] == {} for g in gates)
+
+
+def test_basis_free_and_explicit_claims_may_share_a_block():
+    doc = with_top_level_gates(
+        STEANE,
+        STEANE_LOGICALS,
+        [{"gate": "H", "logical_action": {"X0": ["Z0"], "Z0": ["X0"]}}, {"gate": "S"}],
+    )
+    r = qv.verify(doc)
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+    assert status(r, "transversal_logicals_valid")
+    h, s = r["computed"]["transversal_gates"]
+    assert not h.get("basis_free") and h["action"] == {"X0": ["Z0"], "Z0": ["X0"]}
+    assert s["basis_free"]
+
+
+def test_basis_free_automorphism_rejected():
+    # the Steane automorphism of test_code_automorphism_with_trivial_action_rejected,
+    # now without a basis: the kernel test must still see that it fixes every logical
+    doc = basis_free(STEANE, [{"gate": "permutation", "permutation": [1, 0, 2, 3, 5, 4, 6]}])
+    r = qv.verify(doc)
+    assert not r["ok"]
+    assert status(r, "gate_0_preserves_stabilizers")
+    assert not status(r, "gate_0_logical_action")
+
+
+def test_basis_free_logical_swap_on_422_verifies():
+    # the [[4,2,2]] swap 1 <-> 2 exchanges the logical qubits: non-trivial
+    doc = basis_free(FOUR22, [{"gate": "permutation", "permutation": [0, 2, 1, 3]}])
+    r = qv.verify(doc)
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+
+
+def test_basis_free_claims_keep_the_preservation_and_phase_checks():
+    # H on a code whose X and Z check spaces differ leaves the code space
+    shor = json.load(open(os.path.join(ROOT, "codes", "9-1-3.json")))
+    r = qv.verify(basis_free(shor, [{"gate": "H"}]))
+    assert not r["ok"] and not status(r, "gate_0_preserves_stabilizers")
+    # S on the [[6,4,2]] code, whose weight-6 X check is 2 mod 4
+    r = qv.verify(basis_free(SIX42, [{"gate": "S"}]))
+    assert not r["ok"] and not status(r, "gate_0_preserves_stabilizers")
+
+
+def test_site_shows_basis_free_gates_without_a_basis_section(tmp_path):
+    spec = importlib.util.spec_from_file_location("site_build_basis_free", os.path.join(ROOT, "site", "build.py"))
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    codes = tmp_path / "codes"
+    codes.mkdir()
+    doc = basis_free(STEANE, [{"gate": "H", "name": "SWAP of logical qubits 0 and 1"}, {"gate": "CX"}])
+    (codes / "7-1-3.json").write_text(json.dumps(doc))
+    build.ROOT = str(tmp_path)
+    [e] = build.load_entries()
+    page = "".join(build.detail_page(e))
+    assert "transversal gates</b> 2 verified" in page
+    assert "basis-free claim" in page
+    assert "logical basis the gate actions refer to" not in page
+    assert build.verified_gate_kinds(e) == ["H", "CX"]
+    # the verifier did not check which logical operation a basis-free claim
+    # implements, so its free-text name is not shown beside "verified"
+    assert "SWAP of logical qubits" not in page
+    assert "<b>H</b>" in page
+
+
+# ---------------------------------------------------------------------------
+# stage 3 (issue #11702): signed-sublattice XS / XS^dagger, gate type "signed_s"
+# ---------------------------------------------------------------------------
+
+# a [[5,2,1]] code whose Z checks {0,1,4} and {2,3,4} share qubit 4, which no
+# X check touches: XS on qubit 4 alone passes the GF(2) image and the X-check
+# balance and fails only on the odd Z-check overlap (basis X0 = X_0 X_1,
+# X1 = X_0 X_2 X_4, Z0 = Z_0 Z_2, Z1 = Z_4)
+FIVE21 = {
+    "schema_version": "0.2",
+    "name": "[[5,2,1]] test code",
+    "code_type": "CSS",
+    "n": 5,
+    "k": 2,
+    "checks": {"X": [[0, 1, 2, 3]], "Z": [[0, 1, 4], [2, 3, 4]]},
+    "distance": {
+        "d": 1,
+        "X": {"value": 2, "confidence": "upper_bound", "witness": [0, 1]},
+        "Z": {"value": 1, "confidence": "upper_bound", "witness": [4]},
+    },
+    "provenance": {"authors": ["@tester"], "origin": "submission", "construction": "test", "date": "2026-12-18"},
+}
+FIVE21_LOGICALS = {"X": [[0, 1], [0, 2, 4]], "Z": [[0, 2], [4]]}
+
+# on [[6,4,2]] any layer with the GF(2) image of S on every qubit sends
+# X_i = X_{i+1} X_5 to X_i Z_{i+1} Z_5, and Z_{i+1} Z_5 = Z_i (Z_0 Z_5) with
+# Z_0 Z_5 = Z_0 Z_1 Z_2 Z_3 modulo the check Z^6: X_i -> X_i prod_{j != i} Z_j
+_SIX42_SIGNED_ACTION = {f"X{i}": [f"X{i}"] + [f"Z{j}" for j in range(4) if j != i] for i in range(4)}
+
+
+def _signed_dense_truth(n, HX, HZ, support_a, support_b):
+    """Decide a signed_s claim by dense conjugation.
+
+    Built only from the 2x2 matrices X and S: True iff
+    U = prod_A XS prod_B XS^dagger sends every stabilizer generator to a +1
+    element of the signed stabilizer group.
+    """
+    I2 = np.eye(2, dtype=complex)
+    X = np.array([[0, 1], [1, 0]], dtype=complex)
+    Z = np.diag([1, -1]).astype(complex)
+    S = np.diag([1, 1j])
+
+    def kron(ops):
+        out = np.array([[1]], dtype=complex)
+        for o in ops:
+            out = np.kron(out, o)
+        return out
+
+    def pauli(x, z):
+        return kron([(X @ Z if (x[q] and z[q]) else X if x[q] else Z if z[q] else I2) for q in range(n)])
+
+    U = kron([X @ S if q in support_a else X @ S.conj().T if q in support_b else I2 for q in range(n)])
+    zero = np.zeros(n, dtype=int)
+    gens = [pauli(a, zero) for a in HX] + [pauli(zero, b) for b in HZ]
+    group = []
+    for bitsel in itertools.product([0, 1], repeat=len(gens)):
+        G = np.eye(2**n, dtype=complex)
+        for b, g in zip(bitsel, gens):
+            if b:
+                G = G @ g
+        group.append(G)
+    Ud = U.conj().T
+    return all(any(np.allclose(U @ g @ Ud, G, atol=1e-9) for G in group) for g in gens)
+
+
+def _signed_claim(support_a, support_b, action):
+    return {"gate": "signed_s", "support_a": list(support_a), "support_b": list(support_b), "logical_action": action}
+
+
+def _signed_verdict(base, logicals, support_a, support_b):
+    """Return the verifier's preservation verdict for a signed_s claim.
+
+    The action check is separate and ignored here.
+    """
+    r = qv.verify(with_gates(base, logicals, [_signed_claim(support_a, support_b, {"X0": ["X0", "Z0"]})]))
+    return status(r, "gate_0_preserves_stabilizers")
+
+
+def test_single_qubit_signed_conjugations():
+    # the four single-qubit facts the phase rule is built from
+    X = np.array([[0, 1], [1, 0]], dtype=complex)
+    Z = np.diag([1, -1]).astype(complex)
+    S = np.diag([1, 1j])
+    XS, XSd = X @ S, X @ S.conj().T
+    assert np.allclose(XS @ X @ XS.conj().T, -1j * X @ Z)
+    assert np.allclose(XS @ Z @ XS.conj().T, -Z)
+    assert np.allclose(XSd @ X @ XSd.conj().T, 1j * X @ Z)
+    assert np.allclose(XSd @ Z @ XSd.conj().T, -Z)
+
+
+def test_signed_rule_matches_dense_conjugation():
+    # every assignment of each qubit to A, B or neither (3^n - 1 nontrivial
+    # cases) on [[4,2,2]], [[6,4,2]] and [[5,2,1]], against dense
+    # conjugation; both phase clauses must be decisive somewhere
+    for base, logicals in ((FOUR22, FOUR22_LOGICALS), (SIX42, SIX42_LOGICALS), (FIVE21, FIVE21_LOGICALS)):
+        n = base["n"]
+        HX, HZ = _rows(base)
+        disagreements = []
+        positives = 0
+        for lab in itertools.product((0, 1, 2), repeat=n):
+            A = [q for q in range(n) if lab[q] == 1]
+            B = [q for q in range(n) if lab[q] == 2]
+            if not A and not B:
+                continue
+            truth = _signed_dense_truth(n, HX, HZ, A, B)
+            verdict = _signed_verdict(base, logicals, A, B)
+            positives += truth
+            if truth != verdict:
+                disagreements.append((A, B, truth, verdict))
+        assert not disagreements, (base["name"], disagreements[:3])
+        assert positives > 0
+
+
+def test_signed_s_accepts_weight_6_check_that_uniform_s_rejects():
+    # [[6,4,2]]: the weight-6 X check fails uniform S (6 != 0 mod 4) but a
+    # 3/3 split has |a & B| - |a & A| = 0 and the Z check overlaps A | B on
+    # 6 qubits; the GF(2) action is the uniform-S one
+    HX, HZ = _rows(SIX42)
+    A, B = [0, 1, 2], [3, 4, 5]
+    assert _signed_dense_truth(6, HX, HZ, A, B)
+    r_s = qv.verify(with_gates(SIX42, SIX42_LOGICALS, [{"gate": "S", "logical_action": _SIX42_SIGNED_ACTION}]))
+    assert not r_s["ok"] and not status(r_s, "gate_0_preserves_stabilizers")
+    r = qv.verify(with_gates(SIX42, SIX42_LOGICALS, [_signed_claim(A, B, _SIX42_SIGNED_ACTION)]))
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+    [g] = r["computed"]["transversal_gates"]
+    assert g["verified"] and g["support_a_size"] == 3 and g["support_b_size"] == 3
+    assert g["action"]["X0"] == ["X0", "Z1", "Z2", "Z3"] and g["action"]["Z2"] == ["Z2"]
+    detail = next(c["detail"] for c in r["checks"] if c["check"] == "gate_0_preserves_stabilizers")
+    assert "XS on 3 qubits and XS^dagger on 3 qubits" in detail
+    # the top-level block and a basis-free claim take the same gate
+    r = qv.verify(with_top_level_gates(SIX42, SIX42_LOGICALS, [_signed_claim(A, B, _SIX42_SIGNED_ACTION)]))
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+    r = qv.verify(basis_free(SIX42, [{"gate": "signed_s", "support_a": A, "support_b": B}]))
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+    # a wrong action on the same layer is rejected
+    bad = dict(_SIX42_SIGNED_ACTION, X0=["X0", "Z0"])
+    r = qv.verify(with_gates(SIX42, SIX42_LOGICALS, [_signed_claim(A, B, bad)]))
+    assert not r["ok"] and not status(r, "gate_0_logical_action")
+
+
+def test_signed_s_sublattice_imbalance_rejected():
+    # [[6,4,2]] with A | B every qubit: the GF(2) image of the X check is
+    # X^6 Z^6 (a stabilizer) and the Z check overlaps A | B on 6 qubits, so
+    # the X clause decides. A 5/1 split has |a & B| - |a & A| = -4, phase +1,
+    # accepted; a 4/2 split has -2, phase -1, rejected
+    HX, HZ = _rows(SIX42)
+    assert _signed_dense_truth(6, HX, HZ, [0, 1, 2, 3, 4], [5])
+    assert _signed_verdict(SIX42, SIX42_LOGICALS, [0, 1, 2, 3, 4], [5])
+    assert not _signed_dense_truth(6, HX, HZ, [0, 1, 2, 3], [4, 5])
+    r = qv.verify(with_gates(SIX42, SIX42_LOGICALS, [_signed_claim([0, 1, 2, 3], [4, 5], _SIX42_SIGNED_ACTION)]))
+    assert not r["ok"] and not status(r, "gate_0_preserves_stabilizers")
+    detail = next(c["detail"] for c in r["checks"] if c["check"] == "gate_0_preserves_stabilizers")
+    assert "not balanced across the sublattices" in detail and "Z checks" not in detail
+
+
+def test_signed_s_odd_overlap_z_check_rejected():
+    # [[5,2,1]], XS on qubit 4 only: no X check touches 4, so the GF(2)
+    # image and the X clause pass, but both Z checks overlap {4} once and
+    # go to minus themselves; the Z clause alone rejects it
+    HX, HZ = _rows(FIVE21)
+    assert not _signed_dense_truth(5, HX, HZ, [4], [])
+    r = qv.verify(with_gates(FIVE21, FIVE21_LOGICALS, [_signed_claim([4], [], {"X1": ["X1", "Z1"]})]))
+    assert not r["ok"] and not status(r, "gate_0_preserves_stabilizers")
+    detail = next(c["detail"] for c in r["checks"] if c["check"] == "gate_0_preserves_stabilizers")
+    assert "odd number of qubits" in detail and "balanced" not in detail
+
+
+def test_malformed_signed_s_claims_rejected():
+    # overlapping sublattices, out-of-range and repeated qubits, the
+    # identity, a permutation, a missing list, match fields on signed_s, and
+    # signed_s fields on another gate: each refused by the schema or the
+    # verifier, while the well-formed claim verifies
+    good = _signed_claim([0, 1, 2], [3, 4, 5], _SIX42_SIGNED_ACTION)
+    r = qv.verify(with_gates(SIX42, SIX42_LOGICALS, [good]))
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+    missing_b = {k: v for k, v in good.items() if k != "support_b"}
+    for bad in (
+        {**good, "support_b": [2, 3, 4, 5]},
+        {**good, "support_a": [0, 1, 6]},
+        {**good, "support_a": [0, 0, 1, 2]},
+        {**good, "support_a": [], "support_b": []},
+        {**good, "permutation": [0, 1, 2, 3, 4, 5]},
+        missing_b,
+        {**good, "support": [0]},
+        {**good, "clifford": "S"},
+        {"gate": "S", "support_a": [0, 1, 2], "logical_action": _SIX42_SIGNED_ACTION},
+        {"gate": "match", "clifford": "S", "support": [], "pairs": [[0, 1]], "support_b": [2]},
+    ):
+        r = qv.verify(with_gates(SIX42, SIX42_LOGICALS, [bad]))
+        assert not r["ok"], bad
+    # the verifier's own range and disjointness checks, independent of the
+    # schema (structure errors would stop verify before the gate check)
+    import transversal_gates as TG
+
+    HX, HZ = (np.array(m, dtype=np.int8) for m in _rows(SIX42))
+    for bad, needle in (
+        ({**good, "support_b": [2, 3, 4, 5]}, "in both support_a and support_b"),
+        ({**good, "support_a": [0, 1, 6]}, "below n=6"),
+        ({**good, "support_a": [0, 0, 1, 2]}, "distinct"),
+        ({**good, "support_a": [], "support_b": []}, "the identity"),
+        ({**good, "permutation": [0, 1, 2, 3, 4, 5]}, "does not take a permutation"),
+        (missing_b, "needs `support_a` and `support_b`"),
+    ):
+        errs, _, _ = TG._gate_errors(bad, 0, 6, 4, HX, HZ, None, None, TG._Reducer(HX), TG._Reducer(HZ))
+        assert any(needle in e for e in errs), (bad, errs)
+
+
+def test_full_partition_with_empty_b_equals_uniform_xs():
+    # A = every qubit, B empty is XS on every qubit: on the Steane code it
+    # has the S verdict and action (the X clause is |a| = 0 mod 4 and the
+    # Z checks have even weight)
+    r_s = qv.verify(with_gates(STEANE, STEANE_LOGICALS, [{"gate": "S", "logical_action": {"X0": ["X0", "Z0"]}}]))
+    r_x = qv.verify(with_gates(STEANE, STEANE_LOGICALS, [_signed_claim(range(7), [], {"X0": ["X0", "Z0"]})]))
+    assert r_s["ok"] and r_x["ok"], [c for c in r_x["checks"] if not c["ok"]]
+    assert r_s["computed"]["transversal_gates"][0]["action"] == r_x["computed"]["transversal_gates"][0]["action"]
+
+
+def test_site_shows_a_verified_signed_s_gate(tmp_path):
+    # the code page and the board chip name the new kind (the site's kind
+    # tables are indexed by gate type, so a missing entry would fail the build)
+    spec = importlib.util.spec_from_file_location("site_build_signed_s", os.path.join(ROOT, "site", "build.py"))
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    codes = tmp_path / "codes"
+    codes.mkdir()
+    doc = with_gates(SIX42, SIX42_LOGICALS, [_signed_claim([0, 1, 2], [3, 4, 5], _SIX42_SIGNED_ACTION)])
+    (codes / "6-4-2.json").write_text(json.dumps(doc))
+    build.ROOT = str(tmp_path)
+    [e] = build.load_entries()
+    # the site adds the derived block-to-block CX every CSS entry has
+    assert [g["gate"] for g in e["gates"]] == ["signed_s", "CX"] and e["gates"][0]["verified"]
+    page = "".join(build.detail_page(e))
+    assert "XS on 3 qubits, XS^dagger on 3 qubits" in page
+    assert "signed_s" in build.verified_gate_kinds(e)
+    assert "gate-signed_s" in build.verified_gate_search_terms(e)

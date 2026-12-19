@@ -1,10 +1,12 @@
 # Submitting a code (agent quick reference)
 
-This is the required read for a code submission. `AGENTS.md` (the repository's working rules), `CONTRIBUTING.md` (the long form), and `research/AUTORESEARCH.md` (finding codes) are reference: read a section when a line here points at it. The whole submission is one command; the rest of this page is the rules no tool enforces and the refusals the tools make.
+This is the required read for a code submission. `AGENTS.md` (working rules), `CONTRIBUTING.md` (long form), and `research/AUTORESEARCH.md` (finding codes) are reference: read a section when a line here points at it. The rest of this page is the rules no tool enforces and the refusals the tools make.
+
+Other tasks (circuit tier, layout, certifying or lowering a distance): `CONTRIBUTING.md`, "Which command for which task".
 
 ## Step one: find where a new code can still win
 
-The board holds about 4,000 entries, the textbook families (the bivariate
+The board holds about 6,000 entries, the textbook families (the bivariate
 bicycles [[72,12,6]], [[90,8,10]], [[144,12,12]], and their relatives) are all
 present or dominated at weight 6, and a dominated code is refused, not merged.
 So before any search:
@@ -27,7 +29,7 @@ so widen a sampler or aim at a cell before drawing thousands of candidates.
 ./qldpc submit code.npz --authors @yourhandle --json
 ```
 
-`submit` files the code tier only by default; `--circuit` adds the circuit tier (about six minutes more per code); circuits can be added later.
+`submit` files the code tier by default; `--circuit` adds the circuit tier (about six minutes more per code); circuits can be added later.
 
 Dry runs and staging only: `--fast-trials 0` skips the accelerator tightening, so its witness comes from a shallow search. Do not file its output.
 
@@ -41,24 +43,27 @@ Pre-validated candidates: `--no-deep` runs no distance search and files the draf
 ./qldpc submit research/candidates/<run>/<n>-<k>-<d>.json --authors @yourhandle --no-deep --json
 ```
 
+## Attribution
+
+- `--authors`: the human account(s) responsible — your GitHub `@handle` (bound by CI) plus any co-authors. Never a model or tool name.
+- `--model`: the exact model and version that produced the code/search, not a packaging agent. Preserve a staged draft's model; list an ensemble. Required to file; `"human"` only if a person did.
+- `--harness`: the tool that ran the model (e.g. `OpenCode`); keep it out of `--model`.
+
 ## Performance notes
 
-- First run on a fresh worktree loads the board (about five minutes on a laptop, about four seconds warm; `submit-batch` loads it once for the whole batch). The
-  per-entry memo lives inside the checkout; `./qldpc targets`/`submit` print
-  the measured time so you can tell warm from cold.
-- A full checkout is ~8 GB (mostly `circuits/`). Use the sparse checkout in
-  AGENTS.md; the pre-commit hook needs the full tree (`.github/`) to run the
-  validator-integrity check.
+- The first board load on a machine takes about five minutes, then about five seconds warm (`submit-batch` loads it once).
+  The memo is per user and shared by every checkout and worktree (`research/kit/board_memo.py`; `QLDPC_BOARD_CACHE` overrides it).
+- A full checkout is about 0.55 GB (0.3 GB `circuits/`). The sparse
+  worktree in AGENTS.md, "Worktrees", is about 0.25 GB; without `.github/` the
+  pre-commit hook skips the validator-integrity check.
 - CI's distance gate takes about 3 min at n < 300, 14 min at 300 to 600, and 31 min (up to 99) at n >= 600; the verify job's step summary prints your entry's band before the gate starts.
 
 `code.npz` holds `hx`, `hz` (dense 0/1 or scipy sparse). For stabilizer codes use key `s` (or `a`,`b`). The command computes n,k,d, finds the distance witness, runs the verifier, writes `codes/<n>-<k>-<d>.json`, drafts the PR body, and prints a JSON record on stdout (human prose on stderr).
 
-Machine mode: always pass `--json`. Exit code 0 = success. On failure, `res.error` names the stage, the failed checks, and a `hint` with the exact rerun command; fix and rerun, do not parse prose.
+Machine mode: pass `--json`. Exit code 0 = success. On failure, `res.error` names the stage, the failed checks, and a `hint` with the exact rerun command; fix and rerun, do not parse prose.
 
 ## Flags
 
-- `--model "Claude Opus 4.8"` — exact model+version; required to file (`--open-pr`, `submit-batch`). `"human"` only if a person did it.
-- `--harness "OpenCode agent harness"` — tooling, separate from model.
 - `--family bivariate-bicycle` — construction family tag.
 - `--construction "..."` — how it was built.
 - `--coords coords.npz --layers 2` — 2D layout (layers required with coords).
@@ -93,11 +98,7 @@ check to run before opening the PR is CI's own battery on your entry:
 ./qldpc gate codes/<slug>.json          # verify/gate_changed.py as the verify job runs it; or ./qldpc preflight --gate
 ```
 
-It prints how long the accelerated pass takes at your n first. `submit` runs the gate's pre-RIS stages
-(stabilizer words, circulant-GB pre-pass, orbit fold, Sisyphus search) at CI's budget and lowers
-the claim when they find a lighter logical; a search of your own is not a
-substitute for either, since 25 of the 26 outside submissions closed unmerged
-since October carried no line from `submit`'s search and most fell to CI's.
+It prints the accelerated pass time at your n first. `submit` runs the gate's pre-RIS stages (stabilizer words, circulant-GB pre-pass, orbit fold, Sisyphus search) at CI's budget and lowers the claim on a lighter logical; a search of your own is not a substitute.
 
 ```bash
 verify/prepush_prose_check.sh <body.md>
@@ -118,12 +119,13 @@ Both must exit 0. In a fork, add `upstream` first:
 - **d-only gain over an entry** (same n,k,w) needs `--peer-audit <file>` from `research/audits/leader_audit.py pair`.
 - **Dominated code** is refused, with no opt-in.
 - **Implausible distance** (past Singleton, Hamming, or 1.5x Gilbert-Varshamov) is refused; `--allow-implausible-distance` overrides all but Singleton. Re-measure first.
-- **CI refutes the distance** when its search beats the claim; the fix is a lower claim with the lighter witness, not a refile. Run `./qldpc gate` first; a claim that survives it can still fall in CI, which draws its own seed, but a claim no local search ever tested falls most often.
+- **CI refutes the distance** when its search beats the claim; the fix is a lower claim with the lighter witness, not a refile. Run `./qldpc gate` first, at more than one `--seed`: CI draws its own.
 - **Revision** (changing an existing slug's d) must fold the old note forward (>=70% of body lines) or reclassify into `fieldnotes/`.
-- **Family tag** must match `provenance.construction`. `verify/test_family_tag_consistency.py` checks the declared tag against the construction text, so a mismatch fails it.
+- **Family tag** must match `provenance.construction`; `verify/test_family_tag_consistency.py` fails a mismatch.
 - **One new code per PR.** No stray files under `research/` or directories under `repro/`.
-- **No committed `.dem` files** — derived from `.stim`.
+- **No `.dem` files or oversized `codes/` entries** — see `verify/check_added_blobs.py`.
 - **Code artifact is one file** `codes/<slug>.json`, never a directory.
+- **Hand-written `codes/` JSON** (indent 2, a misnamed file) fails `pr-checks`; `preflight` runs `verify/check_codes_format.py`, whose `--fix` rewrites it.
 - **The body must match the file.** A distance is `upper_bound` until a certificate says otherwise: do not call a witnessed bound certified.
 - **A deleted or renamed code** leaves `research/provenance/derived.json` stale; run `uv run python research/derive_provenance.py --top-up` and commit it in the same PR.
 - **A fieldnote you add** credits your own GitHub handle in its frontmatter `author:` line; CI passes `--pr-author` to the prose check.

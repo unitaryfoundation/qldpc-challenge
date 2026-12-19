@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[47,1,11]]",
  "code_type": "CSS",
  "n": 47,
@@ -102,53 +102,7 @@
    ],
    "date": "2026-12-12",
    "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
-  },
-  "logicals": {
-   "X": [
-    [0, 1, 2, 3, 5, 6, 7, 9, 10, 12, 13, 14, 18, 19, 20]
-   ],
-   "Z": [
-    [0, 1, 2, 3, 5, 6, 7, 9, 10, 12, 13, 14, 18, 19, 20]
-   ]
-  },
-  "gates": [
-   {
-    "gate": "H",
-    "name": "logical Hadamard",
-    "logical_action": {
-     "X0": [
-      "Z0"
-     ],
-     "Z0": [
-      "X0"
-     ]
-    }
-   },
-   {
-    "gate": "S",
-    "name": "logical phase",
-    "logical_action": {
-     "X0": [
-      "X0",
-      "Z0"
-     ]
-    }
-   },
-   {
-    "gate": "CX",
-    "name": "block-to-block logical CX",
-    "logical_action": {
-     "X0": [
-      "X0",
-      "X0'"
-     ],
-     "Z0'": [
-      "Z0",
-      "Z0'"
-     ]
-    }
-   }
-  ]
+  }
  },
  "locality": {
   "coordinates": [
@@ -209,5 +163,53 @@
    "date": "2026-11-17",
    "method": "fold_layout.anneal on a 5 x 5 integer grid, 2 per site, seed 5, 100000 iterations (research/local2d/layout_sweep.py)"
   }
+ },
+ "transversal_gates": {
+  "logicals": {
+   "X": [
+    [0, 1, 2, 3, 5, 6, 7, 9, 10, 12, 13, 14, 18, 19, 20]
+   ],
+   "Z": [
+    [0, 1, 2, 3, 5, 6, 7, 9, 10, 12, 13, 14, 18, 19, 20]
+   ]
+  },
+  "gates": [
+   {
+    "gate": "H",
+    "name": "logical Hadamard",
+    "logical_action": {
+     "X0": [
+      "Z0"
+     ],
+     "Z0": [
+      "X0"
+     ]
+    }
+   },
+   {
+    "gate": "S",
+    "name": "logical phase",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "Z0"
+     ]
+    }
+   },
+   {
+    "gate": "CX",
+    "name": "block-to-block logical CX",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "X0'"
+     ],
+     "Z0'": [
+      "Z0",
+      "Z0'"
+     ]
+    }
+   }
+  ]
  }
 }

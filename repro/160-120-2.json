@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "52c331263128ad2f9a1fc721da7543aad9eff66017e756062e5debe08862313c",
+  "environment": {
+    "extras": [
+      "research"
+    ]
+  },
+  "manifest_version": "1",
+  "notes": "Emitted by research/kit/submit.write_repro_manifest from the screening spec; the construction stage replays the recipe with research/kit/rebuild.py and compares fingerprints.",
+  "slug": "160-120-2",
+  "spec_context": {
+    "description": "[[160,120,2]] r=1 quasi-cyclic CSS s=4 over C_20 r=1 one-block-row quasi-cyclic construction as recorded in provenance.construction; no kit constructor replays this rule and the shipped check matrix is pinned directly in codes/160-120-2.json"
+  },
+  "stages": {
+    "certify": {
+      "reason": "above the certifier's demonstrated range",
+      "status": "not_applicable"
+    },
+    "circuits": {
+      "reason": "the entry has no circuit block",
+      "status": "not_applicable"
+    },
+    "construction": {
+      "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+      "status": "not_reproducible"
+    },
+    "ler": {
+      "reason": "the entry has no measured rate",
+      "status": "not_applicable"
+    },
+    "verify": {
+      "status": "applicable"
+    }
+  }
+}

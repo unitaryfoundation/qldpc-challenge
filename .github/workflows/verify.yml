@@ -3,6 +3,7 @@ name: verify
 permissions:
   contents: read
   pull-requests: read   # check_pr_duplicates.py lists the open PRs (issue #4107)
+  actions: read         # the verdict skip asks the Actions API about the run it names
 
 env:
   PYTHONUNBUFFERED: "1"   # a killed step still leaves its log
@@ -12,7 +13,7 @@ env:
   # and verify/test_data_surface.py pins the two together. A pull request
   # whose every changed file is under one of these is data-only: the
   # `self-tests` job skips the suite for it and `verify` runs the two
-  # narrower steps described in `detect changed code submissions`.
+  # narrower steps described in verify/ci_detect_changes.sh.
   # Workflow-level because both jobs make that diff (issue #7801).
   DATA_SURFACE: codes circuits notes fieldnotes repro certs
   # The files whose change can alter a measured circuit.ler rate: the
@@ -27,12 +28,12 @@ env:
   LER_STACK: verify/verify_all.py verify/ler_verify.py verify/ler_tools.py verify/circuit_tools.py verify/gf2.py verify/gf2_fast.cpp verify/setup_gf2_fast.py decode pyproject.toml uv.lock Makefile
   # The validator closure: everything verify/check_validator_integrity.py
   # pins (verify/, the schemas, the decoder pin, the dependency pins, the
-  # accelerator's Makefile, and the workflows), as pathspecs. A pull
+  # accelerator's Makefile, the workflows, and the git hooks), as pathspecs. A pull
   # request that changes any of it has the whole board re-verified under
   # its verifier by the compat-sweep job below, in parallel shards, and
   # not inline in `verify` (issue #7252). verify/test_verify_all.py pins
   # the list to cover every CIRCUIT_STACK file and every manifest entry.
-  CLOSURE: verify schema decode pyproject.toml uv.lock Makefile .github/workflows site/build.py cli/diagnose_pr_failure.py research/arxiv_watch.py research/literature/watch_report.py research/certs/certification_queue.py research/certs/trivial_bound.py research/certs/certify_sweep.py research/certs/qedist_certify.py research/certs/qedist_stabilizer_certify.py research/certs/routed_certify.py research/certs/tropidist_certify.py research/audits/erasure_board.py research/audits/recapture.py research/local2d/layout_sweep.py research/local2d/fold_layout.py research/local2d/hinge_anneal.py research/local2d/torus_grid.py research/local2d/tri_hinge_anneal.py research/derive_provenance.py research/kit/erasure.py research/kit/qedist.py
+  CLOSURE: verify schema decode pyproject.toml uv.lock Makefile .github/workflows .githooks site/build.py site/site_assets.py site/site_board.py site/site_charts.py site/site_detail.py site/site_pages.py site/site_refs.py site/site_render.py site/site_rules.py cli/diagnose_pr_failure.py research/arxiv_watch.py research/literature/watch_report.py research/certs/certification_queue.py research/certs/trivial_bound.py research/certs/certify_sweep.py research/certs/qedist_certify.py research/certs/qedist_stabilizer_certify.py research/certs/routed_certify.py research/certs/tropidist_certify.py research/audits/erasure_board.py research/audits/recapture.py research/local2d/layout_sweep.py research/local2d/fold_layout.py research/local2d/hinge_anneal.py research/local2d/torus_grid.py research/local2d/tri_hinge_anneal.py research/derive_provenance.py research/kit/erasure.py research/kit/qedist.py
 
 on:
   pull_request:
@@ -228,10 +229,14 @@ jobs:
         if: github.event_name != 'pull_request'
         working-directory: submitted
         run: git worktree add --detach ../trusted HEAD
+      # No uv cache in this job: it restores from the pull request's own
+      # cache scope, which the PR's code can write, and uv trusts unpacked
+      # wheels on a hit, so the trusted gate's numpy, numba and stim would be
+      # whatever the entry held. A cold install of the locked environment
+      # takes about 15 s.
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
         with:
-          enable-cache: true
-          cache-dependency-glob: "**/uv.lock"
+          enable-cache: false
       # The early exit (issue #2615). The gate and verify_all read the
       # submitted tree's codes/, circuits/, schema/ and decode/ and the trusted
       # tree's verifier stack; a digest over exactly those tree objects names
@@ -268,8 +273,53 @@ jobs:
         with:
           path: passed-verdict
           key: verify-passed-${{ github.event.pull_request.number }}-${{ steps.digest.outputs.digest }}
-      - name: say what is being skipped
+      # The restored marker is only a hint: a pull request's own cache scope
+      # can be written by its code (a push that edits this workflow can save
+      # any key), and the digest of a later push can be computed in advance.
+      # The skip is taken only when GitHub, not the marker, says the run the
+      # marker names is a successful pull_request run of this workflow in this
+      # repository at this PR's current head commit, so it ran this same
+      # workflow on these same bytes, and the base branch has not touched the
+      # trusted files since that run started.
+      - name: check the passing verdict against the run it names
         if: github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit == 'true'
+        id: passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          THIS_RUN: ${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          reject() { echo "restored verdict not used: $1" | tee -a "$GITHUB_STEP_SUMMARY"; echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          run_id=$(python3 -c 'import json,re,sys; v=str(json.load(open("passed-verdict/marker.json")).get("run_id","")); print(v if re.fullmatch(r"[0-9]{1,20}", v) else "")' 2>/dev/null) || run_id=""
+          [ -n "$run_id" ] || reject "the marker names no run"
+          [ "$run_id" != "$THIS_RUN" ] || reject "the marker names this run"
+          gh api "repos/$REPO/actions/runs/$run_id" > run.json 2>/dev/null || reject "run $run_id not found"
+          started=$(python3 - <<'EOF'
+          import json, os, sys
+          r = json.load(open("run.json"))
+          want = {
+              "path": ".github/workflows/verify.yml",
+              "event": "pull_request",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": os.environ["HEAD_SHA"],
+          }
+          bad = [k for k, v in want.items() if str(r.get(k, "")).split("@")[0] != v]
+          if (r.get("repository") or {}).get("full_name") != os.environ["REPO"]:
+              bad.append("repository")
+          if bad:
+              sys.exit("mismatch: " + ", ".join(bad))
+          print(r.get("run_started_at") or r.get("created_at"))
+          EOF
+          ) || reject "run $run_id is not a successful run of this workflow at this head commit"
+          last=$(git -C trusted log -1 --format=%cI -- verify schema decode pyproject.toml uv.lock Makefile)
+          python3 -c 'import sys,datetime as d; f=lambda t: d.datetime.fromisoformat(t.replace("Z","+00:00")); sys.exit(0 if f(sys.argv[1]) < f(sys.argv[2]) else 1)' "$last" "$started" \
+            || reject "the base branch changed the trusted files after run $run_id started"
+          echo "skip=true" >> "$GITHUB_OUTPUT"
+      - name: say what is being skipped
+        if: github.event_name == 'pull_request' && steps.passed.outputs.skip == 'true'
         run: |
           echo "nothing the gate reads changed since a run that passed on these bytes; skipping verify_all and the gate (issue #2615)" | tee -a "$GITHUB_STEP_SUMMARY"
           cat passed-verdict/marker.json | tee -a "$GITHUB_STEP_SUMMARY"
@@ -278,160 +328,11 @@ jobs:
         if: github.event_name == 'pull_request'
         id: changes
         working-directory: submitted
-        run: |
-          base=origin/${{ github.base_ref }}
-          # circuits/<slug>/ is part of an entry's claim surface (PR #1012): the
-          # authorship check and the gate map it back to codes/<slug>.json, so a
-          # circuits-only PR must take the same trusted path as a codes PR.
-          #
-          # D is in the filter (issue #2638). Removing an entry is a change to
-          # the board, and leaving deletions out meant a PR that tightened a
-          # rule in verify/ and deleted the entries the new rule would reject
-          # read as a non-code PR: the scope check below never ran, and
-          # verify_all ran from the PR's own tree rather than the trusted one.
-          if git diff --quiet --diff-filter=AMD "$base"...HEAD -- codes circuits; then
-            codes_changed=false
-          else
-            codes_changed=true
-          fi
-          # A PR whose every changed file lives in the submission surface
-          # (DATA_SURFACE in the workflow env) cannot have touched the stack
-          # the self-tests exercise: it changed no test, no module a test
-          # imports, no workflow and no pin. So the `self-tests` job skips the
-          # suite for it (it makes this same diff for itself), and two
-          # narrower steps run here in its place: the tests marked `board`,
-          # which read the committed data as a whole, and the tests that name
-          # an entry it changed (issue #2940), computed below. Anything else
-          # changed -> the whole suite runs, in the `self-tests` shards.
-          #
-          # The rule used to list codes/, circuits/, notes/ and fieldnotes/
-          # and to require a codes/ or circuits/ change, which was two entries
-          # short of what the scope check lets a submission carry. So a PR
-          # that added a certificate, beside its entry or alone, ran every
-          # self-test: about an hour of CI per PR, for a suite in which a
-          # few tests open anything under certs/. The certificate checker is
-          # not among the things skipped. It is its own step below and runs
-          # on every event.
-          #
-          # A diff that cannot be computed exits non-zero, which the first
-          # test reads as a data change and the second as a change outside
-          # the data, so the suite runs (fail closed). $DATA_SURFACE and
-          # $outside are unquoted so that they split into one pathspec per
-          # entry.
-          outside=""
-          for d in $DATA_SURFACE; do outside="$outside :(exclude)$d"; done
-          if ! git diff --quiet "$base"...HEAD -- $DATA_SURFACE && git diff --quiet "$base"...HEAD -- $outside; then
-            data_only=true
-          else
-            data_only=false
-          fi
-          # Skipping the suite for such a PR is right about the stack, but a
-          # self-test can name an entry by slug, and issue #2940 is what that
-          # cost: #2901 tightened codes/646-162-26.json while
-          # research/test_annihilator.py still asserted the old side value,
-          # and because every changed file was under codes/ the step that
-          # would have caught it never ran -- the breakage landed on main and
-          # surfaced only with the next PR that touched a test. The slug is
-          # right there in the test source, so ask the suite which files
-          # mention an entry this PR changed and run exactly those: a grep
-          # over four directories, no board load, and it would have caught
-          # #2901 on #2901 itself. Only the slugs come from the PR's diff;
-          # the files it can name are this tree's own tests, filtered to
-          # that shape below before anything reaches pytest.
-          #
-          # A certificate and a repro manifest are named for their entry too
-          # (certs/<slug>.json, certs/heuristic/<slug>.json, repro/<slug>.json),
-          # and a test can pin what one of them says, so their slugs are read
-          # the same way.
-          #
-          # The shape filter used to admit only a test directly under one of
-          # the four directories. research/ has since grown subdirectories
-          # (audits/, certs/, cost/, local2d/, provenance/) that hold 17 test
-          # files, most of which name entries, and every one of them was
-          # dropped here without a word. A path may now pass through
-          # directories on the way to its test_*.py.
-          #
-          # A test can also pin an entry without naming it. The validation
-          # gate (verify/validation_gate.py) keeps a golden verdict for each
-          # of its published reproductions under $GATE_GOLDENS, named for the
-          # entry, and verify/test_validation_gate.py fails when
-          # codes/<slug>.json no longer reproduces it. The
-          # slugs are in the gate module and in the fixture names, never in
-          # the test's source, so the grep cannot see them: #5929 changed the
-          # circuit tier of codes/160-36-6.json, passed here, and the gate
-          # test then failed on every pull request that ran the suite until
-          # #6241 re-recorded the golden. A changed entry that has a golden
-          # therefore selects the gate's test file as well.
-          slug_tests=""
-          slugs=$(git diff --name-status --diff-filter=AMDRT "$base"...HEAD -- codes circuits certs repro \
-                    | cut -f2- | tr '\t' '\n' \
-                    | sed -n -e 's|^codes/\(.*\)\.json$|\1|p' \
-                             -e 's|^circuits/\([^/]*\)/.*|\1|p' \
-                             -e 's|^certs/\(.*/\)\{0,1\}\([^/]*\)\.json$|\2|p' \
-                             -e 's|^repro/\([^/]*\)\.json$|\1|p' | sort -u)
-          for slug in $slugs; do
-            # Both spellings of one entry: the slug the file is named for,
-            # and the [[n,k,d]] form a test may cite instead. -F keeps a
-            # slug that looks like a pattern (and one that starts with a
-            # dash) from meaning anything to grep. -w asks for the whole
-            # slug: without it 84-12-8 was found inside "codes/684-12-81.json"
-            # and a circuit update for the one ran a test that names only
-            # the other (issue #9354). A letter, digit or underscore on
-            # either side is what -w refuses, so 84-12-8 is still found
-            # inside 84-12-8-b, which errs toward running a test.
-            slug_tests="$slug_tests $(grep -rlFw --include='test_*.py' \
-                          -e "$slug" -e "${slug//-/,}" \
-                          research verify site cli || true)"
-            if [ -f "$GATE_GOLDENS/$slug.json" ]; then
-              slug_tests="$slug_tests verify/test_validation_gate.py"
-            fi
-          done
-          slug_tests=$(printf '%s\n' $slug_tests \
-                         | grep -E '^(research|verify|site|cli)/([A-Za-z0-9_]+/)*test_[A-Za-z0-9_.]+\.py$' \
-                         | sort -u | tr '\n' ' ' | sed 's/ *$//' || true)
-          if [ -n "$slug_tests" ]; then
-            echo "self-tests naming an entry this PR changed: $slug_tests" | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-          # A circuit.ler claim nothing in the PR touched can only go stale
-          # through the stack that measures it: the measured-rate tier, the
-          # decoder, the pinned dependencies (a stim bump in uv.lock) or the
-          # accelerator build, which is the LER_STACK list in this job's env.
-          # A PR that leaves all of those alone gets the --ler-base run; a PR
-          # that touches any of them re-measures a sample of the claims
-          # before it merges, and the weekly runs re-measure them all (the
-          # sweep that passes --ler-sample below has the argument). Everything else
-          # under verify/ (the structural verifier, the circuit tier, the
-          # gate, the policy checkers, tests, fixtures, the integrity
-          # manifest) runs on every entry in the --ler-base pass as well and
-          # cannot change a measured rate, so it is left out. The list used
-          # to be all of verify/ minus tests, checkers, and fixtures: a
-          # prose-checker edit scheduled the full re-measure on PR #3418, and
-          # once those were excluded a schema-check edit did on #4653 and
-          # #4682, which with about an hour of self-tests runs past this
-          # job's 130-minute timeout. A diff that cannot be computed exits
-          # non-zero and so counts as changed (fail closed). $LER_STACK is
-          # unquoted so that it splits into one pathspec per entry.
-          if git diff --quiet "$base"...HEAD -- $LER_STACK; then
-            ler_stack_changed=false
-          else
-            ler_stack_changed=true
-          fi
-          # A pull request that changes the validator closure ($CLOSURE in
-          # the workflow env) has the whole board re-verified under its
-          # verifier by the compat-sweep job, which makes the same diff for
-          # itself; here the answer only keeps the inline sweep below from
-          # paying that pass a second time (issue #5578, change E). A diff
-          # that cannot be computed counts as a change (fail closed).
-          if git diff --quiet "$base"...HEAD -- $CLOSURE; then
-            closure_changed=false
-          else
-            closure_changed=true
-          fi
-          echo "codes_changed=$codes_changed" >> "$GITHUB_OUTPUT"
-          echo "data_only=$data_only" >> "$GITHUB_OUTPUT"
-          echo "slug_tests=$slug_tests" >> "$GITHUB_OUTPUT"
-          echo "ler_stack_changed=$ler_stack_changed" >> "$GITHUB_OUTPUT"
-          echo "closure_changed=$closure_changed" >> "$GITHUB_OUTPUT"
+        # The script (verify/ci_detect_changes.sh, issue #9074) says what each
+        # output means and why it fails closed. It runs from the submitted tree,
+        # as the inline script it replaced did: both are the PR's own copy of a
+        # pinned file, and the scope check refuses a submission that edits it.
+        run: bash verify/ci_detect_changes.sh "origin/${{ github.base_ref }}"
       - name: detect what the merge changed (push to main)
         if: github.event_name == 'push'
         id: merge
@@ -525,15 +426,13 @@ jobs:
       # run unchanged without it, so a failed build only costs the extra depth.
       # For code PRs the gate runs from the trusted tree, so the extension is
       # compiled from BASE-BRANCH source -- a PR cannot alter the C++ it is gated by.
-      - name: cache optional refutation accelerator (trusted tree)
-        if: github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true'
-        id: accel_trusted
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: trusted/verify/gf2_fast*.so
-          key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('trusted/.python-version', 'trusted/verify/gf2_fast.cpp', 'trusted/verify/setup_gf2_fast.py', 'trusted/Makefile') }}
+      # It is compiled on every run and never restored from the Actions cache:
+      # a PR's later runs restore its own cache scope first, and code a PR
+      # runs earlier in a job (the submitted tree's scripts and tests) can
+      # write entries there, so a cached extension could be one the PR built.
+      # The build takes seconds; the extension is native code the gate imports.
       - name: build optional refutation accelerator (trusted tree)
-        if: github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true' && steps.accel_trusted.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.passed.outputs.skip != 'true'
         working-directory: trusted
         continue-on-error: true
         run: make fast
@@ -564,12 +463,11 @@ jobs:
         # (issue #9354). The cache key hashes those sources and has no
         # restore-keys, so a hit is the build of exactly what is checked out.
         run: touch verify/gf2_fast*.so
-      - name: cache Sisyphus Numba kernels (proposer-only; witnesses are re-validated by pinned Python)
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.cache/numba
-          key: numba-sisyphus-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('trusted/.python-version', 'trusted/uv.lock') }}
+      # Sisyphus's Numba kernels are compiled in this job and not restored
+      # from the Actions cache. Numba's cache index is pickled, so loading a
+      # cache runs code, and a PR's later runs restore its own cache scope,
+      # which code the PR runs earlier in a job can write. Compiling costs
+      # about 13 s per process.
       - name: reconcile derived provenance table (top-up, issue #4023)
         # research/provenance/derived.json lags the board between weekly
         # top-ups, and a code PR is never asked to update it. Reconcile it
@@ -623,37 +521,11 @@ jobs:
       # accelerated pass runs to 8,000,000 trials or a 90-minute cap,
       # whichever first, so the cap is what binds at large n.
       - name: expected gate budget by n
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.passed.outputs.skip != 'true'
         working-directory: submitted
-        run: |
-          python3 - "${{ github.event.pull_request.base.sha }}" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
-          import json, subprocess, sys
-          base = sys.argv[1]
-          out = subprocess.run(["git", "diff", "--name-only", "--diff-filter=AM", f"{base}...HEAD", "--", "codes/*.json"],
-                               capture_output=True, text=True, check=False).stdout.split()
-          rows = []
-          for path in out:
-              try:
-                  with open(path, encoding="utf-8") as f:
-                      n = int(json.load(f)["n"])
-              except (OSError, ValueError, KeyError, TypeError):
-                  continue
-              band = ("about 3 min (n < 300)" if n < 300 else "about 14 min (300 <= n < 600)" if n < 600
-                      else "about 31 min, up to the 90-minute cap of the accelerated pass (n >= 600)")
-              rows.append(f"| `{path}` | {n} | {band} |")
-          if rows:
-              print("### Expected gate budget (issue #7802)")
-              print("")
-              print("| entry | n | measured band over the 100 PRs before 2026-11-30 |")
-              print("|---|---:|---|")
-              print("\n".join(rows))
-              print("")
-              print("The gate's own progress lines below say how far the accelerated pass is; a run past its band is slow, not stuck, until the job's 130-minute cap (issue #7799).")
-          else:
-              print("expected gate budget: no changed code entries to estimate")
-          PY
+        run: python3 verify/ci_gate_budget.py "${{ github.event.pull_request.base.sha }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: verify all submissions (trusted verifier for code changes)
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.passed.outputs.skip != 'true'
         working-directory: trusted
         # --ler-base: the sampled LER replica (~4 min/entry on the runner) runs only
         # for entries this PR changed; unchanged claims are re-measured by the
@@ -705,7 +577,7 @@ jobs:
         run: |
           uv run --frozen --extra research python verify/verify_all.py --root ../submitted --ler-base "$BASE_REF" --circuit-base "$BASE_REF" --board-base "$BASE_REF" --jobs 0 --circuit-jobs 0
       - name: verify all submissions (LER stack unchanged)
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed != 'true' && steps.changes.outputs.ler_stack_changed != 'true' && steps.changes.outputs.closure_changed != 'true' && steps.verdict.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed != 'true' && steps.changes.outputs.ler_stack_changed != 'true' && steps.changes.outputs.closure_changed != 'true' && steps.passed.outputs.skip != 'true'
         working-directory: submitted
         # A non-code PR that leaves verify/, decode/ and the pinned dependencies
         # alone cannot have changed what any existing ler claim measures, so it
@@ -895,7 +767,7 @@ jobs:
       # one's record at all. GitHub scopes caches to the PR's own ref, so the
       # prefix cannot reach another PR's entries.
       - name: restore completed searches
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.passed.outputs.skip != 'true'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: search-cache
@@ -905,7 +777,7 @@ jobs:
       # The gate's dedup and frontier checks read the base board's identity
       # keys and classes, not full reports (qldpc_verify.board_for_comparison).
       - name: distance refutation gate (trusted verifier for code changes)
-        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.passed.outputs.skip != 'true'
         working-directory: trusted
         run: uv run --frozen --extra research python verify/gate_changed.py --code-root ../submitted origin/${{ github.base_ref || 'main' }} --receipt-dir ../receipts --search-cache ../search-cache --pr-number "${{ github.event.pull_request.number }}" --pr-author "${{ github.event.pull_request.user.login }}" --base-sha "${{ github.event.pull_request.base.sha }}" --head-sha "${{ github.event.pull_request.head.sha }}"
       # Saved on failure as well as success, which is the case this exists
@@ -914,7 +786,7 @@ jobs:
       # restore/save rather than actions/cache for exactly that reason, and
       # keyed per run and attempt because cache entries are immutable.
       - name: save completed searches
-        if: always() && github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.verdict.outputs.cache-hit != 'true'
+        if: always() && github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true' && steps.passed.outputs.skip != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: search-cache
@@ -936,7 +808,7 @@ jobs:
       # Only a run in which every step above succeeded records a verdict, and
       # the record carries the receipts so a skipping run can re-upload them.
       - name: record the passing verdict on these bytes
-        if: success() && github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true'
+        if: success() && github.event_name == 'pull_request' && steps.passed.outputs.skip != 'true'
         run: |
           mkdir -p passed-verdict
           [ -d receipts ] && cp -r receipts passed-verdict/receipts || true
@@ -944,7 +816,7 @@ jobs:
             "${{ steps.digest.outputs.digest }}" "${{ github.run_id }}" "${{ github.run_attempt }}" \
             "${{ github.event.pull_request.head.sha }}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > passed-verdict/marker.json
       - name: save the passing verdict
-        if: success() && github.event_name == 'pull_request' && steps.verdict.outputs.cache-hit != 'true'
+        if: success() && github.event_name == 'pull_request' && steps.passed.outputs.skip != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: passed-verdict
@@ -1022,15 +894,15 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         # The checkout is blobless, so a blob is fetched from GitHub the first
-        # time something reads it. research/audits/test_frontier_history.py and
-        # verify/test_cli_targets.py replay codes/ history; other shards never
-        # touch historical blobs, so skip the 39 MB backfill on those shards.
+        # time something reads it. The files in run_tests.py's HISTORY_READERS
+        # read codes/ history; other shards never touch historical blobs, so
+        # skip the 39 MB backfill on those shards.
         run: |
           need=$(python3 - "$SHARD" "$SHARDS" <<'PY'
           import sys, run_tests
           idx, count = int(sys.argv[1]), int(sys.argv[2])
           paths, _ = run_tests.shard_plan(count)[idx]
-          print("1" if any(p.endswith(("test_frontier_history.py", "test_cli_targets.py")) for p in paths) else "0")
+          print("1" if any(p in run_tests.HISTORY_READERS for p in paths) else "0")
           PY
           )
           if [ "$need" = "1" ]; then

@@ -3,10 +3,22 @@
 You bring `H_X` and `H_Z`; one command turns them into a verified, PR-ready
 submission.
 
+## Which command for which task
+
+| Task | Command | Read |
+|---|---|---|
+| New code | `./qldpc submit code.npz --authors @you --json` | `SUBMIT.md`, "Happy path" |
+| Batch of candidates | `./qldpc submit-batch <files...> --authors @you --open-pr --json` | `SUBMIT.md`, "Bulk submission" |
+| Gain over an entry on d alone | `uv run python research/audits/leader_audit.py pair <candidate>.json --json-out <file>`, then `./qldpc submit ... --peer-audit <file>` | `research/audits/README.md`, "The pair audit: a win that is only a win on d" |
+| Circuit tier for an entry that has none | `uv run python research/circuit_backfill.py <slug> --by @you` | `research/circuit_backfill.py` docstring; a better schedule for an entry that has one: `CONTRIBUTING.md`, "Raising a circuit fault distance already on the board" |
+| First layout for an existing entry | add a `locality` block credited in `locality.contributed_by`, then `./qldpc gate codes/<slug>.json` | `schema/SCHEMA.md`, `locality`; `TRACKS.md`, how the class is derived |
+| Certify an entry's distance | `uv run python research/certs/routed_certify.py codes/<slug>.json --qedist <dir> --json` | `research/certs/README.md`, "The QEDist backend"; `CONTRIBUTING.md`, "What exact certification currently costs, and where it stops" |
+| Lower an entry's distance | rename the entry, lower the side, store the witness | `CONTRIBUTING.md`, "Correcting a distance already on the board"; `research/audits/README.md`, "Filing a distance revision" |
+
 ## Clone options
 
-The working tree is large (mostly `circuits/`, ~8 GB). Use a partial clone to
-avoid downloading everything:
+The working tree is about 0.55 GB, about 0.3 GB of it `circuits/`. A partial
+clone avoids downloading every blob up front:
 
 ```bash
 # Partial clone: blobs fetched on demand (recommended)
@@ -28,10 +40,12 @@ Or run `./scripts/clone-sparse.sh [--no-circuits]`.
 
 (or, without the launcher shim: `uv run python cli/qldpc.py submit ...`)
 
-The `@` in `@yourhandle` is required: it is what binds the submission to
-your GitHub account and prevents another account from editing the entry as its
-author. Plain names are still valid for co-authors without GitHub accounts,
-provided at least one author is an `@handle`. To intentionally submit with no
+`--authors` names the human account(s) responsible, never a model or harness:
+your GitHub `@handle` (the account opening the PR, which CI binds) plus any
+plain-name co-authors. The `@` is required for handles and binds the submission
+to your GitHub account; it prevents another account from editing the entry as
+its author. When `--authors` is omitted, the CLI uses your authenticated
+GitHub login (`gh api user`) or `QLDPC_AUTHOR`. To intentionally submit with no
 GitHub handle, pass `--anonymous`; the CLI warns that the resulting entry will
 not be bound to an account.
 
@@ -63,17 +77,21 @@ failed before anything leaves your machine.
 
 Useful flags:
 
-- `--model "Claude Opus 4.8"` what produced the code, named to a specific
-  version, not a bare vendor name (self-reported, shown on the board as a claim,
-  not verified; if you name a model the verifier requires a version). If you do
-  not know the exact model/version that produced the code, omit `--model`
-  entirely; do not write `"human"` as a placeholder -- `"human"` is a claim that
-  a person, not a model, authored the code, and misusing it corrupts the
-  board's model attribution;
+- `--model "Claude Opus 4.8"` the exact model and **version** that produced the
+  code/search (self-reported, shown on the board as a claim, not verified; the
+  verifier requires a version). It is **required to file** (`--open-pr`,
+  `submit-batch`, and every staged candidate): the merge gate refuses an empty
+  `provenance.model`. Preserve a staged draft's `provenance.model` — a promoter
+  must not replace the model that found the code with its own; `submit` inherits
+  the draft's model by default. Recognised spelling aliases are canonicalized
+  (`verify/attribution.py` notifies you on stderr). Do not use `"none"`,
+  `"unspecified"`, or `"human"` as placeholders: `"human"` is a claim that a
+  person, not a model, produced the code, and misusing it corrupts the board's
+  model attribution;
 - `--harness "OpenCode agent harness"` (optional) the agent harness or tooling
   that ran the model, recorded separately in `provenance.harness` so model
-  attribution stays clean. Omit it when no harness was involved or when the
-  harness is already named inside `--model`;
+  attribution stays clean. Omit it when no harness was involved; a known
+  suffix in `--model` such as `(Claude Code)` is moved here automatically;
 - `--construction "..."` how it was built (polynomials, group, search);
 - `--family bivariate-bicycle` the construction family, a filterable tag from a
   fixed vocabulary (`verify/family_rules.py`, listed in TRACKS.md); it is never
@@ -128,8 +146,11 @@ Useful flags:
   at or above 1,000,000 (the floor `research/kit/promote.py` reuses a witness
   at; `--min-fast-trials` lowers it knowingly). A draft that records no
   survival depth is refused rather than filed thin. The verifier's own
-  refutation still runs, and the PR body says the claim rests on the draft's
-  ladder. `submit-batch` takes the same two flags;
+  refutation still runs, unless `research/kit/coordination.py gate` left a
+  verdict beside the draft for the same content under the same verifier pin
+  (issue #9071; `promote.py` reuses it the same way, and CI always runs the
+  full gate). The PR body says the claim rests on the draft's ladder.
+  `submit-batch` takes the same two flags;
 - `--anonymous` explicitly proceed without an `@handle` (the submission will
   not be bound to a GitHub account);
 - `--dry-run` build and verify without writing.
@@ -520,15 +541,25 @@ python research/gate_backfill.py <slug> --by @yourhandle
 python research/gate_backfill.py <slug> --by @yourhandle --dry-run
 ```
 
+The helper keeps the entry small. A new logical basis is put in canonical
+form for its Gram matrix, so the H and S actions take O(k) entries rather than
+a dense k x k table. If an explicit claim would still grow the entry by more
+than 64 KiB (the basis alone is k supports of weight up to n), the helper
+writes basis-free claims (`logical_action` and `logicals` omitted; see
+`schema/SCHEMA.md`) when the schema accepts them, and otherwise refuses with
+status `too_large` and writes nothing. `--basis-free` asks for that form
+directly. Run it on the largest entry of a batch first and read the diff.
+
 It preserves existing `circuit.logicals` / `circuit.gates` claims and appends a
 credit line naming `--by` to `provenance.notes` without touching
 `circuit.contributed_by` (that field credits the schedule artifacts). For an
 entry without a circuit tier, the same `logicals` and `gates` fields live in
-the top-level `transversal_gates` block (schema 0.8). A non-author contributing
-gate claims is bound through the appended `provenance.notes`, which must name
-the PR author: keep existing claims, the logical basis,
-`circuit.contributed_by`, and all other fields unchanged (see
-`verify/check_authorship.py`).
+the top-level `transversal_gates` block (schema 0.8); the helper writes that
+block and bumps `schema_version` to 0.8, while circuitful entries keep the
+legacy in-circuit form. A non-author contributing gate claims is bound through
+the appended `provenance.notes`, which must name the PR author: keep existing
+claims, the logical basis, `circuit.contributed_by`, and all other fields
+unchanged (see `verify/check_authorship.py`).
 
 ## Recording a comparison against the surface code
 
@@ -658,9 +689,9 @@ codes. Goal: find a CSS qLDPC code that advances a frontier, and submit it.
    setting they never run.
 
    If you work in a git worktree, make it sparse. A full checkout is about
-   8 GB, 7.6 GB of it circuits/, and a cone-mode sparse worktree holding
-   codes, notes, fieldnotes, repro, certs, research, verify, schema, cli,
-   site, receipts, decode, and .agents is about 225 MB; add circuits/<slug>
+   0.55 GB, about 0.3 GB of it circuits/, and a cone-mode sparse worktree
+   holding codes, notes, fieldnotes, repro, certs, research, verify, schema,
+   cli, site, receipts, decode, and .agents is about 0.25 GB; add circuits/<slug>
    only for a circuit-tier PR. The recipe, and the cleanup rule (remove the
    worktree once the branch is pushed), are in AGENTS.md under "Worktrees"
    (issue #6515). Keep codes/ in the set: verify/check_certs.py binds
@@ -767,6 +798,27 @@ literals from `codes/<slug>.json` so a new development starts bound, and
 board's for a bivariate-bicycle entry (`research/formal/README.md`, issue
 #7254).
 
+`level: formal` is deprecated, and no new formal certificate should be
+filed. Its replay recipe is a shell command CI runs against a third-party
+repository, so a certs/ PR would decide what code runs on the project's
+runners. The existing formal certificates stay valid until they are
+re-certified in-house, after which the level, `verify/formal_repos.py` and
+the formal replay workflow are removed (issue #2996). Admission to
+`verify/formal_repos.py` is no longer the route for a new proof.
+
+A formal proof is now an optional, never-executed reference. Certify the
+distance with a check the challenge runs itself (`solver` or `proof_log`),
+then attach the proof as a top-level `formal_reference` on that
+certificate in an ordinary certs/ pull request (Tier 0): the github.com
+`repo`, the full lower-case `commit`, the `theorem`, the `checker` and its
+version, and optionally the `axioms` the author reports, an informational
+`build` and a `note` (`schema/SCHEMA.md`, "Distance certificates: an
+external formal proof"). CI never clones the repository or runs the build,
+and the reference never counts as evidence: `d_exact`, `d_lower`, the level
+and the ranking ignore it, and an exact certificate that carries one must
+still close every side itself. The code page lists it as "Formal proof
+(external, not checked by the challenge)".
+
 ## Reproducing an entry
 
 Every board entry is self-verifying: anyone can run the trusted gate against `codes/<slug>.json` and re-check its structure, `k`, witnesses, layout and distance upper bound. `qldpc reproduce` re-runs the whole evidence chain instead of that one stage, and writes down what happened.
@@ -830,8 +882,8 @@ overrides the location and an empty value turns the memo off; CI never uses
 it unless the job names a directory of its own.
 
 
-- Pre-submission: `./qldpc preflight` runs the scope, ruff, family-tag,
-  board-marked, and prose checks in one command. `scripts/prepush_check.sh`
+- Pre-submission: `./qldpc preflight` runs the scope, codes-format, ruff,
+  family-tag, board-marked, and prose checks in one command. `scripts/prepush_check.sh`
   does the same inside a clean worktree of HEAD.
 - Lint before pushing: `uv run ruff check .` and `uv run ruff format --check .`
   use the repository's pinned configuration (see `[tool.ruff]` in

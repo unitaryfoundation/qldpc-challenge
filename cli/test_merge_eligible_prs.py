@@ -6,6 +6,7 @@ PRs claiming the same code record, the head-SHA pin on the merge command, and
 that comments are only ever posted in --merge mode.
 """
 
+import json
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -88,6 +89,14 @@ def test_metadata_requires_model_and_declared_authors():
 def test_metadata_accepts_a_nonempty_model_ensemble():
     assert merge_eligible_prs.metadata_error(_code_document(model=["Claude Opus 5", "GPT-5.6 Luna"])) is None
     assert merge_eligible_prs.metadata_error(_code_document(model=[])) == ("missing or empty provenance.model")
+
+
+def test_metadata_rejects_noncanonical_model_and_model_in_authors():
+    assert "not canonical" in merge_eligible_prs.metadata_error(_code_document(model="Mimo-V2.6-Flash"))
+    assert "provenance.authors" in merge_eligible_prs.metadata_error(
+        _code_document(authors=["@submitter", "Claude Opus 5"])
+    )
+    assert merge_eligible_prs.metadata_error(_code_document(model="human")) is None
 
 
 def test_claim_paths_tracks_both_sides_of_a_code_rename():
@@ -242,6 +251,120 @@ def test_one_code_with_its_note_is_the_unit_of_auto_merge(monkeypatch):
     assert result.reasons == []
 
 
+def _evaluate_with_files(monkeypatch, files):
+    monkeypatch.setattr(merge_eligible_prs, "list_pr_files", lambda _repo, _number: files)
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "_read_code_document",
+        lambda _repo, _path, _sha: _code_document(),
+    )
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_check_runs",
+        lambda _repo, _sha: _successful_checks(),
+    )
+    return merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
+
+
+def test_a_pr_changing_a_critical_path_is_blocked(monkeypatch):
+    # A green verify check is not enough: a critical path needs a code owner's
+    # review, so auto-merge leaves it to a maintainer.
+    result = _evaluate_with_files(
+        monkeypatch,
+        [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "verify/qldpc_verify.py", "status": "modified"},
+        ],
+    )
+    assert not result.eligible
+    assert result.reasons == [
+        "changes verifier-critical path(s) verify/qldpc_verify.py; "
+        "auto-merge covers a code submission only, so a maintainer reviews this PR"
+    ]
+
+
+def test_a_pr_changing_a_path_outside_the_submission_surface_is_blocked(monkeypatch):
+    result = _evaluate_with_files(
+        monkeypatch,
+        [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "research/kit/search.py", "status": "modified"},
+        ],
+    )
+    assert not result.eligible
+    assert result.reasons == [
+        "changes path(s) outside the submission surface research/kit/search.py; "
+        "auto-merge covers a code submission only, so a maintainer reviews this PR"
+    ]
+
+
+def test_a_rename_from_a_critical_path_is_blocked(monkeypatch):
+    result = _evaluate_with_files(
+        monkeypatch,
+        [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "notes/moved.md", "previous_filename": "verify/check_certs.py", "status": "renamed"},
+        ],
+    )
+    assert not result.eligible
+    assert result.reasons == [
+        "changes verifier-critical path(s) verify/check_certs.py; "
+        "auto-merge covers a code submission only, so a maintainer reviews this PR"
+    ]
+
+
+def test_the_path_scope_covers_every_submission_surface_prefix():
+    files = [
+        {"filename": path}
+        for path in (
+            "codes/10-2-3.json",
+            "circuits/10-2-3/memory_x.stim",
+            "notes/10-2-3.md",
+            "fieldnotes/2026-12-16-note.md",
+            "repro/10-2-3.json",
+            "certs/10-2-3.json",
+        )
+    ]
+    assert merge_eligible_prs.out_of_scope_reason(files) is None
+    assert merge_eligible_prs.out_of_scope_reason([{"filename": "scripts/bulk_submit.sh"}]) is not None
+    assert merge_eligible_prs.out_of_scope_reason([{"filename": "verify/replay_formal.py"}]) is not None
+
+
+def test_path_scope_mirrors_submission_shape_rules():
+    reason = merge_eligible_prs.out_of_scope_reason(
+        [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "repro/20-4-5.json", "status": "added"},
+            {"filename": "circuits/10-2-3/memory_x.dem", "status": "added"},
+            {"filename": "codes/nested/10-2-3.json", "status": "added"},
+        ]
+    )
+    assert reason is not None
+    assert "repro/20-4-5.json" in reason
+    assert "circuits/10-2-3/memory_x.dem" in reason
+    assert "codes/nested/10-2-3.json" in reason
+
+
+def test_a_pr_deleting_a_code_board_artifact_is_blocked(monkeypatch):
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_pr_files",
+        lambda _repo, _number: [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "codes/20-4-5.json", "status": "removed"},
+        ],
+    )
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "_read_code_document",
+        lambda _repo, _path, _sha: _code_document(),
+    )
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+    result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
+    assert not result.eligible
+    assert any("removes code board artifact(s) codes/20-4-5.json" in reason for reason in result.reasons)
+
+
 def test_pr_carrying_more_than_one_code_is_blocked(monkeypatch):
     monkeypatch.setattr(
         merge_eligible_prs,
@@ -377,6 +500,21 @@ def test_latest_check_run_must_be_successful():
     assert merge_eligible_prs.check_failures(runs, "abc123") == ["verify is in_progress/no conclusion"]
 
 
+def test_a_newer_queued_rerun_is_not_hidden_by_an_older_success():
+    runs = _successful_checks()
+    runs.append(
+        {
+            "id": 99,
+            "name": "verify",
+            "head_sha": "abc123",
+            "status": "queued",
+            "conclusion": None,
+            "started_at": None,
+        }
+    )
+    assert merge_eligible_prs.check_failures(runs, "abc123") == ["verify is queued/no conclusion"]
+
+
 def test_pr_checks_must_succeed_for_merge_eligibility():
     runs = _successful_checks()
     pr_checks = next(run for run in runs if run["name"] == "pr-checks")
@@ -417,6 +555,56 @@ def test_the_latest_run_of_every_workflow_must_pass():
     running = _workflow_run("proof-replay.yml", None, "3", status="in_progress")
     assert failures([passed, running], "abc123") == ["workflow proof-replay.yml is in_progress/no conclusion"]
     assert failures([cancelled], "another-sha") == []
+    # a newer queued rerun has a null run_started_at; its ID must still win
+    queued = _workflow_run("proof-replay.yml", None, None, status="queued")
+    queued["id"] = 99
+    assert failures([passed, queued], "abc123") == ["workflow proof-replay.yml is queued/no conclusion"]
+
+
+def _workflow_run_on_base(path: str, base_sha: str, run_id: int, conclusion: str = "success"):
+    run = _workflow_run(path, conclusion, "2")
+    run["id"] = run_id
+    run["pull_requests"] = [{"base": {"ref": "main", "sha": base_sha}}]
+    return run
+
+
+def test_stale_base_blocks_workflows_checked_against_an_older_base():
+    stale = _workflow_run_on_base("verify.yml", "old-base", 10)
+    assert merge_eligible_prs.stale_base_reason([stale], "abc123", "old-base") is None
+    reason = merge_eligible_prs.stale_base_reason([stale], "abc123", "new-base")
+    assert reason is not None
+    assert "verify.yml" in reason and "base branch moved" in reason
+
+    # A newer run of the same workflow on the current base supersedes the old one.
+    fresh = _workflow_run_on_base("verify.yml", "new-base", 11)
+    assert merge_eligible_prs.stale_base_reason([stale, fresh], "abc123", "new-base") is None
+    # A different workflow still checked against the old base still blocks.
+    other = _workflow_run_on_base("reproduce.yml", "old-base", 12)
+    reason = merge_eligible_prs.stale_base_reason([stale, fresh, other], "abc123", "new-base")
+    assert reason is not None and "reproduce.yml" in reason
+
+
+def test_evaluate_pr_blocks_when_workflow_checks_are_stale(monkeypatch):
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_pr_files",
+        lambda _repo, _number: [{"filename": "codes/10-2-3.json", "status": "modified"}],
+    )
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "_read_code_document",
+        lambda _repo, _path, _sha: _code_document(),
+    )
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_workflow_runs",
+        lambda _repo, _sha: [_workflow_run_on_base("verify.yml", "old-base", 10)],
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_current_base_sha", lambda _repo, _base: "new-base")
+    result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
+    assert not result.eligible
+    assert any("base branch moved since workflow run(s) verify.yml" in reason for reason in result.reasons)
 
 
 def test_pr_eligibility_requires_changed_code_metadata_and_required_checks(monkeypatch):
@@ -441,6 +629,28 @@ def test_pr_eligibility_requires_changed_code_metadata_and_required_checks(monke
     assert result.models == ["Claude Opus 5"]
     assert result.authors == ["@submitter"]
     assert result.pr_author == "submitter"
+
+
+def test_required_label_is_enforced_when_requested(monkeypatch):
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_pr_files",
+        lambda _repo, _number: [{"filename": "codes/10-2-3.json", "status": "modified"}],
+    )
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "_read_code_document",
+        lambda _repo, _path, _sha: _code_document(),
+    )
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+
+    unlabelled = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main", required_label="auto-merge")
+    assert not unlabelled.eligible
+    assert "missing required label 'auto-merge'" in unlabelled.reasons
+
+    labelled_pr = {**_pr(), "labels": [{"name": "auto-merge"}]}
+    labelled = merge_eligible_prs.evaluate_pr("example/repo", labelled_pr, "main", required_label="auto-merge")
+    assert labelled.eligible and labelled.reasons == []
 
 
 def test_pr_eligibility_fails_closed_for_missing_model_or_check(monkeypatch):
@@ -486,7 +696,10 @@ def test_metadata_comment_is_only_posted_in_merge_mode(monkeypatch):
 
     assert merge_eligible_prs.main(["--dry-run"]) == 0
     assert comments == []
+    # --merge alone no longer posts comments; --comment opts in.
     assert merge_eligible_prs.main(["--merge"]) == 0
+    assert comments == []
+    assert merge_eligible_prs.main(["--merge", "--comment"]) == 0
     assert comments == [17]
 
 
@@ -588,6 +801,91 @@ def test_a_new_entry_or_a_changed_provenance_is_still_held_to_the_rule(monkeypat
     assert not result.eligible and result.metadata_errors
 
 
+def test_is_first_layout_addition_accepts_only_a_first_locality_block(monkeypatch):
+    base = {
+        "name": "code",
+        "schema_version": "1",
+        "provenance": {"model": "Claude Opus 5", "authors": ["@submitter"], "notes": "base."},
+    }
+    head = {
+        **base,
+        "locality": {"rank": 1},
+        "provenance": {
+            **base["provenance"],
+            "notes": "base. An appended contribution note.",
+        },
+    }
+    docs = {"main": base, "abc123": head}
+    merge_eligible_prs._code_doc_cache().clear()
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "_read_code_document",
+        lambda _repo, _path, ref: docs[ref],
+    )
+    assert merge_eligible_prs.is_first_layout_addition("example/repo", "codes/10-2-3.json", "abc123", "main")
+
+    different = {**head, "distance": 4}
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "_read_code_document",
+        lambda _repo, _path, ref: different if ref == "abc123" else base,
+    )
+    merge_eligible_prs._code_doc_cache().clear()
+    assert not merge_eligible_prs.is_first_layout_addition("example/repo", "codes/10-2-3.json", "abc123", "main")
+
+    already = {
+        "name": "code",
+        "schema_version": "1",
+        "provenance": {"model": "Claude Opus 5", "authors": ["@submitter"]},
+        "locality": {"rank": 1},
+    }
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "_read_code_document",
+        lambda _repo, _path, ref: head if ref == "abc123" else already,
+    )
+    merge_eligible_prs._code_doc_cache().clear()
+    assert not merge_eligible_prs.is_first_layout_addition("example/repo", "codes/10-2-3.json", "abc123", "main")
+
+
+def test_a_bulk_layout_sweep_is_one_merge_unit(monkeypatch):
+    base = {
+        "name": "code",
+        "schema_version": "1",
+        "provenance": {"model": "Claude Opus 5", "authors": ["@submitter"]},
+    }
+    head = {**base, "locality": {"rank": 1}}
+
+    def read(_repo, _path, ref):
+        return head if ref == "abc123" else base
+
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_pr_files",
+        lambda _repo, _number: [
+            {"filename": "codes/10-2-3.json", "status": "modified"},
+            {"filename": "codes/20-4-5.json", "status": "modified"},
+        ],
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_read_code_document", read)
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+    merge_eligible_prs._code_doc_cache().clear()
+    result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
+    assert result.eligible and result.reasons == []
+
+    # a sweep that changes another field is still a multi-record batch
+    bad_head = {**head, "distance": 4}
+
+    def bad_read(_repo, _path, ref):
+        return bad_head if ref == "abc123" else base
+
+    monkeypatch.setattr(merge_eligible_prs, "_read_code_document", bad_read)
+    merge_eligible_prs._code_doc_cache().clear()
+    result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
+    assert not result.eligible
+    assert any("2 code records in one PR" in reason for reason in result.reasons)
+
+
 def test_a_replacement_circuit_that_lowers_a_side_is_blocked(monkeypatch):
     """#5911 and #5934 (2026-11-17): an author replaced their entry's circuit with a worse one."""
 
@@ -631,6 +929,42 @@ def test_a_replacement_circuit_that_lowers_a_side_is_blocked(monkeypatch):
     )
     monkeypatch.setattr(merge_eligible_prs, "_read_code_document", _reader(doc(4, 4), None))
     assert merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main").eligible
+
+
+def test_circuit_regression_fails_closed_on_missing_side_and_follows_rename(monkeypatch):
+    def doc(x, z):
+        d = _code_document()
+        sides = {}
+        if x is not None:
+            sides["X"] = {"value": x}
+        if z is not None:
+            sides["Z"] = {"value": z}
+        d["circuit"] = {"d_circ": sides, "rounds": 7}
+        return d
+
+    files = [
+        {
+            "filename": "codes/10-2-2.json",
+            "previous_filename": "codes/10-2-3.json",
+            "status": "renamed",
+        },
+        {"filename": "circuits/10-2-2/memory_x.stim", "status": "modified"},
+    ]
+    head = doc(4, None)
+    base = doc(5, 6)
+
+    def read(_repo, path, ref):
+        if ref == "abc123" and path == "codes/10-2-2.json":
+            return head
+        if ref == "main" and path == "codes/10-2-3.json":
+            return base
+        raise merge_eligible_prs.GitHubCLIError(f"no {path} at {ref}")
+
+    monkeypatch.setattr(merge_eligible_prs, "_read_code_document", read)
+    merge_eligible_prs._code_doc_cache().clear()
+    reason = merge_eligible_prs.circuit_regression("example/repo", "codes/10-2-2.json", head, files, "main")
+    assert reason is not None
+    assert "X 5 -> 4" in reason and "Z 6 -> missing" in reason
 
 
 def test_a_distance_revision_that_renames_the_entry_inherits_the_gap(monkeypatch):
@@ -725,6 +1059,44 @@ def test_merges_run_in_the_order_the_queue_was_fetched(monkeypatch):
     assert merged == [10, 20]
 
 
+def test_merge_cap_limits_how_many_prs_one_run_merges(monkeypatch):
+    older = {**_pr(), "number": 10, "title": "Opened first"}
+    newer = {**_pr(), "number": 20, "title": "Opened second", "head": {"sha": "def456"}}
+    by_number = {pr["number"]: pr for pr in (older, newer)}
+    merged: list[int] = []
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [older, newer])
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "evaluate_pr",
+        lambda _repo, pr, _base: merge_eligible_prs.Evaluation(
+            number=pr["number"],
+            title=pr["title"],
+            url="",
+            head_sha=pr["head"]["sha"],
+            eligible=True,
+        ),
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, number: by_number[number])
+    monkeypatch.setattr(merge_eligible_prs, "merge_pr", lambda _repo, number, _sha: merged.append(number))
+
+    assert merge_eligible_prs.main(["--merge", "--max-merges", "1"]) == 0
+    assert merged == [10]
+
+
+def test_metadata_comment_escapes_untrusted_backticks():
+    result = merge_eligible_prs.Evaluation(
+        17,
+        "Add a code",
+        "",
+        "abc123",
+        metadata_errors=[("codes/`odd`.json", "provenance.model `bad` names no version")],
+    )
+    body = merge_eligible_prs.metadata_comment_body(result)
+    assert body is not None
+    assert "codes/'odd'.json" in body
+    assert "provenance.model 'bad' names no version" in body
+
+
 def _review(login, state):
     return {"user": {"login": login}, "state": state}
 
@@ -794,3 +1166,25 @@ def test_a_failed_review_read_blocks_the_merge(monkeypatch):
     result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
     assert not result.eligible
     assert any("could not verify PR" in reason for reason in result.reasons)
+
+
+def test_json_out_writes_machine_readable_audit_report(monkeypatch, tmp_path):
+    result = merge_eligible_prs.Evaluation(
+        17,
+        "Add a code",
+        "https://github.com/example/repo/pull/17",
+        "abc123",
+        eligible=True,
+    )
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [_pr()])
+    monkeypatch.setattr(merge_eligible_prs, "evaluate_pr", lambda _repo, _pr, _base: result)
+    report_path = tmp_path / "merge-report.json"
+
+    assert merge_eligible_prs.main(["--dry-run", "--json-out", str(report_path)]) == 0
+    payload = json.loads(report_path.read_text(encoding="utf-8"))
+    assert payload["repo"] == "unitaryfoundation/qldpc-challenge"
+    assert payload["mode"] == "report"
+    assert payload["overall_error"] is False
+    assert payload["evaluations"][0]["number"] == 17
+    assert payload["evaluations"][0]["eligible"] is True
+    assert payload["events"][0]["action"] == "REPORT"

@@ -25,5 +25,18 @@
       "emit": "python verify/replay_proofs.py 144-12-12",
       "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
     }
+  },
+  "formal_reference": {
+    "repo": "github.com/drillablehq/qldpc-formal-certs",
+    "commit": "1bd4c1c2d7fe31e3d5391c9e8ce6da086ce343cd",
+    "theorem": "QldpcFormal.Cert144.gross_144_12_12_exact_css_certificate",
+    "checker": "Lean 4 v4.34.0 (Init-only, no Mathlib, axioms [propext, Classical.choice, Quot.sound])",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "build": "lake build QldpcFormal.Cert144 && python3 scripts/check_binding.py",
+    "note": "QldpcFormal.Cert144.gross_144_12_12_exact_css_certificate proves CSS commutation, rank(H_X)=rank(H_Z)=66 (k=12), and exact d_X=d_Z=12 directly in the Lean 4 v4.34.0 kernel with no Mathlib, no sorry, and no native_decide. Bound to codes/144-12-12.json by checks_sha256 and scripts/check_binding.py."
   }
 }

@@ -1,5 +1,5 @@
 {
- "schema_version": "0.5",
+ "schema_version": "0.8",
  "name": "[[30,2,5]]",
  "code_type": "CSS",
  "n": 30,
@@ -247,7 +247,7 @@
   "origin": "submission",
   "date": "2026-11-11",
   "model": "Beam 1.0",
-  "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 4.4722 (research/local2d/layout_sweep.py, screen stage). Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 4.0 replaces the 2-layer, radius 4.4722 layout contributed by @vprusso on 2026-11-17."
+  "notes": "Layout added 2026-11-17 by @vprusso: bilayer coordinates with interaction radius 4.4722 (research/local2d/layout_sweep.py, screen stage). Layout replaced 2026-12-01 by @MathysRennela: 1 layer(s) at interaction radius 4.0 replaces the 2-layer, radius 4.4722 layout contributed by @vprusso on 2026-11-17. Verified transversal gate claims (match) added by @mathysrennela: fold-transversal match gate claims computed with AutKit 0.1.0 (arXiv:2612.29357, commit bf2287144d2b) and verified by verify/transversal_gates.py."
  },
  "family": "quantum-tanner",
  "circuit": {
@@ -497,5 +497,145 @@
    "date": "2026-12-01",
    "method": "fold_layout.search_layout on integer-grid boxes, 1 per site, 12000 iterations, 1 restart per box (research/local2d/fold_layout.py), annealed against the 4.0 single-layer cap"
   }
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "match",
+    "clifford": "S",
+    "support": [],
+    "pairs": [
+     [
+      0,
+      17
+     ],
+     [
+      1,
+      13
+     ],
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      15
+     ],
+     [
+      4,
+      19
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      6,
+      24
+     ],
+     [
+      7,
+      27
+     ],
+     [
+      8,
+      18
+     ],
+     [
+      9,
+      21
+     ],
+     [
+      10,
+      25
+     ],
+     [
+      11,
+      26
+     ],
+     [
+      12,
+      22
+     ],
+     [
+      14,
+      28
+     ],
+     [
+      16,
+      29
+     ]
+    ],
+    "name": "fold-transversal S gate (AutKit fold:2)"
+   },
+   {
+    "gate": "match",
+    "clifford": "SHS",
+    "support": [],
+    "pairs": [
+     [
+      0,
+      17
+     ],
+     [
+      1,
+      13
+     ],
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      15
+     ],
+     [
+      4,
+      19
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      6,
+      24
+     ],
+     [
+      7,
+      27
+     ],
+     [
+      8,
+      18
+     ],
+     [
+      9,
+      21
+     ],
+     [
+      10,
+      25
+     ],
+     [
+      11,
+      26
+     ],
+     [
+      12,
+      22
+     ],
+     [
+      14,
+      28
+     ],
+     [
+      16,
+      29
+     ]
+    ],
+    "name": "fold-transversal SHS gate (AutKit fold:3)"
+   }
+  ]
  }
 }

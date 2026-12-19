@@ -1,0 +1,392 @@
+"""Shared HTML helpers: site URLs, safe URL and JSON embedding, the page head, badges and Markdown.
+
+Also the author and model formatting, and the hero and footer every page carries.
+"""
+
+import html
+import json
+import re
+import urllib.parse
+
+from site_assets import GH_ICON, HERO_FLOW, MARK, MARK_SPRITE, UF_LOGO
+
+REPO_ROOT = "https://github.com/unitaryfoundation/qldpc-challenge"
+REPO = REPO_ROOT + "/blob/main"
+# Public base URL of the deployed site: share links, canonical URLs, the
+# sitemap and the 404 page's base path. site.yml serves docs/ under this custom
+# domain (its CNAME); the old github.io project URL redirects here (#10613).
+SITE_URL = "https://qecchallenge.com"
+SITE_NAME = "QEC Challenge"
+SITE_DESCRIPTION = (
+    "An open, automatically verified leaderboard for quantum low-density "
+    "parity-check (qLDPC) codes: every entry's parameters are machine-checked "
+    "and ranked on per-track Pareto frontiers."
+)
+
+# Plausible's per-site script URL is public configuration, not a secret.  Keep
+# it here (rather than in a CI variable) so local and CI builds produce exactly
+# the same committed pages.  The Plausible site ID is the path-qualified
+# ``unitaryfoundation.github.io/qldpc-challenge`` project site.
+PLAUSIBLE_SCRIPT_SRC = "https://plausible.io/js/pa-BZqEmTRv5VBwv3HYwVpoB.js"
+
+_SAFE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+_SAFE_DATA_SCRIPT_ID = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
+
+
+def safe_url(value, *, allow_relative=True):
+    """Return an attribute-escaped HTTP(S) or local URL, rejecting active schemes and parser-confusing controls.
+
+    Use this for submission-derived destinations; escaping alone does not
+    reject active schemes such as ``javascript:``.
+
+    """
+    value = str(value)
+    if not value or any(ord(c) < 0x20 or ord(c) == 0x7F for c in value):
+        raise ValueError(f"unsafe URL: {value!r}")
+    if value.startswith("//") or "\\" in value:
+        raise ValueError(f"unsafe URL: {value!r}")
+    parsed = urllib.parse.urlsplit(value)
+    if parsed.scheme:
+        if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc:
+            raise ValueError(f"unsafe URL scheme: {value!r}")
+    elif not allow_relative:
+        raise ValueError(f"relative URL not allowed: {value!r}")
+    return html.escape(value, quote=True)
+
+
+def json_for_html(value, **kwargs):
+    """Serialize JSON for an HTML raw-text context.
+
+    JSON string escaping alone does not protect a ``<script>`` element because
+    the HTML parser recognizes ``</script>`` before JavaScript/JSON parsing.
+    Neutralize every HTML-significant character plus JavaScript's historical
+    line separators in one shared helper used by every embedded data block.
+    """
+    encoded = json.dumps(value, **kwargs)
+    for char, replacement in (
+        ("&", "\\u0026"),
+        ("<", "\\u003c"),
+        (">", "\\u003e"),
+        ("\u2028", "\\u2028"),
+        ("\u2029", "\\u2029"),
+    ):
+        encoded = encoded.replace(char, replacement)
+    return encoded
+
+
+def json_data_script(element_id, value, **kwargs):
+    """Return an inert, parseable JSON data element safe against ``</script>``."""
+    if not _SAFE_DATA_SCRIPT_ID.fullmatch(element_id):
+        raise ValueError(f"unsafe JSON data element id: {element_id!r}")
+    payload = json_for_html(value, **kwargs)
+    return f'<script id="{element_id}" type="application/json">{payload}</script>'
+
+
+def plausible_snippet(custom_properties=None):
+    """Plausible's cookie-free tracker plus conservative site-wide options.
+
+    The properties describe public page content, never a visitor.  Encoding the
+    options as JSON and escaping ``<`` keeps values safe inside an inline script
+    even if a future submission-controlled label contains HTML-like text.
+    """
+    options = {"outboundLinks": True, "fileDownloads": True}
+    if custom_properties:
+        options["customProperties"] = custom_properties
+    encoded = json_for_html(options, sort_keys=True, separators=(",", ":"))
+    return (
+        "<!-- Privacy-friendly analytics by Plausible -->"
+        f'<script async src="{html.escape(PLAUSIBLE_SCRIPT_SRC, quote=True)}">'
+        "</script><script>"
+        "window.plausible=window.plausible||function(){"
+        "(plausible.q=plausible.q||[]).push(arguments)},"
+        "plausible.init=plausible.init||function(i){plausible.o=i||{}};"
+        f"plausible.init({encoded})</script>"
+    )
+
+
+def discovery_meta(title, path, description):
+    """Return the description, canonical URL and OpenGraph/Twitter tags (#10613).
+
+    ``path`` is the page's path below SITE_URL ("" for the board). There is no
+    share image, so the Twitter card is the text-only "summary" and og:image is
+    left out; Twitter reads the title and description from the og: tags.
+    """
+    url = html.escape(f"{SITE_URL}/{path}", quote=True)
+    t = html.escape(title, quote=True)
+    dsc = html.escape(description, quote=True)
+    return (
+        f'<meta name=description content="{dsc}">'
+        f'<link rel=canonical href="{url}">'
+        f'<meta property=og:type content=website><meta property=og:site_name content="{SITE_NAME}">'
+        f'<meta property=og:title content="{t}"><meta property=og:description content="{dsc}">'
+        f'<meta property=og:url content="{url}"><meta name=twitter:card content=summary>'
+    )
+
+
+def head(title, rel="", page_properties=None, path=None, description=None):
+    """Return the page head.
+
+    Pass ``path`` (below SITE_URL) to give the page a canonical URL and share
+    tags; ``description`` defaults to the site's.
+    """
+    return "".join(
+        [
+            "<!doctype html><html lang=en><head><meta charset=utf-8>",
+            '<meta name=viewport content="width=device-width,initial-scale=1">',
+            f"<title>{html.escape(title)}</title>",
+            discovery_meta(title, path, description or SITE_DESCRIPTION) if path is not None else "",
+            f'<link rel=icon type="image/svg+xml" href="{rel}favicon.svg">',
+            '<link rel=preconnect href="https://fonts.googleapis.com">',
+            '<link rel=preconnect href="https://fonts.gstatic.com" crossorigin>',
+            '<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;'
+            "600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;"
+            '700&display=swap" rel=stylesheet>',
+            f'<link rel=stylesheet href="{rel}style.css">',
+            plausible_snippet(page_properties),
+            f"</head><body>{MARK_SPRITE}",
+        ]
+    )
+
+
+INDEX_MANIFEST = "_index.json"
+
+
+def badge(tier, lb=None):
+    """Return the distance tier mark that precedes d: d =, lb &le; d &le;, or d &le;.
+
+    ``lb`` is the entry's proven lower bound (``d_lb``); below the witnessed
+    d on an upper-bound entry it turns the mark into the interval's left
+    half, so the cell reads "7 &le; d &le; 20" (issue #4230).
+
+    """
+    if tier == "exact":
+        return '<span class="b exact">d =</span>'
+    if lb and lb >= 2:
+        return (
+            f'<span class="b ivl" title="proven lower bound: a solver showed no '
+            f"logical lighter than {lb} exists on any side (a partial "
+            f"certificate in certs/), while the witness gives the upper "
+            f'bound">{lb} &le; d &le;</span>'
+        )
+    return (
+        '<span class="b ub" title="verified upper bound: an explicit '
+        "logical of this weight, and independent refutation searches "
+        'found nothing lighter">d &le;</span>'
+    )
+
+
+def mathfmt(s):
+    """Render the powers in a construction string as superscripts.
+
+    Light typographic math for the construction strings: render Python-style
+    (x**3) and caret-style (x^-2) powers as superscripts. Laurent exponents can
+    be negative. Variables are left in normal text on purpose (the strings mix
+    in prose, so blanket italics would catch letters inside words).
+    """
+    return re.sub(r"(?:\*\*|\^)(-?\d+)", r"<sup>\1</sup>", html.escape(s))
+
+
+def md_to_html(md):
+    """Render the small Markdown subset allowed in research notes and fieldnotes.
+
+    Render the deliberately small markdown subset allowed in research notes
+    and fieldnotes (headings, bold, inline code, fenced code, lists, links,
+    paragraphs). Everything is HTML-escaped first, so a note can never inject
+    markup; anything outside the subset renders as literal text.
+    """
+    out, in_code, in_list, para = [], False, False, []
+
+    def flush_para():
+        if para:
+            out.append("<p>" + " ".join(para) + "</p>")
+            para.clear()
+
+    def close_list():
+        nonlocal in_list
+        if in_list:
+            out.append("</ul>")
+            in_list = False
+
+    def inline(s):
+        s = html.escape(s)
+        s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+        s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+        s = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', s)
+        return s
+
+    for line in md.splitlines():
+        if line.strip().startswith("```"):
+            flush_para()
+            close_list()
+            out.append("<pre>" if not in_code else "</pre>")
+            in_code = not in_code
+            continue
+        if in_code:
+            out.append(html.escape(line))
+            continue
+        m = re.match(r"(#{1,4})\s+(.*)", line)
+        if m:
+            flush_para()
+            close_list()
+            lvl = min(len(m.group(1)) + 2, 5)  # note h1 -> page h3
+            out.append(f"<h{lvl}>{inline(m.group(2))}</h{lvl}>")
+            continue
+        if re.match(r"\s*[-*]\s+", line):
+            flush_para()
+            if not in_list:
+                out.append("<ul>")
+                in_list = True
+            out.append("<li>" + inline(re.sub(r"\s*[-*]\s+", "", line, count=1)) + "</li>")
+            continue
+        if not line.strip():
+            flush_para()
+            close_list()
+            continue
+        para.append(inline(line.strip()))
+    flush_para()
+    close_list()
+    if in_code:
+        out.append("</pre>")
+    return "\n".join(out)
+
+
+def sci_int(v):
+    """Return a compact trial-count display in powers of ten.
+
+    Compact trial-count display: exact powers of ten as 10<sup>e</sup>,
+    everything else as m×10<sup>e</sup> to two significant figures, small
+    numbers verbatim. The budget a witness survived is evidence (issue #611),
+    so it is shown, not buried.
+    """
+    v = int(v)
+    if v < 10000:
+        return str(v)
+    e = len(str(v)) - 1
+    m = v / 10**e
+    ms = f"{m:.1f}".rstrip("0").rstrip(".")
+    if ms == "1":
+        return f"10<sup>{e}</sup>"
+    return f"{ms}&times;10<sup>{e}</sup>"
+
+
+def authors_html(lst):
+    """Render authors: a GitHub handle as a profile link, anything else as plain text.
+
+    A GitHub handle is written with a leading '@' in the data and rendered as a
+    profile link; anything else (a paper-author surname or citation string) is
+    plain text. So '@vprusso' links, but 'Kitaev' does not.
+    """
+    out = []
+    for a in lst:
+        h = a.strip()
+        if h.startswith("@") and re.fullmatch(r"@[A-Za-z0-9-]+", h):
+            out.append(f'<a href="https://github.com/{h[1:]}">{h}</a>')
+        else:
+            out.append(html.escape(h))
+    return " and ".join(out)
+
+
+def authors_compact(lst):
+    """Return the board's compact one-line author display.
+
+    Compact author display for the board so every row is one line: GitHub
+    handles (short) and single authors render in full; multi-author literature
+    collapses to 'Surname et al.'. The full list is on the detail page and in
+    the cell's hover title.
+    """
+    if len(lst) == 1 or all(a.strip().startswith("@") for a in lst):
+        return authors_html(lst)
+    surname = html.escape(lst[0].split(",")[0].strip())
+    return f"{surname} <span class=etal>et al.</span>"
+
+
+def model_parts(model):
+    """Return the individual models behind a display string.
+
+    An ensemble reaches the site either as a JSON list (joined with ', ' by
+    _model_str) or, for the older free-text entries, as one string with ' + '
+    between the names.
+    """
+    parts = [p.strip() for p in re.split(r"\s*\+\s*|\s*,\s*", model or "")]
+    return [p for p in parts if p]
+
+
+def models_compact(model):
+    """Compact model display for the board, the same bargain authors_compact strikes: one line per row.
+
+    A single model renders in full; an ensemble shows the first name and a
+    '+N' badge. The full list is on the detail page and in the cell's hover
+    title. Without this an ensemble overruns the fixed column width and paints
+    over the date column (issue #407).
+    """
+    parts = model_parts(model)
+    if not parts:
+        return ""
+    if len(parts) == 1:
+        return html.escape(parts[0])
+    return f"{html.escape(parts[0])} <span class=etal>+{len(parts) - 1}</span>"
+
+
+def page_hero(title, lead, board_link):
+    """Return the hero banner shared by the two leaderboards.
+
+    The hero banner shared by the two leaderboards: brand, Participate,
+    title, lead, and the top navigation. board_link is the (href, label) of
+    the other board, first in the nav so the two boards point at each other.
+    """
+    href, label = board_link
+    return (
+        "<header class=hero>" + HERO_FLOW + "<div class=wrap>"
+        "<div class=brand>"
+        "<span class=brandmark>"
+        '<a href="https://unitary.foundation" '
+        f'aria-label="Unitary Foundation">{UF_LOGO}</a>'
+        "</span>"
+        '<button class="lbcta herocta" type=button '
+        'onclick="(function(){var d=document.getElementById('
+        "&quot;participate&quot;);if(d&&d.showModal){d.showModal();"
+        "plausible(&quot;Participate Opened&quot;,{props:{location:"
+        '&quot;hero&quot;}});}})()">Participate</button>'
+        "</div>"
+        f"<h1>{title}</h1>"
+        f"<p>{lead}</p>"
+        "<nav class=topnav>"
+        f'<a href="{href}">{label}</a>'
+        '<a href="faq.html">FAQ</a>'
+        '<a href="research-log.html">Research log</a>'
+        '<a href="references.html">References</a>'
+        f'<a href="{REPO_ROOT}">{GH_ICON}GitHub</a>'
+        "</nav>"
+        "</div></header>"
+    )
+
+
+def page_footer():
+    return (
+        "<footer class=foot><div class=footmain>"
+        "<div class=footbrand><div class=fb>"
+        f'<svg width=34 height=34 viewBox="0 0 64 64" aria-hidden="true">{MARK}'
+        "</svg><span>QEC Challenge</span></div>"
+        "<p>An open, automatically verified leaderboard for quantum "
+        "low-density parity-check codes.</p>"
+        "<p>Supported by the U.S. Department of Energy, Office of Science "
+        "(Office of Advanced Scientific Computing Research), as part of the "
+        "Genesis Mission National Science and Technology Challenges under "
+        "Award Number DE-SC0025336.</p></div>"
+        "<nav class=footlinks>"
+        f'<a href="{REPO_ROOT}">{GH_ICON}GitHub</a>'
+        f'<a href="{REPO}/CONTRIBUTING.md">Contribute</a>'
+        f'<a href="{REPO}/schema/SCHEMA.md">Schema</a>'
+        f'<a href="{REPO}/TRACKS.md">Tracks</a>'
+        '<a href="./">CSS board</a>'
+        '<a href="stabilizer.html">Stabilizer board</a>'
+        '<a href="faq.html">FAQ</a>'
+        '<a href="research-log.html">Research log</a>'
+        '<a href="references.html">References</a>'
+        "</nav></div>"
+        "<div class=footbar>&copy; 2026 &middot; Built by "
+        '<a href="https://unitary.foundation">Unitary Foundation</a> '
+        f'&middot; <a href="{REPO}/LICENSE">Apache 2.0</a> '
+        "&middot; Cookie-free analytics by "
+        '<a href="https://plausible.io">Plausible</a></div></footer>'
+    )

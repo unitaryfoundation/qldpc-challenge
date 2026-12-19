@@ -26,5 +26,13 @@
   "level": "solver",
   "note": "two independently written exact programs (proofs: README.md of the package, Propositions 1 and 2) give d_X = 3, d_Z = 1 on the matrices of this entry; programs, data and logs at github.com/TimoKellerMath/quantum-error-correction @ ae52261bfdbd, board-certificates-2026-11, where src/certify.py rebuilds the instance from codes/10-4-1.json and reruns both; no replayable proof object",
   "checks_sha256": "8b75d849a7ac0bbec4a656d74c86d1342f38a7c334c40a35363b45fc7d5d1498"
+ },
+ "formal_reference": {
+  "repo": "github.com/qectorlab/qldpc-coq-small",
+  "commit": "74eeedcd258d7415017397a21dc121729e892f4b",
+  "theorem": "Code_10_4_1.distanceX, Code_10_4_1.distanceZ",
+  "checker": "Coq 8.20.1",
+  "build": "sh coq/build.sh 10-4-1",
+  "note": "Theorem exact_side in coq/gen/Code_10_4_1.v (distance X 3, Z 1): every kernel vector outside the other side's row space has weight >= d, and one of weight d exists; the matrices are this entry's checks (qubit i = bit i), checked by tools/binding.py. Lower bound by exhaustive scan in Coq (vm_compute); Print Assumptions closed. AI-assisted; not independently reviewed."
  }
 }

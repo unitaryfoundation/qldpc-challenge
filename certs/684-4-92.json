@@ -1,0 +1,35 @@
+{
+ "d": 92,
+ "d_exact": false,
+ "d_lower": 18,
+ "encoding": "css-sides",
+ "logical_classes": 4,
+ "name": "[[684,4,92]]",
+ "sides": {
+  "X": {
+   "exact": false,
+   "lower_bound": 18,
+   "note": "lower bound 18 after 90.0 s",
+   "proved_min": 18,
+   "secs": 90.0,
+   "status": "TIMEOUT",
+   "value": 100
+  },
+  "Z": {
+   "exact": false,
+   "lower_bound": 18,
+   "note": "lower bound 18 after 90.0 s",
+   "proved_min": 18,
+   "secs": 91.0,
+   "status": "TIMEOUT",
+   "value": 98
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 90.0,
+ "verification": {
+  "checks_sha256": "501bbb9515a41243bf7951f62e9c80ded05ff8387bdecacfedc6e24fce6309d7",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}

@@ -571,6 +571,75 @@ def test_a_skipped_deep_verify_leaves_a_record_that_says_so(tmp_path):
         assert "deep_verify" not in json.load(f)
 
 
+# -- reuse of the recorded verdict by the packaging paths (issue #9071) -----
+
+RAN = {"refuted": False, "seed": 7, "detail": "no lighter logical in 8000 RIS trials (seed 7)"}
+
+
+def _gated(tmp_path, **over):
+    """Stage ``candidate()`` and record a passing --no-deep verdict beside it."""
+    from coordination import gate_and_record
+
+    doc = candidate()
+    path = str(tmp_path / "4-2-2.json")
+    save_submission(doc, path)
+    verdict = stamped(passed=True, refute=RAN, **over)
+    gate_and_record(path, cache=cache_at(tmp_path), validator=lambda d, *, seed=None, refute=True: verdict, deep=False)
+    return doc, path
+
+
+def test_a_fresh_verdict_lends_its_refutation_to_the_same_code(tmp_path):
+    from coordination import reusable_refutation, verifier_pin
+
+    doc, path = _gated(tmp_path)
+    with open(verdict_path(path), encoding="utf-8") as f:
+        assert json.load(f)["recorded"]["verifier_pin"] == verifier_pin()
+    repackaged = dict(doc, name="renamed", provenance=dict(doc["provenance"], authors=["@other"]))
+    ref, info = reusable_refutation(path, doc, repackaged)
+    assert ref == RAN and info["verdict"] == verdict_path(path) and info["digest"] == content_digest(doc)
+    assert reusable_refutation(str(tmp_path / "none.json"), doc) == (None, None)
+
+
+def _tamper(path, edit):
+    with open(verdict_path(path), encoding="utf-8") as f:
+        rec = json.load(f)
+    edit(rec)
+    with open(verdict_path(path), "w", encoding="utf-8") as f:
+        json.dump(rec, f)
+
+
+@pytest.mark.parametrize(
+    "edit, why",
+    [
+        (lambda r: r["recorded"].update(content_digest="0" * 64), "different candidate content"),
+        (lambda r: r["recorded"].pop("verifier_pin"), "different verifier pin"),
+        (lambda r: r["validator"].update(source_sha256="0" * 64), "validator source changed"),
+        (lambda r: r.update(passed=False), "did not pass"),
+        (lambda r: r.update(submittable=False), "not submittable"),
+        (lambda r: r["gates"]["refute"].update(detail="no distance witnesses to refute"), "no completed refutation"),
+        (lambda r: r["gates"]["refute"].update(refuted=True), "no completed refutation"),
+    ],
+)
+def test_a_stale_or_mismatched_verdict_is_ignored(tmp_path, edit, why):
+    from coordination import reusable_refutation
+
+    doc, path = _gated(tmp_path)
+    _tamper(path, edit)
+    ref, reason = reusable_refutation(path, doc)
+    assert ref is None and why in reason
+
+
+def test_a_verdict_is_not_lent_to_a_document_that_changes_what_the_search_reads(tmp_path):
+    from coordination import reusable_refutation
+
+    doc, path = _gated(tmp_path)
+    ref, reason = reusable_refutation(path, doc, variant([1, 2]))
+    assert ref is None and "differs from the candidate" in reason
+    edited = variant([1, 2])  # the candidate file itself changed since the gate ran
+    ref, reason = reusable_refutation(path, edited)
+    assert ref is None and "different candidate content" in reason
+
+
 def test_a_failed_gate_is_recorded_too(tmp_path):
     """Negative verdicts are evidence as well; the file is written either way."""
     from coordination import gate_and_record
@@ -674,15 +743,45 @@ def test_a_staged_candidate_may_not_credit_a_human_model(tmp_path, monkeypatch, 
     assert ("provenance_model_attribution", "packaging") in [(x["check"], x["kind"]) for x in rep["failed"]]
 
 
-@pytest.mark.parametrize("model", [None, "Claude Opus 4.8"])
-def test_a_named_or_absent_model_is_staged(tmp_path, monkeypatch, model):
+def test_a_staged_candidate_without_a_model_is_refused(tmp_path, monkeypatch):
     import coordination
 
     monkeypatch.setattr(coordination, "CANDIDATES", str(tmp_path))
     doc = candidate()
-    if model is not None:
-        doc["provenance"]["model"] = model
-    assert save_submission(doc, str(tmp_path / "4-2-2.json")) == []
+    path = tmp_path / "4-2-2.json"
+    with pytest.raises(PreflightFailure) as info:
+        save_submission(doc, str(path))
+    assert not path.exists()
+    with open(info.value.kept[1], encoding="utf-8") as f:
+        rep = json.load(f)
+    assert ("provenance_model_attribution", "packaging") in [(x["check"], x["kind"]) for x in rep["failed"]]
+    assert "pass model=..." in rep["failed"][-1]["detail"]
+
+
+def test_a_named_model_is_staged_and_canonicalized(tmp_path, monkeypatch):
+    import coordination
+
+    monkeypatch.setattr(coordination, "CANDIDATES", str(tmp_path))
+    doc = candidate()
+    doc["provenance"]["model"] = "Mimo-V2.6-Flash"
+    save_submission(doc, str(tmp_path / "4-2-2.json"))
+    saved = json.load(open(tmp_path / "4-2-2.json"))
+    assert saved["provenance"]["model"] == "MiMo-V2.6-Flash"
+
+
+def test_a_staged_candidate_may_not_put_a_model_in_authors(tmp_path, monkeypatch):
+    import coordination
+
+    monkeypatch.setattr(coordination, "CANDIDATES", str(tmp_path))
+    doc = candidate()
+    doc["provenance"]["model"] = "Claude Opus 4.8"
+    doc["provenance"]["authors"] = ["@tester", "Claude Opus 4.8"]
+    path = tmp_path / "4-2-2.json"
+    with pytest.raises(PreflightFailure) as info:
+        save_submission(doc, str(path))
+    with open(info.value.kept[1], encoding="utf-8") as f:
+        rep = json.load(f)
+    assert ("provenance_author_attribution", "packaging") in [(x["check"], x["kind"]) for x in rep["failed"]]
 
 
 def test_a_human_model_is_accepted_outside_the_staging_tree(tmp_path):
@@ -974,7 +1073,14 @@ def test_deep_verify_stops_at_the_rung_that_lowers_the_claim(monkeypatch):
     assert r["status"] == "ran" and r["backend"] == "fast"
     assert [row["trials"] for row in r["rungs"]] == [2_000, 20_000], "nothing deeper can make the claim true again"
     assert r["screened_d"] == 2 and r["corrected_d"] == 1 and r["submittable"] is False
-    assert r["witness"] == {"side": "Z", "weight": 1, "support": [3]}, "the lighter logical is kept, never lost"
+    assert r["witness"] == {
+        "side": "Z",
+        "weight": 1,
+        "support": [3],
+        "trials": 20_000,
+        "seed": calls[1][1],
+        "tool": "research/kit/surrogate.distance_rand_witness (fast)",
+    }, "the lighter logical is kept, never lost, with the rung that found it (issue #11938)"
     assert "weight-1 Z logical at 20,000 trials" in r["reason"] and "re-stage" in r["reason"]
     assert calls[0][1] != calls[1][1], "each rung draws its own seed"
 

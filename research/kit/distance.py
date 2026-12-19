@@ -517,7 +517,6 @@ def sat_lower_bound(HX, HZ, min_d=2, tlim=60.0, seed=0, trials=None, **_):
     t0 = time.monotonic()
     HXa = np.asarray(HX, dtype=np.int8) % 2
     HZa = np.asarray(HZ, dtype=np.int8) % 2
-    n = int(HXa.shape[1])
     min_d = int(min_d)
 
     # Linear-algebra fast path for min_d <= 2.

@@ -458,11 +458,6 @@
         "gates": {
           "$ref": "#/$defs/transversalGateClaims"
         }
-      },
-      "dependentRequired": {
-        "gates": [
-          "logicals"
-        ]
       }
     },
     "transversal_gates": {
@@ -790,7 +785,8 @@
           "items": {
             "type": "string"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "the human account(s) responsible for the code: GitHub @handles (the PR opener must be listed) and/or plain human names. Never a model, harness, or tool name; that goes in provenance.model / provenance.harness."
         },
         "origin": {
           "enum": [
@@ -828,12 +824,12 @@
               "maxItems": 8
             }
           ],
-          "description": "optional, self-reported: the AI model that produced the code, named to a specific version (e.g. 'Claude Opus 4.8', not a bare 'Claude'), or 'human'. Claimed, not verified -- there is no way to certify which model generated a result, but if one is named the verifier requires a version so the claim is reproducible. May also be a list when a code was produced by an ensemble of models rather than a single one; the site joins them for display."
+          "description": "self-reported: the exact AI model and version that produced the code/search (e.g. 'Claude Opus 4.8', not a bare 'Claude'), or 'human' only when a person produced the code. Required when a new entry is filed (the merge gate refuses an empty value); preserve a staged candidate's recorded model rather than retyping the promoter's model. Recognised spellings are canonicalized by verify/attribution.py so the board and by-model chart do not fragment. May also be a list when a code was produced by an ensemble of models; the site joins them for display. Claimed, not verified -- there is no way to certify which model generated a result, but if one is named the verifier requires a version so the claim is reproducible."
         },
         "harness": {
           "type": "string",
           "maxLength": 120,
-          "description": "optional, self-reported: the agent harness or tooling that ran the model (e.g. 'OpenCode agent harness'). Independent of provenance.model so a code's model attribution stays clean while still crediting the harness; claimed, not verified. Omit when no harness was involved or when the harness is already named inside provenance.model."
+          "description": "optional, self-reported: the agent harness or tooling that ran the model (e.g. 'OpenCode agent harness'). Independent of provenance.model so a code's model attribution stays clean while still crediting the harness; claimed, not verified. Omit when no harness was involved; known model suffixes such as '(Claude Code)' are moved here automatically."
         },
         "references": {
           "type": "array",
@@ -1458,10 +1454,9 @@
     },
     "transversalGate": {
       "type": "object",
-      "description": "one claimed transversal logical gate. `gate` is `permutation` (a bare qubit permutation, which must then be given), `H` or `S` (that Clifford on every qubit, composed with the optional permutation), `CX` (a CX from qubit i of one block, the control, to qubit permutation[i] of a second block, the target; identity pairing when omitted), or `match` (issue #2894: a W<=2 diagonal layer, `clifford` S on the qubits of `support` with CZ on the disjoint matching `pairs`, or SHS on the support with CZ# = (H x H) CZ (H x H) on the matching; no permutation). `logical_action` maps each logical generator label to the list of generator labels whose product it is sent to, checked up to stabilizers only (a logical factor the gate introduces belongs in this list); a generator not listed is claimed fixed. Labels are X0..X{k-1}, Z0..Z{k-1} for the (control) block and X0'..Z{k-1}' for the target block of a CX.",
+      "description": "one claimed transversal logical gate. `gate` is `permutation` (a bare qubit permutation, which must then be given), `H` or `S` (that Clifford on every qubit, composed with the optional permutation), `CX` (a CX from qubit i of one block, the control, to qubit permutation[i] of a second block, the target; identity pairing when omitted), or `match` (issue #2894: a W<=2 diagonal layer, `clifford` S on the qubits of `support` with CZ on the disjoint matching `pairs`, or SHS on the support with CZ# = (H x H) CZ (H x H) on the matching; no permutation), or `signed_s` (issue #11702: XS on every qubit of `support_a` and XS^dagger on every qubit of `support_b`, two disjoint sets, identity elsewhere; no permutation; every X check must satisfy |check & support_b| - |check & support_a| = 0 mod 4 and every Z check must overlap support_a | support_b evenly). `logical_action` maps each logical generator label to the list of generator labels whose product it is sent to, checked up to stabilizers only (a logical factor the gate introduces belongs in this list); a generator not listed is claimed fixed. Labels are X0..X{k-1}, Z0..Z{k-1} for the (control) block and X0'..Z{k-1}' for the target block of a CX. `logical_action` may be omitted for a basis-free claim: the verifier then checks stabilizer preservation and that the gate moves some logical operator modulo stabilizers, with no logical basis needed and no action recorded. An explicit action requires the block's `logicals`.",
       "required": [
-        "gate",
-        "logical_action"
+        "gate"
       ],
       "additionalProperties": false,
       "properties": {
@@ -1471,7 +1466,8 @@
             "H",
             "S",
             "CX",
-            "match"
+            "match",
+            "signed_s"
           ]
         },
         "permutation": {
@@ -1511,6 +1507,24 @@
               "type": "integer",
               "minimum": 0
             }
+          }
+        },
+        "support_a": {
+          "type": "array",
+          "description": "signed_s only: the qubits that carry XS (distinct, below n, disjoint from support_b; may be empty when support_b is not)",
+          "maxItems": 1000,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "support_b": {
+          "type": "array",
+          "description": "signed_s only: the qubits that carry XS^dagger (distinct, below n, disjoint from support_a; may be empty when support_a is not)",
+          "maxItems": 1000,
+          "items": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "logical_action": {
@@ -1590,6 +1604,42 @@
                 {
                   "required": [
                     "pairs"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "gate": {
+                "const": "signed_s"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "support_a",
+              "support_b"
+            ],
+            "not": {
+              "required": [
+                "permutation"
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "support_a"
+                  ]
+                },
+                {
+                  "required": [
+                    "support_b"
                   ]
                 }
               ]
@@ -2052,9 +2102,8 @@
     },
     "transversalGateBlock": {
       "type": "object",
-      "description": "verified transversal logical gates (issue #1850; schema 0.8 top-level form): a symplectic logical basis in `logicals` and the claimed transversal gates in `gates`, with the same fields and GF(2) verification as the in-circuit `circuit.logicals` / `circuit.gates` form. This top-level block lets an entry carry verified gate facts without a committed memory circuit tier. CSS-only; witness-backed and penalty-only: a verified gate is listed on the code page and never ranks, and a wrong claim fails verification.",
+      "description": "verified transversal logical gates (issue #1850; schema 0.8 top-level form): a symplectic logical basis in `logicals` and the claimed transversal gates in `gates`, with the same fields and GF(2) verification as the in-circuit `circuit.logicals` / `circuit.gates` form. This top-level block lets an entry carry verified gate facts without a committed memory circuit tier. `logicals` may be omitted when every claim is basis-free (no `logical_action`). CSS-only; witness-backed and penalty-only: a verified gate is listed on the code page and never ranks, and a wrong claim fails verification.",
       "required": [
-        "logicals",
         "gates"
       ],
       "additionalProperties": false,

@@ -47,6 +47,7 @@ TODAY = datetime.date(2026, 11, 5)
 @pytest.fixture(autouse=True)
 def _board(monkeypatch, tmp_path):
     monkeypatch.setattr(qldpc, "_load_board_entries", lambda: [dict(W6), dict(W8)])
+    monkeypatch.setattr(qldpc, "_load_board_summary", lambda: [dict(W6), dict(W8)])
     monkeypatch.setattr(coordination, "CLAIMS", str(tmp_path / "claims"))
     seen = {}
 

@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[18,14,2]]",
  "code_type": "CSS",
  "n": 18,
@@ -35,7 +35,7 @@
   "origin": "submission",
   "date": "2026-12-05",
   "model": "Claude Haiku 5.5",
-  "notes": "Layout added 2026-12-12 by @vprusso: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage)."
+  "notes": "Layout added 2026-12-12 by @vprusso: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage). Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py. Verified transversal gate claims (signed_s) added by @mathysrennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
  },
  "family": "other",
  "circuit": {
@@ -92,5 +92,256 @@
    "date": "2026-12-12",
    "method": "fold_layout.anneal on a 5 x 5 integer grid, 1 per site, seed 5, 100000 iterations (research/local2d/layout_sweep.py)"
   }
+ },
+ "transversal_gates": {
+  "logicals": {
+   "X": [
+    [1, 7, 10, 11, 12, 13, 14, 15, 16],
+    [2, 7, 10, 11, 12, 13, 14, 15, 16],
+    [3, 7, 10, 11, 12, 13, 14, 15, 16],
+    [4, 7, 10, 11, 12, 13, 14, 15, 16],
+    [5, 7, 10, 11, 12, 13, 14, 15, 16],
+    [6, 7, 10, 11, 12, 13, 14, 15, 16],
+    [7, 8, 10, 11, 12, 13, 14, 15, 16],
+    [0, 7, 10],
+    [0, 7, 11],
+    [0, 7, 12],
+    [0, 7, 13],
+    [0, 7, 14],
+    [0, 7, 15],
+    [0, 7, 16]
+   ],
+   "Z": [
+    [1, 7, 10, 11, 12, 13, 14, 15, 16],
+    [2, 7, 10, 11, 12, 13, 14, 15, 16],
+    [3, 7, 10, 11, 12, 13, 14, 15, 16],
+    [4, 7, 10, 11, 12, 13, 14, 15, 16],
+    [5, 7, 10, 11, 12, 13, 14, 15, 16],
+    [6, 7, 10, 11, 12, 13, 14, 15, 16],
+    [7, 8, 10, 11, 12, 13, 14, 15, 16],
+    [0, 7, 10],
+    [0, 7, 11],
+    [0, 7, 12],
+    [0, 7, 13],
+    [0, 7, 14],
+    [0, 7, 15],
+    [0, 7, 16]
+   ]
+  },
+  "gates": [
+   {
+    "gate": "H",
+    "name": "logical Hadamard",
+    "logical_action": {
+     "X0": [
+      "Z0"
+     ],
+     "Z0": [
+      "X0"
+     ],
+     "X1": [
+      "Z1"
+     ],
+     "Z1": [
+      "X1"
+     ],
+     "X2": [
+      "Z2"
+     ],
+     "Z2": [
+      "X2"
+     ],
+     "X3": [
+      "Z3"
+     ],
+     "Z3": [
+      "X3"
+     ],
+     "X4": [
+      "Z4"
+     ],
+     "Z4": [
+      "X4"
+     ],
+     "X5": [
+      "Z5"
+     ],
+     "Z5": [
+      "X5"
+     ],
+     "X6": [
+      "Z6"
+     ],
+     "Z6": [
+      "X6"
+     ],
+     "X7": [
+      "Z7"
+     ],
+     "Z7": [
+      "X7"
+     ],
+     "X8": [
+      "Z8"
+     ],
+     "Z8": [
+      "X8"
+     ],
+     "X9": [
+      "Z9"
+     ],
+     "Z9": [
+      "X9"
+     ],
+     "X10": [
+      "Z10"
+     ],
+     "Z10": [
+      "X10"
+     ],
+     "X11": [
+      "Z11"
+     ],
+     "Z11": [
+      "X11"
+     ],
+     "X12": [
+      "Z12"
+     ],
+     "Z12": [
+      "X12"
+     ],
+     "X13": [
+      "Z13"
+     ],
+     "Z13": [
+      "X13"
+     ]
+    }
+   },
+   {
+    "gate": "CX",
+    "name": "block-to-block logical CX",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "X0'"
+     ],
+     "Z0'": [
+      "Z0",
+      "Z0'"
+     ],
+     "X1": [
+      "X1",
+      "X1'"
+     ],
+     "Z1'": [
+      "Z1",
+      "Z1'"
+     ],
+     "X2": [
+      "X2",
+      "X2'"
+     ],
+     "Z2'": [
+      "Z2",
+      "Z2'"
+     ],
+     "X3": [
+      "X3",
+      "X3'"
+     ],
+     "Z3'": [
+      "Z3",
+      "Z3'"
+     ],
+     "X4": [
+      "X4",
+      "X4'"
+     ],
+     "Z4'": [
+      "Z4",
+      "Z4'"
+     ],
+     "X5": [
+      "X5",
+      "X5'"
+     ],
+     "Z5'": [
+      "Z5",
+      "Z5'"
+     ],
+     "X6": [
+      "X6",
+      "X6'"
+     ],
+     "Z6'": [
+      "Z6",
+      "Z6'"
+     ],
+     "X7": [
+      "X7",
+      "X7'"
+     ],
+     "Z7'": [
+      "Z7",
+      "Z7'"
+     ],
+     "X8": [
+      "X8",
+      "X8'"
+     ],
+     "Z8'": [
+      "Z8",
+      "Z8'"
+     ],
+     "X9": [
+      "X9",
+      "X9'"
+     ],
+     "Z9'": [
+      "Z9",
+      "Z9'"
+     ],
+     "X10": [
+      "X10",
+      "X10'"
+     ],
+     "Z10'": [
+      "Z10",
+      "Z10'"
+     ],
+     "X11": [
+      "X11",
+      "X11'"
+     ],
+     "Z11'": [
+      "Z11",
+      "Z11'"
+     ],
+     "X12": [
+      "X12",
+      "X12'"
+     ],
+     "Z12'": [
+      "Z12",
+      "Z12'"
+     ],
+     "X13": [
+      "X13",
+      "X13'"
+     ],
+     "Z13'": [
+      "Z13",
+      "Z13'"
+     ]
+    }
+   },
+   {
+    "gate": "signed_s",
+    "support_a": [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17],
+    "support_b": [9]
+   }
+  ]
  }
 }

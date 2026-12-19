@@ -493,11 +493,99 @@ def test_placeholder_construction_is_refused():
     assert any("provenance.construction" in b for b in rep["blocked_by"])
 
 
+def test_bullets_treat_a_bare_string_as_one_item():
+    # A plan that carries dead_ends as one string used to render one bullet
+    # per character; the note read as a vertical word.
+    assert P._bullets("468 of 469 draws failed the bar.") == "- 468 of 469 draws failed the bar."
+
+
+def test_lane_placeholder_author_is_refused():
+    doc = _doc()
+    doc["provenance"]["authors"] = ["@lane-c-1213"]
+    rep = P.promote(doc, _evidence(), write=False)
+    assert any("lane placeholder" in b for b in rep["blocked_by"])
+
+
+def test_lane_placeholder_in_witness_credit_is_refused():
+    doc = _doc()
+    side = doc["distance"]["X"] if "X" in doc["distance"] else doc["distance"]["Z"]
+    side["witness_provenance"] = {"found_by": ["@lane-c-1213"]}
+    rep = P.promote(doc, _evidence(), write=False)
+    assert any("lane placeholder" in b for b in rep["blocked_by"])
+
+
+def test_clean_tree_prose_check_skips_without_a_git_head(monkeypatch):
+    def _fail(*args, **kwargs):
+        raise subprocess.CalledProcessError(128, "git")
+
+    monkeypatch.setattr(P.subprocess, "check_output", _fail)
+    out = P._run_check_prose_clean(ROOT, os.path.join(ROOT, "no-body.md"), [])
+    assert out["ok"] is True and "skipped" in out
+
+
+def _git(repo, *args):
+    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+
+
+def _prose_repo(tmp_path):
+    """Return a one-commit repository holding the prose checker, with origin/main at that commit."""
+    repo = tmp_path / "repo"
+    (repo / "verify").mkdir(parents=True)
+    for name in ("check_prose.py", "check_submission_scope.py"):
+        (repo / "verify" / name).write_text(open(os.path.join(ROOT, "verify", name), encoding="utf-8").read())
+    (repo / "fieldnotes").mkdir()
+    (repo / "fieldnotes" / "README.md").write_text("# Fieldnotes\n")
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "base")
+    _git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    return repo
+
+
+def test_clean_tree_holds_what_head_tracks_and_nothing_untracked(tmp_path):
+    repo = _prose_repo(tmp_path)
+    (repo / "untracked.py").write_text("x = 1\n")
+    dest = tmp_path / "clean"
+    dest.mkdir()
+    assert P._fill_clean_tree(str(repo), str(dest))
+    assert (dest / "fieldnotes" / "README.md").exists()
+    assert not (dest / "untracked.py").exists()
+
+
+def test_clean_tree_prose_check_refuses_an_untracked_citation_and_cleans_up(tmp_path, monkeypatch):
+    # The working-tree run resolves a citation against an untracked file; the
+    # clean-tree run must not, and must leave no temporary tree behind.
+    repo = _prose_repo(tmp_path)
+    (repo / "research" / "kit").mkdir(parents=True)
+    (repo / "research" / "kit" / "helper.py").write_text("x = 1\n")
+    note = "fieldnotes/2099-01-01-probe.md"
+    (repo / note).write_text("# Probe\n\nThe search used `research/kit/helper.py`.\n")
+    body = tmp_path / "body.md"
+    body.write_text("Probe.\n")
+    scratch = tmp_path / "tmp"
+    scratch.mkdir()
+    monkeypatch.setattr(P.tempfile, "tempdir", str(scratch))
+
+    assert P._run_check_prose(str(repo), str(body), [note])["ok"]
+    clean = P._run_check_prose_clean(str(repo), str(body), [note])
+    assert not clean["ok"]
+    assert "research/kit/helper.py" in clean["output"]
+    assert list(scratch.iterdir()) == []
+
+
 def test_model_disagreement_between_note_and_provenance_is_refused():
     doc = _doc()
     doc["provenance"]["model"] = "Claude Opus 4.8"
     rep = P.promote(doc, _evidence(tools={"model": "MiMo-V2.6-Flash"}), write=False)
     assert any("disagree" in b for b in rep["blocked_by"])
+
+
+def test_promoting_keeps_the_candidates_model_and_accepts_its_alias():
+    doc = _doc()
+    doc["provenance"]["model"] = "Mimo-V2.6-Flash"
+    facts = P.ladder_facts(SETTLED, 6)
+    out = P.build_doc(doc, _evidence(tools={"model": "MiMo-V2.6-Flash"}), facts, authors=["@tester"])
+    assert out["provenance"]["model"] == "MiMo-V2.6-Flash"
 
 
 def test_script_skips_bundles_that_are_not_ready():
@@ -667,6 +755,43 @@ def test_a_spec_without_a_recipe_gives_an_honest_manifest(tmp_path, monkeypatch)
         assert json.load(f)["stages"]["construction"]["status"] == "not_reproducible"
     with open(rep["body_file"], encoding="utf-8") as f:
         assert "declared not reproducible" in f.read()
+
+
+def test_a_fresh_gate_verdict_beside_the_candidate_spares_the_refutation(tmp_path, monkeypatch):
+    """A verdict coordination.py gate kept for these bytes under this pin stands in for the search (issue #9071)."""
+    import coordination
+    from submit import save_submission
+
+    ran = {"refuted": False, "seed": 5, "detail": "no lighter logical in 8000 RIS trials (seed 5)"}
+    recorded = dict(_passing_verdict(None), validator={"source_sha256": coordination.validator_sha256(), "seed": 5})
+    recorded["gates"] = dict(recorded["gates"], refute=ran)
+    doc = _doc()
+    path = str(tmp_path / "72-12-6.json")
+    save_submission(doc, path)
+    coordination.gate_and_record(
+        path,
+        cache=coordination.VerdictCache(root=str(tmp_path / "cache")),
+        validator=lambda d, *, seed=None, refute=True: recorded,
+        deep=False,
+    )
+    calls = []
+
+    def gate(d, seed=None, refute=True):
+        calls.append(refute)
+        return _passing_verdict(d)
+
+    monkeypatch.setattr(P.gate, "validate_candidate", gate)
+    root = _farm(tmp_path)
+    rep = P.promote(doc, _evidence(), root=root, write=False, candidate_path=path)
+    assert rep["ok"], rep["blocked_by"]
+    assert calls == [False] and rep["gate_reused"]["verdict"] == coordination.verdict_path(path)
+    assert rep["gates"]["validate_candidate"]["gates"]["refute"] == ran
+    # an edited candidate no longer matches its record: the full gate runs
+    edited = json.loads(json.dumps(doc))
+    edited["distance"]["X"]["witness_provenance"] = {"note": "edited"}
+    rep = P.promote(edited, _evidence(), root=root, write=False, candidate_path=path)
+    assert calls[-1] is True and rep["gate_reused"] is None
+    assert "different candidate content" in rep["gate_reuse_ignored"]
 
 
 def test_without_a_recipe_no_manifest_is_written(tmp_path, monkeypatch):

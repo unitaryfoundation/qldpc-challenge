@@ -672,6 +672,83 @@ def main():
         files=[("circuits/60-8-6/memory_x.stim", "# tampered\n")],
     )
 
+    print("\nmigrating legacy in-circuit gate claims to transversal_gates (issue #11597):")
+    GATE_MIG_BASE = adds_gates()  # legacy form: circuit.logicals + circuit.gates, credited to @bob
+
+    def migrates(base=GATE_MIG_BASE, note="", edit=None):
+        doc = copy.deepcopy(base)
+        c = doc["circuit"]
+        tg = {}
+        if "logicals" in c:
+            tg["logicals"] = c.pop("logicals")
+        tg["gates"] = c.pop("gates")
+        doc["transversal_gates"] = tg
+        doc["schema_version"] = "0.8"
+        doc["provenance"]["notes"] += note
+        if edit is not None:
+            edit(doc)
+        return doc
+
+    run_case(
+        "a pure relocation of in-circuit claims to the top level binds",
+        migrates,
+        True,
+        rename=False,
+        base_doc=GATE_MIG_BASE,
+    )
+    run_case(
+        "a relocation that appends provenance.notes is rejected",
+        lambda: migrates(note=" Migrated by @bob."),
+        False,
+        rename=False,
+        base_doc=GATE_MIG_BASE,
+    )
+
+    # a relocation that changes the basis or drops a claim is rejected directly
+    # by _gate_claim_migration_ok
+    run_case(
+        "a relocation that changes the basis is rejected",
+        lambda: migrates(edit=lambda d: d["transversal_gates"].__setitem__("logicals", {"X": [[0]], "Z": [[0]]})),
+        False,
+        rename=False,
+        base_doc=GATE_MIG_BASE,
+    )
+    run_case(
+        "a relocation that drops a claim is rejected",
+        lambda: migrates(edit=lambda d: d["transversal_gates"].__setitem__("gates", [])),
+        False,
+        rename=False,
+        base_doc=GATE_MIG_BASE,
+    )
+    run_case(
+        "a relocation that also edits the circuit tier is rejected",
+        lambda: migrates(edit=lambda d: d["circuit"].__setitem__("rounds", 99)),
+        False,
+        rename=False,
+        base_doc=GATE_MIG_BASE,
+    )
+    run_case(
+        "a relocation that leaves the legacy fields in place is rejected",
+        lambda: migrates(edit=lambda d: d["circuit"].__setitem__("gates", [GATE_H])),
+        False,
+        rename=False,
+        base_doc=GATE_MIG_BASE,
+    )
+    run_case(
+        "a relocation that drops the schema bump is rejected",
+        lambda: migrates(edit=lambda d: d.__setitem__("schema_version", "0.7")),
+        False,
+        rename=False,
+        base_doc=GATE_MIG_BASE,
+    )
+    run_case(
+        "a relocation that also edits distance is rejected",
+        lambda: migrates(edit=lambda d: d["distance"].__setitem__("d", 5)),
+        False,
+        rename=False,
+        base_doc=GATE_MIG_BASE,
+    )
+
     print("\ngate claims in top-level transversal_gates (schema 0.8):")
     GATE_TOP_BASE = copy.deepcopy(BASE_DOC)
     GATE_TOP_BASE["schema_version"] = "0.7"
@@ -761,6 +838,31 @@ def main():
             gates=[GATE_H, GATE_S],
             logicals={"X": [[0, 2], [1, 3]], "Z": [[0, 2], [1, 3]]},
         ),
+        False,
+        rename=False,
+        base_doc=GATE_TOP_H_BASE,
+    )
+
+    def no_basis(d):
+        d["transversal_gates"].pop("logicals", None)
+
+    run_case(
+        "basis-free top-level gate claims bind without a logical basis",
+        lambda: adds_top_gates(gates=[{"gate": "H"}, {"gate": "CX"}], edit=no_basis),
+        True,
+        rename=False,
+        base_doc=GATE_TOP_BASE,
+    )
+    run_case(
+        "a top-level logical_action without a logical basis rejected",
+        lambda: adds_top_gates(edit=no_basis),
+        False,
+        rename=False,
+        base_doc=GATE_TOP_BASE,
+    )
+    run_case(
+        "dropping the existing basis while adding a basis-free claim rejected",
+        lambda: adds_top_gates(base=GATE_TOP_H_BASE, gates=[GATE_H, {"gate": "S"}], edit=no_basis),
         False,
         rename=False,
         base_doc=GATE_TOP_H_BASE,

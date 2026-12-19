@@ -1,5 +1,5 @@
 {
- "schema_version": "0.5",
+ "schema_version": "0.8",
  "name": "[[16,2,4]] toric code",
  "code_type": "CSS",
  "n": 16,
@@ -139,7 +139,7 @@
   "references": [
    "arXiv:quant-ph/9707021"
   ],
-  "notes": "Distance is exact by construction. 2D layout added 2026-07-23: the 4x4 torus folded into the plane (ring fold i -> 2i / 2(L-i)-1 per axis), making the wrap-around checks geometrically local; single layer, measured interaction radius 2*sqrt(2)."
+  "notes": "Distance is exact by construction. 2D layout added 2026-07-23: the 4x4 torus folded into the plane (ring fold i -> 2i / 2(L-i)-1 per axis), making the wrap-around checks geometrically local; single layer, measured interaction radius 2*sqrt(2). Verified transversal gate claims (permutation) added by @mathysrennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
  },
  "family": "topological",
  "locality": {
@@ -340,5 +340,30 @@
     }
    ]
   }
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "permutation",
+    "permutation": [
+     0,
+     4,
+     8,
+     12,
+     1,
+     5,
+     9,
+     13,
+     2,
+     6,
+     10,
+     14,
+     3,
+     7,
+     11,
+     15
+    ]
+   }
+  ]
  }
 }

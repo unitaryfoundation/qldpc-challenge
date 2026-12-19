@@ -1,0 +1,178 @@
+{
+ "schema_version": "0.4",
+ "name": "[[32,8,4]]",
+ "code_type": "stabilizer",
+ "n": 32,
+ "k": 8,
+ "checks": {
+  "S": [
+   {
+    "X": [6, 9, 12, 26],
+    "Z": [6, 8, 11, 12]
+   },
+   {
+    "X": [7, 8, 13, 27],
+    "Z": [7, 9, 10, 13]
+   },
+   {
+    "X": [4, 11, 14, 24],
+    "Z": [4, 9, 10, 14]
+   },
+   {
+    "X": [5, 10, 15, 25],
+    "Z": [5, 8, 11, 15]
+   },
+   {
+    "X": [2, 8, 13, 30],
+    "Z": [2, 8, 12, 15]
+   },
+   {
+    "X": [3, 9, 12, 31],
+    "Z": [3, 9, 13, 14]
+   },
+   {
+    "X": [0, 10, 15, 28],
+    "Z": [0, 10, 13, 14]
+   },
+   {
+    "X": [1, 11, 14, 29],
+    "Z": [1, 11, 12, 15]
+   },
+   {
+    "X": [1, 4, 14, 18],
+    "Z": [0, 3, 4, 14]
+   },
+   {
+    "X": [0, 5, 15, 19],
+    "Z": [1, 2, 5, 15]
+   },
+   {
+    "X": [3, 6, 12, 16],
+    "Z": [1, 2, 6, 12]
+   },
+   {
+    "X": [2, 7, 13, 17],
+    "Z": [0, 3, 7, 13]
+   },
+   {
+    "X": [0, 5, 10, 22],
+    "Z": [0, 4, 7, 10]
+   },
+   {
+    "X": [1, 4, 11, 23],
+    "Z": [1, 5, 6, 11]
+   },
+   {
+    "X": [2, 7, 8, 20],
+    "Z": [2, 5, 6, 8]
+   },
+   {
+    "X": [3, 6, 9, 21],
+    "Z": [3, 4, 7, 9]
+   },
+   {
+    "X": [10, 22, 25, 28],
+    "Z": [22, 24, 27, 28]
+   },
+   {
+    "X": [11, 23, 24, 29],
+    "Z": [23, 25, 26, 29]
+   },
+   {
+    "X": [8, 20, 27, 30],
+    "Z": [20, 25, 26, 30]
+   },
+   {
+    "X": [9, 21, 26, 31],
+    "Z": [21, 24, 27, 31]
+   },
+   {
+    "X": [14, 18, 24, 29],
+    "Z": [18, 24, 28, 31]
+   },
+   {
+    "X": [15, 19, 25, 28],
+    "Z": [19, 25, 29, 30]
+   },
+   {
+    "X": [12, 16, 26, 31],
+    "Z": [16, 26, 29, 30]
+   },
+   {
+    "X": [13, 17, 27, 30],
+    "Z": [17, 27, 28, 31]
+   },
+   {
+    "X": [2, 17, 20, 30],
+    "Z": [16, 19, 20, 30]
+   },
+   {
+    "X": [3, 16, 21, 31],
+    "Z": [17, 18, 21, 31]
+   },
+   {
+    "X": [0, 19, 22, 28],
+    "Z": [17, 18, 22, 28]
+   },
+   {
+    "X": [1, 18, 23, 29],
+    "Z": [16, 19, 23, 29]
+   },
+   {
+    "X": [6, 16, 21, 26],
+    "Z": [16, 20, 23, 26]
+   },
+   {
+    "X": [7, 17, 20, 27],
+    "Z": [17, 21, 22, 27]
+   },
+   {
+    "X": [4, 18, 23, 24],
+    "Z": [18, 21, 22, 24]
+   },
+   {
+    "X": [5, 19, 22, 25],
+    "Z": [19, 20, 23, 25]
+   }
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "P": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [4, 9, 10, 14],
+    "Z": []
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@Ming-yuan-Liang"
+    ],
+    "date": "2026-12-18",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "research/kit/pauli_ris.py+fold+gf2_fast",
+    "seeds": [3, 4]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@Ming-yuan-Liang"
+  ],
+  "construction": "One-block group-algebra stabilizer code on G = (Z_2)^5 (n = 32, qubit indexed by the 5-bit group element, index g = g_0 + 2 g_1 + 4 g_2 + 8 g_3 + 16 g_4): generator X^a Z^b in F_2[G] with a = x^12 + x^26 + x^6 + x^9 and b = x^12 + x^11 + x^6 + x^8 (Y where a and b overlap) and all 32 XOR translates g -> g xor t. Since G has exponent 2, g^{-1} = g and the group algebra is commutative in characteristic 2, so a b* + b a* = ab + ab = 0 and all translates commute. The generator has Pauli weight 6; the 32-row check matrix has rank 24, so k = 32 - 24 = 8; the code is connected and non-CSS under any local Clifford.",
+  "references": [],
+  "date": "2026-12-18",
+  "origin": "submission",
+  "model": "deepseek-flash-2",
+  "harness": "ZCode CLI agent session (Lane G stabilizer search); pauli_ris + orbit-fold + gf2_fast deep probes",
+  "notes": "Found by structured enumeration of weight-6 one-block group-algebra stabilizer generators on G = (Z_2)^5. Distance claim 4 is the lightest verified Pauli witness: 2,000,000 fast trials (gf2_fast, seeds 3,4), a 1,000-trial orbit fold (seeds 3,4,5) and 20,000 pauli_ris trials (seeds 3,4) all read weight 4.",
+  "search_budget": {
+   "tool": "research/kit/pauli_ris.py, orbit-fold, and gf2_fast deep probes; verify/validate_candidate.py gate with refute",
+   "notes": "Lane G exponent-2 weight-6 group-algebra screen: 600 staged draws at n=32 plus targeted k=16 and n=16 searches; the survivor was verified with two 2,000,000-trial gf2_fast Pauli probes, a 1,000-trial orbit fold, and 20,000-trial pauli_ris passes on the same two seeds.",
+   "ris_trials_per_side": 2000000
+  }
+ },
+ "family": "other"
+}

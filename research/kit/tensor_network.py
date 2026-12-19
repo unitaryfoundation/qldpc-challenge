@@ -324,7 +324,6 @@ def seven_qubit_state_code():
 def is_abelian(code):
     """True when the code's stabilizer generators commute pairwise."""
     vecs = [sym_to_xz(g) for g in code["stabilizers"]]
-    n = code["n"]
     for i in range(len(vecs)):
         for j in range(i + 1, len(vecs)):
             if _symplectic_product(vecs[i], vecs[j]):
