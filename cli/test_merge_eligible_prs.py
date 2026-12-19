@@ -465,7 +465,7 @@ def test_a_batch_pr_is_never_merged(monkeypatch):
     )
     merges = []
     monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [_pr()])
-    monkeypatch.setattr(merge_eligible_prs, "evaluate_pr", lambda _repo, _pr, _base: result)
+    monkeypatch.setattr(merge_eligible_prs, "evaluate_pr", lambda _repo, _pr, _base, **_kwargs: result)
     monkeypatch.setattr(
         merge_eligible_prs,
         "merge_pr",
@@ -687,7 +687,7 @@ def test_metadata_comment_is_only_posted_in_merge_mode(monkeypatch):
     comments = []
     monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [_pr()])
     monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, _number: _pr())
-    monkeypatch.setattr(merge_eligible_prs, "evaluate_pr", lambda _repo, _pr, _base: result)
+    monkeypatch.setattr(merge_eligible_prs, "evaluate_pr", lambda _repo, _pr, _base, **_kwargs: result)
     monkeypatch.setattr(
         merge_eligible_prs,
         "post_metadata_comment",
@@ -1044,7 +1044,7 @@ def test_merges_run_in_the_order_the_queue_was_fetched(monkeypatch):
     monkeypatch.setattr(
         merge_eligible_prs,
         "evaluate_pr",
-        lambda _repo, pr, _base: merge_eligible_prs.Evaluation(
+        lambda _repo, pr, _base, **_kwargs: merge_eligible_prs.Evaluation(
             number=pr["number"],
             title=pr["title"],
             url="",
@@ -1068,7 +1068,7 @@ def test_merge_cap_limits_how_many_prs_one_run_merges(monkeypatch):
     monkeypatch.setattr(
         merge_eligible_prs,
         "evaluate_pr",
-        lambda _repo, pr, _base: merge_eligible_prs.Evaluation(
+        lambda _repo, pr, _base, **_kwargs: merge_eligible_prs.Evaluation(
             number=pr["number"],
             title=pr["title"],
             url="",
@@ -1097,8 +1097,13 @@ def test_metadata_comment_escapes_untrusted_backticks():
     assert "provenance.model 'bad' names no version" in body
 
 
-def _review(login, state):
-    return {"user": {"login": login}, "state": state}
+def _review(login, state, *, commit_id=None, association=None):
+    review = {"user": {"login": login}, "state": state}
+    if commit_id is not None:
+        review["commit_id"] = commit_id
+    if association is not None:
+        review["author_association"] = association
+    return review
 
 
 def test_changes_requested_blocks_until_the_reviewer_clears_it():
@@ -1177,7 +1182,7 @@ def test_json_out_writes_machine_readable_audit_report(monkeypatch, tmp_path):
         eligible=True,
     )
     monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [_pr()])
-    monkeypatch.setattr(merge_eligible_prs, "evaluate_pr", lambda _repo, _pr, _base: result)
+    monkeypatch.setattr(merge_eligible_prs, "evaluate_pr", lambda _repo, _pr, _base, **_kwargs: result)
     report_path = tmp_path / "merge-report.json"
 
     assert merge_eligible_prs.main(["--dry-run", "--json-out", str(report_path)]) == 0
@@ -1187,4 +1192,123 @@ def test_json_out_writes_machine_readable_audit_report(monkeypatch, tmp_path):
     assert payload["overall_error"] is False
     assert payload["evaluations"][0]["number"] == 17
     assert payload["evaluations"][0]["eligible"] is True
+    assert payload["safe_only"] is True
     assert payload["events"][0]["action"] == "REPORT"
+
+
+def test_trusted_approvers_requires_a_trusted_reviewer_on_the_current_head():
+    approved = _review("maint", "APPROVED", commit_id="abc123", association="MEMBER")
+    driveby = _review("driveby", "APPROVED", commit_id="abc123", association="NONE")
+    stale = _review("stale", "APPROVED", commit_id="old-sha", association="OWNER")
+    assert merge_eligible_prs.trusted_approvers([approved, driveby, stale], "abc123") == ["maint"]
+    assert merge_eligible_prs.trusted_approvers([driveby], "abc123") == []
+    assert merge_eligible_prs.trusted_approvers([stale], "abc123") == []
+    assert merge_eligible_prs.trusted_approvers([approved, _review("maint", "DISMISSED")], "abc123") == []
+    assert merge_eligible_prs.trusted_approvers([approved, _review("maint", "CHANGES_REQUESTED")], "abc123") == []
+
+
+def test_strict_new_code_class_accepts_only_one_new_entry_and_its_artifacts():
+    strict_files = [
+        {"filename": "codes/10-2-3.json", "status": "added"},
+        {"filename": "notes/10-2-3.md", "status": "added"},
+        {"filename": "circuits/10-2-3/memory_x.stim", "status": "added"},
+        {"filename": "repro/10-2-3.json", "status": "added"},
+        {"filename": "certs/10-2-3.json", "status": "added"},
+    ]
+    assert merge_eligible_prs.strict_new_code_reason(strict_files) is None
+    assert "existing code record" in merge_eligible_prs.strict_new_code_reason(
+        [{"filename": "codes/10-2-3.json", "status": "modified"}]
+    )
+    assert "exactly one" in merge_eligible_prs.strict_new_code_reason(
+        [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "codes/20-4-5.json", "status": "added"},
+        ]
+    )
+    assert "renames" in merge_eligible_prs.strict_new_code_reason(
+        [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "notes/20-4-5.md", "previous_filename": "notes/old.md", "status": "renamed"},
+        ]
+    )
+    assert "outside the new entry" in merge_eligible_prs.strict_new_code_reason(
+        [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "fieldnotes/2026-12-18-note.md", "status": "added"},
+        ]
+    )
+    assert "outside the new entry" in merge_eligible_prs.strict_new_code_reason(
+        [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "certs/20-4-5.json", "status": "added"},
+        ]
+    )
+
+
+def _safe_only_evaluate(monkeypatch, files, reviews=()):
+    monkeypatch.setattr(merge_eligible_prs, "list_pr_files", lambda _repo, _number: files)
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "_read_code_document",
+        lambda _repo, _path, _sha: _code_document(),
+    )
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+    monkeypatch.setattr(merge_eligible_prs, "list_reviews", lambda _repo, _number: list(reviews))
+    return merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main", safe_only=True)
+
+
+def test_safe_only_blocks_an_unapproved_existing_entry_change(monkeypatch):
+    files = [{"filename": "codes/10-2-3.json", "status": "modified"}]
+    blocked = _safe_only_evaluate(monkeypatch, files)
+    assert not blocked.eligible
+    assert any(
+        "safe-only: needs an APPROVED review from a trusted maintainer on the current head" in reason
+        for reason in blocked.reasons
+    )
+
+    approved = _safe_only_evaluate(
+        monkeypatch,
+        files,
+        reviews=[_review("maint", "APPROVED", commit_id="abc123", association="MEMBER")],
+    )
+    assert approved.eligible and approved.approvers == ["maint"]
+
+    untrusted = _safe_only_evaluate(
+        monkeypatch,
+        files,
+        reviews=[_review("driveby", "APPROVED", commit_id="abc123", association="NONE")],
+    )
+    assert not untrusted.eligible
+
+
+def test_safe_only_allows_a_strict_new_code_without_a_review(monkeypatch):
+    result = _safe_only_evaluate(
+        monkeypatch,
+        [
+            {"filename": "codes/10-2-3.json", "status": "added"},
+            {"filename": "notes/10-2-3.md", "status": "added"},
+        ],
+    )
+    assert result.eligible and result.strict_new_code is True and result.approvers == []
+
+
+def test_safe_only_is_the_cli_default_and_no_safe_only_opts_out(monkeypatch):
+    seen = []
+
+    def fake_evaluate(_repo, _pr, _base, **kwargs):
+        seen.append(kwargs)
+        return merge_eligible_prs.Evaluation(
+            17,
+            "Add a code",
+            "",
+            "abc123",
+            eligible=True,
+        )
+
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [_pr()])
+    monkeypatch.setattr(merge_eligible_prs, "evaluate_pr", fake_evaluate)
+
+    assert merge_eligible_prs.main(["--dry-run"]) == 0
+    assert seen[-1]["safe_only"] is True
+    assert merge_eligible_prs.main(["--dry-run", "--no-safe-only"]) == 0
+    assert seen[-1]["safe_only"] is False

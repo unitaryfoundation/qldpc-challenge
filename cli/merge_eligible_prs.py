@@ -26,6 +26,13 @@ Order matters: the queue is worked oldest PR first, so the PR that has waited
 longest is evaluated and merged before a newer one. GitHub returns this list
 newest first by default, so list_open_prs asks for created/ascending and the
 evaluation and merge loops keep that order.
+
+Safe-only is the default policy for merging: an otherwise eligible PR must also
+either carry an APPROVED review from a trusted maintainer on its current head
+(commit_id == head SHA; author association OWNER/MEMBER/COLLABORATOR), or be a
+strict new-code PR that adds exactly one codes/<slug>.json and only that slug's
+own new artifacts. `--no-safe-only` restores the legacy broader eligibility for
+diagnostics.
 """
 
 import argparse
@@ -68,6 +75,10 @@ SUPERSEDED_BY_PR_CHECKS = ("prose", "codes-format", "ruff")
 # (`notes/<slug>.md`, `circuits/<slug>/`, `certs/<slug>.json`), so a PR touching
 # two records is a batch whose provenance has to be read one entry at a time.
 MAX_CODES_PER_PR = 1
+# Safe-only approves a broader PR class only when a trusted maintainer approved
+# the current head review. These are GitHub's author_association values for an
+# owner, organization member, or repository collaborator.
+TRUSTED_REVIEW_ASSOCIATIONS = frozenset({"OWNER", "MEMBER", "COLLABORATOR"})
 
 
 class GitHubCLIError(RuntimeError):
@@ -179,6 +190,17 @@ def list_reviews(repo: str, number: int) -> list[dict[str, Any]]:
     return _api_pages(f"repos/{repo}/pulls/{number}/reviews")
 
 
+def _latest_decisive_reviews(reviews: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Return each reviewer's latest APPROVED, CHANGES_REQUESTED, or DISMISSED review."""
+    latest: dict[str, dict[str, Any]] = {}
+    for review in reviews:
+        state = str(review.get("state") or "")
+        login = str((review.get("user") or {}).get("login") or "")
+        if state in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED") and login:
+            latest[login] = review
+    return latest
+
+
 def changes_requested_reason(reviews: list[dict[str, Any]]) -> str | None:
     """Name the reviewers whose latest decisive review still requests changes.
 
@@ -187,16 +209,32 @@ def changes_requested_reason(reviews: list[dict[str, Any]]) -> str | None:
     who requested changes and then only commented is still blocking, as GitHub
     treats it. Reviews are returned oldest first.
     """
-    latest: dict[str, str] = {}
-    for review in reviews:
-        state = str(review.get("state") or "")
-        login = str((review.get("user") or {}).get("login") or "")
-        if state in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED") and login:
-            latest[login] = state
-    blocking = sorted(login for login, state in latest.items() if state == "CHANGES_REQUESTED")
+    latest = _latest_decisive_reviews(reviews)
+    blocking = sorted(login for login, review in latest.items() if review.get("state") == "CHANGES_REQUESTED")
     if not blocking:
         return None
     return "changes requested by " + ", ".join(f"@{login}" for login in blocking) + " and not yet cleared"
+
+
+def trusted_approvers(reviews: list[dict[str, Any]], head_sha: str) -> list[str]:
+    """Return trusted reviewers whose latest review approves this exact head commit.
+
+    A review is approval of one commit, not of every future push. Requiring
+    ``commit_id == head_sha`` makes an approval of an older revision stale, and
+    requiring a maintainer/organization-member/collaborator association keeps a
+    drive-by approval from satisfying safe-only.
+    """
+    approved = []
+    for login, review in sorted(_latest_decisive_reviews(reviews).items()):
+        if review.get("state") != "APPROVED":
+            continue
+        if str(review.get("commit_id") or "") != head_sha:
+            continue
+        association = str(review.get("author_association") or "").upper()
+        if association not in TRUSTED_REVIEW_ASSOCIATIONS:
+            continue
+        approved.append(login)
+    return approved
 
 
 def list_check_runs(repo: str, head_sha: str) -> list[dict[str, Any]]:
@@ -318,6 +356,56 @@ def too_many_codes_reason(code_paths: list[str]) -> str | None:
         f"{len(code_paths)} code records in one PR ({', '.join(code_paths)}); "
         "auto-merge covers one code and its note per PR, so a maintainer reviews this one"
     )
+
+
+def strict_new_code_reason(files: list[dict[str, Any]]) -> str | None:
+    """Return why a PR is not in the strict new-code class, or None when it is.
+
+    The safest auto-merge class adds exactly one new ``codes/<slug>.json`` and
+    only that entry's own new artifacts (note, circuit tier, manifest,
+    certificate). It cannot edit, rename, or delete anything already on the
+    board, cannot carry the layout-sweep exception, and cannot touch unrelated
+    paths such as fieldnotes or shared scripts.
+    """
+    code_items: list[dict[str, Any]] = []
+    for item in files:
+        filename = item.get("filename")
+        if not isinstance(filename, str) or not filename:
+            return "changes a path with no usable filename"
+        if item.get("previous_filename"):
+            return f"renames or replaces existing path {item.get('previous_filename')}"
+        if item.get("status") == "removed":
+            return f"removes existing path {filename}"
+        if filename.startswith("codes/") and filename.endswith(".json"):
+            code_items.append(item)
+    if len(code_items) != 1:
+        return "does not add exactly one new code record"
+    code_item = code_items[0]
+    code_path = str(code_item.get("filename"))
+    if code_item.get("status") != "added":
+        return f"changes existing code record {code_path} rather than adding a new one"
+    if code_path.count("/") != 1 or code_path == "codes/.json":
+        return f"new code path is not codes/<slug>.json ({code_path})"
+    slug = code_path[len("codes/") : -len(".json")]
+    if not slug or "/" in slug:
+        return f"new code path has no usable slug ({code_path})"
+    allowed = {
+        code_path,
+        f"notes/{slug}.md",
+        f"repro/{slug}.json",
+        f"certs/{slug}.json",
+    }
+    circuit_prefix = f"circuits/{slug}/"
+    for item in files:
+        filename = str(item.get("filename"))
+        if item.get("status") != "added":
+            return f"changes existing path {filename}"
+        if filename in allowed:
+            continue
+        if filename.startswith(circuit_prefix) and filename.count("/") >= 2:
+            continue
+        return f"touches path outside the new entry {slug}: {filename}"
+    return None
 
 
 def required_label_reason(pr: dict[str, Any], required_label: str | None) -> str | None:
@@ -649,6 +737,8 @@ class Evaluation:
     inherited_gaps: list[tuple[str, str]] = field(default_factory=list)
     pr_author: str = ""
     claim_paths: list[str] = field(default_factory=list)
+    approvers: list[str] = field(default_factory=list)
+    strict_new_code: bool = False
 
 
 def evaluate_pr(
@@ -656,6 +746,7 @@ def evaluate_pr(
     pr: dict[str, Any],
     base: str,
     required_label: str | None = None,
+    safe_only: bool = False,
 ) -> Evaluation:
     _code_doc_cache().clear()
     number = int(pr["number"])
@@ -753,9 +844,23 @@ def evaluate_pr(
         # approves or it is dismissed, whatever the checks say: the merge is
         # the maintainer's to hold, not only the gate's (PR 9480 merged after
         # CHANGES_REQUESTED).
-        review_block = changes_requested_reason(list_reviews(repo, number))
+        reviews = list_reviews(repo, number)
+        review_block = changes_requested_reason(reviews)
         if review_block:
             result.reasons.append(review_block)
+        if safe_only:
+            result.approvers = [
+                login
+                for login in trusted_approvers(reviews, head_sha)
+                if login.casefold() != result.pr_author.casefold()
+            ]
+            strict_problem = strict_new_code_reason(files)
+            result.strict_new_code = strict_problem is None
+            if not result.approvers and strict_problem is not None:
+                result.reasons.append(
+                    "safe-only: needs an APPROVED review from a trusted maintainer on the current head "
+                    f"or the strict new-code class ({strict_problem})"
+                )
 
         runs = list_check_runs(repo, head_sha)
         result.reasons.extend(check_failures(runs, head_sha))
@@ -848,17 +953,19 @@ def comment_if_metadata_is_still_missing(
     base: str,
     result: Evaluation,
     required_label: str | None = None,
+    safe_only: bool = False,
 ) -> bool:
     """Recheck a PR head before commenting on its missing provenance fields."""
     current = _refresh_pr(repo, result.number)
     current_sha = (current.get("head") or {}).get("sha")
     if current.get("state") != "open" or current_sha != result.head_sha:
         return False
-    current_result = (
-        evaluate_pr(repo, current, base, required_label=required_label)
-        if required_label
-        else evaluate_pr(repo, current, base)
-    )
+    kwargs: dict[str, Any] = {}
+    if required_label:
+        kwargs["required_label"] = required_label
+    if safe_only:
+        kwargs["safe_only"] = True
+    current_result = evaluate_pr(repo, current, base, **kwargs)
     if not current_result.metadata_errors or not metadata_only_blocker(current_result):
         return False
     return post_metadata_comment(repo, current_result)
@@ -916,6 +1023,10 @@ def _format_result(result: Evaluation, action: str) -> str:
         details = f"PR author=@{result.pr_author}; model={models}; authors={authors}"
         if result.inherited_gaps:
             details += "; inherited gap: " + ", ".join(f"{p} ({e})" for p, e in result.inherited_gaps)
+        if result.strict_new_code:
+            details += "; strict new-code"
+        if result.approvers:
+            details += "; approved by " + ", ".join(f"@{login}" for login in sorted(result.approvers))
     return f"{action:<10} {status:<8} #{result.number} {result.title} — {details}"
 
 
@@ -934,6 +1045,8 @@ def evaluation_payload(result: Evaluation) -> dict[str, Any]:
         "claim_paths": list(result.claim_paths),
         "metadata_errors": [{"path": path, "error": error} for path, error in result.metadata_errors],
         "inherited_gaps": [{"path": path, "error": error} for path, error in result.inherited_gaps],
+        "approvers": list(result.approvers),
+        "strict_new_code": result.strict_new_code,
     }
 
 
@@ -988,10 +1101,13 @@ def _run(args: argparse.Namespace) -> int:
 
     def _safe_evaluate(pr: dict[str, Any]) -> tuple[str, Any]:
         try:
-            if args.require_label:
-                result = evaluate_pr(args.repo, pr, args.base, required_label=args.require_label)
-            else:
-                result = evaluate_pr(args.repo, pr, args.base)
+            result = evaluate_pr(
+                args.repo,
+                pr,
+                args.base,
+                required_label=args.require_label,
+                safe_only=args.safe_only,
+            )
             return ("ok", result)
         except Exception as exc:
             return ("error", exc)
@@ -1029,6 +1145,7 @@ def _run(args: argparse.Namespace) -> int:
                         args.base,
                         result,
                         required_label=args.require_label,
+                        safe_only=args.safe_only,
                     )
                     if posted:
                         print(f"COMMENTED  BLOCKED  #{result.number} missing provenance metadata")
@@ -1096,10 +1213,13 @@ def _run(args: argparse.Namespace) -> int:
                     }
                 )
                 continue
-            if args.require_label:
-                refreshed_result = evaluate_pr(args.repo, refreshed, args.base, required_label=args.require_label)
-            else:
-                refreshed_result = evaluate_pr(args.repo, refreshed, args.base)
+            refreshed_result = evaluate_pr(
+                args.repo,
+                refreshed,
+                args.base,
+                required_label=args.require_label,
+                safe_only=args.safe_only,
+            )
             if not refreshed_result.eligible:
                 if args.comment and metadata_only_blocker(refreshed_result):
                     posted = post_metadata_comment(args.repo, refreshed_result)
@@ -1163,6 +1283,7 @@ def _run(args: argparse.Namespace) -> int:
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "max_merges": args.max_merges,
             "require_label": args.require_label,
+            "safe_only": args.safe_only,
             "overall_error": overall_error,
             "evaluations": [evaluation_payload(result) for result in evaluations],
             "events": events,
@@ -1202,6 +1323,13 @@ def main(argv: list[str] | None = None) -> int:
         default=DEFAULT_MAX_MERGES,
         metavar="N",
         help=f"stop after N merges in one run (default: {DEFAULT_MAX_MERGES}; 0 = unlimited)",
+    )
+    parser.add_argument(
+        "--safe-only",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="only merge PRs with a trusted maintainer APPROVED review on the current head "
+        "or in the strict new-code class (default: on; --no-safe-only accepts the legacy broad eligibility)",
     )
     parser.add_argument(
         "--require-label",
