@@ -1,5 +1,5 @@
 {
- "schema_version": "0.3",
+ "schema_version": "0.8",
  "name": "[[408,128,4]] generalized affine-block square-tile patch (4x8)",
  "code_type": "CSS",
  "n": 408,
@@ -333,7 +333,7 @@
    "notes/686-383-4.md"
   ],
   "date": "2026-12-19",
-  "notes": "Generalized affine-block square-tile (r=4,q=2) 4x8 patch; lightest logical found in a 20,000-trial fast screen on the X side and an 8,000-trial NumPy witness search on the Z side. The weight-4 witness matches the algebraic lower bound d>=4. Fresh-seed 2,000,000-trial fast screens on seeds [3, 4] returned weight [4].",
+  "notes": "Generalized affine-block square-tile (r=4,q=2) 4x8 patch; lightest logical found in a 20,000-trial fast screen on the X side and an 8,000-trial NumPy witness search on the Z side. The weight-4 witness matches the algebraic lower bound d>=4. Fresh-seed 2,000,000-trial fast screens on seeds [3, 4] returned weight [4]. Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py.",
   "model": "deepseek-flash-2",
   "harness": "ZCode CLI agent session (Lane AF); 20k fast screen + gate deep ladder + fresh-seed 2M checks",
   "origin": "submission",
@@ -757,5 +757,15 @@
   ],
   "interaction_radius": 3.605551275463989,
   "layers": 1
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "H"
+   },
+   {
+    "gate": "CX"
+   }
+  ]
  }
 }
