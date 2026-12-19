@@ -26,5 +26,13 @@
   "verification": {
     "level": "solver",
     "note": "proof path did not complete: [Errno 2] No such file or directory: 'kissat'"
+  },
+  "formal_reference": {
+    "repo": "github.com/qectorlab/qldpc-coq-small",
+    "commit": "74eeedcd258d7415017397a21dc121729e892f4b",
+    "theorem": "Code_6_3_1.distanceX, Code_6_3_1.distanceZ",
+    "checker": "Coq 8.20.1",
+    "build": "sh coq/build.sh 6-3-1",
+    "note": "Theorem exact_side in coq/gen/Code_6_3_1.v (distance X 1, Z 1): every kernel vector outside the other side's row space has weight >= d, and one of weight d exists; the matrices are this entry's checks (qubit i = bit i), checked by tools/binding.py. Lower bound by exhaustive scan in Coq (vm_compute); Print Assumptions closed. AI-assisted; not independently reviewed."
   }
 }

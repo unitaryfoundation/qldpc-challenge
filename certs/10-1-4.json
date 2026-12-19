@@ -23,5 +23,13 @@
   "verification": {
     "level": "solver",
     "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  },
+  "formal_reference": {
+    "repo": "github.com/qectorlab/qldpc-coq-small",
+    "commit": "74eeedcd258d7415017397a21dc121729e892f4b",
+    "theorem": "Code_10_1_4.distanceP",
+    "checker": "Coq 8.20.1",
+    "build": "sh coq/build.sh 10-1-4",
+    "note": "Theorem exact_side in coq/gen/Code_10_1_4.v (distance P 4): every Pauli operator commuting with all stabilizers and outside their span has weight >= d, and one of weight d exists; the matrices are this entry's checks (qubit i = bit i), checked by tools/binding.py. Lower bound by exhaustive scan in Coq (vm_compute); Print Assumptions closed. AI-assisted; not independently reviewed."
   }
 }
