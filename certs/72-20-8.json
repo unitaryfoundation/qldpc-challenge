@@ -1,0 +1,24 @@
+{
+ "d": 8,
+ "d_exact": true,
+ "d_lower": 8,
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 20,
+ "name": "[[72,20,8]]",
+ "sides": {
+  "P": {
+   "exact": true,
+   "note": "no logical < 8 exists",
+   "secs": 0.8,
+   "status": "UNSAT",
+   "value": 8
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 900.0,
+ "verification": {
+  "checks_sha256": "9ca01105cb4a70fe0849e8c6bf11340c649e94657dddc6a60651d89f2607b8e8",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}
