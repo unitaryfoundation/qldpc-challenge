@@ -8144,52 +8144,49 @@
   ]
  },
  "distance": {
-  "d": 22,
+  "d": 21,
   "P": {
-   "value": 22,
+   "value": 21,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     22,
-     27,
-     68,
-     239,
-     337,
-     369,
-     392,
-     491,
-     499,
-     555,
-     639
+     58,
+     63,
+     104,
+     260,
+     275,
+     405,
+     428,
+     478,
+     527,
+     535,
+     675
     ],
     "Z": [
-     63,
-     86,
-     97,
+     27,
+     50,
+     61,
+     120,
+     123,
      156,
-     159,
-     192,
      481,
-     517,
-     550,
-     563,
-     642
+     514,
+     527,
+     558,
+     606
     ]
    },
    "witness_provenance": {
     "found_by": [
-     "@FarLab"
+     "@hybrid-density-system"
     ],
-    "date": "2026-11-26",
-    "found_at_samples": 144487,
-    "tool": "verify/gf2_fast distance_rand_witness, pair depth 32",
-    "seeds": [
-     1533682674
-    ]
+    "date": "2026-12-19",
+    "found_at_samples": 1,
+    "tool": "custom C++20 solver"
    }
   }
  },
- "name": "[[678,229,22]] reversing-fold CPM pair-partition, (J,L)=(4,12), P=113",
+ "name": "[[678,229,21]] reversing-fold CPM pair-partition, (J,L)=(4,12), P=113",
  "provenance": {
   "authors": [
    "@metaspartan"
@@ -8202,7 +8199,7 @@
   ],
   "date": "2026-11-26",
   "novelty": "new_parameters",
-  "notes": "Discovered by lifting the (J,L)=(4,12) reversing-fold CPM pair-partition linear system to prime P=113 (zero cyclic subcodes). Tightened via 325,000+ C++ symplectic Stern ISD trials (15x3,000 4-block + 6x2,500 5-block + 175,000 block-biased + 90,000 uniform). Distance revision 2026-11-26 (witness by @FarLab): P side 80 -> 22 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 32), 144,487 trials per side, seed 1533682674)."
+  "notes": "Discovered by lifting the (J,L)=(4,12) reversing-fold CPM pair-partition linear system to prime P=113 (zero cyclic subcodes). Tightened via 325,000+ C++ symplectic Stern ISD trials (15x3,000 4-block + 6x2,500 5-block + 175,000 block-biased + 90,000 uniform). Distance revision 2026-11-26 (witness by @FarLab): P side 80 -> 22 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 32), 144,487 trials per side, seed 1533682674). Distance revision 2026-12-19 (witness by David Christie & Kristina Stefanitsis): P side 22 -> 21. Found by deterministic local search with iterative refinement and constraint propagation."
  },
  "family": "pair-partition-cpm"
 }
