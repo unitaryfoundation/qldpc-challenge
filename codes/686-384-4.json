@@ -1,5 +1,5 @@
 {
- "schema_version": "0.4",
+ "schema_version": "0.8",
  "name": "[[686,384,4]] Badaoui\u2013Vaughan triangular affine CSS code",
  "code_type": "CSS",
  "n": 686,
@@ -7074,6 +7074,16 @@
   "origin": "submission",
   "novelty": "unknown",
   "construction": "32 affine 24-column blocks in a triangular reflected lattice patch, sharing one group-indicator check per adjacent tile edge (41 edges). At each shared edge delete the two equal singleton columns. Both CSS check matrices are identical. n=24m-2e, rank per side=6m-e, k=12m.",
-  "notes": "Sami Hani Badaoui and Sarah Ellen Mary Vaughan, Sydney, Australia. Distinct nonzero columns, an all-ones row-space element and the supplied nontrivial logical witnesses establish exact mathematical distance four by a direct algebraic argument. Repository distance confidence remains upper_bound pending formal certification. Local official validator passed (seed 2111295017, 8000 RIS trials), with no detected duplicate and board_advancing true. Local standard gate passed (seed 1140007331, 29940 reported trials). Final formatted file is subject to fresh preflight and upstream CI."
+  "notes": "Sami Hani Badaoui and Sarah Ellen Mary Vaughan, Sydney, Australia. Distinct nonzero columns, an all-ones row-space element and the supplied nontrivial logical witnesses establish exact mathematical distance four by a direct algebraic argument. Repository distance confidence remains upper_bound pending formal certification. Local official validator passed (seed 2111295017, 8000 RIS trials), with no detected duplicate and board_advancing true. Local standard gate passed (seed 1140007331, 29940 reported trials). Final formatted file is subject to fresh preflight and upstream CI. Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "H"
+   },
+   {
+    "gate": "CX"
+   }
+  ]
  }
 }

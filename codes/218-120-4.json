@@ -1,5 +1,5 @@
 {
- "schema_version": "0.3",
+ "schema_version": "0.8",
  "name": "[[218,120,4]] triangular affine-patch subcode (10 tiles)",
  "code_type": "CSS",
  "n": 218,
@@ -151,7 +151,7 @@
    "notes/686-383-4.md"
   ],
   "date": "2026-12-18",
-  "notes": "Derived from the committed 686-384-4 family by restricting to connected 10-tile sub-patch and re-closing its cut edges as boundary sides; the witness is the lightest logical found in a 20,000-trial fast screen on the X side and an 8,000-trial NumPy witness search on the Z side.",
+  "notes": "Derived from the committed 686-384-4 family by restricting to connected 10-tile sub-patch and re-closing its cut edges as boundary sides; the witness is the lightest logical found in a 20,000-trial fast screen on the X side and an 8,000-trial NumPy witness search on the Z side. Verified transversal gate claims (H, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py.",
   "harness": "ZCode CLI agent session (Lane L local-2d affine-patch extension); 20k fast screen + gate deep ladder",
   "origin": "submission",
   "search_budget": {
@@ -385,5 +385,15 @@
   ],
   "interaction_radius": 4.000000000000001,
   "layers": 1
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "H"
+   },
+   {
+    "gate": "CX"
+   }
+  ]
  }
 }

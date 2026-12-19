@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[672,172,10]]",
  "code_type": "CSS",
  "n": 672,
@@ -556,11 +556,24 @@
   "date": "2026-12-16",
   "model": "DeepSeek V4.1 Flash 1214",
   "harness": "OpenCode agent harness",
-  "notes": "Finite quotient enumerated with GAP 4.15.1 + LINS 0.9. The paper's Table S10 lists this parameter set in the L=1 family. Distance is a witness-backed upper bound; screened with the gf2_fast RIS backend.",
+  "notes": "Finite quotient enumerated with GAP 4.15.1 + LINS 0.9. The paper's Table S10 lists this parameter set in the L=1 family. Distance is a witness-backed upper bound; screened with the gf2_fast RIS backend. Verified transversal gate claims (H, S, CX) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py.",
   "references": [
    "arXiv:2610.03682"
   ],
   "novelty": "known_parameters"
  },
- "family": "topological"
+ "family": "topological",
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "H"
+   },
+   {
+    "gate": "S"
+   },
+   {
+    "gate": "CX"
+   }
+  ]
+ }
 }
