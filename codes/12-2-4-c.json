@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[12,2,4]]",
  "code_type": "CSS",
  "n": 12,
@@ -138,7 +138,7 @@
   "date": "2026-11-29",
   "model": "Beam 1.0",
   "harness": "opencode",
-  "notes": "Layout added 2026-12-01 by @MathysRennela: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage)."
+  "notes": "Layout added 2026-12-01 by @MathysRennela: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage). Verified transversal gate claims (permutation) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
  },
  "family": "other",
  "locality": {
@@ -201,5 +201,26 @@
    "date": "2026-12-01",
    "method": "fold_layout.anneal on a 4 x 4 integer grid, 1 per site, seed 4, 250000 iterations (research/local2d/layout_sweep.py)"
   }
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "permutation",
+    "permutation": [
+     0,
+     2,
+     1,
+     4,
+     3,
+     5,
+     11,
+     10,
+     9,
+     8,
+     7,
+     6
+    ]
+   }
+  ]
  }
 }
