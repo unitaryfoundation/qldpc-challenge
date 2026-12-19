@@ -14,8 +14,9 @@ The label grammar is exactly ``bbga_groups()``'s: "C<m>" for cyclic_product,
 the same strings, resolved through the same group_algebra constructors, so a
 rebuilt table is bit-identical to the sampled one by construction.
 """
-import sys
+
 import os
+import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
@@ -52,16 +53,21 @@ def build_bbga_labelled(label, a_seeds, b_seeds, A_terms, B_terms):
 
 
 def build_2bga_metacyclic(n, k, r, a, b):
-    """``group_algebra.build_2bga`` on metacyclic(n, k, r): the rebuild
-    recipe for ``search.sample_metacyclic`` specs (all arguments
-    JSON-serializable)."""
+    """Build ``group_algebra.build_2bga`` on metacyclic(n, k, r).
+
+    The rebuild recipe for ``search.sample_metacyclic`` specs (all arguments
+    JSON-serializable).
+    """
     mul, _elems = metacyclic(int(n), int(k), int(r))
     return build_2bga(mul, a, b)
 
 
 def _primitive_root(q):
-    """Same derivation ``search.sample_kasai_affine`` uses, so a spec's q
-    rebuilds to the same acting element without shipping r."""
+    """Return the least primitive root mod ``q``, or None.
+
+    Same derivation ``search.sample_kasai_affine`` uses, so a spec's q
+    rebuilds to the same acting element without shipping r.
+    """
     for r in range(2, q):
         if all(pow(r, k, q) != 1 for k in range(1, q - 1)):
             return r
@@ -69,9 +75,11 @@ def _primitive_root(q):
 
 
 def build_2bga_affine(q, a, b):
-    """``group_algebra.build_2bga`` on the metacyclic realization of Aff(F_q)
-    (Z_q x| Z_{q-1} with a primitive root acting): the rebuild recipe for
-    ``search.sample_kasai_affine`` specs."""
+    """Build ``group_algebra.build_2bga`` on the metacyclic realization of Aff(F_q).
+
+    Aff(F_q) is Z_q x| Z_{q-1} with a primitive root acting; this is the
+    rebuild recipe for ``search.sample_kasai_affine`` specs.
+    """
     k = q - 1
     r = _primitive_root(q)
     if r is None:
