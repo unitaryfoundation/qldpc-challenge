@@ -1,0 +1,115 @@
+{
+ "schema_version": "0.2",
+ "name": "[[34,16,4]] Five-pair CSS code",
+ "code_type": "CSS",
+ "n": 34,
+ "k": 16,
+ "checks": {
+  "X": [
+   [0, 6, 7, 8, 24, 25, 26, 27],
+   [1, 9, 10, 11, 24, 25, 26, 32],
+   [2, 12, 13, 14, 24, 27, 28, 29],
+   [3, 15, 16, 17, 25, 27, 28, 30],
+   [4, 18, 19, 20, 26, 29, 30, 31],
+   [5, 21, 22, 23, 28, 29, 30, 33],
+   [6, 9, 12, 15, 18, 21, 31, 32],
+   [7, 10, 13, 16, 19, 22, 31, 33],
+   [8, 11, 14, 17, 20, 23, 32, 33]
+  ],
+  "Z": [
+   [0, 6, 7, 8, 17, 25, 26, 31],
+   [1, 9, 11, 17, 20, 25, 26, 32],
+   [2, 12, 13, 14, 17, 28, 29, 31],
+   [3, 15, 16, 24, 25, 28, 30, 31],
+   [4, 10, 14, 19, 23, 26, 27, 30],
+   [5, 14, 18, 21, 22, 28, 30, 33],
+   [6, 9, 12, 15, 21, 23, 27, 32],
+   [7, 13, 16, 19, 20, 22, 27, 33],
+   [8, 10, 11, 18, 24, 29, 32, 33]
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "X": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [14, 24, 29, 30],
+   "witness_provenance": {
+    "found_by": [
+     "@22valeriy"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [15, 22, 30, 31],
+   "witness_provenance": {
+    "found_by": [
+     "@22valeriy"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@22valeriy"
+  ],
+  "construction": "Nine binary generators realize equality in a triangle-free incidence bound. Their rank-four internal product form factors into five disjoint column exchanges. The second check space is the resulting exchange image; checks and lattice-site assignments were selected jointly.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "GPT-6.1 Sol",
+  "harness": "ChatGPT",
+  "notes": "ChatGPT; the exact historical generating model is not recorded. The listed model is an attribution under the maintainer-approved default-Codex convention used in PR #8059 (https://github.com/unitaryfoundation/qldpc-challenge/pull/8059#issuecomment-7346515376), not a verified identification of the historical model."
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [-1.437926778, -2.6403106221],
+   [-3.1978983875, -0.0642183624],
+   [2.1515115817, -1.6909503977],
+   [-0.4438189474, -2.7487062986],
+   [-1.349620198, 2.9825880787],
+   [3.1827756891, 0.2327859435],
+   [-2.1614385358, -1.9499985638],
+   [-1.4694702195, 0.8365321393],
+   [-1.3977046049, -0.5615412499],
+   [-2.3141390666, -0.961726056],
+   [0.1076512798, 1.931586156],
+   [-1.8227298882, 1.7731442799],
+   [1.5882131212, -0.8646968979],
+   [2.4336470105, 0.8952104483],
+   [1.4469860463, 1.0579990945],
+   [0.5452087109, -2.6009758253],
+   [2.2345349006, -0.0847662704],
+   [-0.0818766291, -1.7207356816],
+   [0.2554306132, -0.0446815443],
+   [0.546257257, 2.884804567],
+   [-0.8779296099, 2.1007910953],
+   [1.1587848954, -1.8113402971],
+   [2.1020045591, 1.9074749187],
+   [0.4545427232, 0.9352951745],
+   [0.5954864349, -0.9850867972],
+   [-1.0663193788, -1.5450300354],
+   [-2.4561311837, 0.9993207854],
+   [-0.4219324508, -0.7803304287],
+   [2.7866379514, -0.9185421533],
+   [-0.7203415409, 0.1741076345],
+   [1.2478739364, 0.0780223757],
+   [-0.521229431, 1.1540843533],
+   [-2.2024920441, 0.0320218717],
+   [1.1054521837, 1.9978685653]
+  ],
+  "layers": 1
+ }
+}
