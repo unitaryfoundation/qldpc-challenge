@@ -32,23 +32,23 @@
    "X": {
     "confidence": "upper_bound",
     "value": 7,
-    "witness": [8662, 8668, 10597, 10602, 10608, 10829, 10855]
+    "witness": [15293, 15294, 15301, 15302, 15304, 15310, 15315]
    },
    "Z": {
     "confidence": "upper_bound",
     "value": 7,
-    "witness": [15618, 15619, 15682, 15694, 15723, 15758, 15770]
+    "witness": [15293, 15294, 15301, 15302, 15304, 15310, 15315]
    }
   },
-  "notes": "Johnson-coil + 4 span flags sequential extraction (max_flags=4 per check, 10 X + 10 Z edge-colored data CX layers per round, coloring candidate 0); found by research/kit/circuit_search.py (seed 0, 60 s per basis) over the committed schedule of 23-1-7",
+  "notes": "Pipelined 2-ancilla Bell-pair extraction with 3 crossed interior flag couplings per check (7 data CX layers per basis, 1 Bell prep/unentangle layer each overlapped with opposite-basis extraction, and 16 shared/dedicated cross-flag qubits per basis via greedy merging; 99 qubits, 103 active layers over 7 rounds, 101/7 layers/round).",
   "rounds": 7,
   "stim_version": "1.16.0",
   "contributed_by": {
    "by": [
-    "@MathysRennela"
+    "@Murdo-C"
    ],
-   "date": "2026-12-19",
-   "method": "research/kit/circuit_search.py generic-family schedule search (12 attempts, 60 s RIS per basis), verified by verify/circuit_verify.py"
+   "date": "2026-12-20",
+   "method": "Pipelined 2-ancilla Bell-pair extraction with 7-layer data scheduling and greedy cross-flag merging, checked at d_circ=7 by verify/circuit_verify.py and tropidist (sector+collapse)"
   }
  },
  "code_type": "CSS",
