@@ -78,5 +78,44 @@
   "model": "Gemini 3.1 Pro",
   "harness": "Antigravity"
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [5.0, 5.0],
+   [2.0, 6.0],
+   [4.0, 2.0],
+   [3.0, 5.0],
+   [6.0, 4.0],
+   [2.0, 3.0],
+   [6.0, 2.0],
+   [3.0, 6.0],
+   [3.0, 3.0],
+   [3.0, 2.0],
+   [4.0, 4.0],
+   [4.0, 3.0],
+   [2.0, 2.0],
+   [3.0, 4.0],
+   [5.0, 2.0],
+   [2.0, 4.0],
+   [7.0, 3.0],
+   [1.0, 4.0],
+   [5.0, 3.0],
+   [4.0, 6.0],
+   [5.0, 1.0],
+   [5.0, 4.0],
+   [5.0, 6.0],
+   [4.0, 5.0],
+   [3.0, 1.0],
+   [6.0, 6.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 4.0,
+  "contributed_by": {
+   "by": [
+    "@MicheldeMessieres"
+   ],
+   "date": "2026-12-20",
+   "method": "integer grid, one layer; found by Primus on Transformer Lab"
+  }
+ }
 }
