@@ -840,7 +840,7 @@
   ],
   "origin": "submission",
   "novelty": "new_parameters",
-  "model": "Gemini 4 Neon + Gemini Helium",
+  "model": "Gemini 4 Neon",
   "date": "2026-12-20",
   "construction": "Irregular 5x12 pair-partition CPM CSS code (Okada-Kasai arXiv:2607.14091) lifting @jacksongquera's PR #4102 6-hexagon-floor pairing on PR #4045's 5x12 template at cyclic lift P=79 (n=12P=948, k=2P=158, uniform check weight 8, column degrees [3,4], Tanner girth 6, exact 6 block hexagons/side). H[i*P+r, c*P+((r+s_ic) mod 79)]=1 with S_X=[[-, -, -, -, 52, 60, 6, 73, 61, 11, 2, 31], [-, -, 27, 68, -, -, 57, 29, 55, 2, 20, 62], [52, 50, -, -, -, -, 2, 14, 44, 53, 25, 10], [50, 0, 43, 58, 31, 26, -, -, -, -, 37, 53], [43, 26, 74, 38, 20, 33, -, -, 50, 74, -, -]], S_Z=[[-, -, -, -, 61, 69, 9, 76, 7, 36, 67, 17], [-, -, 74, 36, -, -, 6, 57, 48, 74, 68, 31], [20, 18, -, -, -, -, 66, 78, 42, 51, 7, 71], [8, 37, 67, 3, 31, 26, -, -, -, -, 60, 76], [7, 69, 33, 76, 49, 62, -, -, 63, 8, -, -]].",
   "references": [
