@@ -1,0 +1,133 @@
+{
+ "schema_version": "0.2",
+ "name": "[[71,3,6]] branched double cover of the 6x6 rotated toric code, shortened by one qubit",
+ "code_type": "CSS",
+ "n": 71,
+ "k": 3,
+ "checks": {
+  "X": [
+   [8, 67],
+   [5, 7, 16, 18],
+   [4, 6, 17, 19],
+   [8, 10, 20, 22],
+   [9, 11, 21, 23],
+   [14, 16, 26, 28],
+   [15, 17, 27, 29],
+   [18, 20, 30, 32],
+   [19, 21, 31, 33],
+   [12, 22, 24, 34],
+   [13, 23, 25, 35],
+   [24, 26, 36, 38],
+   [25, 27, 37, 39],
+   [28, 30, 40, 42],
+   [29, 31, 41, 43],
+   [32, 34, 44, 46],
+   [33, 35, 45, 47],
+   [38, 40, 50, 52],
+   [39, 41, 51, 53],
+   [18, 28, 40, 54],
+   [18, 30, 44, 56],
+   [43, 45, 55, 57],
+   [36, 46, 48, 58],
+   [37, 47, 49, 59],
+   [48, 50, 60, 62],
+   [49, 51, 61, 63],
+   [6, 52, 54, 64],
+   [2, 4, 62, 64],
+   [3, 5, 63, 65],
+   [53, 55, 65, 66],
+   [7, 9, 66, 68],
+   [8, 56, 58, 69],
+   [0, 10, 60, 69],
+   [1, 11, 61, 70],
+   [57, 59, 68, 70]
+  ],
+  "Z": [
+   [4, 6, 64],
+   [3, 5, 14, 16],
+   [2, 4, 15, 17],
+   [0, 10, 12, 22],
+   [1, 11, 13, 23],
+   [12, 14, 24, 26],
+   [13, 15, 25, 27],
+   [16, 18, 28, 30],
+   [17, 19, 29, 31],
+   [20, 22, 32, 34],
+   [21, 23, 33, 35],
+   [26, 28, 38, 40],
+   [27, 29, 39, 41],
+   [30, 32, 42, 44],
+   [31, 33, 43, 45],
+   [24, 34, 36, 46],
+   [25, 35, 37, 47],
+   [36, 38, 48, 50],
+   [37, 39, 49, 51],
+   [40, 42, 52, 54],
+   [41, 43, 53, 55],
+   [44, 46, 56, 58],
+   [45, 47, 57, 59],
+   [0, 2, 60, 62],
+   [1, 3, 61, 63],
+   [50, 52, 62, 64],
+   [51, 53, 63, 65],
+   [5, 7, 65, 66],
+   [55, 57, 66, 68],
+   [48, 58, 60, 69],
+   [8, 10, 67, 69],
+   [49, 59, 61, 70],
+   [9, 11, 68, 70]
+  ]
+ },
+ "distance": {
+  "d": 6,
+  "X": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": [20, 34, 36, 38, 40, 54],
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": [8, 20, 32, 46, 58, 67],
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@MicheldeMessieres"
+  ],
+  "construction": "Surface code on a genus-2 surface with one merged pair of qubits: from the double cover of the 6x6 rotated toric code branched at one X and one Z plaquette ([[72,4,6]]), merge two neighbouring qubits of one X check into one, then add one weight-4 X check on a short logical operator this creates. The check weights are 4, with one X check of weight 2 and one Z check of weight 3.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Primus 1.0",
+  "harness": "Primus on Transformer Lab",
+  "references": [
+   "arXiv:quant-ph/0703272",
+   "arXiv:2505.10403",
+   "arXiv:2406.09951",
+   "arXiv:2307.04418"
+  ],
+  "notes": "The [[72,4,6]] it comes from has one more logical qubit for one more physical qubit, so it scores higher (2.00 against 1.52). This entry is a separate frontier point because it has fewer qubits. The [[36,2,6]] base is the rotated toric code in `codes/36-2-6.json` (Kitaev). No novelty is claimed.",
+  "novelty": "unknown"
+ },
+ "family": "topological"
+}
