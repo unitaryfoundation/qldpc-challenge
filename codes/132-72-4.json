@@ -113,7 +113,7 @@
    "notes/686-383-4.md"
   ],
   "date": "2026-12-18",
-  "notes": "Derived from the committed 686-384-4 family by restricting to a connected 6-tile sub-patch and re-closing its cut edges as boundary sides; the witness is the lightest logical found in a 20,000-trial fast screen on the X side and a 8,000-trial NumPy witness search on the Z side. Verified transversal gate claims (H) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py.",
+  "notes": "Derived from the committed 686-384-4 family by restricting to a connected 6-tile sub-patch and re-closing its cut edges as boundary sides; the witness is the lightest logical found in a 20,000-trial fast screen on the X side and a 8,000-trial NumPy witness search on the Z side. Verified transversal gate claims (H) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py. Verified transversal gate claims (signed_s) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py.",
   "harness": "ZCode CLI agent session (Lane I high-rate CSS search); 20k fast screen + gate deep ladder",
   "origin": "submission",
   "search_budget": {
@@ -851,6 +851,11 @@
       "X70"
      ]
     }
+   },
+   {
+    "gate": "signed_s",
+    "support_a": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 60, 61, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 105, 106, 107, 108, 109, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 123, 124, 125, 126, 127, 129, 130],
+    "support_b": [27, 41, 59, 62, 90, 104, 111, 122, 128, 131]
    }
   ]
  }

@@ -1,0 +1,74 @@
+{
+ "schema_version": "0.2",
+ "name": "[[33,17,3]]",
+ "code_type": "CSS",
+ "n": 33,
+ "k": 17,
+ "checks": {
+  "X": [
+   [8, 10, 12, 14, 19, 20, 22, 30],
+   [9, 11, 13, 15, 20, 21, 23, 31],
+   [2, 12, 15, 17, 23, 24, 26],
+   [0, 3, 13, 14, 18, 24, 25, 27],
+   [1, 3, 6, 15, 21, 27, 28, 30],
+   [0, 2, 4, 7, 22, 28, 29, 31],
+   [3, 5, 7, 10, 17, 25, 31, 32],
+   [4, 6, 8, 11, 16, 18, 26, 32]
+  ],
+  "Z": [
+   [0, 1, 7, 14, 22, 25, 27, 29],
+   [1, 2, 8, 15, 23, 26, 28, 30],
+   [2, 4, 5, 11, 16, 26, 29, 31],
+   [3, 5, 6, 12, 17, 27, 30, 32],
+   [6, 8, 9, 14, 16, 18, 20, 30],
+   [7, 9, 10, 15, 17, 19, 21, 31],
+   [2, 10, 12, 13, 17, 20, 22, 24],
+   [0, 5, 11, 19, 22, 23, 24, 32]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [0, 1, 23],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [1, 28, 29],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Shortened and logical-promoted binary CSS code [[33,17,3]] (w=8), derived from a cyclic group-algebra CSS base code via CSS qubit peeling/puncturing and sparse anticommuting logical promotion.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}
