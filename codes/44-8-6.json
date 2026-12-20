@@ -1,0 +1,94 @@
+{
+ "schema_version": "0.2",
+ "name": "[[44,8,6]]",
+ "code_type": "CSS",
+ "n": 44,
+ "k": 8,
+ "checks": {
+  "X": [
+   [1, 4, 10, 27, 30, 40, 42],
+   [0, 5, 11, 26, 31, 41, 43],
+   [3, 6, 12, 22, 29, 32, 42],
+   [2, 7, 13, 23, 28, 33, 43],
+   [5, 8, 14, 22, 24, 31, 34],
+   [4, 9, 15, 23, 25, 30, 35],
+   [7, 10, 16, 24, 26, 33, 36],
+   [6, 11, 17, 25, 27, 32, 37],
+   [9, 12, 18, 26, 28, 35, 38],
+   [8, 13, 19, 27, 29, 34, 39],
+   [11, 14, 20, 28, 30, 37, 40],
+   [10, 15, 21, 29, 31, 36, 41],
+   [0, 13, 16, 30, 32, 39, 42],
+   [1, 12, 17, 31, 33, 38, 43],
+   [2, 15, 18, 22, 32, 34, 41],
+   [3, 14, 19, 23, 33, 35, 40],
+   [4, 17, 20, 24, 34, 36, 43],
+   [5, 16, 21, 25, 35, 37, 42]
+  ],
+  "Z": [
+   [2, 4, 14, 19, 23, 34, 40],
+   [3, 5, 15, 18, 22, 35, 41],
+   [4, 6, 16, 21, 25, 36, 42],
+   [5, 7, 17, 20, 24, 37, 43],
+   [1, 6, 8, 18, 22, 27, 38],
+   [0, 7, 9, 19, 23, 26, 39],
+   [3, 8, 10, 20, 24, 29, 40],
+   [2, 9, 11, 21, 25, 28, 41],
+   [0, 5, 10, 12, 26, 31, 42],
+   [1, 4, 11, 13, 27, 30, 43],
+   [2, 7, 12, 14, 22, 28, 33],
+   [3, 6, 13, 15, 23, 29, 32],
+   [4, 9, 14, 16, 24, 30, 35],
+   [5, 8, 15, 17, 25, 31, 34],
+   [6, 11, 16, 18, 26, 32, 37],
+   [7, 10, 17, 19, 27, 33, 36],
+   [8, 13, 18, 20, 28, 34, 39],
+   [9, 12, 19, 21, 29, 35, 38]
+  ]
+ },
+ "distance": {
+  "d": 6,
+  "X": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": [2, 9, 14, 23, 29, 40],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": [5, 9, 24, 33, 35, 43],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Group-algebra linear-ansatz (GALA) binary CSS code [[44,8,6]] with max check weight w=7 (palindromic/self-dual or asymmetric involution construction).",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}
