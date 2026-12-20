@@ -34,7 +34,7 @@
   "date": "2026-12-02",
   "model": "DeepSeek V4.1 Flash 1017",
   "harness": "opencode",
-  "notes": "Layout added 2026-12-12 by @vprusso: bilayer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage). Verified transversal gate claims (H) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py."
+  "notes": "Layout added 2026-12-12 by @vprusso: bilayer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage). Verified transversal gate claims (H) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py. Verified transversal gate claims (permutation, match, signed_s) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
  },
  "family": "other",
  "locality": {
@@ -245,6 +245,33 @@
       "X18"
      ]
     }
+   },
+   {
+    "gate": "permutation",
+    "permutation": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 0]
+   },
+   {
+    "gate": "match",
+    "clifford": "S",
+    "support": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+    "pairs": [
+     [0, 1],
+     [2, 3],
+     [4, 5],
+     [6, 7],
+     [8, 9],
+     [10, 11],
+     [12, 13],
+     [14, 15],
+     [16, 17],
+     [18, 19],
+     [20, 21]
+    ]
+   },
+   {
+    "gate": "signed_s",
+    "support_a": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+    "support_b": [21]
    }
   ]
  }

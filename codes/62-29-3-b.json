@@ -85,7 +85,7 @@
   "date": "2026-12-15",
   "model": "DeepSeek V4.1 Flash 1214",
   "harness": "OpenCode",
-  "notes": "Verified transversal gate claims (S) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py."
+  "notes": "Verified transversal gate claims (S) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py. Verified transversal gate claims (permutation) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
  },
  "family": "other",
  "locality": {
@@ -342,6 +342,10 @@
       "Z28"
      ]
     }
+   },
+   {
+    "gate": "permutation",
+    "permutation": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 31, 34, 33, 36, 35, 38, 37, 43, 44, 45, 46, 39, 40, 41, 42, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
    }
   ]
  }
