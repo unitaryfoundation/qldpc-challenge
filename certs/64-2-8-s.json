@@ -1,0 +1,26 @@
+{
+ "d": 8,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[64,2,8]] fold of a weight-4 CSS surface code on 128 qubits",
+ "sides": {
+  "P": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 8
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "2f47ab9140a14cdd10b3375a332dffe496f9ab4f610addf338e956354ee9dda8",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
+ }
+}
