@@ -1,0 +1,93 @@
+{
+ "schema_version": "0.2",
+ "name": "[[32,4,4]] double cover of a rotated toric code, branched at 2 plaquettes",
+ "code_type": "CSS",
+ "n": 32,
+ "k": 4,
+ "checks": {
+  "X": [
+   [4, 6, 13, 15],
+   [5, 7, 12, 14],
+   [10, 12, 18, 20],
+   [11, 13, 19, 21],
+   [8, 14, 16, 22],
+   [9, 15, 17, 23],
+   [16, 18, 24, 26],
+   [17, 19, 25, 27],
+   [20, 22, 28, 30],
+   [21, 23, 29, 31],
+   [2, 4, 26, 28],
+   [3, 5, 27, 29],
+   [0, 6, 24, 30],
+   [1, 7, 25, 31]
+  ],
+  "Z": [
+   [2, 4, 11, 13],
+   [3, 5, 10, 12],
+   [8, 10, 16, 18],
+   [9, 11, 17, 19],
+   [12, 14, 20, 22],
+   [13, 15, 21, 23],
+   [18, 20, 26, 28],
+   [19, 21, 27, 29],
+   [16, 22, 24, 30],
+   [17, 23, 25, 31],
+   [0, 2, 24, 26],
+   [1, 3, 25, 27],
+   [4, 6, 28, 30],
+   [5, 7, 29, 31]
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "X": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [7, 9, 17, 31],
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [0, 6, 11, 13],
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@MicheldeMessieres"
+  ],
+  "construction": "Surface code on a genus-2 surface: 2-sheeted cover of the 4x4 rotated toric code, branched at one X and one Z plaquette. The 2 lifted branch plaquettes have weight 8 and are left out, so every check has weight 4.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Primus 1.0",
+  "harness": "Primus on Transformer Lab",
+  "references": [
+   "arXiv:quant-ph/0703272",
+   "arXiv:2505.10403",
+   "arXiv:2406.09951",
+   "arXiv:2307.04418"
+  ],
+  "notes": "Two separate [[16,2,4]] toric codes side by side have the same n, k and d. This entry is a single connected code, as the board requires, and is not an improvement on those numbers. The [[16,2,4]] base is the same code, up to a relabelling of the qubits, as `codes/16-2-4.json` (Kitaev); here it was built from the lattice. No novelty is claimed.",
+  "novelty": "unknown"
+ },
+ "family": "topological"
+}
