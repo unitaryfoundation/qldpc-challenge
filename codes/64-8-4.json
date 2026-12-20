@@ -1,0 +1,121 @@
+{
+ "schema_version": "0.2",
+ "name": "[[64,8,4]] fourfold cover of a rotated toric code, branched at 2 plaquettes",
+ "code_type": "CSS",
+ "n": 64,
+ "k": 8,
+ "checks": {
+  "X": [
+   [8, 12, 25, 29],
+   [9, 13, 26, 30],
+   [10, 14, 27, 31],
+   [11, 15, 24, 28],
+   [20, 24, 36, 40],
+   [21, 25, 37, 41],
+   [22, 26, 38, 42],
+   [23, 27, 39, 43],
+   [16, 28, 32, 44],
+   [17, 29, 33, 45],
+   [18, 30, 34, 46],
+   [19, 31, 35, 47],
+   [32, 36, 48, 52],
+   [33, 37, 49, 53],
+   [34, 38, 50, 54],
+   [35, 39, 51, 55],
+   [40, 44, 56, 60],
+   [41, 45, 57, 61],
+   [42, 46, 58, 62],
+   [43, 47, 59, 63],
+   [4, 8, 52, 56],
+   [5, 9, 53, 57],
+   [6, 10, 54, 58],
+   [7, 11, 55, 59],
+   [0, 12, 48, 60],
+   [1, 13, 49, 61],
+   [2, 14, 50, 62],
+   [3, 15, 51, 63]
+  ],
+  "Z": [
+   [4, 8, 21, 25],
+   [5, 9, 22, 26],
+   [6, 10, 23, 27],
+   [7, 11, 20, 24],
+   [16, 20, 32, 36],
+   [17, 21, 33, 37],
+   [18, 22, 34, 38],
+   [19, 23, 35, 39],
+   [24, 28, 40, 44],
+   [25, 29, 41, 45],
+   [26, 30, 42, 46],
+   [27, 31, 43, 47],
+   [36, 40, 52, 56],
+   [37, 41, 53, 57],
+   [38, 42, 54, 58],
+   [39, 43, 55, 59],
+   [32, 44, 48, 60],
+   [33, 45, 49, 61],
+   [34, 46, 50, 62],
+   [35, 47, 51, 63],
+   [0, 4, 48, 52],
+   [1, 5, 49, 53],
+   [2, 6, 50, 54],
+   [3, 7, 51, 55],
+   [8, 12, 56, 60],
+   [9, 13, 57, 61],
+   [10, 14, 58, 62],
+   [11, 15, 59, 63]
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "X": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [0, 28, 40, 52],
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [48, 52, 56, 60],
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@MicheldeMessieres"
+  ],
+  "construction": "Surface code on a genus-4 surface: 4-sheeted cover of the 4x4 rotated toric code, branched at one X and one Z plaquette. The 2 lifted branch plaquettes have weight 16 and are left out, so every check has weight 4.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Primus 1.0",
+  "harness": "Primus on Transformer Lab",
+  "references": [
+   "arXiv:quant-ph/0703272",
+   "arXiv:2505.10403",
+   "arXiv:2406.09951",
+   "arXiv:2307.04418"
+  ],
+  "notes": "Four separate [[16,2,4]] toric codes side by side have the same n, k and d. This entry is a single connected code, as the board requires, and is not an improvement on those numbers. The [[16,2,4]] base is the same code, up to a relabelling of the qubits, as `codes/16-2-4.json` (Kitaev); here it was built from the lattice. No novelty is claimed.",
+  "novelty": "unknown"
+ },
+ "family": "topological"
+}
