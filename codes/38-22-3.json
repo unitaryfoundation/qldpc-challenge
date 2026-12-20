@@ -1,0 +1,74 @@
+{
+ "schema_version": "0.2",
+ "name": "[[38,22,3]]",
+ "code_type": "CSS",
+ "n": 38,
+ "k": 22,
+ "checks": {
+  "X": [
+   [2, 9, 10, 11, 12, 19, 22, 23, 27, 35],
+   [0, 7, 8, 9, 10, 20, 21, 25, 33, 36],
+   [5, 12, 13, 14, 15, 19, 22, 25, 26, 30],
+   [4, 5, 6, 7, 16, 22, 30, 33, 36, 37],
+   [0, 9, 16, 17, 18, 23, 26, 29, 30, 34],
+   [0, 1, 2, 3, 12, 26, 29, 32, 33, 37],
+   [7, 14, 15, 16, 17, 21, 24, 27, 28, 32],
+   [2, 3, 4, 5, 14, 20, 28, 31, 34, 35]
+  ],
+  "Z": [
+   [2, 5, 13, 17, 18, 19, 28, 29, 30, 31],
+   [0, 3, 11, 15, 16, 26, 27, 28, 29, 36],
+   [1, 2, 5, 8, 16, 22, 31, 32, 33, 34],
+   [0, 8, 12, 13, 16, 23, 24, 25, 26, 33],
+   [1, 5, 6, 9, 12, 19, 26, 35, 36, 37],
+   [4, 8, 9, 12, 15, 19, 20, 21, 22, 29],
+   [3, 4, 7, 10, 18, 24, 33, 34, 35, 36],
+   [6, 10, 11, 14, 17, 21, 22, 23, 24, 31]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [14, 17, 30],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [14, 15, 31],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Group-algebra linear-ansatz (GALA) binary CSS code [[38,22,3]] with max check weight w=10 (palindromic/self-dual or asymmetric involution construction).",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}
