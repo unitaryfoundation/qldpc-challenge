@@ -1,0 +1,107 @@
+{
+ "schema_version": "0.2",
+ "name": "[[48,6,4]] triple cover of a rotated toric code, branched at 2 plaquettes",
+ "code_type": "CSS",
+ "n": 48,
+ "k": 6,
+ "checks": {
+  "X": [
+   [6, 9, 19, 22],
+   [7, 10, 20, 23],
+   [8, 11, 18, 21],
+   [15, 18, 27, 30],
+   [16, 19, 28, 31],
+   [17, 20, 29, 32],
+   [12, 21, 24, 33],
+   [13, 22, 25, 34],
+   [14, 23, 26, 35],
+   [24, 27, 36, 39],
+   [25, 28, 37, 40],
+   [26, 29, 38, 41],
+   [30, 33, 42, 45],
+   [31, 34, 43, 46],
+   [32, 35, 44, 47],
+   [3, 6, 39, 42],
+   [4, 7, 40, 43],
+   [5, 8, 41, 44],
+   [0, 9, 36, 45],
+   [1, 10, 37, 46],
+   [2, 11, 38, 47]
+  ],
+  "Z": [
+   [3, 6, 16, 19],
+   [4, 7, 17, 20],
+   [5, 8, 15, 18],
+   [12, 15, 24, 27],
+   [13, 16, 25, 28],
+   [14, 17, 26, 29],
+   [18, 21, 30, 33],
+   [19, 22, 31, 34],
+   [20, 23, 32, 35],
+   [27, 30, 39, 42],
+   [28, 31, 40, 43],
+   [29, 32, 41, 44],
+   [24, 33, 36, 45],
+   [25, 34, 37, 46],
+   [26, 35, 38, 47],
+   [0, 3, 36, 39],
+   [1, 4, 37, 40],
+   [2, 5, 38, 41],
+   [6, 9, 42, 45],
+   [7, 10, 43, 46],
+   [8, 11, 44, 47]
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "X": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [12, 15, 18, 21],
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [5, 14, 26, 41],
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@MicheldeMessieres"
+  ],
+  "construction": "Surface code on a genus-3 surface: 3-sheeted cover of the 4x4 rotated toric code, branched at one X and one Z plaquette. The 2 lifted branch plaquettes have weight 12 and are left out, so every check has weight 4.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Primus 1.0",
+  "harness": "Primus on Transformer Lab",
+  "references": [
+   "arXiv:quant-ph/0703272",
+   "arXiv:2505.10403",
+   "arXiv:2406.09951",
+   "arXiv:2307.04418"
+  ],
+  "notes": "Three separate [[16,2,4]] toric codes side by side have the same n, k and d. This entry is a single connected code, as the board requires, and is not an improvement on those numbers. The [[16,2,4]] base is the same code, up to a relabelling of the qubits, as `codes/16-2-4.json` (Kitaev); here it was built from the lattice. No novelty is claimed.",
+  "novelty": "unknown"
+ },
+ "family": "topological"
+}
