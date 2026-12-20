@@ -1,0 +1,297 @@
+{
+ "schema_version": "0.4",
+ "name": "[[64,2,8]] fold of a weight-4 CSS surface code on 128 qubits",
+ "code_type": "stabilizer",
+ "n": 64,
+ "k": 2,
+ "checks": {
+  "S": [
+   {
+    "X": [4],
+    "Z": [3, 10, 12]
+   },
+   {
+    "X": [12],
+    "Z": [2, 4, 11]
+   },
+   {
+    "X": [5, 13],
+    "Z": [1, 9]
+   },
+   {
+    "X": [6, 14],
+    "Z": [0, 8]
+   },
+   {
+    "X": [7, 15],
+    "Z": [6, 14]
+   },
+   {
+    "X": [],
+    "Z": [5, 7, 13, 15]
+   },
+   {
+    "X": [10, 12, 18, 20],
+    "Z": []
+   },
+   {
+    "X": [11, 19],
+    "Z": [12, 20]
+   },
+   {
+    "X": [],
+    "Z": [9, 11, 17, 19]
+   },
+   {
+    "X": [],
+    "Z": [8, 10, 16, 18]
+   },
+   {
+    "X": [13, 15, 21, 23],
+    "Z": []
+   },
+   {
+    "X": [14, 22],
+    "Z": [15, 23]
+   },
+   {
+    "X": [8, 16],
+    "Z": [14, 22]
+   },
+   {
+    "X": [9, 17],
+    "Z": [13, 21]
+   },
+   {
+    "X": [16, 18, 24, 26],
+    "Z": []
+   },
+   {
+    "X": [17, 19, 25, 27],
+    "Z": []
+   },
+   {
+    "X": [20, 28],
+    "Z": [19, 27]
+   },
+   {
+    "X": [],
+    "Z": [18, 20, 26, 28]
+   },
+   {
+    "X": [21, 29],
+    "Z": [17, 25]
+   },
+   {
+    "X": [22, 30],
+    "Z": [16, 24]
+   },
+   {
+    "X": [23, 31],
+    "Z": [22, 30]
+   },
+   {
+    "X": [],
+    "Z": [21, 23, 29, 31]
+   },
+   {
+    "X": [26, 28, 34, 36],
+    "Z": []
+   },
+   {
+    "X": [27, 35],
+    "Z": [28, 36]
+   },
+   {
+    "X": [],
+    "Z": [25, 27, 33, 35]
+   },
+   {
+    "X": [],
+    "Z": [24, 26, 32, 34]
+   },
+   {
+    "X": [29, 31, 37, 39],
+    "Z": []
+   },
+   {
+    "X": [30, 38],
+    "Z": [31, 39]
+   },
+   {
+    "X": [24, 32],
+    "Z": [30, 38]
+   },
+   {
+    "X": [25, 33],
+    "Z": [29, 37]
+   },
+   {
+    "X": [32, 34, 40, 42],
+    "Z": []
+   },
+   {
+    "X": [33, 35, 41, 43],
+    "Z": []
+   },
+   {
+    "X": [36, 44],
+    "Z": [35, 43]
+   },
+   {
+    "X": [],
+    "Z": [34, 36, 42, 44]
+   },
+   {
+    "X": [37, 45],
+    "Z": [33, 41]
+   },
+   {
+    "X": [38, 46],
+    "Z": [32, 40]
+   },
+   {
+    "X": [39, 47],
+    "Z": [38, 46]
+   },
+   {
+    "X": [],
+    "Z": [37, 39, 45, 47]
+   },
+   {
+    "X": [42, 44, 50, 52],
+    "Z": []
+   },
+   {
+    "X": [43, 51],
+    "Z": [44, 52]
+   },
+   {
+    "X": [],
+    "Z": [41, 43, 49, 51]
+   },
+   {
+    "X": [],
+    "Z": [40, 42, 48, 50]
+   },
+   {
+    "X": [45, 47, 53, 55],
+    "Z": []
+   },
+   {
+    "X": [46, 54],
+    "Z": [47, 55]
+   },
+   {
+    "X": [40, 48],
+    "Z": [46, 54]
+   },
+   {
+    "X": [41, 49],
+    "Z": [45, 53]
+   },
+   {
+    "X": [48, 50, 56, 58],
+    "Z": []
+   },
+   {
+    "X": [49, 51, 57, 59],
+    "Z": []
+   },
+   {
+    "X": [52, 60],
+    "Z": [51, 59]
+   },
+   {
+    "X": [],
+    "Z": [50, 52, 58, 60]
+   },
+   {
+    "X": [53, 61],
+    "Z": [49, 57]
+   },
+   {
+    "X": [54, 62],
+    "Z": [48, 56]
+   },
+   {
+    "X": [55, 63],
+    "Z": [54, 62]
+   },
+   {
+    "X": [],
+    "Z": [53, 55, 61, 63]
+   },
+   {
+    "X": [2, 4, 58, 60],
+    "Z": []
+   },
+   {
+    "X": [3, 59],
+    "Z": [4, 60]
+   },
+   {
+    "X": [],
+    "Z": [1, 3, 57, 59]
+   },
+   {
+    "X": [],
+    "Z": [0, 2, 56, 58]
+   },
+   {
+    "X": [5, 7, 61, 63],
+    "Z": []
+   },
+   {
+    "X": [6, 62],
+    "Z": [7, 63]
+   },
+   {
+    "X": [0, 56],
+    "Z": [6, 62]
+   },
+   {
+    "X": [1, 57],
+    "Z": [5, 61]
+   }
+  ]
+ },
+ "distance": {
+  "d": 8,
+  "P": {
+   "value": 8,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [56, 58, 60, 61, 63],
+    "Z": [1, 3, 62]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@MicheldeMessieres"
+  ],
+  "construction": "Fold of a weight-4 CSS surface code on 128 qubits ([[128,4,8]]) by a qubit pairing that swaps X and Z checks; the reverse of the symplectic double of arXiv:2406.09951.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Primus 1.0",
+  "harness": "Primus on Transformer Lab",
+  "references": [
+   "arXiv:2406.09951",
+   "arXiv:quant-ph/9707021"
+  ],
+  "notes": "The fold halves n and k and here gives distance 8, so the score k d^2 / n is 2. Background, not ours: the symplectic double and its link to double covers of surfaces. No novelty is claimed for this construction or its parameters. The CSS toric code codes/64-2-8.json (Kitaev, arXiv:quant-ph/9707021) has the same n, k, d and check weight. This entry is a different, non-CSS code and is not an improvement on those numbers.",
+  "novelty": "known_parameters"
+ },
+ "family": "topological"
+}
