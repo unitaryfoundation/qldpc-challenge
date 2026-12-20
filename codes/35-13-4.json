@@ -124,9 +124,9 @@
   "construction": "Single-site Y projection following one logical stabilizer extension of an independently developed transverse CSS parent on 36 qubits with parameters 36,14,4; short-error coset enumeration was followed by joint geometry optimization.",
   "origin": "submission",
   "date": "2026-12-20",
-  "model": "GPT-6.1 Sol",
+  "model": "GPT-6.2 Sol",
   "harness": "ChatGPT",
-  "notes": "ChatGPT; the exact historical generating model is not recorded. The listed model is an attribution under the maintainer-approved default-Codex convention used in PR #8059 (https://github.com/unitaryfoundation/qldpc-challenge/pull/8059#issuecomment-7346515376), not a verified identification of the historical model."
+  "notes": "Developed using ChatGPT; the author identifies GPT-6.2 Sol as the likely producing model, under the maintainer-approved attribution convention in PR #8059 (https://github.com/unitaryfoundation/qldpc-challenge/pull/8059#issuecomment-7346515376). The exact historical model version was not independently logged."
  },
  "family": "other",
  "locality": {
