@@ -1,0 +1,74 @@
+{
+ "schema_version": "0.2",
+ "name": "[[44,28,3]]",
+ "code_type": "CSS",
+ "n": 44,
+ "k": 28,
+ "checks": {
+  "X": [
+   [10, 11, 12, 13, 17, 20, 23, 25, 28, 31, 37, 41],
+   [11, 12, 13, 14, 18, 21, 24, 26, 29, 32, 38, 42],
+   [0, 3, 15, 16, 17, 18, 24, 28, 30, 33, 36, 42],
+   [1, 4, 16, 17, 18, 19, 25, 29, 31, 34, 37, 43],
+   [0, 1, 2, 6, 9, 21, 26, 30, 34, 36, 39, 42],
+   [0, 1, 2, 3, 7, 10, 27, 31, 35, 37, 40, 43],
+   [4, 5, 6, 7, 11, 14, 22, 25, 31, 35, 39, 41],
+   [5, 6, 7, 8, 12, 15, 23, 26, 32, 36, 40, 42]
+  ],
+  "Z": [
+   [0, 3, 5, 9, 13, 19, 30, 33, 37, 38, 39, 40],
+   [1, 4, 6, 10, 14, 20, 31, 34, 38, 39, 40, 41],
+   [2, 5, 8, 10, 14, 18, 22, 23, 35, 38, 42, 43],
+   [3, 6, 9, 11, 15, 19, 22, 23, 24, 36, 39, 43],
+   [2, 8, 11, 14, 16, 20, 22, 26, 27, 28, 29, 41],
+   [3, 9, 12, 15, 17, 21, 23, 27, 28, 29, 30, 42],
+   [3, 7, 13, 16, 19, 21, 24, 27, 31, 32, 33, 34],
+   [0, 4, 8, 14, 17, 20, 25, 28, 32, 33, 34, 35]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [2, 11, 43],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [4, 10, 31],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Group-algebra linear-ansatz (GALA) binary CSS code [[44,28,3]] with max check weight w=12 (palindromic/self-dual or asymmetric involution construction).",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}
