@@ -1,0 +1,38 @@
+{
+  "d": 28,
+  "d_exact": false,
+  "d_lower": 2,
+  "name": "[[708,118,28]] irregular pair-partition CPM code, lift P=59",
+  "sides": {
+    "X": {
+      "exact": false,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 2,
+      "status": "UNSAT",
+      "value": 28
+    },
+    "Z": {
+      "exact": false,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 2,
+      "status": "UNSAT",
+      "value": 28
+    }
+  },
+  "solver": "linear algebra (weight-one logical check)",
+  "verification": {
+    "checks_sha256": "95a9f723445a3b48d8f286e2e3bda64aa99fe4ccd16a17fe7ddaf885207a33a2",
+    "level": "solver",
+    "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  }
+}
