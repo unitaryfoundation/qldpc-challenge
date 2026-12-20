@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[19,11,2]]",
  "code_type": "CSS",
  "n": 19,
@@ -60,9 +60,22 @@
   "date": "2026-12-14",
   "model": "Muse Ember 1.1",
   "harness": "OpenCode",
-  "notes": "Layout added 2026-12-19 by @Ming-yuan-Liang: single-layer coordinates with interaction radius 2.2361 (research/local2d/layout_sweep.py, fold stage)."
+  "notes": "Verified transversal gate claims (permutation, signed_s) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py. Layout added 2026-12-19 by @Ming-yuan-Liang: single-layer coordinates with interaction radius 2.2361 (research/local2d/layout_sweep.py, fold stage)."
  },
  "family": "other",
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "permutation",
+    "permutation": [0, 2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+   },
+   {
+    "gate": "signed_s",
+    "support_a": [14, 15],
+    "support_b": [13, 17]
+   }
+  ]
+ },
  "locality": {
   "coordinates": [
    [1.0, 4.0],
