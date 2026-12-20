@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "code_type": "CSS",
  "family": "other",
  "name": "Eight checks on 56 sites",
@@ -44,6 +44,14 @@
   "references": [
    "https://github.com/unitaryfoundation/qldpc-challenge/pull/10932"
   ],
-  "notes": "A four-block variant of the three-block construction in #10932. No new parameter record is claimed."
+  "notes": "A four-block variant of the three-block construction in #10932. No new parameter record is claimed. Verified transversal gate claims (permutation) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
+ },
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "permutation",
+    "permutation": [1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55]
+   }
+  ]
  }
 }
