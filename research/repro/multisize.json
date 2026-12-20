@@ -3,8 +3,8 @@
  "counts": {
   "constructor_missing": 0,
   "lifted": 20,
-  "manifests": 223,
-  "no_lift_rule": 11,
+  "manifests": 225,
+  "no_lift_rule": 13,
   "no_recipe": 192,
   "sizes_passed": 142,
   "sizes_tried": 146
@@ -9427,6 +9427,236 @@
    "status": "lifted",
    "tried": 7
   },
+  "300-120-15": {
+   "constructor": "punctured_bb.build_punctured_bb",
+   "own": {
+    "checks": {
+     "commutes": true,
+     "connected": true,
+     "encodes": true,
+     "within_caps": true
+    },
+    "components": 1,
+    "fingerprint": "7cf31ab1d45499ae",
+    "k": 120,
+    "n": 300,
+    "params": {
+     "A_terms": [
+      [
+       9,
+       8
+      ],
+      [
+       5,
+       10
+      ],
+      [
+       9,
+       4
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       6,
+       6
+      ],
+      [
+       9,
+       3
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       2,
+       8
+      ],
+      [
+       8,
+       9
+      ],
+      [
+       3,
+       11
+      ]
+     ],
+     "B_terms": [
+      [
+       0,
+       13
+      ],
+      [
+       7,
+       12
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       10
+      ],
+      [
+       1,
+       14
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       8
+      ],
+      [
+       5,
+       7
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       9
+      ]
+     ],
+     "kept_rows": [
+      0,
+      1,
+      2,
+      5,
+      6,
+      7
+     ],
+     "l": 10,
+     "m": 15
+    },
+    "pass": true,
+    "rank_X": 90,
+    "rank_Z": 90,
+    "w": 22
+   },
+   "params": {
+    "A_terms": [
+     [
+      9,
+      8
+     ],
+     [
+      5,
+      10
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      3,
+      11
+     ]
+    ],
+    "B_terms": [
+     [
+      0,
+      13
+     ],
+     [
+      7,
+      12
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      1,
+      14
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      8
+     ],
+     [
+      5,
+      7
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      9
+     ]
+    ],
+    "kept_rows": [
+     0,
+     1,
+     2,
+     5,
+     6,
+     7
+    ],
+    "l": 10,
+    "m": 15
+   },
+   "reason": "no size-lift rule is defined for this constructor",
+   "reproduces_entry": true,
+   "status": "no_lift_rule"
+  },
   "308-180-4": {
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
@@ -12669,6 +12899,206 @@
    "reproduces_entry": true,
    "status": "no_lift_rule"
   },
+  "360-150-15": {
+   "constructor": "punctured_bb.build_punctured_bb",
+   "own": {
+    "checks": {
+     "commutes": true,
+     "connected": true,
+     "encodes": true,
+     "within_caps": true
+    },
+    "components": 1,
+    "fingerprint": "3abc6ae9738055db",
+    "k": 150,
+    "n": 360,
+    "params": {
+     "A_terms": [
+      [
+       0,
+       11
+      ],
+      [
+       3,
+       12
+      ],
+      [
+       6,
+       5
+      ],
+      [
+       7,
+       5
+      ],
+      [
+       7,
+       7
+      ],
+      [
+       7,
+       1
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       4,
+       6
+      ],
+      [
+       2,
+       7
+      ]
+     ],
+     "B_terms": [
+      [
+       0,
+       13
+      ],
+      [
+       8,
+       4
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       8,
+       13
+      ],
+      [
+       11,
+       2
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       8,
+       9
+      ],
+      [
+       7,
+       3
+      ]
+     ],
+     "kept_rows": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "l": 12,
+     "m": 15
+    },
+    "pass": true,
+    "rank_X": 105,
+    "rank_Z": 105,
+    "w": 18
+   },
+   "params": {
+    "A_terms": [
+     [
+      0,
+      11
+     ],
+     [
+      3,
+      12
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      7,
+      5
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      4,
+      6
+     ],
+     [
+      2,
+      7
+     ]
+    ],
+    "B_terms": [
+     [
+      0,
+      13
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      8,
+      13
+     ],
+     [
+      11,
+      2
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "kept_rows": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "l": 12,
+    "m": 15
+   },
+   "reason": "no size-lift rule is defined for this constructor",
+   "reproduces_entry": true,
+   "status": "no_lift_rule"
+  },
   "366-122-3": {
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
@@ -13294,7 +13724,7 @@
    "status": "no_recipe"
   }
  },
- "head": "5149212ae16024119f3ca30782a6cdb6b54321b7",
+ "head": "be5b325709a9ccc0510ac5e2d28c3653de48a3c5",
  "issue": 4031,
  "lifts": {
   "bb.build_bb": "l +- 1, m +- 1, and each side halved or doubled, same monomials (reduced modulo the new torus)",
