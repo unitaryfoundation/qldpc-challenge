@@ -3,7 +3,7 @@
  "code_type": "stabilizer",
  "n": 679,
  "k": 97,
- "name": "[[679,97,46]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 97",
+ "name": "[[679,97,44]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 97",
  "checks": {
   "S": [
    {
@@ -2337,22 +2337,22 @@
   ]
  },
  "distance": {
-  "d": 46,
+  "d": 44,
   "P": {
-   "value": 46,
+   "value": 44,
    "confidence": "upper_bound",
    "witness": {
-    "X": [33, 122, 123, 124, 125, 135, 146, 171, 236, 258, 280, 281, 285, 295, 316, 338, 366, 369, 391, 493, 513, 519, 538, 541, 590],
-    "Z": [36, 39, 49, 86, 120, 121, 122, 124, 146, 154, 174, 193, 236, 241, 316, 319, 366, 377, 395, 396, 448, 467, 502, 527, 615, 640, 662]
+    "X": [14, 24, 40, 58, 63, 83, 87, 93, 102, 142, 147, 152, 203, 215, 231, 284, 378, 386, 413, 429, 500, 503, 511, 548, 645, 666],
+    "Z": [14, 24, 42, 68, 86, 87, 102, 123, 143, 171, 285, 307, 365, 368, 389, 423, 438, 490, 515, 518, 639, 642]
    },
    "witness_provenance": {
     "found_by": [
-     "@daanish-ashraf"
+     "@FarLab"
     ],
-    "date": "2026-12-19",
-    "tool": "sisyphus-qec 0.2.1 on doubled parent, one 60 s read",
-    "found_at_samples": 2,
-    "seeds": [1208]
+    "date": "2026-12-20",
+    "found_at_samples": 1456790,
+    "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
+    "seeds": [1809530751]
    }
   }
  },
@@ -2373,7 +2373,7 @@
    "https://github.com/unitaryfoundation/qldpc-challenge/pull/7776"
   ],
   "date": "2026-12-19",
-  "notes": "Derived from an unpublished [[1358,194]] CSS code (the symplectic doubling of this entry, fully specified in provenance.construction), by @daanish-ashraf. Not ours: the pair-partition CPM rule (Okada and Kasai, arXiv:2607.14091); the design-rate count and Sec. IV.A doubled-CSS / stabilizer correspondence (Lee, Okada, Maskara, Kasai, and Zhou, arXiv:2609.30069); quasi-cyclic CPM CSS codes (Hagiwara and Imai, arXiv:quant-ph/0701020); block-hexagon floor filtering (@jacksongquera, PR #4104); mirror codes (Khesin and Lu, arXiv:2603.05496); prior reversed-fold pair-partition CPM stabilizer entries on the board (codes/485-97-25.json by @MinboGaoTHU, codes/1000-200-36.json by @MicheldeMessieres, PR #7776 by @metaspartan); sisyphus-qec 0.2.1 (Varun Menon); and information-set decoding (Stern, 1989). Issue #2802: this entry is not a block-Clifford relabeling of any existing n = 679, k = 97 board entry (none exists on the board); it is a halved-blocklength fold from an unsubmitted [[1358,194]] CSS parent at P = 97. Not CSS up to single-qubit Cliffords. Our contribution: selecting a min_5x6_perm = 64 6x14 base design at prime lift P = 97, screening 42 C4-free dim-16 commutation pairings with sisyphus-qec to avoid low-weight polynomial syzygies, and optimizing all 3438 (6x7 and 5x6) cofactor determinants and 6-cycle counts within the surviving pairing. Literature novelty is not claimed. Distance: witness-backed upper bound d <= 46 (Pauli weight); no lower bound is claimed and a lighter logical may exist. Details in notes/679-97-46.md.",
+  "notes": "Derived from an unpublished [[1358,194]] CSS code (the symplectic doubling of this entry, fully specified in provenance.construction), by @daanish-ashraf. Not ours: the pair-partition CPM rule (Okada and Kasai, arXiv:2607.14091); the design-rate count and Sec. IV.A doubled-CSS / stabilizer correspondence (Lee, Okada, Maskara, Kasai, and Zhou, arXiv:2609.30069); quasi-cyclic CPM CSS codes (Hagiwara and Imai, arXiv:quant-ph/0701020); block-hexagon floor filtering (@jacksongquera, PR #4104); mirror codes (Khesin and Lu, arXiv:2603.05496); prior reversed-fold pair-partition CPM stabilizer entries on the board (codes/485-97-25.json by @MinboGaoTHU, codes/1000-200-36.json by @MicheldeMessieres, PR #7776 by @metaspartan); sisyphus-qec 0.2.1 (Varun Menon); and information-set decoding (Stern, 1989). Issue #2802: this entry is not a block-Clifford relabeling of any existing n = 679, k = 97 board entry (none exists on the board); it is a halved-blocklength fold from an unsubmitted [[1358,194]] CSS parent at P = 97. Not CSS up to single-qubit Cliffords. Our contribution: selecting a min_5x6_perm = 64 6x14 base design at prime lift P = 97, screening 42 C4-free dim-16 commutation pairings with sisyphus-qec to avoid low-weight polynomial syzygies, and optimizing all 3438 (6x7 and 5x6) cofactor determinants and 6-cycle counts within the surviving pairing. Literature novelty is not claimed. Distance: witness-backed upper bound d <= 46 (Pauli weight); no lower bound is claimed and a lighter logical may exist. Details in notes/679-97-46.md. Distance revision 2026-12-20 (witness by @FarLab): P side 46 -> 44 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 1,456,790 search steps, seed 1809530751).",
   "search_budget": {
    "cpu_hours": 12.0,
    "candidates_screened": 120000,
