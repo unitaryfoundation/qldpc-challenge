@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[22,13,2]]",
  "code_type": "CSS",
  "n": 22,
@@ -60,7 +60,27 @@
   "origin": "submission",
   "date": "2026-12-14",
   "model": "Muse Ember 1.1",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Verified transversal gate claims (permutation, match, signed_s) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
  },
- "family": "other"
+ "family": "other",
+ "transversal_gates": {
+  "gates": [
+   {
+    "gate": "permutation",
+    "permutation": [1, 2, 3, 0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+   },
+   {
+    "gate": "match",
+    "clifford": "SHS",
+    "support": [0, 1, 2, 3],
+    "pairs": []
+   },
+   {
+    "gate": "signed_s",
+    "support_a": [5, 6],
+    "support_b": [4, 9]
+   }
+  ]
+ }
 }

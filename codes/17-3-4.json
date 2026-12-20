@@ -1,0 +1,72 @@
+{
+ "schema_version": "0.2",
+ "name": "[[17,3,4]]",
+ "code_type": "CSS",
+ "n": 17,
+ "k": 3,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 16],
+   [4, 5, 6, 7, 16],
+   [8, 9, 10, 11, 16],
+   [12, 13, 14, 15, 16],
+   [1, 6, 11, 12, 16],
+   [2, 5, 9, 14],
+   [3, 4, 8, 15]
+  ],
+  "Z": [
+   [0, 4, 8, 12, 16],
+   [1, 5, 9, 13, 16],
+   [2, 6, 10, 14, 16],
+   [3, 7, 11, 15, 16],
+   [0, 1, 6, 7],
+   [4, 5, 14, 15],
+   [10, 11, 12, 13]
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "X": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [8, 9, 12, 13],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-19",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [8, 9, 14, 15],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-19",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Shortened and logical-promoted binary CSS code [[17,3,4]] (w=5), derived from codes/18-4-4-b.json via CSS qubit peeling/puncturing and sparse anticommuting logical promotion.",
+  "origin": "submission",
+  "date": "2026-12-19",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}
