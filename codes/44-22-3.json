@@ -127,12 +127,69 @@
   "origin": "submission",
   "model": "deepseek-flash-2",
   "harness": "ZCode CLI agent session (Lane X); reuse Lane U screen + orbit-fold + pauli_ris + 2M deep checks",
-  "notes": "Found by structural enumeration and 20,000-trial fast / orbit-fold 1000 screening of orbit-of-Pauli non-CSS stabilizer codes (cyclic quasi-cyclic multi-orbit group action), in a thin unrestricted stabilizer cell that no accounted board/staged entry dominates or ties. Distance claim 3 is the lightest verified Pauli witness: 2,000,000 fast trials (gf2_fast, seeds 3,4) read Pauli weight 3; 2,000-trial orbit-fold per folded code (seeds 3,4,5) read Pauli weight 3; 20,000 pauli_ris trials (seeds 3,4) read Pauli weight 3; lightest verified reading is 3. Every collected witness re-validates as a nontrivial logical of weight 3.",
+  "notes": "Found by structural enumeration and 20,000-trial fast / orbit-fold 1000 screening of orbit-of-Pauli non-CSS stabilizer codes (cyclic quasi-cyclic multi-orbit group action), in a thin unrestricted stabilizer cell that no accounted board/staged entry dominates or ties. Distance claim 3 is the lightest verified Pauli witness: 2,000,000 fast trials (gf2_fast, seeds 3,4) read Pauli weight 3; 2,000-trial orbit-fold per folded code (seeds 3,4,5) read Pauli weight 3; 20,000 pauli_ris trials (seeds 3,4) read Pauli weight 3; lightest verified reading is 3. Every collected witness re-validates as a nontrivial logical of weight 3. Layout added 2026-12-19 by @Ming-yuan-Liang: bilayer coordinates with interaction radius 4.1232 (research/local2d/layout_sweep.py, fold stage).",
   "search_budget": {
    "tool": "research/kit/pauli_ris.py, orbit-fold, and gf2_fast deep probes; verify/validate_candidate.py gate with refute",
    "notes": "Lane X continuation of Lane U's orbit-of-Pauli non-CSS stabilizer screen: survivor verified with 2,000,000-trial gf2_fast Pauli probes, 2,000-trial orbit folds and 20,000-trial pauli_ris passes on seeds 3 and 4.",
    "ris_trials_per_side": 2000000
   }
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [1.0, 0.0],
+   [0.0, 2.0],
+   [4.0, 1.0],
+   [0.0, 3.0],
+   [3.0, 4.0],
+   [1.0, 0.0],
+   [2.0, 1.0],
+   [4.0, 2.0],
+   [0.0, 3.0],
+   [2.0, 2.0],
+   [3.0, 2.0],
+   [2.0, 4.0],
+   [4.0, 1.0],
+   [0.0, 0.0],
+   [4.0, 3.0],
+   [0.0, 4.0],
+   [1.0, 4.0],
+   [3.0, 0.0],
+   [0.0, 2.0],
+   [4.0, 3.0],
+   [0.0, 1.0],
+   [1.0, 4.0],
+   [0.0, 1.0],
+   [3.0, 1.0],
+   [1.0, 2.0],
+   [1.0, 2.0],
+   [3.0, 2.0],
+   [2.0, 0.0],
+   [2.0, 3.0],
+   [2.0, 3.0],
+   [1.0, 3.0],
+   [4.0, 2.0],
+   [1.0, 3.0],
+   [2.0, 1.0],
+   [2.0, 4.0],
+   [2.0, 2.0],
+   [3.0, 1.0],
+   [3.0, 0.0],
+   [3.0, 4.0],
+   [1.0, 1.0],
+   [2.0, 0.0],
+   [1.0, 1.0],
+   [3.0, 3.0],
+   [3.0, 3.0]
+  ],
+  "layers": 2,
+  "interaction_radius": 4.1232,
+  "contributed_by": {
+   "by": [
+    "@Ming-yuan-Liang"
+   ],
+   "date": "2026-12-19",
+   "method": "fold_layout.anneal on a 5 x 5 integer grid, 2 per site, seed 5, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }
