@@ -1,0 +1,78 @@
+{
+ "schema_version": "0.2",
+ "name": "[[48,28,3]]",
+ "code_type": "CSS",
+ "n": 48,
+ "k": 28,
+ "checks": {
+  "X": [
+   [4, 7, 16, 21, 27, 31, 37, 39, 45],
+   [5, 6, 17, 20, 26, 30, 36, 38, 44],
+   [6, 9, 18, 23, 29, 33, 39, 41, 47],
+   [7, 8, 19, 22, 28, 32, 38, 40, 46],
+   [0, 8, 11, 20, 24, 31, 35, 41, 43],
+   [1, 9, 10, 21, 25, 30, 34, 40, 42],
+   [2, 10, 13, 22, 26, 33, 37, 43, 45],
+   [3, 11, 12, 23, 27, 32, 36, 42, 44],
+   [1, 4, 12, 15, 28, 35, 39, 45, 47],
+   [0, 5, 13, 14, 29, 34, 38, 44, 46]
+  ],
+  "Z": [
+   [4, 10, 12, 18, 22, 28, 33, 42, 45],
+   [5, 11, 13, 19, 23, 29, 32, 43, 44],
+   [1, 6, 12, 14, 20, 30, 35, 44, 47],
+   [0, 7, 13, 15, 21, 31, 34, 45, 46],
+   [3, 8, 14, 16, 22, 24, 32, 37, 46],
+   [2, 9, 15, 17, 23, 25, 33, 36, 47],
+   [1, 5, 10, 16, 18, 25, 26, 34, 39],
+   [0, 4, 11, 17, 19, 24, 27, 35, 38],
+   [3, 7, 12, 18, 20, 27, 28, 36, 41],
+   [2, 6, 13, 19, 21, 26, 29, 37, 40]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [7, 31, 41],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [2, 17, 26],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Group-algebra linear-ansatz (GALA) binary CSS code [[48,28,3]] with max check weight w=9 (palindromic/self-dual or asymmetric involution construction).",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}

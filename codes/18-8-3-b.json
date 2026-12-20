@@ -111,12 +111,43 @@
   "origin": "submission",
   "model": "deepseek-flash-2",
   "harness": "ZCode CLI agent session (Lane R); 20k fast screen + orbit-fold + pauli_ris + 2M fresh-seed estimates",
-  "notes": "Found by structural enumeration and 20,000-trial fast / orbit-fold screening of weight-8 one-orbit group-algebra stabilizer codes on finite groups of order 15-30 (direct product Z_3 x D_3 sampled at order 18). Distance claim 3 is the lightest verified Pauli witness: 2,000,000 fast trials (gf2_fast, seeds 3,4), 2,000-trial orbit-fold per folded code (seeds 3,4,5) and 20,000 pauli_ris trials (seeds 3,4) all read Pauli weight >= 3 while the witness reads weight 3; every collected witness re-validates as a nontrivial logical of weight 3.",
+  "notes": "Found by structural enumeration and 20,000-trial fast / orbit-fold screening of weight-8 one-orbit group-algebra stabilizer codes on finite groups of order 15-30 (direct product Z_3 x D_3 sampled at order 18). Distance claim 3 is the lightest verified Pauli witness: 2,000,000 fast trials (gf2_fast, seeds 3,4), 2,000-trial orbit-fold per folded code (seeds 3,4,5) and 20,000 pauli_ris trials (seeds 3,4) all read Pauli weight >= 3 while the witness reads weight 3; every collected witness re-validates as a nontrivial logical of weight 3. Layout added 2026-12-19 by @Ming-yuan-Liang: bilayer coordinates with interaction radius 2.8285 (research/local2d/layout_sweep.py, fold stage).",
   "search_budget": {
    "tool": "verify/heuristic_distance.py stabilizer estimate (gf2_fast doubled + orbit-fold 2000); verify/validate_candidate.py gate with refute",
    "notes": "Lane R small-group weight-8 one-orbit screen: canonical support sampling at order 18; the survivor passed a fresh-seed refutation gate and two independent 2,000,000-trial fresh-seed estimates at seeds 3 and 4 both read Pauli weight 3.",
    "ris_trials_per_side": 2000000
   }
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [1.0, 1.0],
+   [0.0, 1.0],
+   [1.0, 0.0],
+   [0.0, 2.0],
+   [2.0, 1.0],
+   [2.0, 2.0],
+   [0.0, 1.0],
+   [2.0, 0.0],
+   [0.0, 0.0],
+   [0.0, 0.0],
+   [2.0, 0.0],
+   [1.0, 2.0],
+   [2.0, 2.0],
+   [1.0, 1.0],
+   [2.0, 1.0],
+   [1.0, 2.0],
+   [0.0, 2.0],
+   [1.0, 0.0]
+  ],
+  "layers": 2,
+  "interaction_radius": 2.8285,
+  "contributed_by": {
+   "by": [
+    "@Ming-yuan-Liang"
+   ],
+   "date": "2026-12-19",
+   "method": "fold_layout.anneal on a 3 x 3 integer grid, 2 per site, seed 3, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }
