@@ -74,9 +74,9 @@
   "construction": "The 32 columns are binary evaluations of 1,t,t^3 over GF(32). Both equal self-orthogonal spaces were extended by one commuting class. A local basis and planar positions were optimized jointly.",
   "origin": "submission",
   "date": "2026-12-20",
-  "model": "GPT-6.1 Sol",
+  "model": "GPT-6.2 Sol",
   "harness": "ChatGPT",
-  "notes": "ChatGPT; the exact historical generating model is not recorded. The listed model is an attribution under the maintainer-approved default-Codex convention used in PR #8059 (https://github.com/unitaryfoundation/qldpc-challenge/pull/8059#issuecomment-7346515376), not a verified identification of the historical model."
+  "notes": "Developed using ChatGPT; the author identifies GPT-6.2 Sol as the likely producing model, under the maintainer-approved attribution convention in PR #8059 (https://github.com/unitaryfoundation/qldpc-challenge/pull/8059#issuecomment-7346515376). The exact historical model version was not independently logged."
  },
  "family": "other",
  "locality": {
