@@ -64,7 +64,7 @@
   "construction": "r=1 matched-free one-block-row quasi-cyclic CSS code over C_7: let R=F2[x]/(x^7-1); A=(x^{0},...,x^{2}) and B=(x^{1},...,x^{3}) are 1x3 block rows over R with monomial entries a=[0, 1, 2], b=[1, 2, 3] (exponents mod 7); H_X=[A|B], H_Z=[B^*|A^*] with ^* sending x^e to x^(-e). With one block row CSS commutation is automatic in characteristic 2. The choice uses c=2 (smallest integer >=2 coprime to L), a_j=j and b_j=((c-1)j+1) mod L, so s_j=a_j+b_j satisfies s_j-s_k=c(j-k) and the Tanner graph is connected. Each side has rank 7, giving n=2*3*7=42, k=2*(3-1)*7=28, max check weight w=2*3=6. Each block pair j has identical-syndrome qubit pairs (weight-2 logical on both sides), while every qubit column is nonzero in both H_X and H_Z (no weight-1 logical), so d=2.",
   "references": [],
   "date": "2026-12-19",
-  "notes": "New r=1 matched-free one-block-row quasi-cyclic CSS code: s=3, w=6, L=7, n=42, k=28, d=2. The X witness is the weight-2 logical from a 20,000-trial fast screen; the Z witness is from an 8,000-trial NumPy lightest_logical search. Fresh-seed 2,000,000-trial/side fast estimates at seeds [3, 4] read d=2 on both sides. Provenance: model deepseek-flash-2, harness ZCode CLI agent harness. Verified transversal gate claims (permutation) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py.",
+  "notes": "New r=1 matched-free one-block-row quasi-cyclic CSS code: s=3, w=6, L=7, n=42, k=28, d=2. The X witness is the weight-2 logical from a 20,000-trial fast screen; the Z witness is from an 8,000-trial NumPy lightest_logical search. Fresh-seed 2,000,000-trial/side fast estimates at seeds [3, 4] read d=2 on both sides. Provenance: model deepseek-flash-2, harness ZCode CLI agent harness. Verified transversal gate claims (permutation) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py. Layout added 2026-12-19 by @Ming-yuan-Liang: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage).",
   "model": "deepseek-flash-2",
   "harness": "ZCode CLI agent session (Lane AQ); 20k fast screen + gate ladder + 2M fresh-seed estimates",
   "origin": "submission",
@@ -82,5 +82,60 @@
     "permutation": [22, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 0, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41]
    }
   ]
+ },
+ "locality": {
+  "coordinates": [
+   [4.0, 4.0],
+   [2.0, 4.0],
+   [4.0, 0.0],
+   [3.0, 5.0],
+   [0.0, 2.0],
+   [5.0, 3.0],
+   [2.0, 3.0],
+   [0.0, 4.0],
+   [3.0, 1.0],
+   [2.0, 6.0],
+   [2.0, 2.0],
+   [5.0, 6.0],
+   [0.0, 1.0],
+   [6.0, 2.0],
+   [5.0, 0.0],
+   [1.0, 6.0],
+   [3.0, 2.0],
+   [3.0, 4.0],
+   [2.0, 1.0],
+   [5.0, 4.0],
+   [1.0, 3.0],
+   [0.0, 3.0],
+   [5.0, 1.0],
+   [1.0, 5.0],
+   [3.0, 0.0],
+   [4.0, 5.0],
+   [1.0, 1.0],
+   [4.0, 3.0],
+   [5.0, 2.0],
+   [0.0, 5.0],
+   [4.0, 1.0],
+   [3.0, 6.0],
+   [2.0, 0.0],
+   [5.0, 5.0],
+   [1.0, 2.0],
+   [1.0, 4.0],
+   [4.0, 2.0],
+   [2.0, 5.0],
+   [3.0, 3.0],
+   [4.0, 6.0],
+   [1.0, 0.0],
+   [6.0, 4.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@Ming-yuan-Liang"
+   ],
+   "date": "2026-12-19",
+   "method": "fold_layout.anneal on a 7 x 7 integer grid, 1 per site, seed 7, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
  }
 }
