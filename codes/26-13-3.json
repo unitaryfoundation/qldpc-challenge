@@ -91,12 +91,51 @@
   "origin": "submission",
   "model": "deepseek-flash-2",
   "harness": "ZCode CLI agent session (Lane S); 20k fast screen + orbit-fold + pauli_ris + 2M fresh-seed estimates",
-  "notes": "Found by structural enumeration and 20,000-trial fast / orbit-fold screening of quasi-cyclic non-CSS stabilizer codes (cyclic group action on multiple qubit orbits), in the thin unrestricted stabilizer cell; the screened point is a zero-bar frontier cell for its weight class. Distance claim 3 is the lightest verified Pauli witness: 2,000,000 fast trials (gf2_fast, seeds 3,4), 2,000-trial orbit-fold per folded code (seeds 3,4,5) and 20,000 pauli_ris trials (seeds 3,4) all read Pauli weight >= 3 (lightest reading 3); every collected witness re-validates as a nontrivial logical of weight 3.",
+  "notes": "Found by structural enumeration and 20,000-trial fast / orbit-fold screening of quasi-cyclic non-CSS stabilizer codes (cyclic group action on multiple qubit orbits), in the thin unrestricted stabilizer cell; the screened point is a zero-bar frontier cell for its weight class. Distance claim 3 is the lightest verified Pauli witness: 2,000,000 fast trials (gf2_fast, seeds 3,4), 2,000-trial orbit-fold per folded code (seeds 3,4,5) and 20,000 pauli_ris trials (seeds 3,4) all read Pauli weight >= 3 (lightest reading 3); every collected witness re-validates as a nontrivial logical of weight 3. Layout added 2026-12-19 by @Ming-yuan-Liang: single-layer coordinates with interaction radius 4.0 (research/local2d/layout_sweep.py, hinge stage).",
   "search_budget": {
    "tool": "research/kit/pauli_ris.py, orbit-fold, and gf2_fast deep probes; verify/validate_candidate.py gate with refute",
    "notes": "Lane S quasi-cyclic non-CSS stabilizer sweep: 20,000-trial fast/orbit-fold screening of cyclic group actions on multiple qubit orbits; the staged survivor was verified with 2,000,000-trial gf2_fast Pauli probes, 2,000-trial orbit folds and 20,000-trial pauli_ris passes on seeds 3 and 4.",
    "ris_trials_per_side": 2000000
   }
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [9.0, 16.0],
+   [11.0, 16.0],
+   [12.0, 16.0],
+   [10.0, 16.0],
+   [13.0, 15.0],
+   [13.0, 14.0],
+   [13.0, 13.0],
+   [12.0, 11.0],
+   [12.0, 12.0],
+   [9.0, 11.0],
+   [9.0, 12.0],
+   [8.0, 13.0],
+   [8.0, 14.0],
+   [9.0, 15.0],
+   [10.0, 15.0],
+   [11.0, 15.0],
+   [12.0, 14.0],
+   [12.0, 15.0],
+   [12.0, 13.0],
+   [11.0, 13.0],
+   [10.0, 14.0],
+   [11.0, 12.0],
+   [10.0, 13.0],
+   [9.0, 13.0],
+   [11.0, 14.0],
+   [9.0, 14.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 4.0,
+  "contributed_by": {
+   "by": [
+    "@Ming-yuan-Liang"
+   ],
+   "date": "2026-12-19",
+   "method": "hinge_anneal.run_job: hinge cost at radius 4.0, 1 per site, lattice step 1.0, seed 1, 28336 of 150000 iterations from a fold_layout integer-grid start (research/local2d/layout_sweep.py)"
+  }
+ }
 }

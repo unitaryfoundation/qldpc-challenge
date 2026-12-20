@@ -41,6 +41,24 @@
    "https://errorcorrectionzoo.org/c/stab_5_1_2"
   ],
   "construction": "Rotated surface code. Label a two-by-two array 0 through 3 in row-major order. Append site 4 to each row for X and each column for Z.",
-  "notes": "This is the known code in Eq. (1) of the Error Correction Zoo entry. The map from these sites to its zero-based columns is [1,2,0,4,3]."
+  "notes": "This is the known code in Eq. (1) of the Error Correction Zoo entry. The map from these sites to its zero-based columns is [1,2,0,4,3]. Layout added 2026-12-19 by @Ming-yuan-Liang: single-layer coordinates with interaction radius 1.4143 (research/local2d/layout_sweep.py, fold stage)."
+ },
+ "locality": {
+  "coordinates": [
+   [0.0, 1.0],
+   [1.0, 2.0],
+   [1.0, 0.0],
+   [2.0, 1.0],
+   [1.0, 1.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 1.4143,
+  "contributed_by": {
+   "by": [
+    "@Ming-yuan-Liang"
+   ],
+   "date": "2026-12-19",
+   "method": "fold_layout.anneal on a 3 x 3 integer grid, 1 per site, seed 3, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
  }
 }
