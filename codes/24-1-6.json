@@ -1,0 +1,173 @@
+{
+ "schema_version": "0.4",
+ "name": "[[24,1,6]] fold of a weight-4 CSS surface code on 48 qubits",
+ "code_type": "stabilizer",
+ "n": 24,
+ "k": 1,
+ "checks": {
+  "S": [
+   {
+    "X": [0, 1, 6],
+    "Z": [14]
+   },
+   {
+    "X": [1, 2, 7],
+    "Z": [15]
+   },
+   {
+    "X": [2, 3, 8],
+    "Z": [16]
+   },
+   {
+    "X": [3, 4, 9],
+    "Z": [17]
+   },
+   {
+    "X": [4, 5, 10],
+    "Z": [12]
+   },
+   {
+    "X": [0, 5, 11],
+    "Z": [13]
+   },
+   {
+    "X": [12],
+    "Z": [3, 4, 8]
+   },
+   {
+    "X": [13],
+    "Z": [4, 5, 9]
+   },
+   {
+    "X": [14],
+    "Z": [0, 5, 10]
+   },
+   {
+    "X": [15],
+    "Z": [0, 1, 11]
+   },
+   {
+    "X": [16],
+    "Z": [1, 2, 6]
+   },
+   {
+    "X": [17],
+    "Z": [2, 3, 7]
+   },
+   {
+    "X": [12, 19, 21],
+    "Z": [10]
+   },
+   {
+    "X": [11, 21],
+    "Z": [15, 20]
+   },
+   {
+    "X": [6, 18, 22],
+    "Z": [16]
+   },
+   {
+    "X": [13, 20, 22],
+    "Z": [11]
+   },
+   {
+    "X": [7, 19, 23],
+    "Z": [17]
+   },
+   {
+    "X": [14, 23],
+    "Z": [6, 18]
+   },
+   {
+    "X": [8, 20],
+    "Z": [12, 21]
+   },
+   {
+    "X": [15],
+    "Z": [7, 19, 21]
+   },
+   {
+    "X": [9],
+    "Z": [13, 18, 22]
+   },
+   {
+    "X": [16],
+    "Z": [8, 20, 22]
+   },
+   {
+    "X": [17, 18],
+    "Z": [9, 23]
+   },
+   {
+    "X": [10],
+    "Z": [14, 19, 23]
+   }
+  ]
+ },
+ "distance": {
+  "d": 6,
+  "P": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [12],
+    "Z": [0, 1, 2, 5, 8]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@MicheldeMessieres"
+  ],
+  "construction": "Fold of a weight-4 CSS surface code on 48 qubits ([[48,2,6]]) by a qubit pairing that swaps X and Z checks; the reverse of the symplectic double of arXiv:2406.09951.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Primus 1.0",
+  "harness": "Primus on Transformer Lab",
+  "references": [
+   "arXiv:2406.09951"
+  ],
+  "notes": "The fold halves n and k and here gives distance 6, so the score k d^2 / n is 1.5. Background, not ours: the symplectic double and its link to double covers of surfaces. No novelty is claimed for this construction or its parameters.",
+  "novelty": "unknown"
+ },
+ "family": "topological",
+ "locality": {
+  "coordinates": [
+   [4.0, 3.0],
+   [2.0, 2.0],
+   [0.0, 3.0],
+   [0.0, 5.0],
+   [2.0, 6.0],
+   [4.0, 5.0],
+   [1.0, 3.0],
+   [1.0, 4.0],
+   [2.0, 4.0],
+   [1.0, 5.0],
+   [4.0, 6.0],
+   [4.0, 2.0],
+   [3.0, 5.0],
+   [3.0, 4.0],
+   [2.0, 5.0],
+   [3.0, 3.0],
+   [0.0, 2.0],
+   [0.0, 6.0],
+   [0.0, 4.0],
+   [3.0, 6.0],
+   [2.0, 3.0],
+   [4.0, 4.0],
+   [1.0, 2.0],
+   [1.0, 6.0]
+  ],
+  "layers": 1
+ }
+}
