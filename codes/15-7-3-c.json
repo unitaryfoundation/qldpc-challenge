@@ -99,12 +99,40 @@
   "origin": "submission",
   "model": "deepseek-flash-2",
   "harness": "ZCode CLI agent session (Lane R); 20k fast screen + orbit-fold + pauli_ris + 2M fresh-seed estimates",
-  "notes": "Found by structural enumeration and 20,000-trial fast / orbit-fold screening of weight-8 one-orbit group-algebra stabilizer codes on finite groups of order 15-30 (cyclic group Z_15 in the sampled pool). Distance claim 3 is the lightest verified Pauli witness: 2,000,000 fast trials (gf2_fast, seeds 3,4), 2,000-trial orbit-fold per folded code (seeds 3,4,5) and 20,000 pauli_ris trials (seeds 3,4) all read Pauli weight >= 3 while the witness reads weight 3; every collected witness re-validates as a nontrivial logical of weight 3.",
+  "notes": "Found by structural enumeration and 20,000-trial fast / orbit-fold screening of weight-8 one-orbit group-algebra stabilizer codes on finite groups of order 15-30 (cyclic group Z_15 in the sampled pool). Distance claim 3 is the lightest verified Pauli witness: 2,000,000 fast trials (gf2_fast, seeds 3,4), 2,000-trial orbit-fold per folded code (seeds 3,4,5) and 20,000 pauli_ris trials (seeds 3,4) all read Pauli weight >= 3 while the witness reads weight 3; every collected witness re-validates as a nontrivial logical of weight 3. Layout added 2026-12-19 by @Ming-yuan-Liang: single-layer coordinates with interaction radius 3.9529 (research/local2d/layout_sweep.py, hinge stage).",
   "search_budget": {
    "tool": "verify/heuristic_distance.py stabilizer estimate (gf2_fast doubled + orbit-fold 2000); verify/validate_candidate.py gate with refute",
    "notes": "Lane R small-group weight-8 one-orbit screen: canonical support sampling at order 15; the survivor passed a fresh-seed refutation gate and two independent 2,000,000-trial fresh-seed estimates at seeds 3 and 4 both read Pauli weight 3.",
    "ris_trials_per_side": 2000000
   }
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [10.0, 11.0],
+   [8.5, 10.0],
+   [8.25, 11.75],
+   [9.75, 10.0],
+   [12.0, 11.5],
+   [11.25, 9.25],
+   [11.0, 10.25],
+   [9.0, 11.0],
+   [9.25, 12.25],
+   [10.25, 12.5],
+   [12.0, 10.5],
+   [10.0, 9.0],
+   [9.0, 9.0],
+   [11.25, 12.25],
+   [11.0, 11.25]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.9529,
+  "contributed_by": {
+   "by": [
+    "@Ming-yuan-Liang"
+   ],
+   "date": "2026-12-19",
+   "method": "hinge_anneal.run_job: hinge cost at radius 4.0, 1 per site, lattice step 0.25, seed 0, 79113 of 150000 iterations from a fold_layout integer-grid start (research/local2d/layout_sweep.py)"
+  }
+ }
 }
