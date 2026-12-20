@@ -141,14 +141,14 @@
  "circuit": {
   "d_circ": {
    "Z": {
-    "value": 6,
+    "value": 5,
     "confidence": "upper_bound",
-    "witness": [29282, 29285, 34670, 34673, 36066, 38046]
+    "witness": [41459, 41466, 48910, 48916, 49584]
    },
    "X": {
-    "value": 6,
+    "value": 4,
     "confidence": "upper_bound",
-    "witness": [73397, 73404, 73408, 73426, 73430, 73446]
+    "witness": [43318, 43325, 46397, 46398]
    }
   },
   "rounds": 6,
