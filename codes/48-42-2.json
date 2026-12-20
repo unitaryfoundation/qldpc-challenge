@@ -43,7 +43,7 @@
   "references": [
    "https://arxiv.org/abs/1406.0650"
   ],
-  "notes": "Galindo, Hernando and Ruano give these parameters in Table 4, row D2. This entry uses two different partitions and has no physical direct sum. See notes/48-42-2.md for the comparison. Verified transversal gate claims (permutation) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
+  "notes": "Galindo, Hernando and Ruano give these parameters in Table 4, row D2. This entry uses two different partitions and has no physical direct sum. See notes/48-42-2.md for the comparison. Verified transversal gate claims (permutation) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py. Layout added 2026-12-19 by @Ming-yuan-Liang: bilayer coordinates with interaction radius 5.831 (research/local2d/layout_sweep.py, screen stage)."
  },
  "transversal_gates": {
   "gates": [
@@ -52,5 +52,66 @@
     "permutation": [1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
    }
   ]
+ },
+ "locality": {
+  "coordinates": [
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [0.0, 2.0],
+   [0.0, 3.0],
+   [0.0, 4.0],
+   [0.0, 5.0],
+   [1.0, 0.0],
+   [1.0, 1.0],
+   [1.0, 2.0],
+   [1.0, 3.0],
+   [1.0, 4.0],
+   [1.0, 5.0],
+   [2.0, 0.0],
+   [2.0, 1.0],
+   [2.0, 2.0],
+   [2.0, 3.0],
+   [2.0, 4.0],
+   [2.0, 5.0],
+   [3.0, 0.0],
+   [3.0, 1.0],
+   [3.0, 2.0],
+   [3.0, 3.0],
+   [3.0, 4.0],
+   [3.0, 5.0],
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [0.0, 2.0],
+   [0.0, 3.0],
+   [0.0, 4.0],
+   [0.0, 5.0],
+   [1.0, 0.0],
+   [1.0, 1.0],
+   [1.0, 2.0],
+   [1.0, 3.0],
+   [1.0, 4.0],
+   [1.0, 5.0],
+   [2.0, 0.0],
+   [2.0, 1.0],
+   [2.0, 2.0],
+   [2.0, 3.0],
+   [2.0, 4.0],
+   [2.0, 5.0],
+   [3.0, 0.0],
+   [3.0, 1.0],
+   [3.0, 2.0],
+   [3.0, 3.0],
+   [3.0, 4.0],
+   [3.0, 5.0]
+  ],
+  "layers": 2,
+  "interaction_radius": 5.831,
+  "contributed_by": {
+   "by": [
+    "@Ming-yuan-Liang"
+   ],
+   "date": "2026-12-19",
+   "method": "torus_grid.py: the two-block index convention read off as a Z_4 x Z_6 grid, one qubit of each block per site, no search; radius measured with the verifier's rule (research/local2d/layout_sweep.py)"
+  }
  }
 }

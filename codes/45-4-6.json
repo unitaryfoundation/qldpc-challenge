@@ -206,7 +206,66 @@
   "construction": "1-block bivariate stabilizer code over Z_3 x Z_15 (n=45, row index ix*15+iy) with a(x,y) = 1 + x y + x^2 y^14 and b(x,y) = 1 + y^2 + y^13.",
   "origin": "submission",
   "date": "2026-12-13",
-  "model": "Google Antigravity 2.0"
+  "model": "Google Antigravity 2.0",
+  "notes": "Layout added 2026-12-19 by @Ming-yuan-Liang: bilayer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [1.0, 4.0],
+   [1.0, 3.0],
+   [2.0, 2.0],
+   [3.0, 2.0],
+   [2.0, 1.0],
+   [3.0, 1.0],
+   [3.0, 0.0],
+   [4.0, 0.0],
+   [1.0, 0.0],
+   [3.0, 2.0],
+   [0.0, 0.0],
+   [2.0, 2.0],
+   [0.0, 1.0],
+   [1.0, 4.0],
+   [0.0, 3.0],
+   [0.0, 4.0],
+   [3.0, 4.0],
+   [1.0, 2.0],
+   [3.0, 3.0],
+   [2.0, 3.0],
+   [4.0, 2.0],
+   [4.0, 1.0],
+   [3.0, 0.0],
+   [2.0, 0.0],
+   [2.0, 1.0],
+   [3.0, 1.0],
+   [0.0, 1.0],
+   [3.0, 3.0],
+   [0.0, 3.0],
+   [2.0, 4.0],
+   [2.0, 4.0],
+   [0.0, 2.0],
+   [3.0, 4.0],
+   [2.0, 3.0],
+   [4.0, 3.0],
+   [1.0, 1.0],
+   [4.0, 2.0],
+   [1.0, 0.0],
+   [4.0, 1.0],
+   [2.0, 0.0],
+   [1.0, 1.0],
+   [0.0, 2.0],
+   [1.0, 2.0],
+   [1.0, 3.0],
+   [0.0, 4.0]
+  ],
+  "layers": 2,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@Ming-yuan-Liang"
+   ],
+   "date": "2026-12-19",
+   "method": "fold_layout.anneal on a 5 x 5 integer grid, 2 per site, seed 5, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }

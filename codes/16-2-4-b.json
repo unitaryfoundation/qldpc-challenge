@@ -1,0 +1,74 @@
+{
+ "schema_version": "0.7",
+ "n": 16,
+ "k": 2,
+ "code_type": "CSS",
+ "family": "other",
+ "checks": {
+  "X": [
+   [0, 14, 1, 11],
+   [2, 0, 3, 13],
+   [4, 2, 5, 15],
+   [6, 4, 7, 1],
+   [8, 6, 9, 3],
+   [10, 8, 11, 5],
+   [12, 10, 13, 7]
+  ],
+  "Z": [
+   [0, 3, 6, 1],
+   [2, 5, 8, 3],
+   [4, 7, 10, 5],
+   [6, 9, 12, 7],
+   [8, 11, 14, 9],
+   [10, 13, 0, 11],
+   [12, 15, 2, 13]
+  ]
+ },
+ "name": "V30 cyclic CSS construction on 16 qubits",
+ "provenance": {
+  "authors": [
+   "@22valeriy"
+  ],
+  "origin": "submission",
+  "novelty": "known_parameters",
+  "date": "2026-12-04",
+  "harness": "ChatGPT",
+  "construction": "Cyclic CSS check construction: for i=0,...,6, use X supports {2i,2i-2,2i+1,2i+11} and Z supports {2i,2i+3,2i+6,2i+1}, all indices modulo 16. The submitted checks were generated independently in the archived V30 search.",
+  "model": "GPT-6.2 Sol",
+  "notes": "The published toric-code entry codes/16-2-4.json has the same parameters, but its stabilizer group has 570 weight-8 elements versus 554 here. The invariant rules out equivalence under qubit permutations and single-qubit Cliffords."
+ },
+ "locality": {
+  "layers": 1,
+  "coordinates": [
+   [0.0, -1.74],
+   [-1.5, -0.87],
+   [-0.5, -0.87],
+   [0.5, -0.87],
+   [1.5, -0.87],
+   [-2.0, 0.0],
+   [-1.0, 0.0],
+   [0.0, 0.0],
+   [1.0, 0.0],
+   [2.0, 0.0],
+   [-1.5, 0.87],
+   [-0.5, 0.87],
+   [0.5, 0.87],
+   [1.5, 0.87],
+   [-1.0, 1.74],
+   [0.0, 1.74]
+  ]
+ },
+ "distance": {
+  "X": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [0, 1, 4, 10]
+  },
+  "Z": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [0, 1, 2, 4]
+  },
+  "d": 4
+ }
+}
