@@ -19,71 +19,80 @@ with `k' = k/2` and `ceil(d/2) <= d' <= d`. The child's distance interval is
 carried by `SymplecticLedger.halve`, which transports the parent's validated
 Pauli witnesses into the child and revalidates them.
 
-This campaign asks whether that rule, applied once to the board's CSS entries,
-reaches stabilizer points the stabilizer moves cannot: a child that advances a
-stabilizer track cell, with a witness-backed distance.
+This campaign asks whether that rule, applied once to the board's CSS entries at
+any check weight, reaches stabilizer points the stabilizer moves cannot: a child
+that advances a stabilizer track cell, with a witness-backed distance.
 
 ## Why it is cheap to test here
 
 * The rule is deterministic once halving data exists; there is no search over
   the transition itself, only a budgeted search for the halving data and a
   screen of the single output per parent.
-* The parent pool is the board's CSS entries. A child stays at check weight 8
-  and blocklength at most 1000 when the parent does, and at board
-  `65feb98c03097b4deeceb1e57f4860793ec5a03c` that is **3,537** of the 5,846 CSS
-  entries.
+* The parent pool is **every CSS entry on the board, at any check weight**. At
+  board `65feb98c03097b4deeceb1e57f4860793ec5a03c` that is **5,846** entries —
+  the whole CSS side, including the 2,309 entries above check weight 8 that a
+  weight-8 cap would have excluded.
 * Most CSS entries are not halvable. `machine.halving_data.find_halving_pairs`
-  at budget 512 reports `none exists` for 1,325 parents and `none found within
-  budget` for 2,159, and returns halving data for 53 (36 by the doubled shape,
-  17 by the finder).
+  at budget 512 reports `none exists` for 1,952 parents and `none found within
+  budget` for 3,799, and returns halving data for 95 (63 by the doubled shape,
+  32 by the finder).
 * The transported ledger is a loose upper bound, so each child's own checks are
   re-read with `verify/heuristic_distance.py::ris_min_pauli_logical` and the
-  lighter witness is kept. At that reading the one-pass screen leaves 36 of the
-  53 children board-advancing.
+  lighter witness is kept. At that reading the one-pass screen leaves 65 of the
+  95 children board-advancing, 5 of them at distance 3 or more.
 
 ## What it is aimed at
 
-The cell is `unrestricted~weight-8`, and the representative bar is the
-stabilizer weight-8 cell leader `679-97-44` on 2026-12-21, on the axes `k` and
-`d`. The bar is representative only: per `AGENTS.md` (*The motto*) any
-board-advancing code in the cell counts, and each child is judged against its
-own `(n, k, d, w)` by `research/kit/frontier.py::novelty`, never against that
-one entry. Halving halves `k` (`k' = k/2`) and cannot raise `d` (`d' <= d`), so
-no child can beat `679-97-44` on both `k > 97` and `d > 44`; the bar is named for
-orientation, not as a threshold.
+The cell is `unrestricted~weight-any` — the whole stabilizer board, not one
+weight class — and the representative bar is the stabilizer board's `kd^2/n`
+leader `661-122-86` on 2026-12-21, on the axes `k` and `d`. The bar is
+representative only: per `AGENTS.md` (*The motto*) any board-advancing code in
+the cell counts, and each child is judged against its own `(n, k, d, w)` by
+`research/kit/frontier.py::novelty`, never against that one entry. Halving halves
+`k` (`k' = k/2`) and cannot raise `d` (`d' <= d`), so no child can beat
+`661-122-86` on both `k > 122` and `d > 86`; the bar is named for orientation,
+not as a threshold.
 
 ## The one-pass reading
 
-At `--screen-trials 4000` and `--gate-trials 20000`, the local pass went:
+At `--screen-trials 4000` and `--halving-budget 512`, the local pass went:
 
 | stage | count |
 |---|---:|
-| CSS parents at check weight 8 or less | 3,537 |
-| parents with halving data | 53 |
-| children board-advancing | 36, of which 35 at a point the board does not occupy |
-| children at distance 3 or more | 3 |
-| children gated | 3 |
-| gate-passing and board-advancing | 1 |
-| at a point the board does not already hold | 0 |
+| CSS parents (any check weight) | 5,846 |
+| parents with halving data | 95 (63 doubled shape, 32 finder) |
+| children board-advancing | 65 |
+| advancing at an `(n, k, d, w)` point the board does not occupy | 64 |
+| children at distance 3 or more | 5 |
+| children gated | 5 |
+| gate-passing and board-advancing | 3 |
 
-The three gated children, with the gate's own verdict:
+Most of the 64 "new" points are trivial, and the table says so honestly: 60 of
+the 65 advancing children sit at distance 1 or 2, below the campaign's
+`min_distance` of 3, so the runner never gates them. `frontier.novelty` calls a
+child board-advancing whenever no board entry dominates it, and at their own
+`(n, k, w)` none does; the label is a Pareto-frontier artifact of a very
+low-distance code, not an advance worth pursuing. The five children that matter
+are the ones at distance 3 or more:
 
 | parent | child | gate | note |
 |---|---|---|---|
 | `26-2-5-b` | `[[13,1,5]]` | passed, board-advancing | a tie: `codes/13-1-5.json` is already at this point (a different code, not WL-equivalent) |
-| `676-2-26` | `[[338,1,17]]` | refuted | the gate found a weight-13 logical, so the transported upper bound of 17 is too loose; at 13 the child is dominated by `codes/110-1-13.json` |
-| `900-2-30` | `[[450,1,19]]` | refuted | the gate found a weight-15 logical; at 15 the child is dominated by `codes/113-1-15.json` |
+| `676-2-26` | `[[338,1,17]]` | refuted | the gate found a weight-15 logical, so the transported upper bound of 17 is too loose |
+| `900-2-30` | `[[450,1,21]]` | refuted | the gate found a weight-17 logical, so the transported upper bound of 21 is too loose |
+| `64-34-6` | `[[32,17,4]]` | passed, board-advancing | at a point the board does not hold; the gate labels it `advances the weight-9plus x unrestricted stabilizer board` |
+| `512-336-6` | `[[256,168,3]]` | passed, board-advancing | at a point the board does not hold; the gate labels it `advances the weight-9plus x unrestricted stabilizer board` |
 
-Two things stand out and both are negatives for the route. First, the one child
-the gate passes sits at a point the board already holds, so the one-pass route
-adds no new `(n, k, d, w)` point. Second, the two children that *are* at new
-points were refuted: a 4,000-trial screen is too light for `n` near 400, and the
-transported upper bound (`17`, `19`) sits well above the distance the gate found
-(`13`, `15`) — the lower end of the transported interval `ceil(d/2) <= d' <= d`
-for the parents' claimed `d` of 26 and 30. Re-running the same pass at
-`--screen-trials 20000` tightens both children to 13 and 15, at which the screen
-already marks them dominated, so they are never gated at all. Which reading a
-run reports is decided by the screen budget, not by the rule.
+The widening is what moved the reachable set, and it moved it into a cell the
+narrow pass could not touch. Capping the parent pool at check weight 8, as the
+first draft of this campaign did, reached 53 children, 36 board-advancing and 3
+at distance 3 or more; over the whole CSS board the same screen reaches 95
+children, 65 board-advancing and 5 at distance 3 or more, and the two extra
+children at distance 3 or more are the two the gate passes at new points — from
+parents at check weight 16 and 32, both excluded by the cap. Both land in the
+stabilizer `weight-9plus` cell, the sparsest on the board. The route is still
+budget-limited: 3,799 of the 5,846 parents return `none found within budget`, so
+the halving-data search, not the board, is where the remaining reach is.
 
 ## Running it
 
@@ -91,20 +100,23 @@ The runner locates code-calculus through `research/kit/calculus_bridge.py`; poin
 `CODE_CALCULUS_PATH` at a v0.4.0 checkout.
 
 ```bash
-CODE_CALCULUS_PATH=<v0.4.0 checkout> python research/campaigns/cc-symplectic-halve-2026-12/run.py
+CODE_CALCULUS_PATH=<v0.4.0 checkout> python research/campaigns/cc-symplectic-halve-2026-12/run.py --workers 6
 ```
 
 Useful flags: `--limit N` (process the first `N` parents), `--dry-run` (screen
 only, stage and gate nothing), `--gate-cap N`, `--screen-trials N`,
-`--halving-budget N`, `--gate-trials N`, `--out DIR`.
+`--halving-budget N`, `--workers N` (screening processes), `--gate-trials N`,
+`--out DIR`.
 
 What it does, in order:
 
 1. reads the board (`codes/*.json`) into the rows `frontier.novelty` compares;
-2. for each in-scope CSS parent, looks for halving data with
+2. for each CSS parent, looks for halving data with
    `machine.halving_data.find_halving_pairs`, applies `X-SYMPLECTIC-HALVE`
    through `machine.symplectic_calculus`, transports the parent's ledger, and
-   packages the child with `machine.challenge_gate.candidate_document`;
+   packages the child with `machine.challenge_gate.candidate_document`; the
+   parents are screened across `--workers` processes, each returning a counted
+   row for what it found (or why it found nothing);
 3. re-reads the child's own checks with `verify/heuristic_distance.py
    ::ris_min_pauli_logical` and keeps the lighter witness, then screens the
    child against the board and counts the funnel;

@@ -3,7 +3,7 @@ r"""Runner for cc-symplectic-halve-2026-12: X-SYMPLECTIC-HALVE off the CSS board
 The two cross-sort rules of code-calculus line ``stdStab-1`` are admitted and
 contract-proved (``spec/OPERATIONAL_SEMANTICS.md`` section 4.101.2 of the pinned
 v0.4.0 checkout); this runner drives the halving half. It walks every CSS board
-entry whose checks are at weight 8 or less, looks for halving data with
+entry, at any check weight, looks for halving data with
 ``machine.halving_data.find_halving_pairs`` (the doubled shape first, then a
 budgeted search over involutions), applies ``X-SYMPLECTIC-HALVE`` through
 ``machine.symplectic_calculus`` to get a stabilizer child on ``n/2`` qubits,
@@ -23,11 +23,12 @@ touched, nothing is written to ``codes/``, and nothing is committed or
 submitted.
 
     CODE_CALCULUS_PATH=<v0.4.0 checkout> python research/campaigns/cc-symplectic-halve-2026-12/run.py \
-        [--limit N] [--gate-cap N] [--screen-trials N] [--halving-budget N] [--dry-run] [--out DIR]
+        [--limit N] [--gate-cap N] [--screen-trials N] [--halving-budget N] [--workers N] [--dry-run] [--out DIR]
 """
 
 import argparse
 import json
+import multiprocessing as mp
 import os
 import sys
 import time
@@ -65,7 +66,8 @@ AUTHORS = ["@mathysrennela"]
 FAMILY = "other"
 CODES = os.path.join(_ROOT, "codes")
 BOARD_COMMIT = "65feb98c03097b4deeceb1e57f4860793ec5a03c"
-MAX_PARENT_WEIGHT = 8
+MAX_PARENT_WEIGHT = 32
+MAX_CHILD_WEIGHT = 32
 MIN_GATE_D = 3
 DEFAULT_HALVING_BUDGET = 512
 DEFAULT_SCREEN_TRIALS = 4000
@@ -167,6 +169,68 @@ def apply_halve(css, doc, pairs, record, trials, seed):
     return child_doc, check_weight(child_doc)
 
 
+_HALVE_WORKER = {}
+
+
+def _init_worker(board):
+    """Load the board once per pool worker (spawn re-imports this module)."""
+    _HALVE_WORKER["board"] = board
+
+
+def screen_one(task):
+    """Ingest, halve and score one CSS parent. Top-level so a pool can call it.
+
+    The record of *why* a parent produced nothing (not ingestible, no halving
+    data, a refused transport, a child above the box) is returned rather than
+    raised, so the caller can file it as a counted row.
+    """
+    slug, parent, w, budget, trials, seed = task
+    doc = dict(parent, _slug=slug)
+    try:
+        css = CALCULUS.CodeState.from_challenge(bridge.css_document(doc))
+    except Exception as exc:  # noqa: BLE001 - a non-CSS or malformed entry is a counted row, never a crash
+        return {"kind": "ingest_error", "parent": slug, "error": "%s: %s" % (type(exc).__name__, exc)}
+    try:
+        pairs, record = find_halving_pairs(css, budget=budget)
+    except Exception as exc:  # noqa: BLE001
+        return {"kind": "find_error", "parent": slug, "error": "%s: %s" % (type(exc).__name__, exc)}
+    if pairs is None:
+        return {"kind": "no_pairs", "parent": slug, "outcome": record["outcome"]}
+    try:
+        child, w2 = apply_halve(css, doc, pairs, record, trials, seed)
+    except Exception as exc:  # noqa: BLE001 - a refused transport is a recorded row, never a crash
+        return {
+            "kind": "halve_error",
+            "parent": slug,
+            "outcome": record["outcome"],
+            "error": "%s: %s" % (type(exc).__name__, exc),
+        }
+    if w2 > MAX_CHILD_WEIGHT:
+        return {"kind": "box", "parent": slug, "outcome": record["outcome"]}
+    row = candidate_row(child, w2)
+    nov = novelty(row, _HALVE_WORKER["board"])
+    row.update(
+        parent=slug,
+        parent_n=int(doc["n"]),
+        parent_k=int(doc["k"]),
+        parent_d=int(doc["distance"]["d"]),
+        parent_w=int(w),
+        supplier=record["supplier"],
+        advancing=bool(nov["board_advancing"]),
+        advances_by=list(nov["advances_by"]),
+        dominated_by=list(nov["dominated_by"]),
+        ties=list(nov["ties"]),
+    )
+    return {
+        "kind": "ok",
+        "parent": slug,
+        "outcome": record["outcome"],
+        "supplier": record["supplier"],
+        "row": row,
+        "child": child,
+    }
+
+
 def stage_document(child, slug, staging):
     """Write a child document under the staging tree with its provenance filled in."""
     child = dict(child)
@@ -229,6 +293,7 @@ def main(argv=None):
     ap.add_argument("--gate-cap", type=int, default=0, help="most advancing children to gate (0: all)")
     ap.add_argument("--screen-trials", type=int, default=DEFAULT_SCREEN_TRIALS, help="RIS trials per child")
     ap.add_argument("--halving-budget", type=int, default=DEFAULT_HALVING_BUDGET, help="involutions per parent")
+    ap.add_argument("--workers", type=int, default=1, help="screening processes (1: in-process)")
     ap.add_argument("--gate-trials", type=int, default=DEFAULT_GATE_TRIALS)
     ap.add_argument("--seed", type=int, default=26122111)
     ap.add_argument("--dry-run", action="store_true", help="screen only; stage and gate nothing")
@@ -255,7 +320,7 @@ def main(argv=None):
             "calculus": bridge.version_of(CALCULUS.root),
         },
     )
-    print("%d CSS parents with check weight <= %d" % (len(parents), MAX_PARENT_WEIGHT), flush=True)
+    print("%d CSS parents (all CSS board entries)" % len(parents), flush=True)
 
     rows, candidates, refused = [], [], []
     outcomes, suppliers = {}, {}
@@ -272,46 +337,46 @@ def main(argv=None):
         },
         note="one pass of X-SYMPLECTIC-HALVE over the in-scope CSS board",
     )
-    for i, (slug, parent, w) in enumerate(parents):
-        doc = dict(parent, _slug=slug)
-        try:
-            css = CALCULUS.CodeState.from_challenge(bridge.css_document(doc))
-        except Exception as exc:  # noqa: BLE001 - a non-CSS or malformed entry is a counted row, never a crash
-            not_ingestible += 1
-            refused.append({"parent": slug, "stage": "ingest", "error": "%s: %s" % (type(exc).__name__, exc)})
-            continue
-        try:
-            pairs, record = find_halving_pairs(css, budget=args.halving_budget)
-        except Exception as exc:  # noqa: BLE001
-            refused.append({"parent": slug, "stage": "find", "error": "%s: %s" % (type(exc).__name__, exc)})
-            continue
-        outcomes[record["outcome"]] = outcomes.get(record["outcome"], 0) + 1
-        if pairs is None:
-            continue
-        suppliers[record["supplier"]] = suppliers.get(record["supplier"], 0) + 1
-        try:
-            child, w2 = apply_halve(css, doc, pairs, record, args.screen_trials, args.seed + i)
-        except Exception as exc:  # noqa: BLE001 - a refused transport is a recorded row, never a crash
-            refused.append({"parent": slug, "stage": "halve", "error": "%s: %s" % (type(exc).__name__, exc)})
-            continue
-        row = candidate_row(child, w2)
-        nov = novelty(row, board)
-        advancing = bool(nov["board_advancing"])
-        row.update(
-            parent=slug,
-            parent_n=int(doc["n"]),
-            parent_k=int(doc["k"]),
-            parent_d=int(doc["distance"]["d"]),
-            parent_w=int(w),
-            supplier=record["supplier"],
-            advancing=advancing,
-            advances_by=list(nov["advances_by"]),
-            dominated_by=list(nov["dominated_by"]),
-            ties=list(nov["ties"]),
-        )
-        rows.append(row)
-        if advancing and row["d"] >= MIN_GATE_D:
-            candidates.append((slug, child, row))
+    tasks = [
+        (slug, parent, w, args.halving_budget, args.screen_trials, args.seed + i)
+        for i, (slug, parent, w) in enumerate(parents)
+    ]
+    pool = None
+    if args.workers > 1:
+        pool = mp.get_context("spawn").Pool(args.workers, initializer=_init_worker, initargs=(board,))
+        results = pool.imap(screen_one, tasks, chunksize=1)
+    else:
+        _init_worker(board)
+        results = map(screen_one, tasks)
+    try:
+        for n_done, res in enumerate(results, 1):
+            if res.get("outcome"):
+                outcomes[res["outcome"]] = outcomes.get(res["outcome"], 0) + 1
+            if res.get("supplier"):
+                suppliers[res["supplier"]] = suppliers.get(res["supplier"], 0) + 1
+            kind = res["kind"]
+            if kind == "ingest_error":
+                not_ingestible += 1
+                refused.append({"parent": res["parent"], "stage": "ingest", "error": res["error"]})
+            elif kind == "find_error":
+                refused.append({"parent": res["parent"], "stage": "find", "error": res["error"]})
+            elif kind == "halve_error":
+                refused.append({"parent": res["parent"], "stage": "halve", "error": res["error"]})
+            elif kind == "box":
+                refused.append(
+                    {"parent": res["parent"], "stage": "box", "error": "child check weight is above the campaign box"}
+                )
+            elif kind == "ok":
+                row, child = res["row"], res["child"]
+                rows.append(row)
+                if row["advancing"] and row["d"] >= MIN_GATE_D:
+                    candidates.append((res["parent"], child, row))
+            if n_done % 500 == 0 or n_done == len(tasks):
+                print("  ... %d/%d parents, %d children" % (n_done, len(tasks), len(rows)), flush=True)
+    finally:
+        if pool is not None:
+            pool.close()
+            pool.join()
     children = [r for r in rows]
     advancing = [r for r in children if r["advancing"]]
     new_points = [r for r in advancing if not r["ties"]]
@@ -338,7 +403,7 @@ def main(argv=None):
         ),
         assumptions=[
             "code-calculus v0.4.0 X-SYMPLECTIC-HALVE, admitted on line stdStab-1",
-            "board %s, the CSS entries with check weight <= %d" % (BOARD_COMMIT, MAX_PARENT_WEIGHT),
+            "board %s, every CSS entry (any check weight)" % BOARD_COMMIT,
             "halving data from machine.halving_data.find_halving_pairs at budget %d" % args.halving_budget,
             "child distance is the lighter of the transported witness and a %d-trial RIS screen" % args.screen_trials,
             "screened with research/kit/frontier.py::novelty; a screened advance is not a find",
