@@ -1,0 +1,31 @@
+{
+  "d": 4,
+  "d_exact": true,
+  "d_lower": 4,
+  "encoding": "css-sides",
+  "logical_classes": 196,
+  "name": "[[616,196,4]] generalized affine-block square-tile patch (7x7)",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no X-logical of weight < 4 exists (cc_cakepb_par v1.2, 60/60 cubes checked by HOL4/CakeML cake_pb with 0 rejects, 162 nodes)",
+      "secs": 0.52,
+      "status": "UNSAT",
+      "value": 4
+    },
+    "Z": {
+      "exact": true,
+      "note": "no Z-logical of weight < 4 exists (cc_cakepb_par v1.2, 60/60 cubes checked by HOL4/CakeML cake_pb with 0 rejects, 162 nodes)",
+      "secs": 0.53,
+      "status": "UNSAT",
+      "value": 4
+    }
+  },
+  "solver": "qdist-cert 1.1.0 58fab249ce7a (drillablehq/qdist-cert) cc_cakepb_par + HOL4/CakeML cake_pb",
+  "symmetry": true,
+  "verification": {
+    "checks_sha256": "3c732e883c9d06e65cd0bdc99343bd3a3811282efe9179584206528ab9730b95",
+    "level": "solver",
+    "note": "qdist-cert 1.1.0 (github.com/drillablehq/qdist-cert @ 58fab249ce7a) direct-to-VeriPB-3.0 connected-cluster search with bliss orbit reduction; every cube refutation was checked locally by HOL4/CakeML cake_pb with 0 rejects (filed at level solver because verify/replay_proofs.py only replays kissat+drat-trim)."
+  }
+}
