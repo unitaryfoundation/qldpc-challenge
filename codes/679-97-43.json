@@ -3,7 +3,7 @@
  "code_type": "stabilizer",
  "n": 679,
  "k": 97,
- "name": "[[679,97,44]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 97",
+ "name": "[[679,97,43]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 97",
  "checks": {
   "S": [
    {
@@ -2337,22 +2337,22 @@
   ]
  },
  "distance": {
-  "d": 44,
+  "d": 43,
   "P": {
-   "value": 44,
+   "value": 43,
    "confidence": "upper_bound",
    "witness": {
-    "X": [14, 24, 40, 58, 63, 83, 87, 93, 102, 142, 147, 152, 203, 215, 231, 284, 378, 386, 413, 429, 500, 503, 511, 548, 645, 666],
-    "Z": [14, 24, 42, 68, 86, 87, 102, 123, 143, 171, 285, 307, 365, 368, 389, 423, 438, 490, 515, 518, 639, 642]
+    "X": [0, 4, 10, 28, 38, 54, 72, 77, 116, 156, 161, 166, 201, 217, 229, 245, 295, 303, 427, 443, 514, 517, 525, 562, 583, 659],
+    "Z": [0, 10, 28, 54, 72, 73, 109, 129, 157, 185, 271, 293, 351, 354, 409, 424, 472, 501, 504, 573, 625, 628]
    },
    "witness_provenance": {
     "found_by": [
-     "@FarLab"
+     "@MicheldeMessieres"
     ],
-    "date": "2026-12-20",
-    "found_at_samples": 1456790,
-    "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
-    "seeds": [1809530751]
+    "date": "2026-12-21",
+    "found_at_samples": 200000,
+    "tool": "annealed generator-flip walk, block-shift scoring, from the weight-44 witness",
+    "seeds": [920000000]
    }
   }
  },
