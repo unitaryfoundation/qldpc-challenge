@@ -1,38 +1,31 @@
 {
- "d": 15,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[140,4,15]]",
- "sides": {
-  "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "d": 15,
+  "d_exact": true,
+  "d_lower": 15,
+  "encoding": "css-sides",
+  "logical_classes": 4,
+  "name": "[[140,4,15]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no X-logical of weight < 15 exists (cc_cakepb_par v1.2, 2/2 cubes checked by HOL4/CakeML cake_pb with 0 rejects, 532263 nodes)",
+      "secs": 5.0,
+      "status": "UNSAT",
+      "value": 15
+    },
+    "Z": {
+      "exact": true,
+      "note": "no Z-logical of weight < 15 exists (cc_cakepb_par v1.2, 2/2 cubes checked by HOL4/CakeML cake_pb with 0 rejects, 834653 nodes)",
+      "secs": 7.32,
+      "status": "UNSAT",
+      "value": 15
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 15
   },
-  "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 15
+  "solver": "qdist-cert 1.1.0 58fab249ce7a (drillablehq/qdist-cert) cc_cakepb_par + HOL4/CakeML cake_pb",
+  "symmetry": true,
+  "verification": {
+    "checks_sha256": "20ed70b4e2520f3466990d30f16fcde611d2f156fda348a7d3cd510a2255a71e",
+    "level": "solver",
+    "note": "qdist-cert 1.1.0 (github.com/drillablehq/qdist-cert @ 58fab249ce7a) direct-to-VeriPB-3.0 connected-cluster search with bliss orbit reduction; every cube refutation was checked locally by HOL4/CakeML cake_pb with 0 rejects (filed at level solver because verify/replay_proofs.py only replays kissat+drat-trim)."
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "20ed70b4e2520f3466990d30f16fcde611d2f156fda348a7d3cd510a2255a71e",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
- }
 }
