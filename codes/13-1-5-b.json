@@ -1,0 +1,91 @@
+{
+ "schema_version": "0.4",
+ "name": "[[13,1,5]]",
+ "code_type": "stabilizer",
+ "n": 13,
+ "k": 1,
+ "checks": {
+  "S": [
+   {
+    "X": [4, 10],
+    "Z": [5, 9]
+   },
+   {
+    "X": [5, 11],
+    "Z": [6, 10]
+   },
+   {
+    "X": [6, 12],
+    "Z": [7, 11]
+   },
+   {
+    "X": [0, 7],
+    "Z": [8, 12]
+   },
+   {
+    "X": [1, 8],
+    "Z": [0, 9]
+   },
+   {
+    "X": [2, 9],
+    "Z": [1, 10]
+   },
+   {
+    "X": [3, 10],
+    "Z": [2, 11]
+   },
+   {
+    "X": [4, 11],
+    "Z": [3, 12]
+   },
+   {
+    "X": [5, 12],
+    "Z": [0, 4]
+   },
+   {
+    "X": [0, 6],
+    "Z": [1, 5]
+   },
+   {
+    "X": [1, 7],
+    "Z": [2, 6]
+   },
+   {
+    "X": [2, 8],
+    "Z": [3, 7]
+   }
+  ]
+ },
+ "distance": {
+  "d": 5,
+  "P": {
+   "value": 5,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [5, 9],
+    "Z": [0, 1, 7]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "contributed via qldpc submit",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "Hy 4 Flash",
+  "harness": "opencode"
+ },
+ "family": "other"
+}
