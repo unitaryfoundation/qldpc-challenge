@@ -106,9 +106,8 @@ uv run python site/build.py
 uv run pytest -q -s research/test_smoke.py   # the starter-kit loop, end to end
 ```
 
-With the full leaderboard in `codes/`, each pytest session running this test
-first checks the structure of every entry in parallel. This can take several
-minutes and use all available CPU cores.
+The standalone smoke test runs independently of the leaderboard. To check
+duplicate detection against the full board, see `research/test_prescreen.py`.
 
 ## Submitting
 
