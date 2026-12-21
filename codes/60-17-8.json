@@ -1,0 +1,229 @@
+{
+ "schema_version": "0.4",
+ "name": "[[60,17,8]] symplectic group-algebra stabilizer code (G=Z_15, w=8)",
+ "code_type": "stabilizer",
+ "n": 60,
+ "k": 17,
+ "checks": {
+  "S": [
+   {
+    "X": [0, 15, 30, 45],
+    "Z": [12, 25, 35, 48]
+   },
+   {
+    "X": [1, 16, 31, 46],
+    "Z": [13, 26, 36, 49]
+   },
+   {
+    "X": [2, 17, 32, 47],
+    "Z": [14, 27, 37, 50]
+   },
+   {
+    "X": [3, 18, 33, 48],
+    "Z": [0, 28, 38, 51]
+   },
+   {
+    "X": [4, 19, 34, 49],
+    "Z": [1, 29, 39, 52]
+   },
+   {
+    "X": [5, 20, 35, 50],
+    "Z": [2, 15, 40, 53]
+   },
+   {
+    "X": [6, 21, 36, 51],
+    "Z": [3, 16, 41, 54]
+   },
+   {
+    "X": [7, 22, 37, 52],
+    "Z": [4, 17, 42, 55]
+   },
+   {
+    "X": [8, 23, 38, 53],
+    "Z": [5, 18, 43, 56]
+   },
+   {
+    "X": [9, 24, 39, 54],
+    "Z": [6, 19, 44, 57]
+   },
+   {
+    "X": [10, 25, 40, 55],
+    "Z": [7, 20, 30, 58]
+   },
+   {
+    "X": [11, 26, 41, 56],
+    "Z": [8, 21, 31, 59]
+   },
+   {
+    "X": [12, 27, 42, 57],
+    "Z": [9, 22, 32, 45]
+   },
+   {
+    "X": [13, 28, 43, 58],
+    "Z": [10, 23, 33, 46]
+   },
+   {
+    "X": [14, 29, 44, 59],
+    "Z": [11, 24, 34, 47]
+   },
+   {
+    "X": [4, 21, 31, 48],
+    "Z": [11, 15, 37, 56]
+   },
+   {
+    "X": [5, 22, 32, 49],
+    "Z": [12, 16, 38, 57]
+   },
+   {
+    "X": [6, 23, 33, 50],
+    "Z": [13, 17, 39, 58]
+   },
+   {
+    "X": [7, 24, 34, 51],
+    "Z": [14, 18, 40, 59]
+   },
+   {
+    "X": [8, 25, 35, 52],
+    "Z": [0, 19, 41, 45]
+   },
+   {
+    "X": [9, 26, 36, 53],
+    "Z": [1, 20, 42, 46]
+   },
+   {
+    "X": [10, 27, 37, 54],
+    "Z": [2, 21, 43, 47]
+   },
+   {
+    "X": [11, 28, 38, 55],
+    "Z": [3, 22, 44, 48]
+   },
+   {
+    "X": [12, 29, 39, 56],
+    "Z": [4, 23, 30, 49]
+   },
+   {
+    "X": [13, 15, 40, 57],
+    "Z": [5, 24, 31, 50]
+   },
+   {
+    "X": [14, 16, 41, 58],
+    "Z": [6, 25, 32, 51]
+   },
+   {
+    "X": [0, 17, 42, 59],
+    "Z": [7, 26, 33, 52]
+   },
+   {
+    "X": [1, 18, 43, 45],
+    "Z": [8, 27, 34, 53]
+   },
+   {
+    "X": [2, 19, 44, 46],
+    "Z": [9, 28, 35, 54]
+   },
+   {
+    "X": [3, 20, 30, 47],
+    "Z": [10, 29, 36, 55]
+   },
+   {
+    "X": [0, 28, 44, 57],
+    "Z": [8, 19, 38, 49]
+   },
+   {
+    "X": [1, 29, 30, 58],
+    "Z": [9, 20, 39, 50]
+   },
+   {
+    "X": [2, 15, 31, 59],
+    "Z": [10, 21, 40, 51]
+   },
+   {
+    "X": [3, 16, 32, 45],
+    "Z": [11, 22, 41, 52]
+   },
+   {
+    "X": [4, 17, 33, 46],
+    "Z": [12, 23, 42, 53]
+   },
+   {
+    "X": [5, 18, 34, 47],
+    "Z": [13, 24, 43, 54]
+   },
+   {
+    "X": [6, 19, 35, 48],
+    "Z": [14, 25, 44, 55]
+   },
+   {
+    "X": [7, 20, 36, 49],
+    "Z": [0, 26, 30, 56]
+   },
+   {
+    "X": [8, 21, 37, 50],
+    "Z": [1, 27, 31, 57]
+   },
+   {
+    "X": [9, 22, 38, 51],
+    "Z": [2, 28, 32, 58]
+   },
+   {
+    "X": [10, 23, 39, 52],
+    "Z": [3, 29, 33, 59]
+   },
+   {
+    "X": [11, 24, 40, 53],
+    "Z": [4, 15, 34, 45]
+   },
+   {
+    "X": [12, 25, 41, 54],
+    "Z": [5, 16, 35, 46]
+   },
+   {
+    "X": [13, 26, 42, 55],
+    "Z": [6, 17, 36, 47]
+   },
+   {
+    "X": [14, 27, 43, 56],
+    "Z": [7, 18, 37, 48]
+   }
+  ]
+ },
+ "distance": {
+  "d": 8,
+  "P": {
+   "value": 8,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [25, 38, 51, 52],
+    "Z": [0, 2, 19, 32]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 20000,
+    "tool": "gf2_fast.distance_rand_witness",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Symplectic group-algebra (SGA) stabilizer code over finite group G=Z_15: group-algebra lift of base matrices to the mixed-Pauli stabilizer matrix of arXiv:2612.29199v1 (Table S1), with n=60, k=17, maximum generator weight w=8, and minimum single-qubit syndrome weight sigma=3. Parity-check rows are taken from the paper's companion repository sga-qldpc-codes at commit 7d248787115e3ecb847ea288a900385152d3b0f9 (source entry w08_n0060_k0017_d08.json); the weight-8 logical witness was recorded by the submitting run's accelerated search.",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "DeepSeek V4.1 Flash 1214",
+  "harness": "opencode",
+  "notes": "Transcribed from the published SGA catalogue (G=Z_15, w=8, sigma=3); the witness is the companion repository's minimum-weight logical (deep-tested by a 20,000-sample accelerated pass in this run), so distance is recorded here as a witness-backed upper bound (the paper reports exact distance via its own certifier).",
+  "references": [
+   "arXiv:2612.29199v1",
+   "https://github.com/yuxinyang2000/sga-qldpc-codes @ 7d248787115e3ecb847ea288a900385152d3b0f9"
+  ],
+  "novelty": "known_parameters"
+ },
+ "family": "other"
+}
