@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[682,152,77]]",
+ "name": "[[682,152,73]]",
  "code_type": "CSS",
  "n": 682,
  "k": 152,
@@ -693,35 +693,33 @@
   ]
  },
  "distance": {
-  "d": 77,
+  "d": 73,
   "X": {
-   "value": 77,
+   "value": 74,
    "confidence": "upper_bound",
-   "witness": [16, 37, 49, 79, 86, 120, 158, 161, 170, 195, 200, 207, 217, 223, 257, 306, 316, 331, 334, 342, 350, 355, 359, 366, 370, 375, 380, 387, 389, 390, 391, 393, 394, 396, 399, 401, 406, 410, 424, 440, 442, 448, 451, 452, 454, 456, 462, 470, 473, 476, 479, 485, 486, 489, 490, 499, 501, 502, 506, 510, 515, 516, 517, 518, 526, 527, 551, 565, 572, 585, 587, 630, 637, 641, 652, 655, 671],
+   "witness": [21, 87, 134, 145, 165, 249, 289, 298, 302, 324, 328, 329, 332, 334, 335, 339, 341, 343, 350, 352, 354, 357, 358, 368, 370, 373, 374, 378, 381, 387, 389, 391, 392, 394, 401, 402, 406, 409, 414, 417, 421, 423, 430, 435, 437, 439, 442, 444, 446, 447, 448, 455, 456, 458, 461, 462, 468, 483, 487, 488, 490, 491, 495, 498, 545, 546, 607, 622, 623, 636, 641, 651, 665, 681],
    "witness_provenance": {
     "found_by": [
-     "@DennisWayo"
+     "@FarLab"
     ],
-    "date": "2026-12-20",
-    "found_at_samples": 67356180,
-    "tool": "sisyphus-qec 0.2.1, 4 workers, 3600 s on this side (whole-run steps)",
-    "seeds": [11],
-    "survived_samples": 2000000
+    "date": "2026-12-21",
+    "found_at_samples": 4938430,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [329351990]
    }
   },
   "Z": {
-   "value": 77,
+   "value": 73,
    "confidence": "upper_bound",
-   "witness": [11, 15, 33, 49, 95, 109, 142, 145, 150, 154, 155, 172, 180, 181, 184, 185, 193, 195, 196, 202, 206, 210, 211, 213, 221, 226, 229, 231, 232, 233, 234, 236, 240, 241, 246, 252, 255, 257, 258, 264, 265, 266, 270, 278, 280, 281, 284, 286, 288, 291, 296, 298, 299, 305, 307, 309, 314, 316, 349, 359, 380, 394, 425, 431, 433, 439, 537, 541, 556, 595, 606, 609, 616, 631, 647, 655, 676],
+   "witness": [2, 32, 34, 39, 65, 81, 100, 102, 107, 131, 133, 136, 148, 151, 157, 159, 163, 166, 173, 177, 179, 186, 188, 205, 206, 212, 213, 215, 221, 235, 242, 249, 266, 272, 281, 295, 303, 321, 322, 337, 348, 354, 366, 371, 407, 417, 432, 452, 454, 464, 480, 484, 492, 499, 500, 515, 521, 524, 534, 535, 541, 560, 562, 568, 573, 576, 582, 596, 617, 641, 651, 674, 680],
    "witness_provenance": {
     "found_by": [
-     "@DennisWayo"
+     "@FarLab"
     ],
-    "date": "2026-12-20",
-    "found_at_samples": 67394135,
-    "tool": "sisyphus-qec 0.2.1, 4 workers, 3600 s on this side (whole-run steps)",
-    "seeds": [11],
-    "survived_samples": 2000000
+    "date": "2026-12-21",
+    "found_at_samples": 2400260,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [463067730]
    }
   }
  },
@@ -733,7 +731,8 @@
   "origin": "submission",
   "date": "2026-12-20",
   "model": "Claude Opus 5.5",
-  "harness": "Claude Code agent harness"
+  "harness": "Claude Code agent harness",
+  "notes": "Distance revision 2026-12-21 (witnesses by @FarLab): X side 77 -> 74 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 4,938,430 search steps, seed 329351990); Z side 77 -> 73 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 2,400,260 search steps, seed 463067730)."
  },
  "family": "generalized-bicycle"
 }
