@@ -2303,7 +2303,7 @@
     ],
     "date": "2026-12-21",
     "found_at_samples": 10403390,
-    "tool": "sisyphus-qec 0.2.1 on the 2n symplectic encoding (symplectic weight 42), then the lightest Pauli-weight image under the twisted shift T_s (X +s, Z -s mod 95 in each block), s = 81",
+    "tool": "sisyphus-qec 0.2.1 (2n symplectic encoding) + twisted-shift images (s = 81)",
     "seeds": [61]
    }
   }
