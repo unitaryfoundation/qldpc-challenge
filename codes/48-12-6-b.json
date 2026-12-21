@@ -1,0 +1,193 @@
+{
+ "schema_version": "0.4",
+ "name": "[[48,12,6]] symplectic group-algebra stabilizer code (G=D_6, w=6)",
+ "code_type": "stabilizer",
+ "n": 48,
+ "k": 12,
+ "checks": {
+  "S": [
+   {
+    "X": [0, 12, 24, 36],
+    "Z": [23, 24, 31]
+   },
+   {
+    "X": [1, 13, 25, 37],
+    "Z": [22, 25, 30]
+   },
+   {
+    "X": [2, 14, 26, 38],
+    "Z": [21, 26, 35]
+   },
+   {
+    "X": [3, 15, 27, 39],
+    "Z": [20, 27, 34]
+   },
+   {
+    "X": [4, 16, 28, 40],
+    "Z": [19, 28, 33]
+   },
+   {
+    "X": [5, 17, 29, 41],
+    "Z": [18, 29, 32]
+   },
+   {
+    "X": [6, 18, 30, 42],
+    "Z": [17, 25, 30]
+   },
+   {
+    "X": [7, 19, 31, 43],
+    "Z": [16, 24, 31]
+   },
+   {
+    "X": [8, 20, 32, 44],
+    "Z": [15, 29, 32]
+   },
+   {
+    "X": [9, 21, 33, 45],
+    "Z": [14, 28, 33]
+   },
+   {
+    "X": [10, 22, 34, 46],
+    "Z": [13, 27, 34]
+   },
+   {
+    "X": [11, 23, 35, 47],
+    "Z": [12, 26, 35]
+   },
+   {
+    "X": [4, 12, 27, 40],
+    "Z": [4, 11, 22, 27, 40]
+   },
+   {
+    "X": [5, 13, 28, 41],
+    "Z": [5, 10, 21, 28, 41]
+   },
+   {
+    "X": [0, 14, 29, 36],
+    "Z": [0, 9, 20, 29, 36]
+   },
+   {
+    "X": [1, 15, 24, 37],
+    "Z": [1, 8, 19, 24, 37]
+   },
+   {
+    "X": [2, 16, 25, 38],
+    "Z": [2, 7, 18, 25, 38]
+   },
+   {
+    "X": [3, 17, 26, 39],
+    "Z": [3, 6, 23, 26, 39]
+   },
+   {
+    "X": [10, 18, 33, 46],
+    "Z": [5, 10, 16, 33, 46]
+   },
+   {
+    "X": [11, 19, 34, 47],
+    "Z": [4, 11, 15, 34, 47]
+   },
+   {
+    "X": [6, 20, 35, 42],
+    "Z": [3, 6, 14, 35, 42]
+   },
+   {
+    "X": [7, 21, 30, 43],
+    "Z": [2, 7, 13, 30, 43]
+   },
+   {
+    "X": [8, 22, 31, 44],
+    "Z": [1, 8, 12, 31, 44]
+   },
+   {
+    "X": [9, 23, 32, 45],
+    "Z": [0, 9, 17, 32, 45]
+   },
+   {
+    "X": [9, 33, 46],
+    "Z": [4, 9, 12, 36]
+   },
+   {
+    "X": [8, 32, 45],
+    "Z": [5, 8, 13, 37]
+   },
+   {
+    "X": [7, 31, 44],
+    "Z": [0, 7, 14, 38]
+   },
+   {
+    "X": [6, 30, 43],
+    "Z": [1, 6, 15, 39]
+   },
+   {
+    "X": [11, 35, 42],
+    "Z": [2, 11, 16, 40]
+   },
+   {
+    "X": [10, 34, 47],
+    "Z": [3, 10, 17, 41]
+   },
+   {
+    "X": [3, 27, 40],
+    "Z": [3, 10, 18, 42]
+   },
+   {
+    "X": [2, 26, 39],
+    "Z": [2, 11, 19, 43]
+   },
+   {
+    "X": [1, 25, 38],
+    "Z": [1, 6, 20, 44]
+   },
+   {
+    "X": [0, 24, 37],
+    "Z": [0, 7, 21, 45]
+   },
+   {
+    "X": [5, 29, 36],
+    "Z": [5, 8, 22, 46]
+   },
+   {
+    "X": [4, 28, 41],
+    "Z": [4, 9, 23, 47]
+   }
+  ]
+ },
+ "distance": {
+  "d": 6,
+  "P": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [20],
+    "Z": [14, 16, 27, 38, 40]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 20000,
+    "tool": "gf2_fast.distance_rand_witness",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Symplectic group-algebra (SGA) stabilizer code over finite group G=D_6: group-algebra lift of base matrices to the mixed-Pauli stabilizer matrix of arXiv:2612.29199v1 (Table S1, Table VIII), with n=48, k=12, maximum generator weight w=6, and minimum single-qubit syndrome weight sigma=2. Parity-check rows are taken from the paper's companion repository sga-qldpc-codes at commit 7d248787115e3ecb847ea288a900385152d3b0f9 (source entry w06_n0048_k0012_d06.json); the weight-6 logical witness was recorded by the submitting run's accelerated search.",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "DeepSeek V4.1 Flash 1214",
+  "harness": "opencode",
+  "notes": "Transcribed from the published SGA catalogue (G=D_6, w=6, sigma=2); the witness is the companion repository's minimum-weight logical (deep-tested by a 20,000-sample accelerated pass in this run), so distance is recorded here as a witness-backed upper bound (the paper reports exact distance via its own certifier).",
+  "references": [
+   "arXiv:2612.29199v1",
+   "https://github.com/yuxinyang2000/sga-qldpc-codes @ 7d248787115e3ecb847ea288a900385152d3b0f9"
+  ],
+  "novelty": "known_parameters"
+ },
+ "family": "other"
+}
