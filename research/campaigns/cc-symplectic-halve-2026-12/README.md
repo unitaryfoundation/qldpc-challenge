@@ -83,14 +83,14 @@ are the ones at distance 3 or more:
 | `64-34-6` | `[[32,17,4]]` | passed, board-advancing | at a point the board does not hold; the gate labels it `advances the weight-9plus x unrestricted stabilizer board` |
 | `512-336-6` | `[[256,168,3]]` | passed, board-advancing | at a point the board does not hold; the gate labels it `advances the weight-9plus x unrestricted stabilizer board` |
 
-The widening is what moved the reachable set, and it moved it into a cell the
-narrow pass could not touch. Capping the parent pool at check weight 8, as the
-first draft of this campaign did, reached 53 children, 36 board-advancing and 3
-at distance 3 or more; over the whole CSS board the same screen reaches 95
-children, 65 board-advancing and 5 at distance 3 or more, and the two extra
-children at distance 3 or more are the two the gate passes at new points — from
-parents at check weight 16 and 32, both excluded by the cap. Both land in the
-stabilizer `weight-9plus` cell, the sparsest on the board. The route is still
+The widening is what moved the reachable set. Capping the parent pool at check
+weight 8, as the first draft of this campaign did, reached 53 children, 36
+board-advancing and 3 at distance 3 or more; over the whole CSS board the same
+screen reaches 95 children, 65 board-advancing and 5 at distance 3 or more. The
+two extra children at distance 3 or more are the two the gate passes at new
+points, from parents at check weight 16 and 32 — both excluded by the cap, and
+both landing in the stabilizer `weight-9plus` cell, which the narrow pass's
+distance-3-or-more children (all weight-4) did not reach. The route is still
 budget-limited: 3,799 of the 5,846 parents return `none found within budget`, so
 the halving-data search, not the board, is where the remaining reach is.
 
