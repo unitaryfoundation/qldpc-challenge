@@ -1,0 +1,64 @@
+{
+ "schema_version": "0.2",
+ "name": "[[24,18,2]]",
+ "code_type": "CSS",
+ "n": 24,
+ "k": 18,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 4, 5, 6, 7],
+   [8, 9, 10, 11, 12, 13, 14, 15],
+   [16, 17, 18, 19, 20, 21, 22, 23]
+  ],
+  "Z": [
+   [0, 1, 18, 19, 20, 21, 22, 23],
+   [2, 3, 4, 5, 6, 7, 8, 9],
+   [10, 11, 12, 13, 14, 15, 16, 17]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [20, 22],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 8000,
+    "survived_samples": 2000000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [20261232]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [9, 15],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 8000,
+    "survived_samples": 2000000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [20261233]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Bundle cycle with a=3 and even check weight w=8: A_i has two qubits between X_i and Z_i; B_i has w-2 qubits between X_i and Z_{i+1}. X_i checks A_i+B_i and Z_i checks A_i+B_(i-1), indices mod a.",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "Mistral 5 Flash",
+  "harness": "opencode",
+  "notes": "Submitted witnesses were found at 8,000 NumPy RIS trials per side. Both sides subsequently survived the staged gf2_fast ladder at 2,000, 20,000, 200,000, and 2,000,000 trials per side (base seed 0) without a lighter logical."
+ },
+ "family": "other"
+}
