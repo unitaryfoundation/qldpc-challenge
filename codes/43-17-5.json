@@ -1,0 +1,151 @@
+{
+ "schema_version": "0.4",
+ "name": "[[43,17,5]]",
+ "code_type": "stabilizer",
+ "n": 43,
+ "k": 17,
+ "checks": {
+  "S": [
+   {
+    "X": [2, 13, 19, 35, 40, 41],
+    "Z": [2, 9, 10, 12, 25, 27, 29, 30, 33, 35]
+   },
+   {
+    "X": [4, 15, 21, 34, 40, 42],
+    "Z": [4, 8, 9, 11, 26, 27, 28, 29, 32, 34]
+   },
+   {
+    "X": [2, 3, 8, 19, 25, 41],
+    "Z": [8, 14, 15, 17, 31, 33, 35, 36, 39, 41]
+   },
+   {
+    "X": [3, 4, 9, 20, 26, 42],
+    "Z": [9, 13, 15, 18, 31, 32, 34, 36, 37, 42]
+   },
+   {
+    "X": [2, 4, 10, 21, 27, 40],
+    "Z": [10, 13, 14, 16, 32, 33, 34, 35, 38, 40]
+   },
+   {
+    "X": [0, 5, 6, 11, 22, 28],
+    "Z": [0, 11, 17, 18, 20, 34, 36, 38, 39, 42]
+   },
+   {
+    "X": [1, 6, 7, 12, 23, 29],
+    "Z": [1, 12, 16, 18, 21, 34, 35, 37, 39, 40]
+   },
+   {
+    "X": [5, 7, 24, 30],
+    "Z": [16, 17, 19, 35, 36, 37, 38, 41]
+   },
+   {
+    "X": [3, 8, 9, 13, 25, 31],
+    "Z": [1, 3, 13, 20, 21, 23, 37, 39, 41, 42]
+   },
+   {
+    "X": [2, 8, 10, 15, 27, 33],
+    "Z": [0, 2, 15, 19, 20, 22, 38, 39, 40, 41]
+   },
+   {
+    "X": [6, 11, 12, 16, 28, 34],
+    "Z": [0, 1, 4, 6, 16, 23, 24, 26, 40, 42]
+   },
+   {
+    "X": [8, 13, 15, 21, 33, 39],
+    "Z": [0, 1, 2, 3, 6, 8, 21, 25, 26, 28]
+   },
+   {
+    "X": [12, 16, 17, 22, 34, 40],
+    "Z": [2, 4, 6, 7, 10, 12, 22, 29, 30, 32]
+   },
+   {
+    "X": [17, 18, 23, 35, 41],
+    "Z": [2, 3, 5, 7, 8, 23, 28, 30, 33]
+   },
+   {
+    "X": [11, 16, 18, 24, 36, 42],
+    "Z": [3, 4, 5, 6, 9, 11, 24, 28, 29, 31]
+   },
+   {
+    "X": [0, 15, 20, 21, 26, 38],
+    "Z": [5, 6, 8, 10, 11, 15, 26, 31, 33, 36]
+   },
+   {
+    "X": [1, 13, 19, 21, 27, 39],
+    "Z": [6, 7, 8, 9, 12, 13, 27, 31, 32, 34]
+   },
+   {
+    "X": [4, 16, 22, 24, 30, 42],
+    "Z": [9, 10, 11, 12, 14, 16, 30, 34, 35, 37]
+   },
+   {
+    "X": [0, 6, 21, 26, 27, 32],
+    "Z": [11, 12, 13, 15, 16, 21, 32, 37, 39, 42]
+   },
+   {
+    "X": [2, 8, 23, 28, 29, 34],
+    "Z": [0, 13, 15, 17, 18, 21, 23, 34, 41, 42]
+   },
+   {
+    "X": [3, 9, 24, 29, 30, 35],
+    "Z": [1, 13, 14, 16, 18, 19, 24, 35, 40, 42]
+   },
+   {
+    "X": [5, 11, 26, 31, 32, 37],
+    "Z": [0, 1, 3, 16, 18, 20, 21, 24, 26, 37]
+   },
+   {
+    "X": [8, 13, 29, 34, 35, 40],
+    "Z": [3, 4, 6, 19, 21, 23, 24, 27, 29, 40]
+   },
+   {
+    "X": [9, 14, 30, 35, 36, 41],
+    "Z": [2, 4, 7, 19, 20, 22, 24, 25, 30, 41]
+   },
+   {
+    "X": [10, 15, 28, 34, 36, 42],
+    "Z": [2, 3, 5, 20, 21, 22, 23, 26, 28, 42]
+   },
+   {
+    "X": [11, 16, 32, 37, 38],
+    "Z": [6, 7, 9, 22, 24, 26, 27, 30, 32]
+   },
+   {
+    "X": [0, 12, 17, 33, 38, 39],
+    "Z": [0, 5, 7, 10, 22, 23, 25, 27, 28, 33]
+   }
+  ]
+ },
+ "distance": {
+  "d": 5,
+  "P": {
+   "value": 5,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [23, 42],
+    "Z": [0, 20, 23, 29]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@DennisWayo"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@DennisWayo"
+  ],
+  "construction": "Two-qubit shortening of a one-block group-algebra stabilizer code. Parent [[45,15,6]] (`codes/45-15-6.json`) on G = Z_15 x Z_3 (one qubit per group element, index x*3+y): generator X^a Z^b (Y where a and b overlap, up to phase) and all 45 of its translates, a = x + x^5 + x^7 + x^12y + x^14 + x^14y, b = x + x^3y + x^3y^2 + x^4y + x^9 + x^9y^2 + x^10y + x^10y^2 + x^11y^2 + x^12y in F_2[G]. Step 1: delete qubit 0 (the identity of G) and keep the 33 translates that act on it as the identity or Y, restricted to the other 44 qubits and renumbered in order; this is the exact [[44,15,6]] code. Step 2: delete qubit 13 of that code (parent qubit 14) and keep the 27 generators that act on it as the identity or Y, restricted to the other 43 qubits and renumbered in order. In each step any two kept generators act on the deleted qubit trivially or as the same Pauli, so their restrictions still commute. k = n - rank = 17; max check weight 14",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "Claude Fable 5.2",
+  "harness": "Claude Code agent harness"
+ },
+ "family": "other"
+}
