@@ -1,38 +1,118 @@
 {
- "d": 7,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[96,24,7]]",
- "sides": {
-  "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 7
+  "d": 7,
+  "d_exact": true,
+  "d_lower": 7,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": 300.0,
+    "start": 2
   },
-  "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "logical_classes": 24,
+  "name": "[[96,24,7]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 2,
+          "cnf_sha256": "c9a55503db1e0efe6857279ab3794357a827229073eb987eb009bcc5552cf2c7",
+          "proof": "verified",
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "cnf_sha256": "c627b947b68df0b103264d5eb869953ad6673ea2b9d79f527372164a597a6022",
+          "proof": "verified",
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "cnf_sha256": "7940cf692edd7fdc640fa698bb0cc0baebb1367c03f59ed78c9564114861be38",
+          "proof": "verified",
+          "secs": 0.6,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "cnf_sha256": "4d2537ae5be5818fe076e4a2eb0cfb3164b02a0c4a0e3fe1773bf67f6e39fcf6",
+          "proof": "verified",
+          "secs": 3.3,
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "cnf_sha256": "6805194da7ebd0ca1b8952680950cb09f2eeabdb0b7b6a241d2b8540590b5f53",
+          "proof": "verified",
+          "secs": 13.9,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 7 exists",
+      "proved_min": 7,
+      "secs": 18.1,
+      "status": "UNSAT",
+      "value": 7
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 2,
+          "cnf_sha256": "9a2d0c9fadd5b0bba2aa529310641e29b5e94f10ed2ca445debade3d4063c38b",
+          "proof": "verified",
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "cnf_sha256": "8e8bda6a7ccf92634a889e7493ee4266511ae460aa9a180ff8a47e76abc6683b",
+          "proof": "verified",
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "cnf_sha256": "51b849a2e0d3fc29a03e84133fa0a8c0d569f9cbf426662a35718998a5592006",
+          "proof": "verified",
+          "secs": 0.6,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "cnf_sha256": "83f7652cc6fcd033a82878186f4bc3ee8a99a16627f1adc4308d60a8f92a5335",
+          "proof": "verified",
+          "secs": 3.9,
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "cnf_sha256": "dee9007b815e646fa8be864eb0d4c62755d9581ec9b405e6ba5c4ee4adf3e195",
+          "proof": "verified",
+          "secs": 13.8,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 7 exists",
+      "proved_min": 7,
+      "secs": 18.6,
+      "status": "UNSAT",
+      "value": 7
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 7
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 600,
+  "verification": {
+    "checker": "drat-trim sha256:92f0aa9575ed519d",
+    "cnf_sha256": "X=6805194da7ebd0ca1b8952680950cb09f2eeabdb0b7b6a241d2b8540590b5f53;Z=dee9007b815e646fa8be864eb0d4c62755d9581ec9b405e6ba5c4ee4adf3e195",
+    "level": "proof_log",
+    "note": "pure-CNF re-encoding refuted by kissat 4.0.4 and checked by drat-trim; the XOR path agrees. Confirms the CNF is unsatisfiable, not that it asks the distance question",
+    "replay": {
+      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+      "emit": "python verify/replay_proofs.py 96-24-7",
+      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
+    }
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "b02fd19c70fb2f171a2828549cadab84ba39fc2e090878b5158b2d726df1010e",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
- }
 }
