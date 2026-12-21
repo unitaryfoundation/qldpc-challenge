@@ -2600,7 +2600,8 @@
    "arXiv:2610.12782",
    "arXiv:2610.13880"
   ],
-  "notes": "Both CSS distances were certified locally by unhinted QEDist and an independent connected-support exclusion. Witnesses are included for the challenge verifier. No claim of server certification or literature priority."
+  "notes": "Both CSS distances were certified locally by unhinted QEDist and an independent connected-support exclusion. Witnesses are included for the challenge verifier. No claim of server certification or literature priority.",
+  "model": "OpenAI GPT-6.3"
  },
  "family": "lifted-product"
 }
