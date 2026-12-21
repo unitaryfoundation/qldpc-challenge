@@ -1,0 +1,78 @@
+{
+ "schema_version": "0.2",
+ "name": "[[40,20,4]]",
+ "code_type": "CSS",
+ "n": 40,
+ "k": 20,
+ "checks": {
+  "X": [
+   [4, 10, 11, 13, 19, 23, 26, 32, 36],
+   [0, 11, 12, 14, 15, 24, 27, 33, 37],
+   [1, 10, 12, 13, 16, 20, 28, 34, 38],
+   [2, 11, 13, 14, 17, 21, 29, 30, 39],
+   [3, 10, 12, 14, 18, 22, 25, 31, 35],
+   [4, 9, 15, 16, 18, 21, 28, 31, 37],
+   [0, 5, 16, 17, 19, 22, 29, 32, 38],
+   [1, 6, 15, 17, 18, 23, 25, 33, 39],
+   [2, 7, 16, 18, 19, 24, 26, 34, 35],
+   [3, 8, 15, 17, 19, 20, 27, 30, 36]
+  ],
+  "Z": [
+   [2, 9, 13, 19, 21, 26, 30, 32, 34],
+   [3, 5, 14, 15, 22, 27, 30, 31, 33],
+   [4, 6, 10, 16, 23, 28, 31, 32, 34],
+   [0, 7, 11, 17, 24, 29, 30, 32, 33],
+   [1, 8, 12, 18, 20, 25, 31, 33, 34],
+   [4, 7, 14, 18, 26, 31, 35, 37, 39],
+   [0, 8, 10, 19, 27, 32, 35, 36, 38],
+   [1, 9, 11, 15, 28, 33, 36, 37, 39],
+   [2, 5, 12, 16, 29, 34, 35, 37, 38],
+   [3, 6, 13, 17, 25, 30, 36, 38, 39]
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "X": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [5, 7, 14, 29],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [2, 6, 7, 39],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Group-algebra linear-ansatz (GALA) binary CSS code [[40,20,4]] with max check weight w=9 (palindromic/self-dual or asymmetric involution construction).",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}
