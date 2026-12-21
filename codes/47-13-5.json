@@ -1,0 +1,92 @@
+{
+ "schema_version": "0.2",
+ "name": "[[47,13,5]]",
+ "code_type": "CSS",
+ "n": 47,
+ "k": 13,
+ "checks": {
+  "X": [
+   [5, 8, 9, 16, 34, 40, 43],
+   [6, 9, 10, 17, 35, 41, 44],
+   [0, 11, 12, 19, 37, 43, 46],
+   [1, 12, 13, 20, 38, 39, 44],
+   [2, 13, 14, 21, 31, 40, 45],
+   [3, 7, 14, 22, 32, 41, 46],
+   [4, 7, 8, 15, 33, 39, 42],
+   [0, 13, 16, 17, 24, 27, 42],
+   [1, 14, 17, 18, 25, 28, 43],
+   [2, 7, 18, 19, 26, 29, 44],
+   [3, 8, 19, 20, 27, 30, 45],
+   [4, 9, 20, 21, 23, 28, 46],
+   [5, 10, 21, 22, 24, 29, 39],
+   [6, 11, 15, 22, 25, 30, 40],
+   [1, 5, 9, 15, 25, 36, 38],
+   [1, 2, 4, 17, 19, 24, 35],
+   [0, 3, 8, 9, 18, 35, 40],
+   [13, 14, 22, 25, 33, 37]
+  ],
+  "Z": [
+   [4, 19, 22, 29, 30, 33, 46],
+   [5, 15, 20, 23, 30, 34, 39],
+   [6, 16, 21, 23, 24, 35, 40],
+   [17, 22, 24, 25, 36, 41],
+   [0, 15, 18, 25, 26, 37, 42],
+   [1, 16, 19, 26, 27, 38, 43],
+   [2, 17, 20, 27, 28, 31, 44],
+   [3, 18, 21, 28, 29, 32, 45],
+   [11, 14, 20, 25, 38, 45, 46],
+   [7, 12, 21, 26, 31, 39, 46],
+   [8, 13, 22, 27, 32, 39, 40],
+   [9, 14, 15, 28, 33, 40, 41],
+   [7, 10, 16, 29, 34, 41, 42],
+   [8, 11, 17, 30, 35, 42, 43],
+   [9, 12, 18, 23, 36, 43, 44],
+   [10, 13, 19, 24, 37, 44, 45]
+  ]
+ },
+ "distance": {
+  "d": 5,
+  "X": {
+   "value": 5,
+   "confidence": "upper_bound",
+   "witness": [4, 5, 20, 31, 46],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 5,
+   "confidence": "upper_bound",
+   "witness": [0, 17, 34, 35, 43],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Shortened and logical-promoted binary CSS code [[47,13,5]] (w=7), derived from a cyclic group-algebra CSS base code via CSS qubit peeling/puncturing and sparse anticommuting logical promotion.",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}
