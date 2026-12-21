@@ -6170,7 +6170,7 @@
     ],
     "date": "2026-12-21",
     "found_at_samples": 7823,
-    "tool": "twisted-start annealed generator walk: restarts from random T_s images (X +s, Z -s mod 337) of the stored witness and Sisyphus-found logicals, Metropolis on Pauli weight",
+    "tool": "annealed generator walk from twisted-shift images of known logicals",
     "seeds": [
      303
     ]
