@@ -1,0 +1,74 @@
+{
+  "campaign": {
+    "schema_version": 1,
+    "id": "cc-symplectic-halve-2026-12",
+    "name": "X-SYMPLECTIC-HALVE off the CSS board: stabilizer children of the weight-8 CSS entries, 2026-12",
+    "status": "draft",
+    "objective": {
+      "metric": "frontier_entries",
+      "direction": "maximize"
+    },
+    "constraints": {
+      "locality": "unrestricted",
+      "max_check_weight": 8,
+      "n": [
+        2,
+        1000
+      ],
+      "min_distance": 3
+    },
+    "methods": {
+      "families": [
+        "other"
+      ],
+      "screening": {
+        "trials_per_candidate": 4000
+      }
+    },
+    "budget": {
+      "cpu_hours": 24
+    },
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      }
+    ],
+    "required_outputs": [
+      "experiment_ledger",
+      "surviving_candidates",
+      "negative_results",
+      "campaign_summary",
+      "research_note"
+    ],
+    "direction": {
+      "hypothesis": "X-SYMPLECTIC-HALVE, applied once to each weight-8 CSS board entry that admits halving data, reaches stabilizer board-advancing points at check weight 8, with the child's distance witnessed by the transported parent ledger and tightened by a RIS screen.",
+      "cell": "unrestricted~weight-8",
+      "family": "other",
+      "bar": {
+        "slug": "679-97-44",
+        "axes": [
+          "k",
+          "d"
+        ],
+        "note": "the stabilizer weight-8 cell leader by kd^2/n on 2026-12-21; representative only. Halving halves k (k' = k/2) and cannot raise d (d' <= d), so no child beats this entry on both k > 97 and d > 44; any board-advancing code in the cell counts (AGENTS.md, The motto), and each child is judged against its own (n, k, d, w) by research/kit/frontier.py::novelty."
+      },
+      "budget": {
+        "cpu_hours": 24,
+        "trials_per_candidate": 4000
+      },
+      "feasibility": "X-SYMPLECTIC-HALVE is admitted on line stdStab-1 and contract-proved in code-calculus v0.4.0 (github.com/unitaryfoundation/code-calculus @ c7be87fb03516dc11a74bfb16fe749ff2d6b607e, its spec/OPERATIONAL_SEMANTICS.md section 4.101.2). The parent pool is the CSS entries at check weight 8 or less (3,537 of 5,846 at board 65feb98c03097b4deeceb1e57f4860793ec5a03c); a budgeted find_halving_pairs pass (budget 512) returns halving data for 53 of them (36 by the doubled shape, 17 by the finder), and a 4,000-trial RIS screen leaves 36 children board-advancing, 3 at distance 3 or more.",
+      "novelty": {
+        "claim": "the first use of the cross-sort X-SYMPLECTIC-HALVE rule to carry the CSS board's weight-8 entries onto the stabilizer board, each child carrying a witness-backed distance",
+        "against": "the CSS-only moves of the code-calculus campaigns, which stay on the CSS board, and the stabilizer single-step moves (cc-stabilizer-parents-2026-11-05)"
+      },
+      "expected_value": "A stabilizer board-advancing child of a CSS entry would show that the cross-sort halving rule carries reachability and distance off the CSS board and onto the stabilizer frontier, opening the CSS weight-8 pool as a parent pool for stabilizer search.",
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "trials_cap": 4000,
+        "note": "per candidate: halving data is deterministic once found, so the ladder is one gate pass; a gate refutation below the claimed transported distance prunes the parent for good"
+      },
+      "what_a_negative_would_teach": "That halving today's weight-8 CSS entries lands only on dominated stabilizer points or at distance below 3, so the cross-sort rule, while admitted and proved, does not by itself open the stabilizer frontier from the CSS board and the budget should move to multi-step symplectic routes."
+    },
+    "notes": "Design and the reproduction recipe are in README.md; the runner is run.py. Pinned inputs: board 65feb98c03097b4deeceb1e57f4860793ec5a03c and code-calculus v0.4.0 (c7be87fb03516dc11a74bfb16fe749ff2d6b607e). The runner walks every CSS entry at check weight 8 or less, finds halving data with machine.halving_data.find_halving_pairs, applies X-SYMPLECTIC-HALVE through machine.symplectic_calculus, transports the parent's ledger with SymplecticLedger.halve, re-reads the child's own checks with verify/heuristic_distance.py::ris_min_pauli_logical and keeps the lighter witness, screens the child against the stabilizer board with research/kit/frontier.py, and sends every child at distance 3 or more that advances its cell through research/kit/coordination.py::gate_and_record. The gate is the only thing that decides a find; a screened advance is not one. Distances are witness-backed upper bounds, never certified. Summary, manifest and report are local, gitignored artifacts; a human files any submission."
+  }
+}
