@@ -1,26 +1,29 @@
 {
- "d": 6,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[24,1,6]] fold of a weight-4 CSS surface code on 48 qubits",
- "sides": {
-  "P": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "d": 6,
+  "d_exact": true,
+  "name": "[[24,1,6]] fold of a weight-4 CSS surface code on 48 qubits",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 6,
+      "secs": 0.1,
+      "status": "UNSAT",
+      "upper_bound": 6,
+      "value": 6,
+      "witness": [
+        0,
+        1,
+        2,
+        5,
+        8,
+        12
+      ]
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 6
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 600.0,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "39758d644e9a8c64c40a45805256b5ba8b18d913fea31ad944f5ccff6dff5253",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
- }
 }
