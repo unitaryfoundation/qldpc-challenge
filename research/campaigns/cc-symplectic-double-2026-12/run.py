@@ -3,8 +3,9 @@ r"""Runner for cc-symplectic-double-2026-12: X-SYMPLECTIC-DOUBLE off the stabili
 The two cross-sort rules of code-calculus line ``stdStab-1`` are admitted and
 contract-proved (``spec/OPERATIONAL_SEMANTICS.md`` section 4.101.2 of the pinned
 v0.4.0 checkout); this runner drives the doubling half. It walks every
-stabilizer entry on the board whose doubled child stays at check weight 8 and
-blocklength at most 1000, applies ``X-SYMPLECTIC-DOUBLE`` through
+stabilizer entry on the board whose doubled child stays inside the blocklength
+cap (n <= 700, or n <= 1000 at check weight <= 8 and distance <= 40) and at
+check weight at most 32, applies ``X-SYMPLECTIC-DOUBLE`` through
 ``machine.symplectic_calculus``, transports the parent's Pauli ledger with
 ``SymplecticLedger.double``, and screens each child against the board with
 ``research/kit/frontier.py``. Every child at distance 3 or more that advances
@@ -16,8 +17,9 @@ board it reads 18 where the child's distance is 14. So each child is also read
 with the kit's RIS search (``verify/heuristic_distance.py::ris_min_logical``) on
 its own checks, and the tighter of the two per-side witnesses is what the
 staged document claims. That claim is still an upper bound, and the gate's own
-200,000-trial refutation is the only thing that decides a find: a child whose
-RIS reading is loose is refuted there. Nothing this script reads from
+refutation (``--gate-trials``, 20,000 by default) is the only thing that decides
+a find: a child whose RIS reading is loose is refuted there. Nothing this script
+reads from
 code-calculus is a distance claim, no file under ``verify/`` is touched, nothing
 is written to ``codes/``, and nothing is committed or submitted.
 
@@ -27,6 +29,7 @@ is written to ``codes/``, and nothing is committed or submitted.
 
 import argparse
 import json
+import multiprocessing as mp
 import os
 import sys
 import time
@@ -63,8 +66,11 @@ AUTHORS = ["@mathysrennela"]
 FAMILY = "other"
 CODES = os.path.join(_ROOT, "codes")
 BOARD_COMMIT = "65feb98c03097b4deeceb1e57f4860793ec5a03c"
-MAX_CHILD_WEIGHT = 8
+MAX_CHILD_WEIGHT = 32
 MAX_CHILD_N = 1000
+BASE_MAX_N = 700
+EXT_MAX_WEIGHT = 8
+EXT_MAX_D = 40
 MIN_GATE_D = 3
 DEFAULT_SCREEN_TRIALS = 4000
 DEFAULT_GATE_TRIALS = 20000
@@ -139,9 +145,20 @@ def load_parents(codes_dir, max_child_weight, max_child_n):
         if "P" not in (doc.get("distance") or {}):
             continue
         w = check_weight(doc)
-        if 2 * w <= max_child_weight and 2 * int(doc["n"]) <= max_child_n:
-            out.append((name[: -len(".json")], doc, w))
+        child_n, child_w = 2 * int(doc["n"]), 2 * w
+        if child_w > max_child_weight or child_n > max_child_n:
+            continue
+        if child_n > BASE_MAX_N and child_w > EXT_MAX_WEIGHT:
+            continue
+        out.append((name[: -len(".json")], doc, w))
     return out
+
+
+def admissible(n, w, d):
+    """Return whether ``(n, w, d)`` sits inside the verifier's blocklength contract."""
+    if n <= BASE_MAX_N:
+        return True
+    return n <= MAX_CHILD_N and w <= EXT_MAX_WEIGHT and d <= EXT_MAX_D
 
 
 def apply_double(doc, trials, seed):
@@ -167,6 +184,40 @@ def apply_double(doc, trials, seed):
     )
     child = tighten_css(child, trials, seed)
     return child, check_weight(child)
+
+
+_WORKER = {}
+
+
+def _init_worker(board):
+    """Load the board once per pool worker (spawn re-imports this module)."""
+    _WORKER["board"] = board
+
+
+def screen_one(task):
+    """Double one parent, tighten and score its child. Top-level so a pool can call it."""
+    slug, parent, w, trials, seed = task
+    doc = dict(parent, _slug=slug)
+    try:
+        child, w2 = apply_double(doc, trials, seed)
+    except Exception as exc:  # noqa: BLE001 - a refused transition is a recorded row, never a crash
+        return {"kind": "error", "parent": slug, "error": "%s: %s" % (type(exc).__name__, exc)}
+    if not admissible(int(child["n"]), w2, int(child["distance"]["d"])):
+        return {"kind": "box", "parent": slug}
+    row = candidate_row(child, w2)
+    nov = novelty(row, _WORKER["board"])
+    row.update(
+        parent=slug,
+        parent_n=int(doc["n"]),
+        parent_k=int(doc["k"]),
+        parent_d=int(doc["distance"]["P"]["value"]),
+        parent_w=int(w),
+        advancing=bool(nov["board_advancing"]),
+        advances_by=list(nov["advances_by"]),
+        dominated_by=list(nov["dominated_by"]),
+        ties=list(nov["ties"]),
+    )
+    return {"kind": "ok", "parent": slug, "row": row, "child": child}
 
 
 def stage_document(child, slug, staging):
@@ -230,6 +281,7 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0, help="most parents to process (0: all)")
     ap.add_argument("--gate-cap", type=int, default=0, help="most advancing children to gate (0: all)")
     ap.add_argument("--screen-trials", type=int, default=DEFAULT_SCREEN_TRIALS, help="RIS trials per child side")
+    ap.add_argument("--workers", type=int, default=1, help="screening processes (1: in-process)")
     ap.add_argument("--gate-trials", type=int, default=DEFAULT_GATE_TRIALS)
     ap.add_argument("--seed", type=int, default=26122101)
     ap.add_argument("--dry-run", action="store_true", help="screen only; stage and gate nothing")
@@ -256,7 +308,7 @@ def main(argv=None):
         },
     )
     print(
-        "%d stabilizer parents with 2w <= %d and 2n <= %d" % (len(parents), MAX_CHILD_WEIGHT, MAX_CHILD_N),
+        "%d stabilizer parents (doubled child inside the cap, check weight <= %d)" % (len(parents), MAX_CHILD_WEIGHT),
         flush=True,
     )
 
@@ -268,30 +320,31 @@ def main(argv=None):
         params={"transition": "X-SYMPLECTIC-DOUBLE", "parents": len(parents), "board_commit": BOARD_COMMIT},
         note="one pass of X-SYMPLECTIC-DOUBLE over the in-scope stabilizer board",
     )
-    for i, (slug, parent, w) in enumerate(parents):
-        doc = dict(parent, _slug=slug)
-        try:
-            child, w2 = apply_double(doc, args.screen_trials, args.seed + i)
-        except Exception as exc:  # noqa: BLE001 - a refused transition is a recorded row, never a crash
-            refused.append({"parent": slug, "error": "%s: %s" % (type(exc).__name__, exc)})
-            continue
-        row = candidate_row(child, w2)
-        nov = novelty(row, board)
-        advancing = bool(nov["board_advancing"])
-        row.update(
-            parent=slug,
-            parent_n=int(doc["n"]),
-            parent_k=int(doc["k"]),
-            parent_d=int(doc["distance"]["P"]["value"]),
-            parent_w=int(w),
-            advancing=advancing,
-            advances_by=list(nov["advances_by"]),
-            dominated_by=list(nov["dominated_by"]),
-            ties=list(nov["ties"]),
-        )
-        rows.append(row)
-        if advancing and row["d"] >= MIN_GATE_D:
-            candidates.append((slug, child, row))
+    tasks = [(slug, parent, w, args.screen_trials, args.seed + i) for i, (slug, parent, w) in enumerate(parents)]
+    pool = None
+    if args.workers > 1:
+        pool = mp.get_context("spawn").Pool(args.workers, initializer=_init_worker, initargs=(board,))
+        results = pool.imap(screen_one, tasks, chunksize=1)
+    else:
+        _init_worker(board)
+        results = map(screen_one, tasks)
+    try:
+        for n_done, res in enumerate(results, 1):
+            if res["kind"] == "ok":
+                row, child = res["row"], res["child"]
+                rows.append(row)
+                if row["advancing"] and row["d"] >= MIN_GATE_D:
+                    candidates.append((res["parent"], child, row))
+            elif res["kind"] == "box":
+                refused.append({"parent": res["parent"], "error": "doubled child is outside the blocklength cap"})
+            else:
+                refused.append({"parent": res["parent"], "error": res["error"]})
+            if n_done % 100 == 0 or n_done == len(tasks):
+                print("  ... %d/%d parents, %d children" % (n_done, len(tasks), len(rows)), flush=True)
+    finally:
+        if pool is not None:
+            pool.close()
+            pool.join()
     children = [r for r in rows]
     advancing = [r for r in children if r["advancing"]]
     new_points = [r for r in advancing if not r["ties"]]
@@ -317,8 +370,8 @@ def main(argv=None):
         ),
         assumptions=[
             "code-calculus v0.4.0 X-SYMPLECTIC-DOUBLE, admitted on line stdStab-1",
-            "board %s, the stabilizer entries with 2w <= %d and 2n <= %d"
-            % (BOARD_COMMIT, MAX_CHILD_WEIGHT, MAX_CHILD_N),
+            "board %s, the stabilizer entries whose double stays inside the blocklength cap and at check weight <= %d"
+            % (BOARD_COMMIT, MAX_CHILD_WEIGHT),
             "child distance is the lighter of the transported witness and a %d-trial RIS screen per side"
             % args.screen_trials,
             "screened with research/kit/frontier.py::novelty; a screened advance is not a find",

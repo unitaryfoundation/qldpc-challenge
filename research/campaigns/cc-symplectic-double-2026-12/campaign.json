@@ -2,7 +2,7 @@
   "campaign": {
     "schema_version": 1,
     "id": "cc-symplectic-double-2026-12",
-    "name": "X-SYMPLECTIC-DOUBLE off the stabilizer board: children of the 1,325 stabilizer entries, 2026-12",
+    "name": "X-SYMPLECTIC-DOUBLE off the stabilizer board: CSS children of every stabilizer entry inside the cap, 2026-12",
     "status": "draft",
     "objective": {
       "metric": "frontier_entries",
@@ -10,7 +10,7 @@
     },
     "constraints": {
       "locality": "unrestricted",
-      "max_check_weight": 8,
+      "max_check_weight": 32,
       "n": [
         2,
         1000
@@ -41,27 +41,27 @@
       "research_note"
     ],
     "direction": {
-      "hypothesis": "X-SYMPLECTIC-DOUBLE, applied once to each stabilizer board entry whose child stays at check weight 8 and blocklength at most 1000, reaches CSS board-advancing points the CSS-only moves cannot, with the child's distance witnessed by the transported parent ledger.",
-      "cell": "unrestricted~weight-8",
+      "hypothesis": "X-SYMPLECTIC-DOUBLE, applied once to every stabilizer board entry whose doubled child stays inside the verifier's blocklength cap and at check weight at most 32, reaches CSS board-advancing points the CSS-only moves cannot, with the child's distance witnessed by the transported parent ledger and tightened by a RIS screen.",
+      "cell": "unrestricted~weight-any",
       "family": "other",
       "bar": {
-        "slug": "996-166-38",
+        "slug": "674-170-71",
         "axes": [
           "k",
           "d"
         ],
-        "note": "the CSS weight-8 cell leader on 2026-12-21; representative only. Any board-advancing code in the cell counts (AGENTS.md, The motto), not only one that beats this entry, and a doubled child of a small stabilizer parent is judged against its own (n, k, d, w) by research/kit/frontier.py::novelty."
+        "note": "the CSS board's kd^2/n leader on 2026-12-21; representative only. Doubling doubles n and k (n' = 2n, k' = 2k) and cannot lower kd^2/n (d' >= d), so a doubled child is judged against its own (n, k, d, w) by research/kit/frontier.py::novelty, and any board-advancing code in the cell counts (AGENTS.md, The motto), not only one that beats this entry."
       },
       "budget": {
         "cpu_hours": 24,
         "trials_per_candidate": 4000
       },
-      "feasibility": "X-SYMPLECTIC-DOUBLE is admitted on line stdStab-1 and contract-proved in code-calculus v0.4.0 (github.com/unitaryfoundation/code-calculus @ c7be87fb03516dc11a74bfb16fe749ff2d6b607e, its spec/OPERATIONAL_SEMANTICS.md section 4.101.2). 26 of the 1,325 stabilizer entries have 2w <= 8 and 2n <= 1000. The child is one deterministic transition; the transported ledger is loose, so each child is re-read with a 4,000-trial RIS screen, and at that reading 7 of the 26 advance their cell at board 65feb98c03097b4deeceb1e57f4860793ec5a03c, all 7 at a point the board already holds.",
+      "feasibility": "X-SYMPLECTIC-DOUBLE is admitted on line stdStab-1 and contract-proved in code-calculus v0.4.0 (@ c7be87fb03516dc11a74bfb16fe749ff2d6b607e, spec/OPERATIONAL_SEMANTICS.md section 4.101.2). The parent pool is every stabilizer entry whose doubled child stays inside the verifier's blocklength contract: 1,037 of 1,325 at board 65feb98c03097b4deeceb1e57f4860793ec5a03c. A 4,000-trial RIS screen leaves 345 board-advancing, 258 of them at a point the board does not hold, all at distance 3 or more; the runner gates every one, and a local pass gated the first 20 by kd^2/n with 14 passing.",
       "novelty": {
-        "claim": "the first use of the cross-sort X-SYMPLECTIC-DOUBLE rule to lift the stabilizer board's small-n entries onto the CSS board, each child carrying a witness-backed distance transported from its parent's ledger",
+        "claim": "the first use of the cross-sort X-SYMPLECTIC-DOUBLE rule to lift the stabilizer board onto the CSS board, over every stabilizer entry whose double is admissible, each child carrying a witness-backed distance transported from its parent's ledger",
         "against": "the symplectic single-step moves on stabilizer parents (cc-stabilizer-parents-2026-11-05), which stay on the stabilizer board and never cross sorts"
       },
-      "expected_value": "A CSS board-advancing child of a stabilizer entry would show that the cross-sort doubling rule transports distance and reachability off the stabilizer board and onto the CSS frontier, opening the 1,325-entry stabilizer board as a parent pool for CSS search.",
+      "expected_value": "A CSS board-advancing child of a stabilizer entry would show that the cross-sort doubling rule transports distance and reachability off the stabilizer board and onto the CSS frontier across weight classes, opening the whole stabilizer board as a parent pool for CSS search.",
       "abandon_criterion": {
         "flat_fresh_rungs": 2,
         "trials_cap": 4000,
@@ -69,6 +69,6 @@
       },
       "what_a_negative_would_teach": "That doubling today's stabilizer entries lands only on dominated CSS points or at distance below 3, so the cross-sort rule, while admitted and proved, does not by itself open the CSS frontier from the stabilizer board and the budget should move to the halving direction or to multi-step symplectic routes."
     },
-    "notes": "Design and the reproduction recipe are in README.md; the runner is run.py. Pinned inputs: board 65feb98c03097b4deeceb1e57f4860793ec5a03c and code-calculus v0.4.0 (c7be87fb03516dc11a74bfb16fe749ff2d6b607e). The runner walks every stabilizer entry with 2w <= 8 and 2n <= 1000, applies X-SYMPLECTIC-DOUBLE through machine.symplectic_calculus, transports the parent's Pauli ledger with SymplecticLedger.double, re-reads each child's own checks with verify/heuristic_distance.py::ris_min_logical and keeps the lighter per-side upper bound, screens each child against the board with research/kit/frontier.py, and sends every child at distance 3 or more that advances its cell through research/kit/coordination.py::gate_and_record. The gate is the only thing that decides a find; a screened advance is not one. Distances are witness-backed upper bounds, never certified. Summary, manifest and report are local, gitignored artifacts; a human files any submission."
+    "notes": "Design and the reproduction recipe are in README.md; the runner is run.py. Pinned inputs: board 65feb98c03097b4deeceb1e57f4860793ec5a03c and code-calculus v0.4.0 (c7be87fb03516dc11a74bfb16fe749ff2d6b607e). The runner walks every stabilizer entry whose doubled child stays inside the verifier's blocklength contract (blocklength at most 1000, check weight at most 32, and either blocklength at most 700 or check weight at most 8), applies X-SYMPLECTIC-DOUBLE through machine.symplectic_calculus, transports the parent's Pauli ledger with SymplecticLedger.double, re-reads each child's own checks with verify/heuristic_distance.py::ris_min_logical and keeps the lighter per-side upper bound, screens each child against the board with research/kit/frontier.py, and sends every child at distance 3 or more that advances its cell through research/kit/coordination.py::gate_and_record. Parents are screened across --workers processes. The gate is the only thing that decides a find; a screened advance is not one. Distances are witness-backed upper bounds, never certified. Summary, manifest and report are local working artifacts, not committed; a human files any submission."
   }
 }
