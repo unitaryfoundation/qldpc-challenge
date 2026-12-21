@@ -1,18 +1,17 @@
 {
   "d": 20,
-  "d_exact": false,
-  "d_lower": 19,
+  "d_exact": true,
+  "d_lower": 20,
   "encoding": "css-sides",
-  "logical_classes": 8,
   "name": "[[492,8,20]]",
   "sides": {
     "X": {
-      "exact": false,
-      "note": "lower bound 19 after 3600.0 s",
-      "proved_min": 19,
-      "secs": 3600.1,
-      "status": "TIMEOUT",
-      "value": 20
+      "value": 20,
+      "exact": true,
+      "status": "UNSAT",
+      "proved_min": 20,
+      "secs": 12.091,
+      "note": "QEDist-RS directly excluded weights through 19 with full frontier coverage (236/236 tasks), no symmetry; supplied weight-20 witness independently checked by the solver."
     },
     "Z": {
       "exact": true,
@@ -23,11 +22,10 @@
       "value": 20
     }
   },
-  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
-  "tlim_per_solve": 3600.0,
+  "solver": "X: QEDist-RS qedist-cli 1.0.0 dd6a78c85ea3f3bf9f79601f990e2f3371fbbdc0; Z: tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
   "verification": {
     "checks_sha256": "779abe0b4df78dd24463ba7e1700371ac586553c87072b5eed6cb2d41b706127",
     "level": "solver",
-    "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+    "note": "Exactness rests on solver-level exhaustive exclusion, not a machine-checkable proof log. Existing TropiDist Z exact side is unchanged; the X result is an independent direct solver search on the original 492 matrix, not a bound transfer."
   }
 }
