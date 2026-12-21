@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[665,95,49]]",
+ "name": "[[665,95,38]]",
  "code_type": "stabilizer",
  "n": 665,
  "k": 95,
@@ -2289,13 +2289,22 @@
   ]
  },
  "distance": {
-  "d": 49,
+  "d": 38,
   "P": {
-   "value": 49,
+   "value": 38,
    "confidence": "upper_bound",
    "witness": {
-    "X": [21, 71, 98, 107, 119, 183, 261, 271, 312, 352, 358, 373, 392, 407, 417, 447, 463, 473, 478, 488, 492, 499, 512, 532, 548, 558, 573, 597, 607, 618],
-    "Z": [12, 37, 61, 97, 169, 173, 177, 179, 192, 227, 338, 357, 407, 417, 443, 482, 488, 489, 493, 499, 538, 558, 598, 622]
+    "X": [3, 37, 45, 160, 210, 320, 390, 410, 415, 440, 465, 485, 540, 548, 576, 606],
+    "Z": [20, 45, 58, 81, 88, 105, 145, 170, 210, 235, 271, 370, 380, 403, 415, 433, 445, 461, 475, 496, 498, 540, 560, 566, 570, 635]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 10403390,
+    "tool": "sisyphus-qec 0.2.1 on the 2n symplectic encoding (symplectic weight 42), then the lightest Pauli-weight image under the twisted shift T_s (X +s, Z -s mod 95 in each block), s = 81",
+    "seeds": [61]
    }
   }
  },
