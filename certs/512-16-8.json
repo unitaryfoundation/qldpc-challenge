@@ -1,38 +1,31 @@
 {
- "d": 8,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[512,16,8]] fourfold cover of a rotated toric code, branched at 4 plaquettes",
- "sides": {
-  "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "d": 8,
+  "d_exact": true,
+  "d_lower": 8,
+  "encoding": "css-sides",
+  "logical_classes": 16,
+  "name": "[[512,16,8]] fourfold cover of a rotated toric code, branched at 4 plaquettes",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no X-logical of weight < 8 exists (cc_cakepb_par v1.2, 32/32 cubes checked by HOL4/CakeML cake_pb with 0 rejects, 8409 nodes)",
+      "secs": 0.26,
+      "status": "UNSAT",
+      "value": 8
+    },
+    "Z": {
+      "exact": true,
+      "note": "no Z-logical of weight < 8 exists (cc_cakepb_par v1.2, 32/32 cubes checked by HOL4/CakeML cake_pb with 0 rejects, 8425 nodes)",
+      "secs": 0.24,
+      "status": "UNSAT",
+      "value": 8
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 8
   },
-  "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 8
+  "solver": "qdist-cert 1.1.0 58fab249ce7a (drillablehq/qdist-cert) cc_cakepb_par + HOL4/CakeML cake_pb",
+  "symmetry": true,
+  "verification": {
+    "checks_sha256": "a49db49a77ede4694dcf10075b8788e01d8600f28e433bfab49c9914f404bbaf",
+    "level": "solver",
+    "note": "qdist-cert 1.1.0 (github.com/drillablehq/qdist-cert @ 58fab249ce7a) direct-to-VeriPB-3.0 connected-cluster search with bliss orbit reduction; every cube refutation was checked locally by HOL4/CakeML cake_pb with 0 rejects (filed at level solver because verify/replay_proofs.py only replays kissat+drat-trim)."
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "a49db49a77ede4694dcf10075b8788e01d8600f28e433bfab49c9914f404bbaf",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
- }
 }

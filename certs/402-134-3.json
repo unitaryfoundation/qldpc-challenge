@@ -1,0 +1,31 @@
+{
+  "d": 3,
+  "d_exact": true,
+  "d_lower": 3,
+  "encoding": "css-sides",
+  "logical_classes": 134,
+  "name": "[[402,134,3]] odd-L cyclic generalized-bicycle (2,4) weight-6 code over Z_201",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no X-logical of weight < 3 exists (cc_cakepb_par v1.2, 2/2 cubes checked by HOL4/CakeML cake_pb with 0 rejects, 2 nodes)",
+      "secs": 0.03,
+      "status": "UNSAT",
+      "value": 3
+    },
+    "Z": {
+      "exact": true,
+      "note": "no Z-logical of weight < 3 exists (cc_cakepb_par v1.2, 2/2 cubes checked by HOL4/CakeML cake_pb with 0 rejects, 7 nodes)",
+      "secs": 0.23,
+      "status": "UNSAT",
+      "value": 3
+    }
+  },
+  "solver": "qdist-cert 1.1.0 58fab249ce7a (drillablehq/qdist-cert) cc_cakepb_par + HOL4/CakeML cake_pb",
+  "symmetry": true,
+  "verification": {
+    "checks_sha256": "dff1386bc9f144bded7a0c48e797f600bdef673c709128cb61c95ace009e3e33",
+    "level": "solver",
+    "note": "qdist-cert 1.1.0 (github.com/drillablehq/qdist-cert @ 58fab249ce7a) direct-to-VeriPB-3.0 connected-cluster search with bliss orbit reduction; every cube refutation was checked locally by HOL4/CakeML cake_pb with 0 rejects (filed at level solver because verify/replay_proofs.py only replays kissat+drat-trim)."
+  }
+}
