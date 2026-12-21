@@ -1,0 +1,64 @@
+{
+ "schema_version": "0.2",
+ "name": "[[12,6,2]]",
+ "code_type": "CSS",
+ "n": 12,
+ "k": 6,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3],
+   [4, 5, 6, 7],
+   [8, 9, 10, 11]
+  ],
+  "Z": [
+   [0, 1, 10, 11],
+   [2, 3, 4, 5],
+   [6, 7, 8, 9]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [7, 8],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 8000,
+    "survived_samples": 2000000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [20261221]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [2, 3],
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 8000,
+    "survived_samples": 2000000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [20261222]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Bundle cycle with a=3 and even check weight w=4: A_i has two qubits between X_i and Z_i; B_i has w-2 qubits between X_i and Z_{i+1}. X_i checks A_i+B_i and Z_i checks A_i+B_(i-1), indices mod a.",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "Mistral 5 Flash",
+  "harness": "opencode",
+  "notes": "Submitted witnesses were found at 8,000 NumPy RIS trials per side. Both sides subsequently survived the staged gf2_fast ladder at 2,000, 20,000, 200,000, and 2,000,000 trials per side (base seed 0) without a lighter logical."
+ },
+ "family": "other"
+}
