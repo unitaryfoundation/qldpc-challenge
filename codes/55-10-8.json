@@ -1,0 +1,269 @@
+{
+ "schema_version": "0.4",
+ "name": "[[55,10,8]] symplectic group-algebra stabilizer code (G=Z_11semidirectZ_5, w=7)",
+ "code_type": "stabilizer",
+ "n": 55,
+ "k": 10,
+ "checks": {
+  "S": [
+   {
+    "X": [0, 30, 45, 49],
+    "Z": [13, 22, 27]
+   },
+   {
+    "X": [1, 31, 46, 50],
+    "Z": [14, 23, 28]
+   },
+   {
+    "X": [2, 32, 47, 51],
+    "Z": [15, 24, 29]
+   },
+   {
+    "X": [3, 22, 48, 52],
+    "Z": [16, 25, 30]
+   },
+   {
+    "X": [4, 23, 49, 53],
+    "Z": [17, 26, 31]
+   },
+   {
+    "X": [5, 24, 50, 54],
+    "Z": [18, 27, 32]
+   },
+   {
+    "X": [6, 25, 44, 51],
+    "Z": [19, 22, 28]
+   },
+   {
+    "X": [7, 26, 45, 52],
+    "Z": [20, 23, 29]
+   },
+   {
+    "X": [8, 27, 46, 53],
+    "Z": [21, 24, 30]
+   },
+   {
+    "X": [9, 28, 47, 54],
+    "Z": [11, 25, 31]
+   },
+   {
+    "X": [10, 29, 44, 48],
+    "Z": [12, 26, 32]
+   },
+   {
+    "X": [3, 4, 11, 35],
+    "Z": [28, 33, 37]
+   },
+   {
+    "X": [4, 5, 12, 36],
+    "Z": [29, 34, 38]
+   },
+   {
+    "X": [5, 6, 13, 37],
+    "Z": [30, 35, 39]
+   },
+   {
+    "X": [6, 7, 14, 38],
+    "Z": [31, 36, 40]
+   },
+   {
+    "X": [7, 8, 15, 39],
+    "Z": [32, 37, 41]
+   },
+   {
+    "X": [8, 9, 16, 40],
+    "Z": [22, 38, 42]
+   },
+   {
+    "X": [9, 10, 17, 41],
+    "Z": [23, 39, 43]
+   },
+   {
+    "X": [0, 10, 18, 42],
+    "Z": [24, 33, 40]
+   },
+   {
+    "X": [0, 1, 19, 43],
+    "Z": [25, 34, 41]
+   },
+   {
+    "X": [1, 2, 20, 33],
+    "Z": [26, 35, 42]
+   },
+   {
+    "X": [2, 3, 21, 34],
+    "Z": [27, 36, 43]
+   },
+   {
+    "X": [12, 20, 22, 50],
+    "Z": [40, 44, 45]
+   },
+   {
+    "X": [13, 21, 23, 51],
+    "Z": [41, 45, 46]
+   },
+   {
+    "X": [11, 14, 24, 52],
+    "Z": [42, 46, 47]
+   },
+   {
+    "X": [12, 15, 25, 53],
+    "Z": [43, 47, 48]
+   },
+   {
+    "X": [13, 16, 26, 54],
+    "Z": [33, 48, 49]
+   },
+   {
+    "X": [14, 17, 27, 44],
+    "Z": [34, 49, 50]
+   },
+   {
+    "X": [15, 18, 28, 45],
+    "Z": [35, 50, 51]
+   },
+   {
+    "X": [16, 19, 29, 46],
+    "Z": [36, 51, 52]
+   },
+   {
+    "X": [17, 20, 30, 47],
+    "Z": [37, 52, 53]
+   },
+   {
+    "X": [18, 21, 31, 48],
+    "Z": [38, 53, 54]
+   },
+   {
+    "X": [11, 19, 32, 49],
+    "Z": [39, 44, 54]
+   },
+   {
+    "X": [7, 25, 27, 33],
+    "Z": [0, 3, 54]
+   },
+   {
+    "X": [8, 26, 28, 34],
+    "Z": [1, 4, 44]
+   },
+   {
+    "X": [9, 27, 29, 35],
+    "Z": [2, 5, 45]
+   },
+   {
+    "X": [10, 28, 30, 36],
+    "Z": [3, 6, 46]
+   },
+   {
+    "X": [0, 29, 31, 37],
+    "Z": [4, 7, 47]
+   },
+   {
+    "X": [1, 30, 32, 38],
+    "Z": [5, 8, 48]
+   },
+   {
+    "X": [2, 22, 31, 39],
+    "Z": [6, 9, 49]
+   },
+   {
+    "X": [3, 23, 32, 40],
+    "Z": [7, 10, 50]
+   },
+   {
+    "X": [4, 22, 24, 41],
+    "Z": [0, 8, 51]
+   },
+   {
+    "X": [5, 23, 25, 42],
+    "Z": [1, 9, 52]
+   },
+   {
+    "X": [6, 24, 26, 43],
+    "Z": [2, 10, 53]
+   },
+   {
+    "X": [21, 37, 42, 44],
+    "Z": [8, 11, 20]
+   },
+   {
+    "X": [11, 38, 43, 45],
+    "Z": [9, 12, 21]
+   },
+   {
+    "X": [12, 33, 39, 46],
+    "Z": [10, 11, 13]
+   },
+   {
+    "X": [13, 34, 40, 47],
+    "Z": [0, 12, 14]
+   },
+   {
+    "X": [14, 35, 41, 48],
+    "Z": [1, 13, 15]
+   },
+   {
+    "X": [15, 36, 42, 49],
+    "Z": [2, 14, 16]
+   },
+   {
+    "X": [16, 37, 43, 50],
+    "Z": [3, 15, 17]
+   },
+   {
+    "X": [17, 33, 38, 51],
+    "Z": [4, 16, 18]
+   },
+   {
+    "X": [18, 34, 39, 52],
+    "Z": [5, 17, 19]
+   },
+   {
+    "X": [19, 35, 40, 53],
+    "Z": [6, 18, 20]
+   },
+   {
+    "X": [20, 36, 41, 54],
+    "Z": [7, 19, 21]
+   }
+  ]
+ },
+ "distance": {
+  "d": 8,
+  "P": {
+   "value": 8,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [26, 32, 35, 37, 51, 52],
+    "Z": [4, 5]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 20000,
+    "tool": "gf2_fast.distance_rand_witness",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Symplectic group-algebra (SGA) stabilizer code over finite group G=Z_11semidirectZ_5: group-algebra lift of base matrices to the mixed-Pauli stabilizer matrix of arXiv:2612.29199v1 (Table S1), with n=55, k=10, maximum generator weight w=7, and minimum single-qubit syndrome weight sigma=3. Parity-check rows are taken from the paper's companion repository sga-qldpc-codes at commit 7d248787115e3ecb847ea288a900385152d3b0f9 (source entry w07_n0055_k0010_d08.json); the weight-8 logical witness was recorded by the submitting run's accelerated search.",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "DeepSeek V4.1 Flash 1214",
+  "harness": "opencode",
+  "notes": "Transcribed from the published SGA catalogue (G=Z_11semidirectZ_5, w=7, sigma=3); the witness is the companion repository's minimum-weight logical (deep-tested by a 20,000-sample accelerated pass in this run), so distance is recorded here as a witness-backed upper bound (the paper reports exact distance via its own certifier).",
+  "references": [
+   "arXiv:2612.29199v1",
+   "https://github.com/yuxinyang2000/sga-qldpc-codes @ 7d248787115e3ecb847ea288a900385152d3b0f9"
+  ],
+  "novelty": "known_parameters"
+ },
+ "family": "other"
+}
