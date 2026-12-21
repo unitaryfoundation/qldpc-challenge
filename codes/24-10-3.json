@@ -1,0 +1,74 @@
+{
+ "schema_version": "0.2",
+ "name": "[[24,10,3]]",
+ "code_type": "CSS",
+ "n": 24,
+ "k": 10,
+ "checks": {
+  "X": [
+   [3, 4, 9, 10, 18, 20],
+   [0, 5, 10, 11, 19, 21],
+   [1, 6, 8, 11, 16, 22],
+   [2, 7, 8, 9, 17, 23],
+   [2, 5, 14, 15, 18, 22],
+   [3, 6, 12, 15, 19, 23],
+   [0, 7, 12, 13, 16, 20],
+   [1, 4, 13, 14, 17, 21]
+  ],
+  "Z": [
+   [6, 7, 9, 12, 18, 22],
+   [4, 7, 10, 13, 19, 23],
+   [4, 5, 11, 14, 16, 20],
+   [5, 6, 8, 15, 17, 21],
+   [0, 3, 10, 15, 16, 22],
+   [0, 1, 11, 12, 17, 23],
+   [1, 2, 8, 13, 18, 20],
+   [2, 3, 9, 14, 19, 21]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [4, 14, 19],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [7, 13, 17],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Multi-block group-algebra binary CSS code [[24,10,3]] with max check weight w=6 (H_X=[M(a_1)|...|M(a_t)], H_Z=[M(b_1)|...|M(b_t)] with sum a_i b_i^-1 = 0 in F_2[G]).",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}
