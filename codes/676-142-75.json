@@ -1,6 +1,6 @@
 {
- "schema_version": "0.1",
- "name": "[[676,142,78]]",
+ "schema_version": "0.2",
+ "name": "[[676,142,75]]",
  "code_type": "CSS",
  "n": 676,
  "k": 142,
@@ -545,16 +545,34 @@
   ]
  },
  "distance": {
-  "d": 78,
+  "d": 75,
   "X": {
-   "value": 78,
+   "value": 75,
    "confidence": "upper_bound",
-   "witness": [5, 18, 22, 38, 43, 52, 72, 74, 76, 81, 83, 85, 95, 101, 102, 111, 112, 122, 131, 132, 136, 138, 143, 147, 158, 159, 179, 186, 189, 197, 199, 210, 211, 214, 217, 221, 226, 230, 235, 237, 239, 254, 259, 278, 279, 280, 328, 348, 358, 362, 363, 403, 430, 435, 438, 439, 449, 466, 471, 479, 484, 488, 490, 491, 497, 508, 538, 552, 584, 603, 605, 607, 614, 621, 624, 632, 642, 653]
+   "witness": [0, 13, 14, 18, 23, 24, 25, 27, 32, 35, 43, 47, 48, 55, 63, 67, 70, 74, 89, 90, 92, 99, 134, 137, 142, 181, 196, 222, 233, 269, 276, 291, 295, 311, 314, 338, 349, 357, 364, 366, 377, 388, 396, 430, 441, 443, 449, 460, 493, 534, 556, 580, 595, 597, 598, 601, 609, 610, 615, 616, 619, 625, 627, 628, 632, 633, 636, 641, 645, 652, 654, 655, 661, 668, 671],
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 5009005,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [1691183903]
+   }
   },
   "Z": {
-   "value": 78,
+   "value": 77,
    "confidence": "upper_bound",
-   "witness": [0, 18, 49, 63, 92, 103, 109, 110, 112, 116, 121, 129, 134, 151, 161, 162, 165, 170, 197, 238, 239, 243, 253, 287, 299, 309, 317, 320, 327, 334, 336, 342, 347, 362, 364, 366, 370, 374, 379, 383, 386, 389, 390, 401, 403, 411, 414, 421, 441, 442, 453, 457, 462, 464, 468, 469, 478, 488, 489, 498, 499, 505, 515, 517, 519, 524, 526, 529, 549, 558, 564, 580, 584, 598, 613, 660, 661, 662]
+   "witness": [5, 17, 24, 27, 33, 45, 50, 74, 88, 98, 100, 104, 123, 145, 164, 169, 176, 183, 194, 198, 212, 227, 228, 230, 232, 238, 246, 252, 253, 261, 264, 267, 275, 279, 281, 286, 293, 301, 303, 317, 329, 331, 361, 377, 384, 385, 386, 393, 399, 411, 424, 446, 454, 465, 467, 469, 478, 494, 499, 504, 512, 513, 540, 552, 563, 572, 583, 599, 608, 612, 616, 619, 640, 650, 653, 661, 669],
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 5002590,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [1375394224]
+   }
   }
  },
  "provenance": {
@@ -569,7 +587,8 @@
   "references": [
    "https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/682-142-78-b.json"
   ],
-  "novelty": "unknown"
+  "novelty": "unknown",
+  "notes": "Distance revision 2026-12-21 (witnesses by @FarLab): X side 78 -> 75 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 5,009,005 search steps, seed 1691183903); Z side 78 -> 77 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 5,002,590 search steps, seed 1375394224)."
  },
  "family": "generalized-bicycle"
 }
