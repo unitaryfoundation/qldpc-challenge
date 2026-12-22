@@ -423,11 +423,7 @@ def _depth_line(args):
     trials = int(getattr(args, "trials", 0) or 0)
     fast = int(getattr(args, "fast_trials", 0) or 0)
     reused = bool(getattr(args, "reuse_witnesses", False))
-    gated = int(getattr(args, "gating_pass_trials", 0) or 0)
-    if reused and gated:  # submit-batch --jobs: the search ran in the batch's gating pass, this run reused it
-        parts = [f"RIS {gated:,} trials per side in the submit-batch gating pass, witnesses reused at write"]
-    else:
-        parts = ["witnesses reused from the draft" if reused else f"RIS {trials:,} trials per side"]
+    parts = ["witnesses reused from the draft" if reused else f"RIS {trials:,} trials per side"]
     if fast > 0 and hd._fast is not None:
         parts.append(f"accelerator {fast:,} trials per side at pair depth 8")
     else:
