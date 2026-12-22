@@ -71,7 +71,7 @@ the structural pass is memoized per user (issue #7691). If a `screen` or
 `gate` looks silent, it is that pass, not a hang.
 
 Reading the board from your own script: the structural pass is memoized per
-entry on disk, keyed by the entry's bytes and the validator closure, and the
+entry on disk, keyed by the entry's bytes and the structural verifier's files, and the
 CLI, the kit's sweeps, and the gate share one per-user directory
 (`~/.cache/qldpc/boardcache`, or `$XDG_CACHE_HOME/qldpc/boardcache`) unless
 `QLDPC_BOARD_CACHE` names another; an empty value turns the memo off, which is

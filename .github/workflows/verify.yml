@@ -641,7 +641,7 @@ jobs:
             circuit-record-
       # The board memo on main (issue #7253): the structural counterpart of
       # the circuit record, on the same terms. qldpc_verify.board_reports
-      # files each entry's report under its bytes, the validator closure
+      # files each entry's report under its bytes, the structural verifier
       # and the bytes of every entry it reads (a benchmark baseline, an
       # architecture partner, a relabeling parent), so a report answers
       # only when nothing its verdict was computed from has changed, under

@@ -139,8 +139,8 @@ def _supports(H):
 
 # frontier comparison (reuses the site's own cell + Pareto logic)
 # The board memo the CLI reads (issue #7381). verify/qldpc_verify.py memoizes
-# the structural pass per entry on disk, keyed on the entry's bytes, the
-# validator closure and the bytes of the entries it reads, so a hit is what a
+# the structural pass per entry on disk, keyed on the entry's bytes, its own
+# structural files and the bytes of the entries it reads, so a hit is what a
 # fresh pass would compute whichever checkout wrote it. The verifier's own
 # default directory sits inside the checkout, so every new git worktree starts
 # cold: about 44 s over the board before any submission logic, a third of a
@@ -291,12 +291,12 @@ def _load_board_entries(quiet=False):
     This runs a structural verification pass over ``codes/`` and is the
     single most expensive thing the CLI does. ``verify/qldpc_verify.py`` already
     memoizes it -- per entry, on disk, keyed by the entry bytes and the
-    validator closure digest -- so a warm memo measures ~2 s here while a
+    verifier's STRUCTURAL_CLOSURE pins -- so a warm memo measures ~2 s here while a
     cold one takes about 350 s on 4,100 entries (44 s when the board had
     1,800). The memo is the shared per-user directory _default_board_memo
     names (issue #7381), so only the first run on a machine is cold, not the
-    first run in each worktree; a change to the validator closure makes it
-    cold again everywhere, since the key carries the closure digest.
+    first run in each worktree; a change to one of those files makes it
+    cold again everywhere, since the key carries their digest.
     Either way it used to print nothing until it finished, so ``targets``
     looked hung; twice on a harness with a 120 s limit before these lines
     existed. They go to stderr, which keeps stdout clean for ``--json``, and

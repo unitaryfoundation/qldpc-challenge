@@ -62,7 +62,7 @@ jobs:
           cache-dependency-glob: "**/uv.lock"
       # The board memo on main (issue #7253): the structural reports
       # verify.yml's runs on main wrote, keyed on each entry's bytes, the
-      # validator closure and the bytes of the entries it reads, so the
+      # structural verifier and the bytes of the entries it reads, so the
       # build verifies the merge and reads the rest. This workflow runs on
       # pushes to main only, so both ends of the cache are main's; the
       # memo this build adds is saved for the next run.
