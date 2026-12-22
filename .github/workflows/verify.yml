@@ -34,19 +34,12 @@ env:
   # not inline in `verify` (issue #7252). verify/test_verify_all.py pins
   # the list to cover every CIRCUIT_STACK file and every manifest entry.
   CLOSURE: verify schema decode pyproject.toml uv.lock Makefile .github/workflows .githooks site/build.py site/site_assets.py site/site_board.py site/site_charts.py site/site_detail.py site/site_pages.py site/site_refs.py site/site_render.py site/site_rules.py cli/diagnose_pr_failure.py research/arxiv_watch.py research/literature/watch_report.py research/certs/certification_queue.py research/certs/trivial_bound.py research/certs/certify_sweep.py research/certs/qedist_certify.py research/certs/qedist_stabilizer_certify.py research/certs/routed_certify.py research/certs/tropidist_certify.py research/audits/erasure_board.py research/audits/recapture.py research/local2d/layout_sweep.py research/local2d/fold_layout.py research/local2d/hinge_anneal.py research/local2d/torus_grid.py research/local2d/tri_hinge_anneal.py research/derive_provenance.py research/kit/erasure.py research/kit/qedist.py
-  # What a pull request has to change for the jobs below to run; Markdown never
-  # counts, since nothing they execute reads it. verify/test_workflow_paths.py
-  # pins the list to the directories run_tests.py collects and to the claim
-  # surfaces. cli/ and site/ hold tests, circuits/ and certs/ hold claims, so a
-  # pull request that changes only one of them still needs the gate
-  # (PR #2321, PR #1012, PR #2806).
-  GATED_PATHS: .github/workflows cli codes circuits certs verify decode schema research site Makefile run_tests.py pyproject.toml uv.lock
 
 on:
   # No `paths:` filter here. GitHub leaves a required check pending for ever when
   # its workflow is filtered out, but counts a job skipped by its `if:` as
-  # passed. So every pull request starts this workflow, and `detect` decides
-  # from GATED_PATHS whether the jobs below have anything to do.
+  # passed. So every pull request starts this workflow, and `detect` skips the
+  # jobs below only when nothing but Markdown changed.
   pull_request:
   push:
     branches: [main]
@@ -115,9 +108,13 @@ jobs:
             if git diff --quiet "$BASE"...HEAD -- verify/ris_gpu.cu .github/workflows/verify.yml; then
               ris_changed=false
             fi
-            # Nothing the jobs below read has changed: skip them all. A diff that
-            # cannot be computed exits non-zero, so the jobs run (fail closed).
-            if git diff --quiet "$BASE"...HEAD -- $GATED_PATHS ':(exclude,glob)**/*.md'; then
+            # Only Markdown changed: skip the jobs below. This names what is safe
+            # to skip and not what needs a run, because a skipped required check
+            # counts as passed: a path missing from a list of inputs would pass
+            # unchecked. The validator manifest pins no Markdown, so no pinned
+            # file is skipped here. A diff that cannot be computed exits
+            # non-zero, so the jobs run (fail closed).
+            if git diff --quiet "$BASE"...HEAD -- . ':(exclude,glob)**/*.md'; then
               gated=false
               closure_changed=false
               ris_changed=false
