@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.8",
  "name": "[[278,74,11]]",
  "code_type": "CSS",
  "n": 278,
@@ -237,5 +237,29 @@
   "model": "Claude Sonnet 5.5, Claude Opus 5.5",
   "harness": "Claude Code"
  },
- "family": "generalized-bicycle"
+ "family": "generalized-bicycle",
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 11,
+    "confidence": "upper_bound",
+    "witness": [181204, 181210, 181238, 181243, 181268, 181273, 181325, 181331, 181396, 181402, 181446]
+   },
+   "Z": {
+    "value": 11,
+    "confidence": "upper_bound",
+    "witness": [181218, 181219, 181277, 181281, 181332, 181334, 181340, 181341, 181397, 181401, 181447]
+   }
+  },
+  "rounds": 11,
+  "stim_version": "1.16.0",
+  "notes": "Staggered 4-ancilla GHZ binary-tree syndrome extraction (qcirc-synth v7_ghz4, PySAT 2-tick window scheduler, period P=8, L_X=8.545, L_Z=8.545 active layers/round, Q=1094 qubits). Verified with verify/circuit_verify.py and sisyphus-qec.",
+  "contributed_by": {
+   "by": [
+    "@jallen"
+   ],
+   "date": "2026-12-21",
+   "method": "Staggered 4-ancilla GHZ binary-tree schedule via PySAT 2-tick window packing (qcirc-synth v7_ghz4)"
+  }
+ }
 }
