@@ -747,17 +747,64 @@ def test_jobs_writes_the_same_files_as_a_serial_batch(tmp_path, capsys):
         assert outs["1"][name]["distance"] == outs["2"][name]["distance"]
 
 
+def test_jobs_reuses_the_gating_ladder_with_no_deep_when_the_floor_is_met(tmp_path, capsys, monkeypatch):
+    # --fast-trials 0 is below the default reuse floor, so the write is a full run
+    # (the test above); --min-fast-trials 0 lowers the floor and the parallel write
+    # reuses the gated ladder with --no-deep instead, landing on the same files
+    seen = []
+    real = qldpc._batch_write_argv
+
+    def spy(args, path, doc, slug=None):
+        argv, draft = real(args, path, doc, slug=slug)
+        seen.append((os.path.basename(path), list(argv)))
+        return argv, draft
+
+    monkeypatch.setattr(qldpc, "_batch_write_argv", spy)
+    paths = [_npz(tmp_path, s) for s in ("12-4-2", "7-1-3", "15-7-3")]
+    outs = {}
+    for jobs in ("1", "2"):
+        out = tmp_path / f"nodeep-codes-{jobs}"
+        rc = qldpc.main(
+            [
+                "submit-batch",
+                "--model",
+                "Beam 1.0",
+                *paths,
+                "--authors",
+                "@me",
+                "--out",
+                str(out),
+                "--json",
+                "--jobs",
+                jobs,
+                "--min-fast-trials",
+                "0",
+                *FAST,
+            ]
+        )
+        record, _ = _record(capsys)
+        assert rc == 0 and all(r["status"] == "written" for r in record["candidates"]), record
+        outs[jobs] = {p.name: json.loads(p.read_text()) for p in sorted(out.iterdir())}
+    # the parallel writes reused the gating pass's ladder, and their files are a serial batch's
+    assert seen and all("--no-deep" in argv and "--reuse-witnesses" not in argv for _, argv in seen)
+    assert sorted(outs["1"]) == sorted(outs["2"]) == ["12-4-2.json", "15-7-3.json", "7-1-3.json"]
+    for name in outs["1"]:
+        assert outs["1"][name]["checks"] == outs["2"][name]["checks"]
+        assert outs["1"][name]["distance"] == outs["2"][name]["distance"]
+
+
 def test_a_write_on_other_parameters_than_its_gating_run_is_discarded(tmp_path, capsys, monkeypatch):
     a, b = _npz(tmp_path, "12-4-2"), _npz(tmp_path, "7-1-3")
-    real = qldpc._batch_write_gated
+    real = qldpc._batch_write_parallel
 
-    def write(args, row, gated):
-        rc, rec = real(args, row, gated)
-        if row["path"].endswith("7-1-3.npz"):
-            rec["d"] = 2  # as if the accelerator had found a lighter logical at write time
-        return rc, rec
+    def write(args, live, recs, jobs, board, say):
+        out = real(args, live, recs, jobs, board, say)
+        for path, (rc, rec) in out.items():
+            if path.endswith("7-1-3.npz"):
+                rec["d"] = 2  # as if the write had landed on a lighter logical than the gating run
+        return out
 
-    monkeypatch.setattr(qldpc, "_batch_write_gated", write)
+    monkeypatch.setattr(qldpc, "_batch_write_parallel", write)
     out = tmp_path / "codes"
     rc = qldpc.main(
         [
@@ -785,9 +832,7 @@ def test_a_write_on_other_parameters_than_its_gating_run_is_discarded(tmp_path, 
     assert rc == 1
 
 
-def test_a_deep_gating_pass_is_reused_at_write_and_credited(tmp_path, monkeypatch):
-    seen = []
-    monkeypatch.setattr(qldpc, "_batch_run_submit_argv", lambda argv: seen.append(list(argv)) or (0, {}))
+def test_a_deep_gating_pass_is_reused_at_write_with_no_deep(tmp_path):
     args = qldpc.build_parser().parse_args(
         [
             "submit-batch",
@@ -802,19 +847,29 @@ def test_a_deep_gating_pass_is_reused_at_write_and_credited(tmp_path, monkeypatc
             "2",
         ]
     )
-    qldpc._batch_write_gated(args, {"path": str(tmp_path / "c.npz")}, {"doc": {"n": 7, "checks": {}}})
-    argv = seen[0]
-    assert argv[1].endswith(".json") and not os.path.exists(argv[1])  # the temporary draft is removed
-    assert "--reuse-witnesses" in argv and argv[argv.index("--gating-pass-trials") + 1] == "20000"
-    assert "--dry-run" not in argv
-    # a shallow batch cannot meet the reuse floor, so its write is a full (seeded, so identical) run
+    argv, draft = qldpc._batch_write_argv(args, str(tmp_path / "c.npz"), {"n": 7, "checks": {}})
+    os.remove(draft)  # the caller removes the temporary draft once the write is done
+    assert argv[1].endswith(".json") and not os.path.exists(argv[1])
+    # the gating pass's ladder is at the floor, so the write runs no search of its own
+    assert "--no-deep" in argv and "--dry-run" not in argv
+    assert "--reuse-witnesses" not in argv  # no second accelerator pass either
+    # a shallow batch cannot meet the floor, so its write is a full (seeded, so identical) run
     args.fast_trials = 0
-    qldpc._batch_write_gated(args, {"path": str(tmp_path / "c.npz")}, {"doc": {"n": 7, "checks": {}}})
-    assert "--reuse-witnesses" not in seen[1]
-    sub = qldpc.build_parser().parse_args(
-        ["submit", "x.json", "--authors", "@me", "--reuse-witnesses", "--gating-pass-trials", "20000"]
-    )
-    assert qldpc._depth_line(sub).startswith("RIS 20,000 trials per side in the submit-batch gating pass")
+    argv, draft = qldpc._batch_write_argv(args, str(tmp_path / "c.npz"), {"n": 7, "checks": {}})
+    os.remove(draft)
+    assert "--no-deep" not in argv
+    sub = qldpc.build_parser().parse_args(["submit", "x.json", "--authors", "@me", "--no-deep"])
+    sub._ladder = {"X": {"survived_samples": 2000000, "found_at_samples": 20000, "tool": None, "seeds": []}}
+    assert "no search run by submit" in qldpc._depth_line(sub)
+
+
+def test_batch_free_slug_takes_the_names_submit_auto_slug_would(tmp_path):
+    (tmp_path / "12-4-2.json").write_text("{}")
+    taken = set()
+    assert qldpc._batch_free_slug("12-4-2", str(tmp_path), taken) == "12-4-2-b"
+    taken.add("12-4-2-b")
+    assert qldpc._batch_free_slug("12-4-2", str(tmp_path), taken) == "12-4-2-c"
+    assert qldpc._batch_free_slug("7-1-3", str(tmp_path), taken) == "7-1-3"
 
 
 def test_jobs_zero_is_one_per_cpu_and_never_more_than_the_work(monkeypatch):

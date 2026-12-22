@@ -332,9 +332,18 @@ def _batch_index(args):
     )
 
 
-def _batch_submit_argv(args, path):
-    """Return the `submit` argument list for one candidate of the batch, its manifest entry applied."""
+def _batch_submit_argv(args, path, slug=None):
+    """Return the `submit` argument list for one candidate of the batch, its manifest entry applied.
+
+    ``slug`` pins this candidate's file name (phase C of ``--jobs`` does, so a
+    parallel write never races for a name and the names come out in batch
+    order, as a serial batch's would); ``None`` leaves ``submit``'s own
+    ``--slug`` and ``--auto-slug`` in charge.
+    """
     args = _batch_args_for(args, path)
+    if slug is not None:
+        args = argparse.Namespace(**vars(args))
+        args.slug = slug
     argv = [
         "submit",
         path,
@@ -436,13 +445,16 @@ def _batch_run_submit(args, row):
 # submit-batch --jobs N (N > 1): the three phases.
 #
 #   A. gate every live candidate as `submit --dry-run` in a pool of worker
-#      processes, which writes nothing, so workers cannot race on a slug;
+#      processes, which writes nothing, so workers cannot race on a slug. The
+#      dry run is a full search (RIS + accelerator) and its document carries
+#      the witness ladder;
 #   B. the batch's own frontier rules, unchanged, on the gated parameters;
-#   C. write the survivors one at a time, in the order given, from each one's
-#      gated document with --reuse-witnesses (the Python search already ran in
-#      phase A; the accelerator pass runs again and the PR body credits the
-#      gating search), so the codes are written, and their slugs checked
-#      against codes/, in the order given, as in a serial batch.
+#   C. write the survivors from their gated documents, in a pool of worker
+#      processes. Each write reuses the gating pass's witness ladder with
+#      --no-deep, so it runs no accelerator pass of its own: the accelerator
+#      runs once per candidate, in phase A, not twice. The file slugs are
+#      pinned in the order given before the pool starts, so the names are the
+#      ones a serial batch would take and two workers never race for one.
 #
 # A write whose (n, k, d, w) differs from its gating run is discarded as an
 # error: the frontier decision of phase B was made on parameters that no longer
@@ -531,33 +543,100 @@ def _batch_gate_parallel(args, rows, jobs, board, say):
     return out
 
 
-def _batch_write_gated(args, row, gated):
-    """Phase C: write one gated candidate from its dry-run document; return (exit code, record).
+def _batch_write_floor(args):
+    """Return the floor a --no-deep write holds the gated ladder to (submit's --min-fast-trials)."""
+    floor = getattr(args, "min_fast_trials", None)
+    return assemble.REUSE_MIN_FAST_TRIALS if floor is None else int(floor)
 
-    The document goes to a temporary draft and `submit` runs on it in write
-    mode with --reuse-witnesses when the accelerator pass is deep enough for
-    the reuse rule (REUSE_MIN_FAST_TRIALS), and as a full run otherwise, which
-    repeats the seeded search and so lands on the same witnesses. The note
-    lookup (--note-dir) and every flag are the candidate's own, from its
-    original path.
+
+def _batch_write_argv(args, path, doc, slug=None):
+    """Return (the `submit` argv that writes one gated candidate from `doc`, its temporary draft).
+
+    The document goes to a temporary draft the caller removes once the write
+    is done. When the gating pass's accelerator depth meets the floor the write
+    reuses the gated witness ladder with --no-deep, so it runs no accelerator
+    pass of its own; otherwise it is a full run, which repeats the seeded
+    search and so lands on the same witnesses. The note lookup (--note-dir) and
+    every flag are the candidate's own, from its original path.
+    """
+    cand = _batch_args_for(args, path)  # the candidate's own --fast-trials/--min-fast-trials, manifest applied
+    fd, draft = tempfile.mkstemp(prefix="submit-batch-", suffix=".json")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(doc, f)
+    argv = _batch_submit_argv(args, path, slug=slug)
+    argv[1] = draft
+    if "--no-deep" not in argv and int(getattr(cand, "fast_trials", 0) or 0) >= _batch_write_floor(cand):
+        argv.append("--no-deep")
+    return argv, draft
+
+
+def _batch_free_slug(base, out_dir, taken):
+    """Return the next free name for a point, as submit's --auto-slug takes it.
+
+    ``base`` first, then ``-b``..``-z``, then ``-2``, ``-3``, ... — the suffix
+    order ``submit._suggested_slug_doc`` uses — skipping any name already in
+    ``taken`` or on disk in ``out_dir``, so pinning several slugs in batch order
+    gives the names a serial batch would take.
+    """
+
+    def used(name):
+        return name in taken or os.path.exists(os.path.join(out_dir, name + ".json"))
+
+    if not used(base):
+        return base
+    for letter in "bcdefghijklmnopqrstuvwxyz":
+        if not used(f"{base}-{letter}"):
+            return f"{base}-{letter}"
+    i = 2
+    while used(f"{base}-{i}"):
+        i += 1
+    return f"{base}-{i}"
+
+
+def _batch_write_parallel(args, live, recs, jobs, board, say):
+    """Phase C of --jobs: write the survivors in ``jobs`` worker processes; return {path: (rc, record)}.
+
+    The slugs are pinned in the order given before the pool starts, so a
+    parallel write never races for a name and the names match a serial batch's.
+    Each worker gets the parent's board, as the gating pool does.
     """
     import contextlib
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor, as_completed
 
-    doc = gated.get("doc")
-    if not isinstance(doc, dict):
-        return 1, {"error": {"stage": "write", "message": "the gating run returned no document to write from"}}
-    fd, draft = tempfile.mkstemp(prefix="submit-batch-", suffix=".json")
+    identity_rows = submit._board_identities()[0]
+    argvs, drafts, taken = {}, [], set()
+    for row in live:
+        if row["status"] is not None:
+            continue
+        doc = recs[row["path"]].get("doc")
+        if not isinstance(doc, dict):
+            continue
+        slug = _batch_free_slug(f"{row['n']}-{row['k']}-{row['d']}", args.out, taken)
+        taken.add(slug)
+        argv, draft = _batch_write_argv(args, row["path"], doc, slug=slug)
+        argvs[row["path"]] = argv
+        drafts.append(draft)
+    say(f"\n  writing {common._plural(len(argvs), 'candidate')} in {jobs} worker processes")
+    out = {}
+    ctx = multiprocessing.get_context("spawn")  # fork is unsafe under the accelerator's threads and macOS
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(doc, f)
-        argv = _batch_submit_argv(args, row["path"])
-        argv[1] = draft
-        if int(args.fast_trials or 0) >= assemble.REUSE_MIN_FAST_TRIALS:
-            argv += ["--reuse-witnesses", "--gating-pass-trials", str(args.trials)]
-        return _batch_run_submit_argv(argv)
+        with ProcessPoolExecutor(
+            max_workers=jobs, mp_context=ctx, initializer=_batch_worker_init, initargs=(board, identity_rows)
+        ) as pool:
+            futures = {pool.submit(_batch_worker_gate, argv): path for path, argv in argvs.items()}
+            for fut in as_completed(futures):
+                path = futures[fut]
+                try:
+                    out[path] = fut.result()
+                except Exception as e:  # noqa: BLE001 - a crashed worker is one error row, not a dead batch
+                    out[path] = (1, {"error": {"stage": "worker", "message": f"{type(e).__name__}: {e}"}})
+                say(f"  wrote {path}: exit {out[path][0]}")
     finally:
-        with contextlib.suppress(OSError):
-            os.remove(draft)
+        for draft in drafts:
+            with contextlib.suppress(OSError):
+                os.remove(draft)
+    return out
 
 
 def _batch_table(rows):
@@ -859,17 +938,18 @@ def cmd_submit_batch(args):
     pruned = sum(1 for row in live if row["status"] in ("dominated", "parameter-tie"))
     say(f"\n  frontier: {pruned} dropped inside the batch, {sum(1 for r in live if r['status'] is None)} to file")
 
-    # 4b. phase C of --jobs: write the survivors one at a time from their gated documents, in the order
-    # given, so slugs are taken in order as in a serial batch; a write that lands on other parameters
-    # than its gating run is discarded, since the frontier decision above was made on the gated ones
+    # 4b. phase C of --jobs: write the survivors from their gated documents in a pool, with the slugs
+    # pinned in the order given before the pool starts, so they come out as a serial batch's would; a
+    # write that lands on other parameters than its gating run is discarded, since the frontier
+    # decision above was made on the gated ones
     if jobs > 1 and not args.dry_run:
         res["stage"] = "write"
+        with quiet:
+            wrote = _batch_write_parallel(args, live, recs, jobs, board, say)
         for row in live:
             if row["status"] is not None:
                 continue
-            say(f"\n== writing {row['path']}")
-            with quiet:
-                rc, rec = _batch_write_gated(args, row, recs[row["path"]])
+            rc, rec = wrote.get(row["path"], (1, {"error": {"stage": "write", "message": "no write result"}}))
             row["submit"] = {key: rec.get(key) for key in _BATCH_SUBMIT_KEYS if key in rec}
             if rc != 0:
                 err = rec.get("error") or {"stage": rec.get("stage"), "message": f"exit {rc}"}

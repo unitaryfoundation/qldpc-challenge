@@ -222,9 +222,6 @@ def build_parser():
         "claim it cannot lower, and a find lowers the "
         "claim. A run that reuses a draft's witnesses does not run them",
     )
-    # internal: submit-batch --jobs writes a gated candidate with --reuse-witnesses and names the RIS
-    # depth its gating pass searched at, so the PR body credits that search rather than "reused"
-    s.add_argument("--gating-pass-trials", type=int, default=0, help=argparse.SUPPRESS)
     s.add_argument(
         "--reuse-witnesses",
         action="store_true",
@@ -446,10 +443,12 @@ def build_parser():
         metavar="N",
         help="gate N candidates at once in worker processes (0: one per CPU; default 1, one at a time). "
         "With N > 1 every candidate is first gated as a dry run in parallel, the batch's frontier rules "
-        "run on the gated parameters, and the survivors are then written one at a time, reusing the "
-        "gating pass's witnesses when --fast-trials is at least the reuse floor, so slugs are chosen "
-        "in order exactly as a serial batch chooses them. Each worker can use several hundred MB at "
-        "large n, and the accelerator already runs 8 threads per call",
+        "run on the gated parameters, and the survivors are then written in parallel from their gated "
+        "documents, reusing the gating pass's witness ladder with --no-deep when --fast-trials is at "
+        "least the reuse floor, so the accelerator runs once per candidate, not twice. The file slugs "
+        "are pinned in order before the writes start, so they come out exactly as a serial batch's do. "
+        "Each worker can use several hundred MB at large n, and the accelerator already runs 8 threads "
+        "per call",
     )
     sb.add_argument(
         "--no-deep",
