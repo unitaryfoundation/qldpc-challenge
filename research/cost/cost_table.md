@@ -1,6 +1,6 @@
 Measured 2026-10-23 on Apple M5 Pro (18 cores), Python 3.13.15, numpy 2.4.6, scipy 1.17.1, accelerator built; board at d5a2a7406. Cold board pass before the first gate call: 421 s. Certification: MILP time limit 60.0 s per generator, wall cap 120.0 s per side. Times are this machine's, not a guarantee.
 
-Current entry slugs are shown below. The d column is the claimed bound at measurement. For renamed entries, d and all timings still describe the original measured input; measured_slug and blob in the JSON preserve its identity: 682-132-64 -> 682-132-56; 960-24-40 -> 960-24-38; 662-122-95 -> 662-122-86.
+Current entry slugs are shown below. The d column is the claimed bound at measurement. For renamed entries, d and all timings still describe the original measured input; measured_slug and blob in the JSON preserve its identity: 682-132-64 -> 682-132-56; 960-24-40 -> 960-24-38; 662-122-95 -> 662-122-84.
 
 | entry | type | n | k | d at measurement | w | gate | of which refute | RIS 20,000/side (measured, or implied from a smaller count) | fast 200,000 | fast 2,000,000 | submit search | certify X | certify Z |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -23,4 +23,4 @@ Current entry slugs are shown below. The d column is the claimed bound at measur
 | 90-21-10 | stabilizer | 90 | 21 | 10 | 10 | 12.8 s | 11.0 s | 72.2 s | 5.9 s | 57.4 s | 130 s | n/a | n/a |
 | 672-28-30 | stabilizer | 672 | 28 | 30 | 24 | 20.4 s | 28.9 s | ~3,320 s (from 2,000 trials in 332 s) | 180 s | 1,501 s | ~4,821 s | n/a | n/a |
 | 761-1-39 | stabilizer | 761 | 1 | 39 | 4 | 21.8 s | 18.9 s | ~683 s (from 2,000 trials in 68.2 s) | 86.0 s | 861 s | ~1,544 s | n/a | n/a |
-| 662-122-86 | stabilizer | 662 | 122 | 95 | 32 | 36.1 s | 33.4 s | ~6,673 s (from 2,000 trials in 667 s) | 310 s | 3,172 s | ~9,845 s | n/a | n/a |
+| 662-122-84 | stabilizer | 662 | 122 | 95 | 32 | 36.1 s | 33.4 s | ~6,673 s (from 2,000 trials in 667 s) | 310 s | 3,172 s | ~9,845 s | n/a | n/a |

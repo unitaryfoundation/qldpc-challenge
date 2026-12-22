@@ -71,3 +71,8 @@ historical records. `test_measure.py` accepts a grid entry under either
 name, so the grid can follow a revision before the revision merges; a
 revision PR may not touch `research/`, and the grid cannot name a slug that
 only exists after it.
+
+An entry renamed a second time keeps its original `measured_slug`; the
+optional `prior_slug` names the slug it had just before the pending revision,
+so the test also accepts the grid entry under that name until the revision
+merges.

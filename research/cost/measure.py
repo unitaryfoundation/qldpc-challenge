@@ -75,7 +75,7 @@ GRID = [
     ("90-21-10", "stabilizer, n~100"),
     ("672-28-30", "stabilizer, w=24, n~700"),
     ("761-1-39", "stabilizer, n>700, w=4"),
-    ("662-122-86", "stabilizer, w=32, large k"),
+    ("662-122-84", "stabilizer, w=32, large k"),
 ]
 CERTIFY_STATUSES = ("exact", "refuted", "milp_tlim", "wall_cap", "not_available", "error")
 
