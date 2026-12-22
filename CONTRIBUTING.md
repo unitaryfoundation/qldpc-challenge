@@ -870,11 +870,12 @@ stages the verified document and prints the `pair` command to run.
 The board memo. Every `./qldpc` command that compares a code with the board
 runs the verifier's structural pass over `codes/`, about 350 s on 4,100
 entries when nothing is memoized and about 2 s when it is. The verifier
-memoizes per entry on disk, keyed on the entry's bytes and the validator
-closure, and the CLI points that memo at one per-user directory,
+memoizes per entry on disk, keyed on the entry's bytes and the verifier files
+a structural verdict is computed from (`STRUCTURAL_CLOSURE` in
+`verify/qldpc_verify.py`), and the CLI points that memo at one per-user directory,
 `$XDG_CACHE_HOME/qldpc/boardcache` or `~/.cache/qldpc/boardcache`, shared by
 every checkout and worktree on the machine, so only the first run on a
-machine is cold (issue #7381); a change to the validator closure makes it
+machine is cold (issue #7381); a change to one of those files makes it
 cold once more. The kit's own board readers, `prescreen.board_index` and the
 gate behind `research/kit/coordination.py gate`, apply the same default
 (`research/kit/board_memo.py`, issue #7740). `QLDPC_BOARD_CACHE=<dir>`

@@ -455,7 +455,7 @@ imported from `verify/` (`_stabilizer_block_count`, `css_fingerprint`,
 the gate decides and nothing the gate would not.
 
 **Reading the board from a script.** The board's structural pass is memoized per
-entry on disk, keyed by the entry's bytes and the validator closure, in the
+entry on disk, keyed by the entry's bytes and the structural verifier's files, in the
 directory `QLDPC_BOARD_CACHE` names; the CLI, `prescreen.board_index`, the gate,
 and (since issue #7918) `cli/qldpc.py`'s `_load_board_entries` all default to the
 per-user directory `~/.cache/qldpc/boardcache` through

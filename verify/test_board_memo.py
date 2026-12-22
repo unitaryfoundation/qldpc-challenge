@@ -11,12 +11,16 @@ not just the board, one changed entry re-verifies one entry rather than the
 board, and CI reads no memo except one the job itself named.
 """
 
+import ast
 import json
 import os
 import shutil
+import subprocess
+import sys
 
 import pytest
 import qldpc_verify as Q
+import refutation_cache as RC
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURE = os.path.join(_HERE, "fixtures", "72-6-6.json")
@@ -312,7 +316,7 @@ def test_an_entry_without_partners_is_keyed_on_its_own_bytes(board, memo):
     import hashlib
 
     h = hashlib.sha256()
-    h.update(Q.validator_closure_digest().encode("utf-8") + b"\0" + data)
+    h.update(Q.validator_closure_digest(only=Q.STRUCTURAL_CLOSURE).encode("utf-8") + b"\0" + data)
     key = h.hexdigest()
     assert Q._memo_path(str(memo), data) == os.path.join(str(memo), key[:2], key[2:] + ".json")
 
@@ -335,3 +339,143 @@ def test_a_version_one_memo_is_a_miss(board, memo, monkeypatch):
     calls = count_passes(monkeypatch)
     fresh(board)
     assert len(calls) == 1
+
+
+# The key covers the pins a structural verdict is computed from, not the whole
+# manifest: a re-pin of the site or a workflow used to discard the report of
+# every entry. What makes that safe is that STRUCTURAL_CLOSURE is exact, so the
+# list is held to the imports and to the files a pass opens.
+
+_ROOT = os.path.dirname(_HERE)
+# read by uv and not by the verifier: they fix the versions of what it imports
+_ENVIRONMENT = {"pyproject.toml", "uv.lock"}
+
+
+def _repin(monkeypatch, tmp_path, change):
+    """Point the digests at the committed manifest with ``change`` applied to its file map."""
+    with open(os.path.join(_HERE, "validator_manifest.json"), encoding="utf-8") as f:
+        manifest = json.load(f)
+    change(manifest["files"])
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(manifest))
+    real = Q.validator_closure_digest
+    monkeypatch.setattr(Q, "validator_closure_digest", lambda manifest_path=None, **k: real(str(path), **k))
+    return str(path)
+
+
+def test_a_repin_outside_the_structural_closure_keeps_the_memo(board, memo, monkeypatch, tmp_path):
+    want = shape(fresh(board))
+    before = Q.validator_closure_digest()
+
+    def change(files):
+        others = set(files) - set(Q.STRUCTURAL_CLOSURE)
+        assert {"site/build.py", ".github/workflows/verify.yml", "verify/gate_changed.py"} <= others
+        files.update(dict.fromkeys(others, "re-pinned"))
+        files["verify/a_new_file.py"] = "pinned"
+
+    path = _repin(monkeypatch, tmp_path, change)
+    calls = count_passes(monkeypatch)
+    assert shape(fresh(board)) == want and calls == []
+    # the digest a verdict of the gate is filed under still moves, in both of its copies
+    assert Q.validator_closure_digest() != before
+    assert Q.validator_closure_digest() == RC.closure_digest(path)
+
+
+@pytest.mark.parametrize("name", Q.STRUCTURAL_CLOSURE)
+@pytest.mark.parametrize("how", ["changed", "dropped"])
+def test_a_repin_of_a_structural_file_retires_every_entry(board, memo, monkeypatch, tmp_path, name, how):
+    fresh(board)
+
+    def change(files):
+        assert files.pop(name), f"{name} is not pinned"
+        if how == "changed":
+            files[name] = "re-pinned"
+
+    _repin(monkeypatch, tmp_path, change)
+    calls = count_passes(monkeypatch)
+    fresh(board)
+    assert len(calls) == 2
+
+
+def _imports(tree):
+    """Yield (node, module name) for every import anywhere under a syntax tree."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            yield from ((node, a.name.split(".")[0]) for a in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            yield node, (node.module or "").split(".")[0]
+
+
+def test_the_structural_closure_is_every_module_the_verifier_imports():
+    """Follow the imports, those inside functions too, from qldpc_verify.py.
+
+    The one exception is heuristic_distance, which verify() imports to refute
+    a distance. The memo holds refute=False reports only, so every import of
+    it must sit under an ``if`` that tests ``refute``.
+    """
+    reached, todo = set(), ["qldpc_verify"]
+    while todo:
+        name = todo.pop()
+        path = os.path.join(_HERE, f"{name}.py")
+        if f"verify/{name}.py" in reached or not os.path.exists(path):
+            continue
+        reached.add(f"verify/{name}.py")
+        with open(path, encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+        guarded = {
+            id(node)
+            for test in ast.walk(tree)
+            if isinstance(test, ast.If)
+            and any(isinstance(n, ast.Name) and n.id == "refute" for n in ast.walk(test.test))
+            for branch in test.body
+            for node, module in _imports(branch)
+            if module == "heuristic_distance"
+        }
+        todo += [module for node, module in _imports(tree) if id(node) not in guarded]
+        # an import by name or a child process would escape this walk
+        named = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} | {m for _, m in _imports(tree)}
+        assert not named & {"__import__", "importlib", "runpy", "subprocess", "exec", "eval"}, name
+    assert reached == {f for f in Q.STRUCTURAL_CLOSURE if f.endswith(".py")}
+
+
+_TRACE = """
+import json, os, sys
+root, docs = sys.argv[1], sys.argv[2:]
+seen = set()
+sys.addaudithook(lambda event, a: event == "open" and isinstance(a[0], str) and seen.add(os.path.realpath(a[0])))
+sys.path.insert(0, os.path.join(root, "verify"))
+import qldpc_verify as Q
+for path in docs:
+    with open(path, "rb") as f:
+        data = f.read()
+    entry = Q._board_entry(path, data)
+    assert entry["report"] is not None, (path, entry["load_error"])
+venv = os.path.realpath(sys.prefix) + os.sep
+print(json.dumps([os.path.relpath(p, root) for p in seen if p.startswith(root + os.sep) and not p.startswith(venv)]))
+"""
+
+
+def test_the_structural_closure_is_every_file_a_pass_opens(tmp_path):
+    """Verify one entry of each kind in a new process and list the repository files it opened."""
+    root = os.path.realpath(_ROOT)
+    docs = [os.path.join(root, "verify", "fixtures", f"{s}.json") for s in ("72-6-6", "5-1-3", "17-1-7")]
+    # the first board entry that has each optional block, whichever it is
+    blocks = {b'"benchmark"', b'"architecture"', b'"transversal_gates"', b'"clifford_relabel_of"', b'"circuit"'}
+    for name in sorted(os.listdir(os.path.join(root, "codes"))):
+        path = os.path.join(root, "codes", name)
+        if not blocks or not name.endswith(".json"):
+            continue
+        with open(path, "rb") as f:
+            data = f.read()
+        found = {b for b in blocks if b in data}
+        if found:
+            blocks -= found
+            docs.append(path)
+    # an empty bytecode cache makes the import system open the sources
+    env = dict(os.environ, PYTHONPYCACHEPREFIX=str(tmp_path / "pyc"))
+    cmd = [sys.executable, "-c", _TRACE, root, *docs]
+    run = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=300, check=False)
+    assert run.returncode == 0, run.stderr[-2000:]
+    given = {os.path.relpath(p, root) for p in docs}
+    opened = {p for p in json.loads(run.stdout) if not p.startswith("codes" + os.sep)} - given
+    assert opened | _ENVIRONMENT == set(Q.STRUCTURAL_CLOSURE)

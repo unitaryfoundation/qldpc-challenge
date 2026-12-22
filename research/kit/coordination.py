@@ -950,7 +950,8 @@ def verifier_pin():
 
     A digest of ``verify/validator_manifest.json``'s file map, the reviewed
     list of every file the gate's behaviour depends on, so it moves whenever
-    the closure is re-pinned. The board memo keys on the same number.
+    the closure is re-pinned. The board memo keys on fewer pins, those of
+    ``qldpc_verify.STRUCTURAL_CLOSURE``.
     """
     vdir = os.path.join(_ROOT, "verify")
     if vdir not in sys.path:
