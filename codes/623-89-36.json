@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[623,89,47]]",
+ "name": "[[623,89,36]]",
  "code_type": "stabilizer",
  "n": 623,
  "k": 89,
@@ -2145,22 +2145,22 @@
   ]
  },
  "distance": {
-  "d": 47,
+  "d": 36,
   "P": {
-   "value": 47,
+   "value": 36,
    "confidence": "upper_bound",
    "witness": {
-    "X": [12, 25, 36, 42, 63, 66, 70, 73, 101, 129, 132, 136, 139, 160, 166, 177, 194, 214, 218, 231, 266, 327, 340, 344, 556, 563, 590, 611, 614],
-    "Z": [11, 12, 22, 32, 35, 66, 70, 112, 115, 125, 135, 136, 153, 166, 214, 224, 231, 248, 262, 279, 330, 344, 542, 556, 573, 580, 607]
+    "X": [13, 26, 39, 41, 56, 83, 85, 86, 98, 113, 124, 126, 128, 169, 234, 263, 291, 321, 357, 369, 410, 442, 471, 480, 482, 528],
+    "Z": [41, 81, 98, 169, 204, 247, 249, 275, 276, 321, 369, 384, 410, 449, 499, 509]
    },
    "witness_provenance": {
     "found_by": [
-     "@22valeriy"
+     "@MicheldeMessieres"
     ],
     "date": "2026-12-21",
-    "found_at_samples": 89,
-    "survived_samples": 1000000,
-    "tool": "twisted orbit; prior gf2_fast on identical matrix with bound 48"
+    "found_at_samples": 18609590,
+    "tool": "sisyphus-qec 0.2.1 (2n symplectic encoding) + twisted-shift images (s = 76)",
+    "seeds": [101]
    }
   }
  },
