@@ -1,7 +1,7 @@
 """The verify workflow must trigger for every directory run_tests.py collects.
 
 `run_tests.py` decides what the suite is; `.github/workflows/verify.yml`'s
-`pull_request.paths` decides which PRs run it at all. The two lists live in
+`GATED_PATHS` decides which PRs run it at all. The two lists live in
 different files and are maintained by hand, and every time they have drifted the
 failure was silent: the tests existed, CI just never ran them for the PR that
 added them, so they merged and ran for the first time on somebody else's diff
@@ -15,6 +15,7 @@ the next divergence fails here instead of merging.
 import glob
 import os
 import re
+import subprocess
 import sys
 import types
 
@@ -61,28 +62,11 @@ def pytest_directories(cmd):
 
 
 def pull_request_paths():
-    """Return the `pull_request.paths` entries of the verify workflow, quotes stripped.
-
-    Read by indentation rather than by a YAML parser (the repo has no yaml
-    dependency), so a restructure of that block fails here with a message naming
-    the line rather than silently returning the wrong list.
-    """
+    """Return the verify workflow's GATED_PATHS: what a pull request must change for its jobs to run."""
     with open(_WORKFLOW, encoding="utf-8") as f:
-        lines = f.read().splitlines()
-    on = _line_index(lines, 0, 0, "on:")
-    pull_request = _line_index(lines, on + 1, 2, "pull_request:")
-    paths = _line_index(lines, pull_request + 1, 4, "paths:")
-    entries = []
-    for line in lines[paths + 1 :]:
-        if not line.strip():
-            continue
-        if len(line) - len(line.lstrip()) <= 4:  # the block ended
-            break
-        match = re.match(r"\s*-\s*(.+?)\s*$", line)
-        if match:
-            entries.append(match.group(1).strip("\"'"))
-    assert entries, f"no path entries found under pull_request.paths in {_WORKFLOW}"
-    return entries
+        match = re.search(r"^  GATED_PATHS: (.+)$", f.read(), re.M)
+    assert match, f"no GATED_PATHS line found in {_WORKFLOW}"
+    return match.group(1).split()
 
 
 def _line_index(lines, start, indent, header):
@@ -93,27 +77,16 @@ def _line_index(lines, start, indent, header):
     raise AssertionError(f"{_WORKFLOW}: no {target!r} line found; update this test")
 
 
-def covers(patterns, path):
-    """Report whether a change at path triggers the workflow.
-
-    True when some positive pattern matches it and no negation takes it back out.
-    """
-
-    def matches(pattern):
-        return pattern in ("**", path) or pattern.startswith(path + "/")
-
-    positive = [p for p in patterns if not p.startswith("!")]
-    negative = [p[1:] for p in patterns if p.startswith("!")]
-    if not any(matches(p) for p in positive):
-        return False
-    return not any(matches(p) for p in negative)
+def covers(gated, path):
+    """Report whether a change at path makes the workflow's jobs run."""
+    return any(path == entry or path.startswith(entry + "/") for entry in gated)
 
 
 def test_workflow_triggers_for_every_collected_directory(runner_cmd):
     patterns = pull_request_paths()
     uncovered = [d for d in pytest_directories(runner_cmd) if not covers(patterns, d)]
     assert not uncovered, (
-        f"run_tests.py collects {uncovered}, but no pull_request.paths entry matches "
+        f"run_tests.py collects {uncovered}, but no GATED_PATHS entry matches "
         f"them: a PR touching only those files runs ruff and prose and merges without "
         f"the suite. Add the entries to .github/workflows/verify.yml (and re-pin "
         f"verify/validator_manifest.json, which hashes that workflow)."
@@ -179,7 +152,6 @@ def test_weekly_proof_replay_fails_on_incomplete_shards():
     assert "verify/replay_proofs.py --sample 12" in workflow, "keep the bounded rotating pull-request proof sample"
 
 
-
 def test_collected_directories_exist(runner_cmd):
     for directory in pytest_directories(runner_cmd):
         assert os.path.isdir(os.path.join(_ROOT, directory)), (
@@ -187,10 +159,7 @@ def test_collected_directories_exist(runner_cmd):
         )
 
 
-_SCHEDULE_GUARD = (
-    "github.event_name != 'schedule' || "
-    "github.repository == 'unitaryfoundation/qldpc-challenge'"
-)
+_SCHEDULE_GUARD = "github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'"
 
 
 def test_every_scheduled_workflow_job_is_guarded_to_the_canonical_repo():
@@ -223,3 +192,78 @@ def test_every_scheduled_workflow_job_is_guarded_to_the_canonical_repo():
                 "guarded to unitaryfoundation/qldpc-challenge for schedule runs"
             )
     assert checked > 0
+
+
+def _detect(tmp_path, change, base="origin/main"):
+    """Run the `detect` job's script on a small repository in which a pull request changed `change`."""
+    with open(_WORKFLOW, encoding="utf-8") as f:
+        workflow = f.read()
+    step = workflow.split("        id: decide\n", 1)[1].split("        run: |\n", 1)[1]
+    script = []
+    for line in step.split("\n"):
+        if line.strip() and not line.startswith(" " * 10):
+            break
+        script.append(line[10:])
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(re.findall(r"^  (GATED_PATHS|DATA_SURFACE|CLOSURE): (.+)$", workflow, re.M))
+    env.update(
+        EVENT="pull_request",
+        BASE=base,
+        GITHUB_OUTPUT=str(tmp_path / "out"),
+        GITHUB_STEP_SUMMARY=str(tmp_path / "summary"),
+    )
+    repo = tmp_path / "repo"
+    repo.mkdir(parents=True)
+
+    def git(*args):
+        subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args],
+            cwd=repo,
+            env=env,
+            check=True,
+            capture_output=True,
+        )
+
+    git("init", "-q")
+    (repo / "seed").write_text("x")
+    git("add", ".")
+    git("commit", "-qm", "base")
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
+    for name in change:
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text("y")
+    git("add", ".")
+    git("commit", "-qm", "change")
+    subprocess.run(
+        ["bash", "--noprofile", "--norc", "-e", "-c", "\n".join(script)],
+        cwd=repo,
+        env=env,
+        check=True,
+        capture_output=True,
+    )
+    return dict(line.split("=", 1) for line in (tmp_path / "out").read_text().split())
+
+
+def test_the_workflow_starts_on_every_pull_request():
+    # A required check never reports when its workflow is filtered out by path.
+    with open(_WORKFLOW, encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    at = _line_index(lines, _line_index(lines, 0, 0, "on:"), 2, "pull_request:")
+    assert lines[at + 1] == "  push:"
+
+
+@pytest.mark.parametrize("change", [["README.md"], ["verify/README.md", "docs/x.png"], ["notes/a.md"]])
+def test_a_pull_request_the_jobs_do_not_read_skips_them(tmp_path, change):
+    got = _detect(tmp_path, change)
+    assert (got["gated"], got["closure_changed"], got["ris_changed"]) == ("false", "false", "false")
+
+
+@pytest.mark.parametrize(
+    "path", ["codes/a.json", "cli/x.py", "certs/a.json", "uv.lock", ".github/workflows/verify.yml"]
+)
+def test_a_gated_change_runs_them_even_beside_markdown(tmp_path, path):
+    assert _detect(tmp_path, [path, "README.md"])["gated"] == "true"
+
+
+def test_a_diff_that_cannot_be_computed_runs_them(tmp_path):
+    assert _detect(tmp_path, ["README.md"], base="origin/missing")["gated"] == "true"
