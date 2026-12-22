@@ -43,6 +43,7 @@ _BATCH_SUBMIT_KEYS = (
     "code_path",
     "note_path",
     "note_reconciled",
+    "slug_reconciled",
     "note_stub",
     "circuits_dir",
     "body_file",

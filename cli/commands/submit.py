@@ -353,6 +353,35 @@ def reconcile_note_distance(text, n, k, d):
     }
 
 
+_SLUG_PREFIX = re.compile(r"^(\d+)-(\d+)-(\d+)((?:-[0-9A-Za-z]+)*)$")
+
+
+def reconcile_slug(slug, n, k, d):
+    """Rewrite ``slug``'s ``n-k-d`` prefix to the measured ``d`` when ``(n, k)`` matches (issue #7108).
+
+    A driver that computes ``--slug`` from a shallow screen before the gate or
+    the accelerator lowers ``distance.d`` asks the run to write a board file
+    named for one distance and holding another, which
+    ``verify/check_codes_format.py::slug_problem`` refuses. This sets the
+    prefix to the measured ``d`` and keeps any collision suffix
+    (``252-84-16-b`` -> ``252-84-15-b``), exactly as ``custom_pr_title``
+    rewrites the title and ``reconcile_note_distance`` the note's header. A
+    slug whose ``n`` or ``k`` disagrees names a different code and is left
+    alone.
+
+    Returns ``(new_slug, change)`` where ``change`` is ``None`` when nothing
+    was rewritten, else ``{"old", "new"}``.
+    """
+    m = _SLUG_PREFIX.match(str(slug))
+    if m is None:
+        return slug, None
+    fn, fk, fd = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if (fn, fk) != (int(n), int(k)) or fd == int(d):
+        return slug, None
+    new_slug = f"{n}-{k}-{d}{m.group(4)}"
+    return new_slug, {"old": slug, "new": new_slug}
+
+
 def pr_body(doc, report, args, out, note_out=None):
     n, k, d = doc["n"], doc["k"], doc["distance"]["d"]
     comp = report.get("computed", {})
@@ -1409,7 +1438,21 @@ def cmd_submit(args):
     n, k, d = doc["n"], doc["k"], doc["distance"]["d"]
     print(f"  OK  verified. score kd^2/n = {round(k * d * d / n, 3)}")
 
-    slug = getattr(args, "slug", "") or f"{n}-{k}-{d}"
+    given_slug = getattr(args, "slug", "") or ""
+    slug = given_slug or f"{n}-{k}-{d}"
+    if given_slug:
+        # A driver can compute --slug from a distance a later pass tightened
+        # (issue #7108): the entry, its note, its certificate and the branch are
+        # named after what the run actually files, so reconcile it to the measured d.
+        slug, slug_change = reconcile_slug(slug, n, k, d)
+        if slug_change is not None:
+            args.slug = slug
+            res["slug_reconciled"] = slug_change
+            print(
+                f"  slug: reconciled {slug_change['old']} to the measured d={d} "
+                f"({slug_change['new']}); the entry, its note, its certificate and the "
+                f"PR branch are named after it"
+            )
     res.update(
         slug=slug,
         n=n,
