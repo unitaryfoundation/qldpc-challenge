@@ -9,7 +9,7 @@
   "sizes_passed": 142,
   "sizes_tried": 146
  },
- "date": "2026-12-20",
+ "date": "2026-12-22",
  "entries": {
   "100-50-3": {
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
@@ -10414,7 +10414,7 @@
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
   },
-  "312-2-40": {
+  "312-2-34": {
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
   },
@@ -14752,7 +14752,7 @@
    "status": "no_recipe"
   }
  },
- "head": "90805ca62b5bab0713d1f44e5ed3575254e08632",
+ "head": "a1c5464d4fc8abf9cb7a7a7bb7ce4918659b3b4d",
  "issue": 4031,
  "lifts": {
   "bb.build_bb": "l +- 1, m +- 1, and each side halved or doubled, same monomials (reduced modulo the new torus)",
