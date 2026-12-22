@@ -1,11 +1,14 @@
 """research/kit/erasure.py: the exact erasure test, the enumerator, the sampled rate, and the witness check (#5808)."""
 
+import itertools
 import json
 import math
 import os
 import sys
+from collections import Counter
 
 import numpy as np
+import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if os.path.join(HERE, "kit") not in sys.path:
@@ -29,8 +32,6 @@ def entry(slug):
 def test_steane_erasures_below_the_distance_are_correctable_and_the_lines_are_not():
     assert E.css_erasure_correctable(STEANE, STEANE, [0, 1])["ok"]
     assert E.css_erasure_correctable(STEANE, STEANE, [])["ok"]
-    import itertools
-
     triples = list(itertools.combinations(range(7), 3))
     lost = [t for t in triples if not E.css_erasure_correctable(STEANE, STEANE, t)["ok"]]
     assert (
@@ -39,6 +40,58 @@ def test_steane_erasures_below_the_distance_are_correctable_and_the_lines_are_no
     for t in lost:  # a line carries both an X and a Z logical in the self-dual Steane code
         assert E.css_erasure_correctable(STEANE, STEANE, t) == {"X": False, "Z": False, "ok": False}
     assert E.erasure_enumerator("CSS", STEANE, STEANE, 4) == {1: 0, 2: 0, 3: 7, 4: 28}
+
+
+# Cross-Vandeth [[8,1,3]] representatives, qubit 0 on the left (issue #12684).
+# Qiskit-QEC 0dff1fd32da4, codes_n_8_k_1.json. Counts independently checked by
+# Pauli enumeration: github.com/Lucas-Fonzo/conditional-erasure-profiles
+EIGHT_QUBIT_CODES = {
+    810: "XIIIIIZZ XIIXZIII IXXIZIZI IZZIIXIZ ZZIZIIXI YIIYIZIX ZIYIXIIY",
+    925: "XIIIIIZZ IXIIIZZI XIXXIZII IIZYYIZI IZIZXXII ZIYIXIIY IZXIIIXX",
+    926: "IXIIIZZI IIXIZZII IIIXZIZZ IZZIIXIZ ZIIIXXXI ZIXZIIIX XIZZXIZI",
+}
+
+
+def eight_qubit_checks(index):
+    rows = EIGHT_QUBIT_CODES[index].split()
+    x = np.array([[p in "XY" for p in row] for row in rows], dtype=np.int8)
+    z = np.array([[p in "ZY" for p in row] for row in rows], dtype=np.int8)
+    return x, z
+
+
+@pytest.mark.parametrize(
+    "index, expected",
+    [
+        (810, {9: 2, 10: 4, 11: 1, 12: 6, 13: 5, 14: 8, 15: 2}),
+        (925, {8: 2, 10: 3, 11: 2, 12: 3, 13: 10, 14: 6, 15: 2}),
+        (926, {8: 2, 10: 3, 11: 2, 12: 2, 13: 12, 14: 5, 15: 2}),
+    ],
+)
+def test_equal_erasure_counts_can_hide_different_pair_risks(index, expected):
+    x, z = eight_qubit_checks(index)
+    assert E.erasure_enumerator("stabilizer", x, z, 8) == {1: 0, 2: 0, 3: 10, 4: 58, 5: 56, 6: 28, 7: 8, 8: 1}
+
+    def failures(initial):
+        # Two more erasures among survivors, without recovery in between.
+        survivors = [q for q in range(8) if q not in initial]
+        return sum(
+            not E.stabilizer_erasure_correctable(x, z, initial + pair) for pair in itertools.combinations(survivors, 2)
+        )
+
+    assert sorted(failures((q,)) for q in range(8)) == [1, 2, 2, 4, 4, 5, 5, 7]
+    # Each of 28 starting pairs leaves 15 possible continuations. Count how
+    # many starting pairs have each number of uncorrectable continuations.
+    assert Counter(failures(pair) for pair in itertools.combinations(range(8), 2)) == expected
+
+
+def test_seven_pairs_remain_correctable_after_erasing_1_and_5_in_class_926():
+    x, z = eight_qubit_checks(926)
+    safe = {
+        pair
+        for pair in itertools.combinations([0, 2, 3, 4, 6, 7], 2)
+        if E.stabilizer_erasure_correctable(x, z, (1, 5) + pair)
+    }
+    assert safe == {(0, 6), (2, 3), (2, 4), (2, 6), (2, 7), (3, 6), (6, 7)}
 
 
 def test_the_monte_carlo_rate_agrees_with_the_exact_failure_polynomial():
