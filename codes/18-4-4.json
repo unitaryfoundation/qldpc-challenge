@@ -87,23 +87,23 @@
    "X": {
     "value": 4,
     "confidence": "upper_bound",
-    "witness": [2454, 2458, 3014, 3082]
+    "witness": [168, 200, 283, 377]
    },
    "Z": {
     "value": 4,
     "confidence": "upper_bound",
-    "witness": [1411, 1412, 2279, 2287]
+    "witness": [1187, 1188, 1252, 1900]
    }
   },
   "rounds": 4,
   "stim_version": "1.16.0",
-  "notes": "Johnson-coil flagged interleaved two-block extraction (max_flags=1 per check, 7 data CX slots per round), generated with the research/circuit_autogen.py builder from a commuting-permutation decomposition slot assignment screened on the detector error model (RIS at 2 rounds, then search at twice the gate budget with readout-fallback witnesses at 4 rounds); witnesses validated in GF(2) by verify/circuit_verify.py. Shallower replacement of the previous schedule at unchanged d_circ (17 -> 13 layers/round, 90 -> 54 qubits), following the certified-order search idea of arXiv:2612.17296v1. The previous schedule's measured-rate (ler) points are dropped with it, as they measure the replaced circuits",
+  "notes": "Local-ASC depth-7 schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T), d_circ checked exactly (dist_m4ri). Per round: one layer of RX on X-check ancillas and R on Z-check ancillas, the 7 CX layers, then one layer of MX on X-check ancillas and M on Z-check ancillas; 9 layers per round, 36 qubits. Exact d_circ by dist_m4ri (connected-cluster lower bound = random-window upper bound) on both memories.",
   "contributed_by": {
    "by": [
-    "@MathysRennela"
+    "@0hsuanyin"
    ],
-   "date": "2026-12-11",
-   "method": "random edge-coloring schedule search with RIS screening and exact/double-budget DEM search (research/circuit_autogen.py builder, verify/circuit_tools.py canonical noise), verified by verify/circuit_verify.py before writing"
+   "date": "2026-12-22",
+   "method": "Local-ASC depth-7 schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T), d_circ checked exactly (dist_m4ri)"
   }
  },
  "transversal_gates": {
