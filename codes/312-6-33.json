@@ -321,40 +321,38 @@
  "distance": {
   "X": {
    "confidence": "upper_bound",
-   "value": 37,
-   "witness": [2, 3, 5, 18, 23, 26, 40, 46, 64, 75, 90, 108, 121, 130, 155, 161, 166, 168, 172, 178, 179, 185, 187, 195, 212, 214, 219, 221, 228, 231, 237, 247, 249, 264, 270, 306, 308],
+   "value": 33,
+   "witness": [15, 33, 66, 80, 95, 110, 116, 128, 129, 150, 152, 154, 155, 160, 167, 168, 177, 198, 203, 218, 219, 223, 236, 241, 262, 263, 273, 275, 276, 278, 281, 293, 308],
    "witness_provenance": {
     "found_by": [
-     "@Ming-yuan-Liang"
+     "@FarLab"
     ],
     "date": "2026-12-17",
-    "found_at_samples": 2000000,
-    "survived_samples": 2000000,
-    "tool": "research/kit/coordination.py deep ladder (gf2_fast RIS)",
-    "seeds": [3000812]
+    "found_at_samples": 716731302,
+    "tool": "verify/ris_gpu.py, pair depth 16, NVIDIA L40",
+    "seeds": [1215422323]
    }
   },
   "Z": {
    "confidence": "upper_bound",
-   "value": 36,
-   "witness": [9, 15, 16, 22, 29, 36, 50, 56, 57, 63, 67, 90, 102, 105, 112, 143, 158, 177, 192, 196, 200, 213, 253, 256, 265, 271, 276, 278, 279, 284, 289, 294, 295, 301, 307, 310],
+   "value": 34,
+   "witness": [10, 12, 24, 48, 49, 58, 70, 77, 90, 94, 98, 103, 112, 116, 124, 126, 131, 146, 156, 170, 172, 196, 200, 202, 215, 217, 219, 235, 238, 254, 273, 283, 305, 307],
    "witness_provenance": {
     "found_by": [
-     "@Ming-yuan-Liang"
+     "@FarLab"
     ],
     "date": "2026-12-17",
-    "found_at_samples": 3023160,
-    "survived_samples": 3023160,
-    "tool": "sisyphus-qec 0.2.1 side_distance, 2 workers, 300 s",
-    "seeds": [43102]
+    "found_at_samples": 717386071,
+    "tool": "verify/ris_gpu.py, pair depth 16, NVIDIA L40",
+    "seeds": [1215422324]
    }
   },
-  "d": 36
+  "d": 33
  },
  "family": "generalized-bicycle",
  "k": 6,
  "n": 312,
- "name": "[[312,6,36]] Kasai affine 2BGA Aff(F_13)",
+ "name": "[[312,6,33]] Kasai affine 2BGA Aff(F_13)",
  "provenance": {
   "authors": [
    "@Ming-yuan-Liang"
@@ -363,7 +361,7 @@
   "date": "2026-12-14",
   "harness": "ZCode agent session; gf2_fast deep-ladder re-measure + Sisyphus witness",
   "model": "Qwen 3.8 Max",
-  "notes": "Lane-A2 (q=13) of the 2026-12-13 portfolio; first screened at 400 RIS trials. Honest upper_bound claim at the lightest verified reading; certification pending server distance gate.",
+  "notes": "Lane-A2 (q=13) of the 2026-12-13 portfolio; first screened at 400 RIS trials. Honest upper_bound claim at the lightest verified reading; certification pending server distance gate. Distance revision 2026-12-17 (witnesses by @FarLab): X side 37 -> 33 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 716,731,302 trials on this side on an NVIDIA L40, seed 1215422323); Z side 36 -> 34 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 717,386,071 trials on this side on an NVIDIA L40, seed 1215422324).",
   "origin": "submission",
   "references": [],
   "search_budget": {
