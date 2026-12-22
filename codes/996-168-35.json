@@ -1,6 +1,6 @@
 {
  "schema_version": "0.3",
- "name": "[[996,168,38]] non-pair-doubled tau-self-dual 5x12 pair-partition CPM CSS code, P = 83",
+ "name": "[[996,168,35]] non-pair-doubled tau-self-dual 5x12 pair-partition CPM CSS code, P = 83",
  "code_type": "CSS",
  "n": 996,
  "k": 168,
@@ -841,33 +841,33 @@
   ]
  },
  "distance": {
-  "d": 38,
+  "d": 35,
   "X": {
-   "value": 38,
+   "value": 35,
    "confidence": "upper_bound",
-   "witness": [5, 38, 49, 77, 252, 324, 345, 376, 383, 398, 418, 455, 474, 477, 499, 501, 535, 543, 554, 568, 637, 648, 701, 712, 750, 770, 801, 808, 822, 823, 847, 848, 881, 886, 915, 936, 937, 995],
+   "witness": [6, 22, 27, 52, 122, 170, 210, 242, 264, 271, 296, 363, 404, 439, 441, 458, 471, 491, 541, 561, 697, 727, 752, 778, 788, 799, 829, 832, 865, 868, 869, 887, 898, 951, 985],
    "witness_provenance": {
     "found_by": [
      "@daanish-ashraf"
     ],
     "date": "2026-12-21",
-    "found_at_samples": 320805,
-    "survived_samples": 1672360,
-    "seeds": [410017]
+    "found_at_samples": 274170,
+    "survived_samples": 1776210,
+    "seeds": [20261221, 50971776]
    }
   },
   "Z": {
-   "value": 38,
+   "value": 35,
    "confidence": "upper_bound",
-   "witness": [89, 117, 128, 161, 174, 246, 353, 356, 375, 412, 432, 447, 454, 485, 514, 525, 594, 608, 619, 627, 661, 663, 671, 672, 686, 693, 724, 744, 782, 793, 831, 889, 890, 911, 940, 945, 978, 979],
+   "witness": [44, 114, 139, 144, 160, 202, 227, 234, 256, 288, 328, 339, 359, 372, 389, 391, 426, 467, 601, 621, 665, 695, 706, 716, 742, 767, 797, 841, 875, 928, 939, 957, 958, 961, 994],
    "witness_provenance": {
     "found_by": [
      "@daanish-ashraf"
     ],
     "date": "2026-12-21",
-    "found_at_samples": 320805,
-    "survived_samples": 1672360,
-    "seeds": [410017]
+    "found_at_samples": 274170,
+    "survived_samples": 1776210,
+    "seeds": [20261221, 50971776]
    }
   }
  },
@@ -879,7 +879,7 @@
   "novelty": "unknown",
   "date": "2026-12-21",
   "model": "Gemini 4",
-  "construction": "Non-pair-doubled tau-self-dual 5x12 pair-partition CPM CSS code at prime lift P = 83 (Z_83), n = 12P = 996, k = 2P + 2 = 168, max check weight w = 8, d <= 38. Base binary incidence matrix M_X in {0,1}^(5x12) has block-column supports [[0,1,2,3,4,5,9,11], [0,1,2,3,5,6,8,9], [0,1,2,4,6,7,8,10], [0,4,5,6,7,9,10,11], [3,5,6,7,8,9,10,11]], column degrees [4,3,3,3,3,4,4,3,3,4,3,3], and GF(2) rank 4 (block rows 0 + 2 + 4 = 0 mod 2, dropping rank_2(H_X) = rank_2(H_Z) from 415 to 414 at x = 1 and raising k from 166 to 168 at prime P = 83). Under tau(c) = c ^ 1, M_Z[j, c^1] = M_X[j, c] and S_Z[j, c^1] = (-S_X[j, c]) mod 83, so pi(83*c + u) = 83*(c^1) + (-u mod 83) maps H_X rows bijectively onto H_Z rows (d_X = d_Z). Minimum 6-column permanent sum SV = 60, 7 forced block hexagons per side. Exponents ('-' = empty cell): S_X = [[26, 13, 13, 79, 4, 0, -, -, -, 51, -, 45], [2, 44, 19, 20, -, 29, 26, -, 19, 1, -, -], [8, 52, 32, -, 28, -, 61, 31, 53, -, 33, -], [33, -, -, -, 49, 42, 54, 51, -, 59, 4, 37], [-, -, -, 74, -, 16, 75, 11, 36, 74, 58, 39]], S_Z = [[70, 57, 4, 70, 0, 79, -, -, 32, -, 38, -], [39, 81, 63, 64, 54, -, -, 57, 82, 64, -, -], [31, 75, -, 51, -, 55, 52, 22, -, 30, -, 50], [-, 50, -, -, 41, 34, 32, 29, 24, -, 46, 79], [-, -, 9, -, 67, -, 72, 8, 9, 47, 44, 25]]."
+  "construction": "Non-pair-doubled tau-self-dual 5x12 pair-partition CPM CSS code at prime lift P = 83 (Z_83), n = 12P = 996, k = 2P + 2 = 168, max check weight w = 8, d <= 35. Base binary incidence matrix M_X in {0,1}^(5x12) has block-column supports [[0,1,2,3,4,5,9,11], [0,1,2,3,5,6,8,9], [0,1,2,4,6,7,8,10], [0,4,5,6,7,9,10,11], [3,5,6,7,8,9,10,11]], column degrees [4,3,3,3,3,4,4,3,3,4,3,3], and GF(2) rank 4 (block rows 0 + 2 + 4 = 0 mod 2, dropping rank_2(H_X) = rank_2(H_Z) from 415 to 414 at x = 1 and raising k from 166 to 168 at prime P = 83). Under tau(c) = c ^ 1, M_Z[j, c^1] = M_X[j, c] and S_Z[j, c^1] = (-S_X[j, c]) mod 83, so pi(83*c + u) = 83*(c^1) + (-u mod 83) maps H_X rows bijectively onto H_Z rows (d_X = d_Z). Minimum 6-column permanent sum SV = 60, 7 forced block hexagons per side. Exponents ('-' = empty cell): S_X = [[26, 13, 13, 79, 4, 0, -, -, -, 51, -, 45], [2, 44, 19, 20, -, 29, 26, -, 19, 1, -, -], [8, 52, 32, -, 28, -, 61, 31, 53, -, 33, -], [33, -, -, -, 49, 42, 54, 51, -, 59, 4, 37], [-, -, -, 74, -, 16, 75, 11, 36, 74, 58, 39]], S_Z = [[70, 57, 4, 70, 0, 79, -, -, 32, -, 38, -], [39, 81, 63, 64, 54, -, -, 57, 82, 64, -, -], [31, 75, -, 51, -, 55, 52, 22, -, 30, -, 50], [-, 50, -, -, 41, 34, 32, 29, 24, -, 46, 79], [-, -, 9, -, 67, -, 72, 8, 9, 47, 44, 25]]."
  },
  "family": "pair-partition-cpm"
 }
