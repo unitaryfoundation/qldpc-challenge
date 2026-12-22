@@ -1,0 +1,30 @@
+{
+ "d": 50,
+ "d_exact": false,
+ "d_lower": 3,
+ "name": "[[678,113,50]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 113",
+ "sides": {
+  "P": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    },
+    {
+     "W": 2,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 3,
+   "status": "UNSAT",
+   "value": 50
+  }
+ },
+ "solver": "linear algebra (exact weight-1 and weight-2 symplectic syndrome collision check)",
+ "verification": {
+  "checks_sha256": "85fb7ac07b1c2cacaf00f8e5e9d5449e9e3493f8e4361859c39f288e1584d44c",
+  "level": "solver",
+  "note": "Proved d >= 3 by exact linear algebra: no weight-1 or weight-2 Pauli operator commutes with all checks."
+ }
+}
