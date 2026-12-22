@@ -3,6 +3,7 @@
 Also the author and model formatting, and the hero and footer every page carries.
 """
 
+import hashlib
 import html
 import json
 import re
@@ -80,6 +81,55 @@ def json_data_script(element_id, value, **kwargs):
         raise ValueError(f"unsafe JSON data element id: {element_id!r}")
     payload = json_for_html(value, **kwargs)
     return f'<script id="{element_id}" type="application/json">{payload}</script>'
+
+
+# A leaderboard's data blocks grow with the board, and a reader who only looks
+# at the first screen needs none of them. A block above this many characters is
+# served as its own file under docs/data/ and fetched on first use; a smaller
+# one stays in the page (issue #9070).
+PAGE_DATA_INLINE_MAX = 16_000
+
+# The files the pages rendered so far refer to, {path below docs/: text}.
+# build() clears it, renders every page, and writes what the pages registered.
+page_data_files = {}
+
+
+def page_data_script(element_id, value, page):
+    """Return a JSON data element for ``pageData(element_id)``, inline or by reference.
+
+    ``page`` names the page ("index", "stabilizer") in the file name, so the two
+    boards never share a file. The name is stable and the content hash is a
+    query: a page cached from the previous deploy still finds the file, and a
+    new page never reads the old one.
+    """
+    if not _SAFE_DATA_SCRIPT_ID.fullmatch(element_id) or not _SAFE_SLUG.fullmatch(page):
+        raise ValueError(f"unsafe page data name: {page!r}, {element_id!r}")
+    text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    if len(text) <= PAGE_DATA_INLINE_MAX:
+        return json_data_script(element_id, value)
+    path = f"data/{page}-{element_id}.json"
+    page_data_files[path] = text
+    version = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+    return f'<script id="{element_id}" type="application/json" data-src="{path}?v={version}"></script>'
+
+
+# pageData(id): a promise for the value page_data_script wrote under that id,
+# whichever of the two forms it took. Fetched at most once per page; a failed
+# fetch is forgotten, so the next use tries again. Placed before the panels,
+# whose own scripts call it from their event handlers.
+PAGE_DATA_JS = """<script>
+window.pageData=(function(){var memo={};return function(id){
+ if(memo[id])return memo[id];
+ var el=document.getElementById(id);
+ memo[id]=new Promise(function(done){
+  if(!el)throw new Error('no data element '+id);
+  var src=el.dataset.src;
+  done(src?fetch(src).then(function(r){
+   if(!r.ok)throw new Error(src+': HTTP '+r.status);return r.json();})
+   :JSON.parse(el.textContent));});
+ memo[id].catch(function(){delete memo[id];});
+ return memo[id];};})();
+</script>"""
 
 
 def plausible_snippet(custom_properties=None):

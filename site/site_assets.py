@@ -963,6 +963,8 @@ text-decoration:none;line-height:0}}
 border:1px solid var(--ln);border-radius:8px;padding:10px;
 white-space:pre-wrap;word-break:break-word}}
 .notebody{{font-size:14px;line-height:1.55}}
+.logpager{{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0;font-size:14px;
+color:var(--mut)}}
 .notebody h3,.notebody h4,.notebody h5{{margin:14px 0 6px}}
 .notebody pre{{font-family:ui-monospace,monospace;font-size:12px;
 background:var(--soft);border:1px solid var(--ln);border-radius:8px;
@@ -1038,7 +1040,21 @@ font-variant-numeric:tabular-nums;white-space:nowrap}}
 @media(max-width:560px){{.latestlist .ldate{{margin-left:0}}}}
 """
 
-JS = """
+# The reader of the board's data file (site_board.board_rows_data): one record
+# per row, its data attributes and a function that joins its cells' HTML. It
+# touches no DOM, so site/test_lazy_board.py runs it under node.
+BOARD_ROWS_JS = """
+function boardRows(d){
+ const at=(c,i)=>c.p+(c.u?c.u[c.i[i]]:c.v[i])+c.s;
+ const names=Object.keys(d.attrs);
+ return Array.from({length:d.n},(_,i)=>{
+  const ds={};names.forEach(k=>{ds[k]=at(d.attrs[k],i);});
+  return {ds,cells:()=>d.cells.map(c=>at(c,i)).join('')};});}
+"""
+
+JS = (
+    BOARD_ROWS_JS
+    + """
 // Remember where the user was on the board when they open a code, so the
 // detail page's "back to the board" link (and the browser back button) return
 // to that spot rather than the top of the page.
@@ -1049,25 +1065,10 @@ document.addEventListener('click',e=>{
 (function(){const y=sessionStorage.getItem('boardY');
  if(y!==null){sessionStorage.removeItem('boardY');
   requestAnimationFrame(()=>window.scrollTo(0, parseInt(y,10)));}})();
-document.querySelectorAll('table.board').forEach(t=>{
- t.querySelectorAll('th[data-c]').forEach((th)=>{
-  let asc=true;
-  th.addEventListener('click',()=>{
-   const c=th.dataset.c;
-   const num=th.classList.contains('num')||th.hasAttribute('data-num');
-   const rows=[...t.querySelectorAll('tbody tr')];
-   rows.sort((a,b)=>{let x=a.dataset[c],y=b.dataset[c];
-    if(num){x=parseFloat(x);y=parseFloat(y);return asc?x-y:y-x;}
-    return asc?(''+x).localeCompare(y):(''+y).localeCompare(x);});
-   asc=!asc; const tb=t.querySelector('tbody'); rows.forEach(r=>tb.appendChild(r));
-  });
- });
-});
-document.querySelectorAll('tr[data-href]').forEach(r=>{
- r.addEventListener('click',e=>{
-  if(e.target.closest('a,button'))return;
-  location.href=r.dataset.href;});
-});
+// Delegated: the board draws its rows as they are needed.
+document.addEventListener('click',e=>{
+ const r=e.target.closest('tr[data-href]');
+ if(r&&!e.target.closest('a,button'))location.href=r.dataset.href;});
 // Cross-highlight a code's table row and its chart dot together. Global (not
 // scoped to one section) because the charts and the table now live in separate
 // parts of the page.
@@ -1086,12 +1087,16 @@ document.querySelectorAll('tr[data-href]').forEach(r=>{
   if(rr.top<br.top||rr.bottom>br.bottom)
    box.scrollTop+=(rr.top-br.top)-(box.clientHeight-rr.height)/2;
  };
- document.querySelectorAll('[data-code]').forEach(el=>{
-  const code=el.dataset.code;
-  const isPoint=el.tagName.toLowerCase()==='circle';
-  el.addEventListener('mouseenter',()=>{mark(code,true); if(isPoint)reveal(code);});
-  el.addEventListener('mouseleave',()=>mark(code,false));
- });
+ // One listener for the page: rows and chart points come and go.
+ let cur=null;
+ document.addEventListener('mouseover',e=>{
+  const el=e.target.closest('[data-code]'),code=el?el.dataset.code:null;
+  if(code===cur)return;
+  if(cur!==null)mark(cur,false);
+  cur=code;
+  if(code===null)return;
+  mark(code,true);
+  if(el.tagName.toLowerCase()==='circle')reveal(code);});
 })();
 // Delegated so it survives the record chart re-rendering its own circles.
 const tip=document.getElementById('tip');
@@ -1119,21 +1124,38 @@ document.addEventListener('click',e=>{
  const q=document.getElementById('boardsearch');
  if(!board||!q)return;
  const count=document.getElementById('boardcount');
- const rows=[...board.querySelectorAll('tbody tr')];
+ const tb=board.tBodies[0],box=board.closest('.boardscroll');
+ const PAGE=+board.dataset.page,TOTAL=+board.dataset.total;
  const asof=document.getElementById('asof');
  const clearasof=document.getElementById('clearasof');
- rows.forEach(r=>{const s=r.querySelector('td.star');
-  r._origRecord=r.dataset.record;
-  r._origClass=r.className;
-  r._origStar=s?s.innerHTML:'';
-  r._origStarTitle=s?s.title:'';});
  (function(){const p=new URLSearchParams(location.search).get('asof');
   if(p&&asof)asof.value=p;})();
+ // Every row of the board, in display order: {ds: its data attributes, cells:
+ // a function giving its HTML, rec: whether it is starred now}. A board of one
+ // page has them all in the table. A longer one has its first page there and
+ // the rest in a data file: rows stays null until something needs them.
+ let rows=null;
+ if(tb.rows.length===TOTAL)rows=[...tb.rows].map(tr=>{
+  const h=tr.innerHTML;return row({...tr.dataset},()=>h);});
+ function row(ds,cells){return {ds,cells,rec:ds.record==='1'};}
+ let waiting=[],queued=false;
+ function withRows(then){
+  if(rows){then();return;}
+  waiting.push(then);
+  if(waiting.length>1)return;
+  if(count)count.textContent='loading '+TOTAL+' codes\\u2026';
+  pageData('boardrows').then(d=>{
+   rows=boardRows(d).map(r=>row(r.ds,r.cells));
+   const run=waiting;waiting=[];run.forEach(f=>f());
+  }).catch(err=>{waiting=[];queued=false;console.error(err);
+   if(count)count.textContent='the full table did not load; try again';});}
+ // Reaching for a control is the first sign the data will be needed.
+ ['focusin','pointerdown'].forEach(ev=>document.getElementById('board')
+  .addEventListener(ev,()=>{if(!rows)pageData('boardrows').catch(()=>{});}));
  // Phones render the rows as cards in normal page flow (no bounded scroll
  // box), so the full list buried the leaderboard below it (issue #336): show
- // the first few and a "Show all" button. The cap lives inside apply(), not
- // CSS, because filtering toggles inline display and sorting re-appends rows;
- // a static nth-child cap would hide matches and survive reorders.
+ // the first few and a "Show all" button. The cap lives here, not in CSS,
+ // because it applies to the unfiltered list only.
  const showall=document.getElementById('showall');
  const cardsmq=matchMedia('(max-width:820px)');
  const CARDCAP=10;
@@ -1157,7 +1179,7 @@ document.addEventListener('click',e=>{
  const rtog=document.getElementById('routetoggle');
  // The filters as the page loaded them: defaultValue is the markup's value
  // attribute, so a browser restoring form state on reload does not move the
- // baseline. Used by the card cap in apply().
+ // baseline. Used by the card cap, and to tell whether the served rows fit.
  function atdefault(){
   const same=el=>!el||el.value===el.defaultValue;
   return !q.value.trim()&&same(wlo)&&same(whi)&&same(dlo)&&same(dhi)
@@ -1170,33 +1192,33 @@ document.addEventListener('click',e=>{
  function term(r,t){
   const m=t.match(cmp);
   if(m){const key=(m[1]==='f'||m[1]==='g')?'geo':(m[1]==='swaps'?'route':m[1]);
-   const x=parseFloat(r.dataset[key]),v=parseFloat(m[3]);
+   const x=parseFloat(r.ds[key]),v=parseFloat(m[3]);
    if((key==='geo'||key==='route'||key==='ler')&&x<0)return false;
    switch(m[2]){case'>=':return x>=v;case'<=':return x<=v;
     case'>':return x>v;case'<':return x<v;default:return x===v;}}
-  if(t==='record'||t==='frontier')return r.dataset.record==='1';
+  if(t==='record'||t==='frontier')return r.rec;
   // the (n, k, LER) frontier, separate from the record star
-  if(t==='ler-record')return r.dataset.lrec==='1';
+  if(t==='ler-record')return r.ds.lrec==='1';
   // the circuit tier's (n, k, d_circ, w) frontier (issue #7829), separate again
-  if(t==='circuit-record')return r.dataset.crec==='1';
+  if(t==='circuit-record')return r.ds.crec==='1';
   // Distance provenance. 'exact' keeps only entries whose distance is proved
   // by a committed certificate; 'upper-bound' keeps the rest, which are the
   // ones a refutation could still move.
-  if(t==='exact'||t==='certified')return r.dataset.tier==='exact';
+  if(t==='exact'||t==='certified')return r.ds.tier==='exact';
   // 'bounded': a proven lower bound below the witness (partial certificate)
-  if(t==='bounded'||t==='partial')return r.dataset.tier!=='exact'&&+r.dataset.dlb>=2;
-  if(t==='upper-bound'||t==='unproven')return r.dataset.tier!=='exact';
+  if(t==='bounded'||t==='partial')return r.ds.tier!=='exact'&&+r.ds.dlb>=2;
+  if(t==='upper-bound'||t==='unproven')return r.ds.tier!=='exact';
   // Circuit tier (issue #731). 'with-circuit' keeps the entries that ship
   // verified syndrome-extraction memory circuits (the gear chip); the plain
   // 'circuit' alias is what people type. Matched on the row's flag rather
   // than the search blob so 'no-circuit' cannot substring-match the rest.
-  if(t==='with-circuit'||t==='circuit')return r.dataset.circ==='1';
-  if(t==='no-circuit')return r.dataset.circ!=='1';
+  if(t==='with-circuit'||t==='circuit')return r.ds.circ==='1';
+  if(t==='no-circuit')return r.ds.circ!=='1';
   // cell:<locality>~<weight> keeps only the members of one primary-track cell,
   // honoring nesting via the row's precomputed data-cells list.
-  if(t.slice(0,5)==='cell:')return (' '+(r.dataset.cells||'')+' ').indexOf(' '+t.slice(5)+' ')>=0;
-  const hay=(r.dataset.name+' '+r.dataset.tracks+' '+r.dataset.auth+' '+(r.dataset.model||'')+' '+(r.dataset.date||'')).toLowerCase();
-  return hay.indexOf(t)>=0;
+  if(t.slice(0,5)==='cell:')return (' '+(r.ds.cells||'')+' ').indexOf(' '+t.slice(5)+' ')>=0;
+  if(r.hay===undefined)r.hay=(r.ds.name+' '+r.ds.tracks+' '+r.ds.auth+' '+(r.ds.model||'')+' '+(r.ds.date||'')).toLowerCase();
+  return r.hay.indexOf(t)>=0;
  }
  // dual-handle weight slider: bounds are the lower/upper of the two handles
  // (taken symmetrically so the handles may cross without sticking).
@@ -1224,43 +1246,102 @@ document.addEventListener('click',e=>{
   if(kfill){kfill.style.left=((b[0]-KMIN)/kspan*100)+'%';
    kfill.style.width=((b[1]-b[0])/kspan*100)+'%';}
   if(kval)kval.textContent=(b[0]===b[1])?(''+b[0]):(b[0]+'\\u2013'+b[1]);}
- function apply(){
-  const toks=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);
-  const wb=wbounds(),db=dbounds(),nb=nbounds(),kb=kbounds();
-  const litOn=lit&&lit.classList.contains('active');
-  let shown=0;
-  const ao=asof?asof.value:'';
-  rows.forEach(r=>{const w=+r.dataset.w,d=+r.dataset.d,nn=+r.dataset.n,kk=+r.dataset.k;
-   const ok=(w>=wb[0]&&w<=wb[1])&&(d>=db[0]&&d<=db[1])
-    &&(nn>=nb[0]&&nn<=nb[1])&&(kk>=kb[0]&&kk<=kb[1])
-    &&(!litOn||r.dataset.origin==='literature')&&toks.every(t=>term(r,t))
-    &&(!ao||!!r.dataset.date&&r.dataset.date<=ao);
-   r.style.display=ok?'':'none';if(ok)shown++;});
-  const cellTok=toks.find(t=>t.slice(0,18)==='cell:unrestricted~');
-  const anyRoute=rows.some(r=>r.style.display===''&&+r.dataset.route>=0);
-  board.classList.toggle('showroute',
-   (rtog&&rtog.classList.contains('active'))||(!!cellTok&&anyRoute));
-  // Collapse only the unfiltered mobile card list; any narrowing shows every
-  // match (some may sit past the cap). Unfiltered is every row shown, or the
-  // filters as the page loaded them: the weight slider starts at
-  // BOARD_DEFAULT_W (#2132), so the loaded view already hides rows and the
-  // every-row test alone never held at load, which put every card within
-  // the default weight on a phone (issue #3931). Walk current DOM order,
-  // not the static rows array, so a sorted board collapses to its first
-  // cards, not its original ones.
-  const capped=showall&&cardsmq.matches&&!allcards
-   &&(shown===rows.length||atdefault());
-  if(capped){let ci=0;board.querySelectorAll('tbody tr').forEach(r=>{
-   if(r.style.display===''&&++ci>CARDCAP)r.style.display='none';});}
+ let view=[],drawn=0,pristine=true;
+ // The table row of one entry. It carries the data attributes the server
+ // writes, so a drawn row and a served one are the same element.
+ function tr(r){
+  const el=document.createElement('tr');
+  if(r.rec)el.className='fr';
+  Object.assign(el.dataset,r.ds);
+  el.dataset.record=r.rec?'1':'0';
+  el.innerHTML=r.cells();
+  const s=starsFor&&el.querySelector('td.star');
+  if(s){s.innerHTML=r.rec?'&#9733;':'';
+   s.title=r.rec?'record: Pareto-best among codes dated on or before '+starsFor+', using their current parameters (board-relative, not a literature record)':'';}
+  return el;}
+ function draw(k){
+  const f=document.createDocumentFragment();
+  view.slice(drawn,drawn+k).forEach(r=>f.appendChild(tr(r)));
+  tb.appendChild(f);drawn=tb.rows.length;}
+ // Draw the next page of rows when the last one drawn comes within a screen or
+ // so of view, in the scrolling box or, for phone cards, in the page itself.
+ function more(){
+  if(iscapped()||drawn>=view.length&&!pristine)return;
+  // what is left below: in the box where it scrolls, else in the page
+  const left=box.scrollHeight>box.clientHeight+1?box.scrollHeight-box.scrollTop-box.clientHeight
+   :board.getBoundingClientRect().bottom-innerHeight;
+  if(left>600)return;
+  if(!pristine){draw(PAGE);return;}
+  if(tb.rows.length>=+board.dataset.shown)return;
+  // still the served rows: they are the head of this very view
+  withRows(()=>{if(!pristine)return;
+   const n=tb.rows.length;refilter();pristine=false;drawn=n;draw(PAGE);});}
+ box.addEventListener('scroll',more,{passive:true});
+ addEventListener('scroll',more,{passive:true});
+ // Collapse only the unfiltered mobile card list; any narrowing shows every
+ // match (some may sit past the cap). Unfiltered is every row shown, or the
+ // filters as the page loaded them: the weight slider starts at
+ // BOARD_DEFAULT_W (#2132), so the loaded view already hides rows and the
+ // every-row test alone never held at load, which put every card within
+ // the default weight on a phone (issue #3931).
+ let shown=+board.dataset.shown;
+ function iscapped(){
+  return !!showall&&cardsmq.matches&&!allcards&&(shown===TOTAL||atdefault());}
+ // Everything around the table that depends on what is shown.
+ function labels(){
+  const capped=iscapped(),ao=asof?asof.value:'';
   if(showall){showall.style.display=capped?'':'none';
    if(capped)showall.textContent='Show all '+shown+' codes';}
-  if(count)count.textContent=shown+(shown===rows.length?'':' of '+rows.length)+' codes'
+  if(count)count.textContent=shown+(shown===TOTAL?'':' of '+TOTAL)+' codes'
    +(ao?' (as of '+ao+')':'');
   var chip=document.getElementById('qchip');
   if(chip){var f=q.value.trim();
    chip.style.display=f?'':'none';
-   if(f)chip.innerHTML='filtered: '+f.replace(/</g,'&lt;')+' <b>&times; clear</b>';}
- }
+   if(f)chip.innerHTML='filtered: '+f.replace(/</g,'&lt;')+' <b>&times; clear</b>';}}
+ function refilter(){
+  const toks=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);
+  const wb=wbounds(),db=dbounds(),nb=nbounds(),kb=kbounds();
+  const litOn=lit&&lit.classList.contains('active');
+  const ao=asof?asof.value:'';
+  if(ao!==starsFor)starsAsOf(ao);
+  view=rows.filter(r=>{const w=+r.ds.w,d=+r.ds.d,nn=+r.ds.n,kk=+r.ds.k;
+   return (w>=wb[0]&&w<=wb[1])&&(d>=db[0]&&d<=db[1])
+    &&(nn>=nb[0]&&nn<=nb[1])&&(kk>=kb[0]&&kk<=kb[1])
+    &&(!litOn||r.ds.origin==='literature')&&toks.every(t=>term(r,t))
+    &&(!ao||!!r.ds.date&&r.ds.date<=ao);});
+  shown=view.length;
+  const cellTok=toks.find(t=>t.slice(0,18)==='cell:unrestricted~');
+  const anyRoute=view.some(r=>+r.ds.route>=0);
+  board.classList.toggle('showroute',
+   (rtog&&rtog.classList.contains('active'))||(!!cellTok&&anyRoute));
+  labels();}
+ // Show what the controls say. They are read when the rows are in, so whatever
+ // changed while the data loaded is part of the same redraw.
+ function apply(){
+  if(queued)return;
+  queued=true;
+  withRows(()=>{
+   queued=false;refilter();pristine=false;
+   tb.replaceChildren();drawn=0;box.scrollTop=0;
+   draw(iscapped()?CARDCAP:PAGE);});}
+ // The table as served, before any control moved: nothing to fetch, only the
+ // phone's card cap to apply to the rows that are here.
+ function served(){
+  const capped=iscapped();
+  [...tb.rows].forEach((r,i)=>{r.style.display=capped&&i>=CARDCAP?'none':'';});
+  labels();}
+ function refresh(){if(pristine)served();else apply();}
+ const collate=new Intl.Collator().compare;
+ board.querySelectorAll('th[data-c]').forEach(th=>{
+  let asc=true;
+  th.addEventListener('click',()=>{
+   const c=th.dataset.c,up=asc;asc=!asc;
+   const num=th.classList.contains('num')||th.hasAttribute('data-num');
+   withRows(()=>{
+    rows.sort((a,b)=>{let x=a.ds[c],y=b.ds[c];
+     if(num){x=parseFloat(x);y=parseFloat(y);return up?x-y:y-x;}
+     return up?collate(''+x,''+y):collate(''+y,''+x);});
+    apply();});});});
  function syncAsOfUrl(v){
   try{const u=new URL(location.href);
    if(v)u.searchParams.set('asof',v);
@@ -1270,7 +1351,6 @@ document.addEventListener('click',e=>{
   document.querySelectorAll('.ttab').forEach(t=>
    t.classList.toggle('active',t.dataset.q==='')); resetsliders();
   if(asof)asof.value='';
-  updateStarsForDate('');
   syncAsOfUrl('');
   apply();}
  var chipEl=document.getElementById('qchip');
@@ -1299,6 +1379,7 @@ document.addEventListener('click',e=>{
  // Historical portal: recompute frontier (record) stars for the board as of a
  // given date. Only codes dated on or before `ao` participate; the Pareto rule
  // mirrors site/build.py's compute_records() (per cell + per code type).
+ let starsFor='';
  function dominates(a,b){
   return a.n<=b.n && a.k>=b.k && a.d>=b.d && a.w<=b.w &&
    (a.n<b.n || a.k>b.k || a.d>b.d || a.w<b.w);}
@@ -1314,40 +1395,27 @@ document.addEventListener('click',e=>{
   }
   return front;
  }
- function updateStarsForDate(ao){
-  if(!ao){
-   rows.forEach(r=>{const s=r.querySelector('td.star');
-    r.dataset.record=r._origRecord;
-    r.classList.toggle('fr',r._origRecord==='1');
-    if(s){s.innerHTML=r._origStar;s.title=r._origStarTitle;}});
-   return;
-  }
-  const visible=rows.filter(r=>r.dataset.date && r.dataset.date<=ao);
+ // starsFor is the date the stars are computed for, '' for the board's own.
+ function starsAsOf(ao){
+  starsFor=ao;
+  if(!ao){rows.forEach(r=>{r.rec=r.ds.record==='1';});return;}
+  const visible=rows.filter(r=>r.ds.date && r.ds.date<=ao);
   const recordSet=new Set();
+  const point=r=>({row:r,n:+r.ds.n,k:+r.ds.k,d:+r.ds.d,w:+r.ds.w});
   const cells=new Set();
-  visible.forEach(r=>(r.dataset.cells||'').split(/\\s+/).filter(Boolean)
+  visible.forEach(r=>(r.ds.cells||'').split(/\\s+/).filter(Boolean)
    .forEach(c=>cells.add(c)));
   cells.forEach(cell=>{
-   const list=visible.filter(r=>(' '+(r.dataset.cells||'')+' ')
-     .indexOf(' '+cell+' ')>=0)
-     .map(r=>({row:r,n:+r.dataset.n,k:+r.dataset.k,d:+r.dataset.d,w:+r.dataset.w}));
+   const list=visible.filter(r=>(' '+(r.ds.cells||'')+' ')
+     .indexOf(' '+cell+' ')>=0).map(point);
    histPareto(list).forEach(r=>recordSet.add(r));
   });
-  const types=new Set(visible.map(r=>r.dataset.ct||'CSS'));
+  const types=new Set(visible.map(r=>r.ds.ct||'CSS'));
   types.forEach(ct=>{
-   const list=visible.filter(r=>(r.dataset.ct||'CSS')===ct)
-     .map(r=>({row:r,n:+r.dataset.n,k:+r.dataset.k,d:+r.dataset.d,w:+r.dataset.w}));
+   const list=visible.filter(r=>(r.ds.ct||'CSS')===ct).map(point);
    histPareto(list).forEach(r=>recordSet.add(r));
   });
-  rows.forEach(r=>{
-   const s=r.querySelector('td.star');
-   const isRec=recordSet.has(r) && !!r.dataset.date && r.dataset.date<=ao;
-   r.dataset.record=isRec?'1':'0';
-   r.classList.toggle('fr',isRec);
-   if(s){
-    s.innerHTML=isRec?'&#9733;':'';
-    s.title=isRec?'record: Pareto-best among codes dated on or before '+ao+', using their current parameters (board-relative, not a literature record)':'';}
-  });
+  rows.forEach(r=>{r.rec=recordSet.has(r);});
  }
  // Primary-tracks grid: a cell's code-count chip filters the table to that
  // (locality x weight) cell and scrolls it into view.
@@ -1358,14 +1426,11 @@ document.addEventListener('click',e=>{
    const bd=document.getElementById('board');
    if(bd)bd.scrollIntoView({behavior:'smooth'});});});
  if(lit)lit.addEventListener('click',()=>{lit.classList.toggle('active');apply();});
- if(asof){asof.addEventListener('change',()=>{
-   updateStarsForDate(asof.value);
+ if(asof)asof.addEventListener('change',()=>{
    syncAsOfUrl(asof.value);
    apply();});
-  if(asof.value)updateStarsForDate(asof.value);}
  if(clearasof){clearasof.addEventListener('click',()=>{
    if(asof)asof.value='';
-   updateStarsForDate('');
    syncAsOfUrl('');
    apply();});}
  if(rtog)rtog.addEventListener('click',()=>{rtog.classList.toggle('active');apply();});
@@ -1385,14 +1450,17 @@ document.addEventListener('click',e=>{
    t.classList.toggle('active', t.dataset.q===uq));
   const bd=document.getElementById('board');
   if(bd)bd.scrollIntoView();}
- if(showall)showall.addEventListener('click',()=>{allcards=true;apply();});
+ if(showall)showall.addEventListener('click',()=>{allcards=true;refresh();});
  // Crossing the card-layout breakpoint must re-run the cap: rows hidden by it
  // would otherwise stay hidden as desktop table rows (and vice versa).
- if(cardsmq.addEventListener)cardsmq.addEventListener('change',apply);
- apply();
+ if(cardsmq.addEventListener)cardsmq.addEventListener('change',refresh);
+ // Rows already here, or controls that do not say what was served (a deep
+ // link, form state the browser restored): draw. Otherwise the page is right.
+ if(rows||!atdefault()||(asof&&asof.value))apply();else served();
 })();
 
 """
+)
 
 
 # The script every code page loads, served once as docs/detail.js: the
@@ -1662,7 +1730,8 @@ document.querySelectorAll("details[data-rows]").forEach(function(d){
 # SVG stays as the initial view and no-JS fallback. Plain string (no f-string)
 # so braces stay literal.
 _RC_JS = """<script>(function(){
-var D=JSON.parse(document.getElementById('rcdata').textContent);
+// one row per code, fetched when a view other than the served one is asked for
+var D=null;
 var S=JSON.parse(document.getElementById('rcseries').textContent);
 var C=JSON.parse(document.getElementById('rccells').textContent);
 var plot=document.getElementById('rcplot');if(!plot)return;
@@ -1736,9 +1805,17 @@ function drawFrontier(){
  fleg.innerHTML=L+'<span class=ci>'+rows.length+' records</span>'+(cc?'':'');
 }
 function draw(){
- if(st.m==='frontier'){setView(true);drawFrontier();return;}
- setView(false);
- if(st.m==='record'&&st.s==='log'&&st.w==='all'&&st.y==='eff'){plot.innerHTML=init;leg.innerHTML=legInit;return;}
+ setView(st.m==='frontier');
+ if(st.m==='record'&&st.s==='log'&&st.w==='all'&&st.y==='eff'){plot.style.opacity='';plot.innerHTML=init;leg.innerHTML=legInit;return;}
+ if(!D){
+  // dimmed until the data lands: the map's served copy is only part of it, and
+  // st is read again then, so the last button pressed wins
+  plot.style.opacity=fplot.style.opacity='.35';
+  pageData('rcdata').then(function(d){D=d;plot.style.opacity=fplot.style.opacity='';draw();}).catch(function(err){
+   console.error(err);plot.style.opacity=fplot.style.opacity='';
+   (st.m==='frontier'?fplot:plot).innerHTML='<div style="padding:40px;color:#64748b">the chart data did not load; try again</div>';});
+  return;}
+ if(st.m==='frontier'){drawFrontier();return;}
  var W=1040,H=300,pl=64,pr=(st.m==='model'?182:118),pb=30,pt=14;
  var data=windowed(); if(st.m!=='record')data=data.filter(function(r){return r.sub;});
  // f view: the seeded surface/toric reference tilings ARE the f=1 ceiling;
