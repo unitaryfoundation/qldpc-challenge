@@ -11,6 +11,14 @@ REQUIRED_CHECKS are there and green, and no workflow that ran for the pull
 request has a latest run that failed or is unfinished. The second needs no
 list of names, so a workflow added later is covered.
 
+A run is only green for the base it was triggered against, so a workflow whose
+latest run on this head tested an older revision of the base branch does not
+cover the merge and blocks it -- unless the base moved only under paths the PR
+does not touch, since an unrelated entry landing beside it cannot change the
+result. A path missing at either revision counts as moved, and a read that
+fails fails closed. GitHub's ``mergeable`` flag is a precondition too: a PR it
+reports as conflicting with its base is blocked rather than attempted.
+
 Scope is one entry per PR: the unit the board files under a slug is
 `codes/<slug>.json` plus `notes/<slug>.md`, so a PR carrying several code
 records is a batch to read rather than one to merge, and it is reported and
@@ -214,6 +222,18 @@ def changes_requested_reason(reviews: list[dict[str, Any]]) -> str | None:
     if not blocking:
         return None
     return "changes requested by " + ", ".join(f"@{login}" for login in blocking) + " and not yet cleared"
+
+
+def merge_conflict_reason(pr: dict[str, Any]) -> str | None:
+    """Name a pull request GitHub reports as conflicting with its base.
+
+    GitHub sets ``mergeable: false`` once it has computed a conflict with the
+    base branch; merging it would fail, so it is reported rather than attempted.
+    ``null`` (still computing) and ``true`` do not block.
+    """
+    if pr.get("mergeable") is False:
+        return "merge conflict with the base branch; rebase before merging"
+    return None
 
 
 def trusted_approvers(reviews: list[dict[str, Any]], head_sha: str) -> list[str]:
@@ -554,30 +574,96 @@ def workflow_failures(runs: list[dict[str, Any]], head_sha: str) -> list[str]:
     return failures
 
 
-def stale_base_reason(runs: list[dict[str, Any]], head_sha: str, current_base_sha: str) -> str | None:
+def _run_base_shas(run: dict[str, Any]) -> set[str]:
+    """Return the base-branch revisions a workflow run was triggered against."""
+    pull_requests = run.get("pull_requests")
+    if not isinstance(pull_requests, list):
+        return set()
+    shas: set[str] = set()
+    for entry in pull_requests:
+        if not isinstance(entry, dict):
+            continue
+        base_obj = entry.get("base")
+        sha = base_obj.get("sha") if isinstance(base_obj, dict) else None
+        if isinstance(sha, str) and sha:
+            shas.add(sha)
+    return shas
+
+
+def _path_blob_at(repo: str, path: str, ref: str) -> Any:
+    """Return the blob SHA of ``path`` at ``ref``, or ``_ABSENT`` when it is not there.
+
+    ``_UNKNOWN`` marks a read that failed for any other reason, so a caller can
+    fail closed instead of reading an error as "unchanged". Every ``path`` here
+    is one of the pull request's changed files, so the contents endpoint returns
+    a file object rather than a directory listing.
+    """
+    cache = _blob_cache()
+    key = (repo, path, ref)
+    cached = cache.get(key, _CACHE_MISS)
+    if cached is not _CACHE_MISS:
+        return cached
+    endpoint = f"repos/{repo}/contents/{quote(path, safe='/')}?{urlencode({'ref': ref})}"
+    try:
+        payload = _api_json(endpoint)
+    except GitHubCLIError as exc:
+        value: Any = _ABSENT if "404" in str(exc) else _UNKNOWN
+    else:
+        sha = payload.get("sha") if isinstance(payload, dict) else None
+        value = sha if isinstance(sha, str) and sha else _UNKNOWN
+    cache[key] = value
+    return value
+
+
+def _base_changed_under_pr(repo: str, run_base_sha: str, current_base_sha: str, pr_paths: list[str]) -> bool:
+    """Report whether the base moved under a path this pull request touches.
+
+    A green run tested the PR merged onto ``run_base_sha``. An unrelated entry
+    landing on the base since then cannot change this PR's merge result, so the
+    base moving is a reason to re-verify only when a path the PR touches differs
+    between the two revisions. A path missing at either revision counts as
+    changed, and a read that fails for any other reason fails closed.
+    """
+    for path in pr_paths:
+        before = _path_blob_at(repo, path, run_base_sha)
+        after = _path_blob_at(repo, path, current_base_sha)
+        if before is _UNKNOWN or after is _UNKNOWN:
+            return True
+        if before != after:
+            return True
+    return False
+
+
+def stale_base_reason(
+    runs: list[dict[str, Any]],
+    head_sha: str,
+    current_base_sha: str,
+    repo: str | None = None,
+    pr_paths: list[str] | None = None,
+) -> str | None:
     """Name workflows whose latest run on this head tested an older base branch revision.
 
     A PR's checks run against the base branch revision at the time the workflow
     was triggered. If the base branch has moved since then, the old green run
-    does not cover the new base and the PR must be rechecked before merging.
+    does not cover the new base and the PR must be rechecked before merging --
+    unless the base moved only under paths this PR does not touch, in which case
+    the run still covers the merge. Without ``repo``/``pr_paths`` the check
+    names every moved workflow, so a caller that cannot supply the touched paths
+    still fails closed.
     """
     if not current_base_sha:
         return None
     stale = []
     for _, run in sorted(_latest_workflow_runs(runs, head_sha).items()):
-        pull_requests = run.get("pull_requests")
-        if not isinstance(pull_requests, list):
+        base_shas = _run_base_shas(run)
+        if not base_shas or current_base_sha in base_shas:
             continue
-        base_shas = set()
-        for entry in pull_requests:
-            if not isinstance(entry, dict):
-                continue
-            base_obj = entry.get("base")
-            sha = base_obj.get("sha") if isinstance(base_obj, dict) else None
-            if isinstance(sha, str) and sha:
-                base_shas.add(sha)
-        if base_shas and current_base_sha not in base_shas:
-            stale.append(str(run.get("name") or run.get("path") or "workflow"))
+        name = str(run.get("name") or run.get("path") or "workflow")
+        if repo is None or not pr_paths:
+            stale.append(name)
+            continue
+        if any(_base_changed_under_pr(repo, base_sha, current_base_sha, pr_paths) for base_sha in sorted(base_shas)):
+            stale.append(name)
     if not stale:
         return None
     return (
@@ -607,6 +693,11 @@ def _read_code_document(repo: str, path: str, head_sha: str) -> Any:
 
 
 _CACHE_MISS = object()
+# _path_blob_at's two out-of-band results: a path that is not in the tree, and
+# a read that failed. They must be distinct objects, not None or "", so an
+# absent path is never confused with an unreadable one.
+_ABSENT = object()
+_UNKNOWN = object()
 _THREAD_LOCAL = threading.local()
 
 
@@ -615,6 +706,19 @@ def _code_doc_cache() -> dict[tuple[int, str, str, str], Any]:
     if cache is None:
         cache = {}
         _THREAD_LOCAL.cache = cache
+    return cache
+
+
+def _blob_cache() -> dict[tuple[str, str, str], Any]:
+    """Cache ``(repo, path, ref) -> blob SHA`` reads for one evaluation pass.
+
+    Each worker thread evaluates one PR, so the cache is thread-local and holds
+    only what that pass read; ``evaluate_pr`` clears it up front.
+    """
+    cache = getattr(_THREAD_LOCAL, "blobs", None)
+    if cache is None:
+        cache = {}
+        _THREAD_LOCAL.blobs = cache
     return cache
 
 
@@ -749,6 +853,7 @@ def evaluate_pr(
     safe_only: bool = False,
 ) -> Evaluation:
     _code_doc_cache().clear()
+    _blob_cache().clear()
     number = int(pr["number"])
     head_sha = (pr.get("head") or {}).get("sha") or ""
     result = Evaluation(
@@ -764,6 +869,9 @@ def evaluate_pr(
         result.reasons.append("missing PR author identity")
     if (pr.get("base") or {}).get("ref") != base:
         result.reasons.append(f"base is not {base}")
+    conflict_problem = merge_conflict_reason(pr)
+    if conflict_problem:
+        result.reasons.append(conflict_problem)
     label_problem = required_label_reason(pr, required_label)
     if label_problem:
         result.reasons.append(label_problem)
@@ -867,7 +975,10 @@ def evaluate_pr(
         workflow_runs = list_workflow_runs(repo, head_sha)
         result.reasons.extend(workflow_failures(workflow_runs, head_sha))
         if workflow_runs:
-            stale = stale_base_reason(workflow_runs, head_sha, _current_base_sha(repo, base))
+            touched_paths = [str(item.get("filename")) for item in files if item.get("filename")]
+            stale = stale_base_reason(
+                workflow_runs, head_sha, _current_base_sha(repo, base), repo=repo, pr_paths=touched_paths
+            )
             if stale:
                 result.reasons.append(stale)
     except Exception as exc:
