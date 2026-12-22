@@ -36,38 +36,11 @@ env:
   CLOSURE: verify schema decode pyproject.toml uv.lock Makefile .github/workflows .githooks site/build.py site/site_assets.py site/site_board.py site/site_charts.py site/site_detail.py site/site_pages.py site/site_refs.py site/site_render.py site/site_rules.py cli/diagnose_pr_failure.py research/arxiv_watch.py research/literature/watch_report.py research/certs/certification_queue.py research/certs/trivial_bound.py research/certs/certify_sweep.py research/certs/qedist_certify.py research/certs/qedist_stabilizer_certify.py research/certs/routed_certify.py research/certs/tropidist_certify.py research/audits/erasure_board.py research/audits/recapture.py research/local2d/layout_sweep.py research/local2d/fold_layout.py research/local2d/hinge_anneal.py research/local2d/torus_grid.py research/local2d/tri_hinge_anneal.py research/derive_provenance.py research/kit/erasure.py research/kit/qedist.py
 
 on:
+  # No `paths:` filter here. GitHub leaves a required check pending for ever when
+  # its workflow is filtered out, but counts a job skipped by its `if:` as
+  # passed. So every pull request starts this workflow, and `detect` skips the
+  # jobs below only when nothing but Markdown changed.
   pull_request:
-    paths:
-      - ".github/workflows/**"
-      # run_tests.py collects cli/test_*.py too, so a cli-only PR must trigger
-      # the suite: without this entry the tests below never run for it and the
-      # PR merges with only ruff and prose on its rollup (PR #2321).
-      - "cli/**"
-      - "codes/**"
-      # Circuit evidence is part of the code claim and needs the trusted
-      # circuit tier even when a PR changes only circuits/<slug>/ (PR #1012).
-      - "circuits/**"
-      # check_certs.py runs inside this workflow, so a certificate-only PR
-      # (a level change, a new replay recipe) has to trigger it: without this
-      # entry such a PR got prose and proof-replay and never the certificate
-      # checker (PR #2806).
-      - "certs/**"
-      - "verify/**"
-      - "decode/**"
-      - "schema/**"
-      - "research/**"
-      # run_tests.py collects site/test_*.py too (and site/build.py renders every
-      # verdict on the board), so a site/-only PR has to trigger the suite rather
-      # than merge on ruff and prose alone.
-      - "site/**"
-      - "Makefile"
-      - "run_tests.py"
-      - "pyproject.toml"
-      - "uv.lock"
-      # Markdown can't affect anything the jobs below execute (run_tests.py only
-      # runs test_*.py; the verifier reads codes/*.json), so docs-only PRs skip
-      # the workflow entirely. A PR mixing .md with any matching file still runs.
-      - "!**/*.md"
   push:
     branches: [main]
   # The board-wide LER replica (issue #2614): a push to main now re-measures
@@ -98,6 +71,7 @@ jobs:
     permissions:
       contents: read
     outputs:
+      gated: ${{ steps.decide.outputs.gated }}
       data_only: ${{ steps.decide.outputs.data_only }}
       closure_changed: ${{ steps.decide.outputs.closure_changed }}
       ris_changed: ${{ steps.decide.outputs.ris_changed }}
@@ -116,6 +90,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: origin/${{ github.base_ref }}
         run: |
+          gated=true
           data_only=false
           closure_changed=true
           ris_changed=true
@@ -133,11 +108,23 @@ jobs:
             if git diff --quiet "$BASE"...HEAD -- verify/ris_gpu.cu .github/workflows/verify.yml; then
               ris_changed=false
             fi
+            # Only Markdown changed: skip the jobs below. This names what is safe
+            # to skip and not what needs a run, because a skipped required check
+            # counts as passed: a path missing from a list of inputs would pass
+            # unchecked. The validator manifest pins no Markdown, so no pinned
+            # file is skipped here. A diff that cannot be computed exits
+            # non-zero, so the jobs run (fail closed).
+            if git diff --quiet "$BASE"...HEAD -- . ':(exclude,glob)**/*.md'; then
+              gated=false
+              closure_changed=false
+              ris_changed=false
+            fi
           fi
+          echo "gated=$gated" >> "$GITHUB_OUTPUT"
           echo "data_only=$data_only" >> "$GITHUB_OUTPUT"
           echo "closure_changed=$closure_changed" >> "$GITHUB_OUTPUT"
           echo "ris_changed=$ris_changed" >> "$GITHUB_OUTPUT"
-          echo "event=$EVENT data_only=$data_only closure_changed=$closure_changed ris_changed=$ris_changed" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "event=$EVENT gated=$gated data_only=$data_only closure_changed=$closure_changed ris_changed=$ris_changed" | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Compile-only coverage for the optional CUDA accelerator.  This deliberately
   # does not require a GPU.  On pull requests, skip installing CUDA when neither
@@ -191,8 +178,12 @@ jobs:
         if: (github.event_name != 'pull_request' || steps.ris.outputs.changed == 'true') && steps.cuda.outcome == 'success'
         run: nvcc -O3 -arch=sm_75 -c verify/ris_gpu.cu -o /dev/null
 
+  # Skipped only when `detect` said that nothing it reads changed. `!cancelled()`
+  # keeps it running when `detect` itself failed: a required check that is
+  # skipped counts as passed.
   verify:
-    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
+    needs: detect
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (!cancelled() && needs.detect.outputs.gated != 'false')
     concurrency:
       group: verify-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -843,7 +834,7 @@ jobs:
   # and verify/test_workflow_paths.py read this job back.
   self-tests:
     needs: detect
-    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (needs.detect.outputs.data_only != 'true')
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (needs.detect.outputs.data_only != 'true' && needs.detect.outputs.gated != 'false')
     concurrency:
       group: verify-self-tests-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -959,11 +950,15 @@ jobs:
       - name: every shard completed clean
         env:
           DETECT: ${{ needs.detect.result }}
+          GATED: ${{ needs.detect.outputs.gated }}
           DATA_ONLY: ${{ needs.detect.outputs.data_only }}
           RESULT: ${{ needs.self-tests.result }}
         run: |
           [ "$DETECT" = success ] || { echo "change detection did not finish: $DETECT"; exit 1; }
           echo "self-test shards: $RESULT"
+          if [ "$RESULT" = skipped ] && [ "$GATED" = false ]; then
+            echo "nothing the suite reads changed: it is skipped by design"; exit 0
+          fi
           if [ "$RESULT" = skipped ] && [ "$DATA_ONLY" = true ]; then
             echo "data-only pull request: the suite is skipped by design"; exit 0
           fi
