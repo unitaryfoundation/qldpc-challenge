@@ -10418,7 +10418,7 @@
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
   },
-  "312-6-36": {
+  "312-6-33": {
    "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
    "status": "no_recipe"
   },
@@ -14752,7 +14752,7 @@
    "status": "no_recipe"
   }
  },
- "head": "a1c5464d4fc8abf9cb7a7a7bb7ce4918659b3b4d",
+ "head": "0a32ce8c3daab4efcdbd7b75db28cbb7333ce3d4",
  "issue": 4031,
  "lifts": {
   "bb.build_bb": "l +- 1, m +- 1, and each side halved or doubled, same monomials (reduced modulo the new torus)",
