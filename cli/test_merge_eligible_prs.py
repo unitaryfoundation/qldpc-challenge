@@ -602,9 +602,100 @@ def test_evaluate_pr_blocks_when_workflow_checks_are_stale(monkeypatch):
         lambda _repo, _sha: [_workflow_run_on_base("verify.yml", "old-base", 10)],
     )
     monkeypatch.setattr(merge_eligible_prs, "_current_base_sha", lambda _repo, _base: "new-base")
+    # The record the PR touches differs between the run's base and the current
+    # base, so the old green run no longer covers the merge.
+    monkeypatch.setattr(merge_eligible_prs, "_path_blob_at", lambda _repo, _path, ref: f"blob@{ref}")
     result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main")
     assert not result.eligible
     assert any("base branch moved since workflow run(s) verify.yml" in reason for reason in result.reasons)
+
+
+def test_stale_base_only_blocks_when_a_touched_path_moved(monkeypatch):
+    stale = _workflow_run_on_base("verify.yml", "old-base", 10)
+    # The base moved, but no path this PR touches differs between the run's base
+    # and the current base, so the old green run still covers the merge.
+    monkeypatch.setattr(merge_eligible_prs, "_path_blob_at", lambda _repo, _path, _ref: "same")
+    assert (
+        merge_eligible_prs.stale_base_reason(
+            [stale], "abc123", "new-base", repo="example/repo", pr_paths=["codes/10-2-3.json"]
+        )
+        is None
+    )
+    # The touched record itself changed on the base: the run no longer covers it.
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "_path_blob_at",
+        lambda _repo, _path, ref: "before" if ref == "old-base" else "after",
+    )
+    reason = merge_eligible_prs.stale_base_reason(
+        [stale], "abc123", "new-base", repo="example/repo", pr_paths=["codes/10-2-3.json"]
+    )
+    assert reason is not None and "verify.yml" in reason
+
+
+def test_stale_base_without_touched_paths_still_fails_closed(monkeypatch):
+    stale = _workflow_run_on_base("verify.yml", "old-base", 10)
+    # No touched paths supplied: a caller that cannot say which paths the PR
+    # covers is held to the strict base-equality rule rather than waved through.
+    monkeypatch.setattr(merge_eligible_prs, "_path_blob_at", lambda _repo, _path, _ref: "same")
+    assert merge_eligible_prs.stale_base_reason([stale], "abc123", "new-base", repo="example/repo") is not None
+
+
+def test_stale_base_fails_closed_when_a_path_read_is_unknown(monkeypatch):
+    stale = _workflow_run_on_base("verify.yml", "old-base", 10)
+    monkeypatch.setattr(merge_eligible_prs, "_path_blob_at", lambda _repo, _path, _ref: merge_eligible_prs._UNKNOWN)
+    reason = merge_eligible_prs.stale_base_reason(
+        [stale], "abc123", "new-base", repo="example/repo", pr_paths=["codes/10-2-3.json"]
+    )
+    assert reason is not None and "verify.yml" in reason
+
+
+def test_path_blob_at_separates_absent_from_unreadable(monkeypatch):
+    monkeypatch.setattr(merge_eligible_prs, "_api_json", lambda _endpoint: {"sha": "blob1"})
+    merge_eligible_prs._blob_cache().clear()
+    assert merge_eligible_prs._path_blob_at("example/repo", "codes/10-2-3.json", "ref") == "blob1"
+
+    def not_found(_endpoint):
+        raise merge_eligible_prs.GitHubCLIError("gh api ... failed: gh: Not Found (HTTP 404)")
+
+    monkeypatch.setattr(merge_eligible_prs, "_api_json", not_found)
+    merge_eligible_prs._blob_cache().clear()
+    assert merge_eligible_prs._path_blob_at("example/repo", "codes/10-2-3.json", "ref") is merge_eligible_prs._ABSENT
+
+    def other_error(_endpoint):
+        raise merge_eligible_prs.GitHubCLIError("gh api ... failed: gh: Server Error (HTTP 500)")
+
+    monkeypatch.setattr(merge_eligible_prs, "_api_json", other_error)
+    merge_eligible_prs._blob_cache().clear()
+    assert merge_eligible_prs._path_blob_at("example/repo", "codes/10-2-3.json", "ref") is merge_eligible_prs._UNKNOWN
+
+
+def test_merge_conflict_reason_blocks_only_a_known_conflict():
+    pr = _pr()
+    assert merge_eligible_prs.merge_conflict_reason(pr) is None
+    pr["mergeable"] = True
+    assert merge_eligible_prs.merge_conflict_reason(pr) is None
+    # null means GitHub has not finished computing; it must not block.
+    pr["mergeable"] = None
+    assert merge_eligible_prs.merge_conflict_reason(pr) is None
+    pr["mergeable"] = False
+    reason = merge_eligible_prs.merge_conflict_reason(pr)
+    assert reason is not None and "conflict" in reason
+
+
+def test_evaluate_pr_blocks_a_pr_github_reports_as_conflicting(monkeypatch):
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_pr_files",
+        lambda _repo, _number: [{"filename": "codes/10-2-3.json", "status": "added"}],
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_read_code_document", lambda _repo, _path, _sha: _code_document())
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+    pr = _pr()
+    pr["mergeable"] = False
+    result = merge_eligible_prs.evaluate_pr("example/repo", pr, "main")
+    assert not result.eligible
+    assert any("conflict" in reason for reason in result.reasons)
 
 
 def test_pr_eligibility_requires_changed_code_metadata_and_required_checks(monkeypatch):
