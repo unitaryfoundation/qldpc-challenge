@@ -1,0 +1,359 @@
+{
+ "schema_version": "0.4",
+ "name": "[[44,23,3]] mirror halving of codes/88-46-4.json",
+ "code_type": "stabilizer",
+ "n": 44,
+ "k": 23,
+ "checks": {
+  "S": [
+   {
+    "X": [
+     4,
+     15,
+     29,
+     41
+    ],
+    "Z": [
+     7,
+     20,
+     27,
+     41
+    ]
+   },
+   {
+    "X": [
+     5,
+     16,
+     30,
+     42
+    ],
+    "Z": [
+     6,
+     19,
+     26,
+     40
+    ]
+   },
+   {
+    "X": [
+     6,
+     17,
+     31,
+     43
+    ],
+    "Z": [
+     5,
+     18,
+     25,
+     39
+    ]
+   },
+   {
+    "X": [
+     7,
+     18,
+     32,
+     33
+    ],
+    "Z": [
+     4,
+     17,
+     24,
+     38
+    ]
+   },
+   {
+    "X": [
+     8,
+     19,
+     22,
+     34
+    ],
+    "Z": [
+     3,
+     16,
+     23,
+     37
+    ]
+   },
+   {
+    "X": [
+     9,
+     20,
+     23,
+     35
+    ],
+    "Z": [
+     2,
+     15,
+     22,
+     36
+    ]
+   },
+   {
+    "X": [
+     10,
+     21,
+     24,
+     36
+    ],
+    "Z": [
+     1,
+     14,
+     32,
+     35
+    ]
+   },
+   {
+    "X": [
+     0,
+     11,
+     25,
+     37
+    ],
+    "Z": [
+     0,
+     13,
+     31,
+     34
+    ]
+   },
+   {
+    "X": [
+     1,
+     12,
+     26,
+     38
+    ],
+    "Z": [
+     10,
+     12,
+     30,
+     33
+    ]
+   },
+   {
+    "X": [
+     2,
+     13,
+     27,
+     39
+    ],
+    "Z": [
+     9,
+     11,
+     29,
+     43
+    ]
+   },
+   {
+    "X": [
+     3,
+     14,
+     28,
+     40
+    ],
+    "Z": [
+     8,
+     21,
+     28,
+     42
+    ]
+   },
+   {
+    "X": [
+     9,
+     12,
+     25,
+     42
+    ],
+    "Z": [
+     1,
+     17,
+     28,
+     39
+    ]
+   },
+   {
+    "X": [
+     10,
+     13,
+     26,
+     43
+    ],
+    "Z": [
+     0,
+     16,
+     27,
+     38
+    ]
+   },
+   {
+    "X": [
+     0,
+     14,
+     27,
+     33
+    ],
+    "Z": [
+     10,
+     15,
+     26,
+     37
+    ]
+   },
+   {
+    "X": [
+     1,
+     15,
+     28,
+     34
+    ],
+    "Z": [
+     9,
+     14,
+     25,
+     36
+    ]
+   },
+   {
+    "X": [
+     2,
+     16,
+     29,
+     35
+    ],
+    "Z": [
+     8,
+     13,
+     24,
+     35
+    ]
+   },
+   {
+    "X": [
+     3,
+     17,
+     30,
+     36
+    ],
+    "Z": [
+     7,
+     12,
+     23,
+     34
+    ]
+   },
+   {
+    "X": [
+     4,
+     18,
+     31,
+     37
+    ],
+    "Z": [
+     6,
+     11,
+     22,
+     33
+    ]
+   },
+   {
+    "X": [
+     5,
+     19,
+     32,
+     38
+    ],
+    "Z": [
+     5,
+     21,
+     32,
+     43
+    ]
+   },
+   {
+    "X": [
+     6,
+     20,
+     22,
+     39
+    ],
+    "Z": [
+     4,
+     20,
+     31,
+     42
+    ]
+   },
+   {
+    "X": [
+     7,
+     21,
+     23,
+     40
+    ],
+    "Z": [
+     3,
+     19,
+     30,
+     41
+    ]
+   },
+   {
+    "X": [
+     8,
+     11,
+     24,
+     41
+    ],
+    "Z": [
+     2,
+     18,
+     29,
+     40
+    ]
+   }
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "P": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [
+     1,
+     12
+    ],
+    "Z": [
+     12,
+     36
+    ]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [
+     0
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Symplectic halving (mirror fold; code-calculus X-SYMPLECTIC-HALVE) of the CSS board entry codes/88-46-4.json at board e1f696db1f07. The parent is a two-block code over Z_2 x Z_2 x Z_11; left qubit g is paired with right qubit c-g, c=(0, 0, 0), which exchanges the X and Z row spaces, and the child's generators are the folded X checks. The witness survived 77100 search samples (doubled-code RIS, pure-X/Y/Z binary searches and the verifier's Pauli-weight estimator). The distance is certified exact by QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer) (certificate in certs/44-23-3.json). Symplectic halving of abelian two-block codes is from arXiv:2609.30069; the parent keeps its own attribution.",
+  "origin": "submission",
+  "date": "2026-12-23",
+  "model": "Claude Opus 5.5",
+  "harness": "Claude Code"
+ },
+ "family": "other"
+}
