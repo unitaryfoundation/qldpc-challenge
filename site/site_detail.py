@@ -11,7 +11,7 @@ from check_certs import FORMAL_REFERENCE_COMMIT, formal_reference_problems, form
 from qldpc_verify import generator_supports, is_stabilizer
 from site_assets import ACCENT, BSKY_ICON, CLAUDE_MARK_USE, EXACT, LI_ICON, LINK_ICON, X_ICON
 from site_refs import cite
-from site_render import REPO, SITE_URL, authors_html, badge, head, mathfmt, md_to_html, safe_url, sci_int
+from site_render import MAIN_OPEN, REPO, SITE_URL, authors_html, badge, head, mathfmt, md_to_html, safe_url, sci_int
 from site_rules import (
     LOCALITY_LABEL,
     WEIGHT_LABEL,
@@ -197,7 +197,7 @@ def ler_curve_svg(points):
     for e in range(y0, y1 + 1):
         y = Y(10**e)
         out.append(
-            f"<line x1={L} y1={y:.1f} x2={W - 12} y2={y:.1f} class=grid/>"
+            f"<line x1={L} y1={y:.1f} x2={W - 12} y2={y:.1f} class=grid />"
             f"<text x={L - 4} y={y + 3:.1f} class=tick text-anchor=end>1e{e}</text>"
         )
     for p in ps:
@@ -569,7 +569,7 @@ def detail_page(e, recipe=None):
         )
     ]
     stab = e["code_type"] == "stabilizer"
-    P.append("<div class=wrap>")
+    P.append(MAIN_OPEN)
     if stab:
         P.append('<a class=back href="../stabilizer.html">&larr; back to the stabilizer board</a>')
     else:
@@ -1271,7 +1271,7 @@ def detail_page(e, recipe=None):
     # shared by every detail page, so served once as docs/detail.js rather
     # than inlined thousands of times (the docs/ size budget)
     P.append('<script src="../detail.js"></script>')
-    P.append("</div></body></html>")
+    P.append("</main></body></html>")
     return "\n".join(P)
 
 

@@ -19,6 +19,7 @@ site_*.py modules beside it (assets, render, refs, rules, detail, charts,
 board, pages).
 """
 
+import argparse
 import collections
 import csv
 import glob
@@ -32,6 +33,8 @@ sys.path[:0] = [os.path.join(ROOT, "verify"), os.path.join(ROOT, "site")]
 import attribution  # noqa: E402
 import ler_receipts as lr  # noqa: E402
 import ler_tools as lt  # noqa: E402
+import site_fonts  # noqa: E402
+import site_og_image  # noqa: E402
 import stim  # noqa: E402
 from ler_verify import gate_point, points_of  # noqa: E402
 from qldpc_verify import board_reports, is_stabilizer  # noqa: E402
@@ -60,6 +63,7 @@ from site_refs import REFS, references_page  # noqa: E402
 from site_render import (  # noqa: E402
     _SAFE_SLUG,
     INDEX_MANIFEST,
+    MAIN_OPEN,
     PAGE_DATA_JS,
     PLAUSIBLE_SCRIPT_SRC,
     REPO_ROOT,
@@ -599,7 +603,7 @@ def load_fieldnotes():
     return notes
 
 
-def build():
+def build(fonts=False):
     page_data_files.clear()
     all_entries = load_entries()
     # two boards (issue #2131): CSS entries make the main board exactly as
@@ -632,7 +636,7 @@ def build():
     P.append(dataset_jsonld(all_entries))
     P.append(page_hero("QEC Challenge", "Find better quantum LDPC codes.", ("stabilizer.html", "Stabilizer board")))
     P.append(PAGE_DATA_JS)
-    P.append("<div class=wrap>")
+    P.append(MAIN_OPEN)
     P.append(progress_panel(ranked, best_geo_e))
     # plain-sight definitions of the two headline scores (issue #276 review:
     # tooltips are invisible on mobile and undiscoverable in general)
@@ -718,7 +722,7 @@ def build():
     # the newest submissions close the page: a liveness signal,
     # lower priority than every ranking above it
     P.append(latest_codes_panel(ranked, records))
-    P.append("</div>")  # close the main content wrap; footer is full-width
+    P.append("</main>")  # close the main content wrap; footer is full-width
     P.append(page_footer())
     P.append("<div id=tip></div>")
     P.append(f"<script>{JS}</script></body></html>")
@@ -733,7 +737,11 @@ def build():
     with open(os.path.join(DOCS, "favicon.svg"), "w", encoding="utf-8") as f:
         f.write(FAVICON)
     with open(os.path.join(DOCS, "style.css"), "w", encoding="utf-8") as f:
-        f.write(CSS)
+        f.write((site_fonts.font_css() if fonts else "") + CSS)
+    if fonts:
+        site_fonts.write_fonts(DOCS)
+    with open(os.path.join(DOCS, site_og_image.NAME), "wb") as f:
+        f.write(site_og_image.card())
     with open(os.path.join(DOCS, "detail.js"), "w", encoding="utf-8") as f:
         f.write(DETAIL_JS)
     with open(os.path.join(DOCS, "references.html"), "w", encoding="utf-8") as f:
@@ -811,4 +819,11 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    ap = argparse.ArgumentParser(description="Build the site into docs/.")
+    ap.add_argument(
+        "--fonts",
+        action="store_true",
+        help="download the pinned web fonts and serve them with the pages, as the deploy does; "
+        "without it the pages use system fonts and the build needs no network",
+    )
+    build(fonts=ap.parse_args().fonts)

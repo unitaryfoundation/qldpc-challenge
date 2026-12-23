@@ -5,7 +5,7 @@ import os
 import re
 import urllib.parse
 
-from site_render import REPO, head, safe_url
+from site_render import MAIN_OPEN, REPO, head, safe_url
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -215,7 +215,7 @@ def references_page(entries):
             description="The papers QEC Challenge entries cite for their constructions.",
         )
     ]
-    P.append("<div class=wrap>")
+    P.append(MAIN_OPEN)
     P.append('<a class=back href="./">&larr; back to the board</a>')
     P.append('<h1 style="margin:.4rem 0 0">References</h1>')
     P.append(
@@ -235,5 +235,5 @@ def references_page(entries):
             )
             extra = f"<div class=refcited><span>cited by {len(cs)}</span>{links}</div>"
         P.append(fmt_citation(e, extra))
-    P.append("</div></body></html>")
+    P.append("</main></body></html>")
     return "\n".join(P)

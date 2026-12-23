@@ -5,6 +5,7 @@ import urllib.parse
 
 from site_render import (
     INDEX_MANIFEST,
+    MAIN_OPEN,
     REPO,
     REPO_ROOT,
     SITE_DESCRIPTION,
@@ -146,7 +147,7 @@ def research_log_pages(entries, fieldnotes):
                     description="Field notes and code notes from QEC Challenge searches, newest first.",
                 )
             ]
-            P.append("<div class=wrap>")
+            P.append(MAIN_OPEN)
             P.append('<a class=back href="./">&larr; back to the board</a>')
             P.append(f"<h1>{heading}</h1>")
             P.append(
@@ -164,7 +165,7 @@ def research_log_pages(entries, fieldnotes):
             for i, it in enumerate(listed[start : start + LOG_PAGE_ITEMS], start):
                 P.append(_log_item(it, opened=i < LOG_OPEN_ITEMS))
             P.append(pager)
-            P.append(f"</div>{LOG_JS}</body></html>")
+            P.append(f"</main>{LOG_JS}</body></html>")
             out[path] = "\n".join(P)
     return out
 
@@ -337,13 +338,13 @@ def faq_page():
             description="How the QEC Challenge verifies, scores and ranks quantum LDPC codes.",
         )
     ]
-    P.append("<div class=wrap>")
+    P.append(MAIN_OPEN)
     P.append('<a class=back href="./">&larr; back to the board</a>')
     P.append('<h1 style="margin:.4rem 0 0">FAQ</h1>')
     for q, a in FAQ:
         question = html.escape(html.unescape(q))
         P.append(f"<div class=faq><h3>{question}</h3><p>{a}</p></div>")
-    P.append("</div></body></html>")
+    P.append("</main></body></html>")
     return "\n".join(P)
 
 
@@ -471,12 +472,12 @@ def not_found_page():
     base_path = urllib.parse.urlparse(SITE_URL).path.rstrip("/") + "/"
     P = [head("Page not found · QEC Challenge", rel=base_path, page_properties={"page_type": "not_found"})]
     P.append(
-        '<div class=wrap style="padding-top:64px">'
+        '<main class=wrap id=main tabindex=-1 style="padding-top:64px">'
         '<div class="mono big">404</div>'
         "<h1>Page not found</h1>"
         "<p>The requested QEC Challenge page does not exist.</p>"
         f'<a class=back href="{base_path}">&larr; back to the board</a>'
-        "</div>"
+        "</main>"
     )
     # A 404 is diagnostic rather than visitor engagement, so it must not turn
     # an otherwise bounced visit into an engaged one.

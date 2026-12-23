@@ -9,6 +9,7 @@ import json
 import re
 import urllib.parse
 
+import site_og_image
 from site_assets import GH_ICON, HERO_FLOW, MARK, MARK_SPRITE, UF_LOGO
 
 REPO_ROOT = "https://github.com/unitaryfoundation/qldpc-challenge"
@@ -190,10 +191,11 @@ def plausible_snippet(custom_properties=None):
 def discovery_meta(title, path, description):
     """Return the description, canonical URL and OpenGraph/Twitter tags (#10613).
 
-    ``path`` is the page's path below SITE_URL ("" for the board). There is no
-    share image, so the Twitter card is the text-only "summary" and og:image is
-    left out; Twitter reads the title and description from the og: tags.
+    ``path`` is the page's path below SITE_URL ("" for the board). Twitter
+    reads the title and description from the og: tags. The image URL carries a
+    digest of the picture, so services that cache by URL fetch a changed one.
     """
+    image = f"{SITE_URL}/{site_og_image.NAME}?v={site_og_image.version()}"
     url = html.escape(f"{SITE_URL}/{path}", quote=True)
     t = html.escape(title, quote=True)
     dsc = html.escape(description, quote=True)
@@ -202,8 +204,19 @@ def discovery_meta(title, path, description):
         f'<link rel=canonical href="{url}">'
         f'<meta property=og:type content=website><meta property=og:site_name content="{SITE_NAME}">'
         f'<meta property=og:title content="{t}"><meta property=og:description content="{dsc}">'
-        f'<meta property=og:url content="{url}"><meta name=twitter:card content=summary>'
+        f'<meta property=og:url content="{url}">'
+        f'<meta property=og:image content="{image}">'
+        f'<meta property=og:image:width content="{site_og_image.WIDTH}">'
+        f'<meta property=og:image:height content="{site_og_image.HEIGHT}">'
+        f'<meta property=og:image:alt content="{SITE_NAME}: find better quantum LDPC codes">'
+        f'<meta name=twitter:card content=summary_large_image><meta name=twitter:image content="{image}">'
     )
+
+
+# The skip link is the first link of every page (issue #14060); MAIN_OPEN is what
+# it jumps to. tabindex=-1 lets the jump move the keyboard focus, not only the view.
+SKIP_LINK = '<a class=skip href="#main">Skip to content</a>'
+MAIN_OPEN = "<main class=wrap id=main tabindex=-1>"
 
 
 def head(title, rel="", page_properties=None, path=None, description=None):
@@ -219,14 +232,9 @@ def head(title, rel="", page_properties=None, path=None, description=None):
             f"<title>{html.escape(title)}</title>",
             discovery_meta(title, path, description or SITE_DESCRIPTION) if path is not None else "",
             f'<link rel=icon type="image/svg+xml" href="{rel}favicon.svg">',
-            '<link rel=preconnect href="https://fonts.googleapis.com">',
-            '<link rel=preconnect href="https://fonts.gstatic.com" crossorigin>',
-            '<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;'
-            "600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;"
-            '700&display=swap" rel=stylesheet>',
             f'<link rel=stylesheet href="{rel}style.css">',
             plausible_snippet(page_properties),
-            f"</head><body>{MARK_SPRITE}",
+            f"</head><body>{SKIP_LINK}{MARK_SPRITE}",
         ]
     )
 

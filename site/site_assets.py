@@ -242,7 +242,7 @@ CSS = f"""
 *{{box-sizing:border-box}}
 /* Unitary Foundation type stack: Manrope for body and page-level headings
    (H1/H2, per UF homepage), Space Grotesk for in-container display text,
-   Space Mono for code. Loaded from Google Fonts in head(). */
+   Space Mono for code. Published with the site by site_fonts.py. */
 body{{font-family:'Manrope',system-ui,-apple-system,sans-serif;
 color:var(--ink);margin:0;background:var(--bg);line-height:1.55}}
 h1,h2{{font-family:'Manrope',system-ui,sans-serif;letter-spacing:-.01em}}
@@ -250,6 +250,17 @@ h3,.codehead .big,.lbh,.ph{{font-family:'Space Grotesk',
 'Manrope',system-ui,sans-serif;letter-spacing:-.01em}}
 .mono{{font-family:'Space Mono',ui-monospace,'SF Mono',Menlo,monospace;
 font-weight:700}}
+.skip{{position:absolute;left:12px;top:12px;z-index:70;
+transform:translateY(calc(-100% - 24px));background:#fff;color:var(--ac);
+font-weight:700;padding:10px 16px;border-radius:8px;border:2px solid var(--ac)}}
+.skip:focus{{transform:none}}
+main:focus{{outline:none}}
+/* A long path, digest or polynomial breaks at the edge of the column, and on a
+   phone a wide table scrolls in its own box: no page is wider than the screen
+   (issue #14056, site/test_site_width.py). */
+main{{overflow-wrap:break-word}}
+@media(max-width:680px){{table.lerpts,table.modtable,.stabintro table,
+.notebody table{{display:block;max-width:100%;overflow-x:auto}}}}
 .wrap{{max-width:1080px;margin:0 auto;padding:0 24px}}
 header.hero{{background:
 radial-gradient(115% 130% at 50% -25%,rgba(255,255,0,.18),transparent 60%),
@@ -299,7 +310,7 @@ background:rgba(255,255,255,.06)}}
 font-family:'Space Mono',ui-monospace,monospace}}
 .stat .l{{color:#c7d2fe;font-size:13px;
 text-transform:uppercase;letter-spacing:.05em}}
-.scoredefs{{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));
+.scoredefs{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));
 gap:14px;margin:12px 0 18px}}
 .sdef{{border:1px solid var(--ln);border-radius:14px;background:#fff;
 padding:16px 18px}}
