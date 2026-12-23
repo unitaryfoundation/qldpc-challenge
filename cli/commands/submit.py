@@ -441,7 +441,7 @@ def pr_body(doc, report, args, out, note_out=None):
         "### What frontier does this advance?",
         "(Computed by `qldpc submit` against the current board; review and edit.)",
     ]
-    front = common.frontier_summary(doc, report)
+    front = common.frontier_summary(doc, report, exclude=_self_entry_name(args.out, out))
     if front:
         lines += front
     else:
