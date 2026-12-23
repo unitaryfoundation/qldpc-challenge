@@ -730,7 +730,7 @@
   "authors": [
    "@enk100"
   ],
-  "construction": "2D unit-triangle trilayer (rho=3, r=1.0) distance-4 CSS crystal (2x1 self-dual bipartite unit cell, bulk rate 1/3, bulk g=64/27=2.37037) on a 17x18 parallelogram with SAT-optimized gamma=0.50 periodic edges along u=(1,0) and s=(1,-1) and greedy-peeled SAT-optimal corner closures; max check weight 7, exact d_X=d_Z=4.",
+  "construction": "2D unit-triangle trilayer (rho=3, r=1.0) distance-4 CSS crystal extending the triangular-lattice unit-triangle CSS family of codes/997-233-3.json to 3 layers: 2x1 self-dual bipartite unit cell (bulk rate 1/3, bulk g=64/27=2.37037) on a 17x18 parallelogram with SAT-optimized gamma=0.50 periodic edges along u=(1,0) and s=(1,-1) and greedy-peeled SAT-optimal corner closures; max check weight 7, exact d_X=d_Z=4.",
   "origin": "submission",
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
