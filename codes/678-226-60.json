@@ -461,7 +461,7 @@
   ]
  },
  "schema_version": "0.3",
- "name": "678-226-64 cyclic six-block CSS",
+ "name": "678-226-60 cyclic six-block CSS",
  "family": "other",
  "provenance": {
   "authors": [
@@ -471,20 +471,38 @@
   "origin": "submission",
   "novelty": "unknown",
   "construction": "Cyclic CSS check array on six blocks of length 113, with two orbits of 113 checks per sector. The stabilizer group is connected.",
-  "notes": "Both reported distances are witnessed upper bounds; no exact minimum distance or literature novelty is claimed.",
+  "notes": "Both reported distances are witnessed upper bounds; no exact minimum distance or literature novelty is claimed. Distance revision 2026-12-23 (witnesses by @FarLab): X side 64 -> 62 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 5,239,025 search steps, seed 349737643); Z side 65 -> 60 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 5,248,725 search steps, seed 1041332654).",
   "model": "GPT-6.2"
  },
  "distance": {
-  "d": 64,
+  "d": 60,
   "X": {
-   "value": 64,
+   "value": 62,
    "confidence": "upper_bound",
-   "witness": [22, 29, 41, 54, 59, 73, 81, 95, 97, 104, 105, 107, 122, 129, 134, 162, 171, 190, 215, 218, 219, 247, 255, 264, 271, 277, 283, 288, 289, 293, 304, 308, 322, 323, 332, 339, 340, 406, 414, 416, 417, 426, 437, 441, 452, 474, 485, 495, 496, 500, 516, 522, 523, 528, 555, 569, 584, 602, 610, 626, 632, 643, 647, 660]
+   "witness": [12, 30, 32, 60, 61, 68, 74, 98, 104, 113, 128, 145, 157, 185, 224, 232, 234, 241, 244, 256, 259, 269, 274, 277, 278, 285, 298, 310, 326, 335, 385, 404, 408, 416, 418, 423, 439, 443, 447, 448, 452, 471, 473, 479, 484, 494, 502, 507, 510, 514, 519, 530, 542, 546, 548, 550, 568, 604, 624, 635, 654, 669],
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 5239025,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [349737643]
+   }
   },
   "Z": {
-   "value": 65,
+   "value": 60,
    "confidence": "upper_bound",
-   "witness": [68, 72, 75, 82, 118, 132, 137, 184, 185, 187, 203, 221, 247, 323, 331, 345, 357, 359, 391, 399, 400, 412, 414, 415, 416, 418, 421, 427, 433, 437, 438, 448, 452, 464, 465, 473, 475, 477, 486, 488, 491, 497, 498, 499, 500, 503, 504, 506, 511, 513, 519, 523, 525, 528, 531, 535, 536, 537, 538, 540, 541, 546, 564, 597, 634]
+   "witness": [1, 12, 38, 44, 64, 69, 72, 85, 97, 126, 147, 149, 160, 166, 170, 172, 179, 218, 219, 235, 253, 289, 294, 308, 334, 338, 342, 344, 357, 382, 393, 394, 399, 401, 402, 404, 414, 427, 429, 446, 453, 459, 462, 477, 493, 498, 501, 517, 526, 596, 607, 608, 610, 612, 620, 626, 636, 644, 648, 657],
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 5248725,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [1041332654]
+   }
   }
  }
 }
