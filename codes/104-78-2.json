@@ -1,0 +1,84 @@
+{
+ "schema_version": "0.2",
+ "name": "[[104,78,2]]",
+ "code_type": "CSS",
+ "n": 104,
+ "k": 78,
+ "checks": {
+  "X": [
+   [0, 13, 26, 39, 52, 65, 78, 91],
+   [1, 14, 27, 40, 53, 66, 79, 92],
+   [2, 15, 28, 41, 54, 67, 80, 93],
+   [3, 16, 29, 42, 55, 68, 81, 94],
+   [4, 17, 30, 43, 56, 69, 82, 95],
+   [5, 18, 31, 44, 57, 70, 83, 96],
+   [6, 19, 32, 45, 58, 71, 84, 97],
+   [7, 20, 33, 46, 59, 72, 85, 98],
+   [8, 21, 34, 47, 60, 73, 86, 99],
+   [9, 22, 35, 48, 61, 74, 87, 100],
+   [10, 23, 36, 49, 62, 75, 88, 101],
+   [11, 24, 37, 50, 63, 76, 89, 102],
+   [12, 25, 38, 51, 64, 77, 90, 103]
+  ],
+  "Z": [
+   [0, 13, 27, 40, 54, 67, 81, 94],
+   [1, 14, 28, 41, 55, 68, 82, 95],
+   [2, 15, 29, 42, 56, 69, 83, 96],
+   [3, 16, 30, 43, 57, 70, 84, 97],
+   [4, 17, 31, 44, 58, 71, 85, 98],
+   [5, 18, 32, 45, 59, 72, 86, 99],
+   [6, 19, 33, 46, 60, 73, 87, 100],
+   [7, 20, 34, 47, 61, 74, 88, 101],
+   [8, 21, 35, 48, 62, 75, 89, 102],
+   [9, 22, 36, 49, 63, 76, 90, 103],
+   [10, 23, 37, 50, 64, 77, 78, 91],
+   [11, 24, 38, 51, 52, 65, 79, 92],
+   [12, 25, 26, 39, 53, 66, 80, 93]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [41, 95],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [56, 95],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Connected 1x8 pair-partition CPM binary CSS code [[104,78,2]] (M=13, Z-shifts=[0, 0, 1, 1, 2, 2, 3, 3], exact max d>=2 rate R=0.7500=1-2/8, exact d=(2,2), w=8, FoM=3.00).",
+  "origin": "submission",
+  "date": "2026-12-23",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "pair-partition-cpm"
+}
