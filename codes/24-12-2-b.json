@@ -1,0 +1,70 @@
+{
+ "schema_version": "0.2",
+ "name": "[[24,12,2]]",
+ "code_type": "CSS",
+ "n": 24,
+ "k": 12,
+ "checks": {
+  "X": [
+   [0, 1, 22, 23],
+   [2, 3, 4, 5],
+   [6, 7, 8, 9],
+   [10, 11, 12, 13],
+   [14, 15, 16, 17],
+   [18, 19, 20, 21]
+  ],
+  "Z": [
+   [0, 1, 2, 3],
+   [4, 5, 6, 7],
+   [8, 9, 10, 11],
+   [12, 13, 14, 15],
+   [16, 17, 18, 19],
+   [20, 21, 22, 23]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [14, 15],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-22",
+    "found_at_samples": 5,
+    "survived_samples": 50000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [14, 15],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-22",
+    "found_at_samples": 5,
+    "survived_samples": 50000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Binary CSS code [[24,12,2]] (w=4, max row 4, max col 1, 6 X-checks, 6 Z-checks, R=0.5000, FoM=2.000), constructed from a connected 2-regular double-edge bipartite Tanner ring.",
+  "origin": "submission",
+  "date": "2026-12-22",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}

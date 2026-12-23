@@ -268,23 +268,23 @@
    "X": {
     "value": 10,
     "confidence": "upper_bound",
-    "witness": [41866, 41867, 41873, 41881, 41895, 41897, 41903, 41919, 41933, 41952]
+    "witness": [38901, 38985, 39602, 40059, 40095, 40130, 40975, 41007, 41983, 42010]
    },
    "Z": {
     "value": 10,
     "confidence": "upper_bound",
-    "witness": [41850, 41855, 41859, 41905, 41906, 41908, 41913, 41939, 41940, 41942]
+    "witness": [41306, 41310, 41475, 41481, 41494, 41507, 41511, 41582, 41593, 41615]
    }
   },
   "rounds": 10,
   "stim_version": "1.16.0",
-  "notes": "Local-ASC depth-7 schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T), d_circ checked exactly (dist_m4ri). Per round: one layer of RX on X-check ancillas and R on Z-check ancillas, the 7 CX layers, then one layer of MX on X-check ancillas and M on Z-check ancillas; 9 layers per round, 216 qubits. Exact d_circ by dist_m4ri (connected-cluster lower bound = random-window upper bound) on both memories.",
+  "notes": "Local-ASC depth-7 cycle-aligned schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T), d_circ checked exactly (tropidist lower bound, dist_m4ri upper bound). Per round: RX on X-check ancillas shares the first CX layer, M on Z-check ancillas shares the last, then one layer of MX on X-check ancillas and R on Z-check ancillas; 8 layers per round, 216 qubits. Exact d_circ on both memories: tropidist proves the lower bound, dist_m4ri gives the witness.",
   "contributed_by": {
    "by": [
     "@0hsuanyin"
    ],
-   "date": "2026-12-09",
-   "method": "Local-ASC depth-7 schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T), d_circ checked exactly (dist_m4ri)"
+   "date": "2026-12-22",
+   "method": "Local-ASC depth-7 cycle-aligned schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T), d_circ checked exactly (tropidist lower bound, dist_m4ri upper bound)"
   }
  }
 }

@@ -917,6 +917,7 @@
    },
    "k": 122,
    "measured_slug": "662-122-95",
+   "prior_slug": "662-122-86",
    "n": 662,
    "role": "stabilizer, w=32, large k",
    "rungs": {
@@ -933,7 +934,7 @@
     "submit_search_extrapolated": true,
     "submit_search_s": 9844.98
    },
-   "slug": "662-122-86",
+   "slug": "662-122-84",
    "w": 32
   }
  ],

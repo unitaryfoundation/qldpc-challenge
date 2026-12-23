@@ -921,6 +921,10 @@ flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}}
 font-weight:600}}
 .footlinks a:hover{{color:var(--ac);text-decoration:none}}
 .footlinks svg{{width:16px;height:16px}}
+.challenges{{max-width:1080px;margin:0 auto;padding:0 24px 24px}}
+.challenges ul{{list-style:none;margin:0;padding:0;display:grid;gap:12px 24px;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+.challenges a{{display:block;font-weight:700}}
 .footbar{{border-top:1px solid var(--ln);text-align:center;padding:16px;
 color:var(--mut);font-size:13px}}
 a{{color:var(--ac);text-decoration:none}}a:hover{{text-decoration:underline}}

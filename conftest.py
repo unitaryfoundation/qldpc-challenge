@@ -31,7 +31,7 @@ def _no_board_memo(monkeypatch):
 
     `board_reports` gained a disk memo under research/candidates/.boardcache
     (issue #2582). It is keyed on each entry's bytes and on the pinned
-    validation closure, so a hit is what a fresh call would compute, but a
+    structural verifier, so a hit is what a fresh call would compute, but a
     test suite that reads it is no longer hermetic: whether a given test pays
     for a structural pass would depend on what the developer's last campaign
     left behind, and the tests that count `verify` calls would pass or fail

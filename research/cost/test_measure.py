@@ -37,10 +37,13 @@ def test_every_grid_entry_is_on_the_board():
     # A distance revision renames the entry. The grid moves to the new slug and the
     # record keeps the old one as measured_slug, so the grid can be updated before
     # the revision lands: the entry is on the board under either name.
+    # An entry renamed a second time keeps its original measured_slug; prior_slug
+    # names the slug it had just before the pending revision, for the same purpose.
     measured = {e["slug"]: e.get("measured_slug") for e in _table()["entries"]}
+    prior = {e["slug"]: e.get("prior_slug") for e in _table()["entries"]}
 
     def on_board(slug):
-        for s in (slug, measured.get(slug)):
+        for s in (slug, measured.get(slug), prior.get(slug)):
             path = os.path.join(_ROOT, "codes", f"{s}.json")
             if s and os.path.exists(path):
                 return path

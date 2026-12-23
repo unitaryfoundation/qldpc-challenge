@@ -84,3 +84,15 @@ def test_page_metadata(tmp_path):
     assert served == {f"{site}/codes/{build.INDEX_MANIFEST}", f"{site}/stats.json"}
     for url in served:
         assert os.path.exists(os.path.join(build.DOCS, url[len(site) + 1 :]))
+
+
+def test_both_boards_link_the_three_challenges(tmp_path):
+    build = _build(tmp_path)
+    for page in ("index.html", "stabilizer.html"):
+        text = _read(build, page)
+        block = text[text.index("<nav class=challenges") :].split("</nav>")[0]
+        assert re.findall(r'href="([^"]+)"', block) == [
+            "https://qecchallenge.com/",
+            "https://unitaryfoundation.github.io/decoder-challenge/",
+            "https://unitaryfoundation.github.io/synthesis-challenge/",
+        ], page

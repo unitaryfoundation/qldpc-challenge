@@ -111,23 +111,23 @@
    "X": {
     "value": 6,
     "confidence": "upper_bound",
-    "witness": [3453, 3463, 3646, 3670, 3858, 4223]
+    "witness": [254, 317, 377, 623, 1763, 1777]
    },
    "Z": {
     "value": 6,
     "confidence": "upper_bound",
-    "witness": [100, 167, 456, 458, 607, 3208]
+    "witness": [845, 860, 993, 1017, 2999, 3033]
    }
   },
   "rounds": 6,
   "stim_version": "1.16.0",
-  "notes": "Local-ASC depth-7 schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T), d_circ checked exactly (dist_m4ri). Per round: one layer of RX on X-check ancillas and R on Z-check ancillas, the 7 CX layers, then one layer of MX on X-check ancillas and M on Z-check ancillas; 9 layers per round, 96 qubits. Exact d_circ by dist_m4ri (connected-cluster lower bound = random-window upper bound) on both memories.",
+  "notes": "Local-ASC depth-7 staggered schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T), d_circ checked exactly (dist_m4ri). Per round: every check uses 6 consecutive CX layers, early (first to second last) or late (second to last); late ancillas are reset in the first CX layer, early ones measured in the last, then one layer measures the late ancillas and resets the early ones; 8 layers per round, 96 qubits. Exact d_circ by dist_m4ri (connected-cluster lower bound = random-window upper bound) on both memories.",
   "contributed_by": {
    "by": [
     "@0hsuanyin"
    ],
-   "date": "2026-12-16",
-   "method": "Local-ASC depth-7 schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T), d_circ checked exactly (dist_m4ri)"
+   "date": "2026-12-22",
+   "method": "Local-ASC depth-7 staggered schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T), d_circ checked exactly (dist_m4ri)"
   }
  },
  "locality": {

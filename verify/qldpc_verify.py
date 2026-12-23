@@ -2785,9 +2785,26 @@ BOARD_CACHE_ENV = "QLDPC_BOARD_CACHE"
 BOARD_CACHE_DIRNAME = os.path.join("research", "candidates", ".boardcache")
 _CLOSURE_DIGEST = {}
 
+# The pinned files a structural report is computed from: what verify() with
+# refute=False imports or opens, and the two files that fix the versions of
+# numpy and jsonschema. The board memo keys on these pins rather than on the
+# whole manifest, so re-pinning the site, a workflow or a checker script does
+# not discard reports it cannot have changed. heuristic_distance.py is not
+# here because only refute=True reaches it. test_board_memo.py follows the
+# imports and traces the files opened, and fails when this list is not exact.
+STRUCTURAL_CLOSURE = (
+    "pyproject.toml",
+    "schema/code.schema.json",
+    "uv.lock",
+    "verify/family_rules.py",
+    "verify/gf2.py",
+    "verify/qldpc_verify.py",
+    "verify/transversal_gates.py",
+)
 
-def validator_closure_digest(manifest_path=None):
-    """Digest the pinned validation closure, as one hex string.
+
+def validator_closure_digest(manifest_path=None, only=None):
+    """Digest the pinned validation closure, or the pins named in ``only``, as one hex string.
 
     The per-process memo could key on the board alone because a running
     process cannot change its own code underneath itself. A memo that
@@ -2803,7 +2820,13 @@ def validator_closure_digest(manifest_path=None):
     accelerator, schema/code.schema.json, pyproject.toml and uv.lock. Keying
     on a digest of that mapping covers all of them at once and moves
     automatically whenever the closure is re-pinned, so nothing has to
-    remember to extend this list.
+    remember to extend this list. That is the digest for a verdict of the
+    gate, which runs most of the closure.
+
+    ``only`` narrows it to the named files, for a result computed from those
+    alone: the board memo passes STRUCTURAL_CLOSURE. A named file the
+    manifest does not pin still counts, as absent, so dropping or renaming
+    one moves the digest.
 
     Returns "no-manifest" when the file is missing or unreadable, which is a
     distinct key rather than an error: a checkout without a manifest gets its
@@ -2814,20 +2837,21 @@ def validator_closure_digest(manifest_path=None):
     )
     import hashlib
 
-    if path in _CLOSURE_DIGEST:
-        return _CLOSURE_DIGEST[path]
+    memo = (path, only)
+    if memo in _CLOSURE_DIGEST:
+        return _CLOSURE_DIGEST[memo]
     try:
         with open(path, "rb") as f:
             files = json.loads(f.read()).get("files") or {}
     except (OSError, ValueError, AttributeError):
-        _CLOSURE_DIGEST[path] = "no-manifest"
-        return _CLOSURE_DIGEST[path]
+        _CLOSURE_DIGEST[memo] = "no-manifest"
+        return _CLOSURE_DIGEST[memo]
     h = hashlib.sha256()
-    for name in sorted(files):
+    for name in sorted(files if only is None else only):
         h.update(name.encode("utf-8"))
-        h.update(b"\0" + str(files[name]).encode("utf-8") + b"\0")
-    _CLOSURE_DIGEST[path] = h.hexdigest()
-    return _CLOSURE_DIGEST[path]
+        h.update(b"\0" + str(files.get(name)).encode("utf-8") + b"\0")
+    _CLOSURE_DIGEST[memo] = h.hexdigest()
+    return _CLOSURE_DIGEST[memo]
 
 
 def board_cache_dir():
@@ -2857,8 +2881,9 @@ def board_cache_dir():
     crosses from one run to the next. Keeping the directory that way is the
     job's to arrange: verify.yml wipes it in the step that first writes it.
 
-    A report is filed under its entry's bytes, the validator closure, and
-    the bytes of every other entry verify() reads for it from its own
+    A report is filed under its entry's bytes, the pins of the files a
+    structural verdict is computed from (STRUCTURAL_CLOSURE), and the
+    bytes of every other entry verify() reads for it from its own
     checkout's codes/ (_memo_path; _partner_slugs names them: a benchmark's
     baseline, an architecture's partners, the parent of a declared
     relabeling). That is everything a structural verdict depends on, so a
@@ -2949,15 +2974,15 @@ def _memo_path(cache_dir, data):
     byte and re-arms all 1,782 entries. Keyed per entry, that merge
     re-verifies one.
 
-    The key is the validator closure, the entry's bytes, and the bytes of
-    every entry verify() reads for it (_partner_bytes), so a memo answers
+    The key is the pins of STRUCTURAL_CLOSURE, the entry's bytes, and the bytes
+    of every entry verify() reads for it (_partner_bytes), so a memo answers
     only when nothing the verdict was computed from has changed, whichever
     state of the board it was written under (issue #7253).
     """
     import hashlib
 
     h = hashlib.sha256()
-    h.update(validator_closure_digest().encode("utf-8"))
+    h.update(validator_closure_digest(only=STRUCTURAL_CLOSURE).encode("utf-8"))
     h.update(b"\0")
     h.update(data)
     for slug, partner in _partner_bytes(data):
@@ -3005,7 +3030,7 @@ def _memo_write(cache_dir, data, entry):
     """Store one entry's report. A cache that cannot be written is not an error."""
     memo = {
         "memo_version": _BOARD_MEMO_VERSION,
-        "closure": validator_closure_digest(),
+        "closure": validator_closure_digest(only=STRUCTURAL_CLOSURE),
         "report": entry["report"],
         "load_error": entry["load_error"],
     }
@@ -3071,12 +3096,12 @@ def board_reports(code_dir, jobs=1):
     entries, while a per-entry key re-verifies the one that changed. Measured
     over 1,778 entries: 116.9 s with the memo off, 115.9 s cold, 0.70 s warm,
     and 0.72 s after one entry's bytes changed. Each key also covers the
-    pinned validation closure (validator_closure_digest), because codes/ can
-    be byte-identical while this file is not. It lives under the gitignored
-    research/candidates/.boardcache. CI has none by default, so a runner
-    cannot be answered by something other than the board in front of it; a
-    job whose processes would each pay the pass points them at one directory
-    it created empty (board_cache_dir).
+    pinned files a structural verdict is computed from (STRUCTURAL_CLOSURE),
+    because codes/ can be byte-identical while this file is not. It lives
+    under the gitignored research/candidates/.boardcache. CI has none by
+    default, so a runner cannot be answered by something other than the board
+    in front of it; a job whose processes would each pay the pass points them
+    at one directory it created empty (board_cache_dir).
 
     The memo key is a digest of the file names and the exact bytes the pass
     verifies, so a changed file re-verifies the board however it was written
