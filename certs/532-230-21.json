@@ -1,8 +1,8 @@
 {
- "d": 24,
+ "d": 21,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[532,230,24]]",
+ "name": "[[532,230,21]]",
  "sides": {
   "X": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 24
+   "value": 21
   },
   "Z": {
    "exact": false,
