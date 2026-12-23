@@ -1,0 +1,14 @@
+# Once a month, one pull request with every update to the actions the workflows
+# pin by commit (issue #14054). Its checks cannot pass as opened, because the
+# workflows are pinned in verify/validator_manifest.json: CONTRIBUTING.md,
+# "Updates to the pinned actions", says how a maintainer lands it.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns:
+          - "*"
