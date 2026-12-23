@@ -136,6 +136,7 @@ def test_pr_body_states_the_circuit_tier():
     class A:
         family = "bivariate-bicycle"
         construction = ""
+        out = "codes"
 
     body = qldpc.pr_body(doc, report, A(), "codes/12-4-2.json")
     assert "- Circuit tier: d_circ <= 2 (X 2, Z 2) at rounds 2" in body

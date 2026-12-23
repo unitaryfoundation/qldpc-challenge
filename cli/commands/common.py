@@ -396,17 +396,20 @@ def _entry_for(doc, report):
     }
 
 
-def frontier_summary(doc, report):
+def frontier_summary(doc, report, exclude=None):
     """Summarize where the candidate lands on the current board.
 
     Which track cells it belongs to, whether it sits on each cell's Pareto
     frontier, and which existing entries it strictly dominates (and on which
     axis). Returns a list of markdown lines (may be empty if the board is
-    unavailable).
+    unavailable). ``exclude`` is the file name of an entry to leave out of the
+    board: the one the caller has just written, which would otherwise be
+    reported as a tie with itself (issue #13482).
     """
     entries = _load_board_entries()
     if not entries:
         return []
+    entries = [e for e in entries if f"{e['slug']}.json" != exclude]
     cand = _entry_for(doc, report)
     lines = []
     for cell in cells(cand):
