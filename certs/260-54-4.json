@@ -1,0 +1,33 @@
+{
+ "name": "[[260,54,4]]",
+ "d": 4,
+ "d_exact": true,
+ "d_lower": 4,
+ "solver": "dist-m4ri 012e294fbf4496065e61bfdf1c48de18da28088a, method=2",
+ "encoding": "css-sides",
+ "symmetry": false,
+ "logical_classes": 54,
+ "sides": {
+  "X": {
+   "value": 4,
+   "exact": true,
+   "proved_min": 4,
+   "status": "EXACT",
+   "secs": 0.001,
+   "note": "Unrestricted connected-cluster search through weight 3 excluded all lighter logicals. The entry contains a verified weight-4 physical witness."
+  },
+  "Z": {
+   "value": 4,
+   "exact": true,
+   "proved_min": 4,
+   "status": "EXACT",
+   "secs": 0.001,
+   "note": "Unrestricted connected-cluster search through weight 3 excluded all lighter logicals. The entry contains a verified weight-4 physical witness."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "e6becf0482ac991226f5cfbccf591963f3b955db62e7af4621bbddc0fbdf4a53",
+  "note": "Independent physical X and Z searches used the full matrices with all starting columns."
+ }
+}
