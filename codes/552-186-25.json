@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[552,186,26]]",
+ "name": "[[552,186,25]]",
  "code_type": "CSS",
  "n": 552,
  "k": 186,
@@ -377,25 +377,34 @@
   ]
  },
  "distance": {
-  "d": 26,
+  "d": 25,
   "X": {
-   "value": 26,
+   "value": 25,
    "confidence": "upper_bound",
-   "witness": [59, 82, 96, 119, 153, 154, 176, 177, 190, 213, 297, 298, 320, 321, 325, 342, 348, 365, 370, 393, 424, 447, 514, 521, 537, 544],
+   "witness": [18, 21, 36, 58, 65, 91, 94, 133, 166, 188, 193, 201, 257, 281, 286, 307, 319, 323, 336, 355, 393, 501, 519, 520, 539],
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@FarLab"
     ],
-    "date": "2026-12-22",
-    "found_at_samples": 3,
-    "survived_samples": 3,
-    "tool": "orbit-fold"
+    "date": "2026-12-23",
+    "found_at_samples": 5738605,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [1223673024]
    }
   },
   "Z": {
-   "value": 30,
+   "value": 25,
    "confidence": "upper_bound",
-   "witness": [9, 27, 62, 80, 106, 124, 134, 139, 149, 166, 203, 218, 221, 235, 239, 254, 275, 338, 356, 383, 400, 410, 442, 443, 497, 498, 504, 511, 512, 551]
+   "witness": [1, 9, 14, 35, 51, 64, 83, 121, 229, 247, 248, 267, 298, 301, 316, 325, 338, 345, 374, 413, 446, 468, 473, 481, 537],
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 142235286,
+    "tool": "verify/ris_gpu.py, pair depth 16, NVIDIA L40",
+    "seeds": [1275745848]
+   }
   }
  },
  "provenance": {
@@ -406,7 +415,8 @@
   "origin": "submission",
   "date": "2026-12-22",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "opencode"
+  "harness": "opencode",
+  "notes": "Distance revision 2026-12-23 (witnesses by @FarLab): X side 26 -> 25 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 5,738,605 search steps, seed 1223673024); Z side 30 -> 25 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 142,235,286 trials on this side on an NVIDIA L40, seed 1275745848)."
  },
  "family": "other"
 }

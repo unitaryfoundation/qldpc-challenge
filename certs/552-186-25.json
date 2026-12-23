@@ -1,8 +1,8 @@
 {
- "d": 26,
+ "d": 25,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[552,186,26]]",
+ "name": "[[552,186,25]]",
  "sides": {
   "X": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 26
+   "value": 25
   },
   "Z": {
    "exact": false,
@@ -26,7 +26,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 30
+   "value": 25
   }
  },
  "solver": "linear algebra (weight-one logical check)",
