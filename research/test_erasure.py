@@ -71,17 +71,23 @@ def test_equal_erasure_counts_can_hide_different_pair_risks(index, expected):
     x, z = eight_qubit_checks(index)
     assert E.erasure_enumerator("stabilizer", x, z, 8) == {1: 0, 2: 0, 3: 10, 4: 58, 5: 56, 6: 28, 7: 8, 8: 1}
 
-    def failures(initial):
-        # Two more erasures among survivors, without recovery in between.
-        survivors = [q for q in range(8) if q not in initial]
-        return sum(
-            not E.stabilizer_erasure_correctable(x, z, initial + pair) for pair in itertools.combinations(survivors, 2)
-        )
+    # Henryk Soboń's singleton comparison (#12684): keep each qubit's counts
+    # together across weights. Only weights 3 and 4 mix successes and failures.
+    # Count each failing four-set once for each of its six possible starting pairs.
+    singles = [[0, 0] for _ in range(8)]
+    pairs = Counter({pair: 0 for pair in itertools.combinations(range(8), 2)})
+    for weight in (3, 4):
+        for erased in itertools.combinations(range(8), weight):
+            if E.stabilizer_erasure_correctable(x, z, erased):
+                continue
+            for q in erased:
+                singles[q][weight - 3] += 1
+            if weight == 4:
+                pairs.update(itertools.combinations(erased, 2))
 
-    assert sorted(failures((q,)) for q in range(8)) == [1, 2, 2, 4, 4, 5, 5, 7]
-    # Each of 28 starting pairs leaves 15 possible continuations. Count how
-    # many starting pairs have each number of uncorrectable continuations.
-    assert Counter(failures(pair) for pair in itertools.combinations(range(8), 2)) == expected
+    assert sorted(singles) == [[1, 25], [2, 27], [2, 27], [4, 29], [4, 29], [5, 31], [5, 31], [7, 33]]
+    # Distribution of failing continuations out of 15 over the 28 starting pairs.
+    assert Counter(pairs.values()) == expected
 
 
 def test_seven_pairs_remain_correctable_after_erasing_1_and_5_in_class_926():
