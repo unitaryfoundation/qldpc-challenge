@@ -11,6 +11,7 @@ from site_charts import progress_panel
 from site_detail import ERASURE_TIP, GIRTH_TIP, GIRTH_TIP_STAB, LDIAM_TIP, girth_cell_title, ldiam_cell_title
 from site_render import (
     INDEX_MANIFEST,
+    MAIN_OPEN,
     PAGE_DATA_JS,
     REPO,
     REPO_ROOT,
@@ -1455,7 +1456,7 @@ def stabilizer_page(entries):
         )
     )
     P.append(PAGE_DATA_JS)
-    P.append("<div class=wrap>")
+    P.append(MAIN_OPEN)
     if ranked:
         P.append(progress_panel(ranked, best_geo_e))
     P.append(
@@ -1519,7 +1520,7 @@ def stabilizer_page(entries):
         P.append(board_table(ranked, records, lrec, crec, page="stabilizer"))
         P.append("</div>")
         P.append(latest_codes_panel(ranked, records))
-    P.append("</div>")
+    P.append("</main>")
     P.append(page_footer())
     P.append("<div id=tip></div>")
     P.append(f"<script>{JS}</script></body></html>")

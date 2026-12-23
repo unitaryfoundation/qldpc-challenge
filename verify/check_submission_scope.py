@@ -54,6 +54,8 @@ CRITICAL_FILES = {
     "site/site_board.py",
     "site/site_charts.py",
     "site/site_detail.py",
+    "site/site_fonts.py",
+    "site/site_og_image.py",
     "site/site_pages.py",
     "site/site_refs.py",
     "site/site_render.py",

@@ -85,7 +85,9 @@ jobs:
           # it; this job's token is read-only. The built docs/ is not
           # committed (issue #8063).
           uv run --frozen --extra research python research/kit/multisize.py run
-          make build
+          # --fonts: `make build` plus the web fonts, downloaded at pinned
+          # digests and served from the site (issue #14060).
+          uv run python site/build.py --fonts
           # The docs budget, measured on the site as built.
           python verify/check_size_budget.py
           # The custom domain travels with the artifact; Pages reads it from
