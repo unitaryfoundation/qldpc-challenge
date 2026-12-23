@@ -1,0 +1,33 @@
+{
+ "name": "[[20,6,3]]",
+ "d": 3,
+ "d_exact": true,
+ "d_lower": 3,
+ "solver": "dist-m4ri 012e294fbf4496065e61bfdf1c48de18da28088a, method=2",
+ "encoding": "css-sides",
+ "symmetry": false,
+ "logical_classes": 6,
+ "sides": {
+  "X": {
+   "value": 3,
+   "exact": true,
+   "proved_min": 3,
+   "status": "EXACT",
+   "secs": 0.001,
+   "note": "Unrestricted connected-cluster search through weight 2 excluded all lighter logicals. The entry contains a verified weight-3 physical witness."
+  },
+  "Z": {
+   "value": 3,
+   "exact": true,
+   "proved_min": 3,
+   "status": "EXACT",
+   "secs": 0.001,
+   "note": "Unrestricted connected-cluster search through weight 2 excluded all lighter logicals. The entry contains a verified weight-3 physical witness."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "54defa16c8113e5d6be29cd43f48dc373581a0583e54cf90232a6893393cd07a",
+  "note": "Independent physical X and Z searches used the full matrices with all starting columns."
+ }
+}
