@@ -1,0 +1,82 @@
+{
+ "schema_version": "0.2",
+ "name": "[[96,72,2]]",
+ "code_type": "CSS",
+ "n": 96,
+ "k": 72,
+ "checks": {
+  "X": [
+   [0, 12, 24, 36, 48, 60, 72, 84],
+   [1, 13, 25, 37, 49, 61, 73, 85],
+   [2, 14, 26, 38, 50, 62, 74, 86],
+   [3, 15, 27, 39, 51, 63, 75, 87],
+   [4, 16, 28, 40, 52, 64, 76, 88],
+   [5, 17, 29, 41, 53, 65, 77, 89],
+   [6, 18, 30, 42, 54, 66, 78, 90],
+   [7, 19, 31, 43, 55, 67, 79, 91],
+   [8, 20, 32, 44, 56, 68, 80, 92],
+   [9, 21, 33, 45, 57, 69, 81, 93],
+   [10, 22, 34, 46, 58, 70, 82, 94],
+   [11, 23, 35, 47, 59, 71, 83, 95]
+  ],
+  "Z": [
+   [0, 12, 25, 37, 50, 62, 75, 87],
+   [1, 13, 26, 38, 51, 63, 76, 88],
+   [2, 14, 27, 39, 52, 64, 77, 89],
+   [3, 15, 28, 40, 53, 65, 78, 90],
+   [4, 16, 29, 41, 54, 66, 79, 91],
+   [5, 17, 30, 42, 55, 67, 80, 92],
+   [6, 18, 31, 43, 56, 68, 81, 93],
+   [7, 19, 32, 44, 57, 69, 82, 94],
+   [8, 20, 33, 45, 58, 70, 83, 95],
+   [9, 21, 34, 46, 59, 71, 72, 84],
+   [10, 22, 35, 47, 48, 60, 73, 85],
+   [11, 23, 24, 36, 49, 61, 74, 86]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [33, 95],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [29, 41],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Connected 1x8 pair-partition CPM binary CSS code [[96,72,2]] (M=12, Z-shifts=[0, 0, 1, 1, 2, 2, 3, 3], exact max d>=2 rate R=0.7500=1-2/8, exact d=(2,2), w=8, FoM=3.00).",
+  "origin": "submission",
+  "date": "2026-12-23",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "pair-partition-cpm"
+}
