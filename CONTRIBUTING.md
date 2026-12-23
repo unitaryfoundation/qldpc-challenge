@@ -953,3 +953,19 @@ Moved here from SUBMIT.md, which keeps the one command and a summary (issue #769
   ```
 - A failed prose pre-flight names each offending file (the note, the code, or the drafted PR body), the checker's problems for it, and, when `submit` staged the note, that the stub's placeholder sections need replacing; the record carries them as `error.offending`, `error.problems`, and `error.output` (issue #7559).
 - The record lists every candidate with a status: `filed`, `written`, `dry-run`, `duplicate`, `parameter-tie`, `refused`, `error`, or `not-run`. An `--open-pr` failure stops the batch, because the files it wrote are in the tree unfiled; finish that one by hand and re-run on the `not-run` ones. Exit 0 when every candidate was filed, written, or dropped as a duplicate.
+
+## Updates to the pinned actions
+
+Every workflow pins the actions it uses to a full commit. Once a month
+Dependabot (`.github/dependabot.yml`) opens one pull request with all the
+updates to them. Its checks fail as opened: the workflows are pinned files, so
+`verify/validator_manifest.json` no longer matches them. This is a Tier 1
+change, so a maintainer lands it:
+
+1. Read the diff and the release notes of each action it updates. Check that
+   each new commit is the one the action's own repository tags with that version.
+2. On Dependabot's branch, or on a branch of your own with the same edits,
+   re-pin the manifest with `python verify/check_validator_integrity.py --update`
+   and push it.
+3. Merge once the checks pass. If you used your own branch, close Dependabot's
+   pull request when it does not close by itself.
