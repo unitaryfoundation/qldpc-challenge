@@ -1,0 +1,38 @@
+{
+ "d": 40,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[996,166,40]] irregular pair-partition CPM code, octagon-floor lift P=83",
+ "sides": {
+  "X": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 40
+  },
+  "Z": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 40
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "05022c9ffec4f7ef7b524d6aaa20abc2effd71b6910a56a0b0d9fbcabc8fb604",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+ }
+}
