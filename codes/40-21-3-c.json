@@ -1,0 +1,331 @@
+{
+ "schema_version": "0.4",
+ "name": "[[40,21,3]] mirror halving of codes/80-42-4.json",
+ "code_type": "stabilizer",
+ "n": 40,
+ "k": 21,
+ "checks": {
+  "S": [
+   {
+    "X": [
+     3,
+     15,
+     27,
+     35
+    ],
+    "Z": [
+     8,
+     18,
+     21,
+     34
+    ]
+   },
+   {
+    "X": [
+     4,
+     16,
+     28,
+     36
+    ],
+    "Z": [
+     7,
+     17,
+     20,
+     33
+    ]
+   },
+   {
+    "X": [
+     5,
+     17,
+     29,
+     37
+    ],
+    "Z": [
+     6,
+     16,
+     29,
+     32
+    ]
+   },
+   {
+    "X": [
+     6,
+     18,
+     20,
+     38
+    ],
+    "Z": [
+     5,
+     15,
+     28,
+     31
+    ]
+   },
+   {
+    "X": [
+     7,
+     19,
+     21,
+     39
+    ],
+    "Z": [
+     4,
+     14,
+     27,
+     30
+    ]
+   },
+   {
+    "X": [
+     8,
+     10,
+     22,
+     30
+    ],
+    "Z": [
+     3,
+     13,
+     26,
+     39
+    ]
+   },
+   {
+    "X": [
+     9,
+     11,
+     23,
+     31
+    ],
+    "Z": [
+     2,
+     12,
+     25,
+     38
+    ]
+   },
+   {
+    "X": [
+     0,
+     12,
+     24,
+     32
+    ],
+    "Z": [
+     1,
+     11,
+     24,
+     37
+    ]
+   },
+   {
+    "X": [
+     1,
+     13,
+     25,
+     33
+    ],
+    "Z": [
+     0,
+     10,
+     23,
+     36
+    ]
+   },
+   {
+    "X": [
+     2,
+     14,
+     26,
+     34
+    ],
+    "Z": [
+     9,
+     19,
+     22,
+     35
+    ]
+   },
+   {
+    "X": [
+     7,
+     10,
+     28,
+     38
+    ],
+    "Z": [
+     1,
+     16,
+     23,
+     38
+    ]
+   },
+   {
+    "X": [
+     8,
+     11,
+     29,
+     39
+    ],
+    "Z": [
+     0,
+     15,
+     22,
+     37
+    ]
+   },
+   {
+    "X": [
+     9,
+     12,
+     20,
+     30
+    ],
+    "Z": [
+     9,
+     14,
+     21,
+     36
+    ]
+   },
+   {
+    "X": [
+     0,
+     13,
+     21,
+     31
+    ],
+    "Z": [
+     8,
+     13,
+     20,
+     35
+    ]
+   },
+   {
+    "X": [
+     1,
+     14,
+     22,
+     32
+    ],
+    "Z": [
+     7,
+     12,
+     29,
+     34
+    ]
+   },
+   {
+    "X": [
+     2,
+     15,
+     23,
+     33
+    ],
+    "Z": [
+     6,
+     11,
+     28,
+     33
+    ]
+   },
+   {
+    "X": [
+     3,
+     16,
+     24,
+     34
+    ],
+    "Z": [
+     5,
+     10,
+     27,
+     32
+    ]
+   },
+   {
+    "X": [
+     4,
+     17,
+     25,
+     35
+    ],
+    "Z": [
+     4,
+     19,
+     26,
+     31
+    ]
+   },
+   {
+    "X": [
+     5,
+     18,
+     26,
+     36
+    ],
+    "Z": [
+     3,
+     18,
+     25,
+     30
+    ]
+   },
+   {
+    "X": [
+     6,
+     19,
+     27,
+     37
+    ],
+    "Z": [
+     2,
+     17,
+     24,
+     39
+    ]
+   }
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "P": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [
+     22
+    ],
+    "Z": [
+     8,
+     14,
+     22
+    ]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [
+     0
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Symplectic halving (mirror fold; code-calculus X-SYMPLECTIC-HALVE) of the CSS board entry codes/80-42-4.json at board e1f696db1f07. The parent is a two-block code over Z_2 x Z_2 x Z_10; left qubit g is paired with right qubit c-g, c=(0, 0, 0), which exchanges the X and Z row spaces, and the child's generators are the folded X checks. The witness survived 77100 search samples (doubled-code RIS, pure-X/Y/Z binary searches and the verifier's Pauli-weight estimator). The distance is certified exact by QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer) (certificate in certs/40-21-3-c.json). Symplectic halving of abelian two-block codes is from arXiv:2609.30069; the parent keeps its own attribution.",
+  "origin": "submission",
+  "date": "2026-12-23",
+  "model": "Claude Opus 5.5",
+  "harness": "Claude Code"
+ },
+ "family": "other"
+}
