@@ -1,8 +1,8 @@
 {
- "d": 40,
+ "d": 36,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[996,166,40]] irregular pair-partition CPM code, lift P=83",
+ "name": "[[996,166,36]] irregular pair-partition CPM code, lift P=83",
  "sides": {
   "X": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 40
+   "value": 36
   },
   "Z": {
    "exact": false,

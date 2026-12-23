@@ -1,6 +1,6 @@
 {
  "schema_version": "0.3",
- "name": "[[996,166,40]] irregular pair-partition CPM code, lift P=83",
+ "name": "[[996,166,36]] irregular pair-partition CPM code, lift P=83",
  "code_type": "CSS",
  "n": 996,
  "k": 166,
@@ -841,20 +841,19 @@
   ]
  },
  "distance": {
-  "d": 40,
+  "d": 36,
   "X": {
-   "value": 40,
+   "value": 36,
    "confidence": "upper_bound",
-   "witness": [23, 46, 68, 76, 106, 128, 136, 151, 211, 212, 238, 242, 243, 244, 251, 252, 270, 302, 321, 323, 334, 339, 342, 353, 359, 409, 418, 422, 425, 442, 489, 493, 502, 503, 566, 585, 586, 648, 649, 663],
+   "witness": [8, 27, 42, 70, 87, 91, 100, 108, 157, 161, 166, 249, 264, 274, 292, 323, 336, 359, 376, 401, 410, 459, 484, 485, 541, 588, 627, 646, 707, 762, 764, 789, 865, 869, 899, 978],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MicheldeMessieres"
     ],
     "date": "2026-12-23",
-    "found_at_samples": 45000,
-    "survived_samples": 6008660,
-    "tool": "sisyphus-qec 0.2.1 (deg-3 + full 60s reads) + C++ Stern ISD",
-    "seeds": [1731000, 1736000, 1739000, 1930000, 1934000]
+    "found_at_samples": 26712910,
+    "tool": "sisyphus-qec 0.2.1 side_distance (X side)",
+    "seeds": [1]
    }
   },
   "Z": {
