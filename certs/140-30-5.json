@@ -1,0 +1,32 @@
+{
+ "name": "[[140,30,5]]",
+ "d": 5,
+ "d_exact": true,
+ "d_lower": 5,
+ "solver": "dist-m4ri 012e294fbf4496065e61bfdf1c48de18da28088a, method=2",
+ "encoding": "css-sides",
+ "symmetry": false,
+ "logical_classes": 30,
+ "sides": {
+  "X": {
+   "value": 5,
+   "exact": true,
+   "proved_min": 5,
+   "status": "EXACT",
+   "secs": 0.001,
+   "note": "Unrestricted connected-cluster search through weight 4 excluded all lighter logicals. The entry contains a verified weight-5 physical witness."
+  },
+  "Z": {
+   "value": 6,
+   "exact": true,
+   "status": "EXACT",
+   "secs": 0.001,
+   "note": "Unrestricted connected-cluster search through weight 5 excluded all lighter logicals. The entry contains a verified weight-6 physical witness."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "9e833bf968bcef15918d1a7e45ee1c3763364b39ba4b313a3322fd83f436a6e5",
+  "note": "Independent physical X and Z searches used the full matrices with all starting columns."
+ }
+}
