@@ -6,59 +6,26 @@
  "k": 3,
  "checks": {
   "X": [
-   [
-    0,
-    2,
-    4,
-    8
-   ],
-   [
-    1,
-    2,
-    5,
-    6
-   ],
-   [
-    2,
-    3,
-    7
-   ]
+   [0, 2, 4, 8],
+   [1, 2, 5, 6],
+   [2, 3, 7]
   ],
   "Z": [
-   [
-    0,
-    3,
-    4,
-    7
-   ],
-   [
-    2,
-    6,
-    7,
-    8
-   ],
-   [
-    1,
-    5
-   ]
+   [0, 3, 4, 7],
+   [2, 6, 7, 8],
+   [1, 5]
   ]
  },
  "distance": {
   "X": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    0,
-    3
-   ]
+   "witness": [0, 3]
   },
   "Z": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    0,
-    4
-   ]
+   "witness": [0, 4]
   },
   "d": 2
  },
@@ -75,42 +42,15 @@
  "family": "topological",
  "locality": {
   "coordinates": [
-   [
-    0.0,
-    3.0
-   ],
-   [
-    0.0,
-    0.0
-   ],
-   [
-    1.0,
-    2.0
-   ],
-   [
-    1.0,
-    3.0
-   ],
-   [
-    0.0,
-    1.0
-   ],
-   [
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    2.0
-   ],
-   [
-    1.0,
-    4.0
-   ],
-   [
-    0.0,
-    4.0
-   ]
+   [0.0, 3.0],
+   [0.0, 0.0],
+   [1.0, 2.0],
+   [1.0, 3.0],
+   [0.0, 1.0],
+   [1.0, 0.0],
+   [0.0, 2.0],
+   [1.0, 4.0],
+   [0.0, 4.0]
   ],
   "layers": 1,
   "contributed_by": {
@@ -127,18 +67,12 @@
    "X": {
     "value": 2,
     "confidence": "upper_bound",
-    "witness": [
-     82,
-     86
-    ]
+    "witness": [82, 86]
    },
    "Z": {
     "value": 2,
     "confidence": "upper_bound",
-    "witness": [
-     101,
-     104
-    ]
+    "witness": [101, 104]
    }
   },
   "rounds": 2,
@@ -150,6 +84,52 @@
    ],
    "date": "2026-12-08",
    "method": "Shared interleaved SAT / pipelined / verified-tree shallower schedule search, verified by verify/circuit_verify.py"
+  },
+  "ler": {
+   "X": [
+    {
+     "p": 0.001,
+     "shots": 10000,
+     "failures": 285,
+     "seed": 20261223,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.014459065,
+     "ci95": [0.012873399, 0.016237021],
+     "convention": "v1"
+    },
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 577,
+     "seed": 20261223,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.029734118,
+     "ci95": [0.027399436, 0.032261971],
+     "convention": "v1"
+    }
+   ],
+   "Z": [
+    {
+     "p": 0.001,
+     "shots": 10000,
+     "failures": 388,
+     "seed": 20261223,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.019791712,
+     "ci95": [0.017915278, 0.021860668],
+     "convention": "v1"
+    },
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 769,
+     "seed": 20261223,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.040054351,
+     "ci95": [0.037311638, 0.042991236],
+     "convention": "v1"
+    }
+   ]
   }
  }
 }

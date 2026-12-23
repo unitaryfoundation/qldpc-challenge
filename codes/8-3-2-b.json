@@ -6,36 +6,13 @@
  "k": 3,
  "checks": {
   "X": [
-   [
-    4,
-    5,
-    6,
-    7
-   ],
-   [
-    0,
-    1,
-    4,
-    5
-   ],
-   [
-    2,
-    3
-   ]
+   [4, 5, 6, 7],
+   [0, 1, 4, 5],
+   [2, 3]
   ],
   "Z": [
-   [
-    0,
-    1,
-    2,
-    3
-   ],
-   [
-    4,
-    5,
-    6,
-    7
-   ]
+   [0, 1, 2, 3],
+   [4, 5, 6, 7]
   ]
  },
  "distance": {
@@ -43,10 +20,7 @@
   "X": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    5,
-    7
-   ],
+   "witness": [5, 7],
    "witness_provenance": {
     "found_by": [
      "@MathysRennela"
@@ -55,18 +29,13 @@
     "found_at_samples": 100,
     "survived_samples": 100,
     "tool": "research/kit/surrogate.lightest_logical",
-    "seeds": [
-     1
-    ]
+    "seeds": [1]
    }
   },
   "Z": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    4,
-    5
-   ],
+   "witness": [4, 5],
    "witness_provenance": {
     "found_by": [
      "@MathysRennela"
@@ -75,9 +44,7 @@
     "found_at_samples": 100,
     "survived_samples": 100,
     "tool": "research/kit/surrogate.lightest_logical",
-    "seeds": [
-     2
-    ]
+    "seeds": [2]
    }
   }
  },
@@ -97,18 +64,12 @@
    "X": {
     "value": 2,
     "confidence": "upper_bound",
-    "witness": [
-     71,
-     72
-    ]
+    "witness": [71, 72]
    },
    "Z": {
     "value": 2,
     "confidence": "upper_bound",
-    "witness": [
-     67,
-     68
-    ]
+    "witness": [67, 68]
    }
   },
   "rounds": 2,
@@ -120,42 +81,64 @@
    ],
    "date": "2026-12-08",
    "method": "Shared interleaved SAT / pipelined / verified-tree shallower schedule search, verified by verify/circuit_verify.py"
+  },
+  "ler": {
+   "X": [
+    {
+     "p": 0.001,
+     "shots": 10000,
+     "failures": 323,
+     "seed": 20261223,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.016419603,
+     "ci95": [0.014721976, 0.018309598],
+     "convention": "v1"
+    },
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 650,
+     "seed": 20261223,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.033631047,
+     "ci95": [0.031136087, 0.036319516],
+     "convention": "v1"
+    }
+   ],
+   "Z": [
+    {
+     "p": 0.001,
+     "shots": 10000,
+     "failures": 422,
+     "seed": 20261223,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.021565051,
+     "ci95": [0.01960028, 0.02372244],
+     "convention": "v1"
+    },
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 880,
+     "seed": 20261223,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.046127771,
+     "ci95": [0.043165534, 0.049284942],
+     "convention": "v1"
+    }
+   ]
   }
  },
  "locality": {
   "coordinates": [
-   [
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0
-   ],
-   [
-    1.0,
-    0.0
-   ],
-   [
-    1.0,
-    1.0
-   ],
-   [
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0
-   ],
-   [
-    1.0,
-    0.0
-   ],
-   [
-    1.0,
-    1.0
-   ]
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [1.0, 0.0],
+   [1.0, 1.0],
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [1.0, 0.0],
+   [1.0, 1.0]
   ],
   "layers": 2,
   "interaction_radius": 1.4143,
