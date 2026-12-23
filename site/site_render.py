@@ -114,35 +114,54 @@ def page_data_script(element_id, value, page):
     ``page`` names the page ("index", "stabilizer") in the file name, so the two
     boards never share a file. The name is stable and the content hash is a
     query: a page cached from the previous deploy still finds the file, and a
-    new page never reads the old one.
+    new page never reads the old one. The hash is in the file too, so a page
+    that has been open since an earlier deploy can tell that the file it gets
+    is not the one it was built with.
     """
     if not _SAFE_DATA_SCRIPT_ID.fullmatch(element_id) or not _SAFE_SLUG.fullmatch(page):
         raise ValueError(f"unsafe page data name: {page!r}, {element_id!r}")
     text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     if len(text) <= PAGE_DATA_INLINE_MAX:
         return json_data_script(element_id, value)
-    path = f"data/{page}-{element_id}.json"
-    page_data_files[path] = text
     version = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+    path = f"data/{page}-{element_id}.json"
+    page_data_files[path] = f'{{"v":"{version}","data":{text}}}'
     return f'<script id="{element_id}" type="application/json" data-src="{path}?v={version}"></script>'
 
 
-# pageData(id): a promise for the value page_data_script wrote under that id,
-# whichever of the two forms it took. Fetched at most once per page; a failed
-# fetch is forgotten, so the next use tries again. Placed before the panels,
-# whose own scripts call it from their event handlers.
+# The readers of what page_data_script wrote, whichever of the two forms it took.
+# Placed before the panels, whose own scripts call them from event handlers.
+#
+# A page can stay open while the site is deployed again, and the file it then
+# fetches is from another build than the page. pageFile(id) promises
+# {data, same}: same is false in that case, and the caller must not combine the
+# data with anything else the page carries. pageData(id) promises the data
+# alone and refuses a file of another build. Each file is fetched at most once
+# per page; a failed fetch is forgotten, so the next use tries again.
+# pageDataError(err, what) is the sentence a reader gets for either failure.
 PAGE_DATA_JS = """<script>
-window.pageData=(function(){var memo={};return function(id){
- if(memo[id])return memo[id];
- var el=document.getElementById(id);
- memo[id]=new Promise(function(done){
-  if(!el)throw new Error('no data element '+id);
-  var src=el.dataset.src;
-  done(src?fetch(src).then(function(r){
-   if(!r.ok)throw new Error(src+': HTTP '+r.status);return r.json();})
-   :JSON.parse(el.textContent));});
- memo[id].catch(function(){delete memo[id];});
- return memo[id];};})();
+(function(){
+ var memo={};
+ function updated(){var e=new Error('the site was updated after this page was opened');e.updated=true;return e;}
+ window.pageFile=function(id){
+  if(memo[id])return memo[id];
+  var el=document.getElementById(id);
+  memo[id]=new Promise(function(done){
+   if(!el)throw new Error('no data element '+id);
+   var src=el.dataset.src;
+   done(src?fetch(src).then(function(r){
+    if(r.status===404)throw updated();
+    if(!r.ok)throw new Error(src+': HTTP '+r.status);return r.json();})
+    .then(function(f){return {data:f.data,same:f.v===src.split('?v=')[1]};})
+    :{data:JSON.parse(el.textContent),same:true});});
+  memo[id].catch(function(){delete memo[id];});
+  return memo[id];};
+ window.pageData=function(id){return pageFile(id).then(function(f){
+  if(!f.same)throw updated();return f.data;});};
+ window.pageDataError=function(err,what){return err.updated
+  ?'the site was updated after this page was opened; reload the page to see '+what
+  :what+' did not load; try again';};
+})();
 </script>"""
 
 

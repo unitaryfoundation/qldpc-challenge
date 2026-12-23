@@ -1,5 +1,6 @@
 """The board pages: track tables with their controls and legend, contributors, the stabilizer page."""
 
+import hashlib
 import html
 import json
 import os
@@ -463,12 +464,13 @@ def contributors_panel(entries, stabilizer=False):
         "</dialog>" + page_data_script("cmdata", cdata, page) + "<script>(function(){"
         'var dlg=document.getElementById("cmodal");if(!dlg)return;'
         'dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close();});'
-        # the code lists are fetched when the first card is opened
+        # The code lists are fetched when the first card is opened. A card is
+        # drawn from its own record alone, so a newer board's is as good.
         'document.querySelectorAll(".lbrow[data-h]").forEach(function(r){'
         'r.addEventListener("click",function(e){'
         'if(e.target.closest("a"))return;'
-        'pageData("cmdata").then(function(D){'
-        "var h=r.dataset.h,s=D[h];if(!s||dlg.open)return;"
+        'pageFile("cmdata").then(function(f){'
+        "var h=r.dataset.h,s=f.data[h];if(!s||dlg.open)return;"
         'document.getElementById("cmav").src="https://github.com/"+h.slice(1)+".png?size=80";'
         'document.getElementById("cmh").textContent=h;'
         'var g=document.getElementById("cmgh");g.href="https://github.com/"+h.slice(1);'
@@ -539,7 +541,11 @@ def contributors_panel(entries, stabilizer=False):
         'var rng=document.getElementById("lbwrange");'
         'var fill=document.getElementById("lbwfill");'
         'var val=document.getElementById("lbwval");'
-        'var mode="eff";'
+        'var mode="eff",all=false;'
+        # While the ranking on screen is not the one the slider asks for, it is
+        # dimmed, and the line under the heading says why if it will not come.
+        'function wait(why){sec.classList.toggle("lbwait",why!==null);'
+        "if(why&&subs)subs.textContent=why;}"
         # wcap() reads the live input on every apply, never a cached index:
         # a browser restoring the range on reload would otherwise leave the
         # label and the ranking disagreeing with the thumb.
@@ -556,9 +562,15 @@ def contributors_panel(entries, stabilizer=False):
         "if(val)val.textContent=w;"
         'if(fill)fill.style.width=((w-WMIN)/SPAN*100)+"%";'
         # apply() reads the slider again when the data lands, so a drag that
-        # went on meanwhile ends on the thumb's position, not the first one
-        'if(!b){pageData("lbwrest").then(function(all){D.b=all;apply();})'
-        ".catch(function(err){console.error(err);});return;}"
+        # went on meanwhile ends on the thumb's position, not the first one.
+        # The keys of D.idx number the rankings of one build, so they only fit
+        # that build's file: pageData refuses any other. all says every ranking
+        # is in, so a key that is missing even then cannot ask for them again.
+        'if(!b){if(all){wait(pageDataError({},"this ranking"));return;}wait("");'
+        'pageData("lbwrest").then(function(every){D.b=every;all=true;apply();})'
+        ".catch(function(err){console.error(err);"
+        'if(!D.b[D.idx[wcap()-WMIN]])wait(pageDataError(err,"this ranking"));});return;}'
+        "wait(null);"
         "var m=b.m,"
         'key=mode==="geo"?"grank":mode==="front"?"frank":"erank";'
         "var vis=[];"
@@ -802,7 +814,7 @@ def text_column(values):
     return {"p": prefix, "s": suffix, "v": middle}
 
 
-def board_rows_data(rows):
+def board_rows_data(rows, cols):
     """Pack the table's rows column by column for the data file.
 
     ``rows`` are board_table's (attributes, cells) pairs. The attributes are
@@ -810,7 +822,8 @@ def board_rows_data(rows):
     packed as the HTML board_table rendered, split after its opening tag so
     that the label and tooltip text every row repeats is stored once. The
     script only joins the pieces, so there is one row renderer, and it is
-    board_table.
+    board_table. ``cols`` identifies the columns, so a page can tell whether
+    another build's rows fit the header it has.
     """
     first_attrs, first_cells = rows[0]
     attrs = {name: text_column([row_attrs[name] for row_attrs, _ in rows]) for name in first_attrs}
@@ -820,7 +833,7 @@ def board_rows_data(rows):
         split = [row_cells[i].partition(">") for _, row_cells in rows]
         cells.append(text_column([tag for tag, _, _ in split]))
         cells.append(text_column([gt + body for _, gt, body in split]))
-    return {"n": len(rows), "attrs": attrs, "cells": cells}
+    return {"n": len(rows), "cols": cols, "attrs": attrs, "cells": cells}
 
 
 def board_controls(entries, records):
@@ -1321,18 +1334,19 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset(), page="inde
     # what the loaded filters show, which is what a reader sees before touching
     # anything, and the script takes every row from the data file after that.
     inline, shown, lazy = rows, len(rows), ""
+    cols_id = hashlib.sha256(" ".join([head, *(rows[0][0] if rows else ())]).encode("utf-8")).hexdigest()[:12]
     if len(rows) > BOARD_PAGE_ROWS:
         wdef = board_weights(entries)[2]
         default = [row for i, row in zip(order, rows) if entries[i]["w"] is not None and entries[i]["w"] <= wdef]
         inline, shown = default[:BOARD_PAGE_ROWS], len(default)
-        lazy = page_data_script("boardrows", board_rows_data(rows), page) + (
+        lazy = page_data_script("boardrows", board_rows_data(rows, cols_id), page) + (
             f"<noscript><p class=searchhelp>Without JavaScript this table lists the first {len(inline)} "
             f"of the {shown} codes of check weight at most {wdef}, out of {len(rows)} on the board. "
             f'<a href="codes/{INDEX_MANIFEST}">Every code, as JSON</a>.</p></noscript>'
         )
     return (
         f"<div class=boardscroll><table class=board id=mainboard data-page={BOARD_PAGE_ROWS} "
-        f"data-shown={shown} data-total={len(rows)}>{cols}{head}"
+        f"data-shown={shown} data-total={len(rows)} data-cols={cols_id}>{cols}{head}"
         f"<tbody>{''.join(tr(*row) for row in inline)}</tbody></table></div>"
         f"<button id=showall class=showall type=button>"
         f"Show all {shown} codes</button>{lazy}"

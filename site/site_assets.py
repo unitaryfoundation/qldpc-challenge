@@ -486,6 +486,8 @@ color:var(--mut)}}
 .lbscore .lbsd{{font-size:11.5px;color:var(--mut);margin-top:2px}}
 .lbscore .lbsd a{{color:var(--ac);text-decoration:none}}
 .lbscore .lbsd a:hover{{text-decoration:underline}}
+/* the ranking on screen is not the one the slider asks for */
+.lbwait .lblist,.lbwait .lbscore{{opacity:.35}}
 .rcbar{{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 10px}}
 .rcgroup{{display:inline-flex;gap:4px;border:1px solid var(--ln);
 border-radius:999px;padding:3px}}
@@ -1129,7 +1131,8 @@ document.addEventListener('click',e=>{
  if(!board||!q)return;
  const count=document.getElementById('boardcount');
  const tb=board.tBodies[0],box=board.closest('.boardscroll');
- const PAGE=+board.dataset.page,TOTAL=+board.dataset.total;
+ const PAGE=+board.dataset.page;
+ let TOTAL=+board.dataset.total;
  const asof=document.getElementById('asof');
  const clearasof=document.getElementById('clearasof');
  (function(){const p=new URLSearchParams(location.search).get('asof');
@@ -1137,8 +1140,11 @@ document.addEventListener('click',e=>{
  // Every row of the board, in display order: {ds: its data attributes, cells:
  // a function giving its HTML, rec: whether it is starred now}. A board of one
  // page has them all in the table. A longer one has its first page there and
- // the rest in a data file: rows stays null until something needs them.
- let rows=null;
+ // the rest in a data file: rows stays null until something needs them. If the
+ // site was deployed again after this page was opened, the file holds a newer
+ // board (ahead: true). The table then shows that board alone and never mixes
+ // in the served rows.
+ let rows=null,ahead=false;
  if(tb.rows.length===TOTAL)rows=[...tb.rows].map(tr=>{
   const h=tr.innerHTML;return row({...tr.dataset},()=>h);});
  function row(ds,cells){return {ds,cells,rec:ds.record==='1'};}
@@ -1148,14 +1154,18 @@ document.addEventListener('click',e=>{
   waiting.push(then);
   if(waiting.length>1)return;
   if(count)count.textContent='loading '+TOTAL+' codes\\u2026';
-  pageData('boardrows').then(d=>{
-   rows=boardRows(d).map(r=>row(r.ds,r.cells));
+  pageFile('boardrows').then(f=>{
+   // a newer deploy may also have changed the columns; this page's header and
+   // filters then do not fit its rows
+   if(!f.same&&f.data.cols!==board.dataset.cols)return pageData('boardrows');
+   rows=boardRows(f.data).map(r=>row(r.ds,r.cells));
+   ahead=!f.same;TOTAL=rows.length;
    const run=waiting;waiting=[];run.forEach(f=>f());
   }).catch(err=>{waiting=[];queued=false;console.error(err);
-   if(count)count.textContent='the full table did not load; try again';});}
+   if(count)count.textContent=pageDataError(err,'the full table');});}
  // Reaching for a control is the first sign the data will be needed.
  ['focusin','pointerdown'].forEach(ev=>document.getElementById('board')
-  .addEventListener(ev,()=>{if(!rows)pageData('boardrows').catch(()=>{});}));
+  .addEventListener(ev,()=>{if(!rows)pageFile('boardrows').catch(()=>{});}));
  // Phones render the rows as cards in normal page flow (no bounded scroll
  // box), so the full list buried the leaderboard below it (issue #336): show
  // the first few and a "Show all" button. The cap lives here, not in CSS,
@@ -1277,9 +1287,12 @@ document.addEventListener('click',e=>{
   if(left>600)return;
   if(!pristine){draw(PAGE);return;}
   if(tb.rows.length>=+board.dataset.shown)return;
-  // still the served rows: they are the head of this very view
+  // still the served rows: they are the head of this very view, unless the
+  // file is a newer board's, whose first rows then take their place
   withRows(()=>{if(!pristine)return;
-   const n=tb.rows.length;refilter();pristine=false;drawn=n;draw(PAGE);});}
+   const n=tb.rows.length,y=box.scrollTop;refilter();pristine=false;
+   if(!ahead){drawn=n;draw(PAGE);return;}
+   tb.replaceChildren();drawn=0;draw(n+PAGE);box.scrollTop=y;});}
  box.addEventListener('scroll',more,{passive:true});
  addEventListener('scroll',more,{passive:true});
  // Collapse only the unfiltered mobile card list; any narrowing shows every
@@ -1308,9 +1321,12 @@ document.addEventListener('click',e=>{
   const litOn=lit&&lit.classList.contains('active');
   const ao=asof?asof.value:'';
   if(ao!==starsFor)starsAsOf(ao);
-  view=rows.filter(r=>{const w=+r.ds.w,d=+r.ds.d,nn=+r.ds.n,kk=+r.ds.k;
-   return (w>=wb[0]&&w<=wb[1])&&(d>=db[0]&&d<=db[1])
-    &&(nn>=nb[0]&&nn<=nb[1])&&(kk>=kb[0]&&kk<=kb[1])
+  // A slider ends at the largest value of the board the page was built from. A
+  // handle at its end means no limit, so a newer row past it counts as at it.
+  const within=(x,b,lo,hi)=>{const v=Math.min(hi,Math.max(lo,x));return v>=b[0]&&v<=b[1];};
+  view=rows.filter(r=>{
+   return within(+r.ds.w,wb,WMIN,WMAX)&&within(+r.ds.d,db,DMIN,DMAX)
+    &&within(+r.ds.n,nb,NMIN,NMAX)&&within(+r.ds.k,kb,KMIN,KMAX)
     &&(!litOn||r.ds.origin==='literature')&&toks.every(t=>term(r,t))
     &&(!ao||!!r.ds.date&&r.ds.date<=ao);});
   shown=view.length;
@@ -1817,7 +1833,7 @@ function draw(){
   plot.style.opacity=fplot.style.opacity='.35';
   pageData('rcdata').then(function(d){D=d;plot.style.opacity=fplot.style.opacity='';draw();}).catch(function(err){
    console.error(err);plot.style.opacity=fplot.style.opacity='';
-   (st.m==='frontier'?fplot:plot).innerHTML='<div style="padding:40px;color:#64748b">the chart data did not load; try again</div>';});
+   (st.m==='frontier'?fplot:plot).innerHTML='<div style="padding:40px;color:#64748b">'+pageDataError(err,'the chart data')+'</div>';});
   return;}
  if(st.m==='frontier'){drawFrontier();return;}
  var W=1040,H=300,pl=64,pr=(st.m==='model'?182:118),pb=30,pt=14;
