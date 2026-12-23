@@ -767,7 +767,9 @@
    "confidence": "upper_bound",
    "witness": [864, 896, 897],
    "witness_provenance": {
-    "found_by": ["@enk100"],
+    "found_by": [
+     "@enk100"
+    ],
     "date": "2026-12-23",
     "found_at_samples": 20,
     "survived_samples": 50000,
@@ -780,7 +782,9 @@
    "confidence": "upper_bound",
    "witness": [568, 612, 613],
    "witness_provenance": {
-    "found_by": ["@enk100"],
+    "found_by": [
+     "@enk100"
+    ],
     "date": "2026-12-23",
     "found_at_samples": 20,
     "survived_samples": 50000,
@@ -790,7 +794,9 @@
   }
  },
  "provenance": {
-  "authors": ["@enk100"],
+  "authors": [
+   "@enk100"
+  ],
   "construction": "Open-boundary hexagonal unit-triangle bilayer CSS patch constructed from a 2D-periodic 2x2 self-dual Bravais supercell crystal (CaDiCaL SAT) with greedy boundary termination, typed coordinate shortening, and boundary-arc LNS-SAT corner optimization (w=5, layers=2, r=1).",
   "origin": "submission",
   "date": "2026-12-23",
