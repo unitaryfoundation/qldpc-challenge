@@ -1,0 +1,128 @@
+{
+ "schema_version": "0.4",
+ "name": "[[25,5,6]]",
+ "code_type": "stabilizer",
+ "n": 25,
+ "k": 5,
+ "checks": {
+  "S": [
+   {
+    "X": [5, 6, 13, 14, 15, 17],
+    "Z": [7, 14, 15]
+   },
+   {
+    "X": [6, 7, 10, 14, 16, 18],
+    "Z": [8, 10, 16]
+   },
+   {
+    "X": [7, 8, 10, 11, 17, 19],
+    "Z": [9, 11, 17]
+   },
+   {
+    "X": [8, 9, 11, 12, 15, 18],
+    "Z": [5, 12, 18]
+   },
+   {
+    "X": [5, 9, 12, 13, 16, 19],
+    "Z": [6, 13, 19]
+   },
+   {
+    "X": [1, 11, 17, 20],
+    "Z": [7, 11, 18, 20, 24]
+   },
+   {
+    "X": [2, 12, 18, 21],
+    "Z": [8, 12, 19, 20, 21]
+   },
+   {
+    "X": [3, 13, 19, 22],
+    "Z": [9, 13, 15, 21, 22]
+   },
+   {
+    "X": [4, 14, 15, 23],
+    "Z": [5, 14, 16, 22, 23]
+   },
+   {
+    "X": [0, 10, 16, 24],
+    "Z": [6, 10, 17, 23, 24]
+   },
+   {
+    "X": [6, 7, 9, 19, 20],
+    "Z": [0, 6, 7, 9, 11, 19, 20]
+   },
+   {
+    "X": [5, 7, 8, 15, 21],
+    "Z": [1, 5, 7, 8, 12, 15, 21]
+   },
+   {
+    "X": [6, 8, 9, 16, 22],
+    "Z": [2, 6, 8, 9, 13, 16, 22]
+   },
+   {
+    "X": [5, 7, 9, 17, 23],
+    "Z": [3, 5, 7, 9, 14, 17, 23]
+   },
+   {
+    "X": [5, 6, 8, 18, 24],
+    "Z": [4, 5, 6, 8, 10, 18, 24]
+   },
+   {
+    "X": [1, 2, 7, 9, 12, 15],
+    "Z": [2, 11]
+   },
+   {
+    "X": [2, 3, 5, 8, 13, 16],
+    "Z": [3, 12]
+   },
+   {
+    "X": [3, 4, 6, 9, 14, 17],
+    "Z": [4, 13]
+   },
+   {
+    "X": [0, 4, 5, 7, 10, 18],
+    "Z": [0, 14]
+   },
+   {
+    "X": [0, 1, 6, 8, 11, 19],
+    "Z": [1, 10]
+   }
+  ]
+ },
+ "distance": {
+  "d": 6,
+  "P": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [1, 2, 13, 14],
+    "Z": [7, 14, 19]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@werchoaai"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@werchoaai",
+   "Malcolm Werchota"
+  ],
+  "construction": "contributed via qldpc submit",
+  "origin": "submission",
+  "date": "2026-12-23",
+  "model": "Claude Opus 5.6",
+  "novelty": "known_parameters",
+  "references": [
+   "https://codetables.de"
+  ],
+  "notes": "Grassl's table lists [[25,5,7]], a larger distance, with checks up to weight 12. The lightest table code I found that is at least as good as [[25,5,6]] has weight 9. The gain here is check weight 7, not the parameters. No logical operator of weight below 6 (exhaustive, three programs)."
+ },
+ "family": "other"
+}
