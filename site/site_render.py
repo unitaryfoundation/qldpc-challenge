@@ -17,6 +17,20 @@ REPO = REPO_ROOT + "/blob/main"
 # domain (its CNAME); the old github.io project URL redirects here (#10613).
 SITE_URL = "https://qecchallenge.com"
 SITE_NAME = "QEC Challenge"
+# The challenges, with one line each. Every one of their sites shows this block in its footer.
+CHALLENGES = (
+    ("QEC Challenge", SITE_URL + "/", "Find better quantum error-correcting codes."),
+    (
+        "Decoder Challenge",
+        "https://unitaryfoundation.github.io/decoder-challenge/",
+        "Build better decoders for those codes.",
+    ),
+    (
+        "Synthesis Challenge",
+        "https://unitaryfoundation.github.io/synthesis-challenge/",
+        "Find cheaper fault-tolerant circuits for Hamiltonian evolution.",
+    ),
+)
 SITE_DESCRIPTION = (
     "An open, automatically verified leaderboard for quantum low-density "
     "parity-check (qLDPC) codes: every entry's parameters are machine-checked "
@@ -361,6 +375,12 @@ def page_hero(title, lead, board_link):
     )
 
 
+def challenges_block():
+    """The footer's list of the three challenges, the same on each of their sites."""
+    items = "".join(f'<li><a href="{url}">{name}</a><span>{line}</span></li>' for name, url, line in CHALLENGES)
+    return f'<nav class=challenges aria-label="Unitary Foundation challenges"><ul>{items}</ul></nav>'
+
+
 def page_footer():
     return (
         "<footer class=foot><div class=footmain>"
@@ -383,8 +403,7 @@ def page_footer():
         '<a href="faq.html">FAQ</a>'
         '<a href="research-log.html">Research log</a>'
         '<a href="references.html">References</a>'
-        "</nav></div>"
-        "<div class=footbar>&copy; 2026 &middot; Built by "
+        "</nav></div>" + challenges_block() + "<div class=footbar>&copy; 2026 &middot; Built by "
         '<a href="https://unitary.foundation">Unitary Foundation</a> '
         f'&middot; <a href="{REPO}/LICENSE">Apache 2.0</a> '
         "&middot; Cookie-free analytics by "
