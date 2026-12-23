@@ -1,0 +1,513 @@
+{
+ "schema_version": "0.4",
+ "name": "[[35,3,7]] mirror halving of codes/70-6-9-b.json",
+ "code_type": "stabilizer",
+ "n": 35,
+ "k": 3,
+ "checks": {
+  "S": [
+   {
+    "X": [
+     2,
+     10,
+     15,
+     20
+    ],
+    "Z": [
+     4,
+     20,
+     30
+    ]
+   },
+   {
+    "X": [
+     3,
+     11,
+     16,
+     21
+    ],
+    "Z": [
+     3,
+     24,
+     34
+    ]
+   },
+   {
+    "X": [
+     4,
+     12,
+     17,
+     22
+    ],
+    "Z": [
+     2,
+     23,
+     33
+    ]
+   },
+   {
+    "X": [
+     0,
+     13,
+     18,
+     23
+    ],
+    "Z": [
+     1,
+     22,
+     32
+    ]
+   },
+   {
+    "X": [
+     1,
+     14,
+     19,
+     24
+    ],
+    "Z": [
+     0,
+     21,
+     31
+    ]
+   },
+   {
+    "X": [
+     7,
+     15,
+     20,
+     25
+    ],
+    "Z": [
+     15,
+     25,
+     34
+    ]
+   },
+   {
+    "X": [
+     8,
+     16,
+     21,
+     26
+    ],
+    "Z": [
+     19,
+     29,
+     33
+    ]
+   },
+   {
+    "X": [
+     9,
+     17,
+     22,
+     27
+    ],
+    "Z": [
+     18,
+     28,
+     32
+    ]
+   },
+   {
+    "X": [
+     5,
+     18,
+     23,
+     28
+    ],
+    "Z": [
+     17,
+     27,
+     31
+    ]
+   },
+   {
+    "X": [
+     6,
+     19,
+     24,
+     29
+    ],
+    "Z": [
+     16,
+     26,
+     30
+    ]
+   },
+   {
+    "X": [
+     12,
+     20,
+     25,
+     30
+    ],
+    "Z": [
+     10,
+     20,
+     29
+    ]
+   },
+   {
+    "X": [
+     13,
+     21,
+     26,
+     31
+    ],
+    "Z": [
+     14,
+     24,
+     28
+    ]
+   },
+   {
+    "X": [
+     14,
+     22,
+     27,
+     32
+    ],
+    "Z": [
+     13,
+     23,
+     27
+    ]
+   },
+   {
+    "X": [
+     10,
+     23,
+     28,
+     33
+    ],
+    "Z": [
+     12,
+     22,
+     26
+    ]
+   },
+   {
+    "X": [
+     11,
+     24,
+     29,
+     34
+    ],
+    "Z": [
+     11,
+     21,
+     25
+    ]
+   },
+   {
+    "X": [
+     0,
+     17,
+     25,
+     30
+    ],
+    "Z": [
+     5,
+     15,
+     24
+    ]
+   },
+   {
+    "X": [
+     1,
+     18,
+     26,
+     31
+    ],
+    "Z": [
+     9,
+     19,
+     23
+    ]
+   },
+   {
+    "X": [
+     2,
+     19,
+     27,
+     32
+    ],
+    "Z": [
+     8,
+     18,
+     22
+    ]
+   },
+   {
+    "X": [
+     3,
+     15,
+     28,
+     33
+    ],
+    "Z": [
+     7,
+     17,
+     21
+    ]
+   },
+   {
+    "X": [
+     4,
+     16,
+     29,
+     34
+    ],
+    "Z": [
+     6,
+     16,
+     20
+    ]
+   },
+   {
+    "X": [
+     0,
+     5,
+     22,
+     30
+    ],
+    "Z": [
+     0,
+     10,
+     19
+    ]
+   },
+   {
+    "X": [
+     1,
+     6,
+     23,
+     31
+    ],
+    "Z": [
+     4,
+     14,
+     18
+    ]
+   },
+   {
+    "X": [
+     2,
+     7,
+     24,
+     32
+    ],
+    "Z": [
+     3,
+     13,
+     17
+    ]
+   },
+   {
+    "X": [
+     3,
+     8,
+     20,
+     33
+    ],
+    "Z": [
+     2,
+     12,
+     16
+    ]
+   },
+   {
+    "X": [
+     4,
+     9,
+     21,
+     34
+    ],
+    "Z": [
+     1,
+     11,
+     15
+    ]
+   },
+   {
+    "X": [
+     0,
+     5,
+     10,
+     27
+    ],
+    "Z": [
+     5,
+     14,
+     30
+    ]
+   },
+   {
+    "X": [
+     1,
+     6,
+     11,
+     28
+    ],
+    "Z": [
+     9,
+     13,
+     34
+    ]
+   },
+   {
+    "X": [
+     2,
+     7,
+     12,
+     29
+    ],
+    "Z": [
+     8,
+     12,
+     33
+    ]
+   },
+   {
+    "X": [
+     3,
+     8,
+     13,
+     25
+    ],
+    "Z": [
+     7,
+     11,
+     32
+    ]
+   },
+   {
+    "X": [
+     4,
+     9,
+     14,
+     26
+    ],
+    "Z": [
+     6,
+     10,
+     31
+    ]
+   },
+   {
+    "X": [
+     5,
+     10,
+     15,
+     32
+    ],
+    "Z": [
+     0,
+     9,
+     25
+    ]
+   },
+   {
+    "X": [
+     6,
+     11,
+     16,
+     33
+    ],
+    "Z": [
+     4,
+     8,
+     29
+    ]
+   },
+   {
+    "X": [
+     7,
+     12,
+     17,
+     34
+    ],
+    "Z": [
+     3,
+     7,
+     28
+    ]
+   },
+   {
+    "X": [
+     8,
+     13,
+     18,
+     30
+    ],
+    "Z": [
+     2,
+     6,
+     27
+    ]
+   },
+   {
+    "X": [
+     9,
+     14,
+     19,
+     31
+    ],
+    "Z": [
+     1,
+     5,
+     26
+    ]
+   }
+  ]
+ },
+ "distance": {
+  "d": 7,
+  "P": {
+   "value": 7,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [
+     0,
+     10,
+     14,
+     26,
+     30,
+     31
+    ],
+    "Z": [
+     0,
+     10,
+     18,
+     30,
+     31
+    ]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [
+     0
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "Symplectic halving (mirror fold; code-calculus X-SYMPLECTIC-HALVE) of the CSS board entry codes/70-6-9-b.json at board e1f696db1f07. The parent is a two-block code over Z_7 x Z_5; left qubit g is paired with right qubit c-g, c=(0, 0), which exchanges the X and Z row spaces, and the child's generators are the folded X checks. The witness survived 77100 search samples (doubled-code RIS, pure-X/Y/Z binary searches and the verifier's Pauli-weight estimator). The distance is certified exact by QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer) (certificate in certs/35-3-7.json). Symplectic halving of abelian two-block codes is from arXiv:2609.30069; the parent keeps its own attribution.",
+  "origin": "submission",
+  "date": "2026-12-23",
+  "model": "Claude Opus 5.5",
+  "harness": "Claude Code"
+ },
+ "family": "other"
+}
