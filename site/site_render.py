@@ -469,7 +469,7 @@ def page_footer():
         "<p>Supported by the U.S. Department of Energy, Office of Science "
         "(Office of Advanced Scientific Computing Research), as part of the "
         "Genesis Mission National Science and Technology Challenges under "
-        "Award Number DE-SC0025336.</p></div>"
+        "Award Number DE-SC0026748.</p></div>"
         "<nav class=footlinks>"
         f'<a href="{REPO_ROOT}">{GH_ICON}GitHub</a>'
         f'<a href="{REPO}/CONTRIBUTING.md">Contribute</a>'
