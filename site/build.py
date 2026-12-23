@@ -11,6 +11,8 @@ verifier confirmed). Detail pages expose the actual witness, certificate, and
 parity checks so the verification is transparent. The check matrices and the
 layout figure are not written into each page a second time: the page's script
 draws them from codes/<slug>.json, the verified submission served beside it.
+The two boards work the same way: each page carries the first screenfuls of
+its table, and docs/data/ holds the rest, fetched on first use (issue #9070).
 
 This module loads the board and writes docs/; the rendering lives in the
 site_*.py modules beside it (assets, render, refs, rules, detail, charts,
@@ -50,7 +52,7 @@ from site_pages import (  # noqa: E402
     faq_page,
     llms_txt,
     not_found_page,
-    research_log_page,
+    research_log_pages,
     robots_txt,
     sitemap_xml,
 )
@@ -58,9 +60,11 @@ from site_refs import REFS, references_page  # noqa: E402
 from site_render import (  # noqa: E402
     _SAFE_SLUG,
     INDEX_MANIFEST,
+    PAGE_DATA_JS,
     PLAUSIBLE_SCRIPT_SRC,
     REPO_ROOT,
     head,
+    page_data_files,
     page_footer,
     page_hero,
 )
@@ -420,6 +424,21 @@ def codes_index(entries):
     }
 
 
+def write_generated(files, pattern):
+    """Write {path below docs/: text}, and remove any other file that matches the pattern.
+
+    For outputs whose number depends on the board, so a smaller board leaves
+    no page or data file of a larger one behind.
+    """
+    for old in glob.glob(os.path.join(DOCS, pattern)):
+        if os.path.relpath(old, DOCS).replace(os.sep, "/") not in files:
+            os.remove(old)
+    for path, text in files.items():
+        os.makedirs(os.path.dirname(os.path.join(DOCS, path)), exist_ok=True)
+        with open(os.path.join(DOCS, path), "w", encoding="utf-8") as f:
+            f.write(text)
+
+
 def write_code_artifacts(entries):
     """Write the per-code detail pages and the download artifacts (#556).
 
@@ -581,6 +600,7 @@ def load_fieldnotes():
 
 
 def build():
+    page_data_files.clear()
     all_entries = load_entries()
     # two boards (issue #2131): CSS entries make the main board exactly as
     # before; general stabilizer entries make stabilizer.html. Every panel on
@@ -611,6 +631,7 @@ def build():
     ]
     P.append(dataset_jsonld(all_entries))
     P.append(page_hero("QEC Challenge", "Find better quantum LDPC codes.", ("stabilizer.html", "Stabilizer board")))
+    P.append(PAGE_DATA_JS)
     P.append("<div class=wrap>")
     P.append(progress_panel(ranked, best_geo_e))
     # plain-sight definitions of the two headline scores (issue #276 review:
@@ -719,8 +740,8 @@ def build():
         f.write(references_page(all_entries))
     with open(os.path.join(DOCS, "faq.html"), "w", encoding="utf-8") as f:
         f.write(faq_page())
-    with open(os.path.join(DOCS, "research-log.html"), "w", encoding="utf-8") as f:
-        f.write(research_log_page(all_entries, load_fieldnotes()))
+    write_generated(research_log_pages(all_entries, load_fieldnotes()), "research-log*.html")
+    write_generated(page_data_files, "data/*.json")
     with open(os.path.join(DOCS, "404.html"), "w", encoding="utf-8") as f:
         f.write(not_found_page())
     write_code_artifacts(all_entries)

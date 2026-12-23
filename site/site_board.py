@@ -1,13 +1,17 @@
 """The board pages: track tables with their controls and legend, contributors, the stabilizer page."""
 
+import hashlib
 import html
 import json
+import os
 import re
 
 from site_assets import CLAUDE_MARK_USE, HEX_MARK_USE, HUMAN_MARK_USE, JS
 from site_charts import progress_panel
 from site_detail import ERASURE_TIP, GIRTH_TIP, GIRTH_TIP_STAB, LDIAM_TIP, girth_cell_title, ldiam_cell_title
 from site_render import (
+    INDEX_MANIFEST,
+    PAGE_DATA_JS,
     REPO,
     REPO_ROOT,
     authors_compact,
@@ -15,6 +19,7 @@ from site_render import (
     head,
     json_data_script,
     models_compact,
+    page_data_script,
     page_footer,
     page_hero,
 )
@@ -88,6 +93,7 @@ def contributors_panel(entries, stabilizer=False):
         """
         return "&middot;" if g is None else f"{g:.3g}"
 
+    page = "stabilizer" if stabilizer else "index"  # names this panel's data files
     front_slugs = {entries[i]["slug"] for i in compute_records(entries)}
 
     def collect(cap):
@@ -455,14 +461,16 @@ def contributors_panel(entries, stabilizer=False):
         "&times;</button></form></div>"
         "<div class=cmstats id=cmstats></div>"
         "<div class=cmlist id=cmlist></div>"
-        "</dialog>" + json_data_script("cmdata", cdata) + "<script>(function(){"
-        'var D=JSON.parse(document.getElementById("cmdata").textContent);'
+        "</dialog>" + page_data_script("cmdata", cdata, page) + "<script>(function(){"
         'var dlg=document.getElementById("cmodal");if(!dlg)return;'
         'dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close();});'
+        # The code lists are fetched when the first card is opened. A card is
+        # drawn from its own record alone, so a newer board's is as good.
         'document.querySelectorAll(".lbrow[data-h]").forEach(function(r){'
         'r.addEventListener("click",function(e){'
         'if(e.target.closest("a"))return;'
-        "var h=r.dataset.h,s=D[h];if(!s)return;"
+        'pageFile("cmdata").then(function(f){'
+        "var h=r.dataset.h,s=f.data[h];if(!s||dlg.open)return;"
         'document.getElementById("cmav").src="https://github.com/"+h.slice(1)+".png?size=80";'
         'document.getElementById("cmh").textContent=h;'
         'var g=document.getElementById("cmgh");g.href="https://github.com/"+h.slice(1);'
@@ -479,7 +487,7 @@ def contributors_panel(entries, stabilizer=False):
         '+(c.layout?" \\u00b7 contributed the layout":"")'
         '+" \\u00b7 "+c.date+"</span></a>";'
         '}).join("");'
-        "dlg.showModal();});});})();</script>"
+        "dlg.showModal();}).catch(function(err){console.error(err);});});});})();</script>"
     )
     # metric toggle (issue #356): same contributors, ranked by the other score.
     toggle = (
@@ -517,9 +525,12 @@ def contributors_panel(entries, stabilizer=False):
     # data-grank), so this cannot disagree with the Python comparators.
     # Reordering and value swapping only: every (weight cap x metric) ranking is
     # server-computed, so this cannot disagree with the Python comparators.
-    lbdata = {"wmin": wmin, "wmax": wmax, "idx": lbidx, "b": lbw}
+    # The page carries the ranking the slider loads at; the other caps are
+    # fetched when it moves to one of them.
+    loaded = lbidx[wdef - wmin]
+    lbdata = {"wmin": wmin, "wmax": wmax, "idx": lbidx, "b": {loaded: lbw[loaded]}}
     lbjs = (
-        json_data_script("lbwdata", lbdata) + "<script>(function(){"
+        json_data_script("lbwdata", lbdata) + page_data_script("lbwrest", lbw, page) + "<script>(function(){"
         'var sec=document.getElementById("leaderboard");if(!sec)return;'
         'var D=JSON.parse(document.getElementById("lbwdata").textContent);'
         "var WMIN=D.wmin,WMAX=D.wmax,SPAN=(WMAX-WMIN)||1;"
@@ -530,7 +541,11 @@ def contributors_panel(entries, stabilizer=False):
         'var rng=document.getElementById("lbwrange");'
         'var fill=document.getElementById("lbwfill");'
         'var val=document.getElementById("lbwval");'
-        'var mode="eff";'
+        'var mode="eff",all=false;'
+        # While the ranking on screen is not the one the slider asks for, it is
+        # dimmed, and the line under the heading says why if it will not come.
+        'function wait(why){sec.classList.toggle("lbwait",why!==null);'
+        "if(why&&subs)subs.textContent=why;}"
         # wcap() reads the live input on every apply, never a cached index:
         # a browser restoring the range on reload would otherwise leave the
         # label and the ranking disagreeing with the thumb.
@@ -543,7 +558,20 @@ def contributors_panel(entries, stabilizer=False):
         'else{el.removeAttribute("href");}'
         'el.classList.toggle("lbmnone",!slug);}'
         "function apply(){"
-        "var w=wcap(),b=D.b[D.idx[w-WMIN]],m=b.m,"
+        "var w=wcap(),b=D.b[D.idx[w-WMIN]];"
+        "if(val)val.textContent=w;"
+        'if(fill)fill.style.width=((w-WMIN)/SPAN*100)+"%";'
+        # apply() reads the slider again when the data lands, so a drag that
+        # went on meanwhile ends on the thumb's position, not the first one.
+        # The keys of D.idx number the rankings of one build, so they only fit
+        # that build's file: pageData refuses any other. all says every ranking
+        # is in, so a key that is missing even then cannot ask for them again.
+        'if(!b){if(all){wait(pageDataError({},"this ranking"));return;}wait("");'
+        'pageData("lbwrest").then(function(every){D.b=every;all=true;apply();})'
+        ".catch(function(err){console.error(err);"
+        'if(!D.b[D.idx[wcap()-WMIN]])wait(pageDataError(err,"this ranking"));});return;}'
+        "wait(null);"
+        "var m=b.m,"
         'key=mode==="geo"?"grank":mode==="front"?"frank":"erank";'
         "var vis=[];"
         "rows.forEach(function(r){var s=m[r.dataset.h];"
@@ -562,9 +590,7 @@ def contributors_panel(entries, stabilizer=False):
         'r.classList.toggle("lbtop",i===0);list.appendChild(r);});'
         "if(heroes)heroes.innerHTML=b.hero;"
         "if(subs)subs.innerHTML=b.subs;"
-        "sec.dataset.mode=mode;"
-        "if(val)val.textContent=w;"
-        'if(fill)fill.style.width=((w-WMIN)/SPAN*100)+"%";}'
+        "sec.dataset.mode=mode;}"
         'if(rng)rng.addEventListener("input",apply);'
         'sec.querySelectorAll(".lbbtn").forEach(function(b){'
         'b.addEventListener("click",function(){'
@@ -756,6 +782,59 @@ def latest_codes_panel(entries, records, limit=10):
 # board_controls.
 BOARD_DEFAULT_W = 8
 
+# Rows of the board table in the page itself. A longer board carries its first
+# BOARD_PAGE_ROWS rows, as the filters load, and serves the whole table as a
+# data file the script reads the first time a reader searches, sorts, filters
+# or scrolls past them (issue #9070). The script draws in steps of this size.
+BOARD_PAGE_ROWS = 100
+
+
+def board_weights(entries):
+    """Return the weight slider's (min, max, loaded upper bound)."""
+    weights = [e["w"] for e in entries if e["w"] is not None]
+    wmin, wmax = (min(weights), max(weights)) if weights else (0, 0)
+    return wmin, wmax, min(max(BOARD_DEFAULT_W, wmin), wmax)
+
+
+def text_column(values):
+    """Pack one column of strings as {p, s, v} or {p, s, u, i}.
+
+    p and s are the prefix and suffix all values share. What is left between
+    them is listed as v, or, when at least half of it repeats, as the distinct
+    values u and an index i into them. Lossless; ``boardRows`` in site_assets
+    is the reader.
+    """
+    prefix = os.path.commonprefix(values)
+    rest = [v[len(prefix) :] for v in values]
+    suffix = os.path.commonprefix([v[::-1] for v in rest])[::-1]
+    middle = [v[: len(v) - len(suffix)] for v in rest]
+    index = {v: i for i, v in enumerate(dict.fromkeys(middle))}
+    if 2 * len(index) <= len(middle):
+        return {"p": prefix, "s": suffix, "u": list(index), "i": [index[v] for v in middle]}
+    return {"p": prefix, "s": suffix, "v": middle}
+
+
+def board_rows_data(rows, cols):
+    """Pack the table's rows column by column for the data file.
+
+    ``rows`` are board_table's (attributes, cells) pairs. The attributes are
+    packed unescaped, as a browser reads them from ``dataset``. Each cell is
+    packed as the HTML board_table rendered, split after its opening tag so
+    that the label and tooltip text every row repeats is stored once. The
+    script only joins the pieces, so there is one row renderer, and it is
+    board_table. ``cols`` identifies the columns, so a page can tell whether
+    another build's rows fit the header it has.
+    """
+    first_attrs, first_cells = rows[0]
+    attrs = {name: text_column([row_attrs[name] for row_attrs, _ in rows]) for name in first_attrs}
+    cells = []
+    for i in range(len(first_cells)):
+        # attribute values are escaped, so the first ">" ends the opening tag
+        split = [row_cells[i].partition(">") for _, row_cells in rows]
+        cells.append(text_column([tag for tag, _, _ in split]))
+        cells.append(text_column([gt + body for _, gt, body in split]))
+    return {"n": len(rows), "cols": cols, "attrs": attrs, "cells": cells}
+
 
 def board_controls(entries, records):
     """Return the board heading plus the search box, filter pills, and filter help.
@@ -801,13 +880,11 @@ def board_controls(entries, records):
         f"{html.escape(family_label(f))}</button>"
         for f in families
     )
-    weights = [e["w"] for e in entries if e["w"] is not None]
-    wmin, wmax = (min(weights), max(weights)) if weights else (0, 0)
     # The upper handle starts at BOARD_DEFAULT_W: the heaviest
     # codes carry kd^2/n values that dwarf the rest, and the low-weight region
     # is the one that matters for early fault tolerance. "All" and "clear
     # filters" open the range back up to the whole board.
-    wdef = min(max(BOARD_DEFAULT_W, wmin), wmax)
+    wmin, wmax, wdef = board_weights(entries)
     # Dual-handle range slider over the check weight w, styled as a pill so it
     # sits inline with the type-filter pills as one filter group. Two overlapping
     # range inputs share one visual track; replaces the old weight-N filter tags.
@@ -928,14 +1005,15 @@ def board_controls(entries, records):
     )
 
 
-def board_table(entries, records, lrec=frozenset(), crec=frozenset()):
+def board_table(entries, records, lrec=frozenset(), crec=frozenset(), page="index"):
     """Return the searchable, sortable table of every code, with the track type as a column of chips.
 
     Search and charts are rendered separately, above; this is the table
     itself. lrec is the (n, k, LER) frontier, marked with its own chip and
     searchable as ler-record; crec is the (n, k, d_circ, w) frontier of the
     circuit tier (issue #7829), marked with its own chip and searchable as
-    circuit-record.
+    circuit-record. page names the data file a board longer than
+    BOARD_PAGE_ROWS is served from.
     """
 
     def chips(e):
@@ -1112,33 +1190,39 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset()):
             if e["novelty"] == "known_parameters"
             else ""
         )
-        rows.append(
-            f'<tr class="{"fr" if fr else ""}" data-href="codes/{e["slug"]}.html" '
-            f'data-code="{e["slug"]}" data-name="[[{e["n"]},{e["k"]},{e["d"]}]]" '
-            f'data-n="{e["n"]}" data-k="{e["k"]}" data-d="{e["d"]}" '
-            f'data-codekey="{e["n"] * 1000000 + e["k"] * 1000 + e["d"]}" '
-            f'data-eff="{e["eff"]}" data-w="{e["w"]}" '
-            f'data-asym="{e["asym"] if e["asym"] is not None else -1}" '
-            f'data-geo="{e["geo"] if e["geo"] is not None else -1}" '
-            f'data-route="{e["route_total"] if e["route_total"] is not None else -1}" '
+        attrs = {
+            "href": f"codes/{e['slug']}.html",
+            "code": e["slug"],
+            "name": f"[[{e['n']},{e['k']},{e['d']}]]",
+            "n": e["n"],
+            "k": e["k"],
+            "d": e["d"],
+            "codekey": e["n"] * 1000000 + e["k"] * 1000 + e["d"],
+            "eff": e["eff"],
+            "w": e["w"],
+            "asym": e["asym"] if e["asym"] is not None else -1,
+            "geo": e["geo"] if e["geo"] is not None else -1,
+            "route": e["route_total"] if e["route_total"] is not None else -1,
             # acyclic sides have no cycle to bound: sort them past every girth
-            f'data-girth="{e["girth"] if e["girth"] is not None else 10**9}" '
-            f'data-ldiam="{e["ldiam"] if e["ldiam"] is not None else -1}" '
-            f'data-erasure="{e["erasure_fail"] if e["erasure_fail"] is not None else 1.0}" '
-            f'data-tracks="{html.escape(search_terms)}" '
-            f'data-cells="{html.escape(cell_keys)}" '
-            f'data-ct="{html.escape(e.get("code_type", "CSS"))}" '
-            f'data-record="{1 if fr else 0}" '
-            f'data-ler="{e["ler"] if e["ler"] is not None else -1}" '
-            f'data-lrec="{1 if i in lrec else 0}" '
-            f'data-crec="{1 if i in crec else 0}" '
-            f'data-tier="{e["tier"]}" '
-            f'data-dlb="{e["d_lb"] or 1}" '
-            f'data-circ="{1 if e["d_circ"] is not None else 0}" '
-            f'data-origin="{"literature" if e["origin"] == "baseline" else "submitted"}" '
-            f'data-model="{html.escape(e["model"].lower())}" '
-            f'data-date="{html.escape(e["date"])}" '
-            f'data-auth="{html.escape(e["authors"] + lb_terms)}">'
+            "girth": e["girth"] if e["girth"] is not None else 10**9,
+            "ldiam": e["ldiam"] if e["ldiam"] is not None else -1,
+            "erasure": e["erasure_fail"] if e["erasure_fail"] is not None else 1.0,
+            "tracks": search_terms,
+            "cells": cell_keys,
+            "ct": e.get("code_type", "CSS"),
+            "record": 1 if fr else 0,
+            "ler": e["ler"] if e["ler"] is not None else -1,
+            "lrec": 1 if i in lrec else 0,
+            "crec": 1 if i in crec else 0,
+            "tier": e["tier"],
+            "dlb": e["d_lb"] or 1,
+            "circ": 1 if e["d_circ"] is not None else 0,
+            "origin": "literature" if e["origin"] == "baseline" else "submitted",
+            "model": e["model"].lower(),
+            "date": e["date"],
+            "auth": e["authors"] + lb_terms,
+        }
+        cells_html = (
             f'<td class=star title="{"record: Pareto-best in a computed cell among listed codes (board-relative, not a literature record)" if fr else ""}">'  # noqa: E501
             f"{'&#9733;' if fr else ''}</td>"
             f"<td class=codecell><span class=mono>[[{e['n']},{e['k']},{e['d']}]]</span>"
@@ -1238,14 +1322,34 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset()):
                 else f'<span class=nomodel title="classical construction, no AI model">{HUMAN_MARK_USE}</span>'
             )
             + "</td>"
-            f'<td class=date data-label="date">{html.escape(e["date"]) if e["date"] else "&middot;"}</td></tr>'
+            f'<td class=date data-label="date">{html.escape(e["date"]) if e["date"] else "&middot;"}</td>'
         )
+        rows.append(({k: str(v) for k, v in attrs.items()}, re.findall(r"<td.*?</td>", cells_html, re.S)))
 
+    def tr(attrs, cells):
+        data = " ".join(f'data-{name}="{html.escape(value)}"' for name, value in attrs.items())
+        return f'<tr class="{"fr" if attrs["record"] == "1" else ""}" {data}>{"".join(cells)}</tr>'
+
+    # A board of one page is all here. A longer one carries the first page of
+    # what the loaded filters show, which is what a reader sees before touching
+    # anything, and the script takes every row from the data file after that.
+    inline, shown, lazy = rows, len(rows), ""
+    cols_id = hashlib.sha256(" ".join([head, *(rows[0][0] if rows else ())]).encode("utf-8")).hexdigest()[:12]
+    if len(rows) > BOARD_PAGE_ROWS:
+        wdef = board_weights(entries)[2]
+        default = [row for i, row in zip(order, rows) if entries[i]["w"] is not None and entries[i]["w"] <= wdef]
+        inline, shown = default[:BOARD_PAGE_ROWS], len(default)
+        lazy = page_data_script("boardrows", board_rows_data(rows, cols_id), page) + (
+            f"<noscript><p class=searchhelp>Without JavaScript this table lists the first {len(inline)} "
+            f"of the {shown} codes of check weight at most {wdef}, out of {len(rows)} on the board. "
+            f'<a href="codes/{INDEX_MANIFEST}">Every code, as JSON</a>.</p></noscript>'
+        )
     return (
-        f"<div class=boardscroll><table class=board id=mainboard>{cols}{head}"
-        f"<tbody>{''.join(rows)}</tbody></table></div>"
+        f"<div class=boardscroll><table class=board id=mainboard data-page={BOARD_PAGE_ROWS} "
+        f"data-shown={shown} data-total={len(rows)} data-cols={cols_id}>{cols}{head}"
+        f"<tbody>{''.join(tr(*row) for row in inline)}</tbody></table></div>"
         f"<button id=showall class=showall type=button>"
-        f"Show all {len(rows)} codes</button>"
+        f"Show all {shown} codes</button>{lazy}"
     )
 
 
@@ -1350,6 +1454,7 @@ def stabilizer_page(entries):
             ("./", "CSS board"),
         )
     )
+    P.append(PAGE_DATA_JS)
     P.append("<div class=wrap>")
     if ranked:
         P.append(progress_panel(ranked, best_geo_e))
@@ -1411,7 +1516,7 @@ def stabilizer_page(entries):
         P.append(board_controls(ranked, records))
         P.append("<div class=explorer>")
         P.append(board_legend(asym=False))
-        P.append(board_table(ranked, records, lrec, crec))
+        P.append(board_table(ranked, records, lrec, crec, page="stabilizer"))
         P.append("</div>")
         P.append(latest_codes_panel(ranked, records))
     P.append("</div>")

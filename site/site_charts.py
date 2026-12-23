@@ -4,7 +4,7 @@ import html
 
 import ler_tools as lt
 from site_assets import _RC_JS, LER_PHONE_ROWS
-from site_render import authors_compact, json_data_script
+from site_render import authors_compact, json_data_script, page_data_script
 from site_rules import (
     FAMILY_CAVEAT,
     LOCALITY_LABEL,
@@ -145,6 +145,10 @@ FR_RAMP = ["#7aacf6", "#6495dd", "#4e7ec4", "#3967ab", "#235193", "#0d3c7c", "#0
 # (cells nest, so one code sits in several weight boards at once).
 FR_RADIUS = [(4, 6.0), (6, 5.0), (8, 4.0), (10**9, 3.2)]
 FR_DEFAULT_CELL = ("unrestricted", "weight-any", "CSS")
+# Points of the map written into the page. With JavaScript the map is drawn
+# from the chart data and holds every record; the page's own copy is what a
+# reader without it sees, and it must not grow with the board (issue #9070).
+FR_STATIC_POINTS = 150
 
 
 def d_band(d):
@@ -504,8 +508,15 @@ def record_chart(entries):
         "caveat": FAMILY_CAVEAT,
     }
     fr_rows = [r for r in data if fr_default in r["fr"]] if fr_cells else []
+    fr_static = sorted(fr_rows, key=lambda r: (-r["eff"], r["n"], r["k"]))[:FR_STATIC_POINTS]
     fr_plot = (
-        frontier_map(fr_rows) if fr_rows else '<div style="padding:40px;color:#64748b">no codes in this cell</div>'
+        frontier_map(fr_static) if fr_static else '<div style="padding:40px;color:#64748b">no codes in this cell</div>'
+    )
+    fr_note = (
+        f"<noscript><p class=rcsub>Without JavaScript the map shows the {len(fr_static)} records with the "
+        f"highest kd&sup2;/n, of {len(fr_rows)}.</p></noscript>"
+        if len(fr_static) < len(fr_rows)
+        else ""
     )
     dL, dW, dT = rccells["def"]
     fr_legend = frontier_legend(len(fr_rows), fc["cells"].get(f"{dL}~{dW}") if dT == "CSS" else None)
@@ -593,7 +604,8 @@ def record_chart(entries):
         "weight (cheaper checks draw bigger); the time windows dim older "
         "entries. Switch cells to see what a locality or weight class "
         f"reaches.{fr_shape}</p>"
-        + json_data_script("rcdata", data)
+        + fr_note
+        + page_data_script("rcdata", data, "index")
         + json_data_script("rcseries", rcseries)
         + json_data_script("rccells", rccells)
         + _RC_JS

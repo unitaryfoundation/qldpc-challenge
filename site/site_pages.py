@@ -17,14 +17,32 @@ from site_render import (
 )
 from site_rules import entry_date, latest_date
 
+# Items on one page of the research log.
+LOG_PAGE_ITEMS = 50
+# Newest items whose note is written into the first page, opened.
+LOG_OPEN_ITEMS = 3
 
-def research_log_page(entries, fieldnotes):
-    """Return docs/research-log.html: every submission note and fieldnote, newest first.
+# A submission note is part of its code's page, so the log does not carry it a
+# second time: opening one fetches that page and lifts the note out of it.
+LOG_JS = """<script>
+document.addEventListener('toggle',function(e){
+ var d=e.target,src=d.dataset&&d.dataset.note;
+ if(!src||!d.open||d.dataset.busy)return;
+ d.dataset.busy='1';
+ var body=d.querySelector('.notebody');
+ fetch(src).then(function(r){
+  if(!r.ok)throw new Error(src+': HTTP '+r.status);return r.text();
+ }).then(function(t){
+  var note=new DOMParser().parseFromString(t,'text/html').querySelector('.notebody');
+  if(!note)throw new Error(src+': no note');
+  body.replaceChildren.apply(body,Array.from(note.childNodes));
+ }).catch(function(err){console.error(err);delete d.dataset.busy;});
+},true);
+</script>"""
 
-    docs/research-log.html: every submission note and fieldnote, newest
-    first — the board's shared record of what was tried, what worked, and
-    what is known not to work.
-    """
+
+def _log_items(entries, fieldnotes):
+    """Every submission note and fieldnote, newest first."""
     items = []
     for e in entries:
         if e.get("note_md"):
@@ -54,50 +72,101 @@ def research_log_page(entries, fieldnotes):
             }
         )
     items.sort(key=lambda i: i["date"], reverse=True)
+    return items
 
-    P = [
-        head(
-            "Research log · QEC Challenge",
-            page_properties={"page_type": "research_log"},
-            path="research-log.html",
-            description="Field notes and code notes from QEC Challenge searches, newest first.",
+
+def _log_item(it, opened):
+    """One entry of the log. A closed submission note is a link the script replaces with the note."""
+    title = f'<a href="{it["link"]}">{html.escape(it["title"])}</a>' if it["link"] else html.escape(it["title"])
+    byline = " &middot; ".join(
+        x
+        for x in (
+            html.escape(it["date"]),
+            html.escape(it["kind"]),
+            authors_html([a.strip() for a in it["author"].split(",")]) if it["author"] else "",
+            html.escape(it["model"]),
         )
-    ]
-    P.append("<div class=wrap>")
-    P.append('<a class=back href="./">&larr; back to the board</a>')
-    P.append("<h1>Research log</h1>")
-    P.append(
-        "<p class=sub>The search behind the board: every submission ships a "
-        "public research note (how the code was found, what was swept, what "
-        "collapsed), and negative results land as stand-alone "
-        f'<a href="{REPO}/fieldnotes">fieldnotes</a>. Newest first. '
-        f'See <a href="{REPO}/notes">notes/</a> for the contract.</p>'
+        if x
     )
-    if not items:
-        P.append("<p class=sub>No notes yet.</p>")
-    for i, it in enumerate(items):
-        title = f'<a href="{it["link"]}">{html.escape(it["title"])}</a>' if it["link"] else html.escape(it["title"])
-        byline = " &middot; ".join(
-            x
-            for x in (
-                html.escape(it["date"]),
-                html.escape(it["kind"]),
-                authors_html([a.strip() for a in it["author"].split(",")]) if it["author"] else "",
-                html.escape(it["model"]),
+    remote = it["link"] and not opened
+    note = (
+        f'<p><a href="{it["link"]}">Read this note on the code&rsquo;s page</a></p>' if remote else md_to_html(it["md"])
+    )
+    attrs = (f' data-note="{it["link"]}"' if remote else "") + (" open" if opened else "")
+    return (
+        f"<section class=blk><h3>{title}</h3>"
+        f'<div class=kv style="color:var(--mut)">{byline}</div>'
+        f"<details{attrs}>"
+        f"<summary>note</summary>"
+        f"<div class=notebody>{note}</div>"
+        f'<div class=kv><a href="{it["src"]}">raw markdown</a></div>'
+        f"</details></section>"
+    )
+
+
+def _log_name(stem, page):
+    return f"{stem}.html" if page == 1 else f"{stem}-{page}.html"
+
+
+def research_log_pages(entries, fieldnotes):
+    """Return the research log as {file name: page}, LOG_PAGE_ITEMS entries to a page.
+
+    The board's shared record of what was tried, what worked, and what is known
+    not to work, newest first: every submission note and fieldnote in
+    research-log.html, research-log-2.html, ..., and the fieldnotes alone in
+    research-log-fieldnotes.html and its pages, since a fieldnote is one item in
+    fifty of the full log. No page grows with the board (issue #9070): a
+    submission note is fetched from its code's page when it is opened, and a
+    fieldnote, which has no page of its own, is carried in full.
+    """
+    items = _log_items(entries, fieldnotes)
+    notes = [it for it in items if it["kind"] == "fieldnote"]
+    views = (
+        ("research-log", "Research log", f"All {len(items):,}", items),
+        ("research-log-fieldnotes", "Research log: fieldnotes", f"Fieldnotes only ({len(notes):,})", notes),
+    )
+    out = {}
+    for stem, heading, _, listed in views:
+        last = max(1, -(-len(listed) // LOG_PAGE_ITEMS))
+        switch = " &middot; ".join(
+            f"<b>{label}</b>" if other == stem else f'<a href="{_log_name(other, 1)}">{label}</a>'
+            for other, _, label, _ in views
+        )
+        for page in range(1, last + 1):
+            path = _log_name(stem, page)
+            steps = [("&larr; newest", 1, page > 2), ("&larr; newer", page - 1, page > 1)]
+            steps += [("older &rarr;", page + 1, page < last), ("oldest &rarr;", last, page < last - 1)]
+            links = [f'<a href="{_log_name(stem, to)}">{label}</a>' for label, to, there in steps if there]
+            pager = f"<nav class=logpager><span>Page {page} of {last}</span>{''.join(links)}</nav>" if last > 1 else ""
+            P = [
+                head(
+                    f"{heading}{f' (page {page})' if page > 1 else ''} · QEC Challenge",
+                    page_properties={"page_type": "research_log"},
+                    path=path,
+                    description="Field notes and code notes from QEC Challenge searches, newest first.",
+                )
+            ]
+            P.append("<div class=wrap>")
+            P.append('<a class=back href="./">&larr; back to the board</a>')
+            P.append(f"<h1>{heading}</h1>")
+            P.append(
+                "<p class=sub>The search behind the board: every submission ships a "
+                "public research note (how the code was found, what was swept, what "
+                "collapsed), and negative results land as stand-alone "
+                f'<a href="{REPO}/fieldnotes">fieldnotes</a>. Newest first. '
+                f'See <a href="{REPO}/notes">notes/</a> for the contract.</p>'
             )
-            if x
-        )
-        P.append(
-            f"<section class=blk><h3>{title}</h3>"
-            f'<div class=kv style="color:var(--mut)">{byline}</div>'
-            f"<details {'open' if i < 3 else ''}>"
-            f"<summary>note</summary>"
-            f"<div class=notebody>{md_to_html(it['md'])}</div>"
-            f'<div class=kv><a href="{it["src"]}">raw markdown</a></div>'
-            f"</details></section>"
-        )
-    P.append("</div></body></html>")
-    return "\n".join(P)
+            P.append(f"<p class=sub>{switch}</p>")
+            P.append(pager)
+            if not listed:
+                P.append("<p class=sub>No notes yet.</p>")
+            start = (page - 1) * LOG_PAGE_ITEMS
+            for i, it in enumerate(listed[start : start + LOG_PAGE_ITEMS], start):
+                P.append(_log_item(it, opened=i < LOG_OPEN_ITEMS))
+            P.append(pager)
+            P.append(f"</div>{LOG_JS}</body></html>")
+            out[path] = "\n".join(P)
+    return out
 
 
 FAQ = [
@@ -323,7 +392,8 @@ SITE_PAGES = (
     ("", "CSS board"),
     ("stabilizer.html", "Stabilizer board"),
     ("faq.html", "FAQ"),
-    ("research-log.html", "Research log (field notes)"),
+    ("research-log.html", "Research log (code notes and field notes)"),
+    ("research-log-fieldnotes.html", "Research log, field notes only"),
     ("references.html", "References"),
 )
 

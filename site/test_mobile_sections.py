@@ -142,6 +142,6 @@ def test_card_cap_keys_off_the_loaded_filters():
     build = load_site_build()
     assert "function atdefault()" in build.JS
     assert "el.value===el.defaultValue" in build.JS
-    assert "(shown===rows.length||atdefault())" in build.JS
+    assert "(shown===TOTAL||atdefault())" in build.JS
     # the button names what it will reveal, not the whole board
     assert "showall.textContent='Show all '+shown+' codes'" in build.JS
