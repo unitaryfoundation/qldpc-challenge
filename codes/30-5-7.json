@@ -1,0 +1,148 @@
+{
+ "schema_version": "0.4",
+ "name": "[[30,5,7]]",
+ "code_type": "stabilizer",
+ "n": 30,
+ "k": 5,
+ "checks": {
+  "S": [
+   {
+    "X": [2, 7, 15, 21, 25],
+    "Z": [2, 15, 17, 25, 28]
+   },
+   {
+    "X": [3, 8, 16, 22, 26],
+    "Z": [3, 16, 18, 26, 29]
+   },
+   {
+    "X": [4, 9, 17, 23, 27],
+    "Z": [4, 17, 19, 25, 27]
+   },
+   {
+    "X": [0, 5, 18, 24, 28],
+    "Z": [0, 15, 18, 26, 28]
+   },
+   {
+    "X": [1, 6, 19, 20, 29],
+    "Z": [1, 16, 19, 27, 29]
+   },
+   {
+    "X": [0, 11, 15, 22, 25],
+    "Z": [11, 13, 15, 25, 27]
+   },
+   {
+    "X": [1, 12, 16, 23, 26],
+    "Z": [12, 14, 16, 26, 28]
+   },
+   {
+    "X": [2, 13, 17, 24, 27],
+    "Z": [10, 13, 17, 27, 29]
+   },
+   {
+    "X": [3, 14, 18, 20, 28],
+    "Z": [11, 14, 18, 25, 28]
+   },
+   {
+    "X": [4, 10, 19, 21, 29],
+    "Z": [10, 12, 19, 26, 29]
+   },
+   {
+    "X": [16, 25],
+    "Z": [1, 6, 8, 9, 20, 25]
+   },
+   {
+    "X": [17, 26],
+    "Z": [2, 5, 7, 9, 21, 26]
+   },
+   {
+    "X": [18, 27],
+    "Z": [3, 5, 6, 8, 22, 27]
+   },
+   {
+    "X": [19, 28],
+    "Z": [4, 6, 7, 9, 23, 28]
+   },
+   {
+    "X": [15, 29],
+    "Z": [0, 5, 7, 8, 24, 29]
+   },
+   {
+    "X": [2, 8, 24, 25],
+    "Z": [11, 17, 18, 24]
+   },
+   {
+    "X": [3, 9, 20, 26],
+    "Z": [12, 18, 19, 20]
+   },
+   {
+    "X": [4, 5, 21, 27],
+    "Z": [13, 15, 19, 21]
+   },
+   {
+    "X": [0, 6, 22, 28],
+    "Z": [14, 15, 16, 22]
+   },
+   {
+    "X": [1, 7, 23, 29],
+    "Z": [10, 16, 17, 23]
+   },
+   {
+    "X": [3, 7, 9, 11, 18, 25],
+    "Z": [9, 11, 15, 18]
+   },
+   {
+    "X": [4, 5, 8, 12, 19, 26],
+    "Z": [5, 12, 16, 19]
+   },
+   {
+    "X": [0, 6, 9, 13, 15, 27],
+    "Z": [6, 13, 15, 17]
+   },
+   {
+    "X": [1, 5, 7, 14, 16, 28],
+    "Z": [7, 14, 16, 18]
+   },
+   {
+    "X": [2, 6, 8, 10, 17, 29],
+    "Z": [8, 10, 17, 19]
+   }
+  ]
+ },
+ "distance": {
+  "d": 7,
+  "P": {
+   "value": 7,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [7, 9, 14, 20, 28],
+    "Z": [7, 10, 20, 28, 29]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@werchoaai"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@werchoaai",
+   "Malcolm Werchota"
+  ],
+  "construction": "contributed via qldpc submit",
+  "origin": "submission",
+  "date": "2026-12-23",
+  "model": "Claude Opus 5.6",
+  "novelty": "known_parameters",
+  "references": [
+   "https://codetables.de"
+  ],
+  "notes": "Grassl's table lists [[30,5,8]], a larger distance, with checks up to weight 12. The lightest table code I found that is at least as good as [[30,5,7]] has weight 10. The gain here is check weight 7, not the parameters. No logical operator of weight below 7 (exhaustive, three programs)."
+ },
+ "family": "other"
+}
