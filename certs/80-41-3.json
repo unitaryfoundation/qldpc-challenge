@@ -1,0 +1,26 @@
+{
+  "name": "[[80,41,3]] mirror halving of codes/160-82-4.json",
+  "d": 3,
+  "sides": {
+    "P": {
+      "value": 3,
+      "secs": 0.8,
+      "exact": true,
+      "status": "UNSAT",
+      "witness": [
+        0,
+        52,
+        67
+      ],
+      "lower_bound": 3,
+      "upper_bound": 3
+    }
+  },
+  "d_exact": true,
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 60.0,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}
