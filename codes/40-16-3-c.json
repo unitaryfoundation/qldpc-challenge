@@ -1,0 +1,82 @@
+{
+ "schema_version": "0.2",
+ "name": "[[40,16,3]]",
+ "code_type": "CSS",
+ "n": 40,
+ "k": 16,
+ "checks": {
+  "X": [
+   [1, 5, 16, 20, 30, 32],
+   [2, 6, 17, 21, 31, 33],
+   [3, 7, 18, 22, 28, 34],
+   [0, 4, 19, 23, 29, 35],
+   [0, 5, 9, 24, 34, 36],
+   [1, 6, 10, 25, 35, 37],
+   [2, 7, 11, 26, 32, 38],
+   [3, 4, 8, 27, 33, 39],
+   [8, 13, 17, 22, 24, 32],
+   [9, 14, 18, 23, 25, 33],
+   [10, 15, 19, 20, 26, 34],
+   [11, 12, 16, 21, 27, 35]
+  ],
+  "Z": [
+   [0, 8, 14, 23, 24, 39],
+   [1, 9, 15, 20, 25, 36],
+   [2, 10, 12, 21, 26, 37],
+   [3, 11, 13, 22, 27, 38],
+   [4, 10, 16, 20, 35, 39],
+   [5, 11, 17, 21, 32, 36],
+   [6, 8, 18, 22, 33, 37],
+   [7, 9, 19, 23, 34, 38],
+   [2, 8, 16, 27, 31, 32],
+   [3, 9, 17, 24, 28, 33],
+   [0, 10, 18, 25, 29, 34],
+   [1, 11, 19, 26, 30, 35]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [6, 12, 37],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [10, 15, 37],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Binary CSS code [[40,16,3]] (w=6, max row 6, max col 3, 12 X-checks, 12 Z-checks, R=0.4000, FoM=3.600), constructed via subrow-2bga-css.",
+  "origin": "submission",
+  "date": "2026-12-24",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}
