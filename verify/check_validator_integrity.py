@@ -112,6 +112,7 @@ TRUSTED = (
     "verify/check_authorship.py",
     "verify/check_certs.py",
     "verify/check_codes_format.py",
+    "verify/check_frontier.py",
     "verify/check_pr_duplicates.py",
     "verify/check_prose.py",
     "verify/check_size_budget.py",
