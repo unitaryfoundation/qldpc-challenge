@@ -1,17 +1,26 @@
 {
  "schema_version": "0.8",
- "name": "[[679,97,52]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 97",
+ "name": "[[679,97,41]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 97",
  "code_type": "stabilizer",
  "n": 679,
  "k": 97,
  "distance": {
-  "d": 52,
+  "d": 41,
   "P": {
-   "value": 52,
+   "value": 41,
    "confidence": "upper_bound",
    "witness": {
-    "X": [40, 46, 47, 63, 70, 187, 217, 265, 295, 314, 327, 352, 376, 400, 458, 471, 473, 480, 503, 511, 519, 526, 593, 601, 641, 643, 666, 673],
-    "Z": [14, 63, 71, 96, 103, 112, 136, 138, 162, 168, 272, 295, 313, 329, 353, 400, 409, 439, 471, 478, 480, 492, 510, 558, 616, 625, 627, 643, 648, 664]
+    "X": [59, 64, 73, 133, 148, 167, 190, 193, 276, 318, 338, 372, 375, 464, 496, 512, 543, 605, 621, 647],
+    "Z": [46, 54, 60, 126, 127, 167, 185, 190, 240, 276, 310, 375, 396, 398, 437, 456, 461, 477, 493, 514, 515, 533, 605, 607, 624, 642]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 10813215,
+    "tool": "sisyphus-qec 0.2.1 symplectic encoding",
+    "seeds": [511]
    }
   }
  },
