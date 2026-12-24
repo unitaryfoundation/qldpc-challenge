@@ -366,7 +366,9 @@ that scores Pauli weight, and so does any claim when the accelerator is not
 built (`_fast_ris_alone` in the same file). A frontier CSS claim under 12 at
 200 qubits or more gets this pass at 250,000 trials per side instead of 8M,
 or at what a model of the search asks for when that is more (`_fast_target`;
-the receipt's `fast_target` is the figure used). The cap is raise-only and
+the receipt's `fast_target` is the figure used). A stabilizer claim of 100
+qubits or more also gets the Sisyphus search ahead of that battery, once over
+the columns `(x | z)` and scored by Pauli weight. The cap is raise-only and
 rises as the tooling improves.
 
 ## Correcting a distance already on the board

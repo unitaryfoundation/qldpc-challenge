@@ -22,12 +22,13 @@ never alters what the records say the search found. A word counts only after
 the check's own validation on the entry's matrices, and it replaces the
 search's result only when it is lighter.
 
-A CSS entry of SISYPHUS_MIN_N qubits or more that the search and the word
+An entry of SISYPHUS_MIN_N qubits or more that the search and the word
 check both leave standing then gets the gate's Sisyphus search (stage 1c of
 gate_changed.py, ``gate_changed._sisyphus_code_refute``), a second searcher
 that finds logicals the RIS search does not. Its seed is the entry's seed of
 the week, so, unlike the word check, it adds coverage from run to run. Each
-side is searched for SISYPHUS_SHARE of the time the gate gives it (the whole
+side (a stabilizer code has one, given the time of two) is searched for
+SISYPHUS_SHARE of the time the gate gives it (the whole
 of it under ``--deep``); the comment above those constants says what that
 buys and what it costs. A proposal counts only after the gate's validation on
 the entry's matrices. It runs last and only on an entry nothing else refuted,
@@ -189,8 +190,8 @@ def sisyphus_stage(deep=False, search=None):
     """Return the sweep's Sisyphus search, ``(doc, path, seed) -> refute_check tuple or None``.
 
     None means the stage did not apply: fewer than SISYPHUS_MIN_N qubits, or
-    an entry the gate's stage does not take (a stabilizer code, a claim of
-    1). ``search`` is the gate's function and is a parameter for tests; the
+    an entry the gate's stage does not take (a claim of 1). ``search`` is
+    the gate's function and is a parameter for tests; the
     default is ``gate_changed._sisyphus_code_refute``, which validates every
     proposal on the entry's matrices and raises when the search cannot run.
     """

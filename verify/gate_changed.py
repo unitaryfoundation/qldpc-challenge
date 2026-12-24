@@ -45,7 +45,9 @@ nothing.
 Stage 1c (audit of 2026-12-02) is a second searcher on the code distance:
 Sisyphus (sisyphus_propose.py --code-side, in its own process), run on each
 side of a CSS code of SISYPHUS_CODE_MIN_N qubits or more for a time that
-grows with the claimed d (_sisyphus_code_seconds). It comes after the three
+grows with the claimed d (_sisyphus_code_seconds). A stabilizer (non-CSS)
+code of that size has one search over its 2n columns (x | z), scored by
+Pauli weight, for the time of both sides. The stage comes after the three
 structural stages and before the RIS battery. Only a proposal the pinned
 python stack confirms counts and a validated hit settles the verdict; a
 miss proves nothing. If the search cannot run, the entry fails closed, as
@@ -746,7 +748,9 @@ def _sisyphus_propose(path, claim, seconds, seed, code_side=None):
     """Run the Sisyphus proposer on one memory circuit and return its record.
 
     With code_side ("X" or "Z"), path is a CSS code document instead and the
-    proposer searches that side of it for a logical lighter than claim.
+    proposer searches that side of it for a logical lighter than claim. With
+    code_side "P" it is a stabilizer (non-CSS) document, and the witness
+    indexes the 2n columns (x | z).
 
     The record is sisyphus_propose's: `lightest` (None when it found no fault
     set), `witness` (error indices of the flattened DEM, or qubit indices
@@ -875,6 +879,19 @@ def _validated_logical(HX, HZ, n, w, side, support):
     Hcheck = HZ if side == "X" else HX
     L = gf2.logical_basis(HX, HZ) if side == "X" else gf2.logical_basis(HZ, HX)
     return int(v.sum()) == w and not ((Hcheck @ v) % 2).any() and bool(((L @ v) % 2).any())
+
+
+def _validated_pauli(A, B, n, w, support):
+    """Return the Pauli {"X", "Z"} witness of a proposal on a stabilizer code, or None when it does not hold.
+
+    support indexes the 2n columns (x | z). It holds iff the pinned python
+    stack confirms a nontrivial logical of Pauli weight exactly w.
+    """
+    v = np.zeros(2 * n, dtype=np.int8)
+    v[list(support)] = 1
+    if int(H.pauli_weight_rows(v[None, :], n)[0]) != w or not H.valid_pauli_logical(v, A, B):
+        return None
+    return H.pauli_witness(v, n)
 
 
 def _revalidated_hits(doc, hits):
@@ -1141,6 +1158,18 @@ SISYPHUS_CODE_SECONDS_PER_WEIGHT = 2.0
 SISYPHUS_CODE_MIN_SECONDS = 5.0
 SISYPHUS_CODE_MAX_SECONDS = 120.0
 SISYPHUS_CODE_MIN_N = 100
+#
+# A stabilizer (non-CSS) code is searched once, over the 2n columns (x | z)
+# (sisyphus_propose.propose_pauli), so it gets the time of both sides of a CSS
+# code. What that rests on: sisyphus_pauli_recall-2026-12-24.json, beside the
+# records above. It is a random 40 of the 86 corrections since 2026-09-01 that
+# lowered the d of a stabilizer entry of 100 qubits or more, each old claim
+# searched on one seed. 25 of the 40 are refuted: 12 of the 14 that claimed 40
+# or less, and 13 of the 26 above. The misses are not close calls: a claim of
+# 64 whose code has a logical of 26 survived with nothing under 94 found. So
+# surviving the search proves nothing, and both RIS passes still run after it.
+# Time per side of a stabilizer code, as a multiple of a CSS side's.
+SISYPHUS_PAULI_SHARE = 2.0
 
 
 def _sisyphus_code_seconds(d):
@@ -1199,10 +1228,10 @@ def _sisyphus_code_seconds(d):
 #
 # The bounds are the edge of that set, not a measured threshold: it holds no
 # document under 209 qubits and none claiming less than 12, so below either
-# bound the battery stays. So it does for stabilizer (non-CSS) codes, which
-# stage 1c does not search. Under SISYPHUS_CODE_MIN_N qubits, and on every
-# stabilizer code, the python search is the only general search a standard
-# claim gets, and nothing here measures it there.
+# bound the battery stays. So it does for stabilizer (non-CSS) codes: stage
+# 1c searches them, but nothing in either record is one. Under SISYPHUS_CODE_MIN_N qubits the python search is
+# the only general search a standard claim gets, and nothing here measures it
+# there.
 #
 # Cost for a deep claim nothing refutes: the second seed adds at most twice
 # the stage 1c limit (240 s at a claimed d of 60 or more) where the python
@@ -1382,19 +1411,21 @@ def _fast_target(doc, deep, trials):
 
 
 def _sisyphus_code_refute(doc, doc_path, seed, seconds=None):
-    """Search each side of a CSS code with Sisyphus for a logical lighter than the claimed d (stage 1c).
+    """Search a code with Sisyphus for a logical lighter than the claimed d (stage 1c).
 
     The search is bounded in time (see the comment above
-    _sisyphus_code_seconds). X is searched first, and Z only if X gave no
-    validated hit.
+    _sisyphus_code_seconds). On a CSS code X is searched first, and Z only if
+    X gave no validated hit. A stabilizer (non-CSS) code has the one side
+    "P", searched for the time of two (SISYPHUS_PAULI_SHARE).
 
     Returns (result, note). result is the refute_check tuple (refuted,
-    lightest, witness, steps); a find counts only after _validated_logical
-    confirms it. note is the receipt's record of the stage: the sides
+    lightest, witness, steps); a find counts only after _validated_logical,
+    or _validated_pauli on a stabilizer code, confirms it, and the witness of
+    a stabilizer code is the Pauli {"X", "Z"} dict. note is the receipt's record of the stage: the sides
     searched, the limit per side, the search time and steps spent, the
     package version, and how many proposals below the claim were rejected.
-    note["sides"] is empty when the stage does not apply: a stabilizer
-    (non-CSS) code, fewer than SISYPHUS_CODE_MIN_N qubits, or a claim of 1.
+    note["sides"] is empty when the stage does not apply: fewer
+    than SISYPHUS_CODE_MIN_N qubits, or a claim of 1.
 
     seconds overrides the limit per side; the weekly sweep passes its own
     (refute_board.sisyphus_seconds) and so do tests. Raises
@@ -1404,18 +1435,31 @@ def _sisyphus_code_refute(doc, doc_path, seed, seconds=None):
     n = int(doc["n"])
     claimed = int(doc["distance"]["d"])
     note = {"sides": [], "seconds_per_side": 0.0, "search_seconds": 0.0, "steps": 0, "version": None, "rejected": 0}
-    if is_stabilizer(doc) or n < SISYPHUS_CODE_MIN_N or claimed <= 1:
+    if n < SISYPHUS_CODE_MIN_N or claimed <= 1:
         return (False, None, None, 0), note
     limit = _sisyphus_code_seconds(claimed) if seconds is None else float(seconds)
+    stab = is_stabilizer(doc)
+    if stab:
+        limit *= SISYPHUS_PAULI_SHARE
+        A, B = H.stabilizer_matrices(doc)
+    else:
+        HX = H._matrix(doc["checks"]["X"], n)
+        HZ = H._matrix(doc["checks"]["Z"], n)
     note["seconds_per_side"] = limit
-    HX = H._matrix(doc["checks"]["X"], n)
-    HZ = H._matrix(doc["checks"]["Z"], n)
+
+    def confirmed(w, side, wit):
+        """Return the witness of a proposal in the receipt's form, or None when it does not hold."""
+        if not wit or not all(0 <= q < (2 * n if stab else n) for q in wit):
+            return None
+        if stab:
+            return _validated_pauli(A, B, n, w, wit)
+        return sorted(wit) if _validated_logical(HX, HZ, n, w, side, wit) else None
 
     def number(x):
         return x if isinstance(x, (int, float)) and not isinstance(x, bool) else 0
 
     lightest = None
-    for side in ("X", "Z"):
+    for side in ("P",) if stab else ("X", "Z"):
         rec = _sisyphus_propose(doc_path, claimed, limit, seed, code_side=side)
         note["sides"].append(side)
         note["steps"] += int(number(rec.get("steps")))
@@ -1425,8 +1469,9 @@ def _sisyphus_code_refute(doc, doc_path, seed, seconds=None):
         if w is None:
             continue
         if w < claimed:
-            if wit and all(0 <= q < n for q in wit) and _validated_logical(HX, HZ, n, w, side, wit):
-                return (True, w, sorted(wit), note["steps"]), note
+            held = confirmed(w, side, wit)
+            if held is not None:
+                return (True, w, held, note["steps"]), note
             note["rejected"] += 1
             continue
         lightest = w if lightest is None else min(lightest, w)
@@ -1559,9 +1604,7 @@ def main(argv):
             # a derived code with no recoverable parent cannot be filed under
             # its family later.
             problems = [family_rules.vocabulary_problem(doc)]
-            problems.append(
-                family_rules.lineage_problem(doc, lambda s: board_has_entry(code_root, s))
-            )
+            problems.append(family_rules.lineage_problem(doc, lambda s: board_has_entry(code_root, s)))
             problems = [x for x in problems if x]
             if problems:
                 failed += 1
