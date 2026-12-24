@@ -1588,3 +1588,58 @@ def test_a_held_pr_is_not_eligible_and_an_unreadable_thread_blocks_it(monkeypatc
     monkeypatch.setattr(merge_eligible_prs, "list_comments", unreadable)
     result = merge_eligible_prs.evaluate_pr("example/repo", pr, "main")
     assert result.reasons == ["could not verify PR: rate limited"]
+
+
+def test_the_recheck_reuses_the_sweep_read_of_a_head_pinned_file_list(monkeypatch):
+    """A merge re-evaluates its PR, but the head-pinned file list is read once."""
+    reads = []
+    files = [{"filename": "codes/20-6-3.json", "status": "added"}]
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [_pr()])
+    monkeypatch.setattr(merge_eligible_prs, "list_pr_files", lambda _repo, _number: reads.append(1) or files)
+    monkeypatch.setattr(merge_eligible_prs, "_read_code_document", lambda _repo, _path, _sha: _entry(20, 6, 3))
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, _number: _pr())
+    monkeypatch.setattr(merge_eligible_prs, "merge_pr", lambda _repo, _number, _sha: None)
+
+    assert merge_eligible_prs.main(["--merge"]) == 0
+    assert reads == [1]
+
+
+def test_the_base_tip_is_read_again_after_every_merge(monkeypatch):
+    """The re-check compares against the base as it is then, not the sweep's read.
+
+    One worker makes the sweep's shared read deterministic: the sweep reads the
+    tip once, and then each pre-merge re-check reads it again because the merge
+    before it moved the base.
+    """
+    older = {**_pr(), "number": 10, "title": "Opened first"}
+    newer = {**_pr(), "number": 20, "title": "Opened second"}
+    by_number = {10: older, 20: newer}
+    documents = {"codes/20-6-3.json": _entry(20, 6, 3), "codes/22-6-3.json": _entry(22, 6, 3)}
+    files = {
+        10: [{"filename": "codes/20-6-3.json", "status": "added"}],
+        20: [{"filename": "codes/22-6-3.json", "status": "added"}],
+    }
+    base_reads = []
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [older, newer])
+    monkeypatch.setattr(merge_eligible_prs, "list_pr_files", lambda _repo, number: files[number])
+    monkeypatch.setattr(merge_eligible_prs, "_read_code_document", lambda _repo, path, _sha: documents[path])
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_workflow_runs",
+        lambda _repo, _sha: [_workflow_run("proof-replay.yml", "success", "1")],
+    )
+    monkeypatch.setattr(
+        merge_eligible_prs, "_current_base_sha_uncached", lambda _repo, _base: base_reads.append(1) or "a" * 40
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, number: by_number[number])
+    monkeypatch.setattr(merge_eligible_prs, "merge_pr", lambda _repo, _number, _sha: None)
+
+    assert merge_eligible_prs.main(["--merge", "--workers", "1"]) == 0
+    assert len(base_reads) == 3
+
+
+def test_workers_must_be_at_least_one():
+    with pytest.raises(SystemExit):
+        merge_eligible_prs.main(["--dry-run", "--workers", "0"])

@@ -41,6 +41,13 @@ longest is evaluated and merged before a newer one. GitHub returns this list
 newest first by default, so list_open_prs asks for created/ascending and the
 evaluation and merge loops keep that order.
 
+A run reads every open PR in one parallel sweep and then re-checks each
+candidate right before merging it. A per-run cache serves the second read of
+anything a fixed commit SHA pins -- a PR's file list, its code documents, a blob
+at a revision -- while reviews, check runs, workflow runs and comments are
+always read fresh; the base tip is dropped after every merge, so the re-check
+compares against the base as it is then (RunCache).
+
 Safe-only is the default policy for merging: an otherwise eligible PR must also
 either carry an APPROVED review from a trusted maintainer on its current head
 (commit_id == head SHA; author association OWNER/MEMBER/COLLABORATOR), or be a
@@ -83,6 +90,10 @@ PAGE_SIZE = 100
 GH_TIMEOUT_SECONDS = 120
 GH_MAX_RETRIES = 2
 DEFAULT_MAX_MERGES = 5
+# PRs evaluated concurrently in one sweep. The work is API-latency bound, so the
+# old ceiling of 8 left the network idle; the retry in _run_gh and the caller's
+# budget pause guard the secondary rate limit.
+DEFAULT_MAX_WORKERS = 16
 REQUIRED_CHECKS = ("verify", "self-tests-summary", "pr-checks")
 # A head checked before pr-checks existed (issue #8813) has these three instead.
 # They are accepted only where there is no pr-checks run at all.
@@ -642,6 +653,13 @@ def _path_blob_at(repo: str, path: str, ref: str) -> Any:
     is one of the pull request's changed files, so the contents endpoint returns
     a file object rather than a directory listing.
     """
+    run_cache = _ACTIVE_RUN_CACHE
+    if run_cache is not None:
+        return run_cache.blob(repo, path, ref, lambda: _path_blob_at_uncached(repo, path, ref))
+    return _path_blob_at_uncached(repo, path, ref)
+
+
+def _path_blob_at_uncached(repo: str, path: str, ref: str) -> Any:
     cache = _blob_cache()
     key = (repo, path, ref)
     cached = cache.get(key, _CACHE_MISS)
@@ -719,6 +737,13 @@ def stale_base_reason(
 
 def _current_base_sha(repo: str, base: str) -> str:
     """Return the current commit SHA of the base branch."""
+    run_cache = _ACTIVE_RUN_CACHE
+    if run_cache is not None:
+        return run_cache.base_sha(repo, base, lambda: _current_base_sha_uncached(repo, base))
+    return _current_base_sha_uncached(repo, base)
+
+
+def _current_base_sha_uncached(repo: str, base: str) -> str:
     endpoint = f"repos/{repo}/git/ref/heads/{quote(base, safe='/')}"
     payload = _api_json(endpoint)
     obj = payload.get("object") if isinstance(payload, dict) else None
@@ -745,6 +770,65 @@ _ABSENT = object()
 _UNKNOWN = object()
 _THREAD_LOCAL = threading.local()
 
+# A commit SHA, as opposed to a branch name: only a read pinned to one of these
+# is immutable enough to reuse across a whole run.
+_SHA_RE = re.compile(r"\A[0-9a-f]{40}\Z")
+
+# The cache _run installs for the length of one run; None outside a run, so a
+# direct evaluate_pr (a test) reads everything, as before.
+_ACTIVE_RUN_CACHE: "RunCache | None" = None
+
+
+class RunCache:
+    """Per-run cache of the reads a fixed commit SHA pins.
+
+    One evaluation sweep reads every open PR in parallel, and the merge loop
+    then re-evaluates each candidate right before merging it. A PR's file list
+    and its code documents are keyed to its head SHA, and a blob read is keyed
+    to the revision it was read at; none of those change for a fixed SHA, so
+    the second read is served from here instead of the API. Volatile reads
+    (reviews, check runs, workflow runs, comments) are never cached. The base
+    tip is cached for the sweep only: forget_base drops it, and the merge loop
+    calls that after every merge so a re-check compares against the base as it
+    is then.
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._files: dict[tuple[str, int, str], Any] = {}
+        self._docs: dict[tuple[str, str, str], Any] = {}
+        self._blobs: dict[tuple[str, str, str], Any] = {}
+        self._base: dict[tuple[str, str], str] = {}
+
+    def _remember(self, store: dict, key: tuple, loader) -> Any:
+        with self._lock:
+            if key in store:
+                return store[key]
+        value = loader()
+        with self._lock:
+            store.setdefault(key, value)
+        return value
+
+    def files(self, repo: str, number: int, head_sha: str, loader) -> Any:
+        return self._remember(self._files, (repo, number, head_sha), loader)
+
+    def document(self, repo: str, path: str, ref: str, loader) -> Any:
+        if not _SHA_RE.match(ref):
+            return loader()
+        return self._remember(self._docs, (repo, path, ref), loader)
+
+    def blob(self, repo: str, path: str, ref: str, loader) -> Any:
+        if not _SHA_RE.match(ref):
+            return loader()
+        return self._remember(self._blobs, (repo, path, ref), loader)
+
+    def base_sha(self, repo: str, base: str, loader) -> str:
+        return self._remember(self._base, (repo, base), loader)
+
+    def forget_base(self) -> None:
+        with self._lock:
+            self._base.clear()
+
 
 def _code_doc_cache() -> dict[tuple[int, str, str, str], Any]:
     cache = getattr(_THREAD_LOCAL, "cache", None)
@@ -768,6 +852,9 @@ def _blob_cache() -> dict[tuple[str, str, str], Any]:
 
 
 def _cached_read_code_document(repo: str, path: str, ref: str) -> Any:
+    run_cache = _ACTIVE_RUN_CACHE
+    if run_cache is not None:
+        return run_cache.document(repo, path, ref, lambda: _read_code_document(repo, path, ref))
     reader = _read_code_document
     key = (id(reader), repo, path, ref)
     cache = _code_doc_cache()
@@ -777,6 +864,19 @@ def _cached_read_code_document(repo: str, path: str, ref: str) -> Any:
     result = reader(repo, path, ref)
     cache[key] = result
     return result
+
+
+def _cached_pr_files(repo: str, number: int, head_sha: str) -> list[dict[str, Any]]:
+    """Return a PR's changed files, reusing the sweep's read on the re-check.
+
+    The file list is a function of the head SHA, and the merge loop only
+    re-evaluates a PR whose head the refresh just confirmed, so the sweep's read
+    is still the right one.
+    """
+    run_cache = _ACTIVE_RUN_CACHE
+    if run_cache is None:
+        return list_pr_files(repo, number)
+    return run_cache.files(repo, number, head_sha, lambda: list_pr_files(repo, number))
 
 
 def _inherited_metadata_gap(
@@ -1034,7 +1134,7 @@ def evaluate_pr(
         return result
 
     try:
-        files = list_pr_files(repo, number)
+        files = _cached_pr_files(repo, number, head_sha)
         result.claim_paths = _claim_paths(files)
         path_problem = out_of_scope_reason(files)
         if path_problem:
@@ -1361,12 +1461,28 @@ def _single_instance_lock(repo: str):
 
 
 def _run(args: argparse.Namespace) -> int:
+    global _ACTIVE_RUN_CACHE  # noqa: PLW0603 - one cache per run, shared by the sweep and the merge loop
     try:
         prs = list_open_prs(args.repo, args.base)
     except GitHubCLIError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
+    _ACTIVE_RUN_CACHE = RunCache()
+    try:
+        return _evaluate_and_merge(args, prs)
+    finally:
+        _ACTIVE_RUN_CACHE = None
+
+
+def _forget_base() -> None:
+    """Drop the cached base tip so the next read is current (after a merge)."""
+    cache = _ACTIVE_RUN_CACHE
+    if cache is not None:
+        cache.forget_base()
+
+
+def _evaluate_and_merge(args: argparse.Namespace, prs: list[dict[str, Any]]) -> int:
     overall_error = False
     board = Board(args.repo, args.base)
     evaluations: list[Evaluation] = []
@@ -1405,7 +1521,7 @@ def _run(args: argparse.Namespace) -> int:
             return ("error", exc)
 
     if non_draft_prs:
-        max_workers = min(8, len(non_draft_prs))
+        max_workers = min(args.workers, len(non_draft_prs))
         max_workers = max(max_workers, 1)
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             outcomes = list(executor.map(_safe_evaluate, non_draft_prs))
@@ -1426,6 +1542,9 @@ def _run(args: argparse.Namespace) -> int:
                 )
 
     block_overlapping_prs(evaluations)
+    # The sweep shared one read of the base tip; the re-check in the loop below
+    # must compare against the base as it is then, so drop it now.
+    _forget_base()
     merged = 0
     for result in evaluations:
         if not result.eligible or not args.merge:
@@ -1542,6 +1661,7 @@ def _run(args: argparse.Namespace) -> int:
                 continue
             merge_pr(args.repo, result.number, result.head_sha)
             board.note_merged(refreshed_result.new_documents)
+            _forget_base()
             merged += 1
             print(_format_result(result, "MERGED"))
             events.append(
@@ -1619,6 +1739,13 @@ def main(argv: list[str] | None = None) -> int:
         help=f"stop after N merges in one run (default: {DEFAULT_MAX_MERGES}; 0 = unlimited)",
     )
     parser.add_argument(
+        "--workers",
+        type=int,
+        default=DEFAULT_MAX_WORKERS,
+        metavar="N",
+        help=f"open PRs evaluated concurrently (default: {DEFAULT_MAX_WORKERS})",
+    )
+    parser.add_argument(
         "--safe-only",
         action=argparse.BooleanOptionalAction,
         default=True,
@@ -1640,6 +1767,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.max_merges < 0:
         parser.error("--max-merges must be >= 0")
+    if args.workers < 1:
+        parser.error("--workers must be >= 1")
     try:
         with _single_instance_lock(args.repo):
             return _run(args)
