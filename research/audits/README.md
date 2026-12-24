@@ -683,6 +683,20 @@ mechanisms or more, both bases, 698 searches of 60 s each with Sisyphus
 
 The entries below 50,000 mechanisms are not in this record.
 
+## What stage 1c catches on stabilizer codes
+
+`sisyphus_pauli_recall-2026-12-24.json` runs the gate's stage 1c on stabilizer
+(non-CSS) entries whose claim was later lowered: a random 40 of the 86 such
+corrections since 2026-09-01 on 100 qubits or more. Each old document is
+searched once below its old d with `verify/sisyphus_propose.py --code-side P`,
+on one seed and at the gate's time. 25 of the 40 are refuted, and the gate's
+own validation confirms all 25 words. By claim, that is 12 of 14 at a d of 40
+or less and 13 of 26 above. Other work ran on the machine at the time, which
+can only lower the count.
+
+The sample holds over-claims somebody has found since. It says nothing about
+those nobody has found, and one seed says little about any single code.
+
 ## What a code-level Sisyphus stage would catch and cost: `sisyphus_code_sweep.py`
 
 The gate searches a changed CSS entry for a logical lighter than its claimed

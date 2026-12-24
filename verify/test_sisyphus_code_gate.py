@@ -9,8 +9,10 @@ What is pinned here:
     miss proves nothing and the battery runs as before;
   * a search that could not run fails the entry closed, and the battery is
     not spent on it;
-  * the stage leaves alone what it has no evidence for: a stabilizer
-    (non-CSS) code, a code under SISYPHUS_CODE_MIN_N qubits, a claim of 1;
+  * a stabilizer (non-CSS) code is searched once over its 2n columns, for
+    the time of two sides, and a find counts only at its Pauli weight;
+  * the stage leaves alone what it has no evidence for: a code under
+    SISYPHUS_CODE_MIN_N qubits, a claim of 1;
   * where the battery runs, a CSS code with the accelerator built gets the
     fast pass with no python seed, at the python seed's own budget when the
     claim is standard; a stabilizer code keeps its python seed, and so does
@@ -129,10 +131,9 @@ def test_budget_shape():
     "doc",
     [
         _doc(6, size=4),  # 32 qubits: under SISYPHUS_CODE_MIN_N
-        dict(_doc(10), code_type="stabilizer"),  # not a CSS code
         _doc(1),  # nothing can be lighter than 1
     ],
-    ids=["small", "stabilizer", "claim-1"],
+    ids=["small", "claim-1"],
 )
 def test_stage_is_skipped_where_it_does_not_apply(monkeypatch, doc):
     """The proposer is not started, and the note says no side was searched."""
@@ -292,6 +293,121 @@ def test_real_search_leaves_an_honest_claim_alone(tmp_path):
     assert not refuted and wit is None and steps > 0
     assert w is None or w >= L
     assert note["sides"] == ["X", "Z"] and note["rejected"] == 0
+
+
+def _mixed_doc(claim):
+    """Return the toric code with a Hadamard on every third qubit, as a stabilizer (non-CSS) document.
+
+    Every third qubit has its X and Z parts swapped, so checks and logicals
+    are mixed and the distance is the toric code's.
+    """
+    doc = _doc(claim)
+    HX, HZ, logicals = _toric()
+
+    def pauli(sup, kind):
+        out = {"X": [], "Z": []}
+        for q in sup:
+            out[("Z" if kind == "X" else "X") if q % 3 == 0 else kind].append(int(q))
+        return out
+
+    rows = [pauli(np.nonzero(r)[0], "X") for r in HX] + [pauli(np.nonzero(r)[0], "Z") for r in HZ]
+    doc["code_type"] = "stabilizer"
+    doc["checks"] = {"S": rows}
+    doc["distance"] = {"d": claim, "confidence": "upper_bound", "witness": pauli(logicals["X"], "X")}
+    word = doc["distance"]["witness"]
+    return doc, sorted(word["X"] + [N + q for q in word["Z"]])
+
+
+def test_a_stabilizer_code_has_one_side_for_the_time_of_two(monkeypatch):
+    """A valid Pauli proposal refutes, with the witness in the {"X", "Z"} form the receipt keeps."""
+    doc, word = _mixed_doc(10)
+    calls = []
+    monkeypatch.setattr(gc, "_sisyphus_propose", _proposer({"P": {"lightest": L, "witness": word}}, calls))
+    res, note = gc._sisyphus_code_refute(doc, "doc.json", seed=3)
+    assert res == (True, L, doc["distance"]["witness"], 100)
+    assert note["sides"] == ["P"] and note["rejected"] == 0
+    assert calls == [("P", 10, gc.SISYPHUS_PAULI_SHARE * gc._sisyphus_code_seconds(10), 3)]
+    # the RIS battery still runs behind a miss: stage 1c stands alone on CSS codes only
+    assert not gc._sisyphus_replaces_ris(dict(doc, n=900, distance={"d": 40}))
+
+
+@pytest.mark.parametrize("why", ["a check", "not in the kernel", "wrong weight", "out of range", "negative", "empty"])
+def test_a_pauli_proposal_counts_only_if_the_pinned_check_accepts_it(monkeypatch, why):
+    """A proposal on a stabilizer code that is not a logical of that Pauli weight is dropped."""
+    doc, word = _mixed_doc(10)
+    first = doc["checks"]["S"][0]
+    check = sorted(first["X"] + [N + q for q in first["Z"]])
+    lightest, witness = {
+        "a check": (4, check),
+        "not in the kernel": (2, [0, 1]),
+        "wrong weight": (L - 1, word),
+        "out of range": (2, [0, 2 * N]),
+        "negative": (2, [-1, 0]),
+        "empty": (0, []),
+    }[why]
+    monkeypatch.setattr(gc, "_sisyphus_propose", _proposer({"P": {"lightest": lightest, "witness": witness}}))
+    res, note = gc._sisyphus_code_refute(doc, "doc.json", seed=0)
+    assert res == (False, None, None, 100) and note["rejected"] == 1
+
+
+def test_a_y_counts_once(monkeypatch):
+    """The weight checked is the Pauli weight: a qubit in both halves is one qubit."""
+    doc, word = _mixed_doc(10)
+    A, B = gc.H.stabilizer_matrices(doc)
+    # times a check sharing one qubit's X part and another's Z part, the word gains Ys
+    v = np.zeros(2 * N, dtype=np.int8)
+    v[word] = 1
+    both = next(u for r in np.concatenate([A, B], axis=1) if ((u := (v + r) % 2)[:N] & u[N:]).any())
+    w = int((both[:N] | both[N:]).sum())
+    assert w < int(both.sum())
+    support = [int(q) for q in np.nonzero(both)[0]]
+    assert gc._validated_pauli(A, B, N, w, support) == gc.H.pauli_witness(both, N)
+    assert gc._validated_pauli(A, B, N, int(both.sum()), support) is None
+
+
+def test_real_search_on_a_stabilizer_code(tmp_path):
+    """The real proposer refutes an over-claim on a non-CSS code, and leaves the honest claim alone."""
+    pytest.importorskip("sisyphus_qec")
+    doc, _ = _mixed_doc(10)
+    A, B = gc.H.stabilizer_matrices(doc)
+    (refuted, w, wit, steps), note = gc._sisyphus_code_refute(doc, _write(tmp_path, doc), seed=1, seconds=10)
+    assert refuted and w == L and steps > 0 and note["sides"] == ["P"] and note["rejected"] == 0
+    assert gc._validated_pauli(A, B, N, w, wit["X"] + [N + q for q in wit["Z"]]) == wit
+    doc, _ = _mixed_doc(L)
+    (refuted, w, wit, _), note = gc._sisyphus_code_refute(doc, _write(tmp_path, doc), seed=1, seconds=1)
+    assert not refuted and wit is None and note["rejected"] == 0 and (w is None or w >= L)
+
+
+def test_twisted_shifts_are_read_from_the_group():
+    """The x+1, z-1 shift of a mirror-fold code is found; a code without a symmetry gets the identity."""
+    import sisyphus_propose as SP
+
+    P = 15
+    S = np.zeros((P, 2 * P), dtype=np.uint8)
+    for i in range(P):  # X at i, i+1, i+3 and Z at -i, 2-i: x moves by +1 and z by -1
+        S[i, [i, (i + 1) % P, (i + 3) % P]] = 1
+        S[i, [P + (-i) % P, P + (2 - i) % P]] = 1
+    images = SP.twisted_shifts(S, P)
+    assert len(images) == P
+    assert images[1][0] == 1 and images[1][P + 5] == P + 4
+    odd = S.copy()
+    odd[0, 7] ^= 1
+    assert SP.twisted_shifts(odd, P).tolist() == [list(range(2 * P))]
+
+
+def test_descend_keeps_the_class_and_never_gains_weight():
+    """Adding generators lowers the Pauli weight and leaves a logical a logical."""
+    import sisyphus_propose as SP
+
+    doc, word = _mixed_doc(10)
+    A, B = gc.H.stabilizer_matrices(doc)
+    S = np.concatenate([A, B], axis=1).astype(np.uint8)
+    v = np.zeros(2 * N, dtype=np.uint8)
+    v[word] = 1
+    heavy = (v + S[:3].sum(0)) % 2
+    out = SP.descend(heavy, S, N, np.random.default_rng(0))
+    assert (out[:N] | out[N:]).sum() <= (heavy[:N] | heavy[N:]).sum()
+    assert gc.H.valid_pauli_logical(out, A, B)
 
 
 def test_proposer_does_not_search_where_it_cannot(tmp_path):
