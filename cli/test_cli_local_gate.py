@@ -16,6 +16,7 @@ import os
 import sys
 
 import numpy as np
+import pytest
 import qldpc
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "verify"))
@@ -203,8 +204,8 @@ def test_the_sisyphus_stage_starts_from_the_claim_the_structural_stages_leave(mo
     assert seen == [17]
 
 
-def test_a_sisyphus_failure_is_reported_and_the_other_stages_stand(monkeypatch, capsys):
-    """CI fails closed on a search that cannot run; submit says so and keeps what the other stages found."""
+def test_a_sisyphus_failure_stops_the_submission_and_says_how_to_install_it(monkeypatch):
+    """CI fails closed on a search that cannot run, so submit does too, before anything is written."""
     import gate_changed as GC
 
     def broken(doc, seed, claim):
@@ -215,8 +216,11 @@ def test_a_sisyphus_failure_is_reported_and_the_other_stages_stand(monkeypatch, 
     monkeypatch.setattr(hd, "orbit_fold_refute", lambda doc, **kw: (False, 40, None, 6))
     monkeypatch.setattr(qldpc, "_sisyphus_words", broken)
     doc = {"n": 349, "k": 20, "checks": {"X": [], "Z": []}, "distance": {"d": 40}}
-    assert [tool for tool, *_ in qldpc._structural_refuters(doc, 0)] == ["orbit-fold"]
-    assert "sisyphus search skipped: RuntimeError: sisyphus search exited 1: some failure" in capsys.readouterr().out
+    with pytest.raises(SystemExit) as stop:
+        qldpc._structural_refuters(doc, 0)
+    assert "uv sync --extra research" in str(stop.value)
+    assert "d = 40" in str(stop.value)
+    assert "sisyphus search exited 1: some failure" in str(stop.value)
 
 
 def test_sisyphus_rows_lower_the_claim_through_the_validator_and_are_counted_once(monkeypatch, capsys):

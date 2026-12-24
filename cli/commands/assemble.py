@@ -278,6 +278,9 @@ def _structural_refuters(doc, seed):
     Returns ``[(tool, d, witness, trials)]``, in the gate's order. The last
     stage, the Sisyphus search (1c), is not structural: it is a second
     searcher, bounded in time, and ``_sisyphus_words`` describes its rows.
+    It is also the one stage whose failure stops the submission: CI fails
+    closed on it, and a claim filed without it is often refuted there. The
+    others are reported and skipped.
 
     The mechanisms are the ones CI runs before any RIS seed (issue #7688).
     The stabilizer-word check (stage 0) rebuilds the checks a deleted-qubit
@@ -322,8 +325,13 @@ def _structural_refuters(doc, seed):
     claim = min([int(doc["distance"]["d"])] + [int(w) for _, w, wit, _ in out if wit and w is not None])
     try:
         out.extend(_sisyphus_words(doc, seed, claim))
-    except Exception as e:  # noqa: BLE001 - CI fails closed on this; here it is reported and the claim stands
-        print(f"  sisyphus search skipped: {type(e).__name__}: {e}", flush=True)
+    except Exception as e:  # noqa: BLE001 - whatever stopped it, the claim was not searched as CI will search it
+        raise SystemExit(
+            f"the Sisyphus search could not run, so the claim d = {claim} is not checked the way CI checks it, "
+            "and nothing was written. If sisyphus-qec is not installed, run `uv sync --extra research` "
+            "(or start the command with `uv run --extra research`), then submit again.\n"
+            f"  {type(e).__name__}: {e}"
+        ) from e
     return out
 
 
