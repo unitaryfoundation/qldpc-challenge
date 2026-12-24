@@ -1,0 +1,28 @@
+{
+ "name": "[[1000,197,4]] W=5 Period-2 tiled (m=48) unit-triangle bilayer stabilizer code",
+ "d": 4,
+ "sides": {
+  "P": {
+   "value": 4,
+   "secs": 41.6,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    0,
+    2,
+    6,
+    7
+   ],
+   "lower_bound": 4,
+   "upper_bound": 4
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "9c5d4a54b35cf7fd1b8ace1f70fc4b189d376718ede0512a8c07aa922f213853"
+ }
+}
