@@ -1,26 +1,26 @@
 {
  "schema_version": "0.8",
- "name": "[[678,113,47]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 113",
+ "name": "[[678,113,38]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 113",
  "code_type": "stabilizer",
  "n": 678,
  "k": 113,
  "distance": {
-  "d": 47,
+  "d": 38,
   "P": {
-   "value": 47,
+   "value": 38,
    "confidence": "upper_bound",
    "witness": {
-    "X": [11, 25, 26, 65, 92, 101, 146, 205, 219, 280, 286, 306, 307, 310, 318, 319, 372, 445, 465, 466, 477, 505, 514, 516, 536, 557, 558, 590, 598, 618, 619, 657, 658, 666, 667, 669, 670],
-    "Z": [79, 146, 186, 240, 264, 265, 285, 286, 306, 463, 465, 512, 536, 537, 557, 558, 664]
+    "X": [17, 85, 117, 119, 165, 166, 285, 306, 309, 315, 362, 391, 401, 405, 422, 424, 463, 468, 492, 511, 616, 617, 645],
+    "Z": [7, 15, 50, 94, 121, 126, 140, 165, 265, 313, 330, 391, 459, 463, 485, 502, 528, 549]
    },
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MicheldeMessieres"
     ],
     "date": "2026-12-24",
-    "found_at_samples": 2886600,
-    "tool": "cofactor-nullspace+annealed-walk+sisyphus-qec",
-    "seeds": [11301, 11302, 11303, 11350, 11370]
+    "found_at_samples": 13758600,
+    "tool": "sisyphus-qec 0.2.1 symplectic encoding",
+    "seeds": [331]
    }
   }
  },
