@@ -6,68 +6,27 @@
  "k": 5,
  "checks": {
   "X": [
-   [
-    8,
-    9,
-    10,
-    11
-   ],
-   [
-    0,
-    1,
-    4,
-    5
-   ],
-   [
-    4,
-    5,
-    8,
-    9
-   ],
-   [
-    2,
-    3,
-    6,
-    7
-   ]
+   [8, 9, 10, 11],
+   [0, 1, 4, 5],
+   [4, 5, 8, 9],
+   [2, 3, 6, 7]
   ],
   "Z": [
-   [
-    0,
-    1,
-    2,
-    3
-   ],
-   [
-    4,
-    5,
-    6,
-    7
-   ],
-   [
-    8,
-    9,
-    10,
-    11
-   ]
+   [0, 1, 2, 3],
+   [4, 5, 6, 7],
+   [8, 9, 10, 11]
   ]
  },
  "distance": {
   "X": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    8,
-    10
-   ]
+   "witness": [8, 10]
   },
   "Z": {
    "value": 2,
    "confidence": "upper_bound",
-   "witness": [
-    0,
-    1
-   ]
+   "witness": [0, 1]
   },
   "d": 2
  },
@@ -87,18 +46,12 @@
    "X": {
     "value": 2,
     "confidence": "upper_bound",
-    "witness": [
-     113,
-     117
-    ]
+    "witness": [113, 117]
    },
    "Z": {
     "value": 2,
     "confidence": "upper_bound",
-    "witness": [
-     137,
-     138
-    ]
+    "witness": [137, 138]
    }
   },
   "rounds": 2,
@@ -110,58 +63,68 @@
    ],
    "date": "2026-12-08",
    "method": "Shared interleaved SAT / pipelined / split-cat shallower schedule search, verified by verify/circuit_verify.py"
+  },
+  "ler": {
+   "X": [
+    {
+     "p": 0.001,
+     "shots": 10000,
+     "failures": 565,
+     "seed": 20261223,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.029096613,
+     "ci95": [0.026789006, 0.03159734],
+     "convention": "v1"
+    },
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 1059,
+     "seed": 20261223,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.056096857,
+     "ci95": [0.052797359, 0.059592843],
+     "convention": "v1"
+    }
+   ],
+   "Z": [
+    {
+     "p": 0.001,
+     "shots": 10000,
+     "failures": 689,
+     "seed": 20261223,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.035726374,
+     "ci95": [0.033148557, 0.0384979],
+     "convention": "v1"
+    },
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 1321,
+     "seed": 20261223,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.071106074,
+     "ci95": [0.067336514, 0.07507526],
+     "convention": "v1"
+    }
+   ]
   }
  },
  "locality": {
   "coordinates": [
-   [
-    1.0,
-    3.0
-   ],
-   [
-    1.0,
-    2.0
-   ],
-   [
-    1.0,
-    1.0
-   ],
-   [
-    0.0,
-    3.0
-   ],
-   [
-    2.0,
-    2.0
-   ],
-   [
-    2.0,
-    1.0
-   ],
-   [
-    0.0,
-    2.0
-   ],
-   [
-    2.0,
-    3.0
-   ],
-   [
-    2.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0
-   ],
-   [
-    0.0,
-    0.0
-   ],
-   [
-    1.0,
-    0.0
-   ]
+   [1.0, 3.0],
+   [1.0, 2.0],
+   [1.0, 1.0],
+   [0.0, 3.0],
+   [2.0, 2.0],
+   [2.0, 1.0],
+   [0.0, 2.0],
+   [2.0, 3.0],
+   [2.0, 0.0],
+   [0.0, 1.0],
+   [0.0, 0.0],
+   [1.0, 0.0]
   ],
   "layers": 1,
   "interaction_radius": 2.2361,
@@ -178,30 +141,12 @@
   "gates": [
    {
     "gate": "permutation",
-    "permutation": [
-     1,
-     0,
-     2,
-     3,
-     4,
-     5,
-     6,
-     7,
-     8,
-     9,
-     10,
-     11
-    ]
+    "permutation": [1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
    },
    {
     "gate": "match",
     "clifford": "SHS",
-    "support": [
-     8,
-     9,
-     10,
-     11
-    ],
+    "support": [8, 9, 10, 11],
     "pairs": []
    }
   ]
