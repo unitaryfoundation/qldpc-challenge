@@ -1,0 +1,26 @@
+{
+ "d": 2,
+ "d_exact": true,
+ "d_lower": 2,
+ "name": "[[368,184,2]]",
+ "sides": {
+  "X": {
+   "exact": true,
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 2
+  },
+  "Z": {
+   "exact": true,
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 2
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "0bc42f72116a3c277890b77f60c9bc8ce40575e1779b86fa08c8e26ec65054a2",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+ }
+}
