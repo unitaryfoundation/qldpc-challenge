@@ -1,26 +1,26 @@
 {
  "schema_version": "0.8",
- "name": "[[696,116,46]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 116",
+ "name": "[[696,116,40]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 116",
  "code_type": "stabilizer",
  "n": 696,
  "k": 116,
  "distance": {
-  "d": 46,
+  "d": 40,
   "P": {
-   "value": 46,
+   "value": 40,
    "confidence": "upper_bound",
    "witness": {
-    "X": [17, 30, 33, 93, 97, 122, 124, 134, 147, 159, 166, 167, 184, 225, 285, 307, 332, 356, 366, 372, 379, 380, 416, 420, 457, 475, 482, 521, 539, 543, 546, 564, 572, 585, 591, 648, 652, 659, 688],
-    "Z": [97, 167, 192, 340, 409, 430, 431, 438, 457, 546, 572, 677, 688]
+    "X": [1, 43, 117, 159, 175, 179, 183, 234, 248, 256, 264, 290, 481, 492, 566, 596, 598, 608, 612, 630, 638],
+    "Z": [1, 17, 67, 115, 116, 231, 252, 253, 260, 264, 286, 316, 322, 358, 366, 469, 481, 515, 541, 577, 579, 612, 694]
    },
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MicheldeMessieres"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 500000000,
-    "tool": "924-cofactor enumeration + C++ annealed Pauli-weight walk",
-    "seeds": [12345, 54321, 6101, 6102, 6103, 6104, 6105]
+    "date": "2026-12-24",
+    "found_at_samples": 11500000,
+    "tool": "sisyphus-qec 0.2.1 symplectic encoding",
+    "seeds": [26101]
    }
   }
  },
