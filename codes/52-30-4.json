@@ -1,0 +1,143 @@
+{
+ "schema_version": "0.4",
+ "name": "[[52,30,4]]",
+ "code_type": "stabilizer",
+ "n": 52,
+ "k": 30,
+ "checks": {
+  "S": [
+   {
+    "X": [5, 12, 17, 20, 29, 30, 40, 41, 44, 50],
+    "Z": [5, 7, 11, 12, 18, 21, 30, 40, 43, 49]
+   },
+   {
+    "X": [1, 14, 19, 22, 31, 32, 34, 36, 43, 46],
+    "Z": [0, 1, 14, 15, 20, 23, 32, 36, 45, 48]
+   },
+   {
+    "X": [4, 9, 16, 22, 25, 26, 37, 39, 46, 49],
+    "Z": [3, 4, 9, 10, 17, 23, 26, 39, 48, 51]
+   },
+   {
+    "X": [2, 10, 17, 23, 26, 27, 37, 38, 47, 50],
+    "Z": [2, 4, 8, 10, 18, 24, 27, 37, 46, 49]
+   },
+   {
+    "X": [3, 8, 18, 24, 25, 27, 38, 39, 48, 51],
+    "Z": [2, 3, 8, 9, 16, 22, 25, 38, 47, 50]
+   },
+   {
+    "X": [1, 7, 14, 19, 27, 30, 37, 39, 50, 51],
+    "Z": [0, 6, 13, 14, 19, 20, 25, 28, 37, 50]
+   },
+   {
+    "X": [1, 4, 9, 22, 30, 33, 40, 42, 44, 45],
+    "Z": [0, 3, 8, 9, 22, 23, 28, 31, 40, 44]
+   },
+   {
+    "X": [3, 6, 11, 18, 26, 32, 35, 36, 46, 47],
+    "Z": [2, 5, 11, 12, 16, 18, 27, 33, 36, 46]
+   },
+   {
+    "X": [5, 7, 8, 13, 24, 29, 34, 37, 46, 47],
+    "Z": [7, 10, 15, 23, 24, 29, 30, 35, 38, 47]
+   },
+   {
+    "X": [5, 6, 9, 14, 22, 30, 35, 38, 47, 48],
+    "Z": [5, 8, 13, 22, 24, 28, 30, 36, 39, 48]
+   },
+   {
+    "X": [6, 7, 10, 15, 23, 28, 36, 39, 46, 48],
+    "Z": [6, 9, 14, 22, 23, 28, 29, 34, 37, 46]
+   },
+   {
+    "X": [2, 4, 11, 13, 21, 26, 34, 40, 43, 44],
+    "Z": [4, 12, 15, 20, 21, 26, 27, 35, 41, 44]
+   },
+   {
+    "X": [2, 3, 13, 15, 16, 22, 33, 38, 43, 46],
+    "Z": [3, 15, 18, 24, 32, 33, 38, 39, 44, 47]
+   },
+   {
+    "X": [3, 4, 13, 14, 17, 23, 31, 39, 44, 47],
+    "Z": [4, 13, 16, 22, 31, 33, 37, 39, 45, 48]
+   },
+   {
+    "X": [2, 4, 14, 15, 18, 24, 32, 37, 45, 48],
+    "Z": [2, 14, 17, 23, 31, 32, 37, 38, 43, 46]
+   },
+   {
+    "X": [5, 6, 8, 10, 16, 19, 27, 41, 46, 49],
+    "Z": [6, 10, 18, 21, 26, 27, 41, 42, 47, 50]
+   },
+   {
+    "X": [6, 7, 8, 9, 17, 20, 25, 42, 47, 50],
+    "Z": [7, 8, 16, 19, 25, 27, 40, 42, 48, 51]
+   },
+   {
+    "X": [5, 7, 9, 10, 18, 21, 26, 40, 48, 51],
+    "Z": [5, 9, 17, 20, 25, 26, 40, 41, 46, 49]
+   },
+   {
+    "X": [2, 5, 13, 14, 16, 18, 25, 28, 36, 50],
+    "Z": [3, 6, 14, 18, 27, 30, 35, 36, 50, 51]
+   },
+   {
+    "X": [3, 6, 14, 15, 16, 17, 26, 29, 34, 51],
+    "Z": [4, 7, 15, 16, 25, 28, 34, 36, 49, 51]
+   },
+   {
+    "X": [4, 7, 13, 15, 17, 18, 27, 30, 35, 49],
+    "Z": [2, 5, 13, 17, 26, 29, 34, 35, 49, 50]
+   },
+   {
+    "X": [0, 6, 9, 10, 19, 20, 29, 32, 37, 45],
+    "Z": [1, 7, 10, 19, 28, 31, 37, 39, 43, 45]
+   },
+   {
+    "X": [2, 10, 12, 19, 21, 32, 33, 36, 42, 50],
+    "Z": [2, 3, 8, 11, 19, 32, 35, 41, 49, 50]
+   },
+   {
+    "X": [5, 12, 15, 22, 24, 26, 27, 36, 39, 44],
+    "Z": [5, 6, 11, 13, 22, 26, 35, 38, 43, 44]
+   },
+   {
+    "X": [0, 8, 13, 16, 17, 28, 30, 37, 40, 48],
+    "Z": [0, 1, 9, 14, 17, 30, 39, 42, 47, 48]
+   }
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "P": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [16],
+    "Z": [3, 33, 42]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@DennisWayo"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@DennisWayo"
+  ],
+  "construction": "Two-qubit shortening of a one-block group-algebra stabilizer code. Parent [[54,25,6]] (`codes/54-25-6.json`) on G = Z_6 x Z_3 x Z_3 (one qubit per group element, index x*9+y*3+z): generator X^a Z^b (Y where a and b overlap, up to phase) and all 54 of its translates, a = y^2z^2 + xyz + x^2 + x^2y + x^3y + x^3yz + x^4y^2 + x^4y^2z^2 + x^5 + x^5y^2, b = y^2z + y^2z^2 + xyz + xyz^2 + x^2z + x^2yz + x^3yz + x^4y^2z^2 + x^5z^2 + x^5y^2z^2 in F_2[G]. Step 1: delete qubit 0 (the identity of G) and keep the 38 translates that act on it as the identity, restricted to the other 53 qubits and renumbered in order; this is the exact [[53,27,5]] code. Step 2: delete qubit 12 of that code (parent qubit 13) and keep the 25 generators that act on it as the identity, restricted to the other 52 qubits and renumbered in order. In each step any two kept generators act on the deleted qubit trivially or as the same Pauli, so their restrictions still commute. k = n - rank = 30; max check weight 16",
+  "origin": "submission",
+  "date": "2026-12-24",
+  "model": "Claude Fable 5.2",
+  "harness": "Claude Code agent harness"
+ },
+ "family": "other"
+}
