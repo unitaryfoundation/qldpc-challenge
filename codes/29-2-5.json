@@ -1,0 +1,155 @@
+{
+ "schema_version": "0.4",
+ "name": "[[29,2,5]] exact-BFS deg2 transvection of 28-2-5",
+ "code_type": "stabilizer",
+ "n": 29,
+ "k": 2,
+ "checks": {
+  "S": [
+   {
+    "X": [0, 11, 26, 28],
+    "Z": [0]
+   },
+   {
+    "X": [1, 2, 15, 17],
+    "Z": []
+   },
+   {
+    "X": [2, 9, 14, 16],
+    "Z": []
+   },
+   {
+    "X": [4, 7, 16, 18],
+    "Z": []
+   },
+   {
+    "X": [5, 12, 19, 21],
+    "Z": []
+   },
+   {
+    "X": [5, 6, 18, 20],
+    "Z": []
+   },
+   {
+    "X": [7, 10, 21, 23],
+    "Z": []
+   },
+   {
+    "X": [3, 8, 20, 22],
+    "Z": []
+   },
+   {
+    "X": [8, 9, 23, 25],
+    "Z": []
+   },
+   {
+    "X": [1, 10, 22, 24],
+    "Z": []
+   },
+   {
+    "X": [6, 11, 25, 27],
+    "Z": []
+   },
+   {
+    "X": [12, 13, 24, 26],
+    "Z": []
+   },
+   {
+    "X": [4, 13, 15, 27],
+    "Z": []
+   },
+   {
+    "X": [14, 28],
+    "Z": [2, 14, 17]
+   },
+   {
+    "X": [],
+    "Z": [1, 13, 15, 24]
+   },
+   {
+    "X": [],
+    "Z": [2, 4, 15, 16]
+   },
+   {
+    "X": [],
+    "Z": [1, 3, 17, 22]
+   },
+   {
+    "X": [],
+    "Z": [4, 6, 18, 27]
+   },
+   {
+    "X": [],
+    "Z": [3, 5, 19, 20]
+   },
+   {
+    "X": [],
+    "Z": [6, 8, 20, 25]
+   },
+   {
+    "X": [],
+    "Z": [5, 7, 18, 21]
+   },
+   {
+    "X": [],
+    "Z": [8, 10, 22, 23]
+   },
+   {
+    "X": [],
+    "Z": [7, 9, 16, 23]
+   },
+   {
+    "X": [],
+    "Z": [10, 12, 21, 24]
+   },
+   {
+    "X": [],
+    "Z": [0, 12, 19, 26]
+   },
+   {
+    "X": [],
+    "Z": [11, 13, 26, 27]
+   },
+   {
+    "X": [14, 28],
+    "Z": [0, 28]
+   }
+  ]
+ },
+ "distance": {
+  "d": 5,
+  "P": {
+   "value": 5,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [],
+    "Z": [0, 3, 8, 11, 25]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@sjbevins"
+    ],
+    "date": "2026-12-24",
+    "survived_samples": 50000,
+    "tool": "turbo_code_swarm WSL2 gf2_fast + pauli_ris",
+    "found_at_samples": 50000
+   }
+  }
+ },
+ "family": "2bga-coset",
+ "provenance": {
+  "authors": [
+   "@sjbevins"
+  ],
+  "origin": "submission",
+  "novelty": "unknown",
+  "model": "Gemini 4 Helium, Gemini 4 Neon, Qwen4-35B-A3B-GSQ-RCO-IQ2_S",
+  "harness": "Antigravity + LocalSwarm (RTX 5080)",
+  "date": "2026-12-24",
+  "construction": "Ancilla-assisted Pauli transvection (the construction of codes/769-98-18.json) applied to exact degree-2 topological CSS code codes/28-2-5.json (exact BFS d_X=5, d_Z=5). Append ancilla qubit 28 with stabilizer Z_28; apply T(u)=u+<u,v>v with v=X_14 Z_0 X_28; keep independent basis of weight at most 4 (rank 27).",
+  "references": [
+   "https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/28-2-5.json"
+  ],
+  "notes": "Discovered by turbo_code_swarm on RTX 5080 + WSL2 gf2_fast; validated with validate_candidate(seed=11, refute=True)."
+ }
+}
