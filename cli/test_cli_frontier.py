@@ -6,12 +6,14 @@ that ties, and a heavier entry in a looser cell, so the test is about the
 refusal, the opt-in, and the record rather than about today's board.
 """
 
+import argparse
 import json
 import os
 
 import numpy as np
 import pytest
 import qldpc
+from commands import submit
 from qldpc_verify import _matrix
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -104,15 +106,62 @@ def test_there_is_no_flag_to_file_a_dominated_code(npz, capsys, tmp_path):
     assert not os.path.exists(out)
 
 
-def test_a_board_that_does_not_dominate_it_lets_it_through(npz, capsys, tmp_path, monkeypatch):
+def test_an_occupied_point_is_refused_too(npz, capsys, tmp_path, monkeypatch):
     monkeypatch.setattr(qldpc, "_load_board_entries", lambda quiet=False: [dict(TWIN), dict(HEAVY)])
     out = str(tmp_path / "codes")
     rc = qldpc.main(["submit", npz, "--authors", "@me", "--json", "--out", out, *FAST])
     record, _ = _record(capsys)
-    assert rc == 0 and record["novelty"] == {
+    assert rc == 1 and record["error"]["stage"] == "frontier"
+    assert "12-4-2-b.json" in record["error"]["message"] and "one code per point" in record["error"]["message"]
+    assert record["novelty"] == {
         "board_advancing": True,
         "dominated_by": [],
         "ties": ["[[12,4,2]] w=6 12-4-2-b.json"],
     }
+    assert not os.path.exists(out)
+
+
+def test_a_board_that_neither_dominates_nor_ties_lets_it_through(npz, capsys, tmp_path, monkeypatch):
+    monkeypatch.setattr(qldpc, "_load_board_entries", lambda quiet=False: [dict(HEAVY)])
+    out = str(tmp_path / "codes")
+    rc = qldpc.main(["submit", npz, "--authors", "@me", "--json", "--out", out, *FAST])
+    record, _ = _record(capsys)
+    assert rc == 0 and record["novelty"] == {"board_advancing": True, "dominated_by": [], "ties": []}
     body = open(record["body_file"], encoding="utf-8").read()
     assert "Non-frontier result" not in body
+
+
+def _check(monkeypatch, board, d_circ, *, dry_run=False, no_circuit=False, revision=None):
+    """Run the two frontier steps of submit around a circuit tier of distance ``d_circ``."""
+    monkeypatch.setattr(qldpc, "_load_board_entries", lambda quiet=False: board)
+    monkeypatch.setattr(qldpc, "_board_codes_dir", lambda: "/board/codes")
+    args = argparse.Namespace(dry_run=dry_run, no_circuit=no_circuit, out="/board/codes")
+    doc = {"n": 12, "k": 4, "distance": {"d": 2}}
+    report = {
+        "computed": {"max_check_weight": 6, "weight_class": "weight-6", "locality_class": "unrestricted"},
+    }
+    res = {"revision": revision}
+    rc = submit._frontier_check(doc, report, args, res)
+    if rc == 0:
+        doc["circuit"] = {"d_circ": {"X": {"value": d_circ}, "Z": {"value": 2}}}
+        rc = submit._circuit_exemption_check(doc, args, res)
+    return rc, res
+
+
+def test_circuits_that_beat_the_holder_file_a_tied_code(monkeypatch):
+    rc, res = _check(monkeypatch, [dict(TWIN, d_circ=1)], 2)
+    assert rc == 0 and res["novelty"]["circuit_exemption"]["exempt"]
+    rc, res = _check(monkeypatch, [dict(TWIN, d_circ=1)], 1)  # generated, but no better than the holder's
+    assert rc == 1 and "no circuit-frontier exception" in res["error"]["message"]
+    rc, res = _check(monkeypatch, [dict(TWIN, d_circ=1)], 2, no_circuit=True)
+    assert rc == 1
+    rc, res = _check(monkeypatch, [dict(TWIN, d_circ=None)], 2)  # refused before any circuit is generated
+    assert rc == 1 and "circuit_exemption" not in res["novelty"]
+
+
+def test_the_same_code_over_its_own_entry_is_a_revision_not_a_tie(monkeypatch):
+    revision = {"existing": "/board/codes/12-4-2-b.json", "same_code": True, "strictly_better": True}
+    rc, res = _check(monkeypatch, [dict(TWIN)], 2, no_circuit=True, revision=revision)
+    assert rc == 0 and res["novelty"]["revises_own_entry"]
+    elsewhere = dict(revision, existing="/scratch/12-4-2-b.json")
+    assert _check(monkeypatch, [dict(TWIN)], 2, no_circuit=True, revision=dict(elsewhere, same_code=False))[0] == 1

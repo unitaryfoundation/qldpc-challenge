@@ -467,11 +467,6 @@ def build_parser():
         "the permutation audit; by default the audit decides, and only an audited equivalent is dropped",
     )
     sb.add_argument(
-        "--keep-parameter-ties",
-        action="store_true",
-        help="file a second code with the same (n, k, d, w) in the same track cell as one already filed in this batch",
-    )
-    sb.add_argument(
         "--against-open-prs",
         action="store_true",
         help="also dedup against the codes in open pull requests (fetched with gh, cached by "

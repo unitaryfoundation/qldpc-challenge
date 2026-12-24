@@ -87,7 +87,7 @@ the shared flags, and with `--open-pr` files each one as its own PR from
 ./qldpc submit-batch research/candidates/<run>/*.json --authors @yourhandle --open-pr --json --summary-file batch.json
 ```
 
-The batch gates every survivor before it files any, keeps only board-advancing codes of distance at least 2 that are distinct in (n, k, d, w) and cell (issue #7564), files a distinct code whose (n, k, d) is taken under the next free suffix, and ships a generated note for a candidate without one; a failed prose pre-flight names the offending file. The flags (`--jobs`, `--manifest`, `--note-dir`, `--against-open-prs`, `--keep-parameter-ties`, `--no-auto-slug`, `--no-stub-note`, `--no-trivial-cert`) and the record's statuses and exit code are in CONTRIBUTING.md, "Bulk submission playbook".
+The batch gates every survivor before it files any and keeps only board-advancing codes of distance at least 2, distinct in (n, k, d, w) and cell from each other and the board (issues #7564, #13536). An exact tie is refused although the gate labels it `board_advancing`. A distinct code whose (n, k, d) is taken gets the next free suffix; a missing note is generated. The flags (`--jobs`, `--manifest`, `--note-dir`, `--against-open-prs`, `--no-auto-slug`, `--no-stub-note`, `--no-trivial-cert`), statuses and exit code are in CONTRIBUTING.md, "Bulk submission playbook".
 
 ## Before pushing
 

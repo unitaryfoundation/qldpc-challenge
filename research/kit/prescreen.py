@@ -536,8 +536,8 @@ def collisions_of(doc, *, report=None, rows=None, codes_dir=None):
     ``slug`` is ``n-k-d``; ``slug_taken_by`` the board file of that name when
     it exists (a distinct code then needs ``suggested_slug``, the first free
     suffix, issue #5732); ``same_parameters`` the entries at this (n, k, d);
-    ``ties`` those at this (n, k, d, w) in the candidate's cell, which share
-    the frontier rather than block it but are a second PR for one point.
+    ``ties`` those at this (n, k, d, w) in the candidate's cell, which hold the
+    point, so packaging refuses the candidate (issue #13536).
     ``exact`` and ``wl`` are the dedup matches `lookup` finds, repeated here
     so one block answers "is this name or this code already taken".
     """
@@ -585,7 +585,8 @@ def verdict(doc, *, board=True, index=None, rows=None, codes_dir=None, staged=Fa
       ``beaten``; null when no distance is claimed.
     * ``collisions``: `collisions_of`, plus the ``exact`` and ``wl`` dedup names.
     * ``gate_would_refuse``: a preflight failure, a direct sum, or an exact
-      duplicate. ``frontier_submittable``: not refused, and board-advancing.
+      duplicate. ``frontier_submittable``: not refused, board-advancing, and no
+      entry at its point.
 
     ``board=False`` skips every board read (structure and preflight only).
     ``index`` and ``rows`` inject the dedup index and the frontier rows, for
@@ -622,7 +623,10 @@ def verdict(doc, *, board=True, index=None, rows=None, codes_dir=None, staged=Fa
         out["novelty"] = novelty_of(doc, report=report, rows=rows)
         out["collisions"] = dict(collisions_of(doc, report=report, rows=rows, codes_dir=codes_dir), **out["board"])
     out["frontier_submittable"] = bool(
-        not out["gate_would_refuse"] and out["novelty"] and out["novelty"]["board_advancing"]
+        not out["gate_would_refuse"]
+        and out["novelty"]
+        and out["novelty"]["board_advancing"]
+        and not out["novelty"]["ties"]
     )
     return out
 
@@ -747,7 +751,7 @@ def _print_novelty(full):
             f"a distinct code needs --slug {col['suggested_slug']}"
         )
     if col.get("ties"):
-        print(f"  ties at this (n, k, d, w): {', '.join(col['ties'][:5])}")
+        print(f"  REFUSED by packaging, its (n, k, d, w) is held by: {', '.join(col['ties'][:5])}")
     tag = full.get("family_tag") or {}
     for c in tag.get("contradictions") or []:
         print(f"  REFUSE  family tag: {c['detail']}")

@@ -279,11 +279,13 @@ def _batch_prescreen(row, claim, args, board):
         return True
     if claim["locality_class"] is None or claim["k"] < 1 or not board:
         return False
-    doms = frontier.dominators(claim, board)
-    if not doms:
+    doms, held = frontier.dominators(claim, board), frontier.ties(claim, board)
+    problems = frontier.blockers(doms, not doms, held)
+    if not problems:
         return False
-    hint = "a dominated code is refused; there is no opt-in"
-    problems = frontier.blockers(doms, False)
+    if args.circuit and frontier.circuit_exemption(claim, board, d)[0]:
+        return False  # submit decides it once the circuits exist
+    hint = "a dominated code, or one at an occupied point, is refused; there is no opt-in"
     row.update(
         status="refused",
         error={
@@ -292,7 +294,12 @@ def _batch_prescreen(row, claim, args, board):
             + f" (decided at the declared distance {d}, an upper bound the gate can only lower; no search was spent)",
             "hint": hint,
         },
-        novelty={"board_advancing": False, "dominated_by": list(doms), "decided_at": "declared distance"},
+        novelty={
+            "board_advancing": not doms,
+            "dominated_by": list(doms),
+            "ties": list(held),
+            "decided_at": "declared distance",
+        },
     )
     return True
 
@@ -908,7 +915,7 @@ def cmd_submit_batch(args):
         if row["status"] is not None:
             continue
         slug, point = row["slug"], _batch_point(row)
-        if point in filed_points and not args.keep_parameter_ties:
+        if point in filed_points:
             row["removed"] = [] if args.dry_run else _batch_discard(recs[row["path"]])
             row.update(
                 status="parameter-tie",
