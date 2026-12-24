@@ -437,6 +437,17 @@
  },
  "distance": {
   "d": 4,
+  "X": {
+   "value": 5,
+   "confidence": "upper_bound",
+   "witness": [
+    0,
+    2,
+    5,
+    8,
+    11
+   ]
+  },
   "Z": {
    "value": 4,
    "confidence": "upper_bound",
