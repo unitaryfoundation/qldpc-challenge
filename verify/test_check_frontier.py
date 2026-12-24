@@ -101,6 +101,62 @@ def test_the_circuit_exception_needs_every_holder_to_ship_circuits_and_lose():
     assert not exempt(5, row(72, 12, 6, 6, d_circ=4), row(72, 12, 6, 6))
 
 
+def small(n, k, d, w=6, proved=None, **kw):
+    return {**row(n, k, d, w, f"{n}-{k}-{d}", **kw), "proved": d if proved is None else proved}
+
+
+def test_smaller_codes_side_by_side_hold_a_code_that_does_no_better():
+    def held(cand, *rows):
+        return F.side_by_side(cand, list(rows)) is not None
+
+    assert held(CAND, small(36, 6, 6)), "two copies"
+    assert held(CAND, small(40, 7, 6), small(32, 5, 7)), "two different codes"
+    assert held(CAND, small(30, 6, 6)), "with qubits to spare"
+    assert not held(CAND, small(37, 6, 6)), "two copies do not fit"
+    assert not held(CAND, small(36, 5, 6)), "too few logical qubits"
+    assert not held(CAND, small(36, 6, 5)), "too little distance"
+    assert not held(CAND, small(36, 6, 6, w=8)), "heavier checks"
+    assert not held(CAND, small(36, 6, 6, code_type="stabilizer")), "another board"
+    assert not held(dict(CAND, locality_class="local-2d-single"), small(36, 6, 6)), "a looser layout"
+    assert held(CAND, small(36, 6, 6, lc="local-2d-single")), "a tighter layout"
+
+
+def test_only_a_proved_distance_counts():
+    claimed = [small(36, 6, 9, proved=5)]
+    assert F.side_by_side(CAND, claimed) is None
+    assert F.side_by_side(CAND, claimed, "d") is not None
+
+
+def test_the_search_for_a_placement_is_exact():
+    rng = random.Random(2)
+    for _ in range(300):
+        rows = [small(rng.randint(3, 9), rng.randint(1, 4), 6) for _ in range(rng.randint(1, 4))]
+        cand = row(rng.randint(10, 24), rng.randint(2, 9), 6, 6, "cand")
+        reach = {0: 0}  # qubits used -> most logical qubits, by exhaustion
+        for used in range(cand["n"] + 1):
+            for r in rows:
+                if used in reach and used + r["n"] <= cand["n"]:
+                    reach[used + r["n"]] = max(reach.get(used + r["n"], 0), reach[used] + r["k"])
+        pieces = F.side_by_side(cand, rows)
+        assert (pieces is not None) == (max(reach.values()) >= cand["k"])
+        if pieces is not None:
+            assert sum(p["n"] for p in pieces) <= cand["n"] and sum(p["k"] for p in pieces) == max(reach.values())
+
+
+def test_the_parameters_of_a_placement_are_the_verifiers():
+    """Two copies of a board code, built as one matrix, have the parameters the rule gives them."""
+    with open(os.path.join(ROOT, "codes", "12-4-2.json"), encoding="utf-8") as f:
+        doc = json.load(f)
+    n, HX, HZ = doc["n"], *(Q._matrix(doc["checks"][s], doc["n"]) for s in "XZ")
+    zero = {s: 0 * H for s, H in (("X", HX), ("Z", HZ))}
+    two = {s: Q.np.block([[H, zero[s]], [zero[s], H]]) for s, H in (("X", HX), ("Z", HZ))}
+    assert not (two["X"] @ two["Z"].T % 2).any()
+    assert 2 * n - Q.gf2.rank(two["X"]) - Q.gf2.rank(two["Z"]) == 2 * doc["k"]
+    piece = {**F.row_of(doc, "12-4-2"), "proved": 2}
+    text = F.describe_sum([piece, piece])
+    assert text == f"2 x 12-4-2.json, side by side, which give [[{2 * n},{2 * doc['k']},2]] w={piece['w']}"
+
+
 def _doc(checks, d=2, n=4, k=1, **extra):
     HX, HZ = checks
     return {
@@ -195,6 +251,63 @@ def test_an_edit_in_place_is_not_a_new_entry(repo):
 def test_swapping_in_a_different_code_does_not_free_the_point(repo, capsys):
     assert repo({"4-1-2": None, "4-1-2-b": _doc(B)}, "--enforce") == 1
     assert repo({"4-1-2": _doc(B), "4-1-2-b": None}, "--enforce") == 1  # the same, at the old path
+
+
+def _certificate(doc, lower):
+    """Return a partial certificate that proves d >= lower on both sides of this entry."""
+    side = {"exact": False, "proved_min": lower}
+    return {
+        "d": doc["distance"]["d"],
+        "d_exact": False,
+        "d_lower": lower,
+        "sides": {"X": dict(side), "Z": dict(side)},
+        "verification": {"checks_sha256": Q.checks_sha256(doc)},
+    }
+
+
+@pytest.mark.parametrize(
+    "lower, bound, by_the_pr, status",
+    [
+        (2, True, False, 1),  # the base proves the piece's distance
+        (None, True, False, 0),  # only claimed
+        (2, False, False, 0),  # a certificate of other checks
+        (2, True, True, 0),  # a certificate the PR itself brings
+    ],
+)
+def test_a_side_by_side_match_needs_a_certificate_on_the_base(repo, tmp_path, capsys, lower, bound, by_the_pr, status):
+    root = tmp_path / "r"
+    piece = _doc(A)
+    piece["distance"].update(X={"value": 2}, Z={"value": 2})
+
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, check=True)
+
+    if not by_the_pr:
+        git("checkout", "-q", "main")
+    (root / "codes" / "4-1-2.json").write_text(json.dumps(piece))
+    if lower:
+        cert = _certificate(piece, lower)
+        if not bound:
+            cert["verification"]["checks_sha256"] = "0" * 64
+        (root / "certs").mkdir()
+        (root / "certs" / "4-1-2.json").write_text(json.dumps(cert))
+    git("add", "-A")
+    git("commit", "-q", "-m", "piece")
+    if not by_the_pr:
+        git("checkout", "-q", "pr")
+        git("merge", "-q", "main")
+    assert repo({"8-2-2": _doc(([[0, 1, 2, 3]], [[4, 5, 6, 7]]), n=8, k=2)}, "--enforce") == status
+    out = capsys.readouterr().out
+    if status:
+        assert "::error::codes/8-2-2.json does no better than smaller entries" in out and "2 x 4-1-2.json" in out
+    elif not by_the_pr:
+        assert "note: [[8,2,2]]" in out and "this holds nothing" in out
+
+
+def test_the_circuit_exception_covers_a_side_by_side_match():
+    pieces = [small(36, 6, 6, d_circ=4)] * 2
+    assert F.advances_circuit_frontier(dict(CAND, d_circ=5), pieces, pieces)
+    assert not F.advances_circuit_frontier(dict(CAND, d_circ=5), [small(36, 6, 6)] * 2, [])
 
 
 def _github(monkeypatch, prs, docs, labels=(), passed=True):

@@ -16,6 +16,20 @@ gate's: the same code type, and a weight class and a locality class each no
 looser than the candidate's. So a tighter locality class is not a tie, and a
 new trade-off that beats no entry passes.
 
+A second rule refuses what smaller entries already give together:
+
+    an entry is held when entries of its track cell, placed side by side and
+    repeated as needed, use no more qubits and no heavier checks, encode at
+    least as many logical qubits, and are each PROVED to have at least its d.
+
+Codes side by side have the sum of the n and of the k, the least d and the
+greatest w, and a layout of side-by-side patches stays in its class. The
+verifier refuses such a direct sum as an entry; this refuses a code that does
+no better. A distance counts only as far as a certificate on the base branch
+proves it (qldpc_verify.apply_certificate), never as claimed, so an inflated
+claim holds nobody. A match that needs unproved distances is printed as a note
+and holds nothing. Entries already on the board are not judged.
+
 It is a verdict of its own, apart from `passed`, and reads the claimed d. The
 distance search can only lower d, and a code held at its claimed d is held at
 any lower one, so this can run before the search.
@@ -29,7 +43,7 @@ What is not a new entry, and so is never held:
   PR's title or git's rename detection. An entry replaced by a DIFFERENT code
   still holds its point.
 
-Two exceptions:
+Two exceptions, to both rules:
 
 * a code that advances the circuit tier's frontier (n, k, d_circ, w), when
   every entry holding it ships circuits as well. An entry without circuits
@@ -128,6 +142,86 @@ def holds(entry, cand):
         and entry["d"] >= cand["d"]
         and entry["w"] <= cand["w"]
     )
+
+
+def proved_distance(doc, cert):
+    """Return the lower bound on d that a certificate proves for this entry: 1 when it proves none."""
+    claims = {side: doc["distance"][side] for side in ("X", "Z", "P") if side in doc["distance"]}
+    sector = Q.apply_certificate(Q.sector_distances(doc, claims), doc, cert)
+    return sector["d"]["lower"] or 1
+
+
+def small_rows(root, skip, cands):
+    """Return the rows of root/codes smaller than some candidate, each with `proved`, its proved distance.
+
+    `skip` holds the paths the PR touches. An entry whose certificate the PR
+    touches keeps its row and proves nothing: only the base's proofs count.
+    The slug gives n and the claimed d (pr-checks binds the two), so most of
+    the board is passed over without being read.
+    """
+    rows = []
+    for name in sorted(os.listdir(os.path.join(root, "codes"))):
+        path = f"codes/{name}"
+        m = _SLUG.match(path)
+        if m is None or path in skip:
+            continue
+        n, _k, d = map(int, m.groups())
+        if not any(n < c["n"] and d >= c["d"] for c in cands):
+            continue
+        try:
+            with open(os.path.join(root, path), encoding="utf-8") as f:
+                doc = json.load(f)
+            row, cert = row_of(doc, name[:-5]), None
+            cert_path = f"certs/{name}"
+            if cert_path not in skip and os.path.exists(os.path.join(root, cert_path)):
+                with open(os.path.join(root, cert_path), encoding="utf-8") as f:
+                    cert = json.load(f)
+            rows.append({**row, "proved": proved_distance(doc, cert)})
+        except Exception as e:  # verify_all and check_certs report the file's own defects
+            print(f"note: {path} is not comparable ({type(e).__name__}: {e})")
+    return rows
+
+
+def side_by_side(cand, rows, distance="proved"):
+    """Return the entries that, side by side, are at least as good as `cand`, or None.
+
+    An exact knapsack: the most logical qubits that fit in cand's n, from
+    entries of its cell whose `distance` reaches its d, each usable any number
+    of times. Of the best fits it returns one on the fewest qubits.
+    """
+    best = {}
+    for r in rows:
+        in_cell = holds({**r, "n": cand["n"], "k": cand["k"], "d": cand["d"]}, cand)
+        if in_cell and r["n"] < cand["n"] and r[distance] >= cand["d"]:
+            if r["n"] not in best or r["k"] > best[r["n"]]["k"]:
+                best[r["n"]] = r
+    top, last = [0] * (cand["n"] + 1), [None] * (cand["n"] + 1)
+    for size in range(1, cand["n"] + 1):
+        top[size] = top[size - 1]
+        for n, r in best.items():
+            if n <= size and top[size - n] + r["k"] > top[size]:
+                top[size], last[size] = top[size - n] + r["k"], r
+    if top[-1] < cand["k"]:
+        return None
+    pieces, size = [], cand["n"]
+    while top[size]:
+        if last[size] is None:
+            size -= 1
+        else:
+            pieces.append(last[size])
+            size -= last[size]["n"]
+    return pieces
+
+
+def describe_sum(pieces, distance="proved"):
+    """Name a side-by-side placement: its parts, and the code they make."""
+    counts = {}
+    for r in sorted(pieces, key=lambda r: (-r["n"], r["slug"])):
+        counts[r["slug"]] = counts.get(r["slug"], 0) + 1
+    parts = " + ".join(f"{c} x {slug}.json" if c > 1 else f"{slug}.json" for slug, c in counts.items())
+    n, k = sum(r["n"] for r in pieces), sum(r["k"] for r in pieces)
+    d, w = min(r[distance] for r in pieces), max(r["w"] for r in pieces)
+    return f"{parts}, side by side, which give [[{n},{k},{d}]] w={w}"
 
 
 def advances_circuit_frontier(cand, holders, board):
@@ -340,8 +434,31 @@ def check(root, base, repo=None, pr_number=None):
             continue
         why = "its (n, k, d, w) point is already held by" if ties else "it is dominated by"
         messages.append(f"codes/{cand['slug']}.json does not advance its track cell: {why} {named}")
+    held = {cand["slug"] for cand, _, _ in found}
+    skip = set(touched) | set(
+        _git(root, "diff", "--name-only", "--no-renames", f"{base}...HEAD", "--", "certs").split()
+    )
+    apart = [c for c in cands if c["slug"] not in held]
+    smaller = small_rows(root, skip, apart) if apart else []
+    for cand in apart:
+        pieces = side_by_side(cand, smaller)
+        if pieces is None:
+            pieces = side_by_side(cand, smaller, "d")
+            if pieces is not None:
+                print(
+                    f"note: {describe(cand)} is matched by {describe_sum(pieces, 'd')}, on claimed distances that "
+                    "no certificate proves; this holds nothing"
+                )
+            continue
+        held.add(cand["slug"])
+        if advances_circuit_frontier(cand, pieces, board):
+            print(f"{describe(cand)}: matched by {describe_sum(pieces)}, but it advances the circuit frontier")
+            continue
+        messages.append(
+            f"codes/{cand['slug']}.json does no better than smaller entries of its track cell: "
+            f"{describe_sum(pieces)}, with that distance proved"
+        )
     if repo and pr_number:
-        held = {cand["slug"] for cand, _, _ in found}
         free = [c for c in cands if c["slug"] not in held]
         try:
             for cand, number, row, passed in open_pr_ties(root, repo, pr_number, free) if free else ():

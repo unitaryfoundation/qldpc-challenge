@@ -875,6 +875,10 @@ circuit frontier: every entry blocking it must ship circuits, and no entry with 
 be at least as good on (n, k, d_circ, w). If the blocking entry ships none, contribute
 circuits to that entry. A dry run reports what the real run would refuse.
 
+CI also refuses a new code that smaller entries of its cell match when placed side by
+side, counted at their certified distances (`TRACKS.md`, "Codes side by side"). `./qldpc
+preflight` runs the same check, so look before you open the pull request.
+
 A board-advancing code whose only strict gain over an entry is d (same n, k and w)
 calls for caution, not rejection: both distances are upper bounds, so re-measure the
 peer and the candidate at matched depth (`research/audits/leader_audit.py pair`)

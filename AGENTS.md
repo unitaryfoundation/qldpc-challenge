@@ -23,6 +23,8 @@ excludes a dominated code and a code at an occupied `(n, k, d, w)` point, whethe
 not the two codes are equivalent (issue #13536). A code that beats no existing entry
 but holds a new point is still a frontier extension, so "does not beat the cell
 leader" is never a reason to discard it. The board ranks by Pareto frontier, not by the kd^2/n leader.
+One further condition holds: the code must do better than smaller entries placed
+side by side (`TRACKS.md`, "Codes side by side").
 
 A board-advancing code whose only strict gain over an entry is distance (d, with n,
 k and w no better) needs caution, not rejection. Both distances are upper bounds, so
