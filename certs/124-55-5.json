@@ -1,0 +1,29 @@
+{
+ "name": "[[124,55,5]] 2STEP-PUNCTURE of 126-42-14",
+ "d": 5,
+ "sides": {
+  "P": {
+   "value": 5,
+   "secs": 1.4,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    33,
+    38,
+    67,
+    78,
+    101
+   ],
+   "lower_bound": 5,
+   "upper_bound": 5
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "08f30b0d2880bba607cb9e4af58acfadb1ec2b719bc083ee5749b5f25addc002"
+ }
+}
