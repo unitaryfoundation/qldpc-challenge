@@ -85,7 +85,34 @@
   "origin": "submission",
   "date": "2026-12-21",
   "model": "Hy 4 Flash",
-  "harness": "opencode"
+  "harness": "opencode",
+  "notes": "Layout added 2026-12-24 by @sjbevins: single-layer coordinates with interaction radius 3.0 (research/local2d/layout_sweep.py, auto stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [2.0, 2.0],
+   [3.0, 1.0],
+   [3.0, 2.0],
+   [2.0, 0.0],
+   [0.0, 2.0],
+   [0.0, 1.0],
+   [1.0, 0.0],
+   [3.0, 0.0],
+   [1.0, 1.0],
+   [2.0, 3.0],
+   [2.0, 1.0],
+   [1.0, 2.0],
+   [0.0, 0.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.0,
+  "contributed_by": {
+   "by": [
+    "@sjbevins"
+   ],
+   "date": "2026-12-24",
+   "method": "fold_layout.anneal 4x4 L=1 seed=4 50k (day2_slot1_stab_bilayer)"
+  }
+ }
 }
