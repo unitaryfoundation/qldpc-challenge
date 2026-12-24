@@ -1,8 +1,8 @@
 {
-  "d": 40,
+  "d": 34,
   "d_exact": false,
   "d_lower": 3,
-  "name": "[[996,166,40]] weight-8 pair-partition-cpm CSS code, P = 83",
+  "name": "[[996,166,34]] weight-8 pair-partition-cpm CSS code, P = 83",
   "sides": {
     "X": {
       "exact": false,
@@ -18,7 +18,7 @@
       ],
       "proved_min": 3,
       "status": "UNSAT",
-      "value": 40
+      "value": 34
     },
     "Z": {
       "exact": false,
