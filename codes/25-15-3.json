@@ -1,0 +1,97 @@
+{
+ "schema_version": "0.2",
+ "name": "[[25,15,3]] CSS code from five column swaps",
+ "code_type": "CSS",
+ "n": 25,
+ "k": 15,
+ "checks": {
+  "X": [
+   [0, 2, 4, 6, 8, 10, 12, 15, 17, 19, 22],
+   [1, 2, 5, 6, 9, 10, 13, 16, 17, 20, 23],
+   [3, 4, 5, 6, 11, 12, 13, 18, 19, 20, 24],
+   [7, 8, 9, 10, 11, 12, 13, 21, 22, 23, 24],
+   [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+  ],
+  "Z": [
+   [0, 1, 4, 6, 8, 10, 12, 15, 17, 19, 22],
+   [1, 2, 3, 6, 9, 10, 13, 16, 17, 20, 23],
+   [3, 4, 5, 6, 7, 12, 13, 18, 19, 20, 24],
+   [7, 8, 9, 10, 11, 12, 13, 14, 22, 23, 24],
+   [0, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [7, 19, 22],
+   "witness_provenance": {
+    "found_by": [
+     "@fykuang02"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 1000000,
+    "survived_samples": 1000000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [25015]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [0, 14, 15],
+   "witness_provenance": {
+    "found_by": [
+     "@fykuang02"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 1000000,
+    "survived_samples": 1000000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [25016]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@fykuang02"
+  ],
+  "construction": "Take the 25 nonzero binary columns of length five and weight at most three in increasing integer order for X, with bit zero first. For Z, exchange columns labeled e_(i+1) and e_i + e_(i+1) for each i modulo five.",
+  "origin": "submission",
+  "date": "2026-12-24",
+  "model": "GPT-6",
+  "harness": "Codex"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [-2.007, 1.767],
+   [-1.769, -1.08],
+   [-0.932, -1.892],
+   [1.764, -1.085],
+   [-0.784, -0.902],
+   [0.941, -1.887],
+   [-0.001, -1.525],
+   [1.99, 1.776],
+   [-1.015, 1.903],
+   [1.927, -0.097],
+   [0.558, 1.022],
+   [2.572, 0.698],
+   [-0.006, 1.85],
+   [1.551, 0.876],
+   [0.527, 2.803],
+   [-2.572, 0.698],
+   [-1.928, -0.092],
+   [-1.557, 0.873],
+   [0.999, 1.921],
+   [-0.003, -0.273],
+   [0.779, -0.898],
+   [-0.473, 2.745],
+   [-0.554, 1.012],
+   [-0.937, 0.087],
+   [0.929, 0.092]
+  ],
+  "layers": 1
+ }
+}
