@@ -75,7 +75,55 @@
   "origin": "submission",
   "date": "2026-12-19",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Layout added 2026-12-24 by @sjbevins: bilayer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, auto stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.0, 1.0],
+   [2.0, 0.0],
+   [0.0, 0.0],
+   [1.0, 0.0],
+   [3.0, 0.0],
+   [2.0, 3.0],
+   [3.0, 1.0],
+   [3.0, 2.0],
+   [0.0, 1.0],
+   [2.0, 1.0],
+   [3.0, 0.0],
+   [2.0, 1.0],
+   [3.0, 1.0],
+   [4.0, 2.0],
+   [1.0, 2.0],
+   [2.0, 2.0],
+   [4.0, 1.0],
+   [2.0, 3.0],
+   [4.0, 1.0],
+   [4.0, 2.0],
+   [2.0, 2.0],
+   [2.0, 0.0],
+   [1.0, 0.0],
+   [0.0, 2.0],
+   [1.0, 1.0],
+   [1.0, 1.0],
+   [0.0, 0.0],
+   [0.0, 2.0],
+   [3.0, 2.0],
+   [1.0, 3.0],
+   [3.0, 3.0],
+   [2.0, 4.0],
+   [1.0, 3.0],
+   [1.0, 2.0]
+  ],
+  "layers": 2,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@sjbevins"
+   ],
+   "date": "2026-12-24",
+   "method": "fold_layout.anneal 5x5 L=2 150k (local_agent3)"
+  }
+ }
 }
