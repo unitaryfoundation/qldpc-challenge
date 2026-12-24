@@ -165,8 +165,21 @@ def moved_on_base(root, base):
     """
     out = _git(root, "diff", "--name-status", "--no-renames", f"HEAD...{base}", "--", "codes", "certs")
     pairs = [line.split("\t", 1) for line in out.splitlines() if line.strip()]
-    named = [path for status, path in pairs if status != "D"]
-    moved = {path: None for _status, path in pairs}
+    return _at_base(root, base, {path: status != "D" for status, path in pairs})
+
+
+def local_changes(root, base):
+    """Return {path: text} that turns the working tree's codes/ and certs/ into the base's, uncommitted files too."""
+    out = _git(root, "diff", "--name-status", "--no-renames", base, "--", "codes", "certs")
+    pairs = [line.split("\t", 1) for line in out.splitlines() if line.strip()]
+    loose = _git(root, "ls-files", "--others", "--exclude-standard", "--", "codes", "certs").splitlines()
+    return _at_base(root, base, {**dict.fromkeys(loose, False), **{path: status != "A" for status, path in pairs}})
+
+
+def _at_base(root, base, paths):
+    """Return {path: its text on the base} for {path: whether the base has it}; None where it has not."""
+    named = [path for path, there in paths.items() if there]
+    moved = dict.fromkeys(paths)
     if named:
         proc = subprocess.run(
             ["git", "cat-file", "--batch"],
@@ -345,7 +358,8 @@ def board_rows(root, skip, cands, moved=None):
     """
     rows, moved = [], moved or {}
     for name in _names(root, moved):
-        if f"codes/{name}" in skip:
+        m = _SLUG.match(f"codes/{name}")
+        if f"codes/{name}" in skip or (m and not any(int(m[1]) <= c["n"] and int(m[2]) >= c["k"] for c in cands)):
             continue
         try:
             doc = _read(root, f"codes/{name}", moved)
@@ -370,6 +384,68 @@ def judge(cands, board):
         if holders:
             found.append((cand, holders, advances_circuit_frontier(cand, holders, board + siblings)))
     return found
+
+
+def refusals(cands, board, smaller):
+    """Return (messages, slugs held) for the candidates `board` holds, singly or side by side.
+
+    `smaller` returns the `small_rows` of the candidates it is given; it is
+    asked only about those that no single entry holds.
+    """
+    found, messages = judge(cands, board), []
+    for cand, holders, advances in found:
+        ties = [h for h in holders if is_tie(h, cand)]
+        named = ", ".join(describe(h) for h in (ties or holders)[:3])
+        more = len(ties or holders) - 3
+        named += f" and {more} more" if more > 0 else ""
+        if advances:
+            print(f"{describe(cand)}: held by {named}, but it advances the circuit frontier")
+            continue
+        why = "its (n, k, d, w) point is already held by" if ties else "it is dominated by"
+        messages.append(f"codes/{cand['slug']}.json does not advance its track cell: {why} {named}")
+    held = {cand["slug"] for cand, _, _ in found}
+    apart = [c for c in cands if c["slug"] not in held]
+    rows = smaller(apart) if apart else []
+    for cand in apart:
+        pieces = side_by_side(cand, rows)
+        if pieces is None:
+            pieces = side_by_side(cand, rows, "d")
+            if pieces is not None:
+                print(
+                    f"note: {describe(cand)} is matched by {describe_sum(pieces, 'd')}, on claimed distances that "
+                    "no certificate proves; this holds nothing"
+                )
+            continue
+        held.add(cand["slug"])
+        if advances_circuit_frontier(cand, pieces, board):
+            print(f"{describe(cand)}: matched by {describe_sum(pieces)}, but it advances the circuit frontier")
+            continue
+        messages.append(
+            f"codes/{cand['slug']}.json does no better than smaller entries of its track cell: "
+            f"{describe_sum(pieces)}, with that distance proved"
+        )
+    return messages, held
+
+
+class BaseBoard:
+    """The board as it is on `base`, whatever the working tree holds, to judge a code before it is filed."""
+
+    def __init__(self, root, base):
+        self.root, self.moved, self.cache = root, local_changes(root, base), {}
+
+    def refusals(self, cand, doc=None):
+        """Return why CI would refuse this row as a new entry.
+
+        With `doc`, the candidate's document, an entry that is the same code
+        does not hold it: that is a revision or a duplicate, which other checks
+        decide.
+        """
+        board = board_rows(self.root, set(), [cand], self.moved)
+        if doc is not None and any(holds(b, cand) for b in board):
+            ours = prs_api.identities(doc)[0]
+            read = lambda b: _read(self.root, f"codes/{b['slug']}.json", self.moved)  # noqa: E731
+            board = [b for b in board if not (holds(b, cand) and ours & prs_api.identities(read(b))[0])]
+        return refusals([cand], board, lambda c: small_rows(self.root, set(), c, self.moved, self.cache))[0]
 
 
 def verify_passed(root, repo, number):
@@ -472,41 +548,10 @@ def check(root, base, repo=None, pr_number=None):
     cands = rows(new, added)
     moved = moved_on_base(root, base)
     board = board_rows(root, set(touched), cands, moved) + rows(new, revised) + rows(old, replaced)
-    found, messages = judge(cands, board), []
-    for cand, holders, advances in found:
-        ties = [h for h in holders if is_tie(h, cand)]
-        named = ", ".join(describe(h) for h in (ties or holders)[:3])
-        more = len(ties or holders) - 3
-        named += f" and {more} more" if more > 0 else ""
-        if advances:
-            print(f"{describe(cand)}: held by {named}, but it advances the circuit frontier")
-            continue
-        why = "its (n, k, d, w) point is already held by" if ties else "it is dominated by"
-        messages.append(f"codes/{cand['slug']}.json does not advance its track cell: {why} {named}")
-    held = {cand["slug"] for cand, _, _ in found}
     skip = set(touched) | set(
         _git(root, "diff", "--name-only", "--no-renames", f"{base}...HEAD", "--", "certs").split()
     )
-    apart = [c for c in cands if c["slug"] not in held]
-    smaller = small_rows(root, skip, apart, moved) if apart else []
-    for cand in apart:
-        pieces = side_by_side(cand, smaller)
-        if pieces is None:
-            pieces = side_by_side(cand, smaller, "d")
-            if pieces is not None:
-                print(
-                    f"note: {describe(cand)} is matched by {describe_sum(pieces, 'd')}, on claimed distances that "
-                    "no certificate proves; this holds nothing"
-                )
-            continue
-        held.add(cand["slug"])
-        if advances_circuit_frontier(cand, pieces, board):
-            print(f"{describe(cand)}: matched by {describe_sum(pieces)}, but it advances the circuit frontier")
-            continue
-        messages.append(
-            f"codes/{cand['slug']}.json does no better than smaller entries of its track cell: "
-            f"{describe_sum(pieces)}, with that distance proved"
-        )
+    messages, held = refusals(cands, board, lambda apart: small_rows(root, skip, apart, moved))
     if repo and pr_number:
         free = [c for c in cands if c["slug"] not in held]
         try:
@@ -532,6 +577,13 @@ def check(root, base, repo=None, pr_number=None):
     return messages
 
 
+def fetch_ref(root, source, branch, ref):
+    """Fetch `branch` of a remote or URL into `ref`, raising when it cannot be reached."""
+    cmd = ["git", "fetch", "--quiet", "--no-tags", source, f"+refs/heads/{branch}:{ref}"]
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    subprocess.run(cmd, cwd=root, check=True, capture_output=True, text=True, timeout=60, env=env)
+
+
 def fetch_base(root, base):
     """Bring a <remote>/<branch> base up to date, so that a local run reads the board CI will read.
 
@@ -541,10 +593,8 @@ def fetch_base(root, base):
     remote, _, branch = base.partition("/")
     if not branch or remote not in _git(root, "remote").split():
         return
-    cmd = ["git", "fetch", "--quiet", "--no-tags", remote, f"+refs/heads/{branch}:refs/remotes/{remote}/{branch}"]
     try:
-        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
-        subprocess.run(cmd, cwd=root, check=True, capture_output=True, text=True, timeout=60, env=env)
+        fetch_ref(root, remote, branch, f"refs/remotes/{base}")
     except (subprocess.SubprocessError, OSError) as e:
         detail = str(getattr(e, "stderr", None) or e).strip()
         print(f"::warning::could not fetch {base} ({detail}); the board is read as last fetched")

@@ -254,6 +254,17 @@ def test_a_branch_that_is_behind_is_judged_on_the_boards_current_state(repo, tmp
     assert repo({"4-1-3": _doc(B, d=3, extra=2)}, "--enforce") == 0  # and free again
 
 
+def test_the_base_board_ignores_what_the_working_tree_holds(repo, tmp_path):
+    root = tmp_path / "r"
+    cand = F.row_of(_doc(B, d=3), "4-1-3")
+    (root / "codes" / "4-1-3.json").write_text(json.dumps(_doc(B, d=3)), encoding="utf-8")  # not committed
+    assert F.BaseBoard(str(root), "main").refusals(cand) == []  # its own file does not hold it
+    (root / "codes" / "4-1-2.json").unlink()
+    tie = F.row_of(_doc(B), "4-1-2-b")
+    assert "already held by [[4,1,2]]" in F.BaseBoard(str(root), "main").refusals(tie)[0]  # still on main
+    assert F.BaseBoard(str(root), "main").refusals(F.row_of(_doc(A), "x"), _doc(A)) == []  # the same code: a revision
+
+
 def test_a_local_run_fetches_the_base_and_answers_without_a_network(repo, tmp_path, capsys):
     root, up = tmp_path / "r", tmp_path / "up"
     run = lambda *args, cwd=root: subprocess.run(  # noqa: E731

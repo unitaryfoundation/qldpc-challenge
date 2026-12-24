@@ -880,7 +880,9 @@ side, counted at their certified distances (`TRACKS.md`, "Codes side by side"). 
 submit`, `submit-batch` and `promote.py` refuse it as they refuse a dominated code, and
 `research/does_it_advance.py` reports it from the parameters alone. The pre-push hook and
 `./qldpc preflight` run CI's own check on the board as it is on `main` at that moment, so a
-clone that is behind still gets CI's answer. Only the open pull requests are left to CI: an
+clone that is behind still gets CI's answer. `./qldpc submit --open-pr` and `submit-batch
+--open-pr` ask the same board themselves, hook or no hook: before the search when the input
+declares a distance, and again before the pull request opens. Only the open pull requests are left to CI: an
 earlier one at the same point can still hold yours.
 
 A board-advancing code whose only strict gain over an entry is d (same n, k and w)

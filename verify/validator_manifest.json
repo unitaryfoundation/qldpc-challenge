@@ -66,7 +66,7 @@
     "verify/check_authorship.py": "494ce9f46991194554a81f6a3b3111f9fa775032e05a02c04370f391d793c14d",
     "verify/check_certs.py": "77e5f261543c8570932de9e9c328e46902f00b3eee9db5a523c1bb60d62949f0",
     "verify/check_codes_format.py": "cb8bbd66f6f7087d50ef8fdc2defe600d7679b6bc7918ec5540c36b84dfa4a8f",
-    "verify/check_frontier.py": "73b0dfba2ca715b9f2ee90e7e48badd3b58ca52428823c263a6968197f30f106",
+    "verify/check_frontier.py": "b1690f0ba4e877570abfad5ac9f09d0417fe38ab130aff70681b8873e770a1c8",
     "verify/check_pr_duplicates.py": "4e15b12c8ac8dd8def8d2eb1d7f6fa8ef672956976283698acf3814e953fcf33",
     "verify/check_prose.py": "478d11ddc9dc395f4b46beac47458d1ad002cab23dace855dbcc9d16930e0392",
     "verify/check_size_budget.py": "23e4884f644f333957cb23d583509564c1c13370e2f3abcba50be9c7388d879d",

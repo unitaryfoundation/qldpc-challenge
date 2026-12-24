@@ -656,7 +656,7 @@ def cmd_preflight(args):
                 origin_url = (r.stdout or "").strip()
             except Exception:
                 origin_url = ""
-            canonical = "unitaryfoundation/qldpc-challenge"
+            canonical = common.CANONICAL
             if canonical not in origin_url:
                 print("ERROR: no upstream remote, and origin is not the canonical repository:", file=sys.stderr)
                 print("       %s" % (origin_url or "(none)"), file=sys.stderr)
