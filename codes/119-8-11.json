@@ -946,6 +946,24 @@
  },
  "distance": {
   "d": 11,
+  "X": {
+   "value": 12,
+   "confidence": "upper_bound",
+   "witness": [
+    6,
+    23,
+    25,
+    40,
+    47,
+    49,
+    59,
+    75,
+    84,
+    88,
+    94,
+    109
+   ]
+  },
   "Z": {
    "value": 11,
    "confidence": "upper_bound",
