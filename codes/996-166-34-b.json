@@ -1,23 +1,23 @@
 {
  "schema_version": "0.8",
- "name": "[[996,166,40]] weight-8 pair-partition-cpm CSS code, P = 83",
+ "name": "[[996,166,34]] weight-8 pair-partition-cpm CSS code, P = 83",
  "code_type": "CSS",
  "n": 996,
  "k": 166,
  "distance": {
-  "d": 40,
+  "d": 34,
   "X": {
-   "value": 40,
+   "value": 34,
    "confidence": "upper_bound",
-   "witness": [1, 42, 54, 55, 77, 82, 84, 104, 117, 135, 137, 160, 187, 196, 208, 218, 224, 248, 268, 279, 283, 304, 320, 321, 334, 337, 390, 403, 417, 420, 434, 487, 498, 549, 553, 560, 574, 613, 634, 641],
+   "witness": [22, 33, 44, 84, 163, 170, 185, 207, 242, 244, 246, 250, 264, 268, 354, 365, 408, 419, 456, 508, 520, 532, 548, 580, 592, 611, 635, 663, 679, 708, 742, 923, 947, 967],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MicheldeMessieres"
     ],
     "date": "2026-12-24",
-    "found_at_samples": 1432845,
-    "tool": "sisyphus-qec+cofactor-search",
-    "seeds": [31401, 41401, 41402, 51401, 51403, 61401, 71401]
+    "found_at_samples": 10014060,
+    "tool": "sisyphus-qec 0.2.1 side_distance (X side)",
+    "seeds": [211]
    }
   },
   "Z": {
