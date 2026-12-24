@@ -98,7 +98,7 @@ check to run before opening the PR is CI's own battery on your entry:
 ./qldpc gate codes/<slug>.json          # verify/gate_changed.py as the verify job runs it; or ./qldpc preflight --gate
 ```
 
-It prints the accelerated pass time at your n first. `submit` runs the gate's pre-RIS stages (stabilizer words, circulant-GB pre-pass, orbit fold, Sisyphus search) at CI's budget and lowers the claim on a lighter logical; a search of your own is not a substitute.
+It prints the accelerated pass time at your n first. `submit` runs the gate's pre-RIS stages (stabilizer words, circulant-GB pre-pass, orbit fold, Sisyphus search) at CI's budget and lowers the claim on a lighter logical; a search of your own is not a substitute. The Sisyphus search needs the `research` extra (`uv sync --extra research`), and `submit` refuses a CSS code of 100 or more qubits when it cannot run.
 
 ```bash
 verify/prepush_prose_check.sh <body.md>
