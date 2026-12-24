@@ -241,4 +241,5 @@ def test_ci_and_the_packaging_tools_name_the_same_pieces():
     for b in rng.sample([b for b in board if 20 < b["n"] < 200 and b["d"] >= 2], 12):
         cand = dict(b, slug="cand")
         rows = [r for r in F.check_frontier.small_rows(F._ROOT, set(), [cand]) if r["slug"] in names]
-        assert F.side_by_side(cand, board) == tuple(F.check_frontier.side_by_side(cand, rows) or ())
+        ours = [p["slug"] for p in F.side_by_side(cand, board)]
+        assert ours == [p["slug"] for p in F.check_frontier.side_by_side(cand, rows) or ()]

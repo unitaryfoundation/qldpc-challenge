@@ -185,15 +185,16 @@ def side_by_side(candidate, board, root=None):
     CI's own rule and code (``verify/check_frontier.py``; TRACKS.md, "Codes
     side by side"): only entries of the candidate's cell count, each at the
     distance a certificate proves. ``board`` is the rows the ties and the
-    dominators are read from, so one board answers all three; the certificates
-    and the measured classes come from the files under ``root``.
+    dominators are read from, so one board answers all three; only the proofs
+    come from the files under ``root``.
     """
-    names = {b.get("slug") for b in board}
-    if not names or any(candidate.get(key) is None for key in ("n", "k", "d", "w", "weight_class", "locality_class")):
+    known = {b.get("slug"): b for b in board}
+    if not known or any(candidate.get(key) is None for key in ("n", "k", "d", "w", "weight_class", "locality_class")):
         return ()
     root = root or _ROOT
     rows = check_frontier.small_rows(root, set(), [candidate], cache=_SMALL.setdefault(root, {}))
-    return tuple(check_frontier.side_by_side(candidate, [r for r in rows if r["slug"] in names]) or ())
+    rows = [{**r, **known[r["slug"]]} for r in rows if r["slug"] in known]
+    return tuple(check_frontier.side_by_side(candidate, rows) or ())
 
 
 def blockers(dominated_by, board_advancing, ties=(), pieces=()):
