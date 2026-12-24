@@ -624,7 +624,7 @@
    "@enk100",
    "Eliya Nachmani"
   ],
-  "construction": "Binary CSS code [[768,196,20]] (w=8, max row 8, max col 3, 288 X-checks, 288 Z-checks, R=0.2552, FoM=102.083), constructed via coupled-qc-css.",
+  "construction": "Binary CSS code [[768,196,16]] (w=8, max row 8, max col 3, 288 X-checks, 288 Z-checks, R=0.2552, FoM=65.333), constructed via coupled-qc-css.",
   "origin": "submission",
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
