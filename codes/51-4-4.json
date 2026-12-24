@@ -302,6 +302,17 @@
     38,
     50
    ]
+  },
+  "Z": {
+   "value": 5,
+   "confidence": "upper_bound",
+   "witness": [
+    2,
+    4,
+    6,
+    8,
+    10
+   ]
   }
  },
  "locality": {
