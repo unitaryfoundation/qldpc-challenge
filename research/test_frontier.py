@@ -2,11 +2,12 @@
 
 ``kit/frontier.py`` is one rule for two packaging paths, so what is pinned here
 is the rule itself: the gate's cell filter, dominance with one strict axis and
-no dominance on a tie, the opt-in that clears a dominated code and nothing
-else, and agreement with ``research/does_it_advance.py``, the other mirror of
+no dominance on a tie, the refusal of an occupied point (issue #13536) with its
+one circuit-frontier exception, and agreement with ``research/does_it_advance.py``, the other mirror of
 the gate's novelty block.
 """
 
+import json
 import os
 import random
 import sys
@@ -179,3 +180,43 @@ def test_novelty_of_a_dominated_candidate_still_lists_what_it_beats():
     assert not nov["board_advancing"] and nov["dominated_by"] == ["[[72,12,7]] w=6 better.json"]
     assert nov["advances_by"] == ["n"] and nov["beaten"] == [["[[80,12,6]] w=6 bigger.json", ["n"]]]
     assert F.novelty(dict(CAND, w=None), [row(80, 12, 6, 6)])["beaten"] == []
+
+
+def test_an_occupied_point_is_refused_with_the_entry_named():
+    twin = row(72, 12, 6, 6, slug="72-12-6-b")
+    (msg,) = F.blockers(F.dominators(CAND, [twin]), True, F.ties(CAND, [twin]))
+    assert "[[72,12,6]] w=6 72-12-6-b.json" in msg and "already held" in msg and "no opt-in" in msg
+
+
+def test_a_tighter_locality_class_is_not_a_tie():
+    free = row(72, 12, 6, 6, slug="72-12-6-b")
+    planar = dict(CAND, locality_class="local-2d-single")
+    assert F.ties(planar, [free]) == []
+    assert F.ties(CAND, [dict(planar, slug="72-12-6-c")])  # the reverse is held
+
+
+def test_the_circuit_exception_needs_every_blocking_entry_to_ship_circuits_and_lose():
+    def held(d_circ, **kw):
+        return dict(row(72, 12, 6, 6, slug="72-12-6-b"), d_circ=d_circ, **kw)
+
+    assert F.circuit_exemption(CAND, [held(4)], 5)[0]
+    assert not F.circuit_exemption(CAND, [held(5)], 5)[0]  # a circuit tie is a tie
+    exempt, why = F.circuit_exemption(CAND, [held(None)], 5)
+    assert not exempt and "contribute circuits to that entry" in why
+    assert not F.circuit_exemption(CAND, [held(4)], None)[0]  # no circuits, no exception
+    # one losing entry does not clear a second that ships none
+    assert not F.circuit_exemption(CAND, [held(4), dict(held(None), slug="72-12-6-c")], 5)[0]
+    # a dominating entry is beaten the same way, and the circuit frontier has no cells
+    dominator = dict(row(70, 12, 7, 6), d_circ=4)
+    assert F.circuit_exemption(CAND, [dominator], 5)[0]
+    planar = dict(CAND, locality_class="local-2d-single")
+    assert not F.circuit_exemption(planar, [held(5)], 5)[0]
+
+
+def test_a_row_without_a_circuit_distance_is_read_from_its_file(tmp_path):
+    doc = {"circuit": {"d_circ": {"X": {"value": 5}, "Z": {"value": 4}}}}
+    (tmp_path / "72-12-6-b.json").write_text(json.dumps(doc), encoding="utf-8")
+    twin = row(72, 12, 6, 6, slug="72-12-6-b")
+    assert F.circuit_exemption(CAND, [twin], 5, str(tmp_path))[0]
+    assert not F.circuit_exemption(CAND, [twin], 4, str(tmp_path))[0]
+    assert not F.circuit_exemption(CAND, [dict(twin, slug="absent")], 5, str(tmp_path))[0]

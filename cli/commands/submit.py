@@ -446,6 +446,11 @@ def pr_body(doc, report, args, out, note_out=None):
         lines += front
     else:
         lines += ["(Name the track and the cell it lands in, any entry it dominates, and on which axis.)"]
+    if getattr(args, "_circuit_exemption", None):
+        lines.append(
+            f"- Circuit-frontier exception (issue #13536): an entry of its cell is at least as good on "
+            f"(n, k, d, w), and {args._circuit_exemption}."
+        )
     peers = getattr(args, "_d_only_peers", None) or []
     audit = getattr(args, "_peer_audit", None)
     if peers and audit:
@@ -618,15 +623,19 @@ def dry_run_summary(doc, report, out, novelty=None):
         "               " + "  |  ".join(per_side),
     ]
     if novelty is not None:
-        doms = novelty.get("dominated_by") or []
-        lines.append(
-            "  frontier     "
-            + (
-                "board-advancing: no entry in its track cell dominates it"
-                if not doms
-                else f"NOT board-advancing: dominated by {', '.join(doms)}; the real run refuses this"
-            )
-        )
+        doms, held = novelty.get("dominated_by") or [], novelty.get("ties") or []
+        exemption = novelty.get("circuit_exemption") or {}
+        if not doms and not held:
+            where = "board-advancing: no entry in its track cell dominates or ties it"
+        else:
+            where = f"dominated by {', '.join(doms)}" if doms else f"its point is held by {', '.join(held)}"
+            if novelty.get("revises_own_entry"):
+                where = "revises its own entry; adds none to the board"
+            elif exemption.get("exempt"):
+                where += f"; filed because {exemption['reason']}"
+            else:
+                where = f"NOT board-advancing: {where}; the real run refuses this"
+        lines.append(f"  frontier     {where}")
     circ = doc.get("circuit")
     if circ:
         dc = circ["d_circ"]
@@ -1049,19 +1058,23 @@ def _bounds_check(doc, report, args, res):
 
 
 def _frontier_check(doc, report, args, res):
-    """Refuse a code an entry in its track cell dominates (AGENTS.md, The motto).
+    """Refuse a code an entry in its track cell dominates or ties (AGENTS.md, The motto).
 
     The gate labels novelty and never refuses on it: ``passed`` certifies a
     valid code and ``board_advancing`` a frontier one. This path writes the
     frontier claim into a PR body, so this is where the label is a condition
     (issue #5700). The rule is ``research/kit/frontier.py``'s, shared with
     ``research/kit/promote.py``; the board is the one the site sees, the same
-    rows the peer audit and the body's frontier section read, and a tie on
-    all of (n, k, d, w) is not dominance. There is no opt-in: a dominated code
-    is refused, and filing one as a non-frontier record is a maintainer's
-    decision made outside this path. Returns an exit code; 0 means proceed. A
-    dry run reports what the real run would refuse and proceeds, as the peer
-    audit's does.
+    rows the peer audit and the body's frontier section read. A tie on all of
+    (n, k, d, w) is refused as a dominated code is (issue #13536). There is no
+    opt-in: filing either as a non-frontier record is a maintainer's decision
+    made outside this path. Two cases are not refused: the same code written
+    over its own entry, which adds nothing to the board, and a code whose
+    circuits advance the circuit frontier (``frontier.circuit_exemption``).
+    The circuits do not exist yet here, so a run that asked for them and could
+    qualify proceeds, and ``_circuit_exemption_check`` decides once they do.
+    Returns an exit code; 0 means proceed. A dry run reports what the real run
+    would refuse and proceeds, as the peer audit's does.
     """
     entry = common._entry_for(doc, report)
     res["entry"] = entry  # the row the rule read: n, k, d, w, and the cell (submit-batch reads it back)
@@ -1074,9 +1087,48 @@ def _frontier_check(doc, report, args, res):
         "dominated_by": list(doms),
         "ties": list(ties_list),
     }
-    if not doms:
+    problems = frontier.blockers(doms, not doms, ties_list)
+    if not problems:
         return 0
-    problems = frontier.blockers(doms, False)
+    if _revises_own_entry(args, res):
+        res["novelty"]["revises_own_entry"] = True
+        return 0
+    if not args.no_circuit and frontier.circuit_exemption(entry, board, entry["d"])[0]:
+        args._frontier_problems = problems
+        return 0
+    return _refuse_frontier(problems, args, res)
+
+
+def _revises_own_entry(args, res):
+    """Report whether this run writes the same code over its own board entry, which adds no entry."""
+    revision = res.get("revision") or {}
+    existing = revision.get("existing")
+    return bool(
+        existing
+        and revision.get("same_code")
+        and revision.get("strictly_better")
+        and _self_entry_name(args.out, existing)
+    )
+
+
+def _circuit_exemption_check(doc, args, res):
+    """Settle a frontier refusal that waited for the circuits; returns an exit code, 0 to proceed."""
+    problems = getattr(args, "_frontier_problems", None)
+    if not problems:
+        return 0
+    exempt, reason = frontier.circuit_exemption(
+        res["entry"], common._load_board_entries(), frontier.effective_d_circ(doc)
+    )
+    res["novelty"]["circuit_exemption"] = {"exempt": exempt, "reason": reason}
+    if exempt:
+        args._circuit_exemption = reason
+        print(f"  frontier: held on (n, k, d, w), filed because {reason}")
+        return 0
+    return _refuse_frontier([f"{p}; no circuit-frontier exception: {reason}" for p in problems], args, res)
+
+
+def _refuse_frontier(problems, args, res):
+    """Print and record a frontier refusal; a dry run records it under ``would_refuse`` and returns 0."""
     if args.dry_run:
         res.setdefault("would_refuse", []).extend(problems)
         print("\n--dry-run: the real run would be refused as not board-advancing:")
@@ -1089,7 +1141,7 @@ def _frontier_check(doc, report, args, res):
     res["error"] = {
         "stage": "frontier",
         "message": "; ".join(problems),
-        "hint": "a dominated code is refused; there is no opt-in",
+        "hint": "a dominated code, or one at an occupied point, is refused; there is no opt-in",
     }
     return 1
 
@@ -1510,6 +1562,9 @@ def cmd_submit(args):
                 return 1
 
     circuit_files = None if args.no_circuit else assemble.attach_circuit_tier(doc, args)
+    rc = _circuit_exemption_check(doc, args, res)
+    if rc:
+        return rc
 
     if not getattr(args, "keep_wl_matches", False):
         _dedup_now = audit_wl_match(doc, board_dedup(report, exclude=_self_entry_name(args.out, out)))

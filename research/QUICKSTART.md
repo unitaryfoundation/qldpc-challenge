@@ -32,9 +32,10 @@ spec is kept beside the candidate, and promotion turns it into the
 `passed: true` is a valid code, not a frontier one. A survivor the gate labels
 `board_advancing: false` is a non-frontier result: a maintainer may record it with its
 `dominated_by`, report it apart from the finds, and do not promote it. Both
-packaging paths refuse one, with no opt-in
+packaging paths refuse one, and a code at an `(n, k, d, w)` point an entry of its cell
+already holds, with no opt-in
 ([`AUTORESEARCH.md` 5c](AUTORESEARCH.md#5c-valid-is-not-frontier-a-dominated-code-is-recorded-not-submitted),
-issue #5700).
+issues #5700, #13536).
 
 Unattended runs stage candidates in `research/candidates/` and stop there: no
 writes to `codes/`, no commits, no PRs. A human decides what lands. Several

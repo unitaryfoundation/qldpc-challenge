@@ -41,9 +41,10 @@ One line per candidate, then the counts. Statuses, most to least settled:
     batch-dominated  passed, but another candidate of the batch dominates it
     needs-audit      passed and board-advancing, but the gain over a board entry is
                      on d alone and no credible matched-depth audit is on record
-    tie              passed and board-advancing with an empty advances_by: a frontier
-                     tie that beats no entry; the motto admits it, at low value
-    ready            passed, board-advancing, undominated in the batch, audits in order
+    tie              passed and undominated, but a board entry in its cell already holds
+                     its (n, k, d, w) point: refused (issue #13536)
+    ready            passed, board-advancing, undominated in the batch, audits in order;
+                     a code that beats no entry but holds a new point is ready too
     ungated          --no-gate and no verdict beside the file
 
 Exit status 1 when any candidate is blocked, else 0. The next step for a ready
@@ -69,6 +70,7 @@ import coordination  # noqa: E402
 import dedup_submissions  # noqa: E402
 import frontier  # noqa: E402
 import peer_audit  # noqa: E402
+import prescreen  # noqa: E402
 
 STATUSES = ("blocked", "duplicate", "dominated", "batch-dominated", "needs-audit", "tie", "ready", "ungated")
 
@@ -216,13 +218,15 @@ def read_verdict(path):
         return None, None
 
 
-def classify(entries, *, peer_audit_dir=None):
+def classify(entries, *, peer_audit_dir=None, board=()):
     """Fill in ``status`` and ``reasons`` for every entry of the batch.
 
     ``entries`` are the dicts :func:`preflight` builds, each with ``path``,
     ``doc``, ``verdict`` (or None), ``preflight`` (a failed prescreen report or
     None), and ``gated`` (whether the gate was asked this run). Duplicates and
     the batch frontier are decided across the batch; everything else per entry.
+    ``board`` is the rows ``frontier.ties`` reads, since the verdict carries
+    no ties.
     """
     docs = [e["doc"] for e in entries]
     dups = batch_duplicates(docs)
@@ -274,6 +278,11 @@ def classify(entries, *, peer_audit_dir=None):
             e["status"] = "dominated"
             e["reasons"] = blockers
             continue
+        ties = frontier.ties(frontier_row(e["doc"], verdict, e["path"]), board)
+        if ties:
+            e["status"] = "tie"
+            e["reasons"] = frontier.blockers([], True, ties)
+            continue
         if e["batch_dominated_by"]:
             e["status"] = "batch-dominated"
             e["reasons"] = [f"dominated within the batch by {', '.join(e['batch_dominated_by'])}"]
@@ -297,17 +306,14 @@ def classify(entries, *, peer_audit_dir=None):
                 e["reasons"] = reasons + problems
                 continue
             reasons.append(f"d-only gain over {', '.join(peers)} discharged by {ap}")
-        if not novelty.get("advances_by"):
-            e["status"] = "tie"
-            e["reasons"] = reasons + ["board-advancing with an empty advances_by: a frontier tie that beats no entry"]
-            continue
         e["status"] = "ready"
-        e["reasons"] = reasons + [f"advances its cell on {', '.join(novelty['advances_by'])}"]
+        axes = ", ".join(novelty.get("advances_by") or [])
+        e["reasons"] = reasons + [f"advances its cell on {axes}" if axes else "a new point that beats no entry"]
     return entries
 
 
-def preflight(paths, *, gate=True, seed=None, peer_audit_dir=None, gate_fn=None):
-    """Return the classified batch: one entry per candidate path."""
+def preflight(paths, *, gate=True, seed=None, peer_audit_dir=None, gate_fn=None, board=None):
+    """Return the classified batch: one entry per candidate path, against ``board`` (default: the gate's rows)."""
     gate_fn = gate_fn or gate_one
     entries = []
     for path in paths:
@@ -321,7 +327,9 @@ def preflight(paths, *, gate=True, seed=None, peer_audit_dir=None, gate_fn=None)
             verdict, vp = read_verdict(path)
             entry.update(verdict=verdict, verdict_path=vp)
         entries.append(entry)
-    return classify(entries, peer_audit_dir=peer_audit_dir)
+    if board is None:
+        board = prescreen._board_rows()
+    return classify(entries, peer_audit_dir=peer_audit_dir, board=board)
 
 
 def report_record(entries, *, accelerator):

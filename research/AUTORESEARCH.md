@@ -930,7 +930,9 @@ The decision belongs to the packaging paths, and both make it (issue #5700). `ki
 refuses a candidate whose verdict says `board_advancing: false`, naming the dominators, and
 `./qldpc submit`, which runs the verifier rather than the gate, computes the same list from the
 board the site sees and refuses the same way. The rule is one module, `kit/frontier.py`, so the
-two cannot drift. There is no opt-in: a dominated candidate is refused in both paths, and
+two cannot drift. Both paths also refuse a candidate whose (n, k, d, w) point an entry of its
+cell already holds (`frontier.ties`, issue #13536), which the gate's label does not report: it
+says `board_advancing: true` for one. There is no opt-in: either candidate is refused, and
 `./qldpc submit --dry-run` reports what the real run would refuse. A verdict with no novelty
 block at all is refused too. Filing a dominated code as a non-frontier record is a maintainer's
 decision, made outside the packaging paths.
@@ -957,7 +959,7 @@ What this means for a campaign:
   other make a frontier claim only one of them can keep. `./qldpc submit-batch` does this
   itself (issue #7564): it gates every survivor before it files any, drops d = 1 placeholders
   and batch-dominated candidates, keeps one code per (n, k, d, w) and track cell, and refuses
-  a declared point the board already dominates before spending its search.
+  a declared point the board already holds or dominates before spending its search.
 - A d-only gain still owes the matched-depth audit of 5b. Board-advancing does not discharge
   it, and the audit does not make a dominated code board-advancing.
 

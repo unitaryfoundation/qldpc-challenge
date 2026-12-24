@@ -54,7 +54,7 @@ contract, additions never remove one):
     collisions  slug ("n-k-d"), slug_taken_by (the file in codes/, or null),
                 suggested_slug (the first free suffix when it is taken),
                 same_parameters (entries with this n, k, d), ties (same n, k, d, w
-                in the candidate's cell, which share the frontier rather than block it)
+                in the candidate's cell: they hold the point, so packaging refuses it)
 """
 
 import argparse
@@ -182,8 +182,8 @@ def collisions(board, cand, codes_dir=None):
     which is a distinct code that needs a suffixed slug (issue #5732) unless it
     is this very code (the gate's dedup decides that; parameters cannot).
     ``ties`` are entries at the same (n, k, d, w) in the candidate's cell: not
-    dominators, the frontier is shared, but a second PR for the same point
-    is what AGENTS.md's dedup rule forbids.
+    dominators, but they hold the point, so packaging refuses a second code
+    there (issue #13536).
     """
     codes_dir = codes_dir or os.path.join(ROOT, "codes")
     slug = f"{cand['n']}-{cand['k']}-{cand['d']}"
@@ -268,7 +268,9 @@ def main(argv=None):
             f"a distinct code needs --slug {col['suggested_slug']}"
         )
     if col["ties"]:
-        print(f"  ties at this point ({len(col['ties'])}): {', '.join(col['ties'][: args.limit])}")
+        print(
+            f"  point already held, so packaging refuses it ({len(col['ties'])}): {', '.join(col['ties'][: args.limit])}"
+        )
     return 0
 
 

@@ -58,6 +58,12 @@ def _evidence(**over):
     return {k: v for k, v in ev.items() if v is not None}
 
 
+@pytest.fixture(autouse=True)
+def _empty_board(monkeypatch):
+    """Promote against an empty board: these candidates are board codes, whose own points are held (issue #13536)."""
+    monkeypatch.setattr(P.prescreen, "_board_rows", list)
+
+
 def _doc():
     p = KNOWN["[[72,12,6]]"]
     HX, HZ = build_bb(p["l"], p["m"], p["A"], p["B"])
@@ -946,8 +952,23 @@ def test_a_dominated_code_is_blocked_with_its_dominators_named(tmp_path, monkeyp
         "dominated_by": [DOMINATOR],
         "advances_by": [],
         "ties": [],
+        "circuit_exemption": {"exempt": False, "reason": "it ships no circuit tier"},
     }
     assert rep["slug"] is None  # refused before any file was named
+
+
+def test_a_code_at_an_occupied_point_is_blocked_with_the_entry_named(tmp_path, monkeypatch):
+    # the board row is real, so this fails if the candidate's weight is not measured
+    held = {"n": 72, "k": 12, "d": 6, "w": 6, "code_type": "CSS", "slug": "72-12-6-z"}
+    held.update(weight_class="weight-6", locality_class="unrestricted")
+    doc = _doc()
+    held["d"] = doc["distance"]["d"]
+    monkeypatch.setattr(P.gate, "validate_candidate", _passing_verdict)
+    monkeypatch.setattr(P.prescreen, "_board_rows", lambda: [held])
+    rep = P.promote(doc, _evidence(), root=_farm(tmp_path), write=False)
+    assert not rep["ok"] and rep["frontier"]["circuit_exemption"]["exempt"] is False
+    (block,) = rep["blocked_by"]
+    assert "already held in its track cell by" in block and "72-12-6-z.json" in block
 
 
 def test_there_is_no_opt_in_for_a_dominated_code(tmp_path, monkeypatch):

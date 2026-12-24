@@ -1061,7 +1061,9 @@ def promote(
     construction stage says ``not_reproducible`` (issue #2955, item 3).
 
     A candidate the gate labels dominated (``board_advancing: false``) is
-    refused with its dominators named; there is no opt-in (issue #5700).
+    refused with its dominators named (issue #5700), and one at an occupied
+    (n, k, d, w) point with the entry holding it named (issue #13536); there is
+    no opt-in, and ``frontier.circuit_exemption`` is the one exception.
 
     ``allow_implausible_distance`` packages a claim ``research/kit/bounds.py``
     rates implausible (past the nondegenerate Hamming bound, or far above the
@@ -1187,7 +1189,8 @@ def promote(
     # shared with ./qldpc submit.
     advancing = novelty.get("board_advancing")
     dominated_by = list(novelty.get("dominated_by") or [])
-    _cand_row = prescreen.candidate_row(doc, verdict)
+    # the gate's verdict carries no ``computed`` block, so the row is measured from the document
+    _cand_row = prescreen.candidate_row(doc, prescreen.qldpc_verify.comparison_report(doc))
     _ties = frontier.ties(_cand_row, prescreen._board_rows()) if _cand_row.get("w") is not None else []
     report["frontier"] = {
         "board_advancing": advancing,
@@ -1195,7 +1198,16 @@ def promote(
         "advances_by": list(novelty.get("advances_by") or []),
         "ties": list(_ties),
     }
-    blocked.extend(frontier.blockers(dominated_by, advancing))
+    frontier_problems = frontier.blockers(dominated_by, advancing, _ties)
+    if frontier_problems and _cand_row.get("w") is not None:
+        # a code whose circuits advance the circuit frontier is the one exception (issue #13536)
+        exempt, why = frontier.circuit_exemption(
+            _cand_row, prescreen._board_rows(), frontier.effective_d_circ(doc), os.path.join(root, "codes")
+        )
+        report["frontier"]["circuit_exemption"] = {"exempt": exempt, "reason": why}
+        if exempt:
+            frontier_problems = []
+    blocked.extend(frontier_problems)
     wl_peer = ((verdict.get("gates") or {}).get("dedup") or {}).get("wl_equivalent_of")
     audit = equivalence.decide_pair(doc, wl_peer, root=root) if wl_peer else None
     if audit is not None:

@@ -95,7 +95,7 @@ def test_every_status_is_reached_and_ordered_by_what_settles_it(tmp_path):
     paths = {name: _write(tmp_path, name, d) for name, d in docs.items()}
     table = {
         "ready.json": _verdict(),
-        "tie.json": _verdict(advances=()),
+        "tie.json": _verdict(),
         "audit.json": _verdict(d_only=["[[22,6,2]] w=4 22-6-2.json"]),
         "dominated.json": _verdict(advancing=False, dominated=["[[20,5,3]] w=4 20-5-3.json"]),
         "blocked.json": _verdict(passed=False),
@@ -105,7 +105,17 @@ def test_every_status_is_reached_and_ordered_by_what_settles_it(tmp_path):
         "small.json": _verdict(),
         "big.json": _verdict(),
     }
-    entries = B.preflight([paths[n] for n in docs], gate_fn=_fake_gate(table))
+    holder = {
+        "slug": "21-5-3",
+        "n": 21,
+        "k": 5,
+        "d": 3,
+        "w": 4,
+        "code_type": "CSS",
+        "weight_class": "weight-4",
+        "locality_class": "unrestricted",
+    }
+    entries = B.preflight([paths[n] for n in docs], gate_fn=_fake_gate(table), board=[holder])
     status = {os.path.basename(e["path"]): e["status"] for e in entries}
     assert status == {
         "ready.json": "ready",
@@ -123,6 +133,7 @@ def test_every_status_is_reached_and_ordered_by_what_settles_it(tmp_path):
     assert "leader_audit.py pair" in by["audit.json"]["reasons"][0]
     assert by["small.json"]["batch_dominated_by"] == ["[[40,8,3]] w=4 big.json"]
     assert by["repeat.json"]["duplicate_of"] == paths["ready.json"]
+    assert "21-5-3.json" in by["tie.json"]["reasons"][0]
     assert "construction" in by["pre.json"]["reasons"][0]
     record = B.report_record(entries, accelerator=True)
     assert record["counts"] == {
@@ -154,7 +165,7 @@ def test_a_credible_peer_audit_beside_the_candidate_discharges_a_d_only_gain(tmp
     )
     (audits / "peer-audit-49-7-3.json").write_text(json.dumps(rec), encoding="utf-8")
     table = {"49-7-3.json": _verdict(d_only=["[[49,7,2]] w=4 49-7-2.json"])}
-    (e,) = B.preflight([p], gate_fn=_fake_gate(table))
+    (e,) = B.preflight([p], gate_fn=_fake_gate(table), board=[])
     assert e["status"] == "ready", e["reasons"]
     assert e["peer_audit"] == str(audits / "peer-audit-49-7-3.json")
 
@@ -163,7 +174,7 @@ def test_no_gate_reads_the_verdict_beside_the_file_or_says_ungated(tmp_path):
     p = _write(tmp_path, "a.json", _doc(20, 4, 3, W4, W4))
     q = _write(tmp_path, "b.json", _doc(21, 4, 3, W4, W4))
     (tmp_path / "a.verdict.json").write_text(json.dumps(_verdict()), encoding="utf-8")
-    a, b = B.preflight([p, q], gate=False)
+    a, b = B.preflight([p, q], gate=False, board=[])
     assert a["status"] == "ready" and b["status"] == "ungated"
 
 
@@ -176,6 +187,7 @@ def test_the_file_list_skips_reports_and_repeats(tmp_path):
 
 def test_main_refuses_the_shallow_gate_unless_asked(tmp_path, monkeypatch, capsys):
     p = _write(tmp_path, "a.json", _doc(20, 4, 3, W4, W4))
+    monkeypatch.setattr(B.prescreen, "_board_rows", list)
     monkeypatch.setattr(B, "accelerator_available", lambda: False)
     assert B.main([p]) == 2
     assert "gf2_fast" in capsys.readouterr().err
@@ -190,6 +202,7 @@ def test_main_refuses_the_shallow_gate_unless_asked(tmp_path, monkeypatch, capsy
 def test_exit_status_follows_blocked_only(tmp_path, monkeypatch):
     p = _write(tmp_path, "a.json", _doc(20, 4, 3, W4, W4))
     q = _write(tmp_path, "b.json", _doc(21, 4, 3, W4, W4))
+    monkeypatch.setattr(B.prescreen, "_board_rows", list)
     monkeypatch.setattr(B, "accelerator_available", lambda: True)
     monkeypatch.setattr(
         B, "gate_one", _fake_gate({"a.json": _verdict(advancing=False, dominated=["x"]), "b.json": _verdict()})
