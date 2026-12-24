@@ -8144,49 +8144,49 @@
   ]
  },
  "distance": {
-  "d": 21,
+  "d": 20,
   "P": {
-   "value": 21,
+   "value": 20,
    "confidence": "upper_bound",
    "witness": {
     "X": [
-     58,
-     63,
-     104,
-     260,
-     275,
-     405,
-     428,
-     478,
-     527,
-     535,
-     675
+     9,
+     76,
+     81,
+     278,
+     293,
+     423,
+     446,
+     496,
+     545,
+     553,
+     580
     ],
     "Z": [
-     27,
-     50,
-     61,
-     120,
-     123,
-     156,
-     481,
-     514,
-     527,
-     558,
-     606
+     9,
+     32,
+     43,
+     138,
+     215,
+     218,
+     463,
+     496,
+     509,
+     540,
+     588
     ]
    },
    "witness_provenance": {
     "found_by": [
-     "@hybrid-density-system"
+     "@MathysRennela"
     ],
-    "date": "2026-12-19",
-    "found_at_samples": 1,
-    "tool": "custom C++20 solver"
+    "date": "2026-12-24",
+    "found_at_samples": 177590,
+    "tool": "sisyphus-qec 0.2.1 on the symplectic (x, z) form, rescored by Pauli weight"
    }
   }
  },
- "name": "[[678,229,21]] reversing-fold CPM pair-partition, (J,L)=(4,12), P=113",
+ "name": "[[678,229,20]] reversing-fold CPM pair-partition, (J,L)=(4,12), P=113",
  "provenance": {
   "authors": [
    "@metaspartan"
@@ -8199,7 +8199,7 @@
   ],
   "date": "2026-11-26",
   "novelty": "new_parameters",
-  "notes": "Discovered by lifting the (J,L)=(4,12) reversing-fold CPM pair-partition linear system to prime P=113 (zero cyclic subcodes). Tightened via 325,000+ C++ symplectic Stern ISD trials (15x3,000 4-block + 6x2,500 5-block + 175,000 block-biased + 90,000 uniform). Distance revision 2026-11-26 (witness by @FarLab): P side 80 -> 22 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 32), 144,487 trials per side, seed 1533682674). Distance revision 2026-12-19 (witness by David Christie & Kristina Stefanitsis): P side 22 -> 21. Found by deterministic local search with iterative refinement and constraint propagation."
+  "notes": "Discovered by lifting the (J,L)=(4,12) reversing-fold CPM pair-partition linear system to prime P=113 (zero cyclic subcodes). Tightened via 325,000+ C++ symplectic Stern ISD trials (15x3,000 4-block + 6x2,500 5-block + 175,000 block-biased + 90,000 uniform). Distance revision 2026-11-26 (witness by @FarLab): P side 80 -> 22 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth 32), 144,487 trials per side, seed 1533682674). Distance revision 2026-12-19 (witness by David Christie & Kristina Stefanitsis): P side 22 -> 21. Found by deterministic local search with iterative refinement and constraint propagation. Distance revision 2026-12-24 (witness by @MathysRennela): P side 21 -> 20. Found with sisyphus-qec 0.2.1 on the symplectic form, seed 1."
  },
  "family": "pair-partition-cpm"
 }
