@@ -900,6 +900,13 @@ gate behind `research/kit/coordination.py gate`, apply the same default
 overrides the location and an empty value turns the memo off; CI never uses
 it unless the job names a directory of its own.
 
+Timing. The first board load takes about five minutes, then about five seconds
+warm (`submit-batch` loads it once). A full checkout is about 0.55 GB (0.3 GB
+`circuits/`); the sparse worktree in `AGENTS.md`, "Worktrees", is about 0.25 GB,
+and without `.github/` the pre-commit hook skips the validator-integrity check.
+CI's distance gate takes about 3 min at n < 300, 14 min at 300 to 600, and
+31 min at n >= 600; the verify job's step summary prints your entry's band
+before the gate starts.
 
 - Pre-submission: `./qldpc preflight` runs the scope, codes-format, ruff,
   family-tag, board-marked, and prose checks in one command. `scripts/prepush_check.sh`
