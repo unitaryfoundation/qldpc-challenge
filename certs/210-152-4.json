@@ -1,0 +1,28 @@
+{
+ "name": "[[210,152,4]] distinct-offset matched-permutation QC r=2 s=7 over C_15",
+ "d": 4,
+ "sides": {
+  "X": {
+   "value": 4,
+   "secs": 0.5,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  },
+  "Z": {
+   "value": 4,
+   "secs": 0.5,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 1 Tanner-graph symmetry generators supplied and verified by the tool.",
+  "checks_sha256": "2ca4350fd890e8ecd9a5fccad76b2c96ec5f9426fe8e3900a5b2d5ff356dc932"
+ }
+}

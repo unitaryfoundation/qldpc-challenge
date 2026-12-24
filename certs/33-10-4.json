@@ -1,0 +1,28 @@
+{
+ "name": "[[33,10,4]] E-PEEL of 34-10-5",
+ "d": 4,
+ "sides": {
+  "P": {
+   "value": 4,
+   "secs": 5.3,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    2,
+    8,
+    9,
+    11
+   ],
+   "lower_bound": 4,
+   "upper_bound": 4
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "1a50dccf19f0597a0999f5a4266a404b42f548453b59a2a393ad5a28e02837ab"
+ }
+}
