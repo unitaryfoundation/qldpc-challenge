@@ -1666,7 +1666,11 @@ def test_a_dominated_pr_is_listed_and_closed_only_when_asked(monkeypatch, remote
     status, ran = _dominated_run(monkeypatch, remote, new, "--close-dominated")
     assert status == 0 and [args[:3] for args in ran] == [["pr", "close", "17"]]
     comment = ran[0][ran[0].index("--comment") + 1]
-    assert "20-6-3.json" in comment and "qldpc-closed-dominated:head=abc123" in comment
+    assert (
+        "20-6-3.json" in comment
+        and "qldpc-closed-dominated:head=abc123:d=3 -->" in comment
+        and "refuted" not in comment
+    )
 
 
 def test_what_the_board_does_not_strictly_beat_is_left_open(monkeypatch, remote):
@@ -1720,7 +1724,7 @@ def test_a_closed_pr_is_reopenable_once_nothing_holds_it(monkeypatch, remote, ca
     publish, board = remote
     publish("20-6-3", _entry(20, 6, 3))
     _open_pr(monkeypatch, {"codes/22-6-3.json": _entry(22, 6, 3)})
-    comment = {"user": {"login": "maintainer"}, "body": "<!-- qldpc-closed-dominated:head=abc123 -->"}
+    comment = {"user": {"login": "maintainer"}, "body": "<!-- qldpc-closed-dominated:head=abc123:d=3 -->"}
     monkeypatch.setattr(merge_eligible_prs, "Board", lambda _repo, _base: board)
     monkeypatch.setattr(merge_eligible_prs, "_api_pages", lambda _endpoint, collection=None: [{"number": 17}])
     monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, _number: {**_pr(), "state": "closed"})
@@ -1738,3 +1742,101 @@ def test_a_closed_pr_is_reopenable_once_nothing_holds_it(monkeypatch, remote, ca
     assert listed()
     comment["user"]["login"] = "passer-by"  # the marker counts only from an account with write access
     assert not listed()
+
+
+def _shor(d):
+    """Return Shor's [[9,1,3]] code with its Z side claimed at d by a heavier logical than its lightest."""
+    witness = {3: [0, 3, 6], 5: [0, 1, 2, 3, 6]}[d]
+    pairs = [[0, 1], [1, 2], [3, 4], [4, 5], [6, 7], [7, 8]]
+    return {
+        **_code_document(),
+        "schema_version": "0.1",
+        "name": f"[[9,1,{d}]]",
+        "code_type": "CSS",
+        "family": "other",
+        "n": 9,
+        "k": 1,
+        "checks": {"X": [[0, 1, 2, 3, 4, 5], [3, 4, 5, 6, 7, 8]], "Z": pairs},
+        "distance": {
+            "d": d,
+            "X": {"value": 9, "confidence": "upper_bound", "witness": list(range(9))},
+            "Z": {"value": d, "confidence": "upper_bound", "witness": witness},
+        },
+        "provenance": {"authors": ["@a"], "construction": "test", "origin": "submission", "model": "human"},
+    }
+
+
+def _refuted_run(monkeypatch, remote, witness, *, weight=3, path="codes/9-1-5.json", conclusion="failure"):
+    log = (
+        f"2026-12-24T10:00:00Z REFUTED  {path} [sisyphus]: weight-{weight} logical < claimed distance 5\n"
+        f"2026-12-24T10:00:00Z          witness = {witness}\n"
+    )
+    checks = [{**_successful_checks()[0], "conclusion": conclusion}]
+    monkeypatch.setattr(merge_eligible_prs, "_job_log", lambda _repo, _job: log)
+    real_open = _open_pr
+
+    def open_pr(monkeypatch, documents, **kw):
+        real_open(monkeypatch, documents, **kw)
+        monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: checks)
+
+    monkeypatch.setitem(globals(), "_open_pr", open_pr)
+    return _dominated_run(monkeypatch, remote, {"codes/9-1-5.json": _shor(5)}, "--close-dominated")
+
+
+def test_a_refuted_claim_is_judged_at_the_weight_ci_found(monkeypatch, remote):
+    remote[0]("8-1-4", _entry(8, 1, 4, weight=6))  # beats d = 3, not the claimed 5
+    status, ran = _refuted_run(monkeypatch, remote, "[0, 3, 6]")
+    assert status == 0 and [args[:3] for args in ran] == [["pr", "close", "17"]]
+    comment = ran[0][ran[0].index("--comment") + 1]
+    assert "CI refuted the claimed d = 5 with a logical of weight 3" in comment
+    assert "8-1-4.json" in comment and "head=abc123:d=3 -->" in comment
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"witness": "[0, 3, 7, 8]"},  # not of the stated weight
+        {"witness": "[0, 1, 3]"},  # a nonzero syndrome
+        {"witness": "[0, 1]", "weight": 2},  # a stabilizer
+        {"witness": "__import__('os').system('id')"},
+        {"witness": "[0, 3, 6]", "path": "codes/9-1-5-b.json"},  # about another entry
+        {"witness": "[0, 3, 6]", "conclusion": "success"},  # an earlier run's verdict no longer stands
+    ],
+)
+def test_a_refutation_the_verifier_does_not_confirm_closes_nothing(monkeypatch, remote, change):
+    remote[0]("8-1-4", _entry(8, 1, 4, weight=6))
+    assert _refuted_run(monkeypatch, remote, **change) == (0, [])
+
+
+def test_a_refuted_code_that_still_advances_is_left_open(monkeypatch, remote):
+    remote[0]("8-1-2", _entry(8, 1, 2, weight=6))
+    assert _refuted_run(monkeypatch, remote, "[0, 3, 6]") == (0, [])
+
+
+def test_a_pr_closed_at_a_refuted_distance_is_reopenable_at_that_distance(monkeypatch, remote, capsys):
+    publish, board = remote
+    publish("8-1-4", _entry(8, 1, 4, weight=6))
+    _open_pr(monkeypatch, {"codes/9-1-5.json": _shor(5)})
+    body = "<!-- qldpc-closed-dominated:head=abc123:d=3 -->"
+    monkeypatch.setattr(merge_eligible_prs, "Board", lambda _repo, _base: board)
+    monkeypatch.setattr(merge_eligible_prs, "_api_pages", lambda _endpoint, collection=None: [{"number": 17}])
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, _number: {**_pr(), "state": "closed"})
+    monkeypatch.setattr(
+        merge_eligible_prs, "list_comments", lambda _repo, _number: [{"user": {"login": "m"}, "body": body}]
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_permission", lambda _repo, _who: "admin")
+    assert merge_eligible_prs.main(["--list-reopenable"]) == 0
+    assert "REOPENABLE" not in capsys.readouterr().out  # its claim of 5 beats the board, but it was refuted
+    publish("8-1-4", _entry(8, 1, 2, weight=6))
+    assert merge_eligible_prs.main(["--list-reopenable"]) == 0
+    assert "REOPENABLE #17" in capsys.readouterr().out
+
+
+def test_a_job_log_is_read_with_and_without_the_escape_flag(monkeypatch):
+    def gh(args, retries=0):
+        if "--allow-escape-sequences" in args:
+            raise merge_eligible_prs.GitHubCLIError("unknown flag: --allow-escape-sequences")
+        return "\x1b[31mREFUTED\x1b[0m  codes/x.json"
+
+    monkeypatch.setattr(merge_eligible_prs, "_run_gh", gh)
+    assert merge_eligible_prs._job_log("example/repo", 1) == "REFUTED  codes/x.json"

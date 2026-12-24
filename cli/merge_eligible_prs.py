@@ -38,7 +38,8 @@ layout sweep and is merged as one unit.
 
 --close-dominated is a run of its own that merges nothing: it closes the open PRs
 whose one new code an entry already on the base branch strictly beats, and names
-that entry in a comment. --list-dominated shows them first. Ties, corrections,
+that entry in a comment. A claim CI refuted is judged at the weight of the logical
+CI found, once the verifier has confirmed that logical. --list-dominated shows them first. Ties, corrections,
 circuit-tier advances and PRs with the non-frontier-record label are left to a
 person. Distances are upper bounds, so a dominating entry can come down later;
 --list-reopenable lists the PRs closed this way that nothing holds any more.
@@ -64,6 +65,8 @@ diagnostics.
 """
 
 import argparse
+import ast
+import copy
 import fcntl
 import json
 import os
@@ -1095,6 +1098,58 @@ class Dominated:
     head_sha: str
     candidate: dict[str, Any]
     by: list[dict[str, Any]]
+    claimed: int  # the d the PR claims; the candidate's own d is lower when CI's search refuted that
+
+
+_REFUTED = re.compile(
+    r"REFUTED\s+(?P<path>codes/\S+\.json) \[[^\]\n]*\]: weight-(?P<weight>\d+) logical < claimed distance \d+[^\n]*\n"
+    r"[^\n]*?witness = (?P<witness>[\[{][^\n]*)"
+)
+
+
+def _job_log(repo: str, job_id: int) -> str:
+    """Return a job's log with its colour codes removed. It is parsed here and never printed."""
+    endpoint = f"repos/{repo}/actions/jobs/{job_id}/logs"
+    try:
+        text = _run_gh(["api", "--allow-escape-sequences", endpoint], retries=GH_MAX_RETRIES)
+    except GitHubCLIError as exc:
+        if "unknown flag" not in str(exc):
+            raise
+        text = _run_gh(["api", endpoint], retries=GH_MAX_RETRIES)  # a gh from before the flag returns it as it is
+    return re.sub(r"\x1b\[[0-9;]*m", "", text)
+
+
+def refuted_document(repo: str, head_sha: str, path: str, document: dict[str, Any]) -> dict[str, Any] | None:
+    """Return the document at the distance CI's search showed, or None when no lighter logical is established.
+
+    The logical comes from the log of the latest failed ``verify`` job on this
+    head. A log is only text, so nothing in it is believed: the logical is put
+    in the document as the witness of a side, and the document counts only if
+    the verifier accepts it.
+    """
+    runs = [r for r in list_check_runs(repo, head_sha) if r.get("name") == "verify" and r.get("head_sha") == head_sha]
+    latest = max(runs, key=lambda r: (str(r.get("started_at") or ""), int(r.get("id") or 0)), default=None)
+    if latest is None or latest.get("conclusion") != "failure":
+        return None
+    best = None
+    for m in _REFUTED.finditer(_job_log(repo, int(latest["id"]))):
+        weight = int(m["weight"])
+        if m["path"] != path or weight >= (best or document)["distance"]["d"]:
+            continue
+        try:
+            witness = ast.literal_eval(m["witness"].strip())
+        except (SyntaxError, ValueError):
+            continue
+        for side in ("X", "Z", "P"):
+            if side not in document["distance"]:
+                continue
+            lowered = copy.deepcopy(document)
+            lowered["distance"][side] = {"value": weight, "confidence": "upper_bound", "witness": witness}
+            lowered["distance"]["d"] = weight
+            if check_frontier.Q.verify(lowered, refute=False)["ok"]:
+                best = lowered
+                break
+    return best
 
 
 def dominated_pr(repo: str, pr: dict[str, Any], base: str, board: Board) -> Dominated | None:
@@ -1106,6 +1161,8 @@ def dominated_pr(repo: str, pr: dict[str, Any], base: str, board: Board) -> Domi
     edit or a correction of an entry, and a PR carrying check_frontier's label
     are left to a person. Another open PR never counts. The claimed d is read
     as it stands: a search can only lower it, so a dominated claim stays so.
+    When nothing beats the claim but CI refuted it, the code is judged again
+    at the weight of the logical CI found, which bounds its distance.
     """
     number = int(pr["number"])
     head_sha = (pr.get("head") or {}).get("sha") or ""
@@ -1116,13 +1173,24 @@ def dominated_pr(repo: str, pr: dict[str, Any], base: str, board: Board) -> Domi
     if strict_new_code_reason(files) is not None:
         return None
     paths = [str(f["filename"]) for f in files if check_frontier.prs_api.is_entry(str(f.get("filename") or ""))]
-    cands, found = judge_new_entries(board, {p: _cached_read_code_document(repo, p, head_sha) for p in paths}, [])
-    if len(cands) != 1 or len(found) != 1 or found[0][2]:
+    if len(paths) != 1:
         return None
-    cand, holders, _advances = found[0]
-    if any(check_frontier.is_tie(h, cand) for h in holders):
-        return None
-    return Dominated(number, head_sha, cand, holders)
+    path, document = paths[0], _cached_read_code_document(repo, paths[0], head_sha)
+
+    def beaten(doc: dict[str, Any]) -> Dominated | None:
+        cands, found = judge_new_entries(board, {path: doc}, [])
+        if len(cands) != 1 or len(found) != 1 or found[0][2]:
+            return None
+        cand, holders, _advances = found[0]
+        if any(check_frontier.is_tie(h, cand) for h in holders):
+            return None
+        return Dominated(number, head_sha, cand, holders, document["distance"]["d"])
+
+    at_claim = beaten(document)
+    if at_claim is not None:
+        return at_claim
+    lowered = refuted_document(repo, head_sha, path, document)
+    return None if lowered is None else beaten(lowered)
 
 
 CLOSED_MARKER = "qldpc-closed-dominated"
@@ -1133,14 +1201,22 @@ def closing_comment(found: Dominated, base: str) -> str:
     """Return the comment left on a PR closed as dominated. Every name in it comes from check_frontier's rows."""
     beaten = "\n".join(f"- `{check_frontier.describe(h)}`" for h in found.by[:5])
     more = f"\n- and {len(found.by) - 5} more" if len(found.by) > 5 else ""
+    d = found.candidate["d"]
+    refuted = (
+        f"CI refuted the claimed d = {found.claimed} with a logical of weight {d}, so this code has d <= {d}. The "
+        "verifier confirmed that logical.\n\n"
+        if d < found.claimed
+        else ""
+    )
     return (
-        f"{CLOSED_PHRASE}: `{check_frontier.describe(found.candidate)}` does not advance its track cell. These "
+        f"{CLOSED_PHRASE}: `{check_frontier.describe(found.candidate)}` does not advance its track cell. "
+        f"{refuted}These "
         f"entries, already on `{base}`, are at least as good on n, k, d and w and better on one of them:\n\n"
         f"{beaten}{more}\n\n"
         "The code may well be valid; the board keeps only codes that extend its frontier. The claimed distances "
         "are upper bounds, so if a correction lowers these entries until none holds this code, it can be reopened. "
         "If this is a mistake, reply here and a maintainer will look.\n\n"
-        f"<!-- {CLOSED_MARKER}:head={found.head_sha} -->"
+        f"<!-- {CLOSED_MARKER}:head={found.head_sha}:d={d} -->"
     )
 
 
@@ -1156,7 +1232,8 @@ def close_dominated(repo: str, base: str, prs: list[dict[str, Any]], *, apply: b
             found = dominated_pr(repo, pr, base, board)
             if found is None:
                 continue
-            why = f"{check_frontier.describe(found.candidate)} is dominated by " + ", ".join(
+            refuted = f" (claimed {found.claimed}, refuted by CI)" if found.candidate["d"] < found.claimed else ""
+            why = f"{check_frontier.describe(found.candidate)}{refuted} is dominated by " + ", ".join(
                 check_frontier.describe(h) for h in found.by[:3]
             )
             if not apply:
@@ -1192,19 +1269,22 @@ def list_reopenable(repo: str, base: str) -> int:
         try:
             pr = _refresh_pr(repo, number)
             sha = (pr.get("head") or {}).get("sha") or ""
-            marker = f"<!-- {CLOSED_MARKER}:head={sha} -->"
-            ours = any(
-                marker in str(c.get("body") or "")
-                and _permission(repo, str((c.get("user") or {}).get("login") or "")) in HOLD_PERMISSIONS
+            marker = re.compile(rf"<!-- {CLOSED_MARKER}:head={re.escape(sha)}:d=(\d+) -->")
+            judged = [
+                int(m[1])
                 for c in list_comments(repo, number)
-            )
-            if not ours or pr.get("state") != "closed" or pr.get("merged_at"):
+                if (m := marker.search(str(c.get("body") or "")))
+                and _permission(repo, str((c.get("user") or {}).get("login") or "")) in HOLD_PERMISSIONS
+            ]
+            if not judged or pr.get("state") != "closed" or pr.get("merged_at"):
                 continue
             files = _cached_pr_files(repo, number, sha)
             if strict_new_code_reason(files) is not None:
                 continue
             paths = [str(f["filename"]) for f in files if check_frontier.prs_api.is_entry(str(f["filename"]))]
-            documents = {p: _cached_read_code_document(repo, p, sha) for p in paths}
+            documents = {p: copy.deepcopy(_cached_read_code_document(repo, p, sha)) for p in paths}
+            for doc in documents.values():  # at the distance it was closed at: its claim may have been refuted
+                doc["distance"]["d"] = min(judged + [doc["distance"]["d"]])
             if frontier_reason(board, documents, []) is None:
                 print(f"REOPENABLE #{number} no entry of {base} holds " + ", ".join(sorted(documents)))
         except Exception as exc:
