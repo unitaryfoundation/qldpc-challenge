@@ -91,6 +91,11 @@ def test_open_points_match_brute_force():
         assert got == want
 
 
+def test_open_points_stop_at_the_size_cap():
+    assert ro.open_points(row(690, 1, 41, w=8), [], 1000)[41]["n_max"] == 700
+    assert ro.open_points(row(690, 1, 41, w=8), [], 1000)[40]["n_max"] == 1000
+
+
 def test_candidate_files(tmp_path):
     code = {
         "n": 4,

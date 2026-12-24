@@ -46,6 +46,7 @@ sys.path.insert(0, os.path.join(ROOT, "research", "kit"))
 import board_index  # noqa: E402
 import bounds  # noqa: E402
 import frontier  # noqa: E402
+import qldpc_verify as qv  # noqa: E402
 
 STAGING = os.path.join(ROOT, "research", "candidates")
 SIDE_FILES = (".verdict.json", ".preflight.json", ".recipe.json")
@@ -101,8 +102,9 @@ def open_points(row, board, n_max):
 
     ``{d: {"count", "k_min", "n_max"}}``: at the row's n, every k from ``k_min``
     to the row's k is open; at the row's k, every n from the row's n to
-    ``n_max``. ``count`` is over all (n, k) with n up to the cap. Distances
-    with nothing open are left out.
+    ``n_max``. ``count`` is over all (n, k) with n up to the cap and only sizes
+    the board accepts (``qldpc_verify.admissible``). Distances with nothing
+    open are left out.
     """
     rivals = [b for b in board if b["w"] <= row["w"] and b["n"] <= max(n_max, row["n"]) and frontier.in_cell(row, b)]
     rivals.sort(key=lambda b: b["d"])
@@ -115,6 +117,8 @@ def open_points(row, board, n_max):
             best[n] = max(best.get(n, 0), b["k"])
         covered, count, k_min, last_n = 0, 0, None, None
         for n in range(row["n"], max(n_max, row["n"]) + 1):
+            if not qv.admissible(n, row["w"], d):
+                break
             covered = max(covered, best.get(n, 0))
             if covered >= row["k"]:
                 break
