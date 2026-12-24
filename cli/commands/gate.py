@@ -704,6 +704,7 @@ def cmd_preflight(args):
             "python",
             "verify/check_frontier.py",
             "--enforce",
+            "--fetch",
             "--root",
             common._ROOT,
             "--base",

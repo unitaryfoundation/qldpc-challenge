@@ -232,6 +232,49 @@ def test_enforce_fails_a_tie_and_a_dominated_code(repo, capsys):
     assert "::error::codes/4-1-2-b.json" in out
 
 
+def test_a_branch_that_is_behind_is_judged_on_the_boards_current_state(repo, tmp_path, capsys):
+    root = tmp_path / "r"
+    git = lambda *args: subprocess.run(  # noqa: E731
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, check=True, capture_output=True
+    )
+
+    def on_main(slug, doc):
+        git("checkout", "-q", "main")
+        path = root / "codes" / f"{slug}.json"
+        path.unlink() if doc is None else path.write_text(json.dumps(doc), encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", "x")
+        git("checkout", "-q", "pr")
+
+    assert repo({"4-1-3": _doc(B, d=3)}, "--enforce") == 0
+    on_main("4-1-3-b", _doc(A, d=3))
+    assert repo({"4-1-3": _doc(B, d=3, extra=1)}, "--enforce") == 1  # taken on main since; not in the branch
+    assert "already held by [[4,1,3]] w=4 4-1-3-b.json" in capsys.readouterr().out
+    on_main("4-1-3-b", None)
+    assert repo({"4-1-3": _doc(B, d=3, extra=2)}, "--enforce") == 0  # and free again
+
+
+def test_a_local_run_fetches_the_base_and_answers_without_a_network(repo, tmp_path, capsys):
+    root, up = tmp_path / "r", tmp_path / "up"
+    run = lambda *args, cwd=root: subprocess.run(  # noqa: E731
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd, check=True, capture_output=True
+    )
+    run("clone", "-q", "-b", "main", str(root), str(up))
+    run("remote", "add", "upstream", str(up))
+    run("fetch", "-q", "upstream")
+    repo({"4-1-3": _doc(B, d=3)})
+    (up / "codes" / "4-1-3-b.json").write_text(json.dumps(_doc(A, d=3)), encoding="utf-8")
+    run("add", "-A", cwd=up)
+    run("commit", "-q", "-m", "x", cwd=up)
+    args = ["--root", str(root), "--base", "upstream/main", "--enforce"]
+    assert F.main(args) == 0  # as last fetched
+    assert F.main([*args, "--fetch"]) == 1
+    run("remote", "set-url", "upstream", str(tmp_path / "gone"))
+    capsys.readouterr()
+    assert F.main([*args, "--fetch"]) == 1
+    assert "could not fetch upstream/main" in capsys.readouterr().out
+
+
 def test_a_new_point_passes(repo, capsys):
     assert repo({"4-1-3": _doc(B, d=3)}, "--enforce") == 0
     assert "holds a point of its own" in capsys.readouterr().out

@@ -16,10 +16,11 @@ import frontier
 import heuristic_distance as hd
 import numpy as np
 import peer_audit
-from build import LOCALITY_LABEL, WEIGHT_LABEL, cells
 from check_authorship import HANDLE
 from check_codes_format import canonical as canonical_code_json
 from qldpc_verify import verify
+
+from build import LOCALITY_LABEL, WEIGHT_LABEL, cells
 
 from . import assemble, common, gate
 
@@ -1066,7 +1067,8 @@ def _frontier_check(doc, report, args, res):
     (issue #5700). The rule is ``research/kit/frontier.py``'s, shared with
     ``research/kit/promote.py``; the board is the one the site sees, the same
     rows the peer audit and the body's frontier section read. A tie on all of
-    (n, k, d, w) is refused as a dominated code is (issue #13536). There is no
+    (n, k, d, w) is refused as a dominated code is (issue #13536), and so is a
+    code that smaller entries match side by side. There is no
     opt-in: filing either as a non-frontier record is a maintainer's decision
     made outside this path. Two cases are not refused: the same code written
     over its own entry, which adds nothing to the board, and a code whose
@@ -1082,18 +1084,21 @@ def _frontier_check(doc, report, args, res):
     doms = frontier.dominators(entry, board)
     ties_list = frontier.ties(entry, board)
     args._ties = list(ties_list)
+    pieces = () if doms or ties_list else frontier.side_by_side(entry, board, common._ROOT)
+    args._pieces = pieces
     res["novelty"] = {
         "board_advancing": not doms,
         "dominated_by": list(doms),
         "ties": list(ties_list),
+        "side_by_side": [p["slug"] for p in pieces],
     }
-    problems = frontier.blockers(doms, not doms, ties_list)
+    problems = frontier.blockers(doms, not doms, ties_list, pieces)
     if not problems:
         return 0
     if _revises_own_entry(args, res):
         res["novelty"]["revises_own_entry"] = True
         return 0
-    if not args.no_circuit and frontier.circuit_exemption(entry, board, entry["d"])[0]:
+    if not args.no_circuit and frontier.circuit_exemption(entry, board, entry["d"], pieces=pieces)[0]:
         args._frontier_problems = problems
         return 0
     return _refuse_frontier(problems, args, res)
@@ -1117,7 +1122,7 @@ def _circuit_exemption_check(doc, args, res):
     if not problems:
         return 0
     exempt, reason = frontier.circuit_exemption(
-        res["entry"], common._load_board_entries(), frontier.effective_d_circ(doc)
+        res["entry"], common._load_board_entries(), frontier.effective_d_circ(doc), pieces=args._pieces
     )
     res["novelty"]["circuit_exemption"] = {"exempt": exempt, "reason": reason}
     if exempt:

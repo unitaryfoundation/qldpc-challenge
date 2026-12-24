@@ -280,10 +280,11 @@ def _batch_prescreen(row, claim, args, board):
     if claim["locality_class"] is None or claim["k"] < 1 or not board:
         return False
     doms, held = frontier.dominators(claim, board), frontier.ties(claim, board)
-    problems = frontier.blockers(doms, not doms, held)
+    pieces = () if doms or held else frontier.side_by_side(claim, board, common._ROOT)
+    problems = frontier.blockers(doms, not doms, held, pieces)
     if not problems:
         return False
-    if args.circuit and frontier.circuit_exemption(claim, board, d)[0]:
+    if args.circuit and frontier.circuit_exemption(claim, board, d, pieces=pieces)[0]:
         return False  # submit decides it once the circuits exist
     hint = "a dominated code, or one at an occupied point, is refused; there is no opt-in"
     row.update(
@@ -298,6 +299,7 @@ def _batch_prescreen(row, claim, args, board):
             "board_advancing": not doms,
             "dominated_by": list(doms),
             "ties": list(held),
+            "side_by_side": [p["slug"] for p in pieces],
             "decided_at": "declared distance",
         },
     )

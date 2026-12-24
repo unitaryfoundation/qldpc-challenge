@@ -74,6 +74,7 @@ def test_a_dominated_code_is_refused_before_anything_is_written(npz, capsys, tmp
         "board_advancing": False,
         "dominated_by": [DOM],
         "ties": ["[[12,4,2]] w=6 12-4-2-b.json"],
+        "side_by_side": [],
     }
     assert "submission refused; nothing written to the board" in err
     assert not os.path.exists(out)
@@ -117,6 +118,7 @@ def test_an_occupied_point_is_refused_too(npz, capsys, tmp_path, monkeypatch):
         "board_advancing": True,
         "dominated_by": [],
         "ties": ["[[12,4,2]] w=6 12-4-2-b.json"],
+        "side_by_side": [],
     }
     assert not os.path.exists(out)
 
@@ -126,7 +128,8 @@ def test_a_board_that_neither_dominates_nor_ties_lets_it_through(npz, capsys, tm
     out = str(tmp_path / "codes")
     rc = qldpc.main(["submit", npz, "--authors", "@me", "--json", "--out", out, *FAST])
     record, _ = _record(capsys)
-    assert rc == 0 and record["novelty"] == {"board_advancing": True, "dominated_by": [], "ties": []}
+    assert rc == 0
+    assert record["novelty"] == {"board_advancing": True, "dominated_by": [], "ties": [], "side_by_side": []}
     body = open(record["body_file"], encoding="utf-8").read()
     assert "Non-frontier result" not in body
 
@@ -165,3 +168,17 @@ def test_the_same_code_over_its_own_entry_is_a_revision_not_a_tie(monkeypatch):
     assert rc == 0 and res["novelty"]["revises_own_entry"]
     elsewhere = dict(revision, existing="/scratch/12-4-2-b.json")
     assert _check(monkeypatch, [dict(TWIN)], 2, no_circuit=True, revision=dict(elsewhere, same_code=False))[0] == 1
+
+
+def test_a_code_smaller_entries_match_side_by_side_is_refused(monkeypatch):
+    """Two of the board's [[6,4,2]], certified at 2, hold a [[12,8,2]]."""
+    piece = _row("6-4-2", 6, 4, 2, 6, "weight-6")
+    monkeypatch.setattr(qldpc, "_load_board_entries", lambda quiet=False: [piece])
+    doc = {"n": 12, "k": 8, "distance": {"d": 2}}
+    report = {"computed": {"max_check_weight": 6, "weight_class": "weight-6", "locality_class": "unrestricted"}}
+    args = argparse.Namespace(dry_run=False, no_circuit=True, out="/board/codes")
+    res = {}
+    assert submit._frontier_check(doc, report, args, res) == 1
+    assert "2 x 6-4-2.json, side by side" in res["error"]["message"]
+    assert res["novelty"]["side_by_side"] == ["6-4-2", "6-4-2"] and res["novelty"]["board_advancing"]
+    assert submit._frontier_check(dict(doc, k=9), report, args, {}) == 0

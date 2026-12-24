@@ -952,6 +952,7 @@ def test_a_dominated_code_is_blocked_with_its_dominators_named(tmp_path, monkeyp
         "dominated_by": [DOMINATOR],
         "advances_by": [],
         "ties": [],
+        "side_by_side": [],
         "circuit_exemption": {"exempt": False, "reason": "it ships no circuit tier"},
     }
     assert rep["slug"] is None  # refused before any file was named
@@ -985,6 +986,7 @@ def test_an_advancing_code_has_no_non_frontier_line(tmp_path, monkeypatch):
         "dominated_by": [],
         "advances_by": ["n"],
         "ties": [],
+        "side_by_side": [],
     }
     assert "Non-frontier result" not in rep["body_markdown"]
 

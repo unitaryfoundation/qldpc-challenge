@@ -64,6 +64,10 @@ CI passes --enforce. Without it every finding is a warning and the exit status i
 
 Usage:
   python verify/check_frontier.py --root PATH --base origin/main [--repo OWNER/NAME --pr-number N] [--enforce]
+  python verify/check_frontier.py --enforce --fetch --base upstream/main   # as the pre-push hook and preflight run it
+
+The branch is judged on the board as it is on the base: a file of codes/ or
+certs/ that the base changed since the branch left it is read from the base.
 """
 
 import argparse
@@ -151,16 +155,65 @@ def proved_distance(doc, cert):
     return sector["d"]["lower"] or 1
 
 
-def small_rows(root, skip, cands):
+def moved_on_base(root, base):
+    """Return {path: text} of the codes/ and certs/ files the base changed since this branch left it.
+
+    CI judges the branch merged with the base, and the board moves by the
+    minute, so a local run reads the base's version of these files. The text is
+    None for a file the base removed. In CI's merged checkout there is usually
+    nothing to list.
+    """
+    out = _git(root, "diff", "--name-status", "--no-renames", f"HEAD...{base}", "--", "codes", "certs")
+    pairs = [line.split("\t", 1) for line in out.splitlines() if line.strip()]
+    named = [path for status, path in pairs if status != "D"]
+    moved = {path: None for _status, path in pairs}
+    if named:
+        proc = subprocess.run(
+            ["git", "cat-file", "--batch"],
+            cwd=root,
+            input="".join(f"{base}:{path}\n" for path in named).encode(),
+            capture_output=True,
+            check=True,
+        )
+        data, at = proc.stdout, 0
+        for path in named:
+            end = data.index(b"\n", at)
+            size = int(data[at:end].split()[-1])
+            moved[path] = data[end + 1 : end + 1 + size].decode()
+            at = end + size + 2
+    return moved
+
+
+def _names(root, moved):
+    """Return the names of the board's entry files once the base's changes are in."""
+    names = {n for n in os.listdir(os.path.join(root, "codes")) if n.endswith(".json")}
+    for path, text in moved.items():
+        if prs_api.is_entry(path):
+            (names.discard if text is None else names.add)(os.path.basename(path))
+    return sorted(names)
+
+
+def _read(root, path, moved):
+    """Return the JSON at `path`, the base's version when the base changed it, or None when it is absent."""
+    if path in moved:
+        return None if moved[path] is None else json.loads(moved[path])
+    if not os.path.exists(os.path.join(root, path)):
+        return None
+    with open(os.path.join(root, path), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def small_rows(root, skip, cands, moved=None, cache=None):
     """Return the rows of root/codes smaller than some candidate, each with `proved`, its proved distance.
 
     `skip` holds the paths the PR touches. An entry whose certificate the PR
     touches keeps its row and proves nothing: only the base's proofs count.
     The slug gives n and the claimed d (pr-checks binds the two), so most of
-    the board is passed over without being read.
+    the board is passed over without being read. `cache`, a dict the caller
+    keeps, holds the rows already read, for a run that judges many codes.
     """
-    rows = []
-    for name in sorted(os.listdir(os.path.join(root, "codes"))):
+    rows, moved, cache = [], moved or {}, {} if cache is None else cache
+    for name in _names(root, moved):
         path = f"codes/{name}"
         m = _SLUG.match(path)
         if m is None or path in skip:
@@ -169,14 +222,11 @@ def small_rows(root, skip, cands):
         if not any(n < c["n"] and d >= c["d"] for c in cands):
             continue
         try:
-            with open(os.path.join(root, path), encoding="utf-8") as f:
-                doc = json.load(f)
-            row, cert = row_of(doc, name[:-5]), None
-            cert_path = f"certs/{name}"
-            if cert_path not in skip and os.path.exists(os.path.join(root, cert_path)):
-                with open(os.path.join(root, cert_path), encoding="utf-8") as f:
-                    cert = json.load(f)
-            rows.append({**row, "proved": proved_distance(doc, cert)})
+            if path not in cache:
+                doc = _read(root, path, moved)
+                cert = None if f"certs/{name}" in skip else _read(root, f"certs/{name}", moved)
+                cache[path] = {**row_of(doc, name[:-5]), "proved": proved_distance(doc, cert)}
+            rows.append(cache[path])
         except Exception as e:  # verify_all and check_certs report the file's own defects
             print(f"note: {path} is not comparable ({type(e).__name__}: {e})")
     return rows
@@ -287,20 +337,18 @@ def split_new_and_revised(new, old):
     return sorted(set(new) - revisions), sorted(revisions), sorted(set(old) - used)
 
 
-def board_rows(root, skip, cands):
+def board_rows(root, skip, cands, moved=None):
     """Return the rows of root/codes that could hold or out-circuit one of `cands`, leaving out `skip`.
 
     An entry worse than every candidate on n or k can do neither, and most of
     the board is, so the weight and the layout are measured for the rest only.
     """
-    rows = []
-    codes = os.path.join(root, "codes")
-    for name in sorted(os.listdir(codes)):
-        if not name.endswith(".json") or f"codes/{name}" in skip:
+    rows, moved = [], moved or {}
+    for name in _names(root, moved):
+        if f"codes/{name}" in skip:
             continue
         try:
-            with open(os.path.join(codes, name), encoding="utf-8") as f:
-                doc = json.load(f)
+            doc = _read(root, f"codes/{name}", moved)
             n, k, _d, code_type = axes(doc)
             if any(n <= c["n"] and k >= c["k"] and code_type == c["code_type"] for c in cands):
                 rows.append(row_of(doc, name[:-5]))
@@ -422,7 +470,8 @@ def check(root, base, repo=None, pr_number=None):
         return [row_of(docs[p], os.path.basename(p)[:-5]) for p in paths]
 
     cands = rows(new, added)
-    board = board_rows(root, set(touched), cands) + rows(new, revised) + rows(old, replaced)
+    moved = moved_on_base(root, base)
+    board = board_rows(root, set(touched), cands, moved) + rows(new, revised) + rows(old, replaced)
     found, messages = judge(cands, board), []
     for cand, holders, advances in found:
         ties = [h for h in holders if is_tie(h, cand)]
@@ -439,7 +488,7 @@ def check(root, base, repo=None, pr_number=None):
         _git(root, "diff", "--name-only", "--no-renames", f"{base}...HEAD", "--", "certs").split()
     )
     apart = [c for c in cands if c["slug"] not in held]
-    smaller = small_rows(root, skip, apart) if apart else []
+    smaller = small_rows(root, skip, apart, moved) if apart else []
     for cand in apart:
         pieces = side_by_side(cand, smaller)
         if pieces is None:
@@ -483,16 +532,37 @@ def check(root, base, repo=None, pr_number=None):
     return messages
 
 
+def fetch_base(root, base):
+    """Bring a <remote>/<branch> base up to date, so that a local run reads the board CI will read.
+
+    A fetch that fails leaves the last fetched base, with a warning: a local
+    run without a network still answers.
+    """
+    remote, _, branch = base.partition("/")
+    if not branch or remote not in _git(root, "remote").split():
+        return
+    cmd = ["git", "fetch", "--quiet", "--no-tags", remote, f"+refs/heads/{branch}:refs/remotes/{remote}/{branch}"]
+    try:
+        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+        subprocess.run(cmd, cwd=root, check=True, capture_output=True, text=True, timeout=60, env=env)
+    except (subprocess.SubprocessError, OSError) as e:
+        detail = str(getattr(e, "stderr", None) or e).strip()
+        print(f"::warning::could not fetch {base} ({detail}); the board is read as last fetched")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", default=os.path.dirname(_HERE), help="the submitted checkout (default: this repository)")
     ap.add_argument("--base", default="origin/main")
     ap.add_argument("--repo", default=None, help="OWNER/NAME; with --pr-number, also read the open PRs and the label")
     ap.add_argument("--pr-number", type=int, default=None)
+    ap.add_argument("--fetch", action="store_true", help="fetch the base first, for a local run")
     ap.add_argument("--enforce", action="store_true", help="fail on a finding instead of warning")
     args = ap.parse_args(argv)
     kind = "error" if args.enforce else "warning"
     try:
+        if args.fetch:
+            fetch_base(args.root, args.base)
         messages = check(args.root, args.base, args.repo, args.pr_number)
     except (subprocess.CalledProcessError, OSError, ValueError) as e:
         detail = str(getattr(e, "stderr", None) or e).strip()

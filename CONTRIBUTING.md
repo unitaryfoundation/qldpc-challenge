@@ -695,8 +695,8 @@ codes. Goal: find a CSS qLDPC code that advances a frontier, and submit it.
    tests, and prose checks in order and exits non-zero on the first
    failure.
 
-   Enable the repository's local git hooks so the codes-format, prose, and
-   validator-integrity checks run before each commit:
+   Enable the repository's local git hooks, so the codes-format, prose,
+   validator-integrity and frontier checks run before you commit or push:
        git config core.hooksPath .githooks
    The hooks live in .githooks/ and are version-controlled; without this
    setting they never run.
@@ -877,7 +877,11 @@ circuits to that entry. A dry run reports what the real run would refuse.
 
 CI also refuses a new code that smaller entries of its cell match when placed side by
 side, counted at their certified distances (`TRACKS.md`, "Codes side by side"). `./qldpc
-preflight` runs the same check, so look before you open the pull request.
+submit`, `submit-batch` and `promote.py` refuse it as they refuse a dominated code, and
+`research/does_it_advance.py` reports it from the parameters alone. The pre-push hook and
+`./qldpc preflight` run CI's own check on the board as it is on `main` at that moment, so a
+clone that is behind still gets CI's answer. Only the open pull requests are left to CI: an
+earlier one at the same point can still hold yours.
 
 A board-advancing code whose only strict gain over an entry is d (same n, k and w)
 calls for caution, not rejection: both distances are upper bounds, so re-measure the

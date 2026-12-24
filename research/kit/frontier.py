@@ -39,6 +39,7 @@ _VERIFY = os.path.join(_ROOT, "verify")
 if _VERIFY not in sys.path:
     sys.path.insert(0, _VERIFY)
 
+import check_frontier  # noqa: E402
 from validate_candidate import _LOCAL_ORDER, _WEIGHT_ORDER  # noqa: E402
 
 RULE = "AGENTS.md, The motto"
@@ -175,13 +176,34 @@ def dominators(candidate, board):
     return novelty(candidate, board)["dominated_by"]
 
 
-def blockers(dominated_by, board_advancing, ties=()):
+_SMALL = {}  # root -> the rows of smaller entries already read, for a batch
+
+
+def side_by_side(candidate, board, root=None):
+    """Return the smaller entries that placed side by side match the candidate, as rows, or ().
+
+    CI's own rule and code (``verify/check_frontier.py``; TRACKS.md, "Codes
+    side by side"): only entries of the candidate's cell count, each at the
+    distance a certificate proves. ``board`` is the rows the ties and the
+    dominators are read from, so one board answers all three; the certificates
+    and the measured classes come from the files under ``root``.
+    """
+    names = {b.get("slug") for b in board}
+    if not names or any(candidate.get(key) is None for key in ("n", "k", "d", "w", "weight_class", "locality_class")):
+        return ()
+    root = root or _ROOT
+    rows = check_frontier.small_rows(root, set(), [candidate], cache=_SMALL.setdefault(root, {}))
+    return tuple(check_frontier.side_by_side(candidate, [r for r in rows if r["slug"] in names]) or ())
+
+
+def blockers(dominated_by, board_advancing, ties=(), pieces=()):
     """Return why the candidate may not be packaged as a frontier submission.
 
     An empty list means it may. ``dominated_by`` and ``board_advancing`` are
     the gate's (``gates.novelty``) or :func:`dominators`'s reading, and
-    ``ties`` is :func:`ties`'s. A dominated code is always refused, so is a
-    code at an occupied point, and so is a verdict that never answered the
+    ``ties`` is :func:`ties`'s and ``pieces`` is :func:`side_by_side`'s. A
+    dominated code is always refused, so is a code at an occupied point, so is
+    one that smaller entries match side by side, and so is a verdict that never answered the
     frontier question (no label at all).
     """
     doms, held = list(dominated_by or []), list(ties or [])
@@ -192,6 +214,12 @@ def blockers(dominated_by, board_advancing, ties=()):
             "verify/validate_candidate.py against the current board"
         ]
     if board_advancing is True and not doms:
+        if not held and pieces:
+            return [
+                f"not board-advancing: it does no better than smaller entries of its track cell: "
+                f"{check_frontier.describe_sum(pieces)}, with that distance proved (TRACKS.md, Codes side by side); "
+                f"packaging refuses it and there is no opt-in"
+            ]
         if not held:
             return []
         return [
@@ -226,7 +254,7 @@ def _entry_d_circ(entry, codes_dir):
         return None
 
 
-def circuit_exemption(candidate, board, d_circ, codes_dir=None):
+def circuit_exemption(candidate, board, d_circ, codes_dir=None, pieces=()):
     """Return ``(exempt, reason)``: whether a tied or dominated code advances the circuit frontier.
 
     The circuit tier ranks on (n, k, d_circ, w) (``site/site_rules.py``,
@@ -242,11 +270,15 @@ def circuit_exemption(candidate, board, d_circ, codes_dir=None):
 
     ``d_circ`` is the candidate's effective circuit distance (None without
     circuits); passing its code distance asks whether an exemption is possible
-    at all, since d_circ never exceeds d.
+    at all, since d_circ never exceeds d. ``pieces`` are the entries that hold
+    it side by side, if any; they have to ship circuits as a blocking entry does.
     """
     codes_dir = codes_dir or os.path.join(_ROOT, "codes")
     if d_circ is None:
         return False, "it ships no circuit tier"
+    for p in pieces:
+        if _entry_d_circ(p, codes_dir) is None:
+            return False, f"{describe(p)} ships no circuit tier; contribute circuits to that entry instead"
     n, k, d, w = (candidate[key] for key in ("n", "k", "d", "w"))
     better = [
         b
