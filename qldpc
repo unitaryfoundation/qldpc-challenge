@@ -9,4 +9,12 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # take $PPID here and export it; QLDPC_RUN_ID still pins claims and staging
 # together for a harness that wants one id for everything.
 export QLDPC_SESSION="${QLDPC_SESSION:-${HOSTNAME:-host}-${PPID:-$$}}"
+# The research extra holds sisyphus-qec, the search CI refutes distances with;
+# `submit` runs it before filing. One of the extra's packages is compiled at
+# install time on most machines, so if the install fails, say so and run
+# without it: the other subcommands do not need it.
+if uv run --quiet --extra research true; then
+  exec uv run --quiet --extra research python "$here/cli/qldpc.py" "$@"
+fi
+echo "qldpc: the research extra could not be installed (see above); running without it, so the Sisyphus search is unavailable" >&2
 exec uv run --quiet python "$here/cli/qldpc.py" "$@"
