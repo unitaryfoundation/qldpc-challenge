@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[830,166,39]]",
+ "name": "[[830,166,23]]",
  "code_type": "CSS",
  "n": 830,
  "k": 166,
@@ -675,20 +675,18 @@
   ]
  },
  "distance": {
-  "d": 39,
+  "d": 23,
   "X": {
-   "value": 77,
+   "value": 23,
    "confidence": "upper_bound",
-   "witness": [8, 9, 17, 20, 50, 52, 56, 64, 74, 87, 92, 93, 102, 103, 116, 150, 152, 169, 184, 191, 194, 214, 219, 228, 255, 257, 281, 287, 293, 294, 327, 331, 332, 338, 340, 346, 384, 401, 406, 410, 427, 442, 444, 448, 468, 475, 482, 486, 488, 489, 498, 502, 523, 524, 550, 551, 567, 590, 593, 601, 608, 632, 634, 635, 656, 669, 670, 678, 684, 691, 706, 721, 796, 802, 812, 815, 825],
+   "witness": [33, 96, 193, 199, 215, 246, 308, 320, 365, 380, 420, 451, 547, 553, 563, 565, 586, 604, 616, 717, 756, 805, 817],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 5,
-    "survived_samples": 10000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-24",
+    "found_at_samples": 495890,
+    "tool": "sisyphus-qec 0.2.1"
    }
   },
   "Z": {
@@ -712,11 +710,12 @@
    "@enk100",
    "Eliya Nachmani"
   ],
-  "construction": "Binary CSS code [[830,166,65]] (w=8, max row 8, max col 4, 332 X-checks, 332 Z-checks, R=0.2000, FoM=845.000), constructed via coupled-qc-css.",
+  "construction": "Binary CSS code [[830,166,23]] (w=8, max row 8, max col 4, 332 X-checks, 332 Z-checks, R=0.2000, FoM=105.800), constructed via coupled-qc-css.",
   "origin": "submission",
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Distance corrected from 39 to 23 on 2026-12-24 by @MathysRennela, after a lighter logical was found with Sisyphus."
  },
  "family": "other"
 }
