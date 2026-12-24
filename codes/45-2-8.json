@@ -1,0 +1,215 @@
+{
+ "schema_version": "0.4",
+ "name": "[[45,2,8]]",
+ "code_type": "stabilizer",
+ "n": 45,
+ "k": 2,
+ "checks": {
+  "S": [
+   {
+    "X": [10, 27, 37],
+    "Z": [6, 14, 27, 37]
+   },
+   {
+    "X": [11, 28, 38],
+    "Z": [7, 15, 28, 38]
+   },
+   {
+    "X": [12, 29, 39],
+    "Z": [8, 16, 29, 39]
+   },
+   {
+    "X": [13, 30, 40],
+    "Z": [9, 17, 30, 40]
+   },
+   {
+    "X": [14, 31, 41],
+    "Z": [10, 31, 41]
+   },
+   {
+    "X": [15, 32, 42],
+    "Z": [11, 18, 32, 42]
+   },
+   {
+    "X": [16, 33, 43],
+    "Z": [12, 19, 33, 43]
+   },
+   {
+    "X": [17, 34, 44],
+    "Z": [13, 20, 34, 44]
+   },
+   {
+    "X": [0, 18, 36],
+    "Z": [0, 15, 22, 36]
+   },
+   {
+    "X": [1, 19, 37],
+    "Z": [1, 16, 23, 37]
+   },
+   {
+    "X": [2, 20, 38],
+    "Z": [2, 17, 24, 38]
+   },
+   {
+    "X": [3, 21, 39],
+    "Z": [3, 25, 39]
+   },
+   {
+    "X": [4, 22, 40],
+    "Z": [4, 18, 26, 40]
+   },
+   {
+    "X": [5, 23, 41],
+    "Z": [5, 19, 41]
+   },
+   {
+    "X": [6, 24, 42],
+    "Z": [6, 20, 27, 42]
+   },
+   {
+    "X": [7, 25, 43],
+    "Z": [7, 21, 28, 43]
+   },
+   {
+    "X": [8, 26, 44],
+    "Z": [8, 22, 29, 44]
+   },
+   {
+    "X": [0, 10, 27],
+    "Z": [0, 10, 24, 31]
+   },
+   {
+    "X": [1, 11, 28],
+    "Z": [1, 11, 25, 32]
+   },
+   {
+    "X": [2, 12, 29],
+    "Z": [2, 12, 26, 33]
+   },
+   {
+    "X": [3, 13, 30],
+    "Z": [3, 13, 34]
+   },
+   {
+    "X": [4, 14, 31],
+    "Z": [4, 14, 27, 35]
+   },
+   {
+    "X": [5, 15, 32],
+    "Z": [5, 15, 28, 36]
+   },
+   {
+    "X": [6, 16, 33],
+    "Z": [6, 16, 29, 37]
+   },
+   {
+    "X": [7, 17, 34],
+    "Z": [7, 17, 30, 38]
+   },
+   {
+    "X": [9, 18, 36],
+    "Z": [9, 18, 32, 40]
+   },
+   {
+    "X": [10, 19, 37],
+    "Z": [10, 19, 33, 41]
+   },
+   {
+    "X": [11, 20, 38],
+    "Z": [11, 20, 34, 42]
+   },
+   {
+    "X": [12, 21, 39],
+    "Z": [12, 21, 35, 43]
+   },
+   {
+    "X": [13, 22, 40],
+    "Z": [13, 22, 36, 44]
+   },
+   {
+    "X": [14, 23, 41],
+    "Z": [14, 23, 37]
+   },
+   {
+    "X": [15, 24, 42],
+    "Z": [0, 15, 24, 38]
+   },
+   {
+    "X": [16, 25, 43],
+    "Z": [1, 16, 25, 39]
+   },
+   {
+    "X": [17, 26, 44],
+    "Z": [2, 17, 26, 40]
+   },
+   {
+    "X": [0, 18, 27],
+    "Z": [4, 18, 27, 42]
+   },
+   {
+    "X": [1, 19, 28],
+    "Z": [5, 19, 28, 43]
+   },
+   {
+    "X": [2, 20, 29],
+    "Z": [6, 20, 29, 44]
+   },
+   {
+    "X": [3, 21, 30],
+    "Z": [7, 21, 30]
+   },
+   {
+    "X": [4, 22, 31],
+    "Z": [0, 8, 22, 31]
+   },
+   {
+    "X": [5, 23, 32],
+    "Z": [1, 9, 23, 32]
+   },
+   {
+    "X": [6, 24, 33],
+    "Z": [2, 10, 24, 33]
+   },
+   {
+    "X": [7, 25, 34],
+    "Z": [3, 11, 25, 34]
+   },
+   {
+    "X": [8, 26, 35],
+    "Z": [4, 12, 26, 35]
+   }
+  ]
+ },
+ "distance": {
+  "d": 8,
+  "P": {
+   "value": 8,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [2, 6, 9, 23, 26, 29, 37, 40],
+    "Z": [2, 6, 26, 29]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@DennisWayo"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@DennisWayo"
+  ],
+  "construction": "Three-qubit shortening of a one-block cyclic stabilizer code. Parent [[48,2,8]] (`codes/48-2-8.json`) on G = Z_48 (one qubit per group element, qubit i is x^i): generator X^a Z^b (Y where a and b overlap, up to phase) and all 48 of its translates, a = x^11 + x^30 + x^40, b = x^7 + x^15 + x^30 + x^40 in F_2[G]. Three times in a row, delete one qubit and keep only the generators that act on it as stated, restricted to the remaining qubits (renumbered in order). Step 1: parent qubit 0, keep identity or Z (45 generators), giving the exact [[47,2,8]] (`codes/47-2-8.json`) code. Step 2: parent qubit 19, keep identity or Z (44 generators), giving the exact [[46,2,8]] code. Step 3: parent qubit 29, keep identity or Z (43 generators). In each step any two kept generators act on the deleted qubit trivially or as the same Pauli, so their restrictions still commute. k = n - rank = 2; max check weight 5",
+  "origin": "submission",
+  "date": "2026-12-24",
+  "model": "Claude Fable 5.2",
+  "harness": "Claude Code agent harness"
+ },
+ "family": "other"
+}
