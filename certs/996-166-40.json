@@ -1,0 +1,46 @@
+{
+  "d": 40,
+  "d_exact": false,
+  "d_lower": 3,
+  "name": "[[996,166,40]] weight-8 pair-partition-cpm CSS code, P = 83",
+  "sides": {
+    "X": {
+      "exact": false,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 3,
+      "status": "UNSAT",
+      "value": 40
+    },
+    "Z": {
+      "exact": false,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 3,
+      "status": "UNSAT",
+      "value": 40
+    }
+  },
+  "solver": "linear algebra (exact weight-1 and weight-2 column collision check)",
+  "verification": {
+    "checks_sha256": "ee503d2809f16286340f217bb7df8d87864c089d531d35edeefab3e582b5bf3c",
+    "level": "solver",
+    "note": "Proved d_X >= 3 and d_Z >= 3 by exact linear algebra: all columns of H_X and H_Z are nonzero and pairwise distinct."
+  }
+}
