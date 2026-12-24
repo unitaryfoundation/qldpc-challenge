@@ -81,6 +81,12 @@ nothing; **audit** re-prices or triages what already exists.
 | `gate_backfill.py` | canonical | compute and verify the `H` / `S` / `CX` transversal-gate claims of a CSS entry with an explicit symplectic logical basis, preserving existing claims and credit (issue #11082) |
 | `ler_priority.py` | audit | the logical-error-rate backfill queue: circuit-bearing entries without `circuit.ler`, shallowest schedule first by TICK layers per round, with the `verify/ler_measure.py` command per entry (issue #6834) |
 | `circuit_seed.py` | rebuild | the circuit-tier seed artifact for a rotated-surface-code entry (RFC 0001 Phase A) |
+| `sga_codes.py` | canonical | symplectic group-algebra stabilizer codes of arXiv:2612.29199: random commuting base matrices over small groups, lifted and measured |
+| `sga_catalogue.py` | canonical | validates entries of that paper's companion catalogue independently and stages them as submissions |
+| `inplace_escape_2bga.py` | rebuild | the two-block group-algebra targets of arXiv:2612.29389 Table 1, from their groups and supports |
+| `inplace_escape_2bga_sweep.py` | canonical | bounded random-support sweep over the groups of `inplace_escape_2bga.py`, screened against the board |
+| `nadic_css.py` | rebuild | the three explicit n-adic CSS instances (Construction C) of arXiv:2612.24801 |
+| `nadic_sweep.py` | canonical | bounded sparse-signature sweep of the same n-adic construction, screened against the board |
 
 ## Easily confused
 

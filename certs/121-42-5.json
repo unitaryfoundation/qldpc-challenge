@@ -1,0 +1,29 @@
+{
+ "name": "[[121,42,5]] MidN transvection of 120-42-5",
+ "d": 5,
+ "sides": {
+  "P": {
+   "value": 5,
+   "secs": 0.5,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    20,
+    78,
+    86,
+    88,
+    99
+   ],
+   "lower_bound": 5,
+   "upper_bound": 5
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "7e9e2652df56aef2c30b8704fa572fb2c0de2d0deb91e88f449d36b155801dcb"
+ }
+}

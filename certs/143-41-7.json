@@ -1,0 +1,31 @@
+{
+ "name": "[[143,41,7]] E-PUNCTURE of 144-38-10",
+ "d": 7,
+ "sides": {
+  "P": {
+   "value": 7,
+   "secs": 0.9,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    11,
+    30,
+    43,
+    65,
+    82,
+    102,
+    136
+   ],
+   "lower_bound": 7,
+   "upper_bound": 7
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "3e78b2050a3d0a847f174de7272128c52074125e39a1be9d62ed7ec8a9905d73"
+ }
+}
