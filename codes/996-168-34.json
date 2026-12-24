@@ -1,6 +1,6 @@
 {
  "schema_version": "0.3",
- "name": "[[996,168,35]] non-pair-doubled tau-self-dual 5x12 pair-partition CPM CSS code, P = 83",
+ "name": "[[996,168,34]] non-pair-doubled tau-self-dual 5x12 pair-partition CPM CSS code, P = 83",
  "code_type": "CSS",
  "n": 996,
  "k": 168,
@@ -841,7 +841,7 @@
   ]
  },
  "distance": {
-  "d": 35,
+  "d": 34,
   "X": {
    "value": 35,
    "confidence": "upper_bound",
@@ -857,17 +857,16 @@
    }
   },
   "Z": {
-   "value": 35,
+   "value": 34,
    "confidence": "upper_bound",
-   "witness": [44, 114, 139, 144, 160, 202, 227, 234, 256, 288, 328, 339, 359, 372, 389, 391, 426, 467, 601, 621, 665, 695, 706, 716, 742, 767, 797, 841, 875, 928, 939, 957, 958, 961, 994],
+   "witness": [66, 86, 121, 138, 143, 179, 224, 234, 285, 287, 290, 295, 318, 336, 363, 386, 394, 442, 462, 470, 535, 545, 587, 617, 642, 664, 681, 722, 725, 844, 899, 910, 933, 983],
    "witness_provenance": {
     "found_by": [
-     "@daanish-ashraf"
+     "@MathysRennela"
     ],
-    "date": "2026-12-21",
-    "found_at_samples": 274170,
-    "survived_samples": 1776210,
-    "seeds": [20261221, 50971776]
+    "date": "2026-12-24",
+    "found_at_samples": 468830,
+    "tool": "sisyphus-qec 0.2.1"
    }
   }
  },
@@ -879,7 +878,8 @@
   "novelty": "unknown",
   "date": "2026-12-21",
   "model": "Gemini 4",
-  "construction": "Non-pair-doubled tau-self-dual 5x12 pair-partition CPM CSS code at prime lift P = 83 (Z_83), n = 12P = 996, k = 2P + 2 = 168, max check weight w = 8, d <= 35. Base binary incidence matrix M_X in {0,1}^(5x12) has block-column supports [[0,1,2,3,4,5,9,11], [0,1,2,3,5,6,8,9], [0,1,2,4,6,7,8,10], [0,4,5,6,7,9,10,11], [3,5,6,7,8,9,10,11]], column degrees [4,3,3,3,3,4,4,3,3,4,3,3], and GF(2) rank 4 (block rows 0 + 2 + 4 = 0 mod 2, dropping rank_2(H_X) = rank_2(H_Z) from 415 to 414 at x = 1 and raising k from 166 to 168 at prime P = 83). Under tau(c) = c ^ 1, M_Z[j, c^1] = M_X[j, c] and S_Z[j, c^1] = (-S_X[j, c]) mod 83, so pi(83*c + u) = 83*(c^1) + (-u mod 83) maps H_X rows bijectively onto H_Z rows (d_X = d_Z). Minimum 6-column permanent sum SV = 60, 7 forced block hexagons per side. Exponents ('-' = empty cell): S_X = [[26, 13, 13, 79, 4, 0, -, -, -, 51, -, 45], [2, 44, 19, 20, -, 29, 26, -, 19, 1, -, -], [8, 52, 32, -, 28, -, 61, 31, 53, -, 33, -], [33, -, -, -, 49, 42, 54, 51, -, 59, 4, 37], [-, -, -, 74, -, 16, 75, 11, 36, 74, 58, 39]], S_Z = [[70, 57, 4, 70, 0, 79, -, -, 32, -, 38, -], [39, 81, 63, 64, 54, -, -, 57, 82, 64, -, -], [31, 75, -, 51, -, 55, 52, 22, -, 30, -, 50], [-, 50, -, -, 41, 34, 32, 29, 24, -, 46, 79], [-, -, 9, -, 67, -, 72, 8, 9, 47, 44, 25]]."
+  "construction": "Non-pair-doubled tau-self-dual 5x12 pair-partition CPM CSS code at prime lift P = 83 (Z_83), n = 12P = 996, k = 2P + 2 = 168, max check weight w = 8, d <= 35. Base binary incidence matrix M_X in {0,1}^(5x12) has block-column supports [[0,1,2,3,4,5,9,11], [0,1,2,3,5,6,8,9], [0,1,2,4,6,7,8,10], [0,4,5,6,7,9,10,11], [3,5,6,7,8,9,10,11]], column degrees [4,3,3,3,3,4,4,3,3,4,3,3], and GF(2) rank 4 (block rows 0 + 2 + 4 = 0 mod 2, dropping rank_2(H_X) = rank_2(H_Z) from 415 to 414 at x = 1 and raising k from 166 to 168 at prime P = 83). Under tau(c) = c ^ 1, M_Z[j, c^1] = M_X[j, c] and S_Z[j, c^1] = (-S_X[j, c]) mod 83, so pi(83*c + u) = 83*(c^1) + (-u mod 83) maps H_X rows bijectively onto H_Z rows (d_X = d_Z). Minimum 6-column permanent sum SV = 60, 7 forced block hexagons per side. Exponents ('-' = empty cell): S_X = [[26, 13, 13, 79, 4, 0, -, -, -, 51, -, 45], [2, 44, 19, 20, -, 29, 26, -, 19, 1, -, -], [8, 52, 32, -, 28, -, 61, 31, 53, -, 33, -], [33, -, -, -, 49, 42, 54, 51, -, 59, 4, 37], [-, -, -, 74, -, 16, 75, 11, 36, 74, 58, 39]], S_Z = [[70, 57, 4, 70, 0, 79, -, -, 32, -, 38, -], [39, 81, 63, 64, 54, -, -, 57, 82, 64, -, -], [31, 75, -, 51, -, 55, 52, 22, -, 30, -, 50], [-, 50, -, -, 41, 34, 32, 29, 24, -, 46, 79], [-, -, 9, -, 67, -, 72, 8, 9, 47, 44, 25]].",
+  "notes": "Distance corrected from 35 to 34 on 2026-12-24 by @MathysRennela, after a lighter logical was found with Sisyphus."
  },
  "family": "pair-partition-cpm"
 }
