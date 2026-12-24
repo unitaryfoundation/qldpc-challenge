@@ -30,7 +30,7 @@
     "schema/cert.schema.json": "85025815a934540c96615e5cf07ff1fd7a3f24bda2b627995d3ccd5e53173391",
     "schema/code.schema.json": "b76b470519a93d0b9f6ed4884fd5234e9d3538bb4907b3655b38b08d263bfc23",
     "site/build.py": "f0e181c08c7182160ddc0747197d79a53c801bf99fc1433b5bed2428344aba02",
-    "site/site_assets.py": "679c0e49abf681cb0134d3df0280334f795eae80de3423c16e5c0cbdd2df61b5",
+    "site/site_assets.py": "2069176fd87aa3e21a527f17098502e5a25579557df8bcff7104218cf884ff2f",
     "site/site_board.py": "0804d4ae960c3ce8efe31a8c2de8665b21b014e30bc7c72ad7276d165fe1d27f",
     "site/site_charts.py": "8789391d130db4c0e1e2d22d78b21ae41c8ffb444c4aaaf09599e04f710ecc07",
     "site/site_detail.py": "d19ed7e4eb6c761d154cd89cf31580cc0577bbe8824342b1a08db41a6f1f4d8d",
