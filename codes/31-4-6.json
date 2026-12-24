@@ -1,0 +1,191 @@
+{
+ "schema_version": "0.4",
+ "name": "[[31,4,6]] ancilla transvection of 30-4-6",
+ "code_type": "stabilizer",
+ "n": 31,
+ "k": 4,
+ "checks": {
+  "S": [
+   {
+    "X": [0, 1, 15, 17, 18, 30],
+    "Z": [0]
+   },
+   {
+    "X": [1, 3, 6, 16, 19, 21],
+    "Z": []
+   },
+   {
+    "X": [2, 4, 7, 17, 20, 22],
+    "Z": []
+   },
+   {
+    "X": [3, 6, 9, 18, 22, 24],
+    "Z": []
+   },
+   {
+    "X": [4, 7, 10, 19, 23, 25],
+    "Z": []
+   },
+   {
+    "X": [5, 8, 11, 15, 20, 26],
+    "Z": []
+   },
+   {
+    "X": [5, 6, 9, 20, 21, 25],
+    "Z": []
+   },
+   {
+    "X": [7, 10, 12, 22, 26, 27],
+    "Z": []
+   },
+   {
+    "X": [8, 11, 13, 16, 23, 28],
+    "Z": []
+   },
+   {
+    "X": [5, 8, 9, 23, 24, 27],
+    "Z": []
+   },
+   {
+    "X": [11, 13, 14, 18, 26, 29],
+    "Z": []
+   },
+   {
+    "X": [2, 13, 14, 17, 21, 28],
+    "Z": []
+   },
+   {
+    "X": [2, 4, 14, 19, 24, 29],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [0, 5, 10, 15, 25, 27]
+   },
+   {
+    "X": [],
+    "Z": [1, 8, 12, 15, 16, 27]
+   },
+   {
+    "X": [],
+    "Z": [0, 2, 13, 17, 28, 29]
+   },
+   {
+    "X": [3, 30],
+    "Z": [3, 11, 15, 16, 18]
+   },
+   {
+    "X": [],
+    "Z": [1, 4, 14, 17, 19, 29]
+   },
+   {
+    "X": [],
+    "Z": [2, 5, 6, 20, 21, 24]
+   },
+   {
+    "X": [],
+    "Z": [1, 6, 13, 16, 18, 21]
+   },
+   {
+    "X": [],
+    "Z": [4, 8, 9, 20, 23, 24]
+   },
+   {
+    "X": [],
+    "Z": [4, 6, 10, 19, 22, 25]
+   },
+   {
+    "X": [],
+    "Z": [5, 7, 11, 20, 23, 26]
+   },
+   {
+    "X": [],
+    "Z": [7, 9, 12, 22, 25, 27]
+   },
+   {
+    "X": [],
+    "Z": [8, 10, 13, 23, 26, 28]
+   },
+   {
+    "X": [],
+    "Z": [11, 12, 14, 26, 28, 29]
+   },
+   {
+    "X": [3, 30],
+    "Z": [0, 30]
+   }
+  ]
+ },
+ "distance": {
+  "d": 6,
+  "P": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [1, 7, 12, 13, 17, 26],
+    "Z": []
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@sjbevins"
+    ],
+    "date": "2026-12-24",
+    "survived_samples": 15000,
+    "tool": "turbo_code_swarm WSL2 gf2_fast + pauli_ris",
+    "found_at_samples": 15000
+   }
+  }
+ },
+ "family": "bivariate-bicycle",
+ "provenance": {
+  "authors": [
+   "@sjbevins"
+  ],
+  "origin": "submission",
+  "novelty": "unknown",
+  "model": "Gemini 4 Helium, Gemini 4 Neon, Qwen4-35B-A3B-GSQ-RCO-IQ2_S",
+  "harness": "Antigravity + LocalSwarm (RTX 5080)",
+  "date": "2026-12-24",
+  "construction": "Ancilla-assisted Pauli transvection (the construction of codes/769-98-18.json) applied to codes/30-4-6.json. Append ancilla qubit 30 with stabilizer Z_30; apply T(u)=u+<u,v>v with v=X_3 Z_0 X_30 to all parent checks and Z_30; retain transformed generators of Pauli weight at most 6, selecting a rank-27 independent basis in parent X, parent Z, ancilla order.",
+  "references": [
+   "https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/30-4-6.json"
+  ],
+  "notes": "Discovered by turbo_code_swarm on RTX 5080 + WSL2 gf2_fast; validated with validate_candidate(seed=11, refute=True)."
+ },
+ "locality": {
+  "coordinates": [
+   [0.0, 0.0],
+   [1.0, 0.0],
+   [2.0, 0.0],
+   [0.0, 1.0],
+   [1.0, 1.0],
+   [2.0, 1.0],
+   [0.0, 2.0],
+   [1.0, 2.0],
+   [2.0, 2.0],
+   [0.0, 3.0],
+   [1.0, 3.0],
+   [2.0, 3.0],
+   [0.0, 4.0],
+   [1.0, 4.0],
+   [2.0, 4.0],
+   [0.0, 0.0],
+   [1.0, 0.0],
+   [2.0, 0.0],
+   [0.0, 1.0],
+   [1.0, 1.0],
+   [2.0, 1.0],
+   [0.0, 2.0],
+   [1.0, 2.0],
+   [2.0, 2.0],
+   [0.0, 3.0],
+   [1.0, 3.0],
+   [2.0, 3.0],
+   [0.0, 4.0],
+   [1.0, 4.0],
+   [2.0, 4.0],
+   [-1, -1]
+  ],
+  "layers": 2
+ }
+}
