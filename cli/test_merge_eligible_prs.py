@@ -7,6 +7,7 @@ that comments are only ever posted in --merge mode.
 """
 
 import json
+import subprocess
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -74,6 +75,13 @@ def _no_workflow_runs(monkeypatch):
 @pytest.fixture(autouse=True)
 def _no_reviews(monkeypatch):
     monkeypatch.setattr(merge_eligible_prs, "list_reviews", lambda _repo, _number: [])
+
+
+@pytest.fixture(autouse=True)
+def _no_thread_and_no_board(monkeypatch):
+    """No comments, and a frontier rule that holds nothing: the tests of either set their own."""
+    monkeypatch.setattr(merge_eligible_prs, "list_comments", lambda _repo, _number: [])
+    monkeypatch.setattr(merge_eligible_prs, "frontier_reason", lambda _board, _new, _removed: None)
 
 
 def test_metadata_requires_model_and_declared_authors():
@@ -1403,3 +1411,180 @@ def test_safe_only_is_the_cli_default_and_no_safe_only_opts_out(monkeypatch):
     assert seen[-1]["safe_only"] is True
     assert merge_eligible_prs.main(["--dry-run", "--no-safe-only"]) == 0
     assert seen[-1]["safe_only"] is False
+
+
+# --- the board as it is at the merge, and holds (issue #16844) ---------------
+
+FRONTIER_REASON = merge_eligible_prs.frontier_reason
+
+
+def _entry(n, k, d, weight=4, **extra):
+    """Return a document at (n, k, d) whose heaviest check has the given weight. Only what the rule reads is real."""
+    return {
+        **_code_document(),
+        "code_type": "CSS",
+        "n": n,
+        "k": k,
+        "checks": {"X": [list(range(weight))], "Z": [list(range(weight))]},
+        "distance": {"d": d},
+        **extra,
+    }
+
+
+def _git(root, *args):
+    subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+
+
+@pytest.fixture
+def remote(tmp_path, monkeypatch):
+    """Return a way to publish entries to a base repository, and the Board that reads it."""
+    root, clone = tmp_path / "remote", tmp_path / "clone"
+    (root / "codes").mkdir(parents=True)
+    for path in (root, clone):
+        _git(tmp_path, "init", "-q", "-b", "main", str(path))
+    _git(root, "config", "user.email", "t@example.com")
+    _git(root, "config", "user.name", "t")
+    monkeypatch.setattr(merge_eligible_prs, "_ROOT", str(clone))
+    monkeypatch.setattr(merge_eligible_prs, "frontier_reason", FRONTIER_REASON)
+    board = merge_eligible_prs.Board("example/repo", "main")
+    board.url = str(root)
+
+    def publish(slug, doc):
+        (root / "codes" / f"{slug}.json").write_text(json.dumps(doc))
+        _git(root, "add", "-A")
+        _git(root, "commit", "-q", "-m", slug)
+
+    return publish, board
+
+
+def _open_pr(monkeypatch, documents, status="added", **file_extra):
+    """Give the PR under test these code records and green checks."""
+    files = [{"filename": path, "status": status, **file_extra} for path in documents]
+    monkeypatch.setattr(merge_eligible_prs, "list_pr_files", lambda _repo, _number: files)
+    monkeypatch.setattr(merge_eligible_prs, "_read_code_document", lambda _repo, path, _sha: documents[path])
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+
+
+def test_a_green_pr_is_blocked_once_the_board_dominates_it(monkeypatch, remote):
+    """PR 16751: green checks, no touched path moved, and [[20,6,3]] on the base."""
+    publish, board = remote
+    publish("28-6-2", _entry(28, 6, 2, 5))
+    _open_pr(monkeypatch, {"codes/22-6-3.json": _entry(22, 6, 3, 5)})
+    assert merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main", board=board).eligible
+
+    publish("20-6-3", _entry(20, 6, 3, 5))
+    result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main", board=board)
+    assert not result.eligible
+    assert result.reasons == [
+        "does not advance the board as it is now: codes/22-6-3.json is dominated by [[20,6,3]] w=5 20-6-3.json"
+    ]
+
+
+def test_a_tie_is_blocked_and_the_maintainers_label_lets_it_through(monkeypatch, remote):
+    publish, board = remote
+    publish("20-6-3", _entry(20, 6, 3))
+    _open_pr(monkeypatch, {"codes/20-6-3-b.json": _entry(20, 6, 3)})
+    result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main", board=board)
+    assert len(result.reasons) == 1 and "ties with [[20,6,3]]" in result.reasons[0]
+    labelled = {**_pr(), "labels": [{"name": "non-frontier-record"}]}
+    assert merge_eligible_prs.evaluate_pr("example/repo", labelled, "main", board=board).eligible
+
+
+def test_an_edit_of_an_entry_already_on_the_board_is_not_a_new_code(monkeypatch, remote):
+    """A layout or a lower claim on a dominated entry stays mergeable."""
+    publish, board = remote
+    publish("20-6-3", _entry(20, 6, 3))
+    publish("22-6-3", _entry(22, 6, 3))
+    _open_pr(monkeypatch, {"codes/22-6-3.json": _entry(22, 6, 2)}, status="modified")
+    assert merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main", board=board).eligible
+
+
+def test_a_distance_revision_that_renames_its_entry_is_not_a_new_code(monkeypatch, remote):
+    publish, board = remote
+    publish("20-6-3", _entry(20, 6, 3))
+    publish("22-6-3", _entry(22, 6, 3))
+    monkeypatch.setattr(merge_eligible_prs.check_frontier.prs_api, "identities", lambda _doc: ({"same"}, set()))
+    _open_pr(
+        monkeypatch,
+        {"codes/22-6-2.json": _entry(22, 6, 2)},
+        status="renamed",
+        previous_filename="codes/22-6-3.json",
+    )
+    assert merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main", board=board).eligible
+
+
+def test_an_entry_merged_by_this_run_counts_before_the_remote_shows_it(remote):
+    publish, board = remote
+    publish("28-6-2", _entry(28, 6, 2))
+    new = {"codes/22-6-3.json": _entry(22, 6, 3)}
+    assert merge_eligible_prs.frontier_reason(board, new, []) is None
+    board.note_merged({"codes/20-6-3.json": _entry(20, 6, 3)})
+    assert "20-6-3.json" in merge_eligible_prs.frontier_reason(board, new, [])
+
+
+def test_the_merge_loop_tells_the_board_what_it_merged(monkeypatch):
+    documents = {"codes/20-6-3.json": _entry(20, 6, 3)}
+    noted: list[Any] = []
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [_pr()])
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, _number: _pr())
+    monkeypatch.setattr(merge_eligible_prs, "merge_pr", lambda _repo, _number, _sha: None)
+    monkeypatch.setattr(merge_eligible_prs.Board, "note_merged", lambda _self, docs: noted.append(docs))
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "evaluate_pr",
+        lambda _repo, _pr, _base, **_kwargs: merge_eligible_prs.Evaluation(
+            17, "Add a code", "", "abc123", eligible=True, new_documents=documents
+        ),
+    )
+    assert merge_eligible_prs.main(["--merge"]) == 0
+    assert noted == [documents]
+
+
+def test_a_board_that_cannot_be_read_blocks_the_merge(monkeypatch, remote):
+    _publish, board = remote  # nothing published: the branch does not exist
+    _open_pr(monkeypatch, {"codes/22-6-3.json": _entry(22, 6, 3)})
+    result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main", board=board)
+    assert not result.eligible and "could not verify PR: git ls-remote failed" in result.reasons[0]
+
+
+HEAD = "0123456789abcdef0123456789abcdef01234567"
+
+
+def _comment(login, sha):
+    return {
+        "user": {"login": login},
+        "author_association": "CONTRIBUTOR",
+        "body": f"Held until then.\n<!-- sanity-check:head={sha} -->",
+    }
+
+
+@pytest.mark.parametrize(
+    "login, sha, held",
+    [
+        ("maintainer", HEAD, True),
+        ("maintainer", "f" * 40, False),  # an earlier head: the push lifted the hold
+        ("passer-by", HEAD, False),
+    ],
+)
+def test_a_hold_counts_on_the_current_head_from_an_account_with_write_access(monkeypatch, login, sha, held):
+    monkeypatch.setattr(merge_eligible_prs, "_permission", lambda _repo, who: {"maintainer": "admin"}.get(who, "read"))
+    reason = merge_eligible_prs.hold_reason("example/repo", [_comment(login, sha)], HEAD)
+    assert reason == ("held on this head by a sanity-check comment from @maintainer" if held else None)
+
+
+def test_a_held_pr_is_not_eligible_and_an_unreadable_thread_blocks_it(monkeypatch):
+    pr = {**_pr(), "head": {"sha": HEAD}}
+    _open_pr(monkeypatch, {"codes/22-6-3.json": _entry(22, 6, 3)})
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks(HEAD))
+    monkeypatch.setattr(merge_eligible_prs, "_permission", lambda _repo, _login: "admin")
+    assert merge_eligible_prs.evaluate_pr("example/repo", pr, "main").eligible
+    monkeypatch.setattr(merge_eligible_prs, "list_comments", lambda _repo, _number: [_comment("maintainer", HEAD)])
+    result = merge_eligible_prs.evaluate_pr("example/repo", pr, "main")
+    assert result.reasons == ["held on this head by a sanity-check comment from @maintainer"]
+
+    def unreadable(_repo, _number):
+        raise merge_eligible_prs.GitHubCLIError("rate limited")
+
+    monkeypatch.setattr(merge_eligible_prs, "list_comments", unreadable)
+    result = merge_eligible_prs.evaluate_pr("example/repo", pr, "main")
+    assert result.reasons == ["could not verify PR: rate limited"]

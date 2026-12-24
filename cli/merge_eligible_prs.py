@@ -19,6 +19,12 @@ result. A path missing at either revision counts as moved, and a read that
 fails fails closed. GitHub's ``mergeable`` flag is a precondition too: a PR it
 reports as conflicting with its base is blocked rather than attempted.
 
+Whether a new code advances the board depends on every other entry, so no
+green run settles it: the tie and dominance rule of verify/check_frontier.py is
+applied again to each otherwise eligible PR, against the base branch as it is
+at that moment (issue #16844). A PR is also skipped while someone with write
+access holds its current head with a sanity-check comment.
+
 Scope is one entry per PR: the unit the board files under a slug is
 `codes/<slug>.json` plus `notes/<slug>.md`, so a PR carrying several code
 records is a batch to read rather than one to merge, and it is reported and
@@ -47,6 +53,7 @@ import argparse
 import fcntl
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -67,6 +74,7 @@ if _VERIFY not in sys.path:
 # The same critical-set and submission-surface rules verify/check_submission_scope.py
 # applies to a submission PR; importing them keeps one definition.
 import attribution  # noqa: E402
+import check_frontier  # noqa: E402
 import check_submission_scope as scope  # noqa: E402
 
 DEFAULT_REPO = "unitaryfoundation/qldpc-challenge"
@@ -87,6 +95,14 @@ MAX_CODES_PER_PR = 1
 # the current head review. These are GitHub's author_association values for an
 # owner, organization member, or repository collaborator.
 TRUSTED_REVIEW_ASSOCIATIONS = frozenset({"OWNER", "MEMBER", "COLLABORATOR"})
+
+
+# A hold on one head commit, left in a comment (issue #16844). A push changes
+# the head, so it lifts the hold.
+HOLD_MARKER = re.compile(r"<!--\s*sanity-check:head=([0-9a-f]{7,40})\s*-->")
+# Whose hold counts, by repository permission. A comment's author_association
+# is not used: it reads CONTRIBUTOR for a member whose membership is private.
+HOLD_PERMISSIONS = frozenset({"admin", "maintain", "write"})
 
 
 class GitHubCLIError(RuntimeError):
@@ -222,6 +238,34 @@ def changes_requested_reason(reviews: list[dict[str, Any]]) -> str | None:
     if not blocking:
         return None
     return "changes requested by " + ", ".join(f"@{login}" for login in blocking) + " and not yet cleared"
+
+
+def list_comments(repo: str, number: int) -> list[dict[str, Any]]:
+    return _api_pages(f"repos/{repo}/issues/{number}/comments")
+
+
+def _permission(repo: str, login: str) -> str:
+    """Return a user's permission on the repository: admin, write, read or none."""
+    payload = _api_json(f"repos/{repo}/collaborators/{quote(login, safe='')}/permission")
+    return str(payload.get("permission") or "none") if isinstance(payload, dict) else "none"
+
+
+def hold_reason(repo: str, comments: list[dict[str, Any]], head_sha: str) -> str | None:
+    """Name who holds this head commit with a sanity-check comment.
+
+    Only a hold from an account that can write to the repository counts, so a
+    passer-by cannot block a merge. A failed permission read raises, and the
+    caller blocks the PR.
+    """
+    holders = set()
+    for comment in comments:
+        marked = HOLD_MARKER.findall(str(comment.get("body") or ""))
+        if any(head_sha.startswith(sha) for sha in marked):
+            holders.add(str((comment.get("user") or {}).get("login") or ""))
+    trusted = sorted(login for login in holders if login and _permission(repo, login) in HOLD_PERMISSIONS)
+    if not trusted:
+        return None
+    return "held on this head by a sanity-check comment from " + ", ".join(f"@{login}" for login in trusted)
 
 
 def merge_conflict_reason(pr: dict[str, Any]) -> str | None:
@@ -621,7 +665,8 @@ def _base_changed_under_pr(repo: str, run_base_sha: str, current_base_sha: str, 
     A green run tested the PR merged onto ``run_base_sha``. An unrelated entry
     landing on the base since then cannot change this PR's merge result, so the
     base moving is a reason to re-verify only when a path the PR touches differs
-    between the two revisions. A path missing at either revision counts as
+    between the two revisions. The exception is the frontier rule, which reads
+    the whole board and is applied again by frontier_reason. A path missing at either revision counts as
     changed, and a read that fails for any other reason fails closed.
     """
     for path in pr_paths:
@@ -827,6 +872,108 @@ def circuit_regression(repo: str, path: str, document: Any, files: list[dict[str
     return f"{path}: the replacement circuit lowers d_circ ({', '.join(fallen)}); the committed circuit is better"
 
 
+def _git(*args: str, stdin: bytes | None = None) -> bytes:
+    """Run git in this checkout and return stdout, raising on any error."""
+    try:
+        result = subprocess.run(
+            ["git", *args], cwd=_ROOT, input=stdin, capture_output=True, check=False, timeout=GH_TIMEOUT_SECONDS
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise GitHubCLIError(f"git {args[0]} timed out after {GH_TIMEOUT_SECONDS}s") from exc
+    if result.returncode:
+        raise GitHubCLIError(f"git {args[0]} failed: {result.stderr.decode(errors='replace').strip()}")
+    return result.stdout
+
+
+class Board:
+    """The entries on the tip of the base branch, for the frontier rule.
+
+    Read through git, not the REST API: one fetch brings every entry, and
+    after a merge the next one brings the difference. Neither the working tree
+    nor any ref of this checkout is read or moved. An entry merged by this run
+    is kept until the fetched tip has it, in case the remote answers late.
+    """
+
+    def __init__(self, repo: str, base: str):
+        self.url = f"https://github.com/{repo}.git"
+        self.base = base
+        self._lock = threading.Lock()
+        self._blobs: dict[str, str] = {}  # path -> blob
+        self._docs: dict[str, Any] = {}  # blob -> document
+        self._merged: dict[str, Any] = {}  # path -> document
+
+    def _fetch_tip(self) -> str:
+        line = _git("ls-remote", "--exit-code", self.url, f"refs/heads/{self.base}").decode()
+        sha = line.split()[0]
+        _git("fetch", "--quiet", "--no-tags", "--no-write-fetch-head", self.url, sha)
+        return sha
+
+    def entries(self) -> dict[str, Any]:
+        """Return {path: document} of the board as it is now. Raises when it cannot be read."""
+        with self._lock:
+            listing = _git("ls-tree", "-r", "-z", self._fetch_tip(), "--", "codes").decode()
+            blobs = {}
+            for item in filter(None, listing.split("\0")):
+                meta, path = item.split("\t", 1)
+                if path.count("/") == 1 and path.endswith(".json"):
+                    blobs[path] = meta.split()[2]
+            if not blobs:
+                raise GitHubCLIError(f"no board entry on {self.base} of {self.url}")
+            missing = sorted(set(blobs.values()) - set(self._docs))
+            out, at = _git("cat-file", "--batch", stdin="".join(f"{b}\n" for b in missing).encode()), 0
+            for blob in missing:
+                end = out.index(b"\n", at)
+                size = int(out[at:end].split()[2])
+                self._docs[blob] = json.loads(out[end + 1 : end + 1 + size])
+                at = end + size + 2
+            self._blobs = blobs
+            self._merged = {path: doc for path, doc in self._merged.items() if path not in blobs}
+            return {**self._merged, **{path: self._docs[blob] for path, blob in blobs.items()}}
+
+    def note_merged(self, documents: dict[str, Any]) -> None:
+        """Count the new entries of a PR this run has just merged."""
+        with self._lock:
+            self._merged.update(documents)
+
+
+def frontier_reason(board: Board, new: dict[str, Any], removed: list[str]) -> str | None:
+    """Name the entries that tie or dominate a code this PR adds, by check_frontier's rule.
+
+    ``new`` maps each code record the PR adds or edits to its document and
+    ``removed`` lists the ones it deletes or renames away. What is a new entry,
+    what holds one and the circuit-tier exception are all check_frontier's.
+    """
+    entries = board.entries()
+    old = {path: entries[path] for path in {*new, *removed} if path in entries}
+    added, revised, replaced = check_frontier.split_new_and_revised(new, old)
+    if not added:
+        return None
+
+    def row(path: str, doc: Any) -> dict[str, Any]:
+        return check_frontier.row_of(doc, os.path.basename(path)[: -len(".json")])
+
+    cands = [row(path, new[path]) for path in added]
+    rows = [row(path, new[path]) for path in revised] + [row(path, old[path]) for path in replaced]
+    for path, doc in entries.items():
+        if path in new or path in old:
+            continue
+        n, k, _d, code_type = check_frontier.axes(doc)
+        if any(n <= c["n"] and k >= c["k"] and code_type == c["code_type"] for c in cands):
+            rows.append(row(path, doc))
+    problems = []
+    for cand, holders, advances in check_frontier.judge(cands, rows):
+        if advances:
+            continue
+        ties = [h for h in holders if check_frontier.is_tie(h, cand)]
+        named = ", ".join(check_frontier.describe(h) for h in (ties or holders)[:3])
+        more = len(ties or holders) - 3
+        named += f" and {more} more" if more > 0 else ""
+        problems.append(f"codes/{cand['slug']}.json {'ties with' if ties else 'is dominated by'} {named}")
+    if not problems:
+        return None
+    return "does not advance the board as it is now: " + "; ".join(problems)
+
+
 @dataclass
 class Evaluation:
     number: int
@@ -843,6 +990,7 @@ class Evaluation:
     claim_paths: list[str] = field(default_factory=list)
     approvers: list[str] = field(default_factory=list)
     strict_new_code: bool = False
+    new_documents: dict[str, Any] = field(default_factory=dict)
 
 
 def evaluate_pr(
@@ -851,7 +999,13 @@ def evaluate_pr(
     base: str,
     required_label: str | None = None,
     safe_only: bool = False,
+    board: Board | None = None,
 ) -> Evaluation:
+    """Return whether one PR may be merged now, with every reason it may not.
+
+    ``board`` is shared by the PRs of one run, so that each entry is read
+    once; without it the PR gets one of its own.
+    """
     _code_doc_cache().clear()
     _blob_cache().clear()
     number = int(pr["number"])
@@ -981,6 +1135,31 @@ def evaluate_pr(
             )
             if stale:
                 result.reasons.append(stale)
+
+        # Last, and only for a PR nothing else blocks: these two cost a read of
+        # the thread and of the base branch.
+        if not result.reasons:
+            held = hold_reason(repo, list_comments(repo, number), head_sha)
+            if held:
+                result.reasons.append(held)
+        if not result.reasons:
+            touched = {
+                item["filename"]: item
+                for item in files
+                if check_frontier.prs_api.is_entry(str(item.get("filename") or ""))
+            }
+            result.new_documents = {
+                path: _cached_read_code_document(repo, path, head_sha)
+                for path, item in touched.items()
+                if item.get("status") != "removed"
+            }
+            removed = [path for path, item in touched.items() if item.get("status") == "removed"]
+            removed += [p for item in touched.values() if (p := item.get("previous_filename"))]
+            labels = {str(label.get("name")) for label in pr.get("labels") or []}
+            if result.new_documents and check_frontier.LABEL not in labels:
+                unmoved = frontier_reason(board or Board(repo, base), result.new_documents, removed)
+                if unmoved:
+                    result.reasons.append(unmoved)
     except Exception as exc:
         result.reasons.append(f"could not verify PR: {exc}")
 
@@ -1189,6 +1368,7 @@ def _run(args: argparse.Namespace) -> int:
         return 2
 
     overall_error = False
+    board = Board(args.repo, args.base)
     evaluations: list[Evaluation] = []
     events: list[dict[str, Any]] = []
 
@@ -1218,6 +1398,7 @@ def _run(args: argparse.Namespace) -> int:
                 args.base,
                 required_label=args.require_label,
                 safe_only=args.safe_only,
+                board=board,
             )
             return ("ok", result)
         except Exception as exc:
@@ -1330,6 +1511,7 @@ def _run(args: argparse.Namespace) -> int:
                 args.base,
                 required_label=args.require_label,
                 safe_only=args.safe_only,
+                board=board,
             )
             if not refreshed_result.eligible:
                 if args.comment and metadata_only_blocker(refreshed_result):
@@ -1359,6 +1541,7 @@ def _run(args: argparse.Namespace) -> int:
                 )
                 continue
             merge_pr(args.repo, result.number, result.head_sha)
+            board.note_merged(refreshed_result.new_documents)
             merged += 1
             print(_format_result(result, "MERGED"))
             events.append(
