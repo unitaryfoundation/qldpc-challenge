@@ -370,6 +370,23 @@ each tightening as a candidate in exactly this shape (the revised entry, the
 PR body, the note header); `--apply <checkout>` performs steps 1 to 4 in a
 checkout, leaving the commit and the PR to you (issue #6813).
 
+## What a revision reopens: `reopened.py`
+
+An entry whose distance is lowered, or that is removed, stops blocking part of
+its track cell. `reopened.py` lists what that frees: staged candidates that no
+entry dominates any more, board entries back on their cell's frontier, and the
+(n, k, d) points no current entry covers.
+
+```
+uv run python research/audits/reopened.py --since 2026-12-20        # corrections since a date or commit
+uv run python research/audits/reopened.py --what-if 144-12-12:10    # before filing a revision
+uv run python research/audits/reopened.py --was 664-83-50:71        # one past claim
+```
+
+It reads the board from `upstream/main` (or `--board REF`) and does not fetch.
+Dominance is `research/kit/frontier.py`'s. An open point means only that no
+entry rules it out, and a listed candidate still has to pass the gate.
+
 ## Permutation equivalence between two entries
 
 `permutation_equivalence.py` decides whether two entries are one code: it
