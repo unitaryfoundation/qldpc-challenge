@@ -343,7 +343,7 @@ def show(report, top):
             print(f"      d={d}: k {p['k_min']}..{r['k']} at n={r['n']}; n {r['n']}..{p['n_max']} at k={r['k']}")
     more(report["retired"], top)
 
-    usable = [g for g in report["candidates"] if any(f["gate"] in USABLE for f in g["files"])]
+    usable = [g for g in report["candidates"] if not g["ties"] and any(f["gate"] in USABLE for f in g["files"])]
     print(f"\nStaged candidates reopened: {len(usable)} distinct parameter sets")
     for g in usable[:top]:
         files = [f for f in g["files"] if f["gate"] in USABLE]
@@ -351,15 +351,15 @@ def show(report, top):
         notes = [files[0]["gate"]]
         if g["bound"] not in ("ok", None):
             notes.append(f"distance bound {g['bound']}")
-        if g["ties"]:
-            notes.append(f"ties {g['ties'][0]}")
         print(f"  {label(g)} ({cell(g)}; {', '.join(notes)}), was blocked by {g['blocked_by'][0]}")
         extra = f"  (+{len(files) - 1} more)" if len(files) > 1 else ""
         print(f"      {os.path.relpath(files[0]['path'], ROOT)}{extra}")
     more(usable, top)
     refused = len(report["candidates"]) - len(usable)
     if refused:
-        print(f"  left out: {refused} already on the board or refused by the gate")
+        print(
+            f"  left out: {refused} already on the board, tied with an entry (CI refuses a tie), or refused by the gate"
+        )
 
     print(f"\nBoard entries back on their cell's frontier: {len(report['back'])}")
     for r in report["back"][:top]:

@@ -48,6 +48,15 @@ def test_a_code_is_not_blocked_by_its_own_old_claim():
     assert len(ro.reopened([new], [{**old, "checks": "b"}], [new])) == 1
 
 
+def test_a_tied_candidate_is_not_listed_as_usable(capsys):
+    cand = row(110, 10, 10, checks="c", path=os.path.join(ro.ROOT, "x.json"), gate="passed")
+    old = row(100, 10, 12, checks="b")
+    ro.show(ro.build([old], [row(110, 10, 10, checks="a")], [cand], 200), 5)
+    assert "reopened: 0 distinct" in capsys.readouterr().out
+    ro.show(ro.build([old], [row(120, 10, 10, checks="a")], [cand], 200), 5)
+    assert "reopened: 1 distinct" in capsys.readouterr().out
+
+
 def test_copy_of_a_board_code_is_labelled():
     cand = row(100, 10, 9, checks="a", path="x.json", gate="passed")
     report = ro.build([row(90, 10, 12, checks="b")], [row(100, 10, 8, checks="a")], [cand], 200)
