@@ -1,0 +1,28 @@
+{
+ "name": "[[133,46,4]] ancilla transvection of 132-46-4",
+ "d": 4,
+ "sides": {
+  "P": {
+   "value": 4,
+   "secs": 0.6,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    8,
+    94,
+    97,
+    110
+   ],
+   "lower_bound": 4,
+   "upper_bound": 4
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "c16e8aeed0df96f8aa7a1f51c43d40aaa75f2b2840f05eccfb27dedfd6dabfa2"
+ }
+}
