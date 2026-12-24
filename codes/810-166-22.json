@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[810,166,27]]",
+ "name": "[[810,166,22]]",
  "code_type": "CSS",
  "n": 810,
  "k": 166,
@@ -659,19 +659,18 @@
   ]
  },
  "distance": {
-  "d": 27,
+  "d": 22,
   "X": {
-   "value": 27,
+   "value": 22,
    "confidence": "upper_bound",
-   "witness": [15, 26, 42, 53, 69, 80, 81, 92, 108, 119, 135, 146, 413, 440, 467, 486, 513, 540, 576, 603, 630, 668, 695, 722, 738, 765, 792],
+   "witness": [33, 35, 45, 60, 84, 153, 206, 240, 276, 302, 334, 341, 361, 443, 474, 487, 495, 606, 635, 655, 705, 747],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 4,
-    "survived_samples": 4,
-    "tool": "orbit-fold"
+    "date": "2026-12-24",
+    "found_at_samples": 692195,
+    "tool": "sisyphus-qec 0.2.1"
    }
   },
   "Z": {
@@ -695,11 +694,12 @@
    "@enk100",
    "Eliya Nachmani"
   ],
-  "construction": "Binary CSS code [[810,166,62]] (w=8, max row 8, max col 4, 324 X-checks, 324 Z-checks, R=0.2049, FoM=787.783), constructed via coupled-qc-css.",
+  "construction": "Binary CSS code [[810,166,22]] (w=8, max row 8, max col 4, 324 X-checks, 324 Z-checks, R=0.2049, FoM=99.190), constructed via coupled-qc-css.",
   "origin": "submission",
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Distance corrected from 27 to 22 on 2026-12-24 by @MathysRennela, after a lighter logical was found with Sisyphus."
  },
  "family": "other"
 }
