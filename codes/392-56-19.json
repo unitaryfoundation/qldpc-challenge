@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[392,56,20]]",
+ "name": "[[392,56,19]]",
  "code_type": "CSS",
  "n": 392,
  "k": 56,
@@ -347,20 +347,19 @@
   ]
  },
  "distance": {
-  "d": 20,
+  "d": 19,
   "X": {
-   "value": 20,
+   "value": 19,
    "confidence": "upper_bound",
-   "witness": [20, 24, 33, 41, 105, 106, 138, 166, 176, 180, 187, 200, 225, 226, 242, 246, 264, 277, 339, 360],
+   "witness": [6, 60, 119, 121, 163, 189, 191, 195, 212, 214, 225, 227, 242, 259, 263, 274, 278, 301, 338],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@mathysrennela"
     ],
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "found_at_samples": 20000,
-    "survived_samples": 20000,
-    "tool": "gf2_fast",
-    "seeds": [0]
+    "tool": "sisyphus-qec 0.2.1 via verify/gate_changed.py (X side)",
+    "seeds": [1807711490]
    }
   },
   "Z": {
