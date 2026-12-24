@@ -40,7 +40,7 @@
     "site/site_refs.py": "97bb3efbf5989f12e690b3f88daf6ccdf9a589df88b6606c53f1b92c1571dd72",
     "site/site_render.py": "60e96338b2f4d6009ddf93b545e9a8f4d0ad4bf8b4ee6eb5ace3e139b9fc9f6e",
     "site/site_rules.py": "3e6b2753afe677a50a9d9edcdc58526f0723bdf10eb83689b0052947f9f87e66",
-    "cli/diagnose_pr_failure.py": "bc05f37a481721767a2da7e283311d9d7a0bb9e99d333be7f8bce523d7099087",
+    "cli/diagnose_pr_failure.py": "f24c1c80daba8bde00477f48866e3a97030ee04f4305defdf4ff90c419a921ae",
     "research/arxiv_watch.py": "2c75145e0ab57f4144584ba3a34386dcd1aff9b2cde07262577881b4eef0eb82",
     "research/literature/watch_report.py": "b9bfc3b81793cffddf3c1f7ce400f6d473f6dc188bdbb5df559ded88c1782057",
     "research/certs/certification_queue.py": "228f98c26d1873e86d26b564561b10dcaf0fa422e4e370ceec83c129f36ef837",

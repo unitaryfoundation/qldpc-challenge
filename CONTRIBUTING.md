@@ -390,6 +390,17 @@ board entry fingerprints as a duplicate there, which is correct, since it is
 not a new code. `verify/validate_candidate.py` will say so and name the entry
 you are revising.
 
+With the lighter logical in hand, one command does the filing:
+
+```
+./qldpc revise codes/<slug>.json --witness <qubits> --handle <you> --samples <spent>
+```
+
+It checks the witness against the entry's matrices, says whether the code
+still advances the board, and moves the entry with its note, certificate,
+circuits and manifest. It searches nothing and never runs git. CI's comment on
+a refuted pull request gives the same command with the witness filled in.
+
 `research/audits/README.md`, "Filing a distance revision", has the step list
 and worked examples.
 
