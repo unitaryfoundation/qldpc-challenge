@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[720,144,26]]",
+ "name": "[[720,144,23]]",
  "code_type": "CSS",
  "n": 720,
  "k": 144,
@@ -587,20 +587,18 @@
   ]
  },
  "distance": {
-  "d": 26,
+  "d": 23,
   "X": {
-   "value": 26,
+   "value": 23,
    "confidence": "upper_bound",
-   "witness": [21, 52, 97, 124, 151, 173, 202, 210, 237, 261, 280, 287, 336, 390, 409, 435, 480, 488, 489, 516, 569, 620, 645, 658, 680, 709],
+   "witness": [2, 23, 106, 141, 178, 181, 264, 282, 319, 337, 371, 384, 416, 460, 466, 484, 498, 501, 510, 591, 622, 631, 653],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 20000,
-    "survived_samples": 20000,
-    "tool": "gf2_fast",
-    "seeds": [0]
+    "date": "2026-12-24",
+    "found_at_samples": 328180,
+    "tool": "sisyphus-qec 0.2.1"
    }
   },
   "Z": {
@@ -624,11 +622,12 @@
    "@enk100",
    "Eliya Nachmani"
   ],
-  "construction": "Binary CSS code [[720,144,63]] (w=8, max row 8, max col 4, 288 X-checks, 288 Z-checks, R=0.2000, FoM=793.800), constructed via coupled-qc-css.",
+  "construction": "Binary CSS code [[720,144,23]] (w=8, max row 8, max col 4, 288 X-checks, 288 Z-checks, R=0.2000, FoM=105.800), constructed via coupled-qc-css.",
   "origin": "submission",
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Distance corrected from 26 to 23 on 2026-12-24 by @MathysRennela, after a lighter logical was found with Sisyphus."
  },
  "family": "other"
 }
