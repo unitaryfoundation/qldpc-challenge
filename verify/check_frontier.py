@@ -39,8 +39,12 @@ Two exceptions:
   read live, so re-running the job after labeling is enough.
 
 A tie with an entry of a lower-numbered open PR holds this one too, because
-each passes alone and both could merge. Dominance by an open PR does not: one
-PR with an inflated d would then hold every later PR of its cell.
+each passes alone and both could merge, but only once the earlier PR's latest
+`verify` job has passed. Otherwise it is a warning: a PR that is refuted or
+broken would hold its point for as long as it stays open. Two tied PRs whose
+jobs overlap can therefore both pass; the later one fails on its next run.
+Dominance by an open PR never holds: one PR with an inflated d would then hold
+every later PR of its cell.
 
 CI passes --enforce. Without it every finding is a warning and the exit status is 0.
 
@@ -226,8 +230,30 @@ def judge(cands, board):
     return found
 
 
+def verify_passed(root, repo, number):
+    """Report whether the latest `verify` job on the fetched head of PR `number` succeeded.
+
+    A skipped job judged nothing, so the run before it is read. A job that is
+    still running, or an answer that cannot be read, is not a pass.
+    """
+    try:
+        sha = _git(root, "rev-parse", f"{prs_api._REF_PREFIX}{number}").strip()
+        runs = f"repos/{repo}/actions/workflows/verify.yml/runs?head_sha={sha}&event=pull_request&per_page=20"
+        ids = prs_api._run(["gh", "api", runs, "--jq", ".workflow_runs | sort_by(.created_at) | reverse | .[].id"])
+        for run in ids.split():
+            jobs = f"repos/{repo}/actions/runs/{run}/jobs?per_page=100"
+            query = '.jobs[] | select(.name == "verify") | .conclusion // "pending"'
+            conclusions = set(prs_api._run(["gh", "api", jobs, "--jq", query]).split()) - {"skipped"}
+            if conclusions:
+                return conclusions == {"success"}
+    except (subprocess.CalledProcessError, OSError) as e:
+        detail = str(getattr(e, "stderr", None) or e).strip()
+        print(f"note: could not read the verify result of #{number} ({detail})")
+    return False
+
+
 def open_pr_ties(root, repo, pr_number, cands):
-    """Return [(candidate, number, row)] for ties with an entry of a lower-numbered open PR."""
+    """Return [(candidate, number, row, passed)] for ties with an entry of a lower-numbered open PR."""
     numbers = sorted(n for n in prs_api.open_prs(repo, pr_number) if n < pr_number)
     points = {(c["n"], c["k"], c["d"]) for c in cands}
 
@@ -256,11 +282,14 @@ def open_pr_ties(root, repo, pr_number, cands):
                 except Exception as e:
                     print(f"note: #{number} {path} is not comparable ({type(e).__name__}: {e})")
                     continue
-                ties += [
-                    (c, number, row)
+                tied = [
+                    c
                     for c in cands
                     if is_tie(row, c) and holds(row, c) and not advances_circuit_frontier(c, [row], [row])
                 ]
+                if tied:
+                    passed = verify_passed(root, repo, number)
+                    ties += [(c, number, row, passed) for c in tied]
     finally:
         prs_api.drop_heads(root, sorted(files))
     return ties
@@ -315,11 +344,15 @@ def check(root, base, repo=None, pr_number=None):
         held = {cand["slug"] for cand, _, _ in found}
         free = [c for c in cands if c["slug"] not in held]
         try:
-            for cand, number, row in open_pr_ties(root, repo, pr_number, free) if free else ():
-                messages.append(
+            for cand, number, row, passed in open_pr_ties(root, repo, pr_number, free) if free else ():
+                shared = (
                     f"codes/{cand['slug']}.json shares its (n, k, d, w) point with {row['slug']}.json of the "
-                    f"earlier open PR #{number}; re-run this check once #{number} is merged or closed"
+                    f"earlier open PR #{number}"
                 )
+                if passed:
+                    messages.append(f"{shared}; re-run this check once #{number} is merged or closed")
+                else:
+                    print(f"::warning::{shared}, whose verify job has not passed; the first to merge takes the point")
         except (subprocess.CalledProcessError, OSError, ValueError) as e:
             detail = str(getattr(e, "stderr", None) or e).strip()
             print(f"::warning::could not compare with the open PRs ({detail}); that part is skipped")

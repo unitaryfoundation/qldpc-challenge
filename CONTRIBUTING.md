@@ -478,10 +478,13 @@ withdrawn. A WL signature shared with an open PR is a warning on both.
 
 CI also refuses a new entry that some entry of its track cell matches or beats on
 all of n, k, d and w (`verify/check_frontier.py`, issue #13536). This is
-separate from the gate's `passed`, which still means a valid code. Edits of an
+separate from the gate's `passed`, which still means a valid code, and from its
+`gates.novelty.board_advancing`, which reads dominance only: an exact tie is valid,
+labeled board-advancing there, and still refused here. Edits of an
 existing entry and distance corrections that rename one are not new entries. A code that
 advances the circuit frontier is not refused when every entry holding it ships circuits
-too. A tie with an earlier open PR holds the later one. A maintainer who decides
+too. A tie with an earlier open PR holds the later one if the earlier PR's `verify` job
+has passed, and is a warning if it has not. A maintainer who decides
 to record such a code anyway sets the `non-frontier-record` label and re-runs the job.
 
 The gate's WL-signature collision is a flag, not a verdict. The question is

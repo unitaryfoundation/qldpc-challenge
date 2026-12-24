@@ -197,12 +197,13 @@ def test_swapping_in_a_different_code_does_not_free_the_point(repo, capsys):
     assert repo({"4-1-2": _doc(B), "4-1-2-b": None}, "--enforce") == 1  # the same, at the old path
 
 
-def _github(monkeypatch, prs, docs, labels=()):
+def _github(monkeypatch, prs, docs, labels=(), passed=True):
     monkeypatch.setattr(F.prs_api, "open_prs", lambda repo, exclude: {n: {} for n in prs})
     monkeypatch.setattr(F.prs_api, "pr_entries", lambda repo, n: list(docs[n]))
     monkeypatch.setattr(F.prs_api, "fetch_heads", lambda root, ns: None)
     monkeypatch.setattr(F.prs_api, "drop_heads", lambda root, ns: None)
     monkeypatch.setattr(F.prs_api, "pr_doc", lambda root, n, p: docs[n][p])
+    monkeypatch.setattr(F, "verify_passed", lambda root, repo, n: passed)
     monkeypatch.setattr(F, "has_label", lambda repo, n: F.LABEL in labels)
 
 
@@ -214,6 +215,43 @@ def test_the_later_of_two_tied_open_prs_waits(repo, monkeypatch, capsys):
     _github(monkeypatch, [10], {10: tied})
     assert repo({"4-1-3": _doc(B, d=3)}, *PR) == 1
     assert "earlier open PR #10" in capsys.readouterr().out
+
+
+def test_a_tied_open_pr_that_has_not_passed_only_warns(repo, monkeypatch, capsys):
+    _github(monkeypatch, [10], {10: {"codes/4-1-3-b.json": _doc(A, d=3)}}, passed=False)
+    assert repo({"4-1-3": _doc(B, d=3)}, *PR) == 0
+    out = capsys.readouterr().out
+    assert "::warning::codes/4-1-3.json" in out and "#10, whose verify job has not passed" in out
+
+
+@pytest.mark.parametrize(
+    "runs, expected",
+    [
+        ({"2": "success", "1": "failure"}, True),
+        ({"2": "failure", "1": "success"}, False),
+        ({"2": "pending", "1": "success"}, False),
+        ({"2": "skipped", "1": "success"}, True),
+        ({"2": "", "1": "success"}, True),
+        ({}, False),
+    ],
+)
+def test_the_latest_verify_job_that_ran_decides(monkeypatch, runs, expected):
+    def run(cmd, cwd=None):
+        if cmd[0] == "git":
+            return "abc\n"
+        found = [r for r in runs if f"/runs/{r}/jobs" in cmd[2]]
+        return runs[found[0]] if found else "\n".join(runs)
+
+    monkeypatch.setattr(F.prs_api, "_run", run)
+    assert F.verify_passed(".", "o/r", 10) is expected
+
+
+def test_an_unreadable_verify_result_is_not_a_pass(monkeypatch):
+    def run(cmd, cwd=None):
+        raise F.subprocess.CalledProcessError(1, cmd, stderr="HTTP 403")
+
+    monkeypatch.setattr(F.prs_api, "_run", run)
+    assert F.verify_passed(".", "o/r", 10) is False
 
 
 def test_a_later_pr_or_a_dominating_open_pr_does_not_hold_this_one(repo, monkeypatch):
