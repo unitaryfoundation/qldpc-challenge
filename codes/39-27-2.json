@@ -1,0 +1,70 @@
+{
+ "schema_version": "0.2",
+ "name": "[[39,27,2]]",
+ "code_type": "CSS",
+ "n": 39,
+ "k": 27,
+ "checks": {
+  "X": [
+   [0, 3, 4, 15, 16, 19, 20],
+   [0, 5, 6, 17, 18, 21, 22],
+   [1, 7, 8, 23, 24, 27, 28],
+   [1, 9, 10, 25, 26, 29, 30],
+   [2, 11, 12, 31, 32, 35, 36],
+   [2, 13, 14, 33, 34, 37, 38]
+  ],
+  "Z": [
+   [0, 3, 5, 27, 28, 31, 32],
+   [0, 4, 6, 29, 30, 33, 34],
+   [1, 7, 9, 15, 16, 35, 36],
+   [1, 8, 10, 17, 18, 37, 38],
+   [2, 11, 13, 19, 20, 23, 24],
+   [2, 12, 14, 21, 22, 25, 26]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [29, 33],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [14, 33],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Connected odd-weight (w=7) coupled-pair binary CSS code [[39,27,2]] (L=3, exact max odd-weight d>=2 rate R=9/13=0.6923, exact d=(2,2), w=7, FoM=2.77).",
+  "origin": "submission",
+  "date": "2026-12-24",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}
