@@ -1,8 +1,8 @@
 {
- "d": 46,
+ "d": 40,
  "d_exact": false,
  "d_lower": 3,
- "name": "[[696,116,46]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 116",
+ "name": "[[696,116,40]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 116",
  "sides": {
   "P": {
    "exact": false,
@@ -18,7 +18,7 @@
    ],
    "proved_min": 3,
    "status": "UNSAT",
-   "value": 46
+   "value": 40
   }
  },
  "solver": "linear algebra (exact weight-1 and weight-2 symplectic syndrome collision check)",
