@@ -645,7 +645,8 @@ def _bump_survived(wp, samples):
     filed block should say so rather than keep the shallower screen's
     figure forever (the gate's shallow-depth label compares this field
     against board peers). Found-at, found-by, and tool stay the
-    original witness's.
+    original witness's. Call it only for a side the pass is known to have
+    left unbeaten: the schema reserves the field for a null result.
     """
     if isinstance(wp, dict) and samples:
         current = wp.get("survived_samples")
@@ -662,6 +663,53 @@ def _accelerator_witness_provenance(args):
     that is actually in the document.
     """
     return _search_witness_provenance(args, "gf2_fast", int(getattr(args, "fast_trials", 0)))
+
+
+def _accelerator_tighten(args, HX, HZ, dX, witX, dZ, witZ, wp_x, wp_z):
+    """Let the accelerator lower each side of a CSS claim, and record the depth each side survived.
+
+    ``distance_rand_witness`` searches both sides but returns one word, the
+    lightest over the two. That settles a side recorded at or below the
+    word's weight: it survived the pass. It says nothing about a side
+    recorded above it, where a lighter word may have been seen and not
+    reported, so that side is searched on its own at the same budget
+    (``dem_rand_witness``: the lightest v with H v = 0 and L v != 0, which is
+    one side of a CSS code when H is the opposite checks and L the opposite
+    logicals). Without this the heavier side kept the short RIS seed's value
+    under a ``survived_samples`` it had not earned (issue #15667).
+
+    Returns the six values: the two distances, witnesses, and provenances.
+    """
+    trials, seed = int(args.fast_trials), args.seed
+    state = {"X": (dX, witX, wp_x), "Z": (dZ, witZ, wp_z)}
+    # per side: the checks its logicals commute with, and its own stabilizers
+    checks = {"X": (HZ, HX), "Z": (HX, HZ)}
+
+    def offer(side, support, tool):
+        """Keep the word if it is a lighter logical of this side; return its weight."""
+        v = np.zeros(HX.shape[1], dtype=np.int8)
+        v[list(support)] = 1
+        w = int(v.sum())
+        if w < state[side][0] and hd._valid_logical(v, *checks[side]):
+            state[side] = (w, v, _search_witness_provenance(args, tool, trials))
+            print(f"    accelerator tightened d_{side} to {w}", flush=True)
+        return w
+
+    wf, found_side, sup = hd._fast.distance_rand_witness(HX, HZ, trials, seed, 8, 8)
+    lightest = offer(found_side, sup, "gf2_fast") if wf is not None and found_side in checks else None
+    one_sided = getattr(hd._fast, "dem_rand_witness", None)
+    for side, (H_ker, H_row) in checks.items():
+        seen = lightest
+        if seen is not None and state[side][0] > seen:
+            if one_sided is None:
+                print(f"    d_{side} was not searched on its own; its recorded depth is unchanged", flush=True)
+                continue
+            _, sup = one_sided(H_ker, gf2.logical_basis(H_row, H_ker), trials, seed, 8, 8)
+            seen = offer(side, sup, "gf2_fast.dem_rand_witness") if sup else None
+        value, wit, wp = state[side]
+        if seen is None or value <= seen:
+            state[side] = (value, wit, _bump_survived(wp, trials))
+    return (*state["X"][:2], *state["Z"][:2], state["X"][2], state["Z"][2])
 
 
 # building the submission
@@ -868,24 +916,7 @@ def build_submission(HX, HZ, args):
         print("  --no-deep: no search run by submit; the claim rests on the draft's ladder", flush=True)
     elif hd._fast is not None and args.fast_trials > 0:
         print(f"  accelerator pass ({args.fast_trials} trials)...", flush=True)
-        wf, side, sup = hd._fast.distance_rand_witness(HX, HZ, args.fast_trials, args.seed, 8, 8)
-        if wf is not None and side in ("X", "Z"):
-            v = np.zeros(n, dtype=np.int8)
-            v[list(sup)] = 1
-            H_ker, H_row = (HZ, HX) if side == "X" else (HX, HZ)
-            cur = dX if side == "X" else dZ
-            if int(v.sum()) < cur and hd._valid_logical(v, H_ker, H_row):
-                if side == "X":
-                    dX, witX = int(v.sum()), v
-                    wp_x = _accelerator_witness_provenance(args)
-                else:
-                    dZ, witZ = int(v.sum()), v
-                    wp_z = _accelerator_witness_provenance(args)
-                print(f"    accelerator tightened d_{side} to {int(v.sum())}", flush=True)
-        # The pass searched both sides at this budget without lightening
-        # (or lightening, above): record that depth on both blocks.
-        wp_x = _bump_survived(wp_x, args.fast_trials)
-        wp_z = _bump_survived(wp_z, args.fast_trials)
+        dX, witX, dZ, witZ, wp_x, wp_z = _accelerator_tighten(args, HX, HZ, dX, witX, dZ, witZ, wp_x, wp_z)
     # The structural refuters belong to the search: a run that reuses a draft's
     # witnesses (--reuse-witnesses, and submit-batch's write phase after its
     # gating pass) keeps them as they are, since the run that produced the
