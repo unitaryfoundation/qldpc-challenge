@@ -839,6 +839,12 @@ table.board{{min-width:0;font-size:13px;margin:12px 0}}
 border:1px solid var(--ln);border-radius:12px;margin:0 0 8px;
 padding:9px 12px 8px;background:var(--soft)}}
 .board tr.fr{{border-color:var(--ac)}}
+/* Cards are added above whatever follows the table. A browser holds what is on
+   screen in place when something is added above it, so a reader who had scrolled
+   past the last card before the next ones loaded was carried down with the
+   content below, which drew more cards, and so on to the end of the list.
+   Nothing after the table holds the page; the cards and what is above them do. */
+.explorer~*,footer.foot{{overflow-anchor:none}}
 .showall{{display:block;width:100%;margin:2px 0 14px;padding:11px;
 font:inherit;font-size:14px;font-weight:600;color:var(--ac);
 background:var(--soft);border:1px solid var(--ln);border-radius:12px;

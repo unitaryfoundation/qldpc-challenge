@@ -25,6 +25,7 @@ import site_assets
 import site_board
 import site_charts
 import site_render
+import test_site_width
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROW = re.compile(r'<tr class="[^"]*" data-href=.*?</tr>', re.S)
@@ -521,3 +522,58 @@ def test_build_writes_the_data_files_and_clears_stale_ones(tmp_path, monkeypatch
     assert not (tmp_path / "docs" / "research-log-9.html").exists()
     # the reader of these elements is defined before the panels that call it
     assert index.index("window.pageData=") < index.index("data-src=")
+
+
+# ---------------------------------------------------------------------------
+# a phone, where the cards scroll with the page
+# ---------------------------------------------------------------------------
+
+# On a phone-sized page: show all cards, scroll past the last one while the data
+# file is held back, then let it arrive and see how far the page moved by itself.
+# It waits for what has to happen, never for a time: this Chrome runs timers ahead
+# of the drawing of frames, but not while a request is open, so each turn of a wait
+# is a request.
+SCROLL_PAST = """<!doctype html><pre id=out></pre><script>
+const until=async ok=>{for(let i=0;i<20000&&!ok();i++)await fetch('/stats.json',{cache:'no-store'});};
+(async()=>{const seen={};
+for(const [page,place,css] of [['index','list',''],['index','foot',''],
+  ['stabilizer','list',''],['stabilizer','foot',''],['index','unfixed','*{overflow-anchor:auto!important}']]){
+ const f=document.createElement('iframe');f.style='width:375px;height:800px;border:0';f.src='/'+page+'.html';
+ await new Promise(done=>{f.onload=done;document.body.append(f);});
+ const w=f.contentWindow,d=f.contentDocument,get=w.fetch.bind(w);let arrive,asked=false;
+ const frames=async()=>{let n=0;const next=()=>{n++;w.requestAnimationFrame(next);};next();await until(()=>n>10);};
+ d.head.append(Object.assign(d.createElement('style'),{textContent:css}));
+ const held=new Promise(r=>{arrive=r;});w.fetch=async(...a)=>{asked=true;await held;return get(...a);};
+ const table=d.getElementById('mainboard'),cards=()=>table.tBodies[0].rows.length;
+ d.getElementById('showall').click();
+ const end=table.getBoundingClientRect().bottom+w.scrollY;
+ w.scrollTo(0,place==='foot'?d.documentElement.scrollHeight:end+10);
+ await until(()=>asked);await frames();
+ const from=w.scrollY,had=cards();arrive();await until(()=>cards()>had);await frames();
+ seen[page+' '+place]={past:from>end,had,cards:cards(),moved:Math.round(w.scrollY-from)};f.remove();}
+document.getElementById('out').textContent='RESULT'+JSON.stringify(seen)+'END';})();
+</script>"""
+
+
+def test_cards_that_load_late_do_not_carry_a_phone_reader_down(tmp_path, monkeypatch):
+    """Chrome keeps the content on screen in place, and the content below the table used to be it."""
+    browser = test_site_width.chrome()
+    monkeypatch.setattr(site_render, "PAGE_DATA_INLINE_MAX", 0)
+    monkeypatch.setattr(site_board, "BOARD_PAGE_ROWS", 20)
+    build = load_site_build()
+    (tmp_path / "codes").mkdir()
+    for name in ("72-6-6", "5-1-3"):
+        fixture = os.path.join(ROOT, "verify", "fixtures", f"{name}.json")
+        for i in range(60):
+            shutil.copy(fixture, tmp_path / "codes" / f"{name}-c{i}.json")
+    build.ROOT, build.DOCS, build.CERTS = str(tmp_path), str(tmp_path / "docs"), str(tmp_path / "certs")
+    build.build()
+
+    seen = test_site_width.measure(browser, tmp_path / "docs", tmp_path / "profile", SCROLL_PAST)
+    assert seen.pop("index unfixed")["moved"] > 1000  # the measurement can fail
+    # the next 20 cards are drawn, and the page stays where the reader left it
+    assert seen == {
+        f"{page} {place}": {"past": True, "had": 20, "cards": 40, "moved": 0}
+        for page in ("index", "stabilizer")
+        for place in ("list", "foot")
+    }

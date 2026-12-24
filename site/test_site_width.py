@@ -58,17 +58,15 @@ def served(folder):
             server.shutdown()
 
 
-def widths(browser, site, profile, screen=PHONE):
-    """Return {page: width of its content}, every page of ``site`` in a frame ``screen`` px wide."""
-    pages = sorted(p.relative_to(site).as_posix() for p in site.rglob("*.html"))
-    harness = HARNESS.replace("PAGES", json.dumps(pages)).replace("WIDTH", str(screen))
-    (site / "width-harness.html").write_text(harness, encoding="utf-8")
+def measure(browser, site, profile, harness):
+    """Open ``harness`` as a page of ``site`` in headless Chrome; return what it leaves between RESULT and END."""
+    (site / "harness.html").write_text(harness, encoding="utf-8")
     command = [browser, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run"]
     # No page may wait on another server: the analytics script is the one it asks for.
     command += ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", f"--user-data-dir={profile}"]
     with served(site) as url:
         dom = subprocess.run(
-            [*command, "--virtual-time-budget=120000", "--dump-dom", f"{url}/width-harness.html"],
+            [*command, "--virtual-time-budget=120000", "--dump-dom", f"{url}/harness.html"],
             capture_output=True,
             text=True,
             timeout=180,
@@ -76,7 +74,13 @@ def widths(browser, site, profile, screen=PHONE):
         ).stdout
     m = re.search(r"RESULT(\{.*\})END</pre>", dom)
     assert m, f"Chrome gave no result: {dom[-500:]}"
-    found = json.loads(html.unescape(m.group(1)))
+    return json.loads(html.unescape(m.group(1)))
+
+
+def widths(browser, site, profile, screen=PHONE):
+    """Return {page: width of its content}, every page of ``site`` in a frame ``screen`` px wide."""
+    pages = sorted(p.relative_to(site).as_posix() for p in site.rglob("*.html"))
+    found = measure(browser, site, profile, HARNESS.replace("PAGES", json.dumps(pages)).replace("WIDTH", str(screen)))
     assert sorted(found) == pages
     return found
 
