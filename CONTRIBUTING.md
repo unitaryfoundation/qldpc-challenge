@@ -476,6 +476,14 @@ added by an open PR fails the later of the two PRs and warns the earlier, so
 one of them merges and the other waits until it has landed or been
 withdrawn. A WL signature shared with an open PR is a warning on both.
 
+CI also refuses a new entry that some entry of its track cell matches or beats on
+all of n, k, d and w (`verify/check_frontier.py`, issue #13536). This is
+separate from the gate's `passed`, which still means a valid code. Edits of an
+existing entry and distance corrections that rename one are not new entries. A code that
+advances the circuit frontier is not refused when every entry holding it ships circuits
+too. A tie with an earlier open PR holds the later one. A maintainer who decides
+to record such a code anyway sets the `non-frontier-record` label and re-runs the job.
+
 The gate's WL-signature collision is a flag, not a verdict. The question is
 settled when someone exhibits the permutation, as issue #2643 did for four
 pairs, and from then on the pair is a duplicate and this applies:

@@ -2,7 +2,7 @@ name: verify
 
 permissions:
   contents: read
-  pull-requests: read   # check_pr_duplicates.py lists the open PRs (issue #4107)
+  pull-requests: read   # check_pr_duplicates.py and check_frontier.py read the open PRs (issues #4107, #13536)
   actions: read         # the verdict skip asks the Actions API about the run it names
 
 env:
@@ -380,6 +380,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: uv run --frozen python verify/check_pr_duplicates.py --root ../submitted --base origin/${{ github.base_ref }} --repo "${{ github.repository }}" --pr-number "${{ github.event.pull_request.number }}"
+      - name: "frontier check on new entries (issue #13536)"
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true'
+        working-directory: trusted
+        # Refuses a new entry that some entry of its track cell matches or
+        # beats on all of n, k, d and w. Like the duplicate check it runs on a
+        # verdict-cache hit too, because the board and the other PRs move under
+        # an unchanged PR, and before the distance search, which can only lower
+        # the claimed d it reads. The trusted copy runs, so the guard is for the
+        # pull request that adds the script to the base.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f verify/check_frontier.py ]; then
+            echo "::notice::verify/check_frontier.py is not on the base branch yet; skipped"
+            exit 0
+          fi
+          uv run --frozen python verify/check_frontier.py --enforce --root ../submitted --base origin/${{ github.base_ref }} --repo "${{ github.repository }}" --pr-number "${{ github.event.pull_request.number }}"
       - name: certificate levels (no cert may claim evidence it lacks)
         working-directory: submitted
         run: uv run --frozen python verify/check_certs.py
