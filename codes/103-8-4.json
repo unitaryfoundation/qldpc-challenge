@@ -590,6 +590,17 @@
     18,
     31
    ]
+  },
+  "Z": {
+   "value": 5,
+   "confidence": "upper_bound",
+   "witness": [
+    4,
+    8,
+    12,
+    16,
+    20
+   ]
   }
  },
  "locality": {
