@@ -10,12 +10,13 @@ which is the parity condition that makes H_X H_Z^T vanish.
 Samples sparse supports of fixed total check weight w = |a| + |b|, screens
 the resulting CSS code against a board checkout with ``frontier.novelty``,
 and records survivors as JSON.  Run inside a checkout with the accelerator
-built (e.g. /tmp/opencode/wt-lit).
+built (``make fast``).
 
     python research/inplace_escape_2bga_sweep.py --samples 100 --trials 300 \
-        --weight-a 2 --weight-b 4 --codes-dir /tmp/opencode/wt-lit/codes \
-        --json-out /tmp/opencode/bga_w6.json
+        --weight-a 2 --weight-b 4 --codes-dir codes \
+        --json-out research/out/bga_w6.json
 """
+
 from __future__ import annotations
 
 import argparse
@@ -32,9 +33,9 @@ for p in (HERE, os.path.join(ROOT, "research", "kit"), os.path.join(ROOT, "verif
     if p not in sys.path:
         sys.path.insert(0, p)
 
-import inplace_escape_2bga as IE  # noqa: E402
 import does_it_advance as D  # noqa: E402
 import frontier  # noqa: E402
+import inplace_escape_2bga as IE  # noqa: E402
 from css import compute_k  # noqa: E402
 from surrogate import distance_rand  # noqa: E402
 
@@ -152,9 +153,15 @@ def main():
             if nov["board_advancing"] and not nov["ties"]:
                 g_hits += 1
                 hit = {
-                    "n": n, "k": k, "d": d, "w": w,
-                    "group": name, "weight_a": args.weight_a, "weight_b": args.weight_b,
-                    "sa": sa, "sb": sb,
+                    "n": n,
+                    "k": k,
+                    "d": d,
+                    "w": w,
+                    "group": name,
+                    "weight_a": args.weight_a,
+                    "weight_b": args.weight_b,
+                    "sa": sa,
+                    "sb": sb,
                     "advances_by": nov["advances_by"],
                     "d_only_gain": nov["d_only_gain"],
                     "d_only_peers": nov["d_only_peers"],
@@ -184,9 +191,14 @@ def main():
             json.dump(
                 {
                     "mode": args.mode,
-                    "w": w, "weight_a": args.weight_a, "weight_b": args.weight_b,
-                    "samples": args.samples, "trials": args.trials, "seed": args.seed,
-                    "groups": per_group, "hits": hits,
+                    "w": w,
+                    "weight_a": args.weight_a,
+                    "weight_b": args.weight_b,
+                    "samples": args.samples,
+                    "trials": args.trials,
+                    "seed": args.seed,
+                    "groups": per_group,
+                    "hits": hits,
                 },
                 f,
                 indent=1,

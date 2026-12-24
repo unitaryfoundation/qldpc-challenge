@@ -77,17 +77,42 @@ def s3_table():
 
 
 def groups(max_order=120):
-    """A catalogue of small finite groups as (label, mul, is_nonabelian)."""
+    """Return a catalogue of small finite groups as (label, mul, is_nonabelian)."""
     out = []
 
     def add(label, mul, nonab):
         if mul.shape[0] <= max_order:
             out.append((label, np.asarray(mul, dtype=np.int64), nonab))
 
-    for n in [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 33, 34, 35, 36, 38, 39, 40, 42, 44, 45, 46, 48, 49, 50, 51, 52, 54, 55, 56, 57, 58, 60, 63, 64, 65, 66, 68, 70, 72, 74, 76, 78, 80, 84, 90, 92, 95, 96, 100, 105, 110, 114, 115, 120]:
+    orders = [*range(2, 29), 30, *range(32, 37), 38, 39, 40, 42, 44, 45, 46, *range(48, 53), *range(54, 59), 60]
+    orders += [63, 64, 65, 66, 68, 70, 72, 74, 76, 78, 80, 84, 90, 92, 95, 96, 100, 105, 110, 114, 115, 120]
+    for n in orders:
         mul, _ = GA.cyclic_product(n)
         add(f"Z{n}", mul, False)
-    for a, b in [(2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (2, 8), (2, 9), (2, 10), (2, 12), (3, 3), (3, 4), (3, 5), (3, 6), (3, 7), (3, 8), (4, 4), (4, 5), (4, 6), (5, 5), (5, 6), (6, 6)]:
+    for a, b in [
+        (2, 2),
+        (2, 3),
+        (2, 4),
+        (2, 5),
+        (2, 6),
+        (2, 7),
+        (2, 8),
+        (2, 9),
+        (2, 10),
+        (2, 12),
+        (3, 3),
+        (3, 4),
+        (3, 5),
+        (3, 6),
+        (3, 7),
+        (3, 8),
+        (4, 4),
+        (4, 5),
+        (4, 6),
+        (5, 5),
+        (5, 6),
+        (6, 6),
+    ]:
         if a * b <= max_order:
             mul, _ = GA.cyclic_product(a, b)
             add(f"Z{a}xZ{b}", mul, False)
@@ -103,7 +128,21 @@ def groups(max_order=120):
     add("S4", GA.sym(4)[0], True)
     mul, _ = GA.cyclic_product(2, 2)
     # metacyclic C_l1 x| C_l2
-    for l1, l2, q in [(5, 4, 2), (5, 4, 4), (7, 3, 2), (7, 3, 4), (17, 4, 16), (17, 4, 4), (13, 3, 3), (13, 4, 5), (11, 5, 3), (9, 2, 8), (9, 4, 8), (15, 4, 4), (15, 4, 11)]:
+    for l1, l2, q in [
+        (5, 4, 2),
+        (5, 4, 4),
+        (7, 3, 2),
+        (7, 3, 4),
+        (17, 4, 16),
+        (17, 4, 4),
+        (13, 3, 3),
+        (13, 4, 5),
+        (11, 5, 3),
+        (9, 2, 8),
+        (9, 4, 8),
+        (15, 4, 4),
+        (15, 4, 11),
+    ]:
         if l1 * l2 <= max_order and pow(q, l2, l1) == 1:
             mul, _ = GA.metacyclic(l1, l2, q)
             add(f"C{l1}:{q}C{l2}", mul, True)
@@ -159,9 +198,9 @@ def alg_commutes(HX, HZ, mul):
     for i in range(J):
         for j in range(J):
             acc = set()
-            for l in range(L):
-                # a_{i,l} b_{j,l}^* + b_{i,l} a_{j,l}^*
-                for u, v in ((HX[i][l], HZ[j][l]), (HZ[i][l], HX[j][l])):
+            for col in range(L):
+                # a_{i,col} b_{j,col}^* + b_{i,col} a_{j,col}^*
+                for u, v in ((HX[i][col], HZ[j][col]), (HZ[i][col], HX[j][col])):
                     for g in u:
                         for h in v:
                             acc.symmetric_difference_update({int(mul[g, inv[h]])})
@@ -177,13 +216,13 @@ def lift(HX, HZ, mul):
     A = np.zeros((J * N, L * N), dtype=np.uint8)
     B = np.zeros((J * N, L * N), dtype=np.uint8)
     for i in range(J):
-        for l in range(L):
-            for g in HX[i][l]:
+        for col in range(L):
+            for g in HX[i][col]:
                 for h in range(N):
-                    A[i * N + h, l * N + int(mul[h, g])] ^= 1
-            for g in HZ[i][l]:
+                    A[i * N + h, col * N + int(mul[h, g])] ^= 1
+            for g in HZ[i][col]:
                 for h in range(N):
-                    B[i * N + h, l * N + int(mul[h, g])] ^= 1
+                    B[i * N + h, col * N + int(mul[h, g])] ^= 1
     return A.astype(np.int8), B.astype(np.int8)
 
 
@@ -236,24 +275,24 @@ def _random_element(rng, N, max_w=2):
 
 
 def sample_right_q(rng, mul, J, L, max_entry_w=2, q_max_w=2):
-    """One commuting base matrix: b_{i,l} = a_{i,l} * Q_l with Q_l^* = Q_l."""
+    """One commuting base matrix: b_{i,col} = a_{i,col} * Q_l with Q_l^* = Q_l."""
     N = mul.shape[0]
     inv = inv_table(mul)
     HX = [[frozenset() for _ in range(L)] for _ in range(J)]
     HZ = [[frozenset() for _ in range(L)] for _ in range(J)]
-    for l in range(L):
+    for col in range(L):
         Q = _random_self_adjoint(rng, N, inv, q_max_w)
         for i in range(J):
             a = _random_element(rng, N, max_entry_w)
-            HX[i][l] = a
-            HZ[i][l] = poly_mul(a, Q, mul)
+            HX[i][col] = a
+            HZ[i][col] = poly_mul(a, Q, mul)
     return HX, HZ
 
 
 def base_weight(HX, HZ):
     """Row weights per base row: sum_l |supp(a_il) union supp(b_il)|."""
     J, L = len(HX), len(HX[0])
-    return [sum(len(HX[i][l] | HZ[i][l]) for l in range(L)) for i in range(J)]
+    return [sum(len(HX[i][col] | HZ[i][col]) for col in range(L)) for i in range(J)]
 
 
 def code_from_base(HX, HZ, mul):
@@ -311,17 +350,25 @@ def main(argv=None):
         print(f"Z4 example: n={n} k={k} w={w}")
         assert (n, k, w) == (12, 4, 5), (n, k, w)
         mul6 = presentation_group(3, lambda j, k: (j + k) % 2, [1, -1])  # S3 = C3 : C2
-        # paper's S3 example indexed (1,r,r^2,s,sr,sr^2): our presentation_group is x^i t_j with i in C3, j in C2 => 1,r,r^2,s,sr,sr^2 exactly
-        el = lambda *xs: frozenset(xs)
+        # paper's S3 example indexed (1,r,r^2,s,sr,sr^2): our presentation_group is x^i t_j
+        # with i in C3, j in C2 => 1,r,r^2,s,sr,sr^2 exactly
+
+        def el(*xs):
+            return frozenset(xs)
+
         HX = [[el(0, 4), el(0), el(1)], [el(0), el(3), el(3)]]
         HZ = [[el(3), el(3), el(3)], [el(1), el(1, 3), el(3)]]
         # map indices: presentation index = 3*j+i, elements (1,r,r^2,s,sr,sr^2)
         # so s=index3, sr=index4, rs? the paper uses r+s, etc. Build from names:
         # names -> index: 1:0, r:1, r^2:2, s:3, sr:4, sr^2:5
-        HX = [[frozenset({1, 3}), frozenset({0}), frozenset({1})],
-              [frozenset({0}), frozenset({3}), frozenset({4})]]  # r+s, 1, r ; 1, s, rs (rs = sr^2? check)
-        HZ = [[frozenset({3}), frozenset({3}), frozenset({3})],
-              [frozenset({1}), frozenset({1, 3}), frozenset({3})]]  # s,s,s ; r, r+s, s
+        HX = [
+            [frozenset({1, 3}), frozenset({0}), frozenset({1})],
+            [frozenset({0}), frozenset({3}), frozenset({4})],
+        ]  # r+s, 1, r ; 1, s, rs (rs = sr^2? check)
+        HZ = [
+            [frozenset({3}), frozenset({3}), frozenset({3})],
+            [frozenset({1}), frozenset({1, 3}), frozenset({3})],
+        ]  # s,s,s ; r, r+s, s
         print("S3 algcomm", alg_commutes(HX, HZ, mul6))
         A, B, n, k, w = code_from_base(HX, HZ, mul6)
         print(f"S3 example: n={n} k={k} w={w}")
@@ -359,11 +406,20 @@ def main(argv=None):
                     if r["weight"] is None:
                         continue
                     d = int(r["weight"])
-                    results.append({
-                        "group": label, "nonabelian": bool(nonab), "J": J, "L": L, "w": ww,
-                        "n": nn, "k": k, "d": d, "kd2_over_n": k * d * d / nn,
-                        "trials": args.trials,
-                    })
+                    results.append(
+                        {
+                            "group": label,
+                            "nonabelian": bool(nonab),
+                            "J": J,
+                            "L": L,
+                            "w": ww,
+                            "n": nn,
+                            "k": k,
+                            "d": d,
+                            "kd2_over_n": k * d * d / nn,
+                            "trials": args.trials,
+                        }
+                    )
                     print(f"{label} {J}x{L} w={ww}: [[{nn},{k},{d}]] trials={args.trials}", flush=True)
     results.sort(key=lambda r: -r["kd2_over_n"])
     for r in results[: args.top]:

@@ -5,12 +5,12 @@ c = b^vee and d = a^vee (arXiv:2612.24801, Construction C), which guarantees
 H_X H_Z^T = 0, and screens the resulting [[2*n^ell, k, ^d]] CSS codes against a
 board checkout with ``frontier.novelty``.
 
-Run inside a checkout that has the accelerator built (for example the
-/tmp/opencode/wt-lit worktree) so ``gf2`` uses the fast C rank.
+Run inside a checkout that has the accelerator built (``make fast``) so ``gf2`` uses the fast C rank.
 
     python research/nadic_sweep.py --n 5 --ell 2 --samples 500 --trials 150 \
-        --codes-dir /tmp/opencode/wt-lit/codes --json-out /tmp/opencode/nadic.json
+        --codes-dir codes --json-out research/out/nadic.json
 """
+
 from __future__ import annotations
 
 import argparse
@@ -27,9 +27,9 @@ for p in (os.path.join(ROOT, "research", "kit"), os.path.join(ROOT, "verify")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-import gf2  # noqa: E402
 import does_it_advance as D  # noqa: E402
 import frontier  # noqa: E402
+import gf2  # noqa: E402
 from surrogate import distance_rand  # noqa: E402
 
 
@@ -49,7 +49,7 @@ def from_digits(ds, n):
 
 
 def tables(n, ell):
-    N = n ** ell
+    N = n**ell
     digs = [digits(x, n, ell) for x in range(N)]
     add = np.empty((N, N), dtype=np.int32)
     for x in range(N):
@@ -120,10 +120,16 @@ def main():
         nov = frontier.novelty(row, board)
         if nov["board_advancing"] and not nov["ties"]:
             hit = {
-                "n": qubits, "k": k, "d": d, "w": w,
-                "ell": args.ell, "model_n": args.n,
-                "wa": args.wa, "wb": args.wb,
-                "sa": sa, "sb": sb,
+                "n": qubits,
+                "k": k,
+                "d": d,
+                "w": w,
+                "ell": args.ell,
+                "model_n": args.n,
+                "wa": args.wa,
+                "wb": args.wb,
+                "sa": sa,
+                "sb": sb,
                 "advances_by": nov["advances_by"],
                 "d_only_gain": nov["d_only_gain"],
                 "d_only_peers": nov["d_only_peers"],
@@ -151,9 +157,16 @@ def main():
         with open(args.json_out, "w") as f:
             json.dump(
                 {
-                    "n": args.n, "ell": args.ell, "qubits": qubits, "w": w,
-                    "wa": args.wa, "wb": args.wb, "samples": args.samples,
-                    "tested": tested, "seed": args.seed, "trials": args.trials,
+                    "n": args.n,
+                    "ell": args.ell,
+                    "qubits": qubits,
+                    "w": w,
+                    "wa": args.wa,
+                    "wb": args.wb,
+                    "samples": args.samples,
+                    "tested": tested,
+                    "seed": args.seed,
+                    "trials": args.trials,
                     "hits": hits,
                 },
                 f,

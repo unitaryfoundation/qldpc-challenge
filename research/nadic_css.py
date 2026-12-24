@@ -10,9 +10,11 @@ Example 1 are rebuilt below.  Run
 ``python research/nadic_css.py --selftest`` to check orthogonality, ranks,
 k and check weight.
 """
+
 from __future__ import annotations
 
 import argparse
+
 import numpy as np
 
 
@@ -32,7 +34,7 @@ def from_digits(ds, n):
 
 
 def nadic_matrix(support, n, ell):
-    N = n ** ell
+    N = n**ell
     digs = [digits(x, n, ell) for x in range(N)]
     v = np.zeros(N, dtype=np.int8)
     for s in support:
@@ -49,7 +51,6 @@ def nadic_matrix(support, n, ell):
 
 def vee_matrix(support, n, ell):
     """M_{v^vee}, where v^vee[x] = v[-x coordinatewise mod n]."""
-    N = n ** ell
     neg = []
     for s in support:
         neg.append(from_digits([(-a) % n for a in digits(s, n, ell)], n))
@@ -67,9 +68,9 @@ def gf2_rank(M):
         p = r + int(nz[0])
         if p != r:
             A[[r, p]] = A[[p, r]]
-        mask = A[r + 1:, c].astype(bool)
+        mask = A[r + 1 :, c].astype(bool)
         if mask.any():
-            A[r + 1:][mask] ^= A[r]
+            A[r + 1 :][mask] ^= A[r]
         r += 1
         if r == rows:
             break
@@ -78,13 +79,9 @@ def gf2_rank(M):
 
 # (expected n,k,d, supp(a), supp(b), supp(c), supp(d))
 CONSTRUCTION_C_N5_L2 = [
-    (50, 2, 9,
-     {0, 5, 11, 20}, {0, 1, 4, 24}, {0, 1, 4, 6}, {0, 5, 19, 20}),
-    (50, 8, 8,
-     {1, 2, 3, 4, 5}, {0, 4, 6, 12, 23}, {0, 1, 7, 18, 24}, {1, 2, 3, 4, 20}),
-    (50, 16, 6,
-     {0, 6, 12, 19, 23}, {0, 6, 14, 18, 22}, {0, 8, 12, 16, 24},
-     {0, 7, 11, 18, 24}),
+    (50, 2, 9, {0, 5, 11, 20}, {0, 1, 4, 24}, {0, 1, 4, 6}, {0, 5, 19, 20}),
+    (50, 8, 8, {1, 2, 3, 4, 5}, {0, 4, 6, 12, 23}, {0, 1, 7, 18, 24}, {1, 2, 3, 4, 20}),
+    (50, 16, 6, {0, 6, 12, 19, 23}, {0, 6, 14, 18, 22}, {0, 8, 12, 16, 24}, {0, 7, 11, 18, 24}),
 ]
 
 
@@ -106,9 +103,11 @@ def selftest():
         w = max(int(HX.sum(1).max()), int(HZ.sum(1).max()))
         good = orth == 0 and kk == exp_k
         ok &= good
-        print(f"[[{exp_n},{exp_k},{d}]] w={w}: rankX={gf2_rank(HX)} "
-              f"rankZ={gf2_rank(HZ)} k={kk} orth={orth} "
-              f"{'OK' if good else 'FAIL'}")
+        print(
+            f"[[{exp_n},{exp_k},{d}]] w={w}: rankX={gf2_rank(HX)} "
+            f"rankZ={gf2_rank(HZ)} k={kk} orth={orth} "
+            f"{'OK' if good else 'FAIL'}"
+        )
     if not ok:
         raise SystemExit(1)
 

@@ -14,9 +14,11 @@ B[g,h]=b[g^-1 h], H_X=[A|B] and H_Z=[B^T|A^T].
 Run ``python research/inplace_escape_2bga.py --selftest`` to rebuild all
 eight explicit table entries and check their parameters.
 """
+
 from __future__ import annotations
 
 import argparse
+
 import numpy as np
 
 
@@ -31,8 +33,8 @@ def _cyclic_semidirect_power(m, r, exponent):
 
     def mul(g, h):
         i, j = g
-        k, l = h
-        return ((i + factors[j] * k) % m, (j + l) % r)
+        k, t = h
+        return ((i + factors[j] * k) % m, (j + t) % r)
 
     return mul
 
@@ -52,23 +54,14 @@ def _cyclic_s3(m):
 
 # (n, k, d, group name, m, r, group multiplication, supp(a), supp(b))
 INSTANCES = [
-    (42, 6, 7, "C_7 x C_3", 7, 3, _cyclic_cyclic(7, 3),
-     {8, 12, 15, 17}, {8, 9, 18, 19}),
-    (136, 8, 12, "C_17 rtimes C_4", 17, 4,
-     _cyclic_semidirect_power(17, 4, -1),
-     {1, 16}, {1, 6, 9, 15, 18, 33, 34, 41}),
-    (170, 10, 17, "C_17 x C_5", 17, 5, _cyclic_cyclic(17, 5),
-     {0, 5, 17, 18, 37, 50}, {1, 16, 25, 30}),
-    (190, 10, 19, "C_19 x C_5", 19, 5, _cyclic_cyclic(19, 5),
-     {5, 14, 58, 75}, {47, 48, 63, 70, 78, 93}),
-    (228, 12, 19, "C_19 x S_3", 19, 6, _cyclic_s3(19),
-     {9, 10, 26, 31, 81, 90}, {1, 18, 27, 30}),
-    (92, 4, 13, "C_23 x C_2", 23, 2, _cyclic_cyclic(23, 2),
-     {0, 1}, {0, 3, 28, 31, 33, 40}),
-    (184, 8, 19, "C_23 x C_4", 23, 4, _cyclic_cyclic(23, 4),
-     {0, 1}, {0, 13, 26, 32, 47, 49}),
-    (230, 10, 23, "C_23 x C_5", 23, 5, _cyclic_cyclic(23, 5),
-     {0, 1}, {0, 10, 30, 38, 48, 61, 72, 78}),
+    (42, 6, 7, "C_7 x C_3", 7, 3, _cyclic_cyclic(7, 3), {8, 12, 15, 17}, {8, 9, 18, 19}),
+    (136, 8, 12, "C_17 rtimes C_4", 17, 4, _cyclic_semidirect_power(17, 4, -1), {1, 16}, {1, 6, 9, 15, 18, 33, 34, 41}),
+    (170, 10, 17, "C_17 x C_5", 17, 5, _cyclic_cyclic(17, 5), {0, 5, 17, 18, 37, 50}, {1, 16, 25, 30}),
+    (190, 10, 19, "C_19 x C_5", 19, 5, _cyclic_cyclic(19, 5), {5, 14, 58, 75}, {47, 48, 63, 70, 78, 93}),
+    (228, 12, 19, "C_19 x S_3", 19, 6, _cyclic_s3(19), {9, 10, 26, 31, 81, 90}, {1, 18, 27, 30}),
+    (92, 4, 13, "C_23 x C_2", 23, 2, _cyclic_cyclic(23, 2), {0, 1}, {0, 3, 28, 31, 33, 40}),
+    (184, 8, 19, "C_23 x C_4", 23, 4, _cyclic_cyclic(23, 4), {0, 1}, {0, 13, 26, 32, 47, 49}),
+    (230, 10, 23, "C_23 x C_5", 23, 5, _cyclic_cyclic(23, 5), {0, 1}, {0, 10, 30, 38, 48, 61, 72, 78}),
 ]
 
 
@@ -83,9 +76,9 @@ def gf2_rank(M):
         p = r + int(nz[0])
         if p != r:
             A[[r, p]] = A[[p, r]]
-        mask = A[r + 1:, c].astype(bool)
+        mask = A[r + 1 :, c].astype(bool)
         if mask.any():
-            A[r + 1:][mask] ^= A[r]
+            A[r + 1 :][mask] ^= A[r]
         r += 1
         if r == rows:
             break
@@ -137,8 +130,7 @@ def selftest():
         w = max(int(HX.sum(1).max()), int(HZ.sum(1).max()))
         good = orth == 0 and kk == k
         ok &= good
-        print(f"[[{n},{k},{d}]] {name}: rankX={rx} rankZ={rz} k={kk} "
-              f"w={w} orth={orth} {'OK' if good else 'FAIL'}")
+        print(f"[[{n},{k},{d}]] {name}: rankX={rx} rankZ={rz} k={kk} w={w} orth={orth} {'OK' if good else 'FAIL'}")
     if not ok:
         raise SystemExit(1)
 

@@ -15,6 +15,7 @@ Usage:
   python research/sga_catalogue.py --repo /path/to/sga-qldpc-codes \
       --stage codes/w06_n0072_k0012_d08.json
 """
+
 from __future__ import annotations
 
 import argparse
@@ -123,8 +124,7 @@ def validate_entry(entry):
     if not wit:
         return {"n": n, "k": k, "d": d, "w": w, "has_witness": False}
     x = z = 0
-    for part in wit.split(","):
-        part = part.strip()
+    for part in map(str.strip, wit.split(",")):
         if not part:
             continue
         idx, op = part.split(":")
@@ -146,8 +146,7 @@ def validate_entry(entry):
 
 def _witness_dict(wit, n):
     xs, zs = [], []
-    for part in wit.split(","):
-        part = part.strip()
+    for part in map(str.strip, wit.split(",")):
         if not part:
             continue
         idx, op = part.split(":")
@@ -188,8 +187,7 @@ def build_doc(entry, source_name=None):
     )
     return {
         "schema_version": "0.4",
-        "name": f"[[{n},{k},{d}]] symplectic group-algebra stabilizer code "
-                f"(G={group}, w={w})",
+        "name": f"[[{n},{k},{d}]] symplectic group-algebra stabilizer code (G={group}, w={w})",
         "code_type": "stabilizer",
         "n": n,
         "k": k,
@@ -249,6 +247,7 @@ def main():
         print(f"validated {ok} catalogue entries ({missing} without logical_witness)")
     if args.stage:
         from kit import coordination, submit
+
         out = coordination.staging_dir()
         for spec in args.stage:
             f = spec if os.path.isfile(spec) else os.path.join(repo, "codes", spec)
