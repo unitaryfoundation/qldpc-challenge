@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[682,72,77]]",
+ "name": "[[682,72,72]]",
  "code_type": "CSS",
  "n": 682,
  "k": 72,
@@ -693,34 +693,33 @@
   ]
  },
  "distance": {
-  "d": 77,
+  "d": 72,
   "X": {
-   "value": 77,
+   "value": 74,
    "confidence": "upper_bound",
-   "witness": [5, 13, 16, 22, 29, 30, 36, 44, 47, 53, 60, 61, 67, 75, 78, 84, 91, 92, 98, 106, 109, 115, 122, 123, 129, 137, 140, 146, 153, 154, 160, 168, 171, 177, 184, 185, 191, 199, 202, 208, 215, 216, 222, 230, 233, 239, 246, 247, 253, 261, 264, 270, 277, 278, 284, 292, 295, 301, 308, 309, 315, 323, 326, 332, 339, 340, 354, 385, 416, 447, 478, 509, 540, 571, 602, 633, 664],
+   "witness": [1, 6, 10, 12, 14, 18, 21, 27, 30, 33, 51, 54, 60, 69, 89, 93, 107, 110, 136, 138, 153, 162, 168, 177, 189, 201, 216, 221, 231, 235, 238, 240, 249, 293, 307, 311, 320, 330, 353, 362, 373, 375, 382, 384, 401, 403, 410, 417, 418, 469, 470, 486, 488, 494, 496, 502, 508, 517, 520, 521, 523, 527, 564, 566, 569, 573, 588, 599, 631, 645, 657, 678, 679, 680],
    "witness_provenance": {
     "found_by": [
-     "@Ronaldoengenhariadacomputacao"
+     "@FarLab"
     ],
     "date": "2026-12-24",
-    "found_at_samples": 2,
-    "survived_samples": 2,
-    "tool": "orbit-fold"
+    "found_at_samples": 95063338,
+    "tool": "verify/ris_gpu.py, pair depth 16, NVIDIA L40",
+    "seeds": [1802355757]
    }
   },
   "Z": {
-   "value": 100,
+   "value": 72,
    "confidence": "upper_bound",
-   "witness": [2, 3, 18, 21, 22, 38, 47, 50, 54, 56, 57, 63, 66, 75, 80, 89, 91, 96, 97, 116, 124, 125, 133, 134, 138, 143, 153, 156, 157, 180, 193, 211, 212, 213, 219, 222, 226, 236, 245, 263, 279, 289, 291, 292, 309, 323, 329, 342, 345, 348, 353, 358, 364, 367, 369, 372, 376, 383, 385, 390, 397, 398, 415, 420, 451, 452, 462, 470, 471, 482, 485, 490, 496, 497, 498, 503, 511, 520, 522, 535, 554, 582, 586, 601, 613, 614, 620, 625, 629, 632, 633, 635, 642, 646, 649, 658, 664, 670, 674, 681],
+   "witness": [4, 18, 31, 40, 66, 73, 88, 114, 122, 131, 190, 201, 215, 218, 258, 259, 261, 270, 271, 275, 278, 298, 301, 306, 309, 310, 314, 325, 328, 337, 338, 342, 343, 350, 364, 371, 372, 373, 374, 375, 385, 386, 390, 394, 410, 413, 415, 418, 419, 420, 423, 424, 426, 427, 429, 432, 434, 435, 438, 441, 443, 444, 451, 460, 463, 466, 479, 505, 508, 516, 601, 656],
    "witness_provenance": {
     "found_by": [
-     "@Ronaldoengenhariadacomputacao"
+     "@FarLab"
     ],
     "date": "2026-12-24",
-    "found_at_samples": 20000,
-    "survived_samples": 2000000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "found_at_samples": 2825275,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [1584961338]
    }
   }
  },
@@ -732,7 +731,8 @@
   "origin": "submission",
   "date": "2026-12-24",
   "model": "Claude Sonnet 5.5",
-  "harness": "Claude Code"
+  "harness": "Claude Code",
+  "notes": "Distance revision 2026-12-24 (witnesses by @FarLab): X side 77 -> 74 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 95,063,338 trials on this side on an NVIDIA L40, seed 1802355757); Z side 100 -> 72 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 2,825,275 search steps, seed 1584961338)."
  },
  "family": "generalized-bicycle"
 }
