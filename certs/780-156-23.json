@@ -1,8 +1,8 @@
 {
- "d": 30,
+ "d": 23,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[780,156,30]]",
+ "name": "[[780,156,23]]",
  "sides": {
   "X": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 30
+   "value": 23
   },
   "Z": {
    "exact": false,
