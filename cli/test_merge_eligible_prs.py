@@ -1643,3 +1643,98 @@ def test_the_base_tip_is_read_again_after_every_merge(monkeypatch):
 def test_workers_must_be_at_least_one():
     with pytest.raises(SystemExit):
         merge_eligible_prs.main(["--dry-run", "--workers", "0"])
+
+
+def _dominated_run(monkeypatch, remote, documents, *flags, pr=None, fresh=None, **files):
+    """Run the closing pass on one open PR; return (exit status, the gh commands it issued)."""
+    _publish, board = remote
+    _open_pr(monkeypatch, documents, **files)
+    pr = pr or _pr()
+    ran: list[list[str]] = []
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [pr])
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, _number: fresh or {**pr, "state": "open"})
+    monkeypatch.setattr(merge_eligible_prs, "_run_gh", lambda args, retries=0: ran.append(args) or "")
+    monkeypatch.setattr(merge_eligible_prs, "Board", lambda _repo, _base: board)
+    return merge_eligible_prs.main(list(flags)), ran
+
+
+def test_a_dominated_pr_is_listed_and_closed_only_when_asked(monkeypatch, remote, capsys):
+    remote[0]("20-6-3", _entry(20, 6, 3))
+    new = {"codes/22-6-3.json": _entry(22, 6, 3)}
+    assert _dominated_run(monkeypatch, remote, new, "--list-dominated") == (0, [])
+    assert "DOMINATED  #17" in capsys.readouterr().out
+    status, ran = _dominated_run(monkeypatch, remote, new, "--close-dominated")
+    assert status == 0 and [args[:3] for args in ran] == [["pr", "close", "17"]]
+    comment = ran[0][ran[0].index("--comment") + 1]
+    assert "20-6-3.json" in comment and "qldpc-closed-dominated:head=abc123" in comment
+
+
+def test_what_the_board_does_not_strictly_beat_is_left_open(monkeypatch, remote):
+    remote[0]("20-6-3", _entry(20, 6, 3))
+
+    def closes(documents, **kw):
+        return _dominated_run(monkeypatch, remote, documents, "--close-dominated", **kw)[1]
+
+    beaten = {"codes/22-6-3.json": _entry(22, 6, 3)}
+    assert closes(beaten)
+    assert not closes({"codes/20-6-3-b.json": _entry(20, 6, 3)}), "a tie"
+    assert not closes({"codes/22-6-4.json": _entry(22, 6, 4)}), "a frontier point"
+    assert not closes({**beaten, "codes/24-6-3.json": _entry(24, 6, 3)}), "two codes"
+    assert not closes(beaten, status="modified"), "an edit of an entry"
+    assert not closes(beaten, status="renamed", previous_filename="codes/22-6-5.json"), "a correction"
+    assert not closes(beaten, pr={**_pr(), "labels": [{"name": "non-frontier-record"}]}), "a maintainer's decision"
+    assert not closes(beaten, pr={**_pr(), "draft": True}), "a draft"
+    assert not closes(beaten, pr={**_pr(), "base": {"ref": "other"}}), "another base"
+
+
+def test_a_pr_that_moved_since_the_sweep_is_not_closed(monkeypatch, remote):
+    remote[0]("20-6-3", _entry(20, 6, 3))
+    new = {"codes/22-6-3.json": _entry(22, 6, 3)}
+    pushed = {**_pr(), "state": "open", "head": {"sha": "def456"}}
+    assert _dominated_run(monkeypatch, remote, new, "--close-dominated", fresh=pushed) == (0, [])
+    assert _dominated_run(monkeypatch, remote, new, "--close-dominated", fresh={**_pr(), "state": "closed"}) == (0, [])
+
+
+def test_an_unreadable_board_closes_nothing(monkeypatch, remote):
+    new = {"codes/22-6-3.json": _entry(22, 6, 3)}
+    status, ran = _dominated_run(monkeypatch, remote, new, "--close-dominated")
+    assert status == 2 and not ran
+
+
+def test_closing_stops_at_the_cap(monkeypatch, remote):
+    remote[0]("20-6-3", _entry(20, 6, 3))
+    new = {"codes/22-6-3.json": _entry(22, 6, 3)}
+    _dominated_run(monkeypatch, remote, new, "--list-dominated")
+    prs = [{**_pr(), "number": n} for n in (17, 18, 19)]
+    ran: list[list[str]] = []
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: prs)
+    monkeypatch.setattr(
+        merge_eligible_prs, "_refresh_pr", lambda _repo, number: {**_pr(), "number": number, "state": "open"}
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_run_gh", lambda args, retries=0: ran.append(args) or "")
+    assert merge_eligible_prs.main(["--close-dominated", "--max-closes", "2"]) == 0
+    assert [args[2] for args in ran] == ["17", "18"]
+
+
+def test_a_closed_pr_is_reopenable_once_nothing_holds_it(monkeypatch, remote, capsys):
+    publish, board = remote
+    publish("20-6-3", _entry(20, 6, 3))
+    _open_pr(monkeypatch, {"codes/22-6-3.json": _entry(22, 6, 3)})
+    comment = {"user": {"login": "maintainer"}, "body": "<!-- qldpc-closed-dominated:head=abc123 -->"}
+    monkeypatch.setattr(merge_eligible_prs, "Board", lambda _repo, _base: board)
+    monkeypatch.setattr(merge_eligible_prs, "_api_pages", lambda _endpoint, collection=None: [{"number": 17}])
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, _number: {**_pr(), "state": "closed"})
+    monkeypatch.setattr(merge_eligible_prs, "list_comments", lambda _repo, _number: [comment])
+    monkeypatch.setattr(
+        merge_eligible_prs, "_permission", lambda _repo, who: "admin" if who == "maintainer" else "read"
+    )
+
+    def listed():
+        assert merge_eligible_prs.main(["--list-reopenable"]) == 0
+        return "REOPENABLE #17" in capsys.readouterr().out
+
+    assert not listed()
+    publish("20-6-3", _entry(20, 6, 2))  # its distance came down
+    assert listed()
+    comment["user"]["login"] = "passer-by"  # the marker counts only from an account with write access
+    assert not listed()

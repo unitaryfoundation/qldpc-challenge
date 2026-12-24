@@ -36,6 +36,13 @@ Exception: a PR whose every changed code record is a first-layout addition
 (`locality` block added to an existing entry, with nothing else changed) is a
 layout sweep and is merged as one unit.
 
+--close-dominated is a run of its own that merges nothing: it closes the open PRs
+whose one new code an entry already on the base branch strictly beats, and names
+that entry in a comment. --list-dominated shows them first. Ties, corrections,
+circuit-tier advances and PRs with the non-frontier-record label are left to a
+person. Distances are upper bounds, so a dominating entry can come down later;
+--list-reopenable lists the PRs closed this way that nothing holds any more.
+
 Order matters: the queue is worked oldest PR first, so the PR that has waited
 longest is evaluated and merged before a newer one. GitHub returns this list
 newest first by default, so list_open_prs asks for created/ascending and the
@@ -90,6 +97,7 @@ PAGE_SIZE = 100
 GH_TIMEOUT_SECONDS = 120
 GH_MAX_RETRIES = 2
 DEFAULT_MAX_MERGES = 5
+DEFAULT_MAX_CLOSES = 5
 # PRs evaluated concurrently in one sweep. The work is API-latency bound, so the
 # old ceiling of 8 left the network idle; the retry in _run_gh and the caller's
 # budget pause guard the secondary rate limit.
@@ -1036,8 +1044,8 @@ class Board:
             self._merged.update(documents)
 
 
-def frontier_reason(board: Board, new: dict[str, Any], removed: list[str]) -> str | None:
-    """Name the entries that tie or dominate a code this PR adds, by check_frontier's rule.
+def judge_new_entries(board: Board, new: dict[str, Any], removed: list[str]) -> tuple[list[Any], list[Any]]:
+    """Return (rows of the entries this PR adds, check_frontier's findings on them) against the board as it is now.
 
     ``new`` maps each code record the PR adds or edits to its document and
     ``removed`` lists the ones it deletes or renames away. What is a new entry,
@@ -1046,13 +1054,13 @@ def frontier_reason(board: Board, new: dict[str, Any], removed: list[str]) -> st
     entries = board.entries()
     old = {path: entries[path] for path in {*new, *removed} if path in entries}
     added, revised, replaced = check_frontier.split_new_and_revised(new, old)
-    if not added:
-        return None
 
     def row(path: str, doc: Any) -> dict[str, Any]:
         return check_frontier.row_of(doc, os.path.basename(path)[: -len(".json")])
 
     cands = [row(path, new[path]) for path in added]
+    if not cands:
+        return [], []
     rows = [row(path, new[path]) for path in revised] + [row(path, old[path]) for path in replaced]
     for path, doc in entries.items():
         if path in new or path in old:
@@ -1060,8 +1068,13 @@ def frontier_reason(board: Board, new: dict[str, Any], removed: list[str]) -> st
         n, k, _d, code_type = check_frontier.axes(doc)
         if any(n <= c["n"] and k >= c["k"] and code_type == c["code_type"] for c in cands):
             rows.append(row(path, doc))
+    return cands, check_frontier.judge(cands, rows)
+
+
+def frontier_reason(board: Board, new: dict[str, Any], removed: list[str]) -> str | None:
+    """Name the entries that tie or dominate a code this PR adds, by check_frontier's rule."""
     problems = []
-    for cand, holders, advances in check_frontier.judge(cands, rows):
+    for cand, holders, advances in judge_new_entries(board, new, removed)[1]:
         if advances:
             continue
         ties = [h for h in holders if check_frontier.is_tie(h, cand)]
@@ -1072,6 +1085,133 @@ def frontier_reason(board: Board, new: dict[str, Any], removed: list[str]) -> st
     if not problems:
         return None
     return "does not advance the board as it is now: " + "; ".join(problems)
+
+
+@dataclass
+class Dominated:
+    """An open or closed PR whose one new code entries of the base branch strictly beat."""
+
+    number: int
+    head_sha: str
+    candidate: dict[str, Any]
+    by: list[dict[str, Any]]
+
+
+def dominated_pr(repo: str, pr: dict[str, Any], base: str, board: Board) -> Dominated | None:
+    """Return why this PR may be closed as dominated, or None when that is not certain.
+
+    The PR must target ``base`` and add exactly one new code and nothing but
+    its artifacts, and an entry already on the base branch must be at least as
+    good on n, k, d and w and better on one. A tie, a circuit-tier advance, an
+    edit or a correction of an entry, and a PR carrying check_frontier's label
+    are left to a person. Another open PR never counts. The claimed d is read
+    as it stands: a search can only lower it, so a dominated claim stays so.
+    """
+    number = int(pr["number"])
+    head_sha = (pr.get("head") or {}).get("sha") or ""
+    labels = {str(label.get("name")) for label in pr.get("labels") or []}
+    if not head_sha or (pr.get("base") or {}).get("ref") != base or check_frontier.LABEL in labels:
+        return None
+    files = _cached_pr_files(repo, number, head_sha)
+    if strict_new_code_reason(files) is not None:
+        return None
+    paths = [str(f["filename"]) for f in files if check_frontier.prs_api.is_entry(str(f.get("filename") or ""))]
+    cands, found = judge_new_entries(board, {p: _cached_read_code_document(repo, p, head_sha) for p in paths}, [])
+    if len(cands) != 1 or len(found) != 1 or found[0][2]:
+        return None
+    cand, holders, _advances = found[0]
+    if any(check_frontier.is_tie(h, cand) for h in holders):
+        return None
+    return Dominated(number, head_sha, cand, holders)
+
+
+CLOSED_MARKER = "qldpc-closed-dominated"
+CLOSED_PHRASE = "Closed as dominated by the board"
+
+
+def closing_comment(found: Dominated, base: str) -> str:
+    """Return the comment left on a PR closed as dominated. Every name in it comes from check_frontier's rows."""
+    beaten = "\n".join(f"- `{check_frontier.describe(h)}`" for h in found.by[:5])
+    more = f"\n- and {len(found.by) - 5} more" if len(found.by) > 5 else ""
+    return (
+        f"{CLOSED_PHRASE}: `{check_frontier.describe(found.candidate)}` does not advance its track cell. These "
+        f"entries, already on `{base}`, are at least as good on n, k, d and w and better on one of them:\n\n"
+        f"{beaten}{more}\n\n"
+        "The code may well be valid; the board keeps only codes that extend its frontier. The claimed distances "
+        "are upper bounds, so if a correction lowers these entries until none holds this code, it can be reopened. "
+        "If this is a mistake, reply here and a maintainer will look.\n\n"
+        f"<!-- {CLOSED_MARKER}:head={found.head_sha} -->"
+    )
+
+
+def close_dominated(repo: str, base: str, prs: list[dict[str, Any]], *, apply: bool, max_closes: int) -> int:
+    """List the open PRs the board dominates, and with ``apply`` close up to ``max_closes`` of them."""
+    board, errors, closed = Board(repo, base), False, 0
+    board.entries()  # an unreadable board stops the run here
+    for pr in prs:
+        if pr.get("draft"):
+            continue
+        number = pr["number"]
+        try:
+            found = dominated_pr(repo, pr, base, board)
+            if found is None:
+                continue
+            why = f"{check_frontier.describe(found.candidate)} is dominated by " + ", ".join(
+                check_frontier.describe(h) for h in found.by[:3]
+            )
+            if not apply:
+                print(f"DOMINATED  #{number} {why}")
+                continue
+            if max_closes and closed >= max_closes:
+                print(f"SKIP       #{number} close cap of {max_closes} reached; {why}")
+                continue
+            # The sweep may be minutes old: read the PR and the board again.
+            fresh = _refresh_pr(repo, number)
+            same = fresh.get("state") == "open" and (fresh.get("head") or {}).get("sha") == found.head_sha
+            found = dominated_pr(repo, fresh, base, board) if same else None
+            if found is None:
+                print(f"SKIP       #{number} changed since it was read")
+                continue
+            _run_gh(["pr", "close", str(number), "--repo", repo, "--comment", closing_comment(found, base)])
+            closed += 1
+            print(f"CLOSED     #{number} {why}")
+        except Exception as exc:
+            errors = True
+            print(f"ERROR      #{number} left open: {exc}")
+    return 1 if errors else 0
+
+
+def list_reopenable(repo: str, base: str) -> int:
+    """List the PRs closed by ``close_dominated`` that no entry of the base branch holds any more. Reopens nothing."""
+    query = f'repo:{repo} is:pr is:closed is:unmerged in:comments "{CLOSED_PHRASE}"'
+    numbers = sorted(
+        {int(item["number"]) for item in _api_pages(f"search/issues?{urlencode({'q': query})}", collection="items")}
+    )
+    board, errors = Board(repo, base), False
+    for number in numbers:
+        try:
+            pr = _refresh_pr(repo, number)
+            sha = (pr.get("head") or {}).get("sha") or ""
+            marker = f"<!-- {CLOSED_MARKER}:head={sha} -->"
+            ours = any(
+                marker in str(c.get("body") or "")
+                and _permission(repo, str((c.get("user") or {}).get("login") or "")) in HOLD_PERMISSIONS
+                for c in list_comments(repo, number)
+            )
+            if not ours or pr.get("state") != "closed" or pr.get("merged_at"):
+                continue
+            files = _cached_pr_files(repo, number, sha)
+            if strict_new_code_reason(files) is not None:
+                continue
+            paths = [str(f["filename"]) for f in files if check_frontier.prs_api.is_entry(str(f["filename"]))]
+            documents = {p: _cached_read_code_document(repo, p, sha) for p in paths}
+            if frontier_reason(board, documents, []) is None:
+                print(f"REOPENABLE #{number} no entry of {base} holds " + ", ".join(sorted(documents)))
+        except Exception as exc:
+            errors = True
+            print(f"ERROR      #{number} could not be read: {exc}")
+    print(f"{len(numbers)} PR(s) closed as dominated were read")
+    return 1 if errors else 0
 
 
 @dataclass
@@ -1462,11 +1602,16 @@ def _single_instance_lock(repo: str):
 
 def _run(args: argparse.Namespace) -> int:
     global _ACTIVE_RUN_CACHE  # noqa: PLW0603 - one cache per run, shared by the sweep and the merge loop
+    if args.list_reopenable:
+        return list_reopenable(args.repo, args.base)
     try:
         prs = list_open_prs(args.repo, args.base)
     except GitHubCLIError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+
+    if args.close_dominated or args.list_dominated:
+        return close_dominated(args.repo, args.base, prs, apply=args.close_dominated, max_closes=args.max_closes)
 
     _ACTIVE_RUN_CACHE = RunCache()
     try:
@@ -1726,6 +1871,20 @@ def main(argv: list[str] | None = None) -> int:
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--merge", action="store_true", help="squash-merge eligible PRs")
     action.add_argument("--dry-run", action="store_true", help="report only (the default)")
+    action.add_argument(
+        "--list-dominated", action="store_true", help="list the open PRs whose new code the board dominates"
+    )
+    action.add_argument(
+        "--close-dominated",
+        action="store_true",
+        help="close them, each with a comment naming the entries that dominate it; never a tie, never because "
+        "of another open PR",
+    )
+    action.add_argument(
+        "--list-reopenable",
+        action="store_true",
+        help="list the PRs closed that way that no entry holds any more, after a distance correction",
+    )
     parser.add_argument(
         "--comment",
         action="store_true",
@@ -1737,6 +1896,13 @@ def main(argv: list[str] | None = None) -> int:
         default=DEFAULT_MAX_MERGES,
         metavar="N",
         help=f"stop after N merges in one run (default: {DEFAULT_MAX_MERGES}; 0 = unlimited)",
+    )
+    parser.add_argument(
+        "--max-closes",
+        type=int,
+        default=DEFAULT_MAX_CLOSES,
+        metavar="N",
+        help=f"with --close-dominated, stop after N (default: {DEFAULT_MAX_CLOSES}; 0 = unlimited)",
     )
     parser.add_argument(
         "--workers",
@@ -1767,6 +1933,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.max_merges < 0:
         parser.error("--max-merges must be >= 0")
+    if args.max_closes < 0:
+        parser.error("--max-closes must be >= 0")
     if args.workers < 1:
         parser.error("--workers must be >= 1")
     try:
