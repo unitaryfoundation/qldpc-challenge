@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[630,4,27]]",
+ "name": "[[630,4,26]]",
  "code_type": "CSS",
  "n": 630,
  "k": 4,
@@ -641,7 +641,7 @@
   ]
  },
  "distance": {
-  "d": 27,
+  "d": 26,
   "X": {
    "value": 27,
    "confidence": "upper_bound",
@@ -657,18 +657,17 @@
    }
   },
   "Z": {
-   "value": 42,
+   "value": 26,
    "confidence": "upper_bound",
-   "witness": [30, 35, 50, 55, 88, 93, 138, 172, 181, 195, 217, 220, 241, 270, 275, 276, 289, 311, 355, 371, 402, 403, 404, 406, 411, 420, 450, 460, 497, 498, 517, 528, 529, 530, 531, 532, 548, 577, 584, 585, 611, 627],
+   "witness": [62, 99, 147, 188, 275, 287, 319, 421, 422, 423, 424, 425, 490, 491, 540, 541, 542, 543, 544, 604, 605, 606, 607, 608, 609, 610],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@mathysrennela"
     ],
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "found_at_samples": 5,
-    "survived_samples": 15000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "tool": "sisyphus-qec 0.2.1 via verify/gate_changed.py (Z side)",
+    "seeds": [1482405481]
    }
   }
  },
