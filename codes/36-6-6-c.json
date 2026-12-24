@@ -1,0 +1,88 @@
+{
+ "schema_version": "0.2",
+ "name": "[[36,6,6]]",
+ "code_type": "CSS",
+ "n": 36,
+ "k": 6,
+ "checks": {
+  "X": [
+   [0, 11, 17, 20, 29, 34],
+   [1, 9, 15, 18, 27, 35],
+   [2, 10, 16, 19, 28, 33],
+   [3, 11, 14, 23, 31, 35],
+   [4, 9, 12, 21, 32, 33],
+   [5, 10, 13, 22, 30, 34],
+   [6, 14, 17, 26, 28, 32],
+   [7, 12, 15, 24, 29, 30],
+   [8, 13, 16, 25, 27, 31],
+   [2, 5, 9, 20, 25, 29],
+   [0, 3, 10, 18, 26, 27],
+   [1, 4, 11, 19, 24, 28],
+   [5, 8, 12, 22, 26, 32],
+   [3, 6, 13, 23, 24, 30],
+   [4, 7, 14, 21, 25, 31]
+  ],
+  "Z": [
+   [1, 10, 17, 18, 28, 34],
+   [2, 11, 15, 19, 29, 35],
+   [0, 9, 16, 20, 27, 33],
+   [7, 11, 13, 24, 31, 34],
+   [8, 9, 14, 25, 32, 35],
+   [6, 10, 12, 26, 30, 33],
+   [4, 14, 16, 21, 28, 31],
+   [5, 12, 17, 22, 29, 32],
+   [3, 13, 15, 23, 27, 30],
+   [1, 8, 10, 19, 22, 27],
+   [2, 6, 11, 20, 23, 28],
+   [0, 7, 9, 18, 21, 29],
+   [5, 7, 13, 22, 25, 30],
+   [3, 8, 14, 23, 26, 31],
+   [4, 6, 12, 21, 24, 32]
+  ]
+ },
+ "distance": {
+  "d": 6,
+  "X": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": [7, 17, 25, 29, 34, 35],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 5,
+    "survived_samples": 20000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": [7, 14, 17, 25, 29, 31],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 5,
+    "survived_samples": 20000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Binary CSS code [[36,6,6]] (w=6, max row 6, max col 3, 15 X-checks, 15 Z-checks, R=0.1667, FoM=6.000), constructed via subrow-2bga-css.",
+  "origin": "submission",
+  "date": "2026-12-24",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}
