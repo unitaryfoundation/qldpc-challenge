@@ -1,0 +1,28 @@
+{
+ "name": "[[160,120,2]] r=1 quasi-cyclic CSS s=4 over C_20",
+ "d": 2,
+ "sides": {
+  "X": {
+   "value": 2,
+   "secs": 0.2,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 2 exists"
+  },
+  "Z": {
+   "value": 2,
+   "secs": 0.2,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 2 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 81 Tanner-graph symmetry generators supplied and verified by the tool.",
+  "checks_sha256": "c2f17b5aae06e02398c3723a5c61d49becb72cdf27eb48c5530ef1bbe8a9a21a"
+ }
+}
