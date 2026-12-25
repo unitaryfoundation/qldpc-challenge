@@ -1,0 +1,28 @@
+{
+  "d": 4,
+  "d_exact": true,
+  "name": "[[63,30,4]] MidN transvection of 62-30-4",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 4,
+      "secs": 0.5,
+      "status": "UNSAT",
+      "upper_bound": 4,
+      "value": 4,
+      "witness": [
+        7,
+        16,
+        34,
+        56
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "e4342eb58899e324fe54a22536b3039aa8488422a2bd979f3b52eb1a0d567155",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}
