@@ -3,7 +3,8 @@
 An entry is a target when it is a CSS code, no exact certificate holds for it on the site's
 reading (``tier != "exact"``), and no other board entry dominates it in its track cell
 (``research/kit/frontier.novelty``, the rule the gate and the packaging paths use). Loading
-the board the way the site does takes a few minutes.
+the board the way the site does re-verifies every entry: about half an hour on
+one core the first time. Verified entries are cached, so an interrupted run resumes.
 
     uv run --frozen --extra research python research/campaigns/board-deep-refute-gpu-2026-12/make_targets.py
 """
