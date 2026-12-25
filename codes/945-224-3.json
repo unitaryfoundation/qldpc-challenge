@@ -751,7 +751,9 @@
   ],
   "date": "2026-12-25",
   "notes": "Derived from the interior 2x2 periodic CSS bulk cell of codes/996-238-3.json (X down-triangles {(0,0):110110,(0,1):111011,(1,1):101110}, Z up-triangles {(0,0):011101,(1,0):110111,(0,1):111001}), wrapped onto an (L_u, L_v)=(14, 34) 3D triangular-lattice bilayer cylinder (u periodic mod 14, v in 0..33 open, radial layers l in {0,1} at radius R_0+l), removing the 7 qubits (2j, 33, 0) at the top edge and adding the 7 weight-3 X cap checks [(2j,33,1),(2j+1,32,0),(2j+1,32,1)]. Exact d_X = d_Z = 3 verified exhaustively over all weight-1 and weight-2 X/Z Paulis with explicit weight-3 logical witnesses.",
-  "construction": "3D cylindrical wrapping of the 2x2 periodic CSS bulk cell from codes/996-238-3.json with (L_u, L_v)=(14, 34), radial layers l in {0,1}, top-edge qubit removal (2j,33,0), and 7 weight-3 X cap checks."
+  "construction": "3D cylindrical wrapping of the 2x2 periodic CSS bulk cell from codes/996-238-3.json with (L_u, L_v)=(14, 34), radial layers l in {0,1}, top-edge qubit removal (2j,33,0), and 7 weight-3 X cap checks.",
+  "model": "Gemini 4 Helium",
+  "harness": "Antigravity"
  },
  "locality": {
   "coordinates": [
