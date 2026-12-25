@@ -25,6 +25,7 @@
    }
   }
  },
+ "family": "pair-partition-cpm",
  "checks": {
   "S": [
    {
