@@ -273,6 +273,48 @@ def test_rung_c_adds_inconclusive_entries(env):
     assert len(plan["units"]) == 4 and {u["pair_depth"] for u in plan["units"]} == {32}
 
 
+def test_plan_skips_entries_that_are_no_longer_targets(env, monkeypatch, capsys):
+    """Gone, exact and dominated entries get no unit, and the seeds of the rest do not move."""
+    p = paths_of(env)
+    base = json.load(open(env["codes"] / "16-2-4.json"))
+    other = json.load(open(os.path.join(ROOT, "codes", "7-1-3.json")))
+    json.dump(base, open(env["codes"] / "16-2-4-old.json", "w"))
+    json.dump(other, open(env["codes"] / "7-1-3.json", "w"))
+    names = ["1-1-1-gone", "7-1-3", "16-2-4-old", "16-2-4"]
+    json.dump({"targets": [{"slug": s, "rung_C": True} for s in names]}, open(p.targets, "w"))
+    # 7-1-3 has a committed exact certificate; make -old dominated by raising its peer's k in the summary only
+    import board_index
+
+    rows = board_index.load(code_dir=p.codes)
+    next(r for r in rows if r["slug"] == "16-2-4")["k"] += 1
+    monkeypatch.setattr(board_index, "load", lambda **kw: rows)
+
+    plan = run.plan_rung(p, "A", chunk_trials=10_000_000)
+    assert plan["skipped"] == {"1-1-1-gone": "gone", "7-1-3": "exact", "16-2-4-old": "dominated"}
+    assert "3 (1 gone, 1 exact, 1 dominated)" in capsys.readouterr().out
+    base_seed = run.RUNGS["A"]["base_seed"]
+    assert {(u["id"], u["seed"]) for u in plan["units"]} == {
+        ("16-2-4.X.c00", run.unit_seed(base_seed, 3, "X", 0)),
+        ("16-2-4.Z.c00", run.unit_seed(base_seed, 3, "Z", 0)),
+    }
+
+    # an entry that already has a result in this rung stays in a new plan, so collect still reads it
+    done = p.unit("A", "16-2-4-old.X.c00")
+    os.makedirs(done)
+    run.write_json(os.path.join(done, "result.json"), {"status": "ok"})
+    plan = run.plan_rung(p, "A", chunk_trials=10_000_000, force=True)
+    assert "16-2-4-old" not in plan["skipped"] and "16-2-4-old.X.c00" in {u["id"] for u in plan["units"]}
+
+
+def test_calibration_estimates_leave_out_stale_targets(env, monkeypatch):
+    p = paths_of(env)
+    monkeypatch.setattr(run, "stale_targets", lambda paths, targets: {"16-2-4": "exact"})
+    monkeypatch.setattr(run, "fit_power_law", lambda pts: (1e-9, 1.0))
+    json.dump({"targets": json.load(open(p.targets))["targets"] * 2}, open(p.targets, "w"))
+    cal = run.calibrate(p, binary=env["fake"], plain_trials=10, deep_trials=10, log=lambda *_: None)
+    assert {r: e["entries"] for r, e in cal["estimates"].items()} == {"A": 0, "B": 0, "C": 0}
+
+
 def test_fit_power_law():
     a, b = run.fit_power_law([(100, 1000, 1.0), (1000, 1000, 100.0)])
     assert abs(b - 2.0) < 1e-9

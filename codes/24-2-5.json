@@ -1,0 +1,152 @@
+{
+ "schema_version": "0.4",
+ "name": "[[24,2,5]] corner contraction on the 13-cell torus",
+ "code_type": "stabilizer",
+ "n": 24,
+ "k": 2,
+ "checks": {
+  "S": [
+   {
+    "X": [3, 9, 16, 20],
+    "Z": []
+   },
+   {
+    "X": [4, 10, 17, 21],
+    "Z": []
+   },
+   {
+    "X": [5, 11, 18, 22],
+    "Z": []
+   },
+   {
+    "X": [0, 7, 12, 20],
+    "Z": []
+   },
+   {
+    "X": [2, 9, 13, 22],
+    "Z": []
+   },
+   {
+    "X": [3, 10, 14, 23],
+    "Z": []
+   },
+   {
+    "X": [4, 11, 12, 15],
+    "Z": []
+   },
+   {
+    "X": [0, 6, 13, 17],
+    "Z": []
+   },
+   {
+    "X": [1, 7, 14, 18],
+    "Z": []
+   },
+   {
+    "X": [2, 8, 15, 19],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [5, 9, 16, 22]
+   },
+   {
+    "X": [],
+    "Z": [6, 10, 17, 23]
+   },
+   {
+    "X": [],
+    "Z": [7, 11, 12, 18]
+   },
+   {
+    "X": [],
+    "Z": [0, 9, 13, 20]
+   },
+   {
+    "X": [],
+    "Z": [1, 10, 14, 21]
+   },
+   {
+    "X": [],
+    "Z": [2, 11, 15, 22]
+   },
+   {
+    "X": [],
+    "Z": [0, 4, 12, 17]
+   },
+   {
+    "X": [],
+    "Z": [2, 6, 13, 19]
+   },
+   {
+    "X": [],
+    "Z": [3, 7, 14, 20]
+   },
+   {
+    "X": [],
+    "Z": [4, 8, 15, 21]
+   },
+   {
+    "X": [1, 8, 21],
+    "Z": [8, 19]
+   },
+   {
+    "X": [5, 16],
+    "Z": [3, 16, 23]
+   }
+  ]
+ },
+ "distance": {
+  "d": 5,
+  "P": {
+   "value": 5,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [],
+    "Z": [1, 7, 8, 12, 15]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@supercowmoo"
+  ],
+  "construction": "Twisted two-leg contraction of a square toric CSS presentation. Restore both redundant checks of codes/26-2-5-b.json by parity, retain checks and pair products with the Pauli at 14 given by X to Z, Z to Y, Y to X from site 0, then delete both sites and keep an independent weight-four basis. Inspired by codes/14-2-4-b.json.",
+  "origin": "submission",
+  "date": "2026-12-25",
+  "model": "GPT-6.3 Astra",
+  "harness": "Codex",
+  "notes": "Human direction and review by @supercowmoo. GPT-6.3 Astra in Codex designed and ran the search, verified the result and drafted the note. Parent by @enk100 and Eliya Nachmani. Contraction idea by @22valeriy. Original Pauli RIS witness search used 2,000 trials with seed 183. No literature priority claim.",
+  "novelty": "unknown"
+ },
+ "family": "topological",
+ "locality": {
+  "coordinates": [
+   [1.0, 2.0],
+   [4.0, 1.0],
+   [2.0, 1.0],
+   [1.0, 4.0],
+   [3.0, 1.0],
+   [2.0, 4.0],
+   [0.0, 0.0],
+   [3.0, 3.0],
+   [4.0, 0.0],
+   [0.0, 3.0],
+   [1.0, 1.0],
+   [4.0, 3.0],
+   [3.0, 2.0],
+   [0.0, 1.0],
+   [2.0, 2.0],
+   [4.0, 2.0],
+   [0.0, 4.0],
+   [1.0, 0.0],
+   [4.0, 4.0],
+   [2.0, 0.0],
+   [1.0, 3.0],
+   [3.0, 0.0],
+   [2.0, 3.0],
+   [0.0, 2.0]
+  ],
+  "layers": 1
+ }
+}

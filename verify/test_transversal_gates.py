@@ -506,7 +506,7 @@ import itertools
 import numpy as np
 
 
-def _dense_truth(n, HX, HZ, support, pairs, clifford):
+def _dense_truth(n, HX, HZ, support, pairs, clifford, X_list=(), Z_list=()):
     """Ground truth for a match claim by dense conjugation: does the layer
     send every stabilizer generator to a +1 element of the stabilizer group?
     Enumerates the group with signs, so no modelling and no convention: the
@@ -541,6 +541,8 @@ def _dense_truth(n, HX, HZ, support, pairs, clifford):
     U = kron([single if q in support else I2 for q in range(n)])
     for i, j in pairs:
         U = U @ cz(i, j)
+    # the Pauli correction of issue #17705, applied after the layer
+    U = pauli([q in X_list for q in range(n)], [q in Z_list for q in range(n)]) @ U
     zero = np.zeros(n, dtype=int)
     gens = [pauli(a, zero) for a in HX] + [pauli(zero, b) for b in HZ]
     group = []
@@ -1144,3 +1146,357 @@ def test_site_shows_a_verified_signed_s_gate(tmp_path):
     assert "XS on 3 qubits, XS^dagger on 3 qubits" in page
     assert "signed_s" in build.verified_gate_kinds(e)
     assert "gate-signed_s" in build.verified_gate_search_terms(e)
+
+
+# ---------------------------------------------------------------------------
+# optional Pauli correction on "match" (issue #17705)
+# ---------------------------------------------------------------------------
+
+
+class _DenseCode:
+    """The code space of a small code as dense state vectors.
+
+    The truth it decides has no stabilizer signs or phase conventions in it:
+    a gate, given by its 2x2 and CZ matrices, is valid iff it maps the code
+    space, the joint +1 eigenspace of the checks, into itself.
+    """
+
+    def __init__(self, base):
+        self.base, self.n = base, base["n"]
+        self.HX, self.HZ = (np.array(m, dtype=np.int8) for m in _rows(base))
+        # orthonormal states sum_{s in rowspace(H_X)} |x + s> for x in ker(H_Z)
+        n = self.n
+        weights = 1 << np.arange(n - 1, -1, -1)
+        span = {0}
+        for r in self.HX:
+            span |= {s ^ int(r @ weights) for s in span}
+        cosets = set()
+        for x in itertools.product((0, 1), repeat=n):
+            if not (self.HZ @ np.array(x) % 2).any():
+                cosets.add(frozenset(int(np.dot(x, weights)) ^ s for s in span))
+        assert len(cosets) == 2 ** base["k"]
+        self.states = np.zeros((2**n, len(cosets)), dtype=complex)
+        for c, coset in enumerate(cosets):
+            self.states[sorted(coset), c] = len(coset) ** -0.5
+
+    def preserved_by(self, clifford, support, pairs, X=(), Z=(), *, correction_first=False):
+        """Return True iff the layer and then the correction map the code space to itself.
+
+        A qubit in both X and Z gets Y. `correction_first` swaps the order.
+        """
+        n = self.n
+        PX, PY, PZ = np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]), np.diag([1, -1])
+        Hd, S = (PX + PZ) / np.sqrt(2), np.diag([1, 1j])
+
+        def on_qubits(ops, psi):
+            for q, op in ops:
+                psi = np.moveaxis(np.tensordot(op, psi, axes=(1, q)), 0, q)
+            return psi
+
+        def layer(psi):
+            psi = on_qubits([(q, S if clifford == "S" else S @ Hd @ S) for q in support], psi)
+            for pair in pairs:
+                basis_change = [] if clifford == "S" else [(q, Hd) for q in pair]
+                psi = on_qubits(basis_change, psi).copy()
+                both = [slice(None)] * (n + 1)
+                both[pair[0]] = both[pair[1]] = 1
+                psi[tuple(both)] *= -1  # CZ
+                psi = on_qubits(basis_change, psi)
+            return psi
+
+        def correction(psi):
+            return on_qubits([(q, PY if q in X and q in Z else PX if q in X else PZ) for q in {*X, *Z}], psi)
+
+        psi = self.states.reshape((2,) * n + (-1,))
+        psi = layer(correction(psi)) if correction_first else correction(layer(psi))
+        out = psi.reshape(2**n, -1)
+        return np.allclose(self.states @ (self.states.conj().T @ out), out, atol=1e-9)
+
+    def verdict(self, clifford, support, pairs, X=(), Z=()):
+        """Return the verifier's preservation verdict; no `pauli_correction` when X and Z are empty."""
+        import transversal_gates as TG
+
+        g = _corrected(clifford, support, pairs, X, Z)
+        checks, _ = TG.verify_gates(
+            {"n": self.n, "k": self.base["k"], "transversal_gates": {"gates": [g]}}, self.HX, self.HZ
+        )
+        return dict((c[0], c[1]) for c in checks)["gate_0_preserves_stabilizers"]
+
+
+def _corrected(clifford, support, pairs, X=(), Z=(), **more):
+    g = {"gate": "match", "clifford": clifford, "support": list(support), "pairs": [list(p) for p in pairs], **more}
+    if len(X) or len(Z):
+        g["pauli_correction"] = {"X": [int(q) for q in X], "Z": [int(q) for q in Z]}
+    return g
+
+
+def test_corrected_match_rule_matches_dense_conjugation_on_random_corrections():
+    # layers: the folds (fixed points plus transpositions of an involution
+    # that maps rowspace(H_X) to rowspace(H_Z), so the GF(2) image is good and
+    # only signs decide) and random ones; corrections: random X and Z lists,
+    # overlapping (Y) included, half of them drawn from the logical and
+    # stabilizer operators so that both verdicts are common. The truth is
+    # the dense action on the code space, with no phase convention in it;
+    # dense conjugation of the checks (slower) is compared on a sample.
+    import gf2
+
+    rng = np.random.default_rng(17705)
+    for base in (FOUR22, SIX42, STEANE):
+        code = _DenseCode(base)
+        n = code.n
+        matchings = _matchings(n)
+        folds = []
+        for pairs in matchings:
+            tau = np.arange(n)
+            for i, j in pairs:
+                tau[i], tau[j] = j, i
+            if all(gf2.in_rowspace(r[tau], code.HZ) for r in code.HX):
+                folds.append(([q for q in range(n) if tau[q] == q], pairs))
+        kernels = (gf2.kernel_basis(code.HZ), gf2.kernel_basis(code.HX))
+        seen = {"rescued": 0, "broken": 0, "wrong": 0, "Y": 0}
+        for clifford in ("S", "SHS"):
+            for t in range(400):
+                if t % 4:
+                    support, pairs = folds[rng.integers(len(folds))]
+                else:
+                    support = np.flatnonzero(rng.integers(0, 2, n)).tolist()
+                    pairs = matchings[rng.integers(len(matchings))]
+                    if not support and not pairs:
+                        continue
+                lists = []
+                for K in kernels:
+                    vec = rng.integers(0, 2, n) if rng.integers(2) else rng.integers(0, 2, len(K)) @ K % 2
+                    lists.append(np.flatnonzero(vec).tolist())
+                X, Z = lists
+                truth = code.preserved_by(clifford, support, pairs, X, Z)
+                case = (base["name"], clifford, support, pairs, X, Z)
+                assert code.verdict(clifford, support, pairs, X, Z) == truth, case
+                if t % (100 if n == 7 else 10) == 1:  # and the stage 2 truth, by conjugating the checks
+                    assert _dense_truth(n, code.HX, code.HZ, support, pairs, clifford, X, Z) == truth, case
+                bare = code.verdict(clifford, support, pairs)
+                seen["rescued"] += truth and not bare
+                seen["broken"] += bare and not truth
+                seen["wrong"] += not bare and not truth
+                seen["Y"] += truth and bool(set(X) & set(Z))
+                # the documented order: accepted claims preserve the code in either order
+                if truth:
+                    assert code.preserved_by(clifford, support, pairs, X, Z, correction_first=True), case
+        # every outcome occurs, except that no [[4,2,2]] layer with a good
+        # GF(2) image needs a correction (the count on its one weight-4 check
+        # is always 0 mod 4)
+        assert (seen.pop("rescued") > 0) == (base is not FOUR22)
+        assert all(seen.values()), (base["name"], seen)
+
+
+def test_correction_on_the_side_the_layer_fixes_is_checked():
+    # S on every Steane qubit is valid. X on one qubit commutes with every X
+    # check but flips the Z checks through that qubit, a sign the mod-4 count
+    # on the X checks alone would miss
+    code = _DenseCode(STEANE)
+    everyone = list(range(7))
+    assert code.verdict("S", everyone, [])
+    for q in range(7):
+        assert not code.verdict("S", everyone, [], X=[q])
+        assert not code.preserved_by("S", everyone, [], X=[q])
+        assert not code.verdict("SHS", everyone, [], Z=[q])
+    # the mirror on [[6,4,2]]: uniform S needs a Z correction of odd weight
+    six = _DenseCode(SIX42)
+    assert not six.verdict("S", range(6), [])
+    assert six.verdict("S", range(6), [], Z=[0]) and not six.verdict("S", range(6), [], Z=[0, 1])
+
+
+def _bb_fold(maps):
+    """Return (fixed points, pairs) of an affine involution of the 72-qubit BB code.
+
+    Qubit 36 b + 6 i + j is (block b, i, j); maps[b] = (b', A, t) sends it to
+    (b', A (i, j) + t mod 6).
+    """
+    tau = []
+    for b2, (p, q, r, s), (t, u) in maps:
+        tau += [36 * b2 + 6 * ((p * i + q * j + t) % 6) + (r * i + s * j + u) % 6 for i in range(6) for j in range(6)]
+    assert all(tau[tau[q]] == q for q in range(72))
+    return [q for q in range(72) if tau[q] == q], [[q, tau[q]] for q in range(72) if q < tau[q]]
+
+
+# four of the eleven fold layers AutKit 0.1.0 finds on 72-12-6 that need a
+# correction, as affine involutions, with the correction it supplies
+BB_FOLDS = [
+    (
+        "S",
+        ((0, (3, 5, 2, 3), (0, 0)), (1, (3, 5, 2, 3), (2, 2))),
+        [0, 3, 4, 6, 11, 12, 13, 15, 19, 20, 21, 22, 25, 26, 27, 30, 31, 37, 44, 48],
+    ),
+    (
+        "S",
+        ((1, (5, 0, 0, 5), (2, 5)), (0, (5, 0, 0, 5), (2, 5))),
+        [4, 5, 6, 7, 8, 9, 10, 11, 22, 23, 24, 27],
+    ),
+    (
+        "SHS",
+        ((0, (3, 2, 5, 3), (0, 0)), (1, (3, 2, 5, 3), (4, 4))),
+        [0, 2, 7, 10, 12, 17, 18, 19, 21, 23, 24, 25, 26, 27, 38, 39, 40, 41, 42, 44],
+    ),
+    (
+        "SHS",
+        ((1, (5, 0, 0, 5), (2, 2)), (0, (5, 0, 0, 5), (2, 2))),
+        [0, 1, 6, 9, 12, 14, 16, 17, 18, 20, 22, 23, 24, 27, 30, 31],
+    ),
+]
+
+
+def test_72_12_6_folds_verify_with_their_correction_and_not_without():
+    import transversal_gates as TG
+
+    doc = json.load(open(os.path.join(ROOT, "codes", "72-12-6.json")))
+    HX, HZ = (np.array(m, dtype=np.int8) for m in _rows(doc))
+
+    def verdicts(gates):
+        return TG.verify_gates({"n": 72, "k": 12, "transversal_gates": {"gates": gates}}, HX, HZ)
+
+    good, bare, wrong, wrong_type = [], [], [], []
+    for clifford, maps, corr in BB_FOLDS:
+        support, pairs = _bb_fold(maps)
+        side, other = ("Z", "X") if clifford == "S" else ("X", "Z")
+        good.append(_corrected(clifford, support, pairs, **{side: corr}))
+        bare.append(_corrected(clifford, support, pairs))
+        wrong.append(_corrected(clifford, support, pairs, **{side: corr[1:]}))
+        wrong_type.append(_corrected(clifford, support, pairs, **{other: corr}))
+    checks, comp = verdicts(good)
+    assert all(ok for _, ok, _ in checks), [c for c in checks if not c[1]]
+    assert [c["verified"] for c in comp] == [True] * 4
+    assert comp[0]["pauli_correction"] == {"X": 0, "Z": 20} and comp[2]["pauli_correction"] == {"X": 20, "Z": 0}
+    for gates in (bare, wrong, wrong_type):
+        checks, comp = verdicts(gates)
+        assert not any(c["verified"] for c in comp)
+        # the layers are otherwise fine: only the phase check refuses them
+        failed = {label for label, ok, _ in checks if not ok}
+        assert failed == {f"gate_{i}_preserves_stabilizers" for i in range(4)}
+        assert not any("outside the stabilizer group" in d for _, ok, d in checks if not ok)
+    # end to end, schema included, beside the entry's own three claims
+    full = copy.deepcopy(doc)
+    full["transversal_gates"]["gates"] += good
+    r = qv.verify(full)
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+    full["transversal_gates"]["gates"][-1] = bare[-1]
+    assert not qv.verify(full)["ok"]
+
+
+def test_correction_changes_no_action_and_earns_no_extra_claim():
+    action = {"X0": ["X0", "Z0"]}
+    s_all = _corrected("S", range(7), [], logical_action=action)
+    bare = qv.verify(with_gates(STEANE, STEANE_LOGICALS, [s_all]))
+    assert bare["ok"]
+    assert "pauli_correction" not in bare["computed"]["transversal_gates"][0]
+    # every logical Pauli as the correction: same recorded action, nothing
+    # else in the report moves but the detail text and the correction sizes
+    for X, Z in ((range(7), ()), ((), range(7)), (range(7), range(7))):
+        g = _corrected("S", range(7), [], X, Z, logical_action=action)
+        r = qv.verify(with_gates(STEANE, STEANE_LOGICALS, [g]))
+        assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+        [got] = copy.deepcopy(r["computed"]["transversal_gates"])
+        assert got.pop("pauli_correction") == {"X": len(X), "Z": len(Z)}
+        assert [got] == bare["computed"]["transversal_gates"]
+        rest = {k: v for k, v in r["computed"].items() if k != "transversal_gates"}
+        assert rest == {k: v for k, v in bare["computed"].items() if k != "transversal_gates"}
+        # a logical Pauli in the correction is not a factor of the claimed action
+        bad = {**g, "logical_action": {"X0": ["X0", "Z0"], "Z0": ["X0", "Z0"]}}
+        assert not status(qv.verify(with_gates(STEANE, STEANE_LOGICALS, [bad])), "gate_0_logical_action")
+        # the same layer with another correction is not a second gate, in
+        # either order and with the lists permuted
+        twin = _corrected("S", list(range(6, -1, -1)), [], logical_action=action)
+        for gates in ([twin, g], [g, twin]):
+            r = qv.verify(with_gates(STEANE, STEANE_LOGICALS, gates))
+            assert not r["ok"] and not status(r, "gate_1_logical_action") and status(r, "gate_0_logical_action")
+            assert [c["verified"] for c in r["computed"]["transversal_gates"]] == [True, False]
+    # two uncorrected copies are judged as before this field existed
+    assert qv.verify(with_gates(STEANE, STEANE_LOGICALS, [s_all, s_all]))["ok"]
+
+
+def test_correction_does_not_make_a_trivial_layer_a_gate():
+    # the [[3,1,1]] code with checks X0 X1 and Z0 Z1 and a free qubit 2: S on
+    # qubits 0 and 1 fixes every logical, so no Pauli correction, a logical X
+    # or Y on qubit 2 included, turns it into a logical gate
+    import transversal_gates as TG
+
+    HX, HZ = np.array([[1, 1, 0]], dtype=np.int8), np.array([[1, 1, 0]], dtype=np.int8)
+    for X, Z in (((), ()), ((), (0,)), ((2,), (0,)), ((2,), (0, 2))):
+        g = _corrected("S", [0, 1], [], X, Z)
+        checks, [comp] = TG.verify_gates({"n": 3, "k": 1, "transversal_gates": {"gates": [g]}}, HX, HZ)
+        assert dict((c[0], c[1]) for c in checks) == {
+            "gate_0_preserves_stabilizers": bool(Z),  # the bare layer has phase i^2 = -1
+            "gate_0_logical_action": False,
+        }
+        assert not comp["verified"]
+
+
+def test_malformed_pauli_corrections_rejected():
+    import jsonschema
+    import transversal_gates as TG
+
+    schema = json.load(open(os.path.join(ROOT, "schema", "code.schema.json")))
+    validator = jsonschema.Draft202012Validator({"$ref": "#/$defs/transversalGate", "$defs": schema["$defs"]})
+    HX, HZ = (np.array(m, dtype=np.int8) for m in _rows(SIX42))
+
+    def errors(g):
+        errs, _, comp = TG._gate_errors(
+            g, 0, 6, 4, HX, HZ, None, None, TG._Reducer(HX), TG._Reducer(HZ), lambda: (np.eye(6, dtype=np.int8),) * 2
+        )
+        assert not (errs and comp["verified"])
+        return errs
+
+    good = _corrected("S", range(6), [], Z=[0])
+    assert validator.is_valid(good) and not errors(good)
+    # (value, does the schema alone refuse it); the verifier refuses all of them
+    for bad, schema_refuses in (
+        (None, True),
+        ([], True),
+        ([0], True),
+        ({}, True),
+        ({"Z": [0]}, True),
+        ({"X": [], "Z": []}, True),
+        ({"X": [], "Z": [0], "Y": []}, True),
+        ({"X": None, "Z": [0]}, True),
+        ({"X": [], "Z": 0}, True),
+        ({"X": [], "Z": [True]}, True),
+        ({"X": [False], "Z": [0]}, True),
+        ({"X": [], "Z": [0.0]}, False),
+        ({"X": [], "Z": ["0"]}, True),
+        ({"X": [], "Z": [[0]]}, True),
+        ({"X": [], "Z": [-1]}, True),
+        ({"X": [], "Z": [0, 0]}, True),
+        ({"X": [2, 3, 2], "Z": [0]}, True),
+        ({"X": [], "Z": [6]}, False),  # the schema does not know n
+    ):
+        g = {**good, "pauli_correction": bad}
+        assert any("pauli_correction" in e for e in errors(g)), bad
+        assert validator.is_valid(g) != schema_refuses, bad
+        assert not qv.verify(basis_free(SIX42, [g]))["ok"], bad
+    # refused on every other kind, by the schema and by the verifier
+    corr = {"X": [], "Z": [0]}
+    for other in (
+        {"gate": "H"},
+        {"gate": "S"},
+        {"gate": "CX"},
+        {"gate": "permutation", "permutation": [1, 0, 2, 3, 4, 5]},
+        {"gate": "signed_s", "support_a": [0, 1, 2], "support_b": [3, 4, 5]},
+    ):
+        assert validator.is_valid(other)
+        assert not validator.is_valid({**other, "pauli_correction": corr})
+        assert any("does not take a pauli_correction" in e for e in errors({**other, "pauli_correction": corr}))
+
+
+def test_site_shows_the_pauli_correction(tmp_path):
+    spec = importlib.util.spec_from_file_location("site_build_corrected", os.path.join(ROOT, "site", "build.py"))
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    codes = tmp_path / "codes"
+    codes.mkdir()
+    g = _corrected("S", range(6), [], X=[1, 2], Z=[0, 1, 3], name="fold")
+    (codes / "6-4-2.json").write_text(json.dumps(basis_free(SIX42, [g])))
+    build.ROOT = str(tmp_path)
+    [e] = build.load_entries()
+    page = "".join(build.detail_page(e))
+    assert "S on 6 qubits with CZ on 0 pairs, then a Pauli correction: X on 2 and Z on 3 qubits" in page
+    assert "X = [1, 2]; Z = [0, 1, 3]" in page and "Y where both" in page
+    # one diagonal-layer chip, and no S chip for S on every qubit up to a Pauli
+    assert build.verified_gate_kinds(e) == ["match"]
