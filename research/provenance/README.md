@@ -92,16 +92,42 @@ A source that appears in the index but in neither list is reported and treated
 as not-literature, so adding an index source can never silently promote board
 entries.
 
+## A run is merged, never substituted
+
+The first literature index is retired: nobody can rerun it, and its successor
+cannot reproduce every verdict. It has no access to qecdb.org, and the script
+that matched parameters (the source of the `parameters_only` rows) was never
+committed. `--from-matches` therefore merges a run into the table (issue
+#10818):
+
+| the run says | what happens to the row |
+|---|---|
+| a published match | it replaces the old verdict |
+| no match | `no_match` or `not_derived` becomes `no_match`; `literature` and `parameters_only` stay |
+| nothing (the entry is not in `--covered`) | the row stays |
+
+A verdict of the first index that stays is marked `"index": "retired"`: read
+it as recorded evidence that cannot be rechecked today. `--covered` is
+required, since a run that does not say what it looked at would turn unchecked
+entries into cleared ones, and a general stabilizer entry never becomes
+`no_match`, because the checker cannot decide it. The command prints every
+kind of change and the verdicts it kept.
+
+If `sources.json` has a date for a source under `published`, the match carries
+it. A match says that two codes are the same, not which came first: compare
+the date with the entry's `provenance.date` before reading an entry as a
+reproduction.
+
 ## Regenerating
 
 ```
 # 1. run the isomorphism check (needs pynauty, networkx, and the index)
 LITERATURE_INDEX=/path/to/index python research/provenance/iso_check.py
 
-# 2. bucket its output
+# 2. merge its output into the table
 python research/derive_provenance.py \
     --from-matches isomorphism_matches.csv \
-    --from-params  param_matches.csv
+    --covered covered.json      # JSON list of the slugs the run looked at
 
 # validate the committed table against codes/ (needs neither)
 python research/derive_provenance.py --check
