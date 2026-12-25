@@ -398,6 +398,21 @@ matter to the frontier. The exponent and the 10% were picked on this same
 history, the three windows overlap, and a revision exists only where somebody
 looked, so read the table as support and not as a forecast.
 
+## How much a code adds to the frontier: `frontier_share.py`
+
+Board-advancing is yes or no. `frontier_share.py` gives the size: the volume of
+(n, k, d) that a code covers and no other entry of its cell does, and how many
+entries it dominates.
+
+```
+uv run python research/audits/frontier_share.py landed --since 2026-12-20
+uv run python research/audits/frontier_share.py entry 144-12-12
+uv run python research/audits/frontier_share.py candidate <candidate.json> ...
+```
+
+It is information and no threshold: any undominated code is worth submitting.
+It takes each distance as claimed, so an inflated claim scores high.
+
 ## What a revision reopens: `reopened.py`
 
 An entry whose distance is lowered, or that is removed, stops blocking part of
