@@ -314,3 +314,47 @@ def test_restage_tightened_leaves_a_side_above_the_old_claim_alone(tmp_path):
     out = json.loads(open(coordination.restage_tightened(str(cand), doc, reading), encoding="utf-8").read())
     assert out["distance"]["X"]["witness_provenance"]["survived_samples"] == 2_000_000
     assert out["distance"]["Z"]["witness_provenance"]["survived_samples"] == 1000
+
+
+def test_restage_tightened_writes_the_stabilizer_P_side(tmp_path):
+    # Issue #12200: a stabilizer ladder witness is one Pauli, kept as both
+    # blocks under the entry's single side, not a flat CSS support.
+    import coordination
+
+    doc = {
+        "n": 8,
+        "k": 2,
+        "name": "[[8,2,4]] test",
+        "code_type": "stabilizer",
+        "distance": {
+            "d": 4,
+            "P": {
+                "value": 4,
+                "confidence": "upper_bound",
+                "witness": {"X": [0, 1, 2, 3], "Z": [4, 5, 6, 7]},
+                "witness_provenance": _screened(1000),
+            },
+        },
+    }
+    cand = tmp_path / "8-2-4.json"
+    cand.write_text(json.dumps(doc), encoding="utf-8")
+    reading = {
+        "corrected_d": 2,
+        "rungs": [{"trials": 2_000, "weight": 4, "side": "P"}, {"trials": 20_000, "weight": 2, "side": "P"}],
+        "witness": {
+            "side": "P",
+            "weight": 2,
+            "support": {"X": [0, 2], "Z": [5]},
+            "trials": 20_000,
+            "seconds": 30.0,
+            "seed": 7,
+            "tool": "verify/sisyphus_propose.py --code-side P (sisyphus-qec 0.2.1)",
+        },
+    }
+    dest = coordination.restage_tightened(str(cand), doc, reading)
+    out = json.loads(open(dest, encoding="utf-8").read())
+    assert out["distance"]["d"] == 2 and out["distance"]["P"]["value"] == 2
+    assert out["distance"]["P"]["witness"] == {"X": [0, 2], "Z": [5]}
+    assert out["name"].startswith("[[8,2,2]]")
+    p = out["distance"]["P"]["witness_provenance"]
+    assert p["found_at_samples"] == p["survived_samples"] == 20_000 and p["seeds"] == [7]
