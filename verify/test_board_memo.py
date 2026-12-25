@@ -455,6 +455,7 @@ print(json.dumps([os.path.relpath(p, root) for p in seen if p.startswith(root + 
 """
 
 
+@pytest.mark.fullboard
 def test_the_structural_closure_is_every_file_a_pass_opens(tmp_path):
     """Verify one entry of each kind in a new process and list the repository files it opened."""
     root = os.path.realpath(_ROOT)

@@ -37,6 +37,9 @@ from submit import make_submission  # noqa: E402
 
 ROOT = P._ROOT
 
+# The committed repro/ manifests are listed when this module is imported.
+pytestmark = pytest.mark.fullboard
+
 # A settled ladder: the screen reads high, two fresh deep rungs agree at 6.
 SETTLED = [{"trials": 20_000, "d": 8, "label": "screen"}, {"trials": 1_000_000, "d": 6}, {"trials": 2_000_000, "d": 6}]
 

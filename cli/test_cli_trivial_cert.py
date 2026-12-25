@@ -47,6 +47,7 @@ def test_the_helper_mints_once_and_never_for_d_1(tmp_path):
     assert qldpc._mint_trivial_cert(one, "7-1-1", certs_dir=str(certs)) is None
 
 
+@pytest.mark.fullboard
 def test_a_custom_out_dir_and_a_dry_run_write_no_certificate(tmp_path, capsys):
     path, _doc = _npz(tmp_path, "7-1-3")
     out = str(tmp_path / "codes")

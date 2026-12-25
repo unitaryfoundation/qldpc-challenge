@@ -87,6 +87,7 @@ def test_main_needs_arguments_and_help_runs_no_sweep(capsys):
     assert "--max-seconds" in capsys.readouterr().out
 
 
+@pytest.mark.fullboard
 def test_main_runs_a_small_sweep_and_writes_the_record(tmp_path, capsys):
     out = tmp_path / "sweep.json"
     rc = S.main(

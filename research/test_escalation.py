@@ -21,6 +21,8 @@ import json
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit"))
 import escalation as E
 
@@ -348,6 +350,7 @@ def test_cc_first_applies_to_the_calibrated_band():
     assert not cc_first_applies(100, 10, css=False)
 
 
+@pytest.mark.fullboard
 def test_cc_caps_point_at_the_calibration_record():
     import escalation as E
 

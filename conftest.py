@@ -8,6 +8,7 @@ collecting anything, so the fix belongs here once instead of in every test.
 """
 
 import os
+import re
 import sys
 
 import pytest
@@ -46,6 +47,115 @@ def _no_board_memo(monkeypatch):
 def session_board_memo(tmp_path_factory):
     """Return a board memo directory that starts empty and lasts one pytest session."""
     return str(tmp_path_factory.mktemp("board-memo"))
+
+
+# A push to main that changed only data runs three sets of tests: every test of
+# run_tests.py's BOARD_READERS files, every test marked `board` or `fullboard`,
+# and every test file that names a changed entry, which
+# verify/ci_detect_changes.sh finds by grep (issue #17381). The hooks below fail
+# any other test that reads the committed data, on every run of the suite, so a
+# new test of that kind cannot be left out of main without a word. An audit
+# hook notes each file opened for reading and each directory listed. Reads by a
+# process the test starts, by git, or by native code are not seen.
+_DATA_DIRS = ("codes", "circuits", "notes", "fieldnotes", "repro", "certs")
+_data_watch = {"on": False, "installed": False, "reads": [], "modules": {}}
+_ENTRY_PATH = re.compile(
+    r"(?:codes/(.+)\.json|circuits/([^/]+)(?:/.*)?|certs/(?:.*/)?([^/]+)\.json|repro/([^/]+)\.json)$"
+)
+_SELECTABLE = re.compile(r"(research|verify|site|cli)/([A-Za-z0-9_]+/)*test_[A-Za-z0-9_.]+\.py")
+_GOLDENS = os.path.join(ROOT, "verify", "fixtures", "validation_gate", "golden")
+
+
+def _note_data_read(event, args):
+    if not _data_watch["on"] or event not in ("open", "os.listdir", "os.scandir"):
+        return
+    if event == "open":
+        _, mode, flags = args
+        writes = mode[:1] in "wxa" if isinstance(mode, str) else (flags or 0) & (os.O_WRONLY | os.O_CREAT)
+        if writes:
+            return
+    try:
+        path = os.path.abspath(os.fsdecode(args[0]))
+    except (TypeError, ValueError):  # a file descriptor, or no path
+        return
+    rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+    top = rel.split("/", 1)[0]
+    # rmtree opens a subdirectory by its bare name, relative to a descriptor
+    if top in _DATA_DIRS and not (event == "open" and rel == top):
+        _data_watch["reads"].append(rel)
+
+
+def _found_by_name(test_file, path):
+    """Report whether a change to `path` makes ci_detect_changes.sh select `test_file`."""
+    entry = _ENTRY_PATH.match(path)
+    if not entry or not _SELECTABLE.fullmatch(test_file):
+        return False
+    slug = next(g for g in entry.groups() if g)
+    if test_file == "verify/test_validation_gate.py" and os.path.isfile(os.path.join(_GOLDENS, f"{slug}.json")):
+        return True
+    with open(os.path.join(ROOT, test_file), encoding="utf-8") as f:
+        source = f.read()
+    spellings = (slug, slug.replace("-", ","))
+    return any(s in source and re.search(rf"(?<!\w){re.escape(s)}(?!\w)", source) for s in spellings)
+
+
+def _watch(on):
+    if on and not _data_watch["installed"]:
+        sys.addaudithook(_note_data_read)  # it cannot be removed, so it is installed once
+        _data_watch["installed"] = True
+    if on:
+        _data_watch["reads"].clear()
+    _data_watch["on"] = on
+
+
+def _missed_read(test_file):
+    """Return the first noted read of a path whose change alone would not select `test_file`."""
+    _data_watch["on"] = False
+    return next((p for p in dict.fromkeys(_data_watch["reads"]) if not _found_by_name(test_file, p)), None)
+
+
+def _test_file(node):
+    return os.path.relpath(str(node.path), ROOT).replace(os.sep, "/")
+
+
+def _runs_on_data(item):
+    return bool(item.get_closest_marker("board") or item.get_closest_marker("fullboard"))
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_make_collect_report(collector):
+    """Note a module that reads the committed data as it is imported."""
+    if not isinstance(collector, pytest.Module) or _test_file(collector) in _board_reader_files():
+        return (yield)
+    _watch(True)
+    report = yield
+    missed = _missed_read(_test_file(collector))
+    if missed:
+        _data_watch["modules"][_test_file(collector)] = missed
+    return report
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_setup(item):
+    """Watch an unmarked test for reads of the committed data."""
+    _watch(not _runs_on_data(item) and _test_file(item) not in _board_reader_files())
+    return (yield)
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_teardown(item):
+    """Fail an unmarked test that read committed data its file does not name."""
+    watched = _data_watch["on"]
+    result = yield
+    if watched:
+        missed = _missed_read(_test_file(item)) or _data_watch["modules"].get(_test_file(item))
+        if missed:
+            pytest.fail(
+                f"{item.nodeid} reads {missed}, and a push to main that changes only data would not run it. "
+                "Mark the test `fullboard` (conftest.py, pytest_configure).",
+                pytrace=False,
+            )
+    return result
 
 
 def _board_reader_files():
@@ -92,6 +202,7 @@ def _warm_board_memo(request, session_board_memo):
     import qldpc_verify
 
     saved = os.environ.get("QLDPC_BOARD_CACHE")
+    watching, _data_watch["on"] = _data_watch["on"], False  # this read is the session's, not the first test's
     os.environ["QLDPC_BOARD_CACHE"] = session_board_memo
     try:
         qldpc_verify.board_reports(os.path.join(ROOT, "codes"), jobs=0)
@@ -100,6 +211,7 @@ def _warm_board_memo(request, session_board_memo):
             os.environ.pop("QLDPC_BOARD_CACHE", None)
         else:
             os.environ["QLDPC_BOARD_CACHE"] = saved
+        _data_watch["on"] = watching
 
 
 @pytest.fixture
@@ -158,7 +270,16 @@ def pytest_configure(config):
     codes/, circuits/, certs/ or repro/ as a set rather than on entries it
     names, and it is cheap enough to run on every submission. A test that
     names the entries it reads needs no marker: the workflow finds it by slug
-    (issue #2940). An unmarked test still runs on every push to main.
+    (issue #2940).
+
+    Mark a test `fullboard` when it reads the committed data and neither of
+    those fits: it needs the whole board loaded, or reads entries, notes or
+    fieldnotes its file does not name. It does not run on a data-only pull
+    request. It does run on main after one: a push to main that changed only
+    data runs the tests with either mark, the files in run_tests.py's
+    BOARD_READERS, and the files that name a changed entry, and leaves out the
+    rest (issue #17381). The hooks above fail an unmarked test that should
+    carry a mark. A push that changed anything else runs every test.
 
     Cheap means cheap in a process of its own, which is how the workflow runs
     the marked set: time it with `python run_tests.py -m board --durations=20`.
@@ -172,11 +293,16 @@ def pytest_configure(config):
     eleven pinned entries with goldens under verify/fixtures/, so a pull
     request that legitimately corrects one of those entries fails it, and only
     a maintainer's re-pin can turn it green (#4227 with #4288, #4818 with
-    #4808, #4967 with #4963). That test stays unmarked; it still runs on main
-    and on any pull request that touches code.
+    #4808, #4967 with #4963). That test stays unmarked; it still runs on any
+    pull request that touches code, and on main when a pinned entry changed.
     """
     config.addinivalue_line(
         "markers",
         "board: reads the committed codes/, circuits/, certs/ or repro/ tree as a whole; "
         "verify.yml runs these in place of the suite for a data-only pull request",
+    )
+    config.addinivalue_line(
+        "markers",
+        "fullboard: reads committed data and is too dear, or not fit, for `board`; "
+        "verify.yml runs it on main when only data changed",
     )

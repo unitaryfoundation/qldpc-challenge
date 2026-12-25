@@ -44,6 +44,7 @@ def test_every_proof_log_certificate_is_replayable():
             assert v.get("replay") and v.get("cnf_sha256"), p
 
 
+@pytest.mark.fullboard
 def test_the_sample_is_deterministic_in_the_seed():
     secs = R.recorded_secs()
     pool = sorted(s for s in R.replayable() if secs.get(s, 0) <= 20)
@@ -91,6 +92,7 @@ def test_shards_partition_and_balance_by_recorded_runtime():
             R.select_shard(items, bad, secs)
 
 
+@pytest.mark.fullboard
 def test_a_budget_stops_opening_entries_and_is_reported_not_failed(monkeypatch, capsys):
     """--max-minutes ends the run cleanly; what was not opened is counted, not failed."""
     certs = {f"e{i}": {"verification": {"level": "proof_log"}} for i in range(5)}

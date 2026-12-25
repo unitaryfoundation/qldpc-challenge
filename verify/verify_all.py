@@ -27,10 +27,11 @@ budget, and on a hosted runner the handful of entries carrying one took ~13 of
 the PR job's minutes -- for claims nothing in the PR had touched. With
 --ler-base REF the replica runs only for entries whose codes/<slug>.json or
 circuits/<slug>/ changed since REF (the same diff principle gate_changed prices
-by). PR runs pass the base branch; a push to main passes the previous head of
-main, so a merge re-measures what it changed and nothing else (issue #2614:
-before that it re-measured every claim on the board, about 21 CPU-hours per
-merge). A diff that cannot be computed falls back to re-measuring everything.
+by). PR runs pass the base branch; a push to main passes the last commit a
+successful run on main covered, so the run re-measures what changed since then
+and nothing else (issues #2614, #14052; it once re-measured every claim on the
+board, about 21 CPU-hours per merge). A diff that cannot be computed falls back
+to re-measuring everything.
 
 Two things make the skip safe, and one is a cost. Safe: an unchanged claim
 can only go stale through the verifier stack (a stim bump in uv.lock, a
@@ -114,11 +115,10 @@ digest is in the record passed this tier on these bytes under this verifier
 and is not re-run; every other entry is run, and recorded if it passes. Only
 a pass is stored, so a failure is re-run every time, and a changed entry, a
 new entry, or any edit to the stack falls out of the record by construction.
-That is stricter than diffing against the previous head of main would be.
+That is stricter than a diff against an earlier head of main would be.
 verify.yml keeps one pending run per branch, so a burst of merges leaves
-heads of main that no run checked, and a diff from the last head never looks
-at what those added. The record does not ask which run saw an entry, only
-whether one did.
+heads of main that no run checked, and a diff has to reach back past them.
+The record does not ask which run saw an entry, only whether one did.
 
 The record is a trusted input, so it is confined to main. verify.yml keeps
 it in the Actions cache, restores it only on a push to main, saves it only

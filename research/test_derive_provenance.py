@@ -17,6 +17,9 @@ sys.path.insert(0, _HERE)
 
 import derive_provenance as dp  # noqa: E402
 
+# derive_provenance lists codes/ in most tests here.
+pytestmark = pytest.mark.fullboard
+
 COLS = ["board_slug", "other_id", "other_source", "xz_swapped", "permutation_verified"]
 
 

@@ -9,6 +9,7 @@ two of five tests once went unrun).
   uv run --frozen python run_tests.py              # everything (what CI runs on main)
   uv run --frozen python run_tests.py --skip-slow  # quick local iteration
   uv run --frozen python run_tests.py --shard 0/4  # one of four file shards (what CI runs on a PR)
+  uv run --frozen python run_tests.py --data-part marked  # a data-only push to main, with the other DATA_PARTS
 
 To run or debug one test, call pytest directly; it replaces running a test file
 as a standalone script:
@@ -140,6 +141,18 @@ BOARD_READERS = [
     "verify/test_verifier.py",
 ]
 
+# The tests that read the committed data, in three parts (issue #17381).
+# verify.yml runs them on a push to main when only data changed since main was
+# last covered: no other test's code or input changed. `readers` is every test
+# of the BOARD_READERS files, which share the one cold pass over the board.
+# `marked` is the tests marked `board` or `fullboard` in every other file
+# (conftest.py says which tests carry the marks, and fails one that should and
+# does not). `named` is the files given on the command line, the ones
+# verify/ci_detect_changes.sh finds to name a changed entry, without those
+# `readers` runs.
+DATA_PARTS = ("readers", "marked", "named")
+DATA_MARKS = "board or fullboard"
+
 # Test files that read blobs from codes/ history: a replay of past board
 # states, or the board at a pinned past commit. CI's checkout is blobless, and
 # verify.yml backfills those blobs only in the self-test shard that holds one of
@@ -171,6 +184,13 @@ def test_files(root=ROOT):
                 if name.startswith("test_") and name.endswith(".py"):
                     out.append(os.path.join(rel_dir, name).replace(os.sep, "/"))
     return sorted(out)
+
+
+def data_part(part, root=ROOT):
+    """Return the pytest arguments for `readers` or `marked` of DATA_PARTS."""
+    if part == "readers":
+        return sorted(BOARD_READERS)
+    return [f for f in test_files(root) if f not in BOARD_READERS] + ["-m", DATA_MARKS]
 
 
 def weight(path, root=ROOT):
@@ -232,6 +252,9 @@ def main(argv):
     ap.add_argument("--skip-slow", action="store_true", help="skip the tests listed in SLOW")
     ap.add_argument("--shard", metavar="I/K", help="run shard I of K (0-based), a disjoint set of the test files")
     ap.add_argument(
+        "--data-part", choices=DATA_PARTS, help="run one part of the tests that read the committed data"
+    )
+    ap.add_argument(
         "--shard-plan", action="store_true", help="print the shard plan for --shard's K (default 4) and exit"
     )
     args, extra = ap.parse_known_args(argv)
@@ -245,7 +268,17 @@ def main(argv):
         return 0
 
     cmd = [sys.executable, "-m", "pytest"]
-    if args.shard:
+    if args.data_part:
+        if args.shard:
+            ap.error("--data-part is not combined with --shard")
+        if args.data_part == "named":
+            extra = [a for a in extra if a not in BOARD_READERS]
+            if not any(a.endswith(".py") for a in extra):
+                print("no test file outside BOARD_READERS was named")
+                return 0
+        else:
+            cmd += data_part(args.data_part)
+    elif args.shard:
         try:
             index, count = parse_shard(args.shard)
         except ValueError as e:
