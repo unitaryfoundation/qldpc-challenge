@@ -275,6 +275,8 @@ def two_boards(tmp_path):
 
 def test_a_note_naming_a_board_the_run_did_not_read_is_refused(two_boards):
     root, old, new = two_boards
+    # the audit reads nine digits as a number, not a commit, and about 1 in 70 hashes starts that way
+    short = next(new[:n] for n in range(9, 41) if not new[:n].isdigit())
     home = cr.start(root, "pilot")
     (home / "summary.json").write_text(
         json.dumps(summary("pilot", snapshot={"board": {"codes_tree": _tree(root, old)}})), encoding="utf-8"
@@ -282,11 +284,11 @@ def test_a_note_naming_a_board_the_run_did_not_read_is_refused(two_boards):
     assert cr.audit(root, "pilot") == []
     (root / "notes").mkdir()
     note = root / "notes" / "9-1-3.md"
-    note.write_text(f"Found by research/campaigns/pilot, seeded from the board snapshot {new[:9]}.\n", encoding="utf-8")
+    note.write_text(f"Found by research/campaigns/pilot, seeded from the board snapshot {short}.\n", encoding="utf-8")
     (problem,) = cr.audit(root, "pilot")
     assert "notes/9-1-3.md names board " + new[:9] in problem and "the run read" in problem
     # a note about another campaign is not this campaign's claim
-    note.write_text(f"Found by research/campaigns/other at board snapshot {new[:9]}.\n", encoding="utf-8")
+    note.write_text(f"Found by research/campaigns/other at board snapshot {short}.\n", encoding="utf-8")
     assert cr.audit(root, "pilot") == []
     # the claim is on the board, not the commit id: the read board's own commit is true
     note.write_text(f"Found by research/campaigns/pilot, board commit: `{old}`.\n", encoding="utf-8")
