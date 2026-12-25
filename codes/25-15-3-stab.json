@@ -1,0 +1,228 @@
+{
+ "schema_version": "0.4",
+ "name": "[[25,15,3]] weight-12 non-CSS stabilizer twist of 25-15-3",
+ "code_type": "stabilizer",
+ "family": "other",
+ "n": 25,
+ "k": 15,
+ "checks": {
+  "S": [
+   {
+    "X": [
+     0,
+     2,
+     4,
+     6,
+     8,
+     10,
+     12,
+     15,
+     17,
+     19,
+     22
+    ],
+    "Z": [
+     2,
+     4,
+     6,
+     8,
+     10,
+     12,
+     16
+    ]
+   },
+   {
+    "X": [
+     1,
+     2,
+     5,
+     6,
+     9,
+     10,
+     13,
+     16,
+     17,
+     20,
+     23
+    ],
+    "Z": [
+     2,
+     5,
+     6,
+     8,
+     16,
+     17,
+     20
+    ]
+   },
+   {
+    "X": [
+     3,
+     4,
+     5,
+     6,
+     11,
+     12,
+     13,
+     18,
+     19,
+     20,
+     24
+    ],
+    "Z": [
+     2,
+     4,
+     5,
+     12,
+     20
+    ]
+   },
+   {
+    "X": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     21,
+     22,
+     23,
+     24
+    ],
+    "Z": [
+     4,
+     8,
+     10
+    ]
+   },
+   {
+    "X": [
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24
+    ],
+    "Z": [
+     5,
+     16,
+     17
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     0,
+     1,
+     4,
+     6,
+     8,
+     10,
+     12,
+     15,
+     17,
+     19,
+     22
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     1,
+     2,
+     3,
+     6,
+     9,
+     10,
+     13,
+     16,
+     17,
+     20,
+     23
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     12,
+     13,
+     18,
+     19,
+     20,
+     24
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     22,
+     23,
+     24
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     0,
+     14,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24
+    ]
+   }
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "P": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [],
+    "Z": [
+     0,
+     14,
+     15
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@sjbevins"
+  ],
+  "model": "Gemini 4 Helium",
+  "harness": "Antigravity",
+  "novelty": "known_parameters",
+  "clifford_relabel_of": "25-15-3",
+  "clifford_block_size": 2,
+  "construction": "Depth-1 pair-Clifford twist of codes/25-15-3.json applying 5 disjoint two-qubit CZ gates: CZ(2,6), CZ(4,12), CZ(5,20), CZ(8,10), CZ(16,17). Each CZ(a,b) maps X_a -> X_a Z_b, X_b -> X_b Z_a and leaves Z checks fixed, yielding a non-CSS stabilizer code with 5 mixed X/Z checks."
+ }
+}
