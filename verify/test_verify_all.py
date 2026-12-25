@@ -1061,9 +1061,10 @@ def test_a_stack_change_is_sampled_and_the_weekly_run_is_not(tmp_path):
         "--circuit-jobs",
         "0",
     ], push
-    # No LER flag at all means every claim: the weekly run, a manual dispatch,
-    # and a push with no covered commit to diff against. (One that is set
-    # but cannot be diffed gets the flags, and verify_all's own fallback:
+    # Every claim is measured by the ler-sweep job for the weekly run, a manual
+    # dispatch, and a push with no covered commit to diff against
+    # (test_ler_sweep.py pins that job to these runs). (One that is set but
+    # cannot be diffed gets the flags, and verify_all's own fallback:
     # test_sample_never_narrows_a_base_that_cannot_be_diffed.)
     for env in (
         {"EVENT_NAME": "schedule"},
@@ -1072,7 +1073,29 @@ def test_a_stack_change_is_sampled_and_the_weekly_run_is_not(tmp_path):
         {"EVENT_NAME": "push", "COVERED": ""},
     ):
         argv = _verify_all_argv(script, tmp_path, **env, **_SAMPLE_ENV)
-        assert argv == ["--circuit-record", _RECORD, "--jobs", "0", "--circuit-jobs", "0"], (env, argv)
+        assert argv == ["--ler-elsewhere", "--circuit-record", _RECORD, "--jobs", "0", "--circuit-jobs", "0"], (
+            env,
+            argv,
+        )
+
+
+def test_ler_elsewhere_measures_nothing_and_says_so(tmp_path, monkeypatch, capsys):
+    """Everything but the measured rates still runs, and no line claims a rate was checked."""
+    root = _repo(tmp_path)
+    rc, measured = _run(monkeypatch, ["--root", root, "--ler-elsewhere"])
+    out = capsys.readouterr().out
+    assert rc == 0 and measured == []
+    assert out.count("ler not measured here (the ler-sweep job of this run measures it)") == 3, out
+    for flags in (["--ler-base", "main"], ["--ler-sample", "3"]):
+        with pytest.raises(SystemExit):
+            VA.main(["--root", root, "--ler-elsewhere", *flags])
+
+
+def test_only_the_full_sweep_leaves_the_rates_to_another_job():
+    """No pull request sweep, and no push sweep with a covered commit, may skip the tier."""
+    steps = _workflow_steps()
+    users = {name for name, lines in steps.items() if any("--ler-elsewhere" in ln for ln in _code(lines))}
+    assert users == {_FULL_SWEEP}, sorted(users)
 
 
 def test_the_flags_the_workflow_passes_are_ones_verify_all_takes(tmp_path, monkeypatch):
