@@ -1,0 +1,28 @@
+{
+ "name": "[[60,45,1]] greedy-weight",
+ "d": 1,
+ "sides": {
+  "X": {
+   "value": 3,
+   "secs": 1.1,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 3 exists"
+  },
+  "Z": {
+   "value": 1,
+   "secs": 1.1,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 1 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 5 Tanner-graph symmetry generators supplied and verified by the tool.",
+  "checks_sha256": "f03ffd6325d5a55d537e7c041a5c5e5626dda498ab2ab7ce33a697856b1f7ba2"
+ }
+}

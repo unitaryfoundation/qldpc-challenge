@@ -1,0 +1,28 @@
+{
+ "name": "[[57,39,1]] greedy 58-32-1 step0",
+ "d": 1,
+ "sides": {
+  "X": {
+   "value": 2,
+   "secs": 0.1,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 2 exists"
+  },
+  "Z": {
+   "value": 1,
+   "secs": 0.1,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 1 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 12 Tanner-graph symmetry generators supplied and verified by the tool.",
+  "checks_sha256": "fc2880d52e7ed3559a295f5125e8f994265c0f1232598d90ca2c1b27e93b49c2"
+ }
+}

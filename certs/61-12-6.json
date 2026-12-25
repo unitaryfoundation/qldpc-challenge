@@ -1,0 +1,30 @@
+{
+ "name": "[[61,12,6]] MidN transvection of 60-12-6-b",
+ "d": 6,
+ "sides": {
+  "P": {
+   "value": 6,
+   "secs": 0.5,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    20,
+    29,
+    33,
+    36,
+    41,
+    50
+   ],
+   "lower_bound": 6,
+   "upper_bound": 6
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "d9abb2a999c29177dd0977e72efa7fc8146565b7a40a2fa10fb682374ce94bf4"
+ }
+}
