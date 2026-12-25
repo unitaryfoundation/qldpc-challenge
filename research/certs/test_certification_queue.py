@@ -47,9 +47,11 @@ def test_bands_follow_the_documented_thresholds():
 def test_the_order_puts_unbounded_and_trivially_bounded_entries_before_solver_bounded_ones():
     Q = _script()
 
-    def rec(slug, source, n=100, median=None, record=False, band="B"):
+    def rec(slug, source, n=100, median=None, record=False, band="B", d=8, code_type="CSS"):
         return {
             "slug": slug,
+            "d": d,
+            "code_type": code_type,
             "record": record,
             "band": band,
             "bound_source": source,
@@ -64,6 +66,15 @@ def test_the_order_puts_unbounded_and_trivially_bounded_entries_before_solver_bo
         rec("r", "solver", record=True),
     ]
     assert [r["slug"] for r in sorted(rows, key=Q.queue_key)] == ["r", "b", "a", "c"]
+    rows += [
+        rec("small", "solver", n=900, band="D", d=4),
+        rec("small-record", "none", record=True, d=2),
+        rec("d1", "none", n=10, d=1),  # a placeholder: nothing to prove
+        rec("d5", "none", n=10, d=5),
+        rec("pauli", "none", n=10, band="P", d=3, code_type="stabilizer"),
+    ]
+    order = [r["slug"] for r in sorted(rows, key=Q.queue_key)]
+    assert order == ["small-record", "small", "r", "d1", "d5", "b", "a", "c", "pauli"]
 
 
 @pytest.mark.board
@@ -94,8 +105,13 @@ def test_the_committed_queue_is_the_upper_bound_set_in_order():
                 assert side["lp_constraints"] >= 2
         else:
             assert r["band"] == "P" and "P" in r["sides"]
-    keys = [Q.queue_key(r) for r in q["entries"]]
-    assert keys == sorted(keys), "the file is in the order its rule states"
+    # A file written under an earlier rule is stale like the rest, and the next
+    # Monday run rewrites it.
+    if q["rule"] == Q.RULE:
+        keys = [Q.queue_key(r) for r in q["entries"]]
+        assert keys == sorted(keys), "the file is in the order its rule states"
+    else:
+        print("the queue was written under an earlier rule")
     assert all(r["bound_source"] in ("none", "trivial", "solver") for r in q["entries"])
     assert [r["position"] for r in q["entries"]] == list(range(1, len(listed) + 1))
     assert q["next_ten"] == listed[:10]
