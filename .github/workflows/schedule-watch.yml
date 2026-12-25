@@ -1,0 +1,47 @@
+name: schedule-watch
+
+# One issue for every scheduled workflow whose latest run failed, was cancelled
+# or timed out, or did not start (verify/schedule_watch.py). The list of
+# workflows is read from this directory, so a new one is covered as it lands.
+#
+# Daily and not weekly, because most of the scheduled runs are on Monday and a
+# missed one should be known before the next. The hour is after the last of
+# them has had its six hours to start.
+#
+# This workflow is on its own list, but a failure of it shows only at its next
+# good run. GitHub switches the schedules of a public repository off after 60
+# days without activity, this one with them.
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: schedule-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read       # the runs and their jobs
+      issues: write       # the issue
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows
+            verify/schedule_watch.py
+          sparse-checkout-cone-mode: false
+      - name: keep the issue of failed and missed scheduled runs current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I verify/schedule_watch.py --repo "$GITHUB_REPOSITORY"

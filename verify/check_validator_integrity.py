@@ -52,6 +52,7 @@ TRUSTED = (
     ".github/workflows/provenance-top-up.yml",
     ".github/workflows/refute-weekly.yml",
     ".github/workflows/reproduce.yml",
+    ".github/workflows/schedule-watch.yml",
     ".github/workflows/site.yml",
     ".github/workflows/verify.yml",
     # Local git hooks (core.hooksPath=.githooks): executed on every
@@ -145,6 +146,7 @@ TRUSTED = (
     "verify/refutation_cache.py",
     "verify/refute_board.py",
     "verify/sat_certify.py",
+    "verify/schedule_watch.py",
     "verify/sisyphus_propose.py",
     "verify/transversal_gates.py",
     "verify/validate_candidate.py",
