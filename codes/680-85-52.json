@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[680,85,66]] pair-partition CPM stabilizer code",
+ "name": "[[680,85,52]] pair-partition CPM stabilizer code",
  "code_type": "stabilizer",
  "n": 680,
  "k": 85,
@@ -2389,13 +2389,13 @@
   ]
  },
  "distance": {
-  "d": 66,
+  "d": 52,
   "P": {
-   "value": 66,
+   "value": 52,
    "confidence": "upper_bound",
    "witness": {
-    "X": [13, 47, 51, 52, 80, 81, 125, 165, 184, 201, 206, 246, 259, 265, 315, 345, 355, 356, 385, 391, 422, 457, 477, 535, 542, 564, 582, 593, 600, 621, 622, 639, 650, 656, 679],
-    "Z": [52, 75, 81, 90, 96, 97, 101, 106, 107, 120, 125, 126, 155, 163, 172, 182, 201, 232, 234, 259, 260, 296, 310, 325, 336, 355, 411, 428, 466, 471, 477, 488, 517, 529, 557, 593, 622, 650, 651, 660, 665]
+    "X": [12, 17, 34, 86, 89, 90, 97, 171, 202, 222, 269, 295, 324, 354, 396, 406, 438, 444, 504, 510, 550, 554, 574, 586, 630, 650, 655, 660, 675],
+    "Z": [12, 20, 85, 87, 116, 160, 181, 185, 191, 222, 227, 234, 276, 294, 315, 332, 337, 345, 518, 543, 578, 586, 600, 641, 650, 651, 667, 675]
    }
   }
  },
@@ -2405,6 +2405,6 @@
    "@ishaybee"
   ],
   "model": "Claude Opus 5.5",
-  "construction": "7x8 reversed mirror-fold pair-partition CPM at P = 85: generator (j,s) has X at (c, s+a[j][c]) and Z at (c, b[j][c]-s) mod P. a=[[None, 30, None, 50, 79, None, 44, 45], [35, None, 80, None, 65, 34, 7, None], [65, None, 15, 45, 75, None, None, None], [None, None, None, 63, None, 11, None, 29], [55, 38, None, None, 57, 20, None, None], [None, None, 63, None, None, None, 79, 71], [26, 52, 78, 71, None, None, None, None]], b=[[None, 61, None, 64, None, None, None, 30], [None, None, None, None, 51, 14, 16, None], [11, None, None, 46, 13, None, 40, None], [31, None, 83, 11, None, 30, None, 6], [None, 54, None, 73, 18, 72, None, None], [None, 74, 61, None, None, 56, 73, 74], [40, 23, 0, None, None, None, None, 54]]."
+  "construction": "7x8 reversed mirror-fold pair-partition CPM at P = 85: generator (j,s) has X at (c, s+a[j][c]) and Z at (c, b[j][c]-s) mod P. The support masks (the None positions of a and b) are those of codes/664-83-66.json; the exponents were re-solved mod 85. The distance is an upper bound: the lightest Pauli logical found by randomized information-set searches on the 2n-bit symplectic form, searches over orbits of the cyclic shift symmetry, and a search of the mod-17 quotient code, whose logicals lift with five times the weight. a=[[None, 30, None, 50, 79, None, 44, 45], [35, None, 80, None, 65, 34, 7, None], [65, None, 15, 45, 75, None, None, None], [None, None, None, 63, None, 11, None, 29], [55, 38, None, None, 57, 20, None, None], [None, None, 63, None, None, None, 79, 71], [26, 52, 78, 71, None, None, None, None]], b=[[None, 61, None, 64, None, None, None, 30], [None, None, None, None, 51, 14, 16, None], [11, None, None, 46, 13, None, 40, None], [31, None, 83, 11, None, 30, None, 6], [None, 54, None, 73, 18, 72, None, None], [None, 74, 61, None, None, 56, 73, 74], [40, 23, 0, None, None, None, None, 54]]."
  }
 }
