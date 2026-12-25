@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[662,60,88]]",
+ "name": "[[662,60,82]]",
  "code_type": "CSS",
  "n": 662,
  "k": 60,
@@ -674,32 +674,33 @@
   ]
  },
  "distance": {
-  "d": 88,
+  "d": 82,
   "X": {
-   "value": 88,
+   "value": 82,
    "confidence": "upper_bound",
-   "witness": [2, 10, 13, 18, 23, 39, 46, 55, 58, 75, 88, 96, 108, 117, 125, 131, 136, 143, 148, 149, 161, 168, 174, 201, 211, 213, 219, 224, 230, 232, 238, 243, 258, 272, 277, 279, 302, 303, 304, 307, 310, 316, 317, 322, 355, 358, 368, 369, 370, 375, 376, 389, 393, 396, 399, 413, 427, 454, 458, 460, 474, 481, 489, 495, 499, 500, 504, 505, 521, 528, 549, 550, 556, 559, 566, 578, 588, 591, 593, 605, 607, 614, 619, 626, 641, 648, 652, 658],
+   "witness": [7, 8, 16, 23, 37, 39, 52, 56, 67, 68, 83, 86, 88, 93, 99, 100, 107, 111, 120, 124, 127, 128, 143, 160, 167, 177, 188, 196, 199, 200, 203, 208, 215, 226, 247, 256, 262, 264, 273, 275, 279, 285, 296, 315, 330, 376, 378, 379, 393, 397, 405, 408, 424, 428, 445, 453, 457, 463, 465, 472, 485, 492, 499, 501, 525, 538, 539, 550, 558, 592, 596, 600, 601, 610, 611, 613, 619, 630, 644, 646, 650, 655],
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@FarLab"
     ],
     "date": "2026-12-25",
-    "found_at_samples": 620485,
-    "tool": "sisyphus-qec"
+    "found_at_samples": 1696610,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [117264640]
    }
   },
   "Z": {
-   "value": 90,
+   "value": 84,
    "confidence": "upper_bound",
-   "witness": [4, 7, 14, 28, 37, 43, 57, 61, 64, 69, 75, 86, 91, 95, 98, 99, 114, 132, 134, 136, 139, 142, 149, 155, 159, 160, 169, 179, 189, 190, 191, 192, 194, 198, 213, 216, 220, 222, 223, 228, 229, 245, 270, 277, 284, 293, 303, 307, 310, 324, 331, 335, 336, 343, 348, 353, 356, 364, 369, 376, 382, 383, 388, 426, 432, 446, 450, 467, 503, 505, 517, 530, 538, 543, 545, 547, 548, 558, 559, 560, 571, 576, 581, 585, 617, 626, 632, 638, 651, 659],
+   "witness": [16, 17, 19, 27, 32, 43, 50, 52, 66, 70, 77, 78, 84, 111, 117, 120, 121, 124, 126, 128, 137, 146, 172, 173, 174, 176, 194, 195, 240, 248, 275, 302, 308, 321, 323, 333, 340, 351, 354, 355, 356, 364, 371, 381, 390, 398, 401, 404, 409, 411, 415, 421, 424, 435, 446, 455, 469, 470, 471, 486, 491, 503, 506, 519, 520, 531, 532, 558, 563, 572, 583, 591, 595, 597, 599, 602, 606, 620, 631, 633, 638, 640, 647, 651],
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@FarLab"
     ],
     "date": "2026-12-25",
-    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 60 s",
-    "seeds": [6200, 6201, 6202, 6203],
-    "found_at_samples": 212515
+    "found_at_samples": 5176665,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [1878593435]
    }
   }
  },
@@ -713,6 +714,6 @@
   "origin": "submission",
   "date": "2026-12-25",
   "construction": "Cyclic generalized-bicycle code on the ring x^331 - 1 (prime m = 331) with a(x) support [0, 3, 34, 63, 84, 101, 186] (weight 7) and b(x) support [0, 17, 57, 106, 155, 195, 212] (weight 7); H_X = [circ(a) | circ(b)], H_Z = [circ(b)^T | circ(a)^T]. Both a and b are low-weight codewords of the ideal (g) of a divisor g(x) (0x52049025) of x^331 - 1 of degree 30 (excluding x + 1 so both blocks have odd weight), giving k = 2 deg gcd(a, b, x^331 - 1) = 60 and uniform row weight 14.",
-  "notes": "Upper-bound witnesses found via 4 x 60s runs of verify/sisyphus_propose.py (sisyphus-qec 0.2.1, 4 workers) on each side: X bottoms at 90 (seeds [6100, 6101, 6102, 6103]), Z bottoms at 90 (seeds [6200, 6201, 6202, 6203]). m = 331 is prime, so there is no proper divisor for quotient folding. Tightened from d <= 90 to d <= 88 (X=88, Z=90; kd^2/n = 701.87) incorporating CI run 51751022404 (sisyphus#2); 3-seed sisyphus_propose.py (620,485 steps, workers=3) found no lighter logical."
+  "notes": "Upper-bound witnesses found via 4 x 60s runs of verify/sisyphus_propose.py (sisyphus-qec 0.2.1, 4 workers) on each side: X bottoms at 90 (seeds [6100, 6101, 6102, 6103]), Z bottoms at 90 (seeds [6200, 6201, 6202, 6203]). m = 331 is prime, so there is no proper divisor for quotient folding. Tightened from d <= 90 to d <= 88 (X=88, Z=90; kd^2/n = 701.87) incorporating CI run 51751022404 (sisyphus#2); 3-seed sisyphus_propose.py (620,485 steps, workers=3) found no lighter logical. Distance revision 2026-12-25 (witnesses by @FarLab): X side 88 -> 82 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 1,696,610 search steps, seed 117264640); Z side 90 -> 84 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 5,176,665 search steps, seed 1878593435)."
  }
 }

@@ -25,9 +25,10 @@ The search, per trial:
 
 All trials of a batch run at once as array operations, so the same code runs
 on NumPy (CPU) or CuPy (GPU); ``backend="auto"`` takes CuPy when it is
-importable and a device is present. CuPy is not a dependency of this
-repository: ``pip install cupy-cuda12x`` (or the build for the local CUDA) in
-the environment that runs this.
+importable and a device is present, and otherwise runs on NumPy, with a warning
+if CuPy is installed but its driver or device is not usable. CuPy is not a
+dependency of this repository: ``pip install cupy-cuda12x`` (or the build for
+the local CUDA) in the environment that runs this.
 
 Trust boundary: the search proposes, the verifier's reference decides. Every
 reported operator is re-checked on the CPU with
@@ -38,6 +39,12 @@ found are upper bounds on d; nothing here is a proof.
     uv run --frozen python research/kit/pauli_ris.py codes/1000-200-36.json --trials 100000
     uv run --frozen python research/kit/pauli_ris.py codes/5-1-3.json --trials 2000 --json-out w.json
 
+``--json-out`` is written when every entry is done. Until then
+``<json-out>.partial`` holds the finished entries and the lightest verified
+logical of the running one (marked ``"complete": false``), saved as each is
+found, so a run that dies loses no witness. The next run leaves that file alone
+and saves to ``<json-out>.partial-2``.
+
 CSS entries are accepted too (``S`` is then ``HX`` with ``B = 0`` and ``HZ``
 with ``A = 0``), which gives one search over both sides by Pauli weight.
 """
@@ -47,6 +54,7 @@ import json
 import os
 import sys
 import time
+import warnings
 
 import numpy as np
 
@@ -65,7 +73,10 @@ _U = np.uint64
 
 # --- backend ---------------------------------------------------------------------------
 def get_backend(name="auto"):
-    """Return ``(xp, label)``: the array module and a description of the device."""
+    """Return ``(xp, label)``: the array module and a description of the device.
+
+    ``"cupy"`` raises when CuPy or its device is unusable; ``"auto"`` falls back to NumPy.
+    """
     if name in ("auto", "cupy"):
         try:
             import cupy as cp
@@ -76,12 +87,26 @@ def get_backend(name="auto"):
                 dev = props["name"]
                 dev = dev.decode() if isinstance(dev, bytes) else str(dev)
                 return cp, f"cupy {cp.__version__} on {dev}"
-            if name == "cupy":
-                raise RuntimeError("cupy is importable but sees no CUDA device")
-        except ImportError:
+            raise RuntimeError("cupy is importable but sees no CUDA device")
+        except ModuleNotFoundError as e:
             if name == "cupy":
                 raise
+            if e.name != "cupy":  # CuPy is there but broken; plain absence is the normal CPU case
+                _warn_cpu(e)
+        except Exception as e:  # noqa: BLE001 - CUDARuntimeError (no driver) exists only once cupy imports
+            if name == "cupy":
+                raise
+            _warn_cpu(e)
     return np, f"numpy {np.__version__}"
+
+
+def _warn_cpu(e):
+    warnings.warn(
+        f"CuPy is installed but the GPU is not usable ({type(e).__name__}: {e}); running on the CPU with NumPy, "
+        "which is far slower. Pass backend 'cupy' to fail instead.",
+        RuntimeWarning,
+        stacklevel=3,
+    )
 
 
 def to_host(xp, a):
@@ -250,6 +275,7 @@ def search(
     target=None,
     max_seconds=None,
     log=None,
+    on_improve=None,
 ):
     """Search for the lightest nontrivial logical by Pauli weight.
 
@@ -257,7 +283,8 @@ def search(
     lightest CPU-verified logical found (None when nothing verified), ``trials``
     run, ``seconds``, ``backend``, and ``discarded``, the count of proposals the
     CPU check refused (any nonzero count is a bug in this module). ``target``
-    stops early once a weight below it is verified.
+    stops early once a weight below it is verified. ``on_improve`` is called with
+    the same dict, as of that moment, each time a lighter logical is verified.
     """
     xp, label = get_backend(backend)
     t0 = time.monotonic()
@@ -270,6 +297,24 @@ def search(
     rows_dev = xp.asarray(prob.rows)
     rng = xp.random.RandomState(seed)
     best, wit, done, discarded = n + 1, None, 0, 0
+
+    def result():
+        return {
+            "weight": None if wit is None else int(best),
+            "witness": None if wit is None else hd.pauli_witness(wit, n),
+            "trials": int(done),
+            "seconds": round(time.monotonic() - t0, 3),
+            "backend": label,
+            "batch": int(batch),
+            "k_sub": None if k_sub is None or k_sub >= prob.m else int(k_sub),
+            "pair_top": int(pair_top or 0),
+            "seed": int(seed),
+            "n": n,
+            "k": prob.k,
+            "normalizer_rows": prob.m,
+            "discarded": discarded,
+        }
+
     while done < trials:
         b = min(batch, trials - done)
         weight, row = run_batch(xp, prob, rows_dev, b, rng, k_sub=k_sub, pair_top=pair_top)
@@ -280,6 +325,8 @@ def search(
                 best, wit = weight, v
                 if log:
                     log(f"  {done:,} trials: weight {weight}")
+                if on_improve:
+                    on_improve(result())
             else:
                 discarded += 1
                 if log:
@@ -288,21 +335,41 @@ def search(
             break
         if max_seconds and time.monotonic() - t0 > max_seconds:
             break
-    return {
-        "weight": None if wit is None else int(best),
-        "witness": None if wit is None else hd.pauli_witness(wit, n),
-        "trials": int(done),
-        "seconds": round(time.monotonic() - t0, 3),
-        "backend": label,
-        "batch": int(batch),
-        "k_sub": None if k_sub is None or k_sub >= prob.m else int(k_sub),
-        "pair_top": int(pair_top or 0),
-        "seed": int(seed),
-        "n": n,
-        "k": prob.k,
-        "normalizer_rows": prob.m,
-        "discarded": discarded,
-    }
+    return result()
+
+
+def verdict_of(weight, claim):
+    """Read a lightest weight against a claim: refuted below it, holds at it, else inconclusive."""
+    if weight is None:
+        return "inconclusive"
+    if claim is not None and weight < claim:
+        return "refuted"
+    return "holds" if weight == claim else "inconclusive"
+
+
+def write_results(path, results):
+    """Write the results JSON by rename, so a crash leaves the old file or the new one, never half of one."""
+    if os.path.exists(path) and not os.path.isfile(path):  # a pipe or /dev/stdout cannot be renamed over
+        with open(path, "w") as f:
+            json.dump(results, f, indent=1)
+        return
+    path = os.path.realpath(path)
+    tmp = f"{path}.tmp.{os.getpid()}"
+    with open(tmp, "w") as f:
+        json.dump(results, f, indent=1)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def partial_path(json_out):
+    """Return the first free ``<json-out>.partial`` name: one left by a dead run may hold its only logical."""
+    path, i = f"{json_out}.partial", 1
+    while os.path.exists(path):
+        print(f"{path}: left by a run that did not finish; kept", file=sys.stderr, flush=True)
+        i += 1
+        path = f"{json_out}.partial-{i}"
+    return path
 
 
 def claimed_distance(doc):
@@ -327,12 +394,22 @@ def main(argv=None):
     ap.add_argument("--json-out", help="write the results here (one object per entry, keyed by path)")
     args = ap.parse_args(argv)
     results, refuted = {}, False
+    # A pipe or device has no place beside it for a partial file.
+    saving = args.json_out and (os.path.isfile(args.json_out) or not os.path.exists(args.json_out))
+    partial = partial_path(args.json_out) if saving else None
     for path in args.code_json:
         with open(path) as f:
             doc = json.load(f)
         A, B = symplectic_matrices(doc)
         claim = claimed_distance(doc)
         print(f"{path}: n={doc['n']} k={doc['k']} claim d<={claim} ({doc.get('code_type', 'CSS')})", flush=True)
+
+        def record(r, path=path, claim=claim):
+            return {**r, "code": path, "claimed": claim, "tool": TOOL, "verdict": verdict_of(r["weight"], claim)}
+
+        def save_partial(r, record=record, path=path):
+            write_results(partial, {**results, path: {**record(r), "complete": False}})
+
         r = search(
             A,
             B,
@@ -345,17 +422,10 @@ def main(argv=None):
             target=args.target,
             max_seconds=args.max_seconds,
             log=lambda s: print(s, flush=True),
+            on_improve=save_partial if partial else None,
         )
-        r.update(code=path, claimed=claim, tool=TOOL)
-        if r["weight"] is None:
-            verdict = "inconclusive"
-        else:
-            verdict = (
-                "refuted"
-                if claim is not None and r["weight"] < claim
-                else ("holds" if r["weight"] == claim else "inconclusive")
-            )
-        r["verdict"] = verdict
+        r = record(r)
+        verdict = r["verdict"]
         refuted |= verdict == "refuted"
         print(
             f"  {verdict}: lightest verified logical {r['weight']} after {r['trials']:,} trials "
@@ -363,9 +433,12 @@ def main(argv=None):
             flush=True,
         )
         results[path] = r
+        if partial:
+            write_results(partial, results)
     if args.json_out:
-        with open(args.json_out, "w") as f:
-            json.dump(results, f, indent=1)
+        write_results(args.json_out, results)
+        if partial:
+            os.remove(partial)
     return 2 if refuted else 0
 
 
