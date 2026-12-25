@@ -646,6 +646,10 @@ border:1px solid #a7f3d0;vertical-align:2px;white-space:nowrap}}
 .circrec{{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
 padding:3px 6px;border-radius:5px;background:#eef2ff;color:#3730a3;
 border:1px solid #c7d2fe;vertical-align:2px;white-space:nowrap}}
+/* the frontier over exact distances alone (issue #17480) */
+.provchip{{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
+padding:3px 6px;border-radius:5px;background:#fff;color:#065f46;
+border:1px solid var(--ex);vertical-align:2px;white-space:nowrap}}
 .lerv{{font-variant-numeric:tabular-nums;font-weight:600;min-width:5.5em}}
 .lercurve{{display:block;max-width:100%;height:auto;margin:6px 0 2px}}
 .lercurve .grid{{stroke:var(--line,#ddd);stroke-width:1}}
@@ -735,6 +739,17 @@ border:1px solid var(--ln);border-radius:10px;background:#fff;color:var(--ink);
 font-family:inherit}}
 #boardsearch:focus{{outline:none;border-color:var(--ac);
 box-shadow:0 0 0 3px rgba(54,0,108,.15)}}
+/* frontier / all codes: what the table lists, whatever else filters it */
+.viewpick{{display:inline-flex;flex:0 0 auto;border:1px solid var(--ln);
+border-radius:10px;overflow:hidden}}
+.viewpick button{{font:inherit;font-size:13px;padding:9px 13px;border:0;
+background:#fff;color:var(--mut);cursor:pointer;white-space:nowrap}}
+.viewpick button+button{{border-left:1px solid var(--ln)}}
+.viewpick button:hover{{color:var(--ac)}}
+.viewpick button:focus-visible{{outline:2px solid var(--ac);outline-offset:-3px}}
+.viewpick button[aria-pressed=true]{{background:var(--ac);color:#fff}}
+.viewpick button[aria-pressed=true]:focus-visible{{outline-color:#fff}}
+.viewpick b{{font-weight:600;font-variant-numeric:tabular-nums}}
 .searchcount{{font-size:13px;color:var(--mut);white-space:nowrap}}
 /* Track tabs (OpenRouter-rankings style): a horizontal strip for picking the
    view; the active tab is filled. Scrolls horizontally on narrow screens. */
@@ -831,6 +846,8 @@ border:1px solid var(--ln);border-radius:12px}}
    visible (issue #305, PR #312 review). The header is dropped; each cell
    carries its own label via data-label. */
 @media(max-width:820px){{
+.searchbar{{flex-wrap:wrap}}
+#boardsearch{{flex-basis:100%}}
 .boardscroll{{max-height:none;overflow:visible;border:0;border-radius:0}}
 table.board,.board tbody,.board tr,.board td{{display:block;width:auto}}
 table.board{{min-width:0;font-size:13px;margin:12px 0}}
@@ -1140,8 +1157,8 @@ document.addEventListener('click',e=>{
  if(c)location.href='codes/'+c.getAttribute('data-code')+'.html';});
 // Smart search over the unified board: space-separated terms, all must match.
 // A term is either a comparison (n/k/d/w/eff with >= <= > < =) or free text
-// matched against the code name, type, and authors. 'record' keeps frontier
-// records.
+// matched against the code name, slug, type, and authors. 'record' keeps
+// frontier records.
 (function(){
  const board=document.getElementById('mainboard');
  const q=document.getElementById('boardsearch');
@@ -1219,6 +1236,50 @@ document.addEventListener('click',e=>{
  // asym: X/Z distance asymmetry, so biased-noise candidates can
  // be pulled out by a threshold of the reader's choosing until the board
  // defines a label for them.
+ // What the table lists: the frontier, or all codes (issue #17480). all is the
+ // reader's own choice of all codes and lasts until they choose again. once
+ // holds for the search in the box only: true when they asked for its frontier,
+ // false for a link or a cell count that names a set of codes. With neither,
+ // the table is on the frontier, unless a term looks for a particular code or
+ // names a set that is not cut from it: searching must not come back empty
+ // because of what the page opens on.
+ const vfront=document.getElementById('viewfront'),vall=document.getElementById('viewall');
+ let all=false,once=null;
+ // the terms that narrow a list; every other text is a name, a slug, an author
+ const narrows=/^([a-z]+[<>=].*|record|frontier|exact|certified|bounded|partial|upper-bound|unproven|circuit|(with|no)-(circuit|layout)|with-gates|gate-.*|modular|literature|submitted|2d-local)$/;
+ const tabterms=new Set([...document.querySelectorAll('.ttab')].map(t=>t.dataset.q));
+ const terms=()=>q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);
+ const others=l=>l.filter(t=>!narrows.test(t)&&!tabterms.has(t));
+ function onfront(){
+  if(all)return false;
+  return once!==null?once:!others(terms()).length;}
+ // The loaded weight cap would hide a heavy code from a search for it just the
+ // same. The slider opens for such a search and closes after it, unless the
+ // reader has moved it.
+ let opened=false;
+ function openweight(){
+  if(!wlo||!whi)return;
+  const find=others(terms()).some(t=>!/^(ler|circuit|proven)-record$|^cell:/.test(t));
+  if(find&&!opened&&wlo.value===wlo.defaultValue&&whi.value===whi.defaultValue){
+   opened=true;whi.value=WMAX;wpaint();}
+  else if(!find&&opened){opened=false;whi.value=whi.defaultValue;wpaint();}}
+ function viewpaint(){const f=onfront();
+  if(vfront)vfront.setAttribute('aria-pressed',f);
+  if(vall)vall.setAttribute('aria-pressed',!f);}
+ // The choice goes in the URL with the search it was made on, so the link
+ // opens on the same view. A link without it means what it always has: the
+ // board as it opens, or with ?q= every code that matches.
+ function syncview(){
+  try{const u=new URL(location.href),f=q.value.trim();
+   if(f)u.searchParams.set('q',f);else u.searchParams.delete('q');
+   if(all)u.searchParams.set('view','all');
+   else if(f&&once)u.searchParams.set('view','frontier');
+   else u.searchParams.delete('view');
+   history.replaceState(null,'',u);}catch(e){}}
+ if(vfront)vfront.addEventListener('click',()=>{all=false;once=true;syncview();
+  // back on the view the page was served with, and nothing drawn over it yet
+  if(pristine&&atdefault()&&!(asof&&asof.value)){viewpaint();served();}else apply();});
+ if(vall)vall.addEventListener('click',()=>{all=true;once=null;syncview();apply();});
  const cmp=/^(n|k|d|w|eff|f|g|geo|swaps|route|ler|asym)(>=|<=|>|<|=)(-?\\d+(?:\\.\\d+)?(?:e-?\\d+)?)$/;
  function term(r,t){
   const m=t.match(cmp);
@@ -1232,6 +1293,9 @@ document.addEventListener('click',e=>{
   if(t==='ler-record')return r.ds.lrec==='1';
   // the circuit tier's (n, k, d_circ, w) frontier (issue #7829), separate again
   if(t==='circuit-record')return r.ds.crec==='1';
+  // the frontier over exact distances alone (issue #17480): not a subset of
+  // the record star, since an upper bound may dominate a proven distance
+  if(t==='proven-record')return r.ds.proven==='1';
   // Distance provenance. 'exact' keeps only entries whose distance is proved
   // by a committed certificate; 'upper-bound' keeps the rest, which are the
   // ones a refutation could still move.
@@ -1248,7 +1312,7 @@ document.addEventListener('click',e=>{
   // cell:<locality>~<weight> keeps only the members of one primary-track cell,
   // honoring nesting via the row's precomputed data-cells list.
   if(t.slice(0,5)==='cell:')return (' '+(r.ds.cells||'')+' ').indexOf(' '+t.slice(5)+' ')>=0;
-  if(r.hay===undefined)r.hay=(r.ds.name+' '+r.ds.tracks+' '+r.ds.auth+' '+(r.ds.model||'')+' '+(r.ds.date||'')).toLowerCase();
+  if(r.hay===undefined)r.hay=(r.ds.name+' '+r.ds.code+' '+r.ds.tracks+' '+r.ds.auth+' '+(r.ds.model||'')+' '+(r.ds.date||'')).toLowerCase();
   return r.hay.indexOf(t)>=0;
  }
  // dual-handle weight slider: bounds are the lower/upper of the two handles
@@ -1314,7 +1378,7 @@ document.addEventListener('click',e=>{
  addEventListener('scroll',more,{passive:true});
  // Collapse only the unfiltered mobile card list; any narrowing shows every
  // match (some may sit past the cap). Unfiltered is every row shown, or the
- // filters as the page loaded them: the weight slider starts at
+ // filters as the page loaded them, on the frontier or on all codes: the weight slider starts at
  // BOARD_DEFAULT_W (#2132), so the loaded view already hides rows and the
  // every-row test alone never held at load, which put every card within
  // the default weight on a phone (issue #3931).
@@ -1333,7 +1397,7 @@ document.addEventListener('click',e=>{
    chip.style.display=f?'':'none';
    if(f)chip.innerHTML='filtered: '+f.replace(/</g,'&lt;')+' <b>&times; clear</b>';}}
  function refilter(){
-  const toks=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);
+  const toks=terms(),front=onfront();
   const wb=wbounds(),db=dbounds(),nb=nbounds(),kb=kbounds();
   const litOn=lit&&lit.classList.contains('active');
   const ao=asof?asof.value:'';
@@ -1341,12 +1405,17 @@ document.addEventListener('click',e=>{
   // A slider ends at the largest value of the board the page was built from. A
   // handle at its end means no limit, so a newer row past it counts as at it.
   const within=(x,b,lo,hi)=>{const v=Math.min(hi,Math.max(lo,x));return v>=b[0]&&v<=b[1];};
-  view=rows.filter(r=>{
+  const match=rows.filter(r=>{
    return within(+r.ds.w,wb,WMIN,WMAX)&&within(+r.ds.d,db,DMIN,DMAX)
     &&within(+r.ds.n,nb,NMIN,NMAX)&&within(+r.ds.k,kb,KMIN,KMAX)
     &&(!litOn||r.ds.origin==='literature')&&toks.every(t=>term(r,t))
     &&(!ao||!!r.ds.date&&r.ds.date<=ao);});
+  const best=match.filter(r=>r.rec);
+  view=front?best:match;
   shown=view.length;
+  // what each side of the control would list, with the other filters as they are
+  [['viewfrontn',best],['viewalln',match]].forEach(([id,l])=>{
+   const el=document.getElementById(id);if(el)el.textContent=l.length;});
   const cellTok=toks.find(t=>t.slice(0,18)==='cell:unrestricted~');
   const anyRoute=view.some(r=>+r.ds.route>=0);
   board.classList.toggle('showroute',
@@ -1355,6 +1424,7 @@ document.addEventListener('click',e=>{
  // Show what the controls say. They are read when the rows are in, so whatever
  // changed while the data loaded is part of the same redraw.
  function apply(){
+  viewpaint();
   if(queued)return;
   queued=true;
   withRows(()=>{
@@ -1388,7 +1458,8 @@ document.addEventListener('click',e=>{
   document.querySelectorAll('.ttab').forEach(t=>
    t.classList.toggle('active',t.dataset.q==='')); resetsliders();
   if(asof)asof.value='';
-  syncAsOfUrl('');
+  once=null;
+  syncAsOfUrl('');syncview();
   apply();}
  var chipEl=document.getElementById('qchip');
  if(chipEl)chipEl.addEventListener('click',clearall);
@@ -1396,6 +1467,7 @@ document.addEventListener('click',e=>{
  if(clrEl)clrEl.addEventListener('click',clearall);
  // typing syncs the active tab (the one whose filter term matches, else none).
  q.addEventListener('input',()=>{
+  once=null;openweight();
   document.querySelectorAll('.ttab').forEach(t=>
    t.classList.toggle('active', t.dataset.q===q.value.trim()));
   apply();});
@@ -1403,11 +1475,12 @@ document.addEventListener('click',e=>{
   p.addEventListener('click',()=>{
    document.querySelectorAll('.ttab').forEach(t=>t.classList.remove('active'));
    p.classList.add('active');
-   q.value=p.dataset.q;
+   q.value=p.dataset.q;once=null;openweight();
    // the All tab (empty filter) also resets every range slider.
    if(p.dataset.q===''){resetsliders();}
    apply();});});
  function resetsliders(){
+  opened=false;
   if(wlo&&whi){wlo.value=WMIN;whi.value=WMAX;wpaint();}
   if(dlo&&dhi){dlo.value=DMIN;dhi.value=DMAX;dpaint();}
   if(nlo&&nhi){nlo.value=NMIN;nhi.value=NMAX;npaint();}
@@ -1459,7 +1532,9 @@ document.addEventListener('click',e=>{
  document.querySelectorAll('[data-cell]').forEach(b=>{
   b.addEventListener('click',()=>{
    document.querySelectorAll('.ttab').forEach(t=>t.classList.remove('active'));
-   resetsliders();q.value='cell:'+b.dataset.cell;apply();
+   resetsliders();q.value='cell:'+b.dataset.cell;
+   // the button counts every code of the cell, so that is what it lists
+   once=false;apply();
    const bd=document.getElementById('board');
    if(bd)bd.scrollIntoView({behavior:'smooth'});});});
  if(lit)lit.addEventListener('click',()=>{lit.classList.toggle('active');apply();});
@@ -1471,8 +1546,8 @@ document.addEventListener('click',e=>{
    syncAsOfUrl('');
    apply();});}
  if(rtog)rtog.addEventListener('click',()=>{rtog.classList.toggle('active');apply();});
- if(wlo&&whi){wlo.addEventListener('input',()=>{wpaint();apply();});
-  whi.addEventListener('input',()=>{wpaint();apply();});wpaint();}
+ if(wlo&&whi){wlo.addEventListener('input',()=>{opened=false;wpaint();apply();});
+  whi.addEventListener('input',()=>{opened=false;wpaint();apply();});wpaint();}
  if(dlo&&dhi){dlo.addEventListener('input',()=>{dpaint();apply();});
   dhi.addEventListener('input',()=>{dpaint();apply();});dpaint();}
  if(nlo&&nhi){nlo.addEventListener('input',()=>{npaint();apply();});
@@ -1481,8 +1556,10 @@ document.addEventListener('click',e=>{
   khi.addEventListener('input',()=>{kpaint();apply();});kpaint();}
  // ?q=... deep-links a search (used by the contributor leaderboard counts).
  // A deep link names a set of codes; the default weight cap must not clip it.
- const uq=new URLSearchParams(location.search).get('q');
- if(uq){q.value=uq;resetsliders();
+ // Without a view of its own it is over all codes, as before there was one.
+ const up=new URLSearchParams(location.search),uq=up.get('q'),uv=up.get('view');
+ all=uv==='all';
+ if(uq){q.value=uq;resetsliders();once=all?null:uv==='frontier';
   document.querySelectorAll('.ttab').forEach(t=>
    t.classList.toggle('active', t.dataset.q===uq));
   const bd=document.getElementById('board');
@@ -1493,7 +1570,7 @@ document.addEventListener('click',e=>{
  if(cardsmq.addEventListener)cardsmq.addEventListener('change',refresh);
  // Rows already here, or controls that do not say what was served (a deep
  // link, form state the browser restored): draw. Otherwise the page is right.
- if(rows||!atdefault()||(asof&&asof.value))apply();else served();
+ if(rows||!atdefault()||!onfront()||(asof&&asof.value))apply();else served();
 })();
 
 """

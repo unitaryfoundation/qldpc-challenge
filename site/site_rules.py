@@ -756,6 +756,18 @@ def compute_records(entries):
     return records
 
 
+def proven_records(entries):
+    """Return indices of the records among entries whose distance is proven.
+
+    The rule of compute_records, run over the entries of tier "exact" alone
+    (issue #17480): an upper bound can neither be on this frontier nor push a
+    code off it, so an entry here need not be a record and an exact record is
+    always here. Every certificate level counts, the solver level included.
+    """
+    exact = [i for i, e in enumerate(entries) if e["tier"] == "exact"]
+    return {exact[j] for j in compute_records([entries[i] for i in exact])}
+
+
 def cell_frontier_ranked(entries, idxs):
     """Return indices of a cell's Pareto frontier, ranked leader-first by kd^2/n.
 
