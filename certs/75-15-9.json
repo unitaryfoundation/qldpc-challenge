@@ -1,26 +1,33 @@
 {
- "d": 9,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[75,15,9]] symplectic group-algebra stabilizer code (G=Z_15, w=7)",
- "sides": {
-  "P": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "d": 9,
+  "d_exact": true,
+  "name": "[[75,15,9]] symplectic group-algebra stabilizer code (G=Z_15, w=7)",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 9,
+      "secs": 1.4,
+      "status": "UNSAT",
+      "upper_bound": 9,
+      "value": 9,
+      "witness": [
+        0,
+        1,
+        14,
+        27,
+        29,
+        32,
+        40,
+        69,
+        73
+      ]
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 9
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "bedbd9fbecfde248b46f1f140e81e8407a1b41f88d5877ddba22d8a202da5d1d",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "bedbd9fbecfde248b46f1f140e81e8407a1b41f88d5877ddba22d8a202da5d1d",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
- }
 }
