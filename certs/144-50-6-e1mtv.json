@@ -1,0 +1,30 @@
+{
+  "d": 6,
+  "d_exact": true,
+  "name": "144-50-6-e1mtv",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 6,
+      "secs": 0.5,
+      "status": "UNSAT",
+      "upper_bound": 6,
+      "value": 6,
+      "witness": [
+        11,
+        14,
+        25,
+        34,
+        57,
+        60
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "f0975f5abfbb96215226b394b760306dcb1fef28b8728035de34cb1662d60e01",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

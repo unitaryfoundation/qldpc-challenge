@@ -1,0 +1,27 @@
+{
+  "d": 3,
+  "d_exact": true,
+  "name": "[[73,30,3]] ancilla transvection of 72-30-3",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 3,
+      "secs": 0.1,
+      "status": "UNSAT",
+      "upper_bound": 3,
+      "value": 3,
+      "witness": [
+        26,
+        55,
+        59
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 90.0,
+  "verification": {
+    "checks_sha256": "05775a5296eb2f6ebf1da61ff43afb273a3c6176a72e1a1f78f49a6e04fd829f",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

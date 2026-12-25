@@ -286,7 +286,7 @@ the directories a submission, a kit change, or a site change reads, about
 
 ```
 git worktree add --no-checkout --detach <path> origin/main
-git -C <path> sparse-checkout set --cone codes notes fieldnotes repro certs research verify schema cli site receipts decode .agents
+git -C <path> sparse-checkout set --cone codes notes fieldnotes repro certs research verify schema cli site receipts decode .agents .githooks
 git -C <path> checkout -b <branch> origin/main
 git -C <path> sparse-checkout add circuits/<slug>    # only for a circuit-tier PR, at most about 3.5 MB per entry
 make -C <path> fast                                 # build the accelerator for <path>'s own Python
@@ -297,7 +297,9 @@ screen fall back to a handful of trials, which is how #5094 came to be
 refuted in CI. Build it rather than copying `verify/gf2_fast.cpython-*.so`
 from another checkout: the build is ignored by git and tied to one Python
 minor version, and a copy made for another version fails to import, so
-`./qldpc submit` refuses (it names the mismatch). `docs/` is generated output and is never needed in a worktree;
+`./qldpc submit` refuses (it names the mismatch). Keep `.githooks` in the set:
+git looks for the hooks in the worktree itself, and skips them without a warning
+when the directory is missing. `docs/` is generated output and is never needed in a worktree;
 add `.github` only for a workflow change. Keep `codes/` in the set even on a
 certificate-only branch: `verify/check_certs.py` binds every partial and
 formal certificate to its entry in `codes/`, and in a checkout without that

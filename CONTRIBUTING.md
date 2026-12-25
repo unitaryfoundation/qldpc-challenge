@@ -534,7 +534,8 @@ An entry may carry verified transversal-gate claims in a top-level
 the legacy in-circuit `circuit.logicals` / `circuit.gates` fields. Both carry
 an explicit symplectic logical basis (k X-type and k Z-type representatives
 with identity pairing) and a list of gates (`H`, `S`, block-to-block `CX`,
-qubit `permutation`, or a `match` W <= 2 diagonal layer, each with its claimed
+qubit `permutation`, or a `match` W <= 2 diagonal layer with an optional
+`pauli_correction`, each with its claimed
 action on the logical basis). `verify/transversal_gates.py` checks stabilizer
 preservation and the exact logical action modulo stabilizers over GF(2), and
 requires every X-check to have weight 0 mod 4 for `S`. The claims are CSS-only

@@ -1255,6 +1255,64 @@
    ],
    "date": "2026-12-10",
    "method": "Shared interleaved SAT / Bell-rung / adaptive-tree shallower schedule search, verified by verify/circuit_verify.py"
+  },
+  "ler": {
+   "X": [
+    {
+     "p": 0.005,
+     "shots": 10000,
+     "failures": 2694,
+     "seed": 20261225,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.071700207,
+     "ci95": [
+      0.068550209,
+      0.075013537
+     ],
+     "convention": "v1"
+    },
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 226,
+     "seed": 20261224,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.004604011,
+     "ci95": [
+      0.004037714,
+      0.005249375
+     ],
+     "convention": "v1"
+    }
+   ],
+   "Z": [
+    {
+     "p": 0.005,
+     "shots": 10000,
+     "failures": 2767,
+     "seed": 20261225,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.07444691,
+     "ci95": [
+      0.071188357,
+      0.077875932
+     ],
+     "convention": "v1"
+    },
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 212,
+     "seed": 20261224,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.004313796,
+     "ci95": [
+      0.003767362,
+      0.004939149
+     ],
+     "convention": "v1"
+    }
+   ]
   }
  }
 }
