@@ -922,6 +922,9 @@ def detail_page(e, recipe=None):
             if g["gate"] == "match" and "clifford" in g:
                 ent = "CZ" if g["clifford"] == "S" else "CZ#"
                 kind = f"{g['clifford']} on {g.get('support_size')} qubits with {ent} on {g.get('pairs')} pairs"
+                size = g.get("pauli_correction")
+                if size:
+                    kind += f", then a Pauli correction: X on {size['X']} and Z on {size['Z']} qubits"
             if g["gate"] == "signed_s" and "support_a_size" in g:
                 kind = f"XS on {g['support_a_size']} qubits, XS^dagger on {g.get('support_b_size')} qubits"
             if g["gate"] != "permutation" and not g.get("permutation_trivial", True):
@@ -969,6 +972,14 @@ def detail_page(e, recipe=None):
                     f"<details><summary>qubit permutation (image of "
                     f"each qubit)</summary><div class=wit>"
                     f"{html.escape(str(perm))}</div></details>"
+                )
+            corr = spec.get("pauli_correction")
+            if corr and g.get("pauli_correction"):
+                listing = "; ".join(f"{p} = {corr[p]}" for p in ("X", "Z"))
+                out.append(
+                    f"<details><summary>Pauli correction (qubits, applied after the "
+                    f"layer; Y where both)</summary><div class=wit>"
+                    f"{html.escape(listing)}</div></details>"
                 )
         lg = gate_src.get("logicals") or {}
         if lg:

@@ -1,0 +1,28 @@
+{
+  "d": 4,
+  "d_exact": true,
+  "name": "[[32,20,4]] weight-17 non-CSS stabilizer twist of 32-20-4",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 4,
+      "secs": 0.1,
+      "status": "UNSAT",
+      "upper_bound": 4,
+      "value": 4,
+      "witness": [
+        4,
+        15,
+        23,
+        27
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 90.0,
+  "verification": {
+    "checks_sha256": "d0c3cf040784f79bbf09b49fb523e15cbac6b06289b7abb6e1cb95c8b5755cbe",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

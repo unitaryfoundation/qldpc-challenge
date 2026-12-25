@@ -218,7 +218,8 @@ def _fold_ops_to_match(ops: list) -> dict[str, Any]:
     """Convert one AutKit fold ``physical_ops`` list into a basis-free match layer.
 
     Pauli corrections (``x``/``y``/``z`` single-qubit ops at the start) are
-    stripped: challenge ``match`` claims have no correction field.  Families
+    stripped and returned separately as ``correction``: this adapter does not yet
+    write them into a claim's ``pauli_correction`` field.  Families
     outside the verifier's S/SHS match types (for example Y-basis sqrt_y/ycx
     folds) return an ``error`` key instead of a guessed claim.
     """

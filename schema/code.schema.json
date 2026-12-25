@@ -1454,7 +1454,7 @@
     },
     "transversalGate": {
       "type": "object",
-      "description": "one claimed transversal logical gate. `gate` is `permutation` (a bare qubit permutation, which must then be given), `H` or `S` (that Clifford on every qubit, composed with the optional permutation), `CX` (a CX from qubit i of one block, the control, to qubit permutation[i] of a second block, the target; identity pairing when omitted), or `match` (issue #2894: a W<=2 diagonal layer, `clifford` S on the qubits of `support` with CZ on the disjoint matching `pairs`, or SHS on the support with CZ# = (H x H) CZ (H x H) on the matching; no permutation), or `signed_s` (issue #11702: XS on every qubit of `support_a` and XS^dagger on every qubit of `support_b`, two disjoint sets, identity elsewhere; no permutation; every X check must satisfy |check & support_b| - |check & support_a| = 0 mod 4 and every Z check must overlap support_a | support_b evenly). `logical_action` maps each logical generator label to the list of generator labels whose product it is sent to, checked up to stabilizers only (a logical factor the gate introduces belongs in this list); a generator not listed is claimed fixed. Labels are X0..X{k-1}, Z0..Z{k-1} for the (control) block and X0'..Z{k-1}' for the target block of a CX. `logical_action` may be omitted for a basis-free claim: the verifier then checks stabilizer preservation and that the gate moves some logical operator modulo stabilizers, with no logical basis needed and no action recorded. An explicit action requires the block's `logicals`.",
+      "description": "one claimed transversal logical gate. `gate` is `permutation` (a bare qubit permutation, which must then be given), `H` or `S` (that Clifford on every qubit, composed with the optional permutation), `CX` (a CX from qubit i of one block, the control, to qubit permutation[i] of a second block, the target; identity pairing when omitted), or `match` (issue #2894: a W<=2 diagonal layer, `clifford` S on the qubits of `support` with CZ on the disjoint matching `pairs`, or SHS on the support with CZ# = (H x H) CZ (H x H) on the matching, then an optional `pauli_correction`; no permutation), or `signed_s` (issue #11702: XS on every qubit of `support_a` and XS^dagger on every qubit of `support_b`, two disjoint sets, identity elsewhere; no permutation; every X check must satisfy |check & support_b| - |check & support_a| = 0 mod 4 and every Z check must overlap support_a | support_b evenly). `logical_action` maps each logical generator label to the list of generator labels whose product it is sent to, checked up to stabilizers only (a logical factor the gate introduces belongs in this list); a generator not listed is claimed fixed. Labels are X0..X{k-1}, Z0..Z{k-1} for the (control) block and X0'..Z{k-1}' for the target block of a CX. `logical_action` may be omitted for a basis-free claim: the verifier then checks stabilizer preservation and that the gate moves some logical operator modulo stabilizers, with no logical basis needed and no action recorded. An explicit action requires the block's `logicals`.",
       "required": [
         "gate"
       ],
@@ -1508,6 +1508,51 @@
               "minimum": 0
             }
           }
+        },
+        "pauli_correction": {
+          "type": "object",
+          "description": "match only, optional (issue #17705): a fixed Pauli layer applied after the match layer, X on the qubits of `X` and Z on the qubits of `Z`; a qubit in both lists gets Y (up to a global phase). Both keys are required, each a list of distinct qubits below n; one list may be empty, not both (omit the field instead). It flips the sign of a check once per anticommutation with the check's image under the layer, and every check must end with phase +1. It changes no recorded logical action (actions are modulo Paulis), and a block may claim one layer only once, whatever the correction.",
+          "required": [
+            "X",
+            "Z"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "X": {
+              "type": "array",
+              "maxItems": 1000,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "Z": {
+              "type": "array",
+              "maxItems": 1000,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "properties": {
+                "X": {
+                  "minItems": 1
+                }
+              }
+            },
+            {
+              "properties": {
+                "Z": {
+                  "minItems": 1
+                }
+              }
+            }
+          ]
         },
         "support_a": {
           "type": "array",
@@ -1604,6 +1649,11 @@
                 {
                   "required": [
                     "pairs"
+                  ]
+                },
+                {
+                  "required": [
+                    "pauli_correction"
                   ]
                 }
               ]

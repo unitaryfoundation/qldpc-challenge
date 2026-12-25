@@ -1,0 +1,31 @@
+{
+  "d": 7,
+  "d_exact": true,
+  "name": "129-32-7-e1mtv",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 7,
+      "secs": 0.6,
+      "status": "UNSAT",
+      "upper_bound": 7,
+      "value": 7,
+      "witness": [
+        16,
+        28,
+        39,
+        59,
+        64,
+        67,
+        87
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "2716927514405fdbce18955732f23b0b02d21f7fd2fde7baf1bb8eaf1dc77ede",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

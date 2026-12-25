@@ -26,7 +26,8 @@ only them writes no logical basis.
 pinned to `autkit==0.1.0`) for fold-transversal layers and appends every verified
 unique basis-free `match` claim it finds. AutKit stays a helper: nothing here
 depends on it unless `--fold` is passed, and claims that need a Pauli sign
-correction the schema cannot represent are reported as skipped, not written.
+correction (`pauli_correction`, which this helper does not write yet) are
+reported as skipped, not written.
 
     python research/gate_backfill.py 7-1-3 4-2-2 --by @yourhandle
     python research/gate_backfill.py 7-1-3 --by @yourhandle --gates S CX

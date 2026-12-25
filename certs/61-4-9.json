@@ -1,0 +1,33 @@
+{
+  "d": 9,
+  "d_exact": true,
+  "name": "[[61,4,9]] ancilla transvection of 60-4-9",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 9,
+      "secs": 0.9,
+      "status": "UNSAT",
+      "upper_bound": 9,
+      "value": 9,
+      "witness": [
+        3,
+        32,
+        35,
+        42,
+        43,
+        46,
+        50,
+        54,
+        56
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "740dc43787f59e60c794c45e4e42fb86715f023727469b6909333ab12dfafd8e",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}
