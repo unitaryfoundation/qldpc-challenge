@@ -10,6 +10,7 @@ board file a refutation could later remove.
 import importlib.util
 import json
 import os
+import re
 
 import site_rules
 
@@ -137,6 +138,13 @@ def test_stabilizer_board_has_its_own_headline_cards_and_leaderboard(tmp_path):
     # the Participate modal asks for the symplectic matrix, not H_X / H_Z
     assert "key s, or a and b" in stab and "keys hx, hz" not in stab
     assert "keys hx, hz" in index
+    # its clone recipe is the one scripts/clone-sparse.sh runs, in the copy
+    # button and in the visible text
+    with open(os.path.join(ROOT, "scripts", "clone-sparse.sh"), encoding="utf-8") as fh:
+        sparse = re.search(r"^git sparse-checkout set .+$", fh.read(), re.M).group(0)
+    for page in (index, stab):
+        assert page.count(sparse) == 2
+        assert page.count("git clone --filter=blob:none --sparse ") == 2
     # no layout, so no g: the headline card shows the dot, the row the dot
     assert "has no code with a verifier-accepted layout" in stab
 

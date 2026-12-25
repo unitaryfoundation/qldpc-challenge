@@ -8,6 +8,8 @@ import subprocess
 import sys
 import time
 
+import pytest
+
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(_ROOT, "cli"))
 
@@ -172,3 +174,54 @@ def test_clone_sparse_configures_hooks_path_and_preflight_warns(tmp_path):
     buf2 = io.StringIO()
     assert qldpc._warn_if_hooks_unset(str(repo), stream=buf2) is False
     assert buf2.getvalue() == ""
+
+
+def _run_clone_script(tmp_path, *args):
+    """Run clone-sparse.sh against a local stand-in for the GitHub repository."""
+    src = tmp_path / "src"
+    if not src.exists():
+        for d in (*CLONE_DIRS, "circuits", "docs"):
+            (src / d).mkdir(parents=True)
+            (src / d / "f.txt").write_text("x\n", encoding="utf-8")
+        ident = ["-c", "user.name=test", "-c", "user.email=test@example.com"]
+        for cmd in (["init", "-q", "-b", "main"], ["add", "."], [*ident, "commit", "-q", "-m", "base"]):
+            subprocess.run(["git", *cmd], cwd=src, check=True, capture_output=True)
+    cwd = tmp_path / "cwd"
+    cwd.mkdir(exist_ok=True)
+    env = {
+        **os.environ,
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": f"url.{src.as_uri()}.insteadOf",
+        "GIT_CONFIG_VALUE_0": "https://github.com/unitaryfoundation/qldpc-challenge.git",
+    }
+    proc = subprocess.run(["sh", CLONE_SCRIPT, *args], cwd=cwd, env=env, capture_output=True, text=True, check=False)
+    return proc, cwd
+
+
+# What the clone must hold: ./qldpc needs cli, verify, schema and research to start.
+CLONE_DIRS = "codes notes fieldnotes repro certs research verify schema cli site receipts decode .githooks".split()
+
+
+@pytest.mark.parametrize(
+    ("args", "name", "circuits"),
+    [
+        ([], "qldpc-challenge", True),
+        (["mine"], "mine", True),
+        (["mine", "--no-circuits"], "mine", False),
+        (["--no-circuits"], "qldpc-challenge", False),
+        (["--no-circuits", "mine"], "mine", False),
+    ],
+)
+def test_clone_sparse_checks_out_what_qldpc_needs(tmp_path, args, name, circuits):
+    proc, cwd = _run_clone_script(tmp_path, *args)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert os.listdir(cwd) == [name]
+    want = {".git", *CLONE_DIRS} | ({"circuits"} if circuits else set())
+    assert set(os.listdir(cwd / name)) == want
+
+
+@pytest.mark.parametrize("args", [["--no-circuit"], ["one", "two"]])
+def test_clone_sparse_refuses_arguments_it_does_not_know(tmp_path, args):
+    proc, cwd = _run_clone_script(tmp_path, *args)
+    assert proc.returncode == 2 and "Usage:" in proc.stderr
+    assert os.listdir(cwd) == []
