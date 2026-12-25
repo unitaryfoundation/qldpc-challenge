@@ -1,0 +1,40 @@
+{
+  "name": "[[994,235,3]] pure double-contact honeycomb bilayer with seven zero-aux 4-contact boundary cells",
+  "d": 3,
+  "d_exact": true,
+  "d_lower": 3,
+  "solver": "Exact GF(2) syndrome-column enumeration; independently closed by verify/certify.py (SciPy/HiGHS MILP)",
+  "sides": {
+    "X": {
+      "value": 3,
+      "exact": true,
+      "proved_min": 3,
+      "status": "UNSAT",
+      "ladder": [
+        {
+          "W": 2,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "Every Z-syndrome column is nonzero; all 23 equal-syndrome qubit pairs are explicit weight-two X-stabilizer generators."
+    },
+    "Z": {
+      "value": 3,
+      "exact": true,
+      "proved_min": 3,
+      "status": "UNSAT",
+      "ladder": [
+        {
+          "W": 2,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "Every X-syndrome column is nonzero; all 24 equal-syndrome qubit pairs are explicit weight-two Z-stabilizer generators."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "05ce391f87198c4714cabe8e2541e446a6fe4a75223da36afbf3e05168add354",
+    "note": "Exhaustively checked all 994 weight-one and 493,521 weight-two supports in both sectors (23 X and 24 Z equal-syndrome pairs, each an explicit opposite-sector weight-two check). Explicit weight-three logical witnesses are stored in codes/994-235-3.json. Independently confirmed d_exact=true with verify/certify.py (SciPy/HiGHS MILP)."
+  }
+}

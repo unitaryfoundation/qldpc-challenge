@@ -142,12 +142,64 @@
   "date": "2026-12-21",
   "model": "DeepSeek V4.1 Flash 1214",
   "harness": "opencode",
-  "notes": "Transcribed from the published SGA catalogue (G=Z_13, w=8, sigma=3); the witness is the companion repository's minimum-weight logical (deep-tested by a 20,000-sample accelerated pass in this run), so distance is recorded here as a witness-backed upper bound (the paper reports exact distance via its own certifier).",
+  "notes": "Transcribed from the published SGA catalogue (G=Z_13, w=8, sigma=3); the witness is the companion repository's minimum-weight logical (deep-tested by a 20,000-sample accelerated pass in this run), so distance is recorded here as a witness-backed upper bound (the paper reports exact distance via its own certifier). Layout added 2026-12-24 by @sjbevins: bilayer coordinates with interaction radius 4.1232 (research/local2d/layout_sweep.py, auto stage).",
   "references": [
    "arXiv:2612.29199v1",
    "https://github.com/yuxinyang2000/sga-qldpc-codes @ 7d248787115e3ecb847ea288a900385152d3b0f9"
   ],
   "novelty": "known_parameters"
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [3.0, 1.0],
+   [0.0, 3.0],
+   [4.0, 2.0],
+   [2.0, 0.0],
+   [1.0, 3.0],
+   [2.0, 2.0],
+   [1.0, 0.0],
+   [3.0, 2.0],
+   [2.0, 4.0],
+   [4.0, 1.0],
+   [1.0, 2.0],
+   [3.0, 4.0],
+   [0.0, 2.0],
+   [1.0, 2.0],
+   [1.0, 1.0],
+   [3.0, 2.0],
+   [0.0, 2.0],
+   [4.0, 3.0],
+   [0.0, 1.0],
+   [3.0, 3.0],
+   [0.0, 1.0],
+   [1.0, 3.0],
+   [2.0, 2.0],
+   [4.0, 1.0],
+   [2.0, 1.0],
+   [3.0, 3.0],
+   [3.0, 0.0],
+   [1.0, 1.0],
+   [3.0, 4.0],
+   [2.0, 0.0],
+   [3.0, 1.0],
+   [0.0, 3.0],
+   [4.0, 2.0],
+   [1.0, 0.0],
+   [2.0, 3.0],
+   [2.0, 3.0],
+   [3.0, 0.0],
+   [2.0, 1.0],
+   [2.0, 4.0]
+  ],
+  "layers": 2,
+  "interaction_radius": 4.1232,
+  "contributed_by": {
+   "by": [
+    "@sjbevins"
+   ],
+   "date": "2026-12-24",
+   "method": "fold_layout.anneal 5x5 L=2 seed=15 80k (day2_slot1_stab_bilayer)"
+  }
+ }
 }

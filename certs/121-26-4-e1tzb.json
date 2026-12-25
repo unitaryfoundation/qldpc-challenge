@@ -1,0 +1,28 @@
+{
+  "d": 4,
+  "d_exact": true,
+  "name": "[[121,26,4]] Z2 cover transvection of 60-14-4",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 4,
+      "secs": 0.3,
+      "status": "UNSAT",
+      "upper_bound": 4,
+      "value": 4,
+      "witness": [
+        8,
+        15,
+        17,
+        75
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 90.0,
+  "verification": {
+    "checks_sha256": "6096759e4d687efa7747677c6b3aa0c30a16b6941b10eef4fe90010d1e70b390",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

@@ -1588,3 +1588,332 @@ def test_a_held_pr_is_not_eligible_and_an_unreadable_thread_blocks_it(monkeypatc
     monkeypatch.setattr(merge_eligible_prs, "list_comments", unreadable)
     result = merge_eligible_prs.evaluate_pr("example/repo", pr, "main")
     assert result.reasons == ["could not verify PR: rate limited"]
+
+
+def test_the_recheck_reuses_the_sweep_read_of_a_head_pinned_file_list(monkeypatch):
+    """A merge re-evaluates its PR, but the head-pinned file list is read once."""
+    reads = []
+    files = [{"filename": "codes/20-6-3.json", "status": "added"}]
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [_pr()])
+    monkeypatch.setattr(merge_eligible_prs, "list_pr_files", lambda _repo, _number: reads.append(1) or files)
+    monkeypatch.setattr(merge_eligible_prs, "_read_code_document", lambda _repo, _path, _sha: _entry(20, 6, 3))
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, _number: _pr())
+    monkeypatch.setattr(merge_eligible_prs, "merge_pr", lambda _repo, _number, _sha: None)
+
+    assert merge_eligible_prs.main(["--merge"]) == 0
+    assert reads == [1]
+
+
+def test_the_base_tip_is_read_again_after_every_merge(monkeypatch):
+    """The re-check compares against the base as it is then, not the sweep's read.
+
+    One worker makes the sweep's shared read deterministic: the sweep reads the
+    tip once, and then each pre-merge re-check reads it again because the merge
+    before it moved the base.
+    """
+    older = {**_pr(), "number": 10, "title": "Opened first"}
+    newer = {**_pr(), "number": 20, "title": "Opened second"}
+    by_number = {10: older, 20: newer}
+    documents = {"codes/20-6-3.json": _entry(20, 6, 3), "codes/22-6-3.json": _entry(22, 6, 3)}
+    files = {
+        10: [{"filename": "codes/20-6-3.json", "status": "added"}],
+        20: [{"filename": "codes/22-6-3.json", "status": "added"}],
+    }
+    base_reads = []
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [older, newer])
+    monkeypatch.setattr(merge_eligible_prs, "list_pr_files", lambda _repo, number: files[number])
+    monkeypatch.setattr(merge_eligible_prs, "_read_code_document", lambda _repo, path, _sha: documents[path])
+    monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: _successful_checks())
+    monkeypatch.setattr(
+        merge_eligible_prs,
+        "list_workflow_runs",
+        lambda _repo, _sha: [_workflow_run("proof-replay.yml", "success", "1")],
+    )
+    monkeypatch.setattr(
+        merge_eligible_prs, "_current_base_sha_uncached", lambda _repo, _base: base_reads.append(1) or "a" * 40
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, number: by_number[number])
+    monkeypatch.setattr(merge_eligible_prs, "merge_pr", lambda _repo, _number, _sha: None)
+
+    assert merge_eligible_prs.main(["--merge", "--workers", "1"]) == 0
+    assert len(base_reads) == 3
+
+
+def test_workers_must_be_at_least_one():
+    with pytest.raises(SystemExit):
+        merge_eligible_prs.main(["--dry-run", "--workers", "0"])
+
+
+def _dominated_run(monkeypatch, remote, documents, *flags, pr=None, fresh=None, **files):
+    """Run the closing pass on one open PR; return (exit status, the gh commands it issued)."""
+    _publish, board = remote
+    _open_pr(monkeypatch, documents, **files)
+    pr = pr or _pr()
+    ran: list[list[str]] = []
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: [pr])
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, _number: fresh or {**pr, "state": "open"})
+    monkeypatch.setattr(merge_eligible_prs, "_run_gh", lambda args, retries=0: ran.append(args) or "")
+    monkeypatch.setattr(merge_eligible_prs, "Board", lambda _repo, _base: board)
+    return merge_eligible_prs.main(list(flags)), ran
+
+
+def test_a_dominated_pr_is_listed_and_closed_only_when_asked(monkeypatch, remote, capsys):
+    remote[0]("20-6-3", _entry(20, 6, 3))
+    new = {"codes/22-6-3.json": _entry(22, 6, 3)}
+    assert _dominated_run(monkeypatch, remote, new, "--list-dominated") == (0, [])
+    assert "DOMINATED  #17" in capsys.readouterr().out
+    status, ran = _dominated_run(monkeypatch, remote, new, "--close-dominated")
+    assert status == 0 and [args[:3] for args in ran] == [["pr", "close", "17"]]
+    comment = ran[0][ran[0].index("--comment") + 1]
+    assert (
+        "20-6-3.json" in comment
+        and "qldpc-closed-dominated:head=abc123:d=3 -->" in comment
+        and "refuted" not in comment
+    )
+
+
+def test_what_the_board_does_not_strictly_beat_is_left_open(monkeypatch, remote):
+    remote[0]("20-6-3", _entry(20, 6, 3))
+
+    def closes(documents, **kw):
+        return _dominated_run(monkeypatch, remote, documents, "--close-dominated", **kw)[1]
+
+    beaten = {"codes/22-6-3.json": _entry(22, 6, 3)}
+    assert closes(beaten)
+    assert not closes({"codes/20-6-3-b.json": _entry(20, 6, 3)}), "a tie"
+    assert not closes({"codes/22-6-4.json": _entry(22, 6, 4)}), "a frontier point"
+    assert not closes({**beaten, "codes/24-6-3.json": _entry(24, 6, 3)}), "two codes"
+    assert not closes(beaten, status="modified"), "an edit of an entry"
+    assert not closes(beaten, status="renamed", previous_filename="codes/22-6-5.json"), "a correction"
+    assert not closes(beaten, pr={**_pr(), "labels": [{"name": "non-frontier-record"}]}), "a maintainer's decision"
+    assert not closes(beaten, pr={**_pr(), "draft": True}), "a draft"
+    assert not closes(beaten, pr={**_pr(), "base": {"ref": "other"}}), "another base"
+
+
+def test_a_pr_that_moved_since_the_sweep_is_not_closed(monkeypatch, remote):
+    remote[0]("20-6-3", _entry(20, 6, 3))
+    new = {"codes/22-6-3.json": _entry(22, 6, 3)}
+    pushed = {**_pr(), "state": "open", "head": {"sha": "def456"}}
+    assert _dominated_run(monkeypatch, remote, new, "--close-dominated", fresh=pushed) == (0, [])
+    assert _dominated_run(monkeypatch, remote, new, "--close-dominated", fresh={**_pr(), "state": "closed"}) == (0, [])
+
+
+def test_an_unreadable_board_closes_nothing(monkeypatch, remote):
+    new = {"codes/22-6-3.json": _entry(22, 6, 3)}
+    status, ran = _dominated_run(monkeypatch, remote, new, "--close-dominated")
+    assert status == 2 and not ran
+
+
+def test_closing_stops_at_the_cap(monkeypatch, remote):
+    remote[0]("20-6-3", _entry(20, 6, 3))
+    new = {"codes/22-6-3.json": _entry(22, 6, 3)}
+    _dominated_run(monkeypatch, remote, new, "--list-dominated")
+    prs = [{**_pr(), "number": n} for n in (17, 18, 19)]
+    ran: list[list[str]] = []
+    monkeypatch.setattr(merge_eligible_prs, "list_open_prs", lambda _repo, _base: prs)
+    monkeypatch.setattr(
+        merge_eligible_prs, "_refresh_pr", lambda _repo, number: {**_pr(), "number": number, "state": "open"}
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_run_gh", lambda args, retries=0: ran.append(args) or "")
+    assert merge_eligible_prs.main(["--close-dominated", "--max-closes", "2"]) == 0
+    assert [args[2] for args in ran] == ["17", "18"]
+
+
+def test_a_closed_pr_is_reopenable_once_nothing_holds_it(monkeypatch, remote, capsys):
+    publish, board = remote
+    publish("20-6-3", _entry(20, 6, 3))
+    _open_pr(monkeypatch, {"codes/22-6-3.json": _entry(22, 6, 3)})
+    comment = {"user": {"login": "maintainer"}, "body": "<!-- qldpc-closed-dominated:head=abc123:d=3 -->"}
+    monkeypatch.setattr(merge_eligible_prs, "Board", lambda _repo, _base: board)
+    monkeypatch.setattr(merge_eligible_prs, "_api_pages", lambda _endpoint, collection=None: [{"number": 17}])
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, _number: {**_pr(), "state": "closed"})
+    monkeypatch.setattr(merge_eligible_prs, "list_comments", lambda _repo, _number: [comment])
+    monkeypatch.setattr(
+        merge_eligible_prs, "_permission", lambda _repo, who: "admin" if who == "maintainer" else "read"
+    )
+
+    def listed():
+        assert merge_eligible_prs.main(["--list-reopenable"]) == 0
+        return "REOPENABLE #17" in capsys.readouterr().out
+
+    assert not listed()
+    publish("20-6-3", _entry(20, 6, 2))  # its distance came down
+    assert listed()
+    comment["user"]["login"] = "passer-by"  # the marker counts only from an account with write access
+    assert not listed()
+
+
+def _shor(d):
+    """Return Shor's [[9,1,3]] code with its Z side claimed at d by a heavier logical than its lightest."""
+    witness = {3: [0, 3, 6], 5: [0, 1, 2, 3, 6]}[d]
+    pairs = [[0, 1], [1, 2], [3, 4], [4, 5], [6, 7], [7, 8]]
+    return {
+        **_code_document(),
+        "schema_version": "0.1",
+        "name": f"[[9,1,{d}]]",
+        "code_type": "CSS",
+        "family": "other",
+        "n": 9,
+        "k": 1,
+        "checks": {"X": [[0, 1, 2, 3, 4, 5], [3, 4, 5, 6, 7, 8]], "Z": pairs},
+        "distance": {
+            "d": d,
+            "X": {"value": 9, "confidence": "upper_bound", "witness": list(range(9))},
+            "Z": {"value": d, "confidence": "upper_bound", "witness": witness},
+        },
+        "provenance": {"authors": ["@a"], "construction": "test", "origin": "submission", "model": "human"},
+    }
+
+
+def _refuted_run(monkeypatch, remote, witness, *, weight=3, path="codes/9-1-5.json", conclusion="failure"):
+    log = (
+        f"2026-12-24T10:00:00Z REFUTED  {path} [sisyphus]: weight-{weight} logical < claimed distance 5\n"
+        f"2026-12-24T10:00:00Z          witness = {witness}\n"
+    )
+    checks = [{**_successful_checks()[0], "conclusion": conclusion}]
+    monkeypatch.setattr(merge_eligible_prs, "_job_log", lambda _repo, _job: log)
+    real_open = _open_pr
+
+    def open_pr(monkeypatch, documents, **kw):
+        real_open(monkeypatch, documents, **kw)
+        monkeypatch.setattr(merge_eligible_prs, "list_check_runs", lambda _repo, _sha: checks)
+
+    monkeypatch.setitem(globals(), "_open_pr", open_pr)
+    return _dominated_run(monkeypatch, remote, {"codes/9-1-5.json": _shor(5)}, "--close-dominated")
+
+
+def test_a_refuted_claim_is_judged_at_the_weight_ci_found(monkeypatch, remote):
+    remote[0]("8-1-4", _entry(8, 1, 4, weight=6))  # beats d = 3, not the claimed 5
+    status, ran = _refuted_run(monkeypatch, remote, "[0, 3, 6]")
+    assert status == 0 and [args[:3] for args in ran] == [["pr", "close", "17"]]
+    comment = ran[0][ran[0].index("--comment") + 1]
+    assert "CI refuted the claimed d = 5 with a logical of weight 3" in comment
+    assert "8-1-4.json" in comment and "head=abc123:d=3 -->" in comment
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"witness": "[0, 3, 7, 8]"},  # not of the stated weight
+        {"witness": "[0, 1, 3]"},  # a nonzero syndrome
+        {"witness": "[0, 1]", "weight": 2},  # a stabilizer
+        {"witness": "__import__('os').system('id')"},
+        {"witness": "[0, 3, 6]", "path": "codes/9-1-5-b.json"},  # about another entry
+        {"witness": "[0, 3, 6]", "conclusion": "success"},  # an earlier run's verdict no longer stands
+    ],
+)
+def test_a_refutation_the_verifier_does_not_confirm_closes_nothing(monkeypatch, remote, change):
+    remote[0]("8-1-4", _entry(8, 1, 4, weight=6))
+    assert _refuted_run(monkeypatch, remote, **change) == (0, [])
+
+
+def test_a_refuted_code_that_still_advances_is_left_open(monkeypatch, remote):
+    remote[0]("8-1-2", _entry(8, 1, 2, weight=6))
+    assert _refuted_run(monkeypatch, remote, "[0, 3, 6]") == (0, [])
+
+
+def test_a_pr_closed_at_a_refuted_distance_is_reopenable_at_that_distance(monkeypatch, remote, capsys):
+    publish, board = remote
+    publish("8-1-4", _entry(8, 1, 4, weight=6))
+    _open_pr(monkeypatch, {"codes/9-1-5.json": _shor(5)})
+    body = "<!-- qldpc-closed-dominated:head=abc123:d=3 -->"
+    monkeypatch.setattr(merge_eligible_prs, "Board", lambda _repo, _base: board)
+    monkeypatch.setattr(merge_eligible_prs, "_api_pages", lambda _endpoint, collection=None: [{"number": 17}])
+    monkeypatch.setattr(merge_eligible_prs, "_refresh_pr", lambda _repo, _number: {**_pr(), "state": "closed"})
+    monkeypatch.setattr(
+        merge_eligible_prs, "list_comments", lambda _repo, _number: [{"user": {"login": "m"}, "body": body}]
+    )
+    monkeypatch.setattr(merge_eligible_prs, "_permission", lambda _repo, _who: "admin")
+    assert merge_eligible_prs.main(["--list-reopenable"]) == 0
+    assert "REOPENABLE" not in capsys.readouterr().out  # its claim of 5 beats the board, but it was refuted
+    publish("8-1-4", _entry(8, 1, 2, weight=6))
+    assert merge_eligible_prs.main(["--list-reopenable"]) == 0
+    assert "REOPENABLE #17" in capsys.readouterr().out
+
+
+def test_a_job_log_is_read_with_and_without_the_escape_flag(monkeypatch):
+    def gh(args, retries=0):
+        if "--allow-escape-sequences" in args:
+            raise merge_eligible_prs.GitHubCLIError("unknown flag: --allow-escape-sequences")
+        return "\x1b[31mREFUTED\x1b[0m  codes/x.json"
+
+    monkeypatch.setattr(merge_eligible_prs, "_run_gh", gh)
+    assert merge_eligible_prs._job_log("example/repo", 1) == "REFUTED  codes/x.json"
+
+
+def _scripted_sweeps(sequence):
+    """Return a stand-in for _sweep that yields the given (exit code, merges) in order."""
+    calls = []
+
+    def sweep(_args):
+        calls.append(1)
+        return sequence[min(len(calls) - 1, len(sequence) - 1)]
+
+    return sweep, calls
+
+
+def test_a_run_without_watch_sweeps_once(monkeypatch):
+    sweep, calls = _scripted_sweeps([(0, 0)])
+    monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
+
+    assert merge_eligible_prs.main(["--merge"]) == 0
+    assert len(calls) == 1
+
+
+def test_watch_stops_after_the_stall_limit_of_empty_passes(monkeypatch):
+    sweep, calls = _scripted_sweeps([(0, 0)])
+    monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
+    monkeypatch.setattr(merge_eligible_prs.time, "sleep", lambda _seconds: None)
+
+    assert merge_eligible_prs.main(["--merge", "--watch", "--stall-limit", "3"]) == 0
+    assert len(calls) == 3
+
+
+def test_watch_resets_the_stall_counter_after_a_pass_that_merges(monkeypatch):
+    sweep, calls = _scripted_sweeps([(0, 0), (0, 2), (0, 0), (0, 0), (0, 0)])
+    monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
+    monkeypatch.setattr(merge_eligible_prs.time, "sleep", lambda _seconds: None)
+
+    assert merge_eligible_prs.main(["--merge", "--watch", "--stall-limit", "3"]) == 0
+    assert len(calls) == 5
+
+
+def test_watch_waits_between_empty_passes_but_not_after_the_last(monkeypatch):
+    sweep, _calls = _scripted_sweeps([(0, 0)])
+    sleeps = []
+    monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
+    monkeypatch.setattr(merge_eligible_prs.time, "sleep", sleeps.append)
+
+    assert merge_eligible_prs.main(["--merge", "--watch", "--stall-limit", "3", "--idle-sleep", "90"]) == 0
+    assert sleeps == [90, 90]
+
+
+def test_watch_honours_the_pass_cap(monkeypatch):
+    sweep, calls = _scripted_sweeps([(0, 1)])
+    monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
+    monkeypatch.setattr(merge_eligible_prs.time, "sleep", lambda _seconds: None)
+
+    assert merge_eligible_prs.main(["--merge", "--watch", "--stall-limit", "0", "--max-passes", "4"]) == 0
+    assert len(calls) == 4
+
+
+def test_watch_surfaces_a_failing_sweep_in_the_exit_code(monkeypatch):
+    sweep, calls = _scripted_sweeps([(2, 0)])
+    monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
+    monkeypatch.setattr(merge_eligible_prs.time, "sleep", lambda _seconds: None)
+
+    assert merge_eligible_prs.main(["--merge", "--watch", "--stall-limit", "2"]) == 2
+    assert len(calls) == 2
+
+
+def test_watch_without_a_stop_condition_is_refused(capsys):
+    with pytest.raises(SystemExit):
+        merge_eligible_prs.main(["--merge", "--watch", "--stall-limit", "0", "--max-passes", "0"])
+    assert "needs --stall-limit or --max-passes" in capsys.readouterr().err
+
+
+def test_watch_does_not_combine_with_the_listing_modes(capsys):
+    with pytest.raises(SystemExit):
+        merge_eligible_prs.main(["--list-dominated", "--watch"])
+    assert "does not combine" in capsys.readouterr().err

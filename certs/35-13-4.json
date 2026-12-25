@@ -1,26 +1,28 @@
 {
- "d": 4,
- "d_exact": false,
- "d_lower": 2,
  "name": "[[35,13,4]] Single-site Y projection of a transverse CSS code",
+ "d": 4,
  "sides": {
   "P": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "value": 4,
+   "secs": 0.3,
+   "exact": true,
    "status": "UNSAT",
-   "value": 4
+   "witness": [
+    22,
+    25,
+    26,
+    27
+   ],
+   "lower_bound": 4,
+   "upper_bound": 4
   }
  },
- "solver": "linear algebra (weight-one logical check)",
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
  "verification": {
-  "checks_sha256": "f661222d97c781532a03adebac28f2e9ea71f0f3d206713c1c5c529f62b0fb01",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "f661222d97c781532a03adebac28f2e9ea71f0f3d206713c1c5c529f62b0fb01"
  }
 }

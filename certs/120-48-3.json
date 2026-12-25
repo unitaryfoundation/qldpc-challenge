@@ -1,26 +1,27 @@
 {
- "d": 3,
- "d_exact": false,
- "d_lower": 2,
  "name": "[[120,48,3]]",
+ "d": 3,
  "sides": {
   "P": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "value": 3,
+   "secs": 4.7,
+   "exact": true,
    "status": "UNSAT",
-   "value": 3
+   "witness": [
+    0,
+    1,
+    2
+   ],
+   "lower_bound": 3,
+   "upper_bound": 3
   }
  },
- "solver": "linear algebra (weight-one logical check)",
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
  "verification": {
-  "checks_sha256": "7b41024c7a2f54155d91669f232c43c7842f002e4b5b50f181e6c70e094c0cbe",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "7b41024c7a2f54155d91669f232c43c7842f002e4b5b50f181e6c70e094c0cbe"
  }
 }

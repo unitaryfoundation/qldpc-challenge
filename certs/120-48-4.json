@@ -1,0 +1,28 @@
+{
+ "name": "[[120,48,4]] sparse r=3 matched-permutation QC pattern P8 CSS s=5 over C_12",
+ "d": 4,
+ "sides": {
+  "X": {
+   "value": 4,
+   "secs": 0.6,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  },
+  "Z": {
+   "value": 4,
+   "secs": 0.6,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 1 Tanner-graph symmetry generators supplied and verified by the tool.",
+  "checks_sha256": "c73b54b783b3bffa88760d6cfeb3aa5d7be1d419d238fe10a52f84a8a160ce1d"
+ }
+}

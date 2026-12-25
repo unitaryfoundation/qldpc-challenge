@@ -1,0 +1,28 @@
+{
+ "name": "[[320,100,4]] generalized affine-block square-tile patch (5x5)",
+ "d": 4,
+ "sides": {
+  "X": {
+   "value": 4,
+   "secs": 0.4,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  },
+  "Z": {
+   "value": 4,
+   "secs": 0.4,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 31 Tanner-graph symmetry generators supplied and verified by the tool.",
+  "checks_sha256": "b59a350891783a46e020acfc2e7d2215cbbba90d6800a74e174882979f202e95"
+ }
+}

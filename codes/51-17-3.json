@@ -1,0 +1,92 @@
+{
+ "schema_version": "0.2",
+ "name": "[[51,17,3]]",
+ "code_type": "CSS",
+ "n": 51,
+ "k": 17,
+ "checks": {
+  "X": [
+   [1, 8, 30, 32, 44],
+   [2, 9, 31, 33, 45],
+   [3, 10, 17, 32, 46],
+   [4, 11, 18, 33, 47],
+   [5, 12, 17, 19, 48],
+   [6, 13, 18, 20, 49],
+   [7, 14, 19, 21, 50],
+   [8, 15, 20, 22, 34],
+   [9, 16, 21, 23, 35],
+   [0, 10, 22, 24, 36],
+   [1, 11, 23, 25, 37],
+   [2, 12, 24, 26, 38],
+   [3, 13, 25, 27, 39],
+   [4, 14, 26, 28, 40],
+   [5, 15, 27, 29, 41],
+   [6, 16, 28, 30, 42],
+   [0, 7, 29, 31, 43]
+  ],
+  "Z": [
+   [5, 15, 17, 34, 46],
+   [6, 16, 18, 35, 47],
+   [0, 7, 19, 36, 48],
+   [1, 8, 20, 37, 49],
+   [2, 9, 21, 38, 50],
+   [3, 10, 22, 34, 39],
+   [4, 11, 23, 35, 40],
+   [5, 12, 24, 36, 41],
+   [6, 13, 25, 37, 42],
+   [7, 14, 26, 38, 43],
+   [8, 15, 27, 39, 44],
+   [9, 16, 28, 40, 45],
+   [0, 10, 29, 41, 46],
+   [1, 11, 30, 42, 47],
+   [2, 12, 31, 43, 48],
+   [3, 13, 32, 44, 49],
+   [4, 14, 33, 45, 50]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [6, 18, 25],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [18, 47, 49],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Binary CSS code [[51,17,3]] (w=5, max row 5, max col 2, 17 X-checks, 17 Z-checks, R=0.3333, FoM=3.000), constructed via three-block-abelian-css.",
+  "origin": "submission",
+  "date": "2026-12-24",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}

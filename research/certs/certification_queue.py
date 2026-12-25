@@ -35,7 +35,9 @@ lists. This script writes ``todo.json`` from ``codes/`` and ``certs/``:
   ``research/certs/trivial_bound.py``, and ``none`` when nothing is proved. A
   trivial bound makes the board show an interval, but it is not a solver
   result, so such an entry is not treated as bounded for ordering;
-* the order: records first, then by band, then the entries with no solver
+* the order: CSS entries with 2 <= d <= 4 first, records or not. A proof there
+  takes seconds, and a proved distance is what other rules can build on where
+  a claimed one is not. After them records, then by band, then the entries with no solver
   bound (``none`` and ``trivial``) before those a solver already bounded, then
   cheapest first (peer median, then n), then slug. A cheap certificate on an
   entry no frontier needs buys less than a dear one on a record, so value
@@ -80,7 +82,9 @@ BANDS = {
     "P": "stabilizer code: certified in Pauli weight only by the sweep's tropidist backend (solver level)",
 }
 BAND_ORDER = {b: i for i, b in enumerate("ABCDP")}
+SMALL_D = 4
 RULE = (
+    f"CSS entries with 2 <= d <= {SMALL_D} first, whose proofs take seconds; within them and after them "
     "records first (on a cell frontier or the global one), then band A to D (P last), then "
     "entries with no solver bound (bound_source none or trivial) before those a solver ladder "
     "already bounded, then cheapest first by the peers' median side seconds and then by n, then "
@@ -176,8 +180,9 @@ def cert_solver(slug):
 
 
 def queue_key(r):
-    """Return the sort key the header states: records, band, no solver bound first, peer cost, n, slug."""
+    """Return the sort key the header states: small d, records, band, no solver bound first, peer cost, n, slug."""
     return (
+        0 if r["code_type"] == "CSS" and 2 <= r["d"] <= SMALL_D else 1,
         0 if r["record"] else 1,
         BAND_ORDER[r["band"]],
         1 if r.get("bound_source") == "solver" else 0,

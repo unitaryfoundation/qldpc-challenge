@@ -1,0 +1,28 @@
+{
+ "name": "[[120,45,4]]",
+ "d": 4,
+ "sides": {
+  "X": {
+   "value": 4,
+   "secs": 0.7,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  },
+  "Z": {
+   "value": 4,
+   "secs": 0.7,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. No symmetry generators supplied.",
+  "checks_sha256": "b2b6f3441ed604f5ab4363af23d89aedd6050f86d199ac4b9e89f6decca60b0c"
+ }
+}
