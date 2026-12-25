@@ -35,7 +35,7 @@ class Api:
         if method != "GET":
             return self._write(method, path, fields)
         if path.startswith(f"repos/{REPO}/issues?"):
-            return [i for i in self.issues if i["state"] == "open"]
+            return self.issues
         if path.startswith(f"repos/{REPO}/actions/workflows?"):
             known = [n for n in self.runs if self.states.get(n) != "unlisted"]
             return {
@@ -232,11 +232,33 @@ def test_a_failure_with_an_issue_of_its_own_is_not_repeated(tmp_path, name):
     api = Api({name: [run(12, THIS_WEEK, "failure")]})
     api.add(title, "see " + mark.format(run=12) + " x")
     assert not watch(tmp_path, api).writes
-    # about another run, or opened by somebody else: it does not speak for this one
-    for body, login in ((mark.format(run=1), W.AUTHOR), (mark.format(run=123), W.AUTHOR), (mark.format(run=12), "x")):
+    # rewritten after a later manual run, or closed since: still the same failure
+    api.issues[0]["body"] = mark.format(run=13)
+    assert not watch(tmp_path, api).writes
+    api.issues[0]["state"] = "closed"
+    assert not watch(tmp_path, api).writes
+    # about an earlier run, or opened by somebody else: it does not speak for this one
+    for body, login in ((mark.format(run=11), W.AUTHOR), (mark.format(run=1), W.AUTHOR), (mark.format(run=12), "x")):
         api = Api({name: [run(12, THIS_WEEK, "failure")]})
         api.add(title, body, login)
         assert len(watch(tmp_path, api).issues) == 2
+
+
+def test_a_workflow_started_by_another_is_not_taken_for_a_scheduled_one(tmp_path):
+    """proof-replay-report runs after proof-replay and handles its scheduled runs, with no cron line of its own."""
+    text = (
+        "name: proof-replay-report\n\non:\n  workflow_run:\n    workflows: [proof-replay]\n    types: [completed]\n\n"
+        "jobs:\n  report:\n    if: github.event.workflow_run.event == 'schedule'\n"
+    )
+    assert W.crons(text) == []
+    assert W.judge(None, REPO, "proof-replay-report.yml", text, {}, [], NOW) is None
+
+
+def test_a_closed_issue_is_not_reused(tmp_path):
+    api = Api({"a.yml": [run(1, THIS_WEEK, "failure")]})
+    api.add(W.TITLE, "old")
+    api.issues[0]["state"] = "closed"
+    assert len(watch(tmp_path, api).issues) == 2 and api.issues[0]["body"] == "old"
 
 
 # -- the issue ----------------------------------------------------------------------

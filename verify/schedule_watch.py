@@ -52,9 +52,10 @@ TITLE = "Scheduled workflows that failed or did not start"
 AUTHOR = "github-actions[bot]"
 GRACE_HOURS = 6
 MAX_RUN_HOURS = 24
-# Workflows that report a failure in an issue of their own: its title, and what
-# its body holds when it speaks for a given run.
+# Workflows that report a failure in an issue of their own: its title, and how
+# its body names the run it speaks for.
 OWN_ISSUES = {
+    "proof-replay.yml": ("The weekly proof replay did not verify every certificate", "/actions/runs/{run}"),
     "verify.yml": ("The weekly full verify run on main did not succeed", "/actions/runs/{run}"),
     "refute-weekly.yml": (
         "Weekly refutation: board entries with a logical lighter than the claimed distance",
@@ -215,10 +216,18 @@ def _failed_jobs(api, repo, run):
 
 
 def _own_issue(issues, name, run):
-    title, mark = OWN_ISSUES.get(name, (None, ""))
+    """Return the number of the workflow's own issue when it speaks for ``run``, or None.
+
+    It does when it names this run or a later one: such an issue is rewritten
+    after each run, manual ones included. A closed one counts too, because its
+    last body still names the failure that it reported and that was settled.
+    """
+    if name not in OWN_ISSUES:
+        return None
+    title, mark = OWN_ISSUES[name]
+    named = re.escape(mark).replace(re.escape("{run}"), r"(\d+)")
     for issue in issues:
-        # the character after a run id must not be another digit
-        if issue["title"] == title and re.search(re.escape(mark.format(run=run)) + r"(?!\d)", issue["body"] or ""):
+        if issue["title"] == title and any(int(n) >= run for n in re.findall(named, issue["body"] or "")):
             return issue["number"]
     return None
 
@@ -329,7 +338,7 @@ def render(problems):
 
 def update_issue(api, repo, verdicts, issues):
     """Open, edit or close the issue; return a line saying what was done."""
-    issue = next((i for i in issues if i["title"] == TITLE), None)
+    issue = next((i for i in issues if i["title"] == TITLE and i["state"] == "open"), None)
     old = read_state(issue["body"]) if issue else {}
     problems = {}
     for name, (verdict, key, detail) in verdicts.items():
@@ -377,7 +386,7 @@ def main(argv=None, api=gh_api, now=None):
     # the creator filter is applied by GitHub; the login is checked here as well
     issues = [
         i
-        for i in pages(api, f"repos/{a.repo}/issues?state=open&creator=github-actions%5Bbot%5D")
+        for i in pages(api, f"repos/{a.repo}/issues?state=all&creator=github-actions%5Bbot%5D")
         if i["user"]["login"] == AUTHOR and "pull_request" not in i
     ]
     verdicts = survey(api, a.repo, a.root, issues, now or dt.datetime.now(UTC))
