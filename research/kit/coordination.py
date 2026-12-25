@@ -64,6 +64,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -1060,7 +1061,12 @@ def seed_cache_from_record(cache, doc, record_path):
 # submittable. The gate's own verdict is not touched: the ladder is the kit's
 # reading, written in the same record, and a lighter logical it finds is kept
 # with its support so the candidate can be re-staged at the corrected distance
-# (AGENTS.md: a found witness is never lost).
+# (AGENTS.md: a found witness is never lost). A CSS document is searched per
+# Pauli type (the kit's ``surrogate``); a stabilizer document, which the ladder
+# used to skip (the gap issue #12200 reports), is now searched by Pauli weight
+# with the CI gate's own Sisyphus stage (``verify/gate_changed.py`` stage 1c),
+# since minimizing one Pauli type is not the distance of a general stabilizer
+# code.
 
 DEEP_LADDER = (2_000, 20_000, 200_000, 2_000_000)
 DEEP_THREADS = 4
@@ -1099,6 +1105,140 @@ def _deep_backend():
     return "fast" if surrogate._fast is not None else "numpy"
 
 
+# The stabilizer ladder's search is the CI gate's own Sisyphus stage
+# (verify/gate_changed.py stage 1c): the CSS ladder's ``surrogate`` search
+# minimizes the Hamming weight of one Pauli type, which is not the distance of
+# a general stabilizer code, so the ladder used to skip such a document
+# (the gap issue #12200 reports). Its budget is wall-clock, not trials, so the
+# rungs are multiples of the gate's stabilizer limit for the claimed d
+# (gate_changed._sisyphus_code_seconds times SISYPHUS_PAULI_SHARE), each on a
+# fresh seed, stopping at the first rung that finds a lighter logical as the CSS
+# ladder does. The kit is the depth a submission is held to, so it runs deeper
+# than CI's single search.
+STAB_LADDER_MULTIPLES = (1, 2)
+
+
+def _deep_stab_setup(claimed):
+    """(min_n, base_seconds): the gate's stabilizer Sisyphus stage at this claimed d."""
+    vdir = os.path.join(_ROOT, "verify")
+    if vdir not in sys.path:
+        sys.path.insert(0, vdir)
+    import gate_changed as G
+
+    return int(G.SISYPHUS_CODE_MIN_N), float(G._sisyphus_code_seconds(claimed)) * float(G.SISYPHUS_PAULI_SHARE)
+
+
+def _deep_stab_propose(doc_path, claimed, seconds, seed):
+    """One Sisyphus rung: ``verify/sisyphus_propose.py --code-side P``, through the gate's wrapper."""
+    vdir = os.path.join(_ROOT, "verify")
+    if vdir not in sys.path:
+        sys.path.insert(0, vdir)
+    import gate_changed as G
+
+    return G._sisyphus_propose(doc_path, claimed, seconds, seed, code_side="P")
+
+
+def _deep_stab_confirm(doc, weight, support):
+    """Check a proposal the way the gate does, as its Pauli ``{"X", "Z"}`` witness, or None."""
+    vdir = os.path.join(_ROOT, "verify")
+    if vdir not in sys.path:
+        sys.path.insert(0, vdir)
+    import gate_changed as G
+
+    n = int(doc["n"])
+    A, B = G.H.stabilizer_matrices(doc)
+    return G._validated_pauli(A, B, n, weight, support)
+
+
+def _deep_verify_stabilizer(doc, *, claimed, trials, seed):
+    """Run the staged ladder on a stabilizer document with the CI gate's own Sisyphus search.
+
+    The CSS ladder's ``surrogate`` search minimizes the Hamming weight of one
+    Pauli type, which is not the distance of a general stabilizer code, so a
+    stabilizer document is searched by Pauli weight with the same Sisyphus
+    stage the gate runs in CI (``verify/gate_changed.py`` stage 1c, the gap
+    issue #12200 reports): a candidate the local ladder passes is one CI's own
+    search passed.
+    The budget is wall-clock, not trials, so the rungs are multiples of the
+    gate's stabilizer limit for the claimed d and ``trials`` does not apply.
+    The witness is the Pauli ``{"X", "Z"}`` dict the gate keeps.
+    """
+    n = int(doc["n"])
+    min_n, base = _deep_stab_setup(claimed)
+    if n < min_n or claimed <= 1:
+        return {
+            "status": "skipped",
+            "reason": (
+                f"the Sisyphus stage does not run below {min_n} qubits or at a claimed d of 1, "
+                "as in CI (verify/gate_changed.py stage 1c)"
+            ),
+            "screened_d": claimed,
+            "corrected_d": claimed,
+            "rungs": [],
+            "witness": None,
+            "submittable": True,
+        }
+    rungs = [base * m for m in STAB_LADDER_MULTIPLES]
+    base_seed = int(seed) if seed is not None else 0
+    best, witness, rows = claimed, None, []
+    with tempfile.TemporaryDirectory() as td:
+        doc_path = os.path.join(td, f"{n}-{int(doc['k'])}-{claimed}.json")
+        with open(doc_path, "w", encoding="utf-8") as f:
+            json.dump(doc, f)
+        for i, secs in enumerate(rungs):
+            t0 = time.monotonic()
+            rung_seed = base_seed + 1_000_003 * i
+            rec = _deep_stab_propose(doc_path, claimed, secs, rung_seed)
+            lightest = rec.get("lightest")
+            weight = int(lightest) if lightest is not None else None
+            rows.append(
+                {
+                    "seconds": round(float(secs), 1),
+                    "weight": weight,
+                    "side": "P" if weight is not None else "",
+                    "steps": int(rec.get("steps") or 0),
+                    "elapsed": round(time.monotonic() - t0, 2),
+                }
+            )
+            if weight is not None and weight < best:
+                held = _deep_stab_confirm(doc, weight, rec.get("witness"))
+                if held is None:
+                    continue  # a proposal the pinned stack refuses is not a find
+                best = weight
+                # The rung's budget, seed and tool travel with the witness, so a
+                # re-staged candidate can record the depth it was found at
+                # (issue #11938). Sisyphus reports the shots it spent (``steps``)
+                # and the wall clock it was given, so the witness carries both:
+                # ``trials`` is the sample budget ``witness_provenance`` reads,
+                # ``seconds`` is the wall-clock rung. A stabilizer logical is one
+                # Pauli, kept as its two blocks, under the entry's single side "P".
+                witness = {
+                    "side": "P",
+                    "weight": weight,
+                    "support": held,
+                    "trials": int(rec.get("steps") or 0),
+                    "seconds": round(float(secs), 1),
+                    "seed": rung_seed,
+                    "tool": f"verify/sisyphus_propose.py --code-side P (sisyphus-qec {rec.get('version')})",
+                }
+                break
+    out = {
+        "status": "ran",
+        "backend": "sisyphus",
+        "screened_d": claimed,
+        "corrected_d": best,
+        "rungs": rows,
+        "witness": witness,
+        "submittable": best >= claimed,
+    }
+    if not out["submittable"]:
+        out["reason"] = (
+            f"the Sisyphus ladder found a weight-{best} Pauli logical at {rows[-1]['seconds']:.0f} s, "
+            f"below the claimed d = {claimed}; re-stage the candidate at the corrected distance with this witness"
+        )
+    return out
+
+
 def deep_verify(doc, *, trials=None, seed=None, threads=DEEP_THREADS):
     """Run the staged trial ladder on a candidate and return the kit's reading of its distance.
 
@@ -1108,23 +1248,19 @@ def deep_verify(doc, *, trials=None, seed=None, threads=DEEP_THREADS):
     witness when there is one (``side``, ``weight``, ``support``), and
     ``submittable``: False exactly when a rung found a logical lighter than
     the claim. The ladder stops at the first such rung; nothing deeper could
-    make the claim true again. A stabilizer document is skipped, since the
-    ladder runs on CSS check matrices. ``trials`` caps the ladder
-    (:func:`deep_ladder`); without the accelerator it is capped at
-    ``NUMPY_LADDER_CAP`` and the record says so.
+    make the claim true again. A CSS document is searched per Pauli type with
+    the kit's ``surrogate`` search; a stabilizer document by Pauli weight with
+    the CI gate's own Sisyphus stage (the gap issue #12200 reports), whose
+    budget is wall-clock
+    rather than trials (``trials`` does not apply there), since the CSS search
+    minimizes one type and would count a Y twice. On a CSS document ``trials``
+    caps the ladder (:func:`deep_ladder`); without the accelerator it is capped
+    at ``NUMPY_LADDER_CAP`` and the record says so.
     """
     claimed = int((doc.get("distance") or {}).get("d"))
     checks = doc.get("checks") or {}
     if "S" in checks or "X" not in checks:
-        return {
-            "status": "skipped",
-            "reason": "stabilizer entry: the ladder runs on CSS check matrices",
-            "screened_d": claimed,
-            "corrected_d": claimed,
-            "rungs": [],
-            "witness": None,
-            "submittable": True,
-        }
+        return _deep_verify_stabilizer(doc, claimed=claimed, trials=trials, seed=seed)
     vdir = os.path.join(_ROOT, "verify")
     if vdir not in sys.path:
         sys.path.insert(0, vdir)
@@ -1214,6 +1350,8 @@ def _restage_provenance(dist, side, other, other_val, old_d, wit, reading):
         if wit.get("seed") is not None:
             prov["seeds"] = [int(wit["seed"])]
         dist[side]["witness_provenance"] = prov
+    if other is None:
+        return  # a stabilizer entry has one side ("P"), so no other side to bound
     other_prov = (dist.get(other) or {}).get("witness_provenance")
     rungs = list((reading or {}).get("rungs") or [])[:-1]
     earlier = [int(r["trials"]) for r in rungs if r.get("weight") is None or int(r["weight"]) >= old_d]
@@ -1236,19 +1374,31 @@ def restage_tightened(path, doc, reading):
         return None
     side = str(wit["side"])
     weight = int(wit["weight"])
-    support = sorted(int(q) for q in wit["support"])
+    support = wit["support"]
     updated = json.loads(json.dumps(doc))
     dist = updated.get("distance") or {}
     if side not in dist or not isinstance(dist[side], dict):
         return None
     old_d = int(dist.get("d", weight))
+    if isinstance(support, dict):
+        # A stabilizer logical is one Pauli (both blocks) under the entry's
+        # single side, as the verifier reads it; a CSS side is a flat support.
+        dist[side]["witness"] = {
+            "X": sorted(int(q) for q in support.get("X") or []),
+            "Z": sorted(int(q) for q in support.get("Z") or []),
+        }
+    else:
+        dist[side]["witness"] = sorted(int(q) for q in support)
     dist[side]["value"] = weight
-    dist[side]["witness"] = support
     dist[side]["confidence"] = "upper_bound"
-    other = "Z" if side == "X" else "X"
-    other_val = int((dist.get(other) or {}).get("value", weight))
-    _restage_provenance(dist, side, other, other_val, old_d, wit, reading)
-    new_d = min(weight, other_val)
+    if side == "P":
+        _restage_provenance(dist, side, None, None, old_d, wit, reading)
+        new_d = weight
+    else:
+        other = "Z" if side == "X" else "X"
+        other_val = int((dist.get(other) or {}).get("value", weight))
+        _restage_provenance(dist, side, other, other_val, old_d, wit, reading)
+        new_d = min(weight, other_val)
     dist["d"] = new_d
     updated["distance"] = dist
     name = str(updated.get("name") or "")
