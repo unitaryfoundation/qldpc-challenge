@@ -1037,3 +1037,17 @@ random set of columns; it was compared with the measurement on the slowest
 entries, where the two agree in order of magnitude, and not otherwise tested.
 CSS codes under 200 qubits were not measured, and their target is unchanged.
 The timing is one progress line of one run.
+
+## The advisory emlint job
+
+`emlint_advisory.py` is what `.github/workflows/emlint-advisory.yml` runs on a
+pull request that touches `circuits/`: `emlint check --circuit` on each changed
+circuit and `emlint verify-witness` on each `d_circ` witness of a changed entry
+(issue #17713). It reports in the job summary and as annotations, never fails
+the run, and no verdict reads it. To run it on local commits:
+
+```
+python3 -m venv <venv>
+<venv>/bin/pip install --require-hashes --only-binary :all: -r research/audits/emlint-requirements.txt
+<venv>/bin/python research/audits/emlint_advisory.py --emlint <venv>/bin/emlint --base "$(git merge-base origin/main HEAD)"
+```
