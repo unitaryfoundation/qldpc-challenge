@@ -2,14 +2,16 @@
 
 import collections
 import html
+import json
 import math
 import re
 import urllib.parse
 
 import ler_tools as lt
 from check_certs import FORMAL_REFERENCE_COMMIT, formal_reference_problems, formal_reference_repo
-from qldpc_verify import generator_supports, is_stabilizer
-from site_assets import ACCENT, BSKY_ICON, CLAUDE_MARK_USE, EXACT, LI_ICON, LINK_ICON, X_ICON
+from qldpc_verify import TS_MAX_SIZE, generator_supports, is_stabilizer
+from site_assets import ACCENT, CLAUDE_ICON, EXACT, share_icon
+from site_assets import DETAIL_JS as DETAIL_JS_TEMPLATE
 from site_refs import cite
 from site_render import MAIN_OPEN, REPO, SITE_URL, authors_html, badge, head, mathfmt, md_to_html, safe_url, sci_int
 from site_rules import (
@@ -86,7 +88,7 @@ def multisize_block(rec):
     )
     return (
         "<section class=blk><h3>Recipe at other sizes</h3>"
-        '<div class=kv style="color:var(--mut)">the stored construction recipe '
+        '<div class="kv mut">the stored construction recipe '
         f"(<code>{html.escape(rec['constructor'])}</code>, {repro} at its own parameters) rebuilt at "
         f"neighboring sizes ({html.escape(rec['rule'])}) and put through the verifier's cheap "
         "structural checks only: no distance at any size, no ranking, no tier. A recipe that holds "
@@ -154,7 +156,7 @@ def schedule_table(sched):
         for label, row in rows
     )
     return (
-        f'<div class=kv title="{html.escape(SCHED_TIP)}"><b>schedule</b> '
+        f"<div class=kv{tip_attr(SCHED_TIP)}><b>schedule</b> "
         "<span class=claimed>(computed from the committed circuits; "
         "displayed, never ranked)</span></div>"
         f'<table class="lerpts sched"><thead><tr><th>basis</th>{head}</tr>'
@@ -290,7 +292,7 @@ def layout_figure(doc, slug):
         f'class="lofig{dense}" data-json="{slug}.json" '
         f'aria-label="verified 2D layout: {doc["n"]} qubit sites and '
         f'{n_checks} checks"></svg>',
-        '<noscript><div class=kv style="color:var(--mut)">this figure is '
+        '<noscript><div class="kv mut">this figure is '
         "drawn by a script from the coordinates and checks in "
         f'<a href="{slug}.json">this code&rsquo;s JSON</a></div></noscript>',
     ]
@@ -328,7 +330,7 @@ def layout3d_section(doc, lay):
     """
     P = [
         "<section class=blk><h3>Verified 3D layout</h3>",
-        '<div class=kv style="color:var(--mut)">as measured by the verifier '
+        '<div class="kv mut">as measured by the verifier '
         "over the submitted [x, y, z] coordinates; a 3D layout earns no "
         "2D-local class and is priced by the D = 3 geometric efficiency "
         "g = 2&radic;2kd/(n&rho;r&sup3;)</div>",
@@ -345,7 +347,7 @@ def layout3d_section(doc, lay):
         if cb.get("method"):
             parts.append(html.escape(cb["method"]))
         parts.append(html.escape(cb["date"]))
-        P.append('<div class=kv style="color:var(--mut)">' + " &middot; ".join(parts) + "</div>")
+        P.append('<div class="kv mut">' + " &middot; ".join(parts) + "</div>")
     P.append("</section>")
     return "".join(P)
 
@@ -360,7 +362,7 @@ def module_section(doc, m):
     ids = sorted(m["qubits_per_module"], key=int)
     P = [
         "<section class=blk><h3>Modular layout</h3>",
-        '<div class=kv style="color:var(--mut)">as verified: every qubit '
+        '<div class="kv mut">as verified: every qubit '
         "carries a module id; a check crosses a module boundary when its "
         "support spans more than one module, and a module&rsquo;s ports are "
         "the distinct other modules it shares a check with. A flag and "
@@ -450,6 +452,48 @@ ERASURE_TIP = (
     "test per sample); lower is better; · = not audited. "
     "Non-scoring diagnostic (issue #5808)."
 )
+
+
+# The hover texts that are the same on every code page that has them (issue
+# #16877). Written into each page they were about 1.8 KB of it. The page names
+# one (`data-t`) and `DETAIL_JS`, served once, holds the texts and sets the
+# titles; without the script a page has no hover text and is otherwise complete.
+TIPS = {
+    "n": "physical qubits",
+    "k": "logical qubits",
+    "d": "distance (smallest undetectable error)",
+    "eff": "operational efficiency (BPT ratio), compared within a track at comparable n",
+    "w": "max check weight",
+    "w-stab": "max check weight |supp X_i ∪ supp Z_i| (a Y factor counts one qubit)",
+    "asym": (
+        "distance asymmetry max(d_X,d_Z)/min(d_X,d_Z): 1 = both Pauli "
+        "types equally protected; larger = one side protected further, "
+        "which biased-noise hardware and erasure decoding can exploit"
+    ),
+    "g": "geometric efficiency 4kd²/(nρ²r⁴) from the verified layout; surface code = 1",
+    "g-3d": "geometric efficiency 2√2kd/(nρr³) from the verified 3D layout; kd = n at r = √2 scores 1",
+    "r": "measured interaction radius: the largest check diameter in the layout, in units of the qubit spacing",
+    "layers": "physical layers (e.g. 2 for a flip-chip bilayer)",
+    "modules": "hardware modules the layout assigns qubits to (verified: every qubit carries a module id)",
+    "eras": ERASURE_TIP,
+    "stab": "general (non-CSS) stabilizer code: one Pauli-weight distance, ranked on the stabilizer board",
+    "girth": GIRTH_TIP,
+    "girth-stab": GIRTH_TIP_STAB,
+    "rows": "row weights of each side, min to max with the mean",
+    "columns": ("column weights of each side: how many checks of that type touch a qubit, min to max with the mean"),
+    "ts": TS_TIP.format(smax=TS_MAX_SIZE),
+    "ldiam": LDIAM_TIP,
+    "sched": SCHED_TIP,
+    "json": "the verified submission, served by this site",
+}
+_TIP_KEYS = {text: key for key, text in TIPS.items()}
+DETAIL_JS = DETAIL_JS_TEMPLATE.replace("__TIPS__", json.dumps(TIPS, separators=(",", ":")))
+
+
+def tip_attr(text):
+    """Return the attribute that gives an element this hover text: its name in TIPS, or the text itself."""
+    key = _TIP_KEYS.get(text)
+    return f" data-t={key}" if key else f' title="{html.escape(text)}"'
 
 
 def girth_cell_title(e):
@@ -543,7 +587,7 @@ def rows_block(slug, kind, label):
 
 
 ROWS_NOSCRIPT = (
-    '<noscript><div class=kv style="color:var(--mut)">the rows are filled '
+    '<noscript><div class="kv mut">the rows are filled '
     "in by a script from this code&rsquo;s JSON, linked below</div></noscript>"
 )
 
@@ -566,6 +610,7 @@ def detail_page(e, recipe=None):
                 "locality_class": e["locality_class"],
                 "weight_class": e["weight_class"],
             },
+            sprite=False,
         )
     ]
     stab = e["code_type"] == "stabilizer"
@@ -577,13 +622,7 @@ def detail_page(e, recipe=None):
     P.append(
         f'<div class=codehead><span class="mono big">[[{n},{k},{d}]]</span> '
         f"{badge(e['tier'], e.get('d_lb'))}"
-        + (
-            '<span class="tchip stab" title="general (non-CSS) stabilizer '
-            "code: one Pauli-weight distance, ranked on the stabilizer "
-            'board">stabilizer</span>'
-            if stab
-            else ""
-        )
+        + (f'<span class="tchip stab"{tip_attr(TIPS["stab"])}>stabilizer</span>' if stab else "")
         + (
             f'<span class="tchip relabel" title="declared Clifford relabeling '
             f'of {html.escape(e["relabel_of"])}">relabel</span>'
@@ -596,7 +635,7 @@ def detail_page(e, recipe=None):
         par = html.escape(e["relabel_of"])
         blocks = f" on blocks of {int(e['relabel_m'])} qubits" if e.get("relabel_m") else ""
         P.append(
-            f'<div class=kv style="color:var(--mut)">declared Clifford '
+            f'<div class="kv mut">declared Clifford '
             f'relabeling of <a href="{par}.html">{par}</a>{blocks}: the '
             "same n, k and code space as that entry under a Clifford that "
             "is not weight preserving, so the distance here was bought with "
@@ -606,20 +645,18 @@ def detail_page(e, recipe=None):
 
     P.append("<div class=params>")
     params = [
-        ("n", n, "physical qubits"),
-        ("k", k, "logical qubits"),
-        ("d", d, "distance (smallest undetectable error)"),
-        ("kd&sup2;/n", e["eff"], "operational efficiency (BPT ratio), compared within a track at comparable n"),
-        ("w", e["w"], "max check weight" + (" |supp X_i ∪ supp Z_i| (a Y factor counts one qubit)" if stab else "")),
+        ("n", n, TIPS["n"]),
+        ("k", k, TIPS["k"]),
+        ("d", d, TIPS["d"]),
+        ("kd&sup2;/n", e["eff"], TIPS["eff"]),
+        ("w", e["w"], TIPS["w-stab" if stab else "w"]),
     ]
     if e["asym"] is not None:
         params.append(
             (
                 "X/Z",
                 f"{e['asym']:.3g}",
-                "distance asymmetry max(d_X,d_Z)/min(d_X,d_Z): 1 = both Pauli "
-                "types equally protected; larger = one side protected further, "
-                "which biased-noise hardware and erasure decoding can exploit",
+                TIPS["asym"],
             )
         )
     if e.get("geo") is not None:
@@ -627,11 +664,7 @@ def detail_page(e, recipe=None):
             (
                 "g",
                 f"{e['geo']:.3g}",
-                (
-                    "geometric efficiency 4kd²/(nρ²r⁴) from the verified layout; surface code = 1"
-                    if e["geo_dim"] == 2
-                    else "geometric efficiency 2√2kd/(nρr³) from the verified 3D layout; kd = n at r = √2 scores 1"
-                )
+                TIPS["g" if e["geo_dim"] == 2 else "g-3d"]
                 + ("" if e["tier"] == "exact" else "; inherits the upper-bound distance tier"),
             )
         )
@@ -639,12 +672,12 @@ def detail_page(e, recipe=None):
             (
                 "r",
                 e["geo_r"],
-                "measured interaction radius: the largest check diameter in the layout, in units of the qubit spacing",
+                TIPS["r"],
             )
         )
     if "locality" in doc:
         loc = doc["locality"]
-        params.append(("layers", loc.get("layers", 1), "physical layers (e.g. 2 for a flip-chip bilayer)"))
+        params.append(("layers", loc.get("layers", 1), TIPS["layers"]))
     if e.get("route_total") is not None:
         params.append(("swaps", e["route_total"], route_tip(e)))
     if e["modular"]:
@@ -652,7 +685,7 @@ def detail_page(e, recipe=None):
             (
                 "modules",
                 e["modules"]["count"],
-                "hardware modules the layout assigns qubits to (verified: every qubit carries a module id)",
+                TIPS["modules"],
             )
         )
     if e.get("erasure_fail") is not None:
@@ -664,7 +697,7 @@ def detail_page(e, recipe=None):
             )
         )
     for lab, val, tip in params:
-        P.append(f'<div class=cell title="{html.escape(tip)}"><div class=l>{lab}</div><div class=v>{val}</div></div>')
+        P.append(f"<div class=cell{tip_attr(tip)}><div class=l>{lab}</div><div class=v>{val}</div></div>")
     P.append("</div>")
 
     # share: a link back to this entry plus pre-filled posts
@@ -678,15 +711,15 @@ def detail_page(e, recipe=None):
         "<section class=blk><h3>Share this result</h3>"
         "<div class=share>"
         f'<button class=sharebtn type=button data-copy="{html.escape(url)}" '
-        f'aria-label="Copy link" title="Copy link">{LINK_ICON}</button>'
+        f'aria-label="Copy link" title="Copy link">{share_icon("link", 18)}</button>'
         f'<a class=sharebtn href="{html.escape(x_url)}" target=_blank '
-        f'rel=noopener aria-label="Post on X" title="Post on X">{X_ICON}</a>'
+        f'rel=noopener aria-label="Post on X" title="Post on X">{share_icon("x", 16)}</a>'
         f'<a class=sharebtn href="{html.escape(bsky_url)}" target=_blank '
         f'rel=noopener aria-label="Share on Bluesky" title="Bluesky">'
-        f"{BSKY_ICON}</a>"
+        f"{share_icon('bluesky', 18)}</a>"
         f'<a class=sharebtn href="{html.escape(li_url)}" target=_blank '
         f'rel=noopener aria-label="Share on LinkedIn" title="LinkedIn">'
-        f"{LI_ICON}</a>"
+        f"{share_icon('linkedin', 16)}</a>"
         "</div></section>"
     )
 
@@ -697,7 +730,7 @@ def detail_page(e, recipe=None):
         # The witness is a Pauli operator, shown as a letter string with its
         # X and Z supports (the stored form) underneath.
         P.append(
-            '<div class=kv style="color:var(--mut)">a general stabilizer '
+            '<div class="kv mut">a general stabilizer '
             "code has no X and Z sides: d is the minimum Pauli weight of "
             "a nontrivial logical operator (a Y factor counts one qubit), "
             "and the witness is one Pauli operator that commutes with "
@@ -747,7 +780,7 @@ def detail_page(e, recipe=None):
                 if wp.get("survived_samples"):
                     parts.append(f"survived {sci_int(wp['survived_samples'])} trials")
                 parts.append(html.escape(wp["date"]))
-                P.append('<div class=kv style="color:var(--mut)">' + " &middot; ".join(parts) + "</div>")
+                P.append('<div class="kv mut">' + " &middot; ".join(parts) + "</div>")
             P.append(f"<details><summary>{wit_sum}</summary><div class=wit>{wit_body}</div></details>")
     if cert and cert.get("d_exact"):
         notes = cert_side_notes(cert)
@@ -757,7 +790,7 @@ def detail_page(e, recipe=None):
             f"<span class=cert-ok>exact, d = {d}</span> &middot; "
             f"{html.escape(cert.get('solver', ''))} &middot; "
             f"{cert_level_label(level)}</div>"
-            f'<div class=kv style="color:var(--mut)">{html.escape(notes)}</div>'
+            f'<div class="kv mut">{html.escape(notes)}</div>'
         )
     elif cert and e.get("d_lb"):
         lb = e["d_lb"]
@@ -781,7 +814,7 @@ def detail_page(e, recipe=None):
             "<span class=claimed>(a proven lower bound below the witnessed "
             "upper bound: no logical lighter than the bound exists on either "
             "side; the gap is what is still unproven)</span></div>"
-            f'<div class=kv style="color:var(--mut)">{"; ".join(rungs)}</div>'
+            f'<div class="kv mut">{"; ".join(rungs)}</div>'
         )
     elif stab:
         P.append(
@@ -813,14 +846,14 @@ def detail_page(e, recipe=None):
     if diag.get("tanner_girth"):
         P.append("<section class=blk><h3>Diagnostics</h3>")
         P.append(
-            '<div class=kv style="color:var(--mut)">computed by the '
+            '<div class="kv mut">computed by the '
             "verifier from the parity checks, the layout, and the stored "
             "witnesses; shown as evidence, not used for ranking</div>"
         )
         dsides = diag_sides(e)
         girths = " &middot; ".join(f"{lab} {side_girth(diag, side)}" for side, lab in dsides)
         P.append(
-            f'<div class=kv title="{html.escape(girth_tip(e))}"><b>girth</b> '
+            f"<div class=kv{tip_attr(girth_tip(e))}><b>girth</b> "
             f"{girths} "
             "<span class=claimed>(shortest cycle of "
             + ("the generator Tanner graph" if stab else "each side&rsquo;s Tanner graph")
@@ -835,14 +868,12 @@ def detail_page(e, recipe=None):
             return f"{pr['min']}&ndash;{pr['max']} (mean {pr['mean']})" if pr["min"] != pr["max"] else f"{pr['min']}"
 
         P.append(
-            '<div class=kv title="row weights of each side, min to max with '
-            'the mean"><b>check weights</b> '
+            f"<div class=kv{tip_attr(TIPS['rows'])}><b>check weights</b> "
             + " &middot; ".join(f"{lab} {prof(side, 'row')}" for side, lab in dsides)
             + "</div>"
         )
         P.append(
-            '<div class=kv title="column weights of each side: how many '
-            'checks of that type touch a qubit, min to max with the mean">'
+            f"<div class=kv{tip_attr(TIPS['columns'])}>"
             "<b>qubit degrees</b> "
             + " &middot; ".join(f"{lab} {prof(side, 'column')}" for side, lab in dsides)
             + "</div>"
@@ -857,7 +888,7 @@ def detail_page(e, recipe=None):
             note = "" if done == smax else f"; sizes above {done} skipped under the cost cap"
             lines = "\n".join(f"({a},{b}): {c}" for a, b, c in st.get("counts", []))
             P.append(
-                f'<div class=kv title="{html.escape(TS_TIP.format(smax=smax))}">'
+                f"<div class=kv{tip_attr(TS_TIP.format(smax=smax))}>"
                 f"<b>trapping sets {lab}</b> {ts_summary(st)} "
                 f"<span class=claimed>(smallest syndrome weight at each size, "
                 f"connected sets of up to {smax} qubits{note})</span></div>"
@@ -870,7 +901,7 @@ def detail_page(e, recipe=None):
         if ld:
             vals = " &middot; ".join(f"{side} {ld[side]}" for side in ("X", "Z", "P") if side in ld)
             P.append(
-                f'<div class=kv title="{html.escape(LDIAM_TIP)}">'
+                f"<div class=kv{tip_attr(LDIAM_TIP)}>"
                 f"<b>witness diameter</b> {vals} "
                 "<span class=claimed>(Euclidean support diameter of the stored "
                 "distance witnesses in the layout; an upper bound on the "
@@ -983,7 +1014,7 @@ def detail_page(e, recipe=None):
     if circ:
         P.append("<section class=blk><h3>Circuit tier</h3>")
         P.append(
-            '<div class=kv style="color:var(--mut)">syndrome-extraction '
+            '<div class="kv mut">syndrome-extraction '
             "memory circuits committed under "
             f'<a href="{REPO}/circuits/{e["slug"]}">circuits/'
             f"{e['slug']}/</a> &middot; canonical noise recipe, "
@@ -999,7 +1030,7 @@ def detail_page(e, recipe=None):
             if cb.get("method"):
                 parts.append(html.escape(cb["method"]))
             parts.append(html.escape(cb["date"]))
-            P.append('<div class=kv style="color:var(--mut)">' + " &middot; ".join(parts) + "</div>")
+            P.append('<div class="kv mut">' + " &middot; ".join(parts) + "</div>")
         if e.get("sched"):
             P.append(schedule_table(e["sched"]))
         dc = circ.get("d_circ") or {}
@@ -1096,7 +1127,7 @@ def detail_page(e, recipe=None):
             )
         else:
             P.append(
-                '<div class=kv style="color:var(--mut)">no measured '
+                '<div class="kv mut">no measured '
                 "logical error rate yet; d_circ is a floor, and the "
                 "measured tier records the prefactor it cannot see"
                 "</div>"
@@ -1119,7 +1150,7 @@ def detail_page(e, recipe=None):
     if fig:
         P.append("<section class=blk><h3>Verified 2D layout</h3>")
         P.append(
-            '<div class=kv style="color:var(--mut)">as measured by the '
+            '<div class="kv mut">as measured by the '
             "verifier: every check drawn over the submitted coordinates; "
             "the interaction radius is the longest dashed pair</div>"
         )
@@ -1132,7 +1163,7 @@ def detail_page(e, recipe=None):
             if cb.get("method"):
                 parts.append(html.escape(cb["method"]))
             parts.append(html.escape(cb["date"]))
-            P.append('<div class=kv style="color:var(--mut)">' + " &middot; ".join(parts) + "</div>")
+            P.append('<div class="kv mut">' + " &middot; ".join(parts) + "</div>")
         P.append(fig)
         if e.get("route_total") is not None:
             P.append(
@@ -1164,7 +1195,7 @@ def detail_page(e, recipe=None):
     P.append(f"<div class=kv><b>construction</b> {mathfmt(pr.get('construction', ''))}</div>")
     model = _model_str(pr.get("model", ""))
     if model:
-        mark = f"{CLAUDE_MARK_USE} " if model.startswith("Claude") else ""
+        mark = f"{CLAUDE_ICON} " if model.startswith("Claude") else ""
         P.append(
             "<div class=kv><b>model</b> "
             f"<span class=modelmark>{mark}</span>{html.escape(model)} "
@@ -1211,7 +1242,7 @@ def detail_page(e, recipe=None):
     if e.get("note_md"):
         P.append(
             "<section class=blk><h3>How this code was found</h3>"
-            '<div class=kv style="color:var(--mut)">the research note '
+            '<div class="kv mut">the research note '
             "submitted with this code &middot; "
             f'<a href="{REPO}/notes/{e["slug"]}.md">raw markdown</a> '
             '&middot; <a href="../research-log.html">all notes</a></div>'
@@ -1221,7 +1252,7 @@ def detail_page(e, recipe=None):
     else:
         P.append(
             "<section class=blk><h3>How this code was found</h3>"
-            '<div class=kv style="color:var(--mut)">no research note was '
+            '<div class="kv mut">no research note was '
             "staged with this submission &mdash; notes are requested for "
             f'new submissions (<a href="{REPO}/notes">notes/README.md</a>)'
             "</div></section>"
@@ -1262,8 +1293,7 @@ def detail_page(e, recipe=None):
     P.append(
         f'<div class=kv style="margin-top:10px">'
         f"<b>Code ID</b> <code>{e['slug']}</code> &middot; "
-        f'<a href="{e["slug"]}.json" download '
-        f'title="the verified submission, served by this site">download JSON</a>'
+        f'<a href="{e["slug"]}.json" download{tip_attr(TIPS["json"])}>download JSON</a>'
         f' &middot; <a href="{REPO}/codes/{e["slug"]}.json">raw on GitHub</a></div>'
     )
     P.append("</section>")
