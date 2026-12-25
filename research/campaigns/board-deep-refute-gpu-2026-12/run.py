@@ -140,6 +140,37 @@ def code_path(paths, slug):
     return os.path.join(paths.codes, f"{slug}.json")
 
 
+def stale_targets(paths, targets):
+    """Return ``{slug: "gone" | "exact" | "dominated"}`` for the targets the board has moved past.
+
+    The target list is a snapshot and the board changes daily. This is the rule of
+    ``make_targets.py`` read through ``research/kit/board_index.py``, which takes the numbers
+    from the files without re-verifying them: about a minute instead of the site loader's
+    many. It only decides what is worth GPU time; it certifies nothing.
+    """
+    import board_index
+    from frontier import novelty
+
+    rows = board_index.load(code_dir=paths.codes)
+    by_slug = {r["slug"]: r for r in rows}
+    stale = {}
+    for t in targets:
+        r = by_slug.get(t["slug"])
+        if r is None:
+            stale[t["slug"]] = "gone"
+        elif r["tier"] == "exact":
+            stale[t["slug"]] = "exact"
+        elif novelty(r, [x for x in rows if x is not r])["dominated_by"]:
+            stale[t["slug"]] = "dominated"
+    return stale
+
+
+def describe_stale(stale):
+    """Return the skipped count by reason: ``112 (2 gone, 54 exact, 56 dominated)``."""
+    words = list(stale.values())
+    return f"{len(words)} ({', '.join(f'{words.count(w)} {w}' for w in ('gone', 'exact', 'dominated'))})"
+
+
 def load_campaign_obj(paths):
     from campaign import load_campaign
 
@@ -198,14 +229,20 @@ def plan_rung(paths, rung, *, chunk_trials=None, max_unit_hours=1.5, proc_timeou
     targets = load_targets(paths)
     index_of = {t["slug"]: i for i, t in enumerate(targets)}
     chosen, added = rung_selection(paths, rung, targets)
+    # Filtered here, never in the list: seeds depend on an entry's position in it. An entry that
+    # already has a result in this rung stays, so that collect still reads its logicals.
+    stale = {
+        slug: why
+        for slug, why in stale_targets(paths, chosen).items()
+        if why == "gone" or not glob.glob(os.path.join(paths.unit(rung, f"{slug}.[XZ].c*"), "result.json"))
+    }
+    chosen = [t for t in chosen if t["slug"] not in stale]
+    added = {slug: why for slug, why in added.items() if slug not in stale}
     cal = read_json(os.path.join(paths.work, "calibration.json"))
     kernel = kernel_of(spec["pair_depth"])
-    units, missing, est_seconds = [], [], 0.0
+    units, est_seconds = [], 0.0
     for t in chosen:
         cp = code_path(paths, t["slug"])
-        if not os.path.exists(cp):
-            missing.append(t["slug"])
-            continue
         with open(cp) as f:
             doc = json.load(f)
         n = int(doc["n"])
@@ -261,9 +298,9 @@ def plan_rung(paths, rung, *, chunk_trials=None, max_unit_hours=1.5, proc_timeou
         "trials_per_side": spec["trials"],
         "pair_depth": spec["pair_depth"],
         "calibrated": bool(cal),
-        "entries": len(chosen) - len(missing),
+        "entries": len(chosen),
         "added": added,
-        "missing": missing,
+        "skipped": stale,
         "estimated_gpu_hours": round(est_seconds / 3600, 1) if cal else None,
         "units": units,
     }
@@ -273,8 +310,9 @@ def plan_rung(paths, rung, *, chunk_trials=None, max_unit_hours=1.5, proc_timeou
         f"rung {rung}: {plan['entries']} entries, {len(units)} units"
         + (f", about {plan['estimated_gpu_hours']:,} GPU-hours" if cal else ", uncalibrated")
         + (f"; {len(added)} added as inconclusive after B" if added else "")
-        + (f"; {len(missing)} targets no longer in codes/: {', '.join(missing[:5])}" if missing else "")
     )
+    if stale:
+        print(f"skipped, no longer targets on this checkout's board: {describe_stale(stale)}; slugs in plan.json")
     print(f"campaign.json: stopping.planned_complete.experiments = {total}")
     return plan
 
@@ -611,11 +649,15 @@ def calibrate(paths, *, binary, sample=10, plain_trials=1_000_000, deep_trials=1
     }
     # what each rung would cost at these fits, over every target it could run
     est = {}
+    stale = stale_targets(paths, targets)
+    if stale:
+        log(f"estimates leave out {describe_stale(stale)} entries that are no longer targets; plan skips them")
+    current = [t for t in targets if t["slug"] not in stale]
     for rung, spec in RUNGS.items():
         k = kernel_of(spec["pair_depth"])
         if k not in fits:
             continue
-        sel = targets if rung != "C" else [t for t in targets if t.get("rung_C")]
+        sel = current if rung != "C" else [t for t in current if t.get("rung_C")]
         secs = [predict_seconds(cal, k, t["n"], spec["trials"]) * 2 for t in sel]
         est[rung] = {
             "entries": len(sel),

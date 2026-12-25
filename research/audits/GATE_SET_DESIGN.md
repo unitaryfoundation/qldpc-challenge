@@ -2,9 +2,11 @@
 
 Design note for issue #12029 (goal 5 of #11597). Everything here is either
 measured by the read-only prototype `research/audits/gate_set.py` or labelled as
-a proposal. The schema and verifier change at the end is a **proposal awaiting
-agreement**: it would be a separate Tier 1 PR, and nothing under `verify/`,
-`schema/` or `site/` changes with this note.
+a proposal. The schema and verifier changes at the end were **proposals awaiting
+agreement** when this note was written, each a separate Tier 1 PR. Status: T1-b
+(the Pauli correction on `match`) is implemented under issue #17705, and
+`verify/transversal_gates.py` and `schema/SCHEMA.md` are its specification; T1-a
+and T1-c are still proposals.
 
 ## What the board's claims generate today
 
@@ -192,7 +194,9 @@ AGENTS.md requires. In outline:
   verifier, and the report, which the site already reads for gates, would not
   carry it.
 
-**T1-b: an optional Pauli correction on `match`.**
+**T1-b: an optional Pauli correction on `match`.** *Implemented (issue #17705).*
+The rule applies to the check rows of both sides: a correction with an X part can
+flip a Z check that an `S` layer fixes, which the mod-4 count below does not see.
 - *Fields*: `pauli_correction: {"X": [...], "Z": [...]}`, qubit lists.
 - *Validation*: the GF(2) image is unchanged, and each check row's phase gains
   (-1) for every anticommutation between the correction and the row's image.
