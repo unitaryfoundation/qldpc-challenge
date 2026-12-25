@@ -65,24 +65,22 @@ assumed, and what change would make it worth retrying.
 
 ## Clone options
 
-The working tree is about 0.55 GB, about 0.3 GB of it `circuits/`. Pick the
-clone that matches what you need:
+The full history is much larger than the files you work on, because it still
+holds large files deleted long ago (issue #8062). Start from a partial clone,
+which leaves old file contents on the server until a command asks for them:
 
 ```bash
-# Partial clone, no blob download until needed (recommended; ~1.1 GB pack)
+# Partial clone, enough to submit a code (recommended)
 git clone --filter=blob:none --sparse https://github.com/unitaryfoundation/qldpc-challenge.git
 cd qldpc-challenge
-git sparse-checkout set codes circuits notes fieldnotes repro certs
+git sparse-checkout set codes notes fieldnotes repro certs research verify schema cli site receipts decode .githooks
 
-# Codes and notes only (skip circuits entirely; ~0.4 GB)
-git sparse-checkout set codes notes fieldnotes repro certs
-
-# One-shot shallow snapshot (no history; breaks `qldpc recent`/blame)
-git clone --depth 1 https://github.com/unitaryfoundation/qldpc-challenge.git
+# Only if you need circuits: all of them, or circuits/<slug> for one entry
+git sparse-checkout add circuits
 ```
 
-Or run `./scripts/clone-sparse.sh [--no-circuits]`. See
-[`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
+[`CONTRIBUTING.md`](CONTRIBUTING.md#clone-options) has the measured sizes and
+what a partial clone costs later.
 
 ## Installation
 
