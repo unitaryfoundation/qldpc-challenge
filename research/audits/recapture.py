@@ -25,6 +25,12 @@ change can be read and diffed. A censored class keeps only the floor on its
 count, since no estimate is ever made for it. ``pull`` fetches the table and
 ``push`` publishes it.
 
+The first publication creates the branch, from the last table that was on
+``main`` (``pull --seed``), and in the same atomic push the tag
+``recapture-data-created``. The tag is the record that the branch has existed:
+while it is there a missing branch is a lost one and ``pull`` refuses, so the
+weeks published since are never replaced by the seed.
+
 For each weight class with captures the census reports ``S_obs`` (distinct
 logicals seen), ``f1`` (seen in exactly one run), ``f2`` (seen in exactly
 two), and a bias-corrected Chao estimate of how many there are with a 95%
@@ -63,7 +69,7 @@ a decision for after the calibration above has held up on more than one
 small code.
 
 Usage:
-  uv run python research/audits/recapture.py pull [--remote R]
+  uv run python research/audits/recapture.py pull [--remote R] [--seed COMMIT]
   uv run python research/audits/recapture.py report [--table T] [--slug S ...] [--unit op|cls] [--json OUT]
   uv run python research/audits/recapture.py report RECORDS ... [--unit op|cls] [--json OUT]
   uv run python research/audits/recapture.py fold [--table T] RECORDS ...
@@ -90,6 +96,11 @@ DEFAULT_TABLE = os.path.join(ROOT, "research", "audits", "recapture")
 TABLE_VERSION = 2
 # the branch that holds the published table
 DATA_BRANCH = "recapture-data"
+# pushed with the branch when it is created and never moved: a missing branch
+# beside this tag was lost, and is not a first run
+MARKER_TAG = "recapture-data-created"
+# where the version 1 table was on main; only a --seed commit is read for it
+V1_PATH = "research/audits/recapture/incidence.json"
 META_FILE = "_table.json"
 UNITS = ("op", "cls")
 Z95 = 1.959964
@@ -146,6 +157,13 @@ def new_table():
     return {"table_version": TABLE_VERSION, "updated": None, "folded_records": 0, "entries": {}}
 
 
+def _classes(table):
+    for sides in table["entries"].values():
+        for batteries in sides.values():
+            for st in batteries.values():
+                yield from st["classes"].values()
+
+
 def _censor(cls):
     """Mark ``cls`` censored: keep the floor on each unit's count and drop the ids."""
     cls["censored"] = True
@@ -172,6 +190,7 @@ def load_table(path):
     """Return the table at ``path``, or a new one when there is none yet.
 
     ``path`` is a directory of one file per entry, or a single ``.json`` file.
+    A version 1 table, which only a seed commit holds, is converted as it is read.
     """
     single = path.endswith(".json")
     try:
@@ -182,7 +201,12 @@ def load_table(path):
         names = sorted(f for f in os.listdir(path) if f.endswith(".json") and f != META_FILE)
         table["entries"] = {f[:-5]: _read_json(os.path.join(path, f)) for f in names}
     version = table.get("table_version")
-    if version != TABLE_VERSION:
+    if version == 1:
+        for cls in _classes(table):
+            if cls["censored"]:
+                _censor(cls)
+        table["table_version"] = TABLE_VERSION
+    elif version != TABLE_VERSION:
         raise ValueError(f"{path}: table_version {version!r}, want {TABLE_VERSION}")
     return table
 
@@ -208,37 +232,78 @@ def _git(repo, *args, index=None):
     return subprocess.run(["git", "-C", repo, *args], capture_output=True, check=True, env=env).stdout
 
 
-def pull(path, remote="origin", repo=ROOT):
+def _remote_refs(remote, repo):
+    """Return the commits of the data branch and the marker tag on ``remote``, ``None`` for each that is absent.
+
+    Both come from one listing, so they describe one moment. A remote that
+    cannot be read raises.
+    """
+    names = (f"refs/heads/{DATA_BRANCH}", f"refs/tags/{MARKER_TAG}")
+    lines = _git(repo, "ls-remote", remote, *names).decode().splitlines()
+    found = {name: sha for sha, name in (line.split("\t") for line in lines)}
+    return tuple(found.get(name) for name in names)
+
+
+def _seed_table(seed, remote, repo):
+    """Return the version 1 table that commit ``seed`` holds, converted."""
+    try:
+        _git(repo, "cat-file", "-e", f"{seed}^{{commit}}")
+    except subprocess.CalledProcessError:
+        _git(repo, "fetch", "--no-tags", "--depth", "1", remote, seed)
+    with tempfile.TemporaryDirectory() as tmp:
+        v1 = os.path.join(tmp, "v1.json")
+        with open(v1, "wb") as f:
+            f.write(_git(repo, "cat-file", "blob", f"{seed}:{V1_PATH}"))
+        return load_table(v1)
+
+
+def pull(path, remote="origin", repo=ROOT, seed=None):
     """Write the published table to ``path`` and remember which commit it came from.
 
-    A remote that cannot be read, or has no data branch, raises, so neither
-    ever reads as an empty table.
+    Return that commit, or ``""`` for a first run, whose table is the one
+    commit ``seed`` holds. It is a first run only when the remote was read and
+    has neither the data branch nor the marker tag, and a seed was given. A
+    remote that cannot be read raises, and so does one that has the tag
+    without the branch: that branch existed and was lost.
     """
     path = os.path.abspath(path)
-    ref = f"refs/heads/{DATA_BRANCH}"
-    listed = _git(repo, "ls-remote", remote, ref).decode().split()
-    if not listed:
-        raise ValueError(f"{remote} has no {DATA_BRANCH} branch")
-    base = listed[0]
+    base, marker = _remote_refs(remote, repo)
+    table = None
+    if not base:
+        if marker:
+            raise ValueError(
+                f"{remote} has no {DATA_BRANCH} branch, but the tag {MARKER_TAG} says it was created "
+                f"(first commit {marker[:12]}). The branch was lost: restore it from a clone that has it. "
+                "Nothing was written."
+            )
+        if not seed:
+            raise ValueError(f"{remote} has no {DATA_BRANCH} branch and no seed commit was given")
+        table = _seed_table(seed, remote, repo)
     os.makedirs(path, exist_ok=True)
     for name in os.listdir(path):
         if name.endswith(".json"):
             os.remove(os.path.join(path, name))
-    _git(repo, "fetch", "--no-tags", remote, ref)
-    with tempfile.TemporaryDirectory() as tmp:
-        index = os.path.join(tmp, "index")
-        _git(repo, "read-tree", base, index=index)
-        _git(repo, f"--work-tree={path}", "checkout-index", "--all", "--force", index=index)
+    if base:
+        _git(repo, "fetch", "--no-tags", remote, f"refs/heads/{DATA_BRANCH}")
+        with tempfile.TemporaryDirectory() as tmp:
+            index = os.path.join(tmp, "index")
+            _git(repo, "read-tree", base, index=index)
+            _git(repo, f"--work-tree={path}", "checkout-index", "--all", "--force", index=index)
+    else:
+        save_table(table, path)
     with open(path + ".base", "w", encoding="utf-8") as f:
-        f.write(base)
-    return base
+        f.write(base or "")
+    return base or ""
 
 
 def push(path, remote="origin", repo=ROOT):
     """Add a commit holding the table at ``path`` to the data branch.
 
     The commit follows the one ``pull`` read and the push is never forced, so
-    a table published in between is refused rather than overwritten.
+    a table published in between is refused rather than overwritten. After a
+    first run the commit has no parent and the push creates the branch and the
+    marker tag together or not at all. A branch that has no tag, one restored
+    by hand, gets it with the next push.
     """
     path = os.path.abspath(path)
     with open(path + ".base", encoding="utf-8") as f:
@@ -247,8 +312,12 @@ def push(path, remote="origin", repo=ROOT):
         index = os.path.join(tmp, "index")
         _git(repo, f"--work-tree={path}", "add", "--all", "--force", ".", index=index)
         tree = _git(repo, "write-tree", index=index).decode().strip()
-    commit = _git(repo, "commit-tree", tree, "-p", base, "-m", "Recapture incidence table").decode().strip()
-    _git(repo, "push", remote, f"{commit}:refs/heads/{DATA_BRANCH}")
+    parent = ["-p", base] if base else []
+    commit = _git(repo, "commit-tree", tree, *parent, "-m", "Recapture incidence table").decode().strip()
+    refs = [f"{commit}:refs/heads/{DATA_BRANCH}"]
+    if not base or not _remote_refs(remote, repo)[1]:
+        refs.append(f"{base or commit}:refs/tags/{MARKER_TAG}")
+    _git(repo, "push", "--atomic", remote, *refs)
     return commit
 
 
@@ -515,17 +584,24 @@ def main(argv=None):
         p = sub.add_parser(name, help=text)
         p.add_argument("--table", default=DEFAULT_TABLE, help="the incidence table (default: %(default)s)")
         p.add_argument("--remote", default="origin", help="remote of the data branch (default: %(default)s)")
+        if name == "pull":
+            p.add_argument(
+                "--seed", metavar="COMMIT", help="commit holding the version 1 table, for the first run only"
+            )
     args = ap.parse_args(argv)
 
     if args.cmd in ("pull", "push"):
         try:
             if args.cmd == "pull":
-                base = pull(args.table, args.remote)
-                print(f"wrote {args.table} from {base[:12]}")
+                base = pull(args.table, args.remote, seed=args.seed)
+                print(f"wrote {args.table} from {base[:12] or f'the seed commit {args.seed}: first run'}")
             else:
                 print(f"published {push(args.table, args.remote)[:12]} to {DATA_BRANCH}")
         except subprocess.CalledProcessError as e:
             print(e.stderr.decode(errors="replace").strip(), file=sys.stderr)
+            return 1
+        except ValueError as e:
+            print(e, file=sys.stderr)
             return 1
         return 0
 
