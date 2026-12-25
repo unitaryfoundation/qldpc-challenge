@@ -37,8 +37,8 @@ planning it, and record that in `campaign.json`.
 | file | what |
 |---|---|
 | `campaign.json` | the definition and direction card |
-| `targets.json` | the targets as of 2026-12-16, largest n then d first, with per-side claims, the partial-certificate lower bound, and the cell |
-| `make_targets.py` | recomputes `targets.json` from the board in the checkout (a few minutes) |
+| `targets.json` | a snapshot: the targets as of 2026-12-16, largest n then d first, with per-side claims, the partial-certificate lower bound, and the cell |
+| `make_targets.py` | recomputes `targets.json` from the board in the checkout (15 minutes or more on one core) |
 | `run.py` | the runner: `calibrate`, `plan`, `worker`, `status`, `collect`, `stage`, `summarize` |
 | `launch/setup.sh` | one-time build: environment, CPU accelerator, `ris_gpu` |
 | `launch/calibrate.sbatch`, `launch/rung.sbatch` | Slurm jobs: calibration on one GPU, one worker per GPU over an allocation |
@@ -56,6 +56,14 @@ planning it, and record that in `campaign.json`.
   by rename. If a worker dies, its unit is taken over once the heartbeat is 15 minutes old.
   A failed unit is retried up to 3 times. Any number of workers, jobs or machines can share one
   queue, and a job can be resubmitted at any size.
+- **A target list that is out of date.** The board changes daily, so the committed list is only a
+  snapshot: on 2026-12-25, 112 of its 601 entries were no longer targets (2 gone, 54 now with an
+  exact certificate, 56 dominated). `plan` checks each entry against the board in the checkout
+  (about a minute), gives those no units, prints how many it skipped, and names them under
+  `skipped` in `plan.json`. The estimates of `calibrate` leave them out too. An entry that already
+  has a result in the rung is kept, so a re-plan never hides a logical. Nothing is removed from
+  the list itself: a unit's seed depends on the entry's position in it, so a result can be
+  reproduced only with the list it came from.
 - **Changed entries.** A unit whose `codes/` file changed after planning is not run; re-plan it
   with `plan --force`.
 - **Ledger.** Each worker keeps its own ledger journal under `$REFUTE_WORK_DIR/journals/`, and
@@ -77,9 +85,20 @@ Once, in a sparse checkout at `upstream/main` (AGENTS.md, Worktrees), on a machi
 
 ```
 bash research/campaigns/board-deep-refute-gpu-2026-12/launch/setup.sh
-uv run --frozen --extra research python research/campaigns/board-deep-refute-gpu-2026-12/make_targets.py
 python3 .agents/skills/campaign-review/campaign_review.py start board-deep-refute-gpu-2026-12
 ```
+
+`plan` skips targets that are out of date, but it does not add entries that became targets after
+the snapshot. To include them, rebuild the list before the first `plan` (15 minutes or more):
+
+```
+uv run --frozen --extra research python research/campaigns/board-deep-refute-gpu-2026-12/make_targets.py
+```
+
+On 2026-12-25 that gave 1,987 targets. Never change the list under a work directory that already
+has results; use a new, empty `REFUTE_WORK_DIR`. Seeds follow the position in the list, so two
+lists in one directory can give the same seed to two entries, and the merged ledger would drop one
+of the two results as a repeat.
 
 `setup.sh` builds `ris_gpu` for the GPU `nvcc` sees. To build elsewhere, set `RIS_ARCH`
 (for example `RIS_ARCH=sm_80`).
