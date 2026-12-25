@@ -54,6 +54,61 @@ congruence because 2p == -2p (mod 4). Checked against dense conjugation on
 [[4,2,2]], the weight-6 [[6,4,2]] test code, and the Steane code (every
 support, every matching) in test_transversal_gates.py.
 
+Pauli correction on `match` (issue #17705). A `match` claim may carry
+`pauli_correction: {"X": [...], "Z": [...]}`, two lists of distinct qubits.
+Write u and v for their indicator vectors, C = X^u Z^v for the Pauli they
+name, and L for the bare layer.
+
+  convention  The claimed gate is C L: the layer acts first, the correction
+              second. A qubit in the X list only gets X, in the Z list only
+              gets Z, and in both lists gets Y (X_q Z_q = -i Y_q; a global
+              phase changes no conjugation, so it is not recorded).
+
+Conjugating a Pauli by C only multiplies it by a sign, -1 per
+anticommutation: C (X^x Z^z) C^dagger = (-1)^{v.x + u.z} X^x Z^z. The sign is
+read off the image under L, not off the check itself. For clifford "S", with
+c(a) the count above and e(a) = (a AND 1_support) XOR (P a) the Z-part that L
+adds to X^a:
+
+    X check a:  L sends it to i^{c(a)} X^a Z^{e(a)}, so C L sends it to
+                i^{c(a) + 2 (v.a + u.e(a))} X^a Z^{e(a)};
+                need c(a) + 2 (v.a + u.e(a)) == 0 (mod 4).
+    Z check b:  L fixes it, so C L sends it to (-1)^{u.b} Z^b;
+                need u.b == 0 (mod 2).
+
+The second line has no counterpart in the bare rule: L alone never moves a Z
+check, but an X in the correction can. Clifford "SHS" is the same with X and Z
+(and u and v) exchanged. The correction leaves the GF(2) image alone, so the
+stabilizer-group and logical-action checks are those of the bare layer.
+Consequences:
+
+  sign only   C contributes a multiple of 2, so it cannot repair a factor
+              +-i. (That factor never occurs alone: c(a) = a.e(a) mod 2, so an
+              odd c(a) means Z^{e(a)} is no stabilizer and the GF(2) check
+              fails too.)
+  existence   Every layer that passes the GF(2) check has some accepted
+              correction: the sign of the image is multiplicative over the
+              checks, so it is v.a for some v. The bare rule therefore says
+              whether the layer needs a correction, and the claim must name
+              one that works; the verifier never supplies it.
+  order       C after L and C before L differ by the Pauli Z^{e(u)} (X^{e(v)}
+              for SHS). In an accepted claim it commutes with every check
+              (e(u).a = u.e(a), even because X^u commutes with the Z checks
+              and Z^{e(a)} is a product of them), so
+              the verdict and the action modulo Paulis are the same in both
+              orders, but the two gates can differ by a logical Pauli.
+  no credit   C may itself be a logical Pauli. The tier records actions
+              modulo Paulis, so that changes no recorded action. A layer that
+              acts trivially stays refused as a code automorphism whatever its
+              correction, and a claim that repeats the layer of an earlier
+              claim of the block with another correction (or with and without
+              one) is refused: it is the same logical gate modulo Paulis and
+              would be listed twice.
+
+Checked against dense matrices (the action on the code space, and conjugation
+of the checks), with random corrections of every type, on the three codes above
+in test_transversal_gates.py.
+
 Stage 3 (issue #11702) adds the `signed_s` type, the signed-sublattice gate
 of arXiv:2610.03920 (eqs. 166 and 190): XS on every qubit of `support_a`,
 XS^dagger on every qubit of `support_b` (disjoint), identity elsewhere, no
@@ -279,6 +334,43 @@ def _match_errors(g, idx, n):
     return [], (clifford, ind, P)
 
 
+def _correction_errors(g, idx, n):
+    """Return ([errors], (u, v)) for the `pauli_correction` of a `match` claim.
+
+    u and v are the indicators of its X and Z lists. The field is an object
+    with exactly the keys X and Z, each a list of distinct integers (no
+    booleans, no floats) in 0..n-1. One list may be empty; both empty is the
+    identity and is refused, so a claim has one spelling: no correction means
+    no field.
+    """
+    corr = g["pauli_correction"]
+    where = f"gates[{idx}].pauli_correction"
+    if not isinstance(corr, dict) or set(corr) != {"X", "Z"}:
+        return [f"{where} must be an object with exactly the keys X and Z"], None
+    errs = []
+    for side in ("X", "Z"):
+        sup = corr[side]
+        if (
+            not isinstance(sup, list)
+            or any(type(q) is not int or q < 0 or q >= n for q in sup)
+            or len(set(sup)) != len(sup)
+        ):
+            errs.append(f"{where}.{side} must list distinct qubit indices below n={n}")
+    if not errs and not corr["X"] and not corr["Z"]:
+        errs.append(f"{where} has empty X and Z lists: the identity; omit the field instead")
+    if errs:
+        return errs, None
+    u, v = np.zeros(n, dtype=np.int64), np.zeros(n, dtype=np.int64)
+    u[corr["X"]] = 1
+    v[corr["Z"]] = 1
+    return [], (u, v)
+
+
+def _layer_key(g):
+    """Return the bare layer of a well-formed `match` claim, independent of list order."""
+    return g["clifford"], frozenset(g["support"]), frozenset(frozenset(pr) for pr in g["pairs"])
+
+
 def _signed_errors(g, idx, n):
     """Return ([errors], (ind_a, ind_b)) for a `signed_s` claim.
 
@@ -307,6 +399,33 @@ def _signed_errors(g, idx, n):
     ind_a[sa] = 1
     ind_b[sb] = 1
     return [], (ind_a, ind_b)
+
+
+def _corrected_phase_errors(idx, match, pinv, p, HX, HZ, count, correction):
+    """Return the phase errors of a `match` claim with a Pauli correction.
+
+    `count` is the layer's own power of i on each check row of the side it
+    does not fix; the other side starts at 0. The correction X^u Z^v adds 2
+    per anticommutation with the row's image under the layer, on both sides
+    (module docstring).
+    """
+    u, v = correction
+    errs = []
+    for side, H in (("X", HX), ("Z", HZ)):
+        moved = side == ("X" if match[0] == "S" else "Z")
+        X, Z = np.zeros((2, len(H), 1, len(p)), dtype=np.int8)
+        (X if side == "X" else Z)[:, 0] = H
+        IX, IZ = _image("match", pinv, p, X, Z, 1, match)
+        power = (count if moved else 0) + 2 * (IX[:, 0].astype(np.int64) @ v + IZ[:, 0].astype(np.int64) @ u)
+        bad = [int(i) for i in np.flatnonzero(power % 4)]
+        if bad:
+            errs.append(
+                f"gates[{idx}] (match, {match[0]}): with its pauli_correction the layer sends {side} checks "
+                f"{bad[:4]} to a stabilizer times i^k, k not 0 mod 4, and leaves the code space (k = "
+                f"{'|check & support| + 2 (matched pairs inside the check) + ' if moved else ''}"
+                f"2 (anticommutations of the correction with the check's image))"
+            )
+    return errs
 
 
 def _nontrivial(gate, pinv, p, blocks, match, in_group, kernels, n):
@@ -345,6 +464,9 @@ def _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z, kernels=None):
     p = g.get("permutation")
     match = None
     signed = None
+    correction = None
+    if gate != "match" and "pauli_correction" in g:
+        return [f"gates[{idx}] ({gate}) does not take a pauli_correction; only match does"], [], computed
     if gate == "signed_s":
         serrs, signed = _signed_errors(g, idx, n)
         if serrs:
@@ -366,6 +488,11 @@ def _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z, kernels=None):
         computed["clifford"] = match[0]
         computed["support_size"] = int(match[1].sum())
         computed["pairs"] = int(match[2].sum() // 2)
+        if "pauli_correction" in g:
+            cerrs, correction = _correction_errors(g, idx, n)
+            if cerrs:
+                return cerrs, [], computed
+            computed["pauli_correction"] = {"X": int(correction[0].sum()), "Z": int(correction[1].sum())}
         if p is not None:
             return (
                 [f"gates[{idx}] (match) does not take a permutation; file the permutation as its own gate"],
@@ -426,7 +553,9 @@ def _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z, kernels=None):
         # matched pair inside the row from the entangler (module docstring)
         inside = ((rows @ P) * rows).sum(axis=1) // 2
         count = (rows & ind).sum(axis=1) + 2 * inside
-        bad = [int(i) for i in np.flatnonzero(count % 4)]
+        if correction is not None:
+            perrs += _corrected_phase_errors(idx, match, pinv, p, HX, HZ, count, correction)
+        bad = [int(i) for i in np.flatnonzero(count % 4)] if correction is None else []
         if bad:
             perrs.append(
                 f"gates[{idx}] (match, {clifford}): {side} checks "
@@ -599,9 +728,21 @@ def verify_gates(doc, HX, HZ):
             cache["k"] = (gf2.kernel_basis(HZ), gf2.kernel_basis(HX))
         return cache["k"]
 
+    layers = {}  # bare match layer -> (first claim with it, whether any so far is corrected)
     for idx, g in enumerate(gates):
         perrs, aerrs, comp = _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z, kernels)
         computed.append(comp)
+        if comp["gate"] == "match" and "support_size" in comp:
+            key = _layer_key(g)
+            first, corrected = layers.get(key, (idx, False))
+            corrected = corrected or "pauli_correction" in g
+            layers[key] = (first, corrected)
+            if first != idx and corrected:
+                aerrs.append(
+                    f"gates[{idx}] (match) has the same layer as gates[{first}] up to a Pauli correction: "
+                    "the same logical gate modulo Paulis, so it is claimed once"
+                )
+                comp["verified"] = False
         what = comp["gate"]
         if comp["gate"] == "match" and "clifford" in comp:
             what = (
@@ -609,6 +750,9 @@ def verify_gates(doc, HX, HZ):
                 f"with {'CZ' if comp['clifford'] == 'S' else 'CZ#'} on "
                 f"{comp['pairs']} pairs"
             )
+            if "pauli_correction" in comp:
+                size = comp["pauli_correction"]
+                what += f", then a Pauli correction (X on {size['X']} qubits, Z on {size['Z']} qubits)"
         if comp["gate"] == "signed_s" and "support_a_size" in comp:
             what = f"XS on {comp['support_a_size']} qubits and XS^dagger on {comp['support_b_size']} qubits"
         if comp["blocks"] == 2:

@@ -28,7 +28,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_CIRCUIT_FILE_BYTES = 12_000_000
 # Generous today; tighten to ~1 GB once strategy 1 lands.
 CIRCUITS_BUDGET_BYTES = 9_000_000_000
-DOCS_BUDGET_BYTES = 400_000_000
+# The built site grows by about 26 KB per code. A stopgap (issue #16877): it
+# must stay below GitHub Pages' 1 GB limit, so do not raise it further; move
+# the code pages off Pages instead.
+DOCS_BUDGET_BYTES = 900_000_000
 
 
 def dir_size(path):

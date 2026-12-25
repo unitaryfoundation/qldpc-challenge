@@ -1106,10 +1106,72 @@ def test_deep_verify_without_the_accelerator_is_capped_and_says_so(monkeypatch):
     assert r["backend"] == "numpy" and "gf2_fast" in r["note"] and r["submittable"] is True
 
 
-def test_deep_verify_skips_a_stabilizer_document():
+def test_deep_verify_runs_the_ladder_on_a_stabilizer_document(monkeypatch):
+    # Issue #12200: the CSS search minimizes one Pauli type, which is not a
+    # stabilizer code's distance, so the ladder runs the CI gate's own Sisyphus
+    # stage (verify/sisyphus_propose.py --code-side P) by Pauli weight.
     doc = candidate(code_type="stabilizer", checks={"S": [{"X": [0, 1], "Z": [2, 3]}]})
+    monkeypatch.setattr(C, "_deep_stab_setup", lambda claimed: (1, 10.0))
+    calls = []
+
+    def propose(doc_path, claimed, seconds, seed):
+        calls.append((seconds, seed))
+        return {"lightest": 1, "witness": [0, 1], "steps": 7, "version": "0.2.1"}
+
+    monkeypatch.setattr(C, "_deep_stab_propose", propose)
+    monkeypatch.setattr(C, "_deep_stab_confirm", lambda doc, w, s: {"X": [0], "Z": []})
     r = deep_verify(doc)
-    assert r["status"] == "skipped" and r["submittable"] is True and r["rungs"] == []
+    assert r["status"] == "ran" and r["backend"] == "sisyphus"
+    assert r["screened_d"] == 2 and r["corrected_d"] == 1 and r["submittable"] is False
+    assert r["witness"] == {
+        "side": "P",
+        "weight": 1,
+        "support": {"X": [0], "Z": []},
+        "trials": 7,
+        "seconds": 10.0,
+        "seed": 0,
+        "tool": "verify/sisyphus_propose.py --code-side P (sisyphus-qec 0.2.1)",
+    }, "the stabilizer logical is kept as both blocks under the entry's single side"
+    assert [row["seconds"] for row in r["rungs"]] == [10.0] and r["rungs"][0]["side"] == "P"
+    assert r["rungs"][0]["steps"] == 7
+    assert "weight-1 Pauli logical at 10 s" in r["reason"]
+    assert calls[0][0] == 10.0, "the first rung is the gate's own stabilizer budget"
+
+
+def test_deep_verify_stabilizer_skips_below_the_gate_qubit_floor(monkeypatch):
+    doc = candidate(code_type="stabilizer", checks={"S": [{"X": [0, 1], "Z": [2, 3]}]})
+    monkeypatch.setattr(C, "_deep_stab_setup", lambda claimed: (100, 60.0))
+    monkeypatch.setattr(C, "_deep_stab_propose", lambda *a: pytest.fail("the stage does not run below the floor"))
+    r = deep_verify(doc)
+    assert r["status"] == "skipped" and r["submittable"] is True and "below 100 qubits" in r["reason"]
+
+
+def test_deep_verify_stabilizer_runs_the_whole_ladder_when_the_claim_holds(monkeypatch):
+    doc = candidate(code_type="stabilizer", checks={"S": [{"X": [0, 1], "Z": [2, 3]}]})
+    monkeypatch.setattr(C, "_deep_stab_setup", lambda claimed: (1, 10.0))
+    seen = []
+
+    def propose(doc_path, claimed, seconds, seed):
+        seen.append(seconds)
+        return {"lightest": 2, "witness": [0], "steps": 3, "version": "0.2.1"}
+
+    monkeypatch.setattr(C, "_deep_stab_propose", propose)
+    r = deep_verify(doc)
+    assert seen == [10.0, 20.0], "the ladder doubles the gate's budget"
+    assert [row["seconds"] for row in r["rungs"]] == [10.0, 20.0]
+    assert r["submittable"] is True and r["witness"] is None and "reason" not in r
+
+
+def test_deep_verify_stabilizer_discards_a_proposal_the_gate_refuses(monkeypatch):
+    doc = candidate(code_type="stabilizer", checks={"S": [{"X": [0, 1], "Z": [2, 3]}]})
+    monkeypatch.setattr(C, "_deep_stab_setup", lambda claimed: (1, 10.0))
+    monkeypatch.setattr(
+        C, "_deep_stab_propose", lambda *a: {"lightest": 1, "witness": [0], "steps": 1, "version": "0.2.1"}
+    )
+    monkeypatch.setattr(C, "_deep_stab_confirm", lambda doc, w, s: None)
+    r = deep_verify(doc)
+    assert r["submittable"] is True and r["witness"] is None and "reason" not in r
+    assert all(row["weight"] == 1 for row in r["rungs"]), "the refused proposal is still recorded"
 
 
 def test_gate_and_record_writes_the_ladder_and_the_submittable_flag(tmp_path, monkeypatch):

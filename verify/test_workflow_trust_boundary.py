@@ -187,6 +187,7 @@ def test_privileged_scripts_are_pinned_critical_and_code_owned():
         "verify/ler_tracking_issue.py",
         "verify/replay_formal.py",
         "verify/sat_certify.py",
+        "verify/schedule_watch.py",
     }
     with open(os.path.join(_ROOT, ".github", "CODEOWNERS"), encoding="utf-8") as fh:
         owners = []
