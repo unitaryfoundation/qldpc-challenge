@@ -1,0 +1,27 @@
+{
+  "d": 3,
+  "d_exact": true,
+  "name": "[[23,13,3]] weight-13 non-CSS stabilizer twist of 23-13-3",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 3,
+      "secs": 0.1,
+      "status": "UNSAT",
+      "upper_bound": 3,
+      "value": 3,
+      "witness": [
+        1,
+        5,
+        15
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 90.0,
+  "verification": {
+    "checks_sha256": "938c531b29d3b02cd40e20a137e6f967c94298d09b83634cc30a162eefb47de4",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}
