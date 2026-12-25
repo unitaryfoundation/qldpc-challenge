@@ -370,6 +370,49 @@ each tightening as a candidate in exactly this shape (the revised entry, the
 PR body, the note header); `--apply <checkout>` performs steps 1 to 4 in a
 checkout, leaving the commit and the PR to you (issue #6813).
 
+## Which claims cost most if they are wrong: `blocking_rank.py`
+
+`bound_screen.py` orders claims by how high they are. `blocking_rank.py` also
+asks what each one blocks: the score is the volume the entry alone closes within
+10% of its claimed distance, times `(d / d_GV)^4`. Exact-certified claims and
+codes under 100 qubits are left out.
+
+```
+uv run python research/audits/blocking_rank.py board --top 25
+uv run python research/audits/blocking_rank.py backtest --at 2026-11-01
+```
+
+The backtest ranks the board of a past date and scores the ranking on the
+revisions landed since. On the board of 2026-12-24, share of the reopened
+volume found in the top 100:
+
+| board as of | revised since | score | `d / d_GV` alone | volume alone |
+|---|---|---|---|---|
+| 2026-10-10 | 67 | 87% | 33% | 70% |
+| 2026-11-01 | 107 | 85% | 52% | 63% |
+| 2026-11-20 | 90 | 84% | 67% | 60% |
+
+`d / d_GV` alone finds more revisions by count (59 against 40 in the top 100 for
+2026-11-01), so use it to find wrong claims and this to find the ones that
+matter to the frontier. The exponent and the 10% were picked on this same
+history, the three windows overlap, and a revision exists only where somebody
+looked, so read the table as support and not as a forecast.
+
+## How much a code adds to the frontier: `frontier_share.py`
+
+Board-advancing is yes or no. `frontier_share.py` gives the size: the volume of
+(n, k, d) that a code covers and no other entry of its cell does, and how many
+entries it dominates.
+
+```
+uv run python research/audits/frontier_share.py landed --since 2026-12-20
+uv run python research/audits/frontier_share.py entry 144-12-12
+uv run python research/audits/frontier_share.py candidate <candidate.json> ...
+```
+
+It is information and no threshold: any undominated code is worth submitting.
+It takes each distance as claimed, so an inflated claim scores high.
+
 ## What a revision reopens: `reopened.py`
 
 An entry whose distance is lowered, or that is removed, stops blocking part of
