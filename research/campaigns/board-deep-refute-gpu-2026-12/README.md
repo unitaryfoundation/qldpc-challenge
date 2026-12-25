@@ -38,7 +38,7 @@ planning it, and record that in `campaign.json`.
 |---|---|
 | `campaign.json` | the definition and direction card |
 | `targets.json` | a snapshot: the targets as of 2026-12-16, largest n then d first, with per-side claims, the partial-certificate lower bound, and the cell |
-| `make_targets.py` | recomputes `targets.json` from the board in the checkout (15 minutes or more on one core) |
+| `make_targets.py` | recomputes `targets.json` from the board in the checkout (about half an hour on one core the first time; an interrupted run resumes) |
 | `run.py` | the runner: `calibrate`, `plan`, `worker`, `status`, `collect`, `stage`, `summarize` |
 | `launch/setup.sh` | one-time build: environment, CPU accelerator, `ris_gpu` |
 | `launch/calibrate.sbatch`, `launch/rung.sbatch` | Slurm jobs: calibration on one GPU, one worker per GPU over an allocation |
@@ -89,7 +89,7 @@ python3 .agents/skills/campaign-review/campaign_review.py start board-deep-refut
 ```
 
 `plan` skips targets that are out of date, but it does not add entries that became targets after
-the snapshot. To include them, rebuild the list before the first `plan` (15 minutes or more):
+the snapshot. To include them, rebuild the list before the first `plan` (about half an hour):
 
 ```
 uv run --frozen --extra research python research/campaigns/board-deep-refute-gpu-2026-12/make_targets.py
