@@ -1175,12 +1175,13 @@ jobs:
   # each: 138 of them on 14 December 2026, 7.7 hours in a job capped at 130
   # minutes. Five weekly runs from 9 November on were cut off in that tier.
   #
-  # Shard I of verify/ler_sweep.py takes claims I, I+K, ... of the board. With
-  # the 155 claims of 25 December a shard needs about 65 minutes, and the eight,
-  # four at a time, a little over two hours. A shard opens no
-  # claim after 300 minutes, which is room for about 700 claims at 200 s, and
-  # then fails and names what it did not reach. When the summary warns that a
-  # shard is running out of room, add one (the matrix list and SHARDS must agree).
+  # Shard I of verify/ler_sweep.py takes claims I, I+K, ... of the board. A
+  # claim takes 200 to 280 s on average and the slowest seen took 471 s. So with
+  # the 155 claims of 25 December a shard needs 45 to 60 minutes, and the
+  # twelve, four at a time, two to three hours. A shard opens no claim after 300
+  # minutes, which is room for 750 to 1,000 claims, and then fails and names what
+  # it did not reach. When the summary warns that a shard is running out of
+  # room, add one (the matrix list and SHARDS must agree).
   # `!cancelled()` as in `verify`: a `detect` that failed names no covered commit.
   ler-sweep:
     needs: detect
@@ -1191,9 +1192,9 @@ jobs:
       fail-fast: false
       max-parallel: 4           # Monday morning's other sweeps and the pull requests need runners too
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     env:
-      SHARDS: "8"
+      SHARDS: "12"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
@@ -1224,7 +1225,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      SHARDS: "8"
+      SHARDS: "12"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5

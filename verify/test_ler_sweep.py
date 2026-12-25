@@ -152,7 +152,7 @@ def test_the_matrix_the_shard_count_and_the_time_limit_agree():
     count = int(re.search(r'SHARDS: "(\d+)"', job)[1])
     assert shards == list(range(count))
     assert re.search(r'SHARDS: "(\d+)"', summary)[1] == str(count)
-    # the budget stops the shard with room for the claim it is in
+    # The budget stops the shard with room for the claim it is in
     limit, budget = (int(re.search(rf"{key}[: ](\d+)", job)[1]) for key in ("timeout-minutes:", "--max-minutes"))
     assert limit - budget >= 30
 
