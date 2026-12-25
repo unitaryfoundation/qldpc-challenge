@@ -136,7 +136,8 @@ Two principles drive the format:
       block, the control, to qubit `permutation[i]` of a second block, the
       target; identity pairing when omitted), `"match"` (issue #2894: a
       W <= 2 diagonal layer, `clifford` S on `support` with CZ on the
-      matching `pairs`, or its SHS / CZ# mirror; no permutation), or
+      matching `pairs`, or its SHS / CZ# mirror, then an optional
+      `pauli_correction`; no permutation), or
       `"signed_s"` (issue #11702: XS on every qubit of `support_a` and
       XS^dagger on every qubit of `support_b`, two disjoint lists of
       distinct qubits, not both empty, identity elsewhere; no permutation).
@@ -164,6 +165,23 @@ Two principles drive the format:
       induced action fixes every logical operator is rejected as a code
       automorphism rather than a logical gate. Surgery gadgets (stage 2 of
       the issue) are not part of this field.
+    - `pauli_correction` (optional, `match` only; issue #17705):
+      `{X: [...], Z: [...]}`, a fixed Pauli layer applied after the match
+      layer: X on the qubits of `X`, Z on the qubits of `Z`, and Y (up to a
+      global phase) on a qubit in both. Both keys are required and each lists
+      distinct qubits below `n`; one list may be empty, and a correction with
+      both empty is refused (omit the field). Without it every check must
+      keep phase `+1` under the layer itself. With it, each check picks up a
+      further `-1` per anticommutation between the correction and the check's
+      image under the layer, and the total must be `+1`, on the X checks and
+      on the Z checks. So for `clifford` S an X check `a` needs
+      `|a & support| + 2 (pairs inside a) + 2 (anticommutations) = 0 mod 4`,
+      and a Z check, which the layer fixes, must overlap the `X` list evenly;
+      SHS is the mirror. A correction changes signs only: it cannot repair a
+      check sent to `+-i` times a stabilizer, and it changes no recorded
+      action, because actions are modulo Paulis. A layer may be claimed once
+      per block, so a second `match` claim that differs from an earlier one
+      only by its correction is refused.
     - Basis-free claims: `logical_action` may be omitted. The claim then
       states only that the gate is a logical gate of the code, which is what
       the board shows and filters on. Preservation and the phase conditions
