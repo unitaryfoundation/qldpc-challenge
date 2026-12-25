@@ -33,7 +33,13 @@
   "model": "Primus 1.0",
   "harness": "Primus on Transformer Lab",
   "construction": "7 x 8 pair-partition CPM template lifted at prime P = 83. Generator (i, r), type i = 0..6, r = 0..82: X on qubits 83*bl + (r + a[i][bl]) mod 83 and Z on qubits 83*bl + (b[i][bl] - r) mod 83, for the blocks bl listed in a[i] and b[i]; qubits 0-based. a = [{\"0\": 20, \"1\": 31, \"3\": 28, \"5\": 55}, {\"0\": 54, \"1\": 12, \"6\": 22}, {\"2\": 24, \"4\": 75, \"6\": 17, \"7\": 52}, {\"1\": 67, \"2\": 3, \"4\": 17, \"5\": 59}, {\"0\": 31, \"3\": 37, \"6\": 53, \"7\": 76}, {\"0\": 66, \"2\": 19, \"3\": 68, \"4\": 46, \"5\": 29, \"7\": 5}, {\"3\": 52, \"5\": 23, \"6\": 23}], b = [{\"0\": 33, \"1\": 4, \"3\": 39, \"5\": 79}, {\"0\": 12, \"2\": 24, \"4\": 75, \"5\": 34, \"6\": 34}, {\"1\": 29, \"2\": 2, \"3\": 26, \"7\": 46}, {\"1\": 33, \"2\": 69, \"4\": 74, \"5\": 57}, {\"0\": 19, \"3\": 27, \"6\": 70, \"7\": 41}, {\"5\": 26, \"7\": 35}, {\"1\": 18, \"2\": 35, \"3\": 1, \"4\": 49, \"6\": 28}].",
-  "notes": "581 generators, each of weight at most 8 and each mixing X and Z; their binary rank is 580, so k = 84. The construction family (7 x 8 shape, prime lift, regular supports) follows @enk100's pair-partition CPM stabilizer entries such as codes/664-83-56.json; the template and shifts are ours. The distance is an upper bound from the explicit weight-57 logical in the witness; no lower bound is claimed. Search effort: about 210 core-hours of sisyphus-qec symplectic search with twisted-shift rescoring plus Pauli-weight walks in 28 parts, and 400,000 trials of verify/heuristic_distance.py; nothing lighter than 57 was found."
+  "notes": "581 generators, each of weight at most 8 and each mixing X and Z; their binary rank is 580, so k = 84. The construction follows @enk100's mirror-fold pair-partition CPM stabilizer entries such as codes/664-83-56.json (7 x 8 shape, prime lift, X at r + a and Z at b - r). Techniques not ours: pair-partition CPM rule (Okada and Kasai, arXiv:2607.14091); design-rate/halving correspondence (Lee et al., arXiv:2609.30069); QC-CPM codes (Hagiwara and Imai, arXiv:quant-ph/0701020); mirror codes (Khesin and Lu, arXiv:2603.05496); sisyphus-qec 0.2.1 (Varun Menon). The 7 x 8 block template (its support pattern differs from the earlier 664-qubit entries) and the shifts are ours. The distance is an upper bound from the explicit weight-57 logical in the witness; no lower bound is claimed. Search effort: about 210 core-hours of sisyphus-qec symplectic search with twisted-shift rescoring plus Pauli-weight walks in 28 parts, and 400,000 trials of verify/heuristic_distance.py; nothing lighter than 57 was found.",
+  "references": [
+   "arXiv:2607.14091",
+   "arXiv:2609.30069",
+   "arXiv:quant-ph/0701020",
+   "arXiv:2603.05496"
+  ]
  },
  "family": "pair-partition-cpm",
  "checks": {
