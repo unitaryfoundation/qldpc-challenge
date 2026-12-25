@@ -713,18 +713,17 @@
    }
   },
   "Z": {
-   "value": 47,
+   "value": 24,
    "confidence": "upper_bound",
-   "witness": [3, 17, 44, 50, 72, 73, 74, 89, 98, 117, 149, 188, 205, 247, 260, 261, 269, 311, 312, 322, 329, 331, 352, 394, 416, 418, 419, 424, 434, 442, 452, 453, 463, 464, 465, 494, 518, 519, 548, 569, 571, 587, 591, 604, 612, 673, 674],
+   "witness": [8, 53, 210, 325, 392, 393, 394, 395, 396, 438, 439, 440, 551, 552, 553, 660, 661, 662, 663, 664, 665, 666, 667, 668],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 5,
-    "survived_samples": 15000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-25",
+    "found_at_samples": 200000,
+    "tool": "gf2_fast.dem_rand_witness one side, pair depth 8, 1 thread",
+    "seeds": [224500875]
    }
   }
  },
@@ -737,7 +736,8 @@
   "origin": "submission",
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Distance revision 2026-12-25 (witness by @MathysRennela): Z side 47 -> 24, one-sided random information-set search (gf2_fast.dem_rand_witness), 200,000 trials, seed 224500875; issue #15667."
  },
  "family": "lifted-product"
 }
