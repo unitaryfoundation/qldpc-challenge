@@ -1,0 +1,33 @@
+{
+  "d": 9,
+  "d_exact": true,
+  "name": "[[139,35,9]] E-PUNCTURE of 140-28-18",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 9,
+      "secs": 4.7,
+      "status": "UNSAT",
+      "upper_bound": 9,
+      "value": 9,
+      "witness": [
+        27,
+        40,
+        64,
+        81,
+        87,
+        100,
+        109,
+        113,
+        135
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "4a7a2bb57cbfa13f7cf680ec6aeb6f46f837235800f7f40110ae4d115cdc5dfc",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}
