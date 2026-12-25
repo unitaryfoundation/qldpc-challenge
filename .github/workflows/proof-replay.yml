@@ -10,21 +10,21 @@ permissions:
 # CNF from the code JSON, fails if the hash is not the recorded one, refutes
 # the formula again with kissat, and has drat-trim check the new proof.
 #
-# A pull request that touches the certificates or the emitter replays a
-# rotating subset of the quick entries. The weekly run replays all of them,
+# A pull request that adds or edits a proof_log certificate, or the emitter,
+# replays a rotating subset of the quick entries. verify.yml's `detect` job
+# decides that (verify/ci_replays_needed.py reads each changed certificate's
+# tier, which a `paths:` filter cannot) and calls this workflow, so a pull
+# request with nothing to replay boots no runner here (issue #17383). The
+# weekly run replays all of them,
 # split into SHARDS parallel jobs, assigning the longest recorded replays to
 # the currently lightest shard. Each shard reserves a slowdown margin before
 # opening an entry, skips work that cannot fit its remaining budget, and fails
 # if anything is left unopened. The scheduled run must not report green without
 # full coverage; the time-balanced partition is less sensitive to slug order.
 on:
-  pull_request:
-    paths:
-      - "certs/**"
-      - "verify/sat_certify.py"
-      - "verify/replay_proofs.py"
-      - "verify/gf2.py"
-      - ".github/workflows/proof-replay.yml"
+  # Called by verify.yml on a pull request. `github` here is the caller's
+  # context, so `github.event_name` is `pull_request` and only `subset` runs.
+  workflow_call: {}
   schedule:
     - cron: "0 10 * * 1"
   workflow_dispatch:
@@ -58,6 +58,11 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: "**/uv.lock"
+      # Built on every pull request and never restored from the Actions cache:
+      # a pull request's later runs restore its own cache scope first, and
+      # code the pull request runs can write entries there, so a cached
+      # drat-trim could be one that says VERIFIED to anything. verify.yml
+      # builds the trusted accelerator on the same rule.
       - name: build kissat and drat-trim
         run: |
           set -euo pipefail
@@ -87,7 +92,20 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: "**/uv.lock"
+      # Restored and saved only by runs on main. GitHub scopes a cache to the
+      # ref that wrote it and `subset` has no cache step, so nothing a pull
+      # request wrote is read here. The key is the two pins, so a new pin
+      # builds. An evicted entry (GitHub drops one unused for 7 days) costs a
+      # build and nothing else.
+      - name: restore kissat and drat-trim (runs on main)
+        if: github.ref == 'refs/heads/main'
+        id: tools
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/replay-tools
+          key: replay-tools-${{ runner.os }}-${{ runner.arch }}-ubuntu-24.04-${{ env.KISSAT_REF }}-${{ env.DRAT_TRIM_REF }}
       - name: build kissat and drat-trim
+        if: steps.tools.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           git clone -q https://github.com/arminbiere/kissat.git /tmp/kissat
@@ -96,8 +114,12 @@ jobs:
           git clone -q https://github.com/marijnheule/drat-trim.git /tmp/drat-trim
           git -C /tmp/drat-trim checkout -q "$DRAT_TRIM_REF"
           (cd /tmp/drat-trim && make -s drat-trim)
-          install -m 755 /tmp/kissat/build/kissat /usr/local/bin/kissat
-          install -m 755 /tmp/drat-trim/drat-trim /usr/local/bin/drat-trim
+          mkdir -p ~/replay-tools
+          install -m 755 /tmp/kissat/build/kissat /tmp/drat-trim/drat-trim ~/replay-tools/
+      - name: install kissat and drat-trim
+        run: |
+          set -euo pipefail
+          install -m 755 ~/replay-tools/kissat ~/replay-tools/drat-trim /usr/local/bin/
           kissat --version
       - name: replay this shard of the proof_log certificates (fails on incomplete coverage)
         run: |

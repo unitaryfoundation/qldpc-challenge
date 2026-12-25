@@ -2,7 +2,9 @@
 
 The workflow used to replay every formal certificate on every pull request that
 touched `certs/**`, including unrelated cert PRs (median 14 min each). The
-selection step now decides what to replay. These tests pin the decision points
+selection step of formal-replay-job.yml now decides what to replay, and
+verify.yml calls that job only when there is something
+(verify/ci_replays_needed.py, held by test_ci_replays_needed.py). These tests pin the decision points
 so a later edit cannot silently restore the replay-everything path.
 """
 
@@ -11,7 +13,7 @@ import os
 import pytest
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_WORKFLOW = os.path.join(_ROOT, ".github", "workflows", "formal-replay.yml")
+_WORKFLOW = os.path.join(_ROOT, ".github", "workflows", "formal-replay-job.yml")
 
 
 @pytest.fixture(scope="module")
@@ -25,7 +27,7 @@ def test_selection_step_runs_before_the_replay(text):
 
 
 def test_pull_request_falls_back_to_everything_only_for_the_replayer(text):
-    assert 'git diff --quiet "$BASE"...HEAD -- verify/replay_formal.py .github/workflows/formal-replay.yml' in text
+    assert 'git diff --quiet "$BASE"...HEAD -- verify/replay_formal.py' in text
 
 
 def test_pull_request_replays_only_changed_formal_certificates(text):

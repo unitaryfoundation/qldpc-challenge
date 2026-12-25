@@ -75,6 +75,8 @@ jobs:
       data_only: ${{ steps.decide.outputs.data_only }}
       closure_changed: ${{ steps.decide.outputs.closure_changed }}
       ris_changed: ${{ steps.decide.outputs.ris_changed }}
+      proof_replay: ${{ steps.replays.outputs.proof_replay }}
+      formal_replay: ${{ steps.replays.outputs.formal_replay }}
     steps:
       - name: check out submitted tree
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -83,6 +85,7 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             .github/workflows/verify.yml
+            verify/ci_replays_needed.py
           sparse-checkout-cone-mode: false
       - name: decide which jobs this run needs
         id: decide
@@ -125,6 +128,19 @@ jobs:
           echo "closure_changed=$closure_changed" >> "$GITHUB_OUTPUT"
           echo "ris_changed=$ris_changed" >> "$GITHUB_OUTPUT"
           echo "event=$EVENT gated=$gated data_only=$data_only closure_changed=$closure_changed ris_changed=$ris_changed" | tee -a "$GITHUB_STEP_SUMMARY"
+      # Which certificate replays a pull request needs. The tier is inside the
+      # file, so this reads each changed certificate: nearly every submission
+      # carries one at the solver tier, which neither workflow replays (issue
+      # #17383). The script answers `true` for anything it cannot read, and
+      # a script that fails starts both.
+      - name: decide which certificate replays this run needs
+        if: github.event_name == 'pull_request'
+        id: replays
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          out=$(python3 verify/ci_replays_needed.py "$BASE") || out=$(printf 'proof_replay=true\nformal_replay=true')
+          printf '%s\n' "$out" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
 
   # Compile-only coverage for the optional CUDA accelerator.  This deliberately
   # does not require a GPU.  On pull requests, skip installing CUDA when neither
@@ -1106,3 +1122,25 @@ jobs:
             echo "the validator closure is unchanged; no compatibility sweep to run"; exit 0
           fi
           [ "$RESULT" = success ]
+
+  # The certificate replays of a pull request (issue #17383), called rather
+  # than triggered: a workflow's own `paths:` filter cannot see a
+  # certificate's tier, so both used to boot a runner for every submission. A
+  # call skipped by its `if:` boots none. `!= 'false'` and `!cancelled()`: if
+  # `detect` failed or said nothing, they run. Each gets contents: read, less
+  # than this workflow holds, and no secret. The weekly and dispatched replays
+  # are proof-replay.yml's and formal-replay.yml's own triggers. A failed
+  # replay fails this run, which cli/merge_eligible_prs.py reads.
+  proof-replay:
+    needs: detect
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (!cancelled() && github.event_name == 'pull_request' && needs.detect.outputs.proof_replay != 'false')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/proof-replay.yml
+
+  formal-replay:
+    needs: detect
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (!cancelled() && github.event_name == 'pull_request' && needs.detect.outputs.formal_replay != 'false')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/formal-replay-job.yml
