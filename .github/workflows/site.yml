@@ -61,11 +61,12 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "**/uv.lock"
       # The board memo on main (issue #7253): the structural reports
-      # verify.yml's runs on main wrote, keyed on each entry's bytes, the
+      # earlier builds and verify.yml's weekly run wrote, keyed on each entry's bytes, the
       # structural verifier and the bytes of the entries it reads, so the
       # build verifies the merge and reads the rest. This workflow runs on
-      # pushes to main only, so both ends of the cache are main's; the
-      # memo this build adds is saved for the next run.
+      # pushes to main only, so both ends of the cache are main's. This
+      # workflow is the one that saves the memo as main moves, and only once
+      # enough reports are new (issue #16877, the last two steps of this job).
       - name: restore the board memo (main)
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
@@ -77,6 +78,8 @@ jobs:
         env:
           QLDPC_BOARD_CACHE: ${{ github.workspace }}/board-memo
         run: |
+          # What this build adds to the memo is newer than this file.
+          touch "$RUNNER_TEMP/memo-start"
           # research/repro/multisize.json is derived from repro/ and the kit
           # constructors and read by the code pages and by
           # research/test_multisize.py. A submission PR cannot carry it (issue
@@ -103,8 +106,34 @@ jobs:
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: docs
+      # Everything from here on only saves time for a later run, so nothing
+      # here may fail this job: deploy needs it, and on Dec 22 a finished
+      # build was not published because hashFiles('board-memo/**') timed out
+      # in the save step's `if:` (issue #16877). Hence a count in a step of
+      # its own, continue-on-error, and time limits well inside the job's.
+      #
+      # A copy of the memo is about 82 MB and a save per run evicted the
+      # repository's other caches, so save once 500 reports are new. A memo
+      # that lags costs time and never a verdict: a report is keyed on the
+      # bytes it was computed from, and a run verifies what is missing, at
+      # most about a minute of work for 500 entries. A changed structural
+      # verifier or an evicted cache makes every report new, so that build
+      # saves at once.
+      - name: decide whether to save the board memo
+        id: memo
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          new=$(find board-memo -name '*.json' -newer "$RUNNER_TEMP/memo-start" | wc -l)
+          echo "$new board reports are new since the restored memo"
+          if [ "$new" -ge 500 ]; then
+            echo "save=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: save the board memo (main)
-        if: always() && github.ref == 'refs/heads/main' && hashFiles('board-memo/**') != ''
+        if: always() && github.ref == 'refs/heads/main' && steps.memo.outputs.save == 'true'
+        continue-on-error: true
+        timeout-minutes: 4
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: board-memo
