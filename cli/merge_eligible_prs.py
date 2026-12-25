@@ -56,6 +56,13 @@ at a revision -- while reviews, check runs, workflow runs and comments are
 always read fresh; the base tip is dropped after every merge, so the re-check
 compares against the base as it is then (RunCache).
 
+By default the command runs one sweep and exits. `--watch` sweeps again and
+again, waiting `--idle-sleep` seconds after a sweep that merges nothing and
+stopping only after `--stall-limit` consecutive empty sweeps (or after
+`--max-passes`). A queue that is being refilled while checks finish can look
+empty for a sweep or two, so two empty sweeps are not evidence that it is
+drained, and a single-sweep caller has no way to say "keep going".
+
 Safe-only is the default policy for merging: an otherwise eligible PR must also
 either carry an APPROVED review from a trusted maintainer on its current head
 (commit_id == head SHA; author association OWNER/MEMBER/COLLABORATOR), or be a
@@ -105,6 +112,11 @@ DEFAULT_MAX_CLOSES = 5
 # old ceiling of 8 left the network idle; the retry in _run_gh and the caller's
 # budget pause guard the secondary rate limit.
 DEFAULT_MAX_WORKERS = 16
+# --watch: stop after this many consecutive sweeps that merge nothing, and wait
+# this long after an empty sweep before the next one. The queue is refilled
+# while CI finishes, so an empty sweep or two is not a drained queue.
+DEFAULT_STALL_LIMIT = 6
+DEFAULT_IDLE_SLEEP = 90
 REQUIRED_CHECKS = ("verify", "self-tests-summary", "pr-checks")
 # A head checked before pr-checks existed (issue #8813) has these three instead.
 # They are accepted only where there is no pr-checks run at all.
@@ -1681,23 +1693,71 @@ def _single_instance_lock(repo: str):
 
 
 def _run(args: argparse.Namespace) -> int:
-    global _ACTIVE_RUN_CACHE  # noqa: PLW0603 - one cache per run, shared by the sweep and the merge loop
+    """One command: a single sweep, or repeated sweeps under --watch."""
+    if args.watch:
+        return _watch(args)
+    exit_code, _merged = _sweep(args)
+    return exit_code
+
+
+def _sweep(args: argparse.Namespace) -> tuple[int, int]:
+    """List the open PRs and act on them once. Returns (exit code, merges)."""
+    global _ACTIVE_RUN_CACHE  # noqa: PLW0603 - one cache per sweep, shared by the sweep and the merge loop
     if args.list_reopenable:
-        return list_reopenable(args.repo, args.base)
+        return list_reopenable(args.repo, args.base), 0
     try:
         prs = list_open_prs(args.repo, args.base)
     except GitHubCLIError as exc:
         print(f"error: {exc}", file=sys.stderr)
-        return 2
+        return 2, 0
 
     if args.close_dominated or args.list_dominated:
-        return close_dominated(args.repo, args.base, prs, apply=args.close_dominated, max_closes=args.max_closes)
+        code = close_dominated(args.repo, args.base, prs, apply=args.close_dominated, max_closes=args.max_closes)
+        return code, 0
 
     _ACTIVE_RUN_CACHE = RunCache()
     try:
         return _evaluate_and_merge(args, prs)
     finally:
         _ACTIVE_RUN_CACHE = None
+
+
+def _watch(args: argparse.Namespace) -> int:
+    """Sweep repeatedly until the queue looks idle or a pass cap is reached.
+
+    A sweep that merges nothing does not end the run on its own: the queue is
+    refilled while checks finish, so the loop waits ``--idle-sleep`` seconds and
+    only stops after ``--stall-limit`` consecutive empty sweeps, or after
+    ``--max-passes``. This is the loop a maintainer would otherwise write by
+    hand around a single sweep, and stop too early on two empty sweeps.
+    """
+    total = 0
+    stall = 0
+    passes = 0
+    exit_code = 0
+    while True:
+        passes += 1
+        code, merged = _sweep(args)
+        exit_code = max(exit_code, code)
+        total += merged
+        stamp = time.strftime("%H:%M:%S", time.gmtime())
+        print(f"[{stamp}] pass {passes}: merged {merged} (total {total})")
+        if merged:
+            stall = 0
+        else:
+            stall += 1
+        if args.stall_limit and stall >= args.stall_limit:
+            print(f"[{stamp}] {stall} consecutive empty passes; stopping")
+            break
+        if args.max_passes and passes >= args.max_passes:
+            print(f"[{stamp}] reached the {args.max_passes}-pass cap; stopping")
+            break
+        if stall:
+            limit = args.stall_limit or "inf"
+            print(f"[{stamp}] empty pass ({stall}/{limit}); waiting {args.idle_sleep}s for CI")
+            time.sleep(args.idle_sleep)
+    print(f"total merged: {total}")
+    return exit_code
 
 
 def _forget_base() -> None:
@@ -1707,7 +1767,8 @@ def _forget_base() -> None:
         cache.forget_base()
 
 
-def _evaluate_and_merge(args: argparse.Namespace, prs: list[dict[str, Any]]) -> int:
+def _evaluate_and_merge(args: argparse.Namespace, prs: list[dict[str, Any]]) -> tuple[int, int]:
+    """Evaluate one sweep and merge the eligible PRs. Returns (exit code, merges)."""
     overall_error = False
     board = Board(args.repo, args.base)
     evaluations: list[Evaluation] = []
@@ -1935,7 +1996,7 @@ def _evaluate_and_merge(args: argparse.Namespace, prs: list[dict[str, Any]]) -> 
             overall_error = True
             print(f"error: could not write JSON report {args.json_out}: {exc}", file=sys.stderr)
 
-    return 1 if overall_error else 0
+    return (1 if overall_error else 0), merged
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1985,6 +2046,34 @@ def main(argv: list[str] | None = None) -> int:
         help=f"with --close-dominated, stop after N (default: {DEFAULT_MAX_CLOSES}; 0 = unlimited)",
     )
     parser.add_argument(
+        "--watch",
+        action="store_true",
+        help="sweep repeatedly, waiting out empty passes, until --stall-limit consecutive passes merge "
+        "nothing or --max-passes is reached (default: one sweep)",
+    )
+    parser.add_argument(
+        "--stall-limit",
+        type=int,
+        default=DEFAULT_STALL_LIMIT,
+        metavar="N",
+        help=f"in --watch mode, stop after N consecutive passes that merge nothing "
+        f"(default: {DEFAULT_STALL_LIMIT}; 0 = never stop on emptiness)",
+    )
+    parser.add_argument(
+        "--idle-sleep",
+        type=int,
+        default=DEFAULT_IDLE_SLEEP,
+        metavar="SECONDS",
+        help=f"in --watch mode, wait SECONDS after an empty pass before the next (default: {DEFAULT_IDLE_SLEEP})",
+    )
+    parser.add_argument(
+        "--max-passes",
+        type=int,
+        default=0,
+        metavar="N",
+        help="in --watch mode, stop after N passes (default: 0 = no pass cap)",
+    )
+    parser.add_argument(
         "--workers",
         type=int,
         default=DEFAULT_MAX_WORKERS,
@@ -2017,6 +2106,19 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--max-closes must be >= 0")
     if args.workers < 1:
         parser.error("--workers must be >= 1")
+    if args.stall_limit < 0:
+        parser.error("--stall-limit must be >= 0")
+    if args.idle_sleep < 0:
+        parser.error("--idle-sleep must be >= 0")
+    if args.max_passes < 0:
+        parser.error("--max-passes must be >= 0")
+    if args.watch and not args.stall_limit and not args.max_passes:
+        parser.error("--watch needs --stall-limit or --max-passes to stop")
+    if args.watch and (args.list_dominated or args.close_dominated or args.list_reopenable):
+        parser.error(
+            "--watch sweeps the merge/report queue; it does not combine with --list-dominated, "
+            "--close-dominated or --list-reopenable"
+        )
     try:
         with _single_instance_lock(args.repo):
             return _run(args)
