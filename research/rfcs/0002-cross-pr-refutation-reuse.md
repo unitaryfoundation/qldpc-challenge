@@ -49,11 +49,10 @@ What the gate already reuses, and under what rule:
    cache to the pull request's own ref, so the prefix cannot reach another
    pull request's entries (`verify.yml`, "restore completed searches").
 
-2. The early-exit verdict cache (issue #2615). A passing run saves its
-   receipts under the digest of the trees the gate reads, and a later run of
-   the same pull request whose digest matches skips the gate. Also PR-scoped,
-   and it carries a clean result precisely because it is scoped to the ref
-   whose run produced it and keyed on the exact bytes.
+2. The early-exit verdict cache (issue #2615), removed since (issue #17382).
+   A passing run saved its receipts under the digest of the trees the gate
+   reads, and a re-run of the same commit whose digest matched skipped the
+   gate. No clean result is reused across runs of a pull request now.
 
 3. Board dedup. `validate_candidate.py` refuses a candidate whose exact
    fingerprint (for a CSS code, `css_fingerprint`: a hash of the reduced row
