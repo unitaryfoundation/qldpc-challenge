@@ -1312,8 +1312,10 @@ document.addEventListener('click',e=>{
   // cell:<locality>~<weight> keeps only the members of one primary-track cell,
   // honoring nesting via the row's precomputed data-cells list.
   if(t.slice(0,5)==='cell:')return (' '+(r.ds.cells||'')+' ').indexOf(' '+t.slice(5)+' ')>=0;
-  if(r.hay===undefined)r.hay=(r.ds.name+' '+r.ds.code+' '+r.ds.tracks+' '+r.ds.auth+' '+(r.ds.model||'')+' '+(r.ds.date||'')).toLowerCase();
-  return r.hay.indexOf(t)>=0;
+  if(r.hay===undefined)r.hay=(r.ds.name+' '+r.ds.tracks+' '+r.ds.auth+' '+(r.ds.model||'')+' '+(r.ds.date||'')).toLowerCase();
+  // a slug is looked for by a term with a digit in it, as every slug has: a few
+  // also spell out a family, which the family's own term does not mean
+  return r.hay.indexOf(t)>=0||/\\d/.test(t)&&r.ds.code.toLowerCase().indexOf(t)>=0;
  }
  // dual-handle weight slider: bounds are the lower/upper of the two handles
  // (taken symmetrically so the handles may cross without sticking).
@@ -1378,8 +1380,8 @@ document.addEventListener('click',e=>{
  addEventListener('scroll',more,{passive:true});
  // Collapse only the unfiltered mobile card list; any narrowing shows every
  // match (some may sit past the cap). Unfiltered is every row shown, or the
- // filters as the page loaded them, on the frontier or on all codes: the weight slider starts at
- // BOARD_DEFAULT_W (#2132), so the loaded view already hides rows and the
+ // filters as the page loaded them, on the frontier or on all codes: the
+ // weight slider starts at BOARD_DEFAULT_W (#2132), so the loaded view already hides rows and the
  // every-row test alone never held at load, which put every card within
  // the default weight on a phone (issue #3931).
  let shown=+board.dataset.shown;

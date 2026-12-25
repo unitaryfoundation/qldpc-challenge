@@ -1306,10 +1306,8 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset(), page="inde
                 else ""
             )
             + (
-                '<span class=provchip title="proven record: Pareto-best on (n, k, d, w) among the '
-                "entries whose distance is certified exact, in a computed cell or on the board. "
-                "Upper bounds are left out of the comparison, so it does not follow the record star"
-                '">proven record</span>'
+                '<span class=provchip title="proven record: Pareto-best on (n, k, d, w) among the entries '
+                'whose distance is certified exact; upper bounds are not compared">proven record</span>'
                 if i in proven
                 else ""
             )

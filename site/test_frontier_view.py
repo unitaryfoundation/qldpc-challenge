@@ -119,11 +119,12 @@ def test_a_search_for_a_code_or_an_author_covers_all_codes(css_entry, tmp_path, 
     entries[0]["authors"] = "@only-here"
     records = _records(entries)
     assert 0 not in records and entries[0]["w"] == 4
-    slug = entries[0]["slug"] = "dominated-one"
+    slug = entries[0]["slug"] = "900-1-7-cyclic"
     steps = f"""
     out.slug=await act('boardsearch','input','{slug}');
     out.author=await act('boardsearch','input','@only-here');
     out.name=await act('boardsearch','input','[[72,6,6]] w<=4');
+    out.word=await act('boardsearch','input','cyclic');
     out.narrowed=await act('boardsearch','input','w<=4 upper-bound');
     out.typing=await act('boardsearch','input','w<=');
     out.cleared=await act('boardsearch','input','');
@@ -138,6 +139,7 @@ def test_a_search_for_a_code_or_an_author_covers_all_codes(css_entry, tmp_path, 
     w4 = _codes(entries, lambda i, e: e["w"] == 4)
     w4_front = _codes(entries, lambda i, e: e["w"] == 4 and i in records)
     assert got["name"]["codes"] == w4 != w4_front
+    assert got["word"]["codes"] == []  # a word in a slug is not a hit for a family
     # a comparison or a filter word narrows the view the reader is on
     assert got["narrowed"]["codes"] == w4_front and got["narrowed"]["front"] is True
     assert got["typing"]["front"] is True and got["cleared"]["front"] is True
@@ -151,17 +153,17 @@ def test_a_search_for_a_heavy_code_opens_the_weight_slider(css_entry, tmp_path, 
     entries = _board(css_entry, SIZE)
     heavy = entries[6]
     assert heavy["w"] == 10 and 6 not in _records(entries)
-    heavy["slug"] = "heavy-one"
+    heavy["slug"] = "901-1-7"
     steps = """
     const w=async(...a)=>{const s=await act(...a);s.w=+ids.whi.value;return s;};
-    out.found=await w('boardsearch','input','heavy-one');
+    out.found=await w('boardsearch','input','901-1-7');
     out.after=await w('boardsearch','input','');
     out.record=await w('boardsearch','input','proven-record');
     await w('whi','input','9');
-    out.moved=await w('boardsearch','input','heavy-one');
+    out.moved=await w('boardsearch','input','901-1-7');
     """
     got = _open(tmp_path, monkeypatch, entries, steps)
-    assert got["found"]["codes"] == ["heavy-one"] and got["found"]["w"] == 10
+    assert got["found"]["codes"] == ["901-1-7"] and got["found"]["w"] == 10
     assert got["after"]["w"] == 8 and got["after"]["front"] is True
     assert got["record"]["w"] == 8
     # a range the reader set is theirs
