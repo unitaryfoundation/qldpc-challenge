@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print the impact baseline of ``research/impact/README.md`` as Markdown (issue #12007).
+r"""Print the impact baseline of ``research/impact/README.md`` as Markdown (issue #12007).
 
 Read-only and aggregate-only. It reads three things and writes to stdout:
 
@@ -8,14 +8,14 @@ Read-only and aggregate-only. It reads three things and writes to stdout:
 * the paths ``codes/`` gained and lost along main's first-parent chain, from a
   repository with full history. A clone without file contents is enough::
 
-      git clone --bare --filter=blob:none --single-branch --branch main \\
+      git clone --bare --filter=blob:none --single-branch --branch main \
           https://github.com/unitaryfoundation/qldpc-challenge <history>
 
 * the board as committed: ``codes/`` and ``certs/`` of this checkout.
 
 Usage::
 
-    uv run --frozen python research/impact/baseline.py --history <history> \\
+    uv run --frozen python research/impact/baseline.py --history <history> \
         > research/impact/baseline-<date>.md
 
 Account names are used in memory, to tell accounts apart, and never printed.
@@ -55,7 +55,7 @@ PULL_FIELDS = (
 
 def run(*cmd):
     """Return the stdout of a command, or stop with its error."""
-    done = subprocess.run(cmd, capture_output=True, text=True)
+    done = subprocess.run(cmd, capture_output=True, text=True, check=False)
     if done.returncode:
         sys.exit(f"{' '.join(cmd[:4])} ... failed: {done.stderr.strip()}")
     return done.stdout
@@ -206,7 +206,8 @@ def render(date, rev, since, first, figures, months, entries, exact):
     """Return the baseline as Markdown."""
     merged, events = figures["merged"], figures["events"]
     ext, everyone = merged["external"], sum(merged.values())
-    top = figures["top"]
+    top, active = figures["top"], figures["active"]
+    repeat, single = figures["repeat"], figures["single"]
 
     def row(name, kind):
         c = events[kind]
@@ -226,7 +227,7 @@ def render(date, rev, since, first, figures, months, entries, exact):
         "",
         "| Metric | Value |",
         "|---|---|",
-        "| 1. Independent external research teams, last 12 months (north star) | not measured: no evidence register yet |",
+        "| 1. Independent external research teams, last 12 months (north star) | not measured: no evidence register |",
         "| 2. Repeat adopters | not measured: same reason |",
         "| 3. Research outputs that use the project | not measured: no literature check was made |",
         "| 4. Downstream integrations | not measured: other repositories were not read |",
@@ -237,9 +238,9 @@ def render(date, rev, since, first, figures, months, entries, exact):
         "",
         "| Metric | Value |",
         "|---|---|",
-        f"| 5. External contributors with a merged pull request | {figures['active']:,} |",
-        f"| Of these, active in two or more calendar months | {figures['repeat']:,} ({percent(figures['repeat'], figures['active'])}) |",
-        f"| Of these, with exactly one merged pull request | {figures['single']:,} ({percent(figures['single'], figures['active'])}) |",
+        f"| 5. External contributors with a merged pull request | {active:,} |",
+        f"| Of these, active in two or more calendar months | {repeat:,} ({percent(repeat, active)}) |",
+        f"| Of these, with exactly one merged pull request | {single:,} ({percent(single, active)}) |",
         f"| 7. External share of merged pull requests | {ext:,} of {everyone:,} ({percent(ext, everyone)}) |",
         f"| Share of the external ones from the most active account | {percent(sum(top[:1]), ext)} |",
         f"| Share of the external ones from the five most active accounts | {percent(sum(top), ext)} |",
@@ -279,7 +280,7 @@ def render(date, rev, since, first, figures, months, entries, exact):
         "",
         "| Metric | Value |",
         "|---|---|",
-        "| 11. Repository traffic | not recorded here: GitHub shows it only to accounts with push access, for 14 days |",
+        "| 11. Repository traffic | not recorded here: GitHub shows it only with push access, for 14 days |",
         "| 12. Site traffic | not measured here: the site's Plausible account was not read |",
     ]
     return "\n".join(lines)
