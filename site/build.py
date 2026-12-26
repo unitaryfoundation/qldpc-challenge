@@ -230,7 +230,10 @@ def load_entries():
     # One memoized structural pass over the board (qldpc_verify.board_reports),
     # shared with the candidate validator and the tests in the same process.
     # Site render: structural checks only, refutation is a CI/cron job.
-    for e in board_reports(os.path.join(ROOT, "codes")):
+    # jobs=0: one process per CPU for the entries the memo does not answer,
+    # with the serial verdicts. A cold board took 814 s of the deploy's
+    # 20 minutes in one process at 7,857 entries (issue #16877).
+    for e in board_reports(os.path.join(ROOT, "codes"), jobs=0):
         slug = e["slug"]
         if not _SAFE_SLUG.fullmatch(slug):
             raise ValueError(f"unsafe code filename: {slug!r}")

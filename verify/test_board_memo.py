@@ -257,6 +257,40 @@ def test_a_pooled_pass_gives_the_serial_reports_and_fills_the_memo(tmp_path, mon
     shutil.rmtree(memo_b)
 
 
+def test_an_interrupted_pooled_pass_keeps_the_reports_it_finished(tmp_path, memo, monkeypatch):
+    """A site build stopped at its time limit must not make the next one start cold (issue #16877).
+
+    Threads stand in for the worker processes, so that a stubbed entry can
+    raise in one; the loop under test runs in this process either way.
+    """
+    import concurrent.futures
+
+    d = tmp_path / "codes"
+    d.mkdir()
+    for i in range(4):
+        doc = json.loads(open(FIXTURE, encoding="utf-8").read())
+        doc["name"] = f"copy {i}"
+        (d / f"72-6-6-{i}.json").write_text(json.dumps(doc))
+    real, stop, verified = Q._board_entry, True, []
+
+    def entry(path, data):
+        if stop and path.endswith("-3.json"):
+            raise KeyboardInterrupt
+        verified.append(os.path.basename(path))
+        return real(path, data)
+
+    monkeypatch.setattr(Q, "_board_entry", entry)
+    monkeypatch.setattr(concurrent.futures, "ProcessPoolExecutor", concurrent.futures.ThreadPoolExecutor)
+    Q._BOARD_CACHE.clear()
+    with pytest.raises(KeyboardInterrupt):
+        Q.board_reports(str(d), jobs=2)
+    assert len(list(memo.rglob("*.json"))) == 3
+    stop = False
+    verified.clear()
+    assert len(Q.board_reports(str(d), jobs=2)) == 4
+    assert verified == ["72-6-6-3.json"], "the next build verifies only what the last one did not finish"
+
+
 # The key covers the entries verify() reads for an entry (issue #7253), so a
 # memo can be carried from one state of the board to another: runs on main do.
 
