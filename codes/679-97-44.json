@@ -1,24 +1,24 @@
 {
  "schema_version": "0.8",
- "name": "[[679,97,48]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 97",
+ "name": "[[679,97,44]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 97",
  "code_type": "stabilizer",
  "n": 679,
  "k": 97,
  "distance": {
-  "d": 48,
+  "d": 44,
   "P": {
-   "value": 48,
+   "value": 44,
    "confidence": "upper_bound",
    "witness": {
-    "X": [3, 25, 44, 51, 57, 86, 92, 180, 222, 228, 235, 237, 255, 283, 327, 328, 334, 337, 348, 369, 419, 425, 434, 452, 480, 490, 613, 619, 628, 668, 669, 675],
-    "Z": [18, 57, 59, 141, 201, 208, 227, 249, 257, 263, 292, 327, 328, 334, 339, 342, 431, 490, 492, 525, 548, 628]
+    "X": [23, 39, 60, 124, 163, 173, 196, 220, 235, 255, 282, 289, 294, 344, 357, 363, 415, 449, 524, 580, 585, 619, 625, 648, 668],
+    "Z": [25, 32, 84, 93, 123, 142, 179, 264, 289, 292, 294, 327, 410, 424, 504, 507, 539, 555, 566, 579, 580, 619, 625, 642]
    },
    "witness_provenance": {
     "found_by": [
      "@ishaybee"
     ],
     "date": "2026-12-26",
-    "found_at_samples": 803316,
+    "found_at_samples": 40711206,
     "tool": "2n symplectic Pauli-weight ISD"
    }
   }
