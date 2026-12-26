@@ -140,19 +140,6 @@ CLAUDE_MARK = (
 )
 
 
-def prune_sprite(page):
-    """Drop the sprite's <symbol>s that the page never references.
-
-    Every page inlines MARK_SPRITE; a detail page uses at most one or two
-    marks, and the unused ones cost ~2 KB on each of thousands of pages.
-    """
-
-    def keep(m):
-        return m.group(0) if f'href="#{m.group(1)}"' in page else ""
-
-    return re.sub(r'<symbol id="([\w-]+)".*?</symbol>', keep, page, count=0, flags=re.S)
-
-
 def _svg_inner(svg):
     return svg[svg.index(">") + 1 : svg.rindex("</svg>")]
 
@@ -226,6 +213,37 @@ LI_ICON = (
     "1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C"
     '23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>'
 )
+
+
+def _symbol(name, svg):
+    box = re.search(r'viewBox="[^"]+"', svg).group(0)
+    return f'<symbol id="{name}" {box}>{_svg_inner(svg)}</symbol>'
+
+
+# The icons of the code pages, served once as docs/icons.svg. Inlined, they were
+# about 2.3 KB on each of thousands of pages (issue #16877). An external symbol
+# takes the page's text color through currentColor, as an inline one does.
+ICONS_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg">'
+    + _symbol("link", LINK_ICON)
+    + _symbol("x", X_ICON)
+    + _symbol("bluesky", BSKY_ICON)
+    + _symbol("linkedin", LI_ICON)
+    + _symbol("claude", CLAUDE_MARK)
+    + "</svg>"
+)
+
+
+def share_icon(name, size):
+    """Return one of the share icons as a code page shows it, drawn from docs/icons.svg."""
+    return f'<svg width={size} height={size} fill=currentColor aria-hidden=true><use href="../icons.svg#{name}"/></svg>'
+
+
+CLAUDE_ICON = (
+    "<svg class=modelicon width=15 height=15 role=img aria-label=Claude>"
+    '<title>Claude</title><use href="../icons.svg#claude"/></svg>'
+)
+
 
 # Rows of the (n, k, LER) frontier a phone shows before its Show-all button
 # (issue #3931). Wider screens show the list in a box of LER_BOX_HEIGHT that
@@ -938,6 +956,7 @@ header.hero{{padding:34px 0 30px}}
 .census div:nth-child(3n){{border-right:0}}
 .census div:nth-last-child(-n+2){{border-bottom:0}}.census b{{font-size:19px}}
 .stat-card{{padding:14px 16px}}.stat-card .v{{font-size:27px}}}}
+.kv.mut{{color:var(--mut)}}
 .claimed{{color:var(--mut);font-size:12px;font-style:italic}}
 .b{{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;
 border-radius:5px;font-family:ui-monospace,monospace;white-space:nowrap}}
@@ -1725,6 +1744,13 @@ function layoutGeometry(doc){
 if(typeof module!=="undefined"&&module.exports)
   module.exports={layoutGeometry:layoutGeometry,rowsText:rowsText};
 if(typeof document==="undefined")return;
+
+// the hover texts every code page repeats: served once here, named in the page
+var TIPS=__TIPS__;
+document.querySelectorAll("[data-t]").forEach(function(el){
+  var tip=TIPS[el.dataset.t];
+  if(tip)el.title=tip;
+});
 
 document.querySelectorAll("[data-copy]").forEach(function(b){
   b.addEventListener("click",function(){

@@ -1843,7 +1843,7 @@ def test_a_job_log_is_read_with_and_without_the_escape_flag(monkeypatch):
 
 
 def _scripted_sweeps(sequence):
-    """Return a stand-in for _sweep that yields the given (exit code, merges) in order."""
+    """Return a stand-in for _sweep that yields the given Sweeps in order."""
     calls = []
 
     def sweep(_args):
@@ -1853,8 +1853,21 @@ def _scripted_sweeps(sequence):
     return sweep, calls
 
 
+def _sweep_result(exit_code=0, merged=0, api_failed=0):
+    return merge_eligible_prs.Sweep(exit_code=exit_code, merged=merged, api_failed=api_failed)
+
+
+def _run_watch(monkeypatch, sequence, *args):
+    sweep, calls = _scripted_sweeps(sequence)
+    sleeps = []
+    monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
+    monkeypatch.setattr(merge_eligible_prs.time, "sleep", sleeps.append)
+    code = merge_eligible_prs.main(["--merge", "--watch", *args])
+    return code, calls, sleeps
+
+
 def test_a_run_without_watch_sweeps_once(monkeypatch):
-    sweep, calls = _scripted_sweeps([(0, 0)])
+    sweep, calls = _scripted_sweeps([_sweep_result()])
     monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
 
     assert merge_eligible_prs.main(["--merge"]) == 0
@@ -1862,48 +1875,66 @@ def test_a_run_without_watch_sweeps_once(monkeypatch):
 
 
 def test_watch_stops_after_the_stall_limit_of_empty_passes(monkeypatch):
-    sweep, calls = _scripted_sweeps([(0, 0)])
-    monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
-    monkeypatch.setattr(merge_eligible_prs.time, "sleep", lambda _seconds: None)
+    code, calls, _sleeps = _run_watch(monkeypatch, [_sweep_result()], "--stall-limit", "3")
 
-    assert merge_eligible_prs.main(["--merge", "--watch", "--stall-limit", "3"]) == 0
+    assert code == 0
     assert len(calls) == 3
 
 
 def test_watch_resets_the_stall_counter_after_a_pass_that_merges(monkeypatch):
-    sweep, calls = _scripted_sweeps([(0, 0), (0, 2), (0, 0), (0, 0), (0, 0)])
-    monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
-    monkeypatch.setattr(merge_eligible_prs.time, "sleep", lambda _seconds: None)
+    sequence = [_sweep_result(), _sweep_result(merged=2), _sweep_result(), _sweep_result(), _sweep_result()]
+    code, calls, _sleeps = _run_watch(monkeypatch, sequence, "--stall-limit", "3")
 
-    assert merge_eligible_prs.main(["--merge", "--watch", "--stall-limit", "3"]) == 0
+    assert code == 0
     assert len(calls) == 5
 
 
 def test_watch_waits_between_empty_passes_but_not_after_the_last(monkeypatch):
-    sweep, _calls = _scripted_sweeps([(0, 0)])
-    sleeps = []
-    monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
-    monkeypatch.setattr(merge_eligible_prs.time, "sleep", sleeps.append)
+    _code, _calls, sleeps = _run_watch(monkeypatch, [_sweep_result()], "--stall-limit", "3", "--idle-sleep", "90")
 
-    assert merge_eligible_prs.main(["--merge", "--watch", "--stall-limit", "3", "--idle-sleep", "90"]) == 0
     assert sleeps == [90, 90]
 
 
 def test_watch_honours_the_pass_cap(monkeypatch):
-    sweep, calls = _scripted_sweeps([(0, 1)])
-    monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
-    monkeypatch.setattr(merge_eligible_prs.time, "sleep", lambda _seconds: None)
+    code, calls, _sleeps = _run_watch(monkeypatch, [_sweep_result(merged=1)], "--stall-limit", "0", "--max-passes", "4")
 
-    assert merge_eligible_prs.main(["--merge", "--watch", "--stall-limit", "0", "--max-passes", "4"]) == 0
+    assert code == 0
     assert len(calls) == 4
 
 
 def test_watch_surfaces_a_failing_sweep_in_the_exit_code(monkeypatch):
-    sweep, calls = _scripted_sweeps([(2, 0)])
-    monkeypatch.setattr(merge_eligible_prs, "_sweep", sweep)
-    monkeypatch.setattr(merge_eligible_prs.time, "sleep", lambda _seconds: None)
+    code, calls, _sleeps = _run_watch(monkeypatch, [_sweep_result(exit_code=2)], "--stall-limit", "2")
 
-    assert merge_eligible_prs.main(["--merge", "--watch", "--stall-limit", "2"]) == 2
+    assert code == 2
+    assert len(calls) == 2
+
+
+def test_watch_does_not_count_a_failed_read_as_an_empty_pass(monkeypatch):
+    # Two sweeps that could not read, then one that merges: a read failure is
+    # not evidence of an empty queue, so it must not trip the stall limit.
+    sequence = [_sweep_result(api_failed=3), _sweep_result(api_failed=3), _sweep_result(merged=2)]
+    code, calls, sleeps = _run_watch(monkeypatch, sequence, "--stall-limit", "2", "--max-passes", "3")
+
+    assert code == 0
+    assert len(calls) == 3
+    assert 300 in sleeps  # backed off on the failed reads (default --error-sleep)
+
+
+def test_watch_stops_after_the_error_limit_and_exits_nonzero(monkeypatch):
+    code, calls, sleeps = _run_watch(
+        monkeypatch, [_sweep_result(api_failed=5)], "--stall-limit", "2", "--error-limit", "3"
+    )
+
+    assert code == 1
+    assert len(calls) == 3
+    assert sleeps == [300, 300]  # backed off before each retry, then gave up
+
+
+def test_watch_counts_a_clean_empty_pass_after_a_failed_one(monkeypatch):
+    sequence = [_sweep_result(api_failed=2), _sweep_result()]
+    code, calls, _sleeps = _run_watch(monkeypatch, sequence, "--stall-limit", "1", "--max-passes", "2")
+
+    assert code == 0
     assert len(calls) == 2
 
 
@@ -1917,3 +1948,12 @@ def test_watch_does_not_combine_with_the_listing_modes(capsys):
     with pytest.raises(SystemExit):
         merge_eligible_prs.main(["--list-dominated", "--watch"])
     assert "does not combine" in capsys.readouterr().err
+
+
+def test_watch_rejects_a_negative_backoff(capsys):
+    with pytest.raises(SystemExit):
+        merge_eligible_prs.main(["--merge", "--watch", "--error-sleep", "-1"])
+    assert "--error-sleep must be >= 0" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        merge_eligible_prs.main(["--merge", "--watch", "--error-limit", "-1"])
+    assert "--error-limit must be >= 0" in capsys.readouterr().err

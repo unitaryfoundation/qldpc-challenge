@@ -205,6 +205,10 @@ entry. What changes, and what does not:
   detects (Pauli labels preserved) and also runs the search in random
   single-qubit Pauli frames, so a `Y`-heavy logical that the symplectic form
   counts as two bits per qubit is seen at its true Pauli weight.
+  Beside it, the operators made only of `X`, only of `Y` or only of `Z` are
+  searched by themselves: all of them when their kernel has dimension 24 or
+  less, otherwise a sample. The result names which letters were enumerated.
+  Finding nothing there says nothing about mixed Paulis.
 - A code whose every generator is pure `X` or pure `Z` is a CSS code, and a
   submission that types one `stabilizer` is rejected.
 - So is a code that becomes one under single-qubit Cliffords: a CSS code
@@ -534,7 +538,8 @@ An entry may carry verified transversal-gate claims in a top-level
 the legacy in-circuit `circuit.logicals` / `circuit.gates` fields. Both carry
 an explicit symplectic logical basis (k X-type and k Z-type representatives
 with identity pairing) and a list of gates (`H`, `S`, block-to-block `CX`,
-qubit `permutation`, or a `match` W <= 2 diagonal layer, each with its claimed
+qubit `permutation`, or a `match` W <= 2 diagonal layer with an optional
+`pauli_correction`, each with its claimed
 action on the logical basis). `verify/transversal_gates.py` checks stabilizer
 preservation and the exact logical action modulo stabilizers over GF(2), and
 requires every X-check to have weight 0 mod 4 for `S`. The claims are CSS-only

@@ -1,0 +1,185 @@
+{
+ "schema_version": "0.4",
+ "name": "[[32,16,2]] weight-5 non-CSS stabilizer (cz_relabel) from 32-16-2-b",
+ "code_type": "stabilizer",
+ "family": "other",
+ "n": 32,
+ "k": 16,
+ "checks": {
+  "S": [
+   {
+    "X": [
+     0,
+     9,
+     17,
+     27
+    ],
+    "Z": [
+     1
+    ]
+   },
+   {
+    "X": [
+     1,
+     10,
+     18,
+     28
+    ],
+    "Z": [
+     0
+    ]
+   },
+   {
+    "X": [
+     2,
+     11,
+     19,
+     29
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     3,
+     12,
+     20,
+     30
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     4,
+     13,
+     21,
+     31
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     5,
+     14,
+     22,
+     24
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     6,
+     15,
+     23,
+     25
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     7,
+     8,
+     16,
+     26
+    ],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [
+     7,
+     13,
+     16,
+     31
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     0,
+     14,
+     17,
+     24
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     1,
+     15,
+     18,
+     25
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     2,
+     8,
+     19,
+     26
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     3,
+     9,
+     20,
+     27
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     4,
+     10,
+     21,
+     28
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     5,
+     11,
+     22,
+     29
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     6,
+     12,
+     23,
+     30
+    ]
+   }
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "P": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [],
+    "Z": [
+     7,
+     8
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@sjbevins"
+  ],
+  "model": "Gemini 4 Helium",
+  "harness": "Antigravity",
+  "clifford_relabel_of": "32-16-2-b",
+  "clifford_block_size": 2,
+  "novelty": "known_parameters",
+  "construction": "Depth-1 pair-Clifford twist of codes/32-16-2-b.json applying 1 two-qubit CZ gate: CZ(0,1). CZ(0,1) maps X_0 -> X_0 Z_1, X_1 -> X_1 Z_0 and leaves Z checks fixed, yielding a non-CSS stabilizer code with 2 mixed X/Z checks."
+ }
+}

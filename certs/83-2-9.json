@@ -1,0 +1,33 @@
+{
+  "d": 9,
+  "d_exact": true,
+  "name": "[[83,2,9]] MidN transvection of 82-2-9",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 9,
+      "secs": 0.4,
+      "status": "UNSAT",
+      "upper_bound": 9,
+      "value": 9,
+      "witness": [
+        11,
+        20,
+        29,
+        38,
+        47,
+        48,
+        49,
+        50,
+        51
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "ac3e8c6a3c4aea772258fbc031b730c90a479e907035cab8eabf66cc69ef6647",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

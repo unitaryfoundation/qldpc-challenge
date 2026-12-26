@@ -41,6 +41,10 @@ folded code, then lifted and re-validated on the full matrices. This is the
 shape RIS cannot sample -- every 14th qubit of each block -- and it is how
 54 board entries came to be over-stated. See orbit_fold_min_logical.
 
+Pure-type pass (stabilizer codes, beside the orbit fold): the logicals made
+only of X, only of Y or only of Z are searched by their own n-bit support,
+completely when the sector is small. See pure_type_min_logical.
+
 Usage: python verify/heuristic_distance.py codes/foo.json [--trials N] [--seed S]
        [--fold-trials F]; exit code 2 on a refuted claim (so it can gate if desired).
 """
@@ -848,6 +852,150 @@ def orbit_fold_min_pauli_logical(A, B, trials, seed, max_seconds=None, frames=12
     return out
 
 
+# ---------------------------------------------------------------------------
+# Pure-type pass: logicals made of one Pauli letter (stabilizer codes only).
+#
+# RIS-fast searches the doubled code by Hamming weight over (x | z), where a
+# pure-Y operator of weight w counts 2w, and the random frames expose one only
+# when the frame happens to turn most of its Ys into Xs or Zs. PR #17387
+# claimed d = 26 at n = 204 with a pure-Y logical of weight 20; the gate
+# passed it, and 60 other seeds missed it too.
+#
+# An operator of one letter is a single n-bit support v, its Pauli weight is
+# |v|, and it commutes with S = (A | B) iff B v = 0 (X), (A + B) v = 0 (Y) or
+# A v = 0 (Z). That kernel is often small. Up to PURE_DIM_MAX dimensions every
+# element is visited, so the lightest logical of that letter is found with no
+# seed, no trial budget and no accelerator. Above it the sector is sampled by
+# the same RIS loop as a folded code, which can miss, and
+# pure_type_coverage names it as not enumerated.
+#
+# What a clean pass means: no logical of an enumerated letter is lighter than
+# the claim. It says nothing about mixed Paulis, so it is never evidence that
+# the claimed distance is right.
+# ---------------------------------------------------------------------------
+
+PURE_TYPES = {"X": (1, 0), "Y": (1, 1), "Z": (0, 1)}  # letter -> its (x, z) bits
+# Largest kernel dimension enumerated. 2^24 elements take about 0.2 to 1 s of
+# one core per letter in numpy (n up to 1,000), and each further dimension
+# doubles that.
+PURE_DIM_MAX = 24
+PURE_BLOCK_DIM = 12  # elements handled per numpy step: 2^12, small enough for cache
+# RIS trials in a sector too large to enumerate, with and without the
+# accelerator (a python trial can cost a hundred times more).
+PURE_RIS_TRIALS = 1000
+PURE_RIS_TRIALS_PYTHON = 200
+
+
+def _pure_constraint(A, B, letter):
+    """Return M with M v = 0 iff the ``letter``-type operator on v commutes with (A | B)."""
+    x, z = PURE_TYPES[letter]
+    return ((x * B + z * A) % 2).astype(np.int8)
+
+
+def _pack_words(M):
+    """Pack the 0/1 rows of M into uint64 words."""
+    words = np.zeros((M.shape[0], (M.shape[1] + 63) // 64 * 8), dtype=np.uint8)
+    packed = np.packbits(M.astype(np.uint8), axis=1, bitorder="little")
+    words[:, : packed.shape[1]] = packed
+    return words.view(np.uint64)
+
+
+def _lightest_in_span(K, classes):
+    """Visit all 2^dim combinations of the rows of K; return the lightest with a nonzero class.
+
+    ``classes`` has one row of bits per row of K and combines with it. Returns
+    (weight, vector), or (None, None) when every class is zero. The first
+    PURE_BLOCK_DIM rows span a table that is XORed with each combination of
+    the rest, taken in Gray-code order.
+    """
+    n = K.shape[1]
+    nw = (n + 63) // 64
+    rows = np.concatenate([_pack_words(K), _pack_words(classes)], axis=1)
+    table = np.zeros((1, rows.shape[1]), dtype=np.uint64)
+    for r in rows[:PURE_BLOCK_DIM]:
+        table = np.concatenate([table, table ^ r])
+    rest = rows[PURE_BLOCK_DIM:]
+    offset = np.zeros(rows.shape[1], dtype=np.uint64)
+    best, wit = n + 1, None
+    for step in range(1 << len(rest)):
+        if step:
+            offset = offset ^ rest[(step & -step).bit_length() - 1]
+        block = table ^ offset
+        w = np.bitwise_count(block[:, :nw]).sum(axis=1, dtype=np.int64)
+        w[~block[:, nw:].any(axis=1)] = n + 1  # a stabilizer, or the identity
+        i = int(w.argmin())
+        if w[i] < best:
+            best, wit = int(w[i]), block[i, :nw].copy()
+    if wit is None:
+        return None, None
+    return best, np.unpackbits(wit.view(np.uint8), bitorder="little")[:n].astype(np.int8)
+
+
+def pure_type_min_logical(A, B, seed=0, max_seconds=None):
+    """Search for the lightest logical made of one Pauli letter; return (weight, witness).
+
+    Each letter's kernel is enumerated when its dimension is at most
+    PURE_DIM_MAX and sampled otherwise (``seed`` and ``max_seconds`` matter
+    only there). The witness is a 2n Pauli vector that valid_pauli_logical
+    confirmed; (None, None) when nothing was found.
+    """
+    n = A.shape[1]
+    N = gf2.kernel_basis(doubled_matrices(A, B)[1])  # the normalizer, stabilizers included
+    best, wit = n + 1, None
+    rng = np.random.default_rng(seed)
+    deadline = (time.monotonic() + max_seconds) if max_seconds else None
+    for letter, (x, z) in PURE_TYPES.items():
+        M = _pure_constraint(A, B, letter)
+        K = gf2.kernel_basis(M)
+        if K.shape[0] == 0:
+            continue
+        # An element is a logical iff it anticommutes with something in the
+        # normalizer. ``pairing`` holds the elements of N as functionals on v;
+        # the pivots pick an independent set that decides it.
+        pairing = (x * N[:, n:] + z * N[:, :n]) % 2
+        classes = np.fmod(K.astype(np.float32) @ _parity_operand(pairing), 2.0).astype(np.int8)
+        pivots = gf2.rref(classes)[1]
+        if not pivots:
+            continue  # every commuting operator of this letter is a stabilizer
+        if K.shape[0] <= PURE_DIM_MAX:
+            w, v = _lightest_in_span(K, classes[:, pivots])
+        else:
+            trials = PURE_RIS_TRIALS_PYTHON if _fast is None else PURE_RIS_TRIALS
+            ones = np.ones(n, dtype=np.int64)
+            w, v = _fold_search(M, pairing[pivots].astype(np.int8), ones, trials, rng, n + 1, deadline=deadline)
+        if w is None or w >= best:
+            continue
+        p = np.concatenate([x * v, z * v]).astype(np.int8)
+        if int(pauli_weight_rows(p[None, :], n)[0]) == w and valid_pauli_logical(p, A, B):
+            best, wit = w, p
+    return (best, wit) if wit is not None else (None, None)
+
+
+def pure_type_coverage(doc):
+    """Say which letters pure_type_min_logical enumerates for ``doc`` and which it only samples.
+
+    Returns {"dims", "enumerated", "sampled", "note"}, or None for a CSS code,
+    which has no such pass. ``note`` is the sentence the gate prints.
+    """
+    if not _is_stabilizer(doc):
+        return None
+    A, B = stabilizer_matrices(doc)
+    dims = {p: int(doc["n"] - gf2.rank(_pure_constraint(A, B, p))) for p in PURE_TYPES}
+    full = [p for p in dims if dims[p] <= PURE_DIM_MAX]
+    part = [p for p in dims if dims[p] > PURE_DIM_MAX]
+    note = []
+    if full:
+        note.append(f"pure-{'/'.join(full)} operators enumerated")
+    if part:
+        note.append(f"pure-{'/'.join(part)} sampled only (kernel dimension over {PURE_DIM_MAX})")
+    return {
+        "dims": dims,
+        "enumerated": full,
+        "sampled": part,
+        "note": ", ".join(note) + "; mixed Paulis are not covered by this, so it is not a lower bound on d",
+    }
+
+
 def _sat_available():
     try:
         import pycryptosat  # noqa: F401
@@ -983,7 +1131,9 @@ def orbit_fold_refute(doc, seed=0, trials=300, max_seconds=60.0):
     witness, searched). ``searched`` is the number of orbit partitions (plus
     frames, for a stabilizer code) actually searched; 0 means the code showed
     no usable symmetry and nothing ran, so the caller leaves the mechanism out
-    of its method list rather than recording a meaningless null result.
+    of its method list rather than recording a meaningless null result. A
+    stabilizer code also gets the pure-type pass here, so every caller of the
+    fold has it; pure_type_coverage says what that pass covers.
     """
     n = doc["n"]
     claimed = int(doc["distance"]["d"])
@@ -991,9 +1141,10 @@ def orbit_fold_refute(doc, seed=0, trials=300, max_seconds=60.0):
         A, B = stabilizer_matrices(doc)
         res = orbit_fold_min_pauli_logical(A, B, trials, seed, max_seconds=max_seconds)
         searched = res["partitions"] + res["frames"]
-        if res["P"] is None:
+        found = [p for p in (res["P"], pure_type_min_logical(A, B, seed, max_seconds)) if p and p[0] is not None]
+        if not found:
             return False, None, None, searched
-        w, v = res["P"]
+        w, v = min(found, key=lambda t: t[0])
         return (w < claimed), w, (pauli_witness(v, n) if w < claimed else None), searched
     HX = _matrix(doc["checks"]["X"], n)
     HZ = _matrix(doc["checks"]["Z"], n)
@@ -1240,7 +1391,8 @@ def _merge_fold(sides, res, n):
 def _estimate_stabilizer(doc, trials, seed, fast_trials, max_seconds, fold_trials=0, capture=None):
     """Run estimate() for a stabilizer code: one Pauli-weight side, P. The
     orbit-fold + random-frame pass (orbit_fold_min_pauli_logical) runs first
-    when ``fold_trials`` > 0, under its own cap, as in the CSS path.
+    when ``fold_trials`` > 0, under its own cap, as in the CSS path, and the
+    pure-type pass (pure_type_min_logical) runs with it.
     """
     n = doc["n"]
     A, B = stabilizer_matrices(doc)
@@ -1252,6 +1404,11 @@ def _estimate_stabilizer(doc, trials, seed, fast_trials, max_seconds, fold_trial
         _merge_fold(sides, fold, n)
         if capture is not None and fold.get("P") is not None:
             capture.add_vector("P", fold["P"][1], fold["P"][0])
+        # Not captured: with no seed behind it, the same find every week would
+        # read as recaptures in the census (recapture.py).
+        w, v = pure_type_min_logical(A, B, seed + 5, _fold_seconds(max_seconds))
+        if w is not None:
+            _merge_fold(sides, {"P": (w, v)}, n)
     wP, witP = ris_min_pauli_logical(
         A, B, trials, seed, max_seconds=max_seconds, capture=capture.side("P") if capture is not None else None
     )
@@ -1312,6 +1469,7 @@ def _estimate_stabilizer(doc, trials, seed, fast_trials, max_seconds, fold_trial
         "seed": seed,
         "method": method,
         "fold_partitions": (fold["partitions"] + fold["frames"]) if fold else 0,
+        "pure_type": pure_type_coverage(doc) if fold else None,
     }
     if capture is not None:
         capture.result = res
