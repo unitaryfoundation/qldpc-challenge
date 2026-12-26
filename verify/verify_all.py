@@ -38,8 +38,9 @@ can only go stale through the verifier stack (a stim bump in uv.lock, a
 ler_tools edit), and check_submission_scope.py keeps such a change out of a
 PR that also carries code data. And the claims are re-derived weekly
 whatever changed, by two runs. verify.yml's scheduled run re-measures every
-claim here and fails its check when one does not replicate; it counts only
-when it finishes, and on 2026-11-09 it was cancelled at the job's cap.
+claim in its ler-sweep job and fails when one does not replicate; it counts
+only when it finishes, and from 2026-11-09 to 2026-12-21, when the claims were
+measured in this file one after another, it never did.
 ler-weekly.yml replicates every point of a claim with a longer budget and
 three seeds, stalest entries first inside a five-hour budget, which on
 2026-11-09 was the whole board in about two hours; it commits receipts and
@@ -67,6 +68,13 @@ flag gives up, and it leans on the weekly runs finishing. The full re-measure
 of every claim stays one manual dispatch of verify.yml away, for a change
 that warrants it (a stim bump). A diff that cannot be computed still
 re-measures everything: the sample never narrows a fallback.
+
+--ler-elsewhere measures no claim here, for the runs that must measure every
+one of them: 138 claims at about 200 s each did not fit beside this sweep on
+2026-12-14, nor would they fit any one job for long. verify.yml's ler-sweep
+job measures them in the same run, in shards (ler_sweep.py), and its summary
+fails the run unless each claim on the board was measured once. The flag is
+only sound beside that job, so no other run may pass it.
 
 The circuit tier is cheap per entry and not cheap in total. On the hosted
 runner on 2026-11-10 it took 44.5 minutes of a 48-minute run, 718 entries at
@@ -622,6 +630,12 @@ def main(argv=None):
         "claims",
     )
     ap.add_argument(
+        "--ler-elsewhere",
+        action="store_true",
+        help="measure no circuit.ler claim, because the ler-sweep job of the "
+        "same run measures every one of them (ler_sweep.py)",
+    )
+    ap.add_argument(
         "--circuit-base",
         default=None,
         metavar="REF",
@@ -698,6 +712,8 @@ def main(argv=None):
         # needs it: leaving the flag out is how a run says "only what
         # --ler-base selects".
         ap.error("--ler-sample must be a positive count")
+    if args.ler_elsewhere and (args.ler_base or args.ler_sample is not None):
+        ap.error("--ler-elsewhere measures no claim here; it does not go with --ler-base or --ler-sample")
     code_root = os.path.abspath(args.root)
     ler_slugs = ler_slugs_to_measure(args.ler_base, code_root) if args.ler_base else None
     circuit_slugs = None
@@ -751,6 +767,10 @@ def main(argv=None):
     # given and its diff failed. Only the first is the sample's to narrow: a
     # diff that cannot be computed re-measures everything, as it always did.
     ler_skip_note = ", ler unchanged since base (re-measured on main)"
+    if args.ler_elsewhere:
+        ler_slugs = set()
+        ler_skip_note = ", ler not measured here (the ler-sweep job of this run measures it)"
+        print("ler tier: no claim is measured here; the ler-sweep job of this run measures every one", flush=True)
     if args.ler_sample is not None and not (args.ler_base and ler_slugs is None):
         # An entry that parses to something other than an object, or whose
         # circuit block is not one, carries no claim to draw. The loop below

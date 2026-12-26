@@ -45,7 +45,9 @@ on:
     branches: [main]
   # The board-wide LER replica (issue #2614): a push to main now re-measures
   # only what changed since main was last covered, so the full re-measure moves
-  # to a weekly run, after refute-weekly.yml's Monday 06:00 sweep.
+  # to a weekly run, after refute-weekly.yml's Monday 06:00 sweep. It has the
+  # `ler-sweep` job to itself, in shards, and `weekly-report` keeps an issue
+  # open while the weekly run does not succeed.
   schedule:
     - cron: "0 8 * * 1"
   workflow_dispatch: {}
@@ -685,9 +687,11 @@ jobs:
         # shards, with the same LER sample (issue #5578, change E).
         #
         # The measured-rate tier is scoped by kind. The scheduled run and a
-        # manual dispatch pass no LER flag and re-measure every claim. That
-        # is the weekly re-derivation every skip in this file leans on, and
-        # a dispatch on a branch is how a maintainer asks for it before
+        # manual dispatch re-measure every claim, and the `ler-sweep` job
+        # below does it: --ler-elsewhere leaves the tier out here, and that
+        # job's `if:` holds for exactly the runs this script passes it on.
+        # That is the weekly re-derivation every skip in this file leans on,
+        # and a dispatch on a branch is how a maintainer asks for it before
         # merging a change that warrants it (a stim bump). A push that
         # changed the LER stack re-measures LER_SAMPLE claims and whatever
         # its own diff touched. It used to re-measure every claim, 26
@@ -696,8 +700,8 @@ jobs:
         # at this job's cap with no failure in any of them (issue #5578).
         # verify_all.py's docstring says what a sample shows and what it
         # leaves to the weekly runs. A push draws its sample with its run
-        # id. A push for which `detect` found no covered commit passes no LER
-        # flag and re-measures everything; one whose covered commit cannot be
+        # id. A push for which `detect` found no covered commit re-measures
+        # everything in `ler-sweep` too; one whose covered commit cannot be
         # diffed passes the flags, and verify_all re-measures everything on
         # its own rule. A push that is superseded while queued never runs, and
         # the run that replaces it covers its change.
@@ -719,13 +723,13 @@ jobs:
           record="--circuit-record ../circuit-record/record.json"
           case "$EVENT_NAME" in
             push)
-              scope="$record"
+              scope="--ler-elsewhere $record"
               if [ -n "$COVERED" ]; then
                 scope="--ler-base $COVERED --ler-sample $LER_SAMPLE --ler-seed $RUN_ID $record"
               fi ;;
             *)
               rm -rf "$QLDPC_BOARD_CACHE"
-              scope="$record" ;;
+              scope="--ler-elsewhere $record" ;;
           esac
           uv run --frozen --extra research python verify/verify_all.py $scope --jobs 0 --circuit-jobs 0
       # always(): a sweep that fails on one entry still earned its other
@@ -1173,3 +1177,114 @@ jobs:
             echo "the validator closure is unchanged; no compatibility sweep to run"; exit 0
           fi
           [ "$RESULT" = success ]
+
+  # Every circuit.ler claim on the board, measured again: on the weekly run, on
+  # a manual dispatch, and on a push for which `detect` found no covered commit.
+  # These are the runs on which `verify` passes --ler-elsewhere, and the two
+  # conditions have to agree (verify/test_ler_sweep.py checks that they do), but
+  # for a push whose `detect` failed. That run has failed already, so it does not
+  # hold the push queue for hours to measure every claim.
+  # The claims used to be measured in `verify`, one after another, at about 200 s
+  # each: 138 of them on 14 December 2026, 7.7 hours in a job capped at 130
+  # minutes. Five weekly runs from 9 November on were cut off in that tier.
+  #
+  # Shard I of verify/ler_sweep.py takes claims I, I+K, ... of the board. A
+  # claim takes 200 to 280 s on average and the slowest seen took 471 s. So with
+  # the 155 claims of 25 December a shard needs 45 to 60 minutes, and the
+  # twelve, four at a time, two to three hours. A shard opens no claim after 300
+  # minutes, which is room for 750 to 1,000 claims, and then fails and names what
+  # it did not reach. When the summary warns that a shard is running out of
+  # room, add one (the matrix list and SHARDS must agree).
+  # `!cancelled()` as in `verify`: the weekly run and a dispatch measure the
+  # claims even if `detect` failed.
+  ler-sweep:
+    needs: detect
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (!cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.detect.result == 'success' && needs.detect.outputs.covered == '')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4           # Monday morning's other sweeps and the pull requests need runners too
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      SHARDS: "12"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
+      - name: build optional refutation accelerator
+        continue-on-error: true
+        run: make fast
+      - name: re-measure this shard's circuit.ler claims
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: uv run --frozen --extra research python verify/ler_sweep.py --shard "$SHARD/$SHARDS" --max-minutes 300 --report "ler-shard-$SHARD.json"
+      - name: upload the shard report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ler-shard-${{ matrix.shard }}
+          path: ler-shard-${{ matrix.shard }}.json
+          if-no-files-found: warn
+          overwrite: true       # a re-run of this shard replaces its report
+
+  # Fails unless every claim on the board was measured exactly once and
+  # replicated. It compares the shard reports with its own list of the claims.
+  ler-summary:
+    needs: [detect, ler-sweep]
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.detect.result == 'success' && needs.detect.outputs.covered == '')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SHARDS: "12"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: ler-shard-*
+          merge-multiple: true
+          path: reports
+      - name: every claim measured once and replicated
+        run: uv run --frozen --extra research python verify/ler_sweep.py --summarize 'reports/ler-shard-*.json' --expect "$SHARDS"
+      - name: every shard completed clean
+        if: always()
+        env:
+          RESULT: ${{ needs.ler-sweep.result }}
+        run: |
+          echo "ler-sweep shards: $RESULT"
+          [ "$RESULT" = success ]
+
+  # Tells people when the weekly run did not succeed (verify/ci_weekly_report.sh).
+  # Every job of the weekly run is named here directly or through its summary.
+  # The only job of this workflow that can write anything, and it runs on the
+  # schedule alone, from main.
+  weekly-report:
+    needs: [detect, ris-compile, verify, self-tests-summary, ler-summary]
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && github.event_name == 'schedule')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read           # the last weekly run that succeeded
+      issues: write           # the tracking issue
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: verify/ci_weekly_report.sh
+          sparse-checkout-cone-mode: false
+      - name: keep the tracking issue current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: bash verify/ci_weekly_report.sh
