@@ -255,7 +255,7 @@ def _batch_claim(HX, HZ, coords, draft):
     }
 
 
-def _batch_prescreen(row, claim, args, board):
+def _batch_prescreen(row, claim, args, board, live=None):
     """Settle a candidate on its declared parameters when the gate could only agree.
 
     Returns True when the row got its status here. A declared distance below
@@ -265,7 +265,8 @@ def _batch_prescreen(row, claim, args, board):
     gated code, because n, k, and w are the matrices' own and a lower earned
     d only widens the dominance; there is no opt-in for dominated codes. A candidate
     whose cell is not yet known (one that brings coordinates) waits for the
-    verifier's layout (issue #7564).
+    verifier's layout (issue #7564). ``live`` is main's board as it is now
+    (``submit.live_board``), asked when this checkout's board has no objection.
     """
     d = claim["d"]
     if d is None:
@@ -280,11 +281,15 @@ def _batch_prescreen(row, claim, args, board):
     if claim["locality_class"] is None or claim["k"] < 1 or not board:
         return False
     doms, held = frontier.dominators(claim, board), frontier.ties(claim, board)
-    problems = frontier.blockers(doms, not doms, held)
+    pieces = () if doms or held else frontier.side_by_side(claim, board, common._ROOT)
+    problems = frontier.blockers(doms, not doms, held, pieces)
+    if problems and args.circuit and frontier.circuit_exemption(claim, board, d, pieces=pieces)[0]:
+        return False  # submit decides it once the circuits exist
+    if not problems:
+        named = {**claim, "slug": f"{claim['n']}-{claim['k']}-{d}"}
+        problems = submit.live_problems(named, live, may_have_circuits=args.circuit)
     if not problems:
         return False
-    if args.circuit and frontier.circuit_exemption(claim, board, d)[0]:
-        return False  # submit decides it once the circuits exist
     hint = "a dominated code, or one at an occupied point, is refused; there is no opt-in"
     row.update(
         status="refused",
@@ -298,6 +303,7 @@ def _batch_prescreen(row, claim, args, board):
             "board_advancing": not doms,
             "dominated_by": list(doms),
             "ties": list(held),
+            "side_by_side": [p["slug"] for p in pieces],
             "decided_at": "declared distance",
         },
     )
@@ -433,7 +439,7 @@ def _batch_discard(record):
     import shutil
 
     removed = []
-    for key in ("code_path", "note_path"):
+    for key in ("code_path", "note_path", "cert_path"):
         path = record.get(key)
         if path and os.path.isfile(path):
             os.remove(path)
@@ -844,16 +850,20 @@ def cmd_submit_batch(args):
     # before a search is spent (issue #7564): a d = 1 placeholder, or a declared point an entry in the
     # candidate's cell already dominates
     res["stage"] = "prescreen"
-    board = []
+    board, live = [], None
     if any(row["status"] is None for row in rows):
         t0 = time.time()
         with quiet:
             board = common._load_board_entries()
         loaded_in = f"loaded once in {time.time() - t0:.1f}s for the batch"
         say(f"  board: {common._plural(len(board), 'entry', 'entries')} {loaded_in}")
+        if args.open_pr and not args.dry_run:
+            with quiet:
+                live = submit.live_board()  # main as CI will read it, which this checkout may be behind
     for row, _ident, claim, _mats in loaded:
         if row["status"] is None and claim["d"] is not None:
-            _batch_prescreen(row, claim, args, board)
+            with quiet:
+                _batch_prescreen(row, claim, args, board, live)
     settled = sum(1 for row in rows if row["status"] in ("placeholder", "refused"))
     say(f"  prescreen: {settled} settled on declared parameters, {sum(1 for r in rows if r['status'] is None)} to gate")
 
@@ -1014,6 +1024,11 @@ def cmd_submit_batch(args):
                 res=rec,
                 cert_path=rec.get("cert_path"),
             )
+        if rc != 0 and (rec.get("error") or {}).get("stage") == "frontier":
+            # main took the point while the batch ran: nothing is wrong with the checkout, so the rest go on
+            row["removed"] = _batch_discard(rec)
+            row.update(status="refused", error=rec["error"])
+            continue
         if rc != 0:
             row["status"] = "error"
             row["error"] = rec.get("error") or {"stage": "open-pr", "message": f"exit {rc}"}

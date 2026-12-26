@@ -585,8 +585,9 @@ def verdict(doc, *, board=True, index=None, rows=None, codes_dir=None, staged=Fa
       ``beaten``; null when no distance is claimed.
     * ``collisions``: `collisions_of`, plus the ``exact`` and ``wl`` dedup names.
     * ``gate_would_refuse``: a preflight failure, a direct sum, or an exact
-      duplicate. ``frontier_submittable``: not refused, board-advancing, and no
-      entry at its point.
+      duplicate. ``frontier_submittable``: not refused, board-advancing, no
+      entry at its point, and no smaller entries that match it side by side
+      (``side_by_side`` names them; TRACKS.md, "Codes side by side").
 
     ``board=False`` skips every board read (structure and preflight only).
     ``index`` and ``rows`` inject the dedup index and the frontier rows, for
@@ -608,6 +609,7 @@ def verdict(doc, *, board=True, index=None, rows=None, codes_dir=None, staged=Fa
         "labels": [],
         "novelty": None,
         "collisions": None,
+        "side_by_side": [],
         "gate_would_refuse": not pre["ok"],
         "frontier_submittable": False,
     }
@@ -622,11 +624,15 @@ def verdict(doc, *, board=True, index=None, rows=None, codes_dir=None, staged=Fa
     if board:
         out["novelty"] = novelty_of(doc, report=report, rows=rows)
         out["collisions"] = dict(collisions_of(doc, report=report, rows=rows, codes_dir=codes_dir), **out["board"])
+        root = os.path.dirname(os.path.abspath(codes_dir or validate_candidate._CODES))
+        smaller = frontier.side_by_side(cand, _board_rows() if rows is None else rows, root)
+        out["side_by_side"] = [frontier.describe(p) for p in smaller]
     out["frontier_submittable"] = bool(
         not out["gate_would_refuse"]
         and out["novelty"]
         and out["novelty"]["board_advancing"]
         and not out["novelty"]["ties"]
+        and not out["side_by_side"]
     )
     return out
 

@@ -5,15 +5,26 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 
 import board_memo
 import frontier
 import numpy as np
+
 from build import LOCALITY_LABEL, WEIGHT_LABEL, cells, pareto
 
 from . import _ROOT
+
+CANONICAL = "unitaryfoundation/qldpc-challenge"  # the repository whose main CI judges against
+
+
+def git_remotes(root):
+    """Return {name: fetch URL} of the checkout's git remotes."""
+    out = subprocess.run(["git", "remote", "-v"], cwd=root, check=True, capture_output=True, text=True).stdout
+    rows = [line.split() for line in out.splitlines()]
+    return {name: url for name, url, *kind in rows if kind[:1] == ["(fetch)"]}
 
 
 # loading parity checks
