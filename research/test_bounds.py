@@ -112,6 +112,7 @@ def test_bad_parameters_raise():
 # --- the two packaging paths ------------------------------------------------
 
 
+@pytest.mark.fullboard  # promote reads repro/ (as test_promote.py, marked whole)
 def test_promote_refuses_before_the_gate_runs():
     import test_promote as TP
 

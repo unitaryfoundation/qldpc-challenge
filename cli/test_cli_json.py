@@ -70,6 +70,7 @@ def test_fresh_search_records_survived_samples(npz, capsys, tmp_path):
         assert wp["found_at_samples"] == 300
 
 
+@pytest.mark.fullboard
 def test_written_submission_record_names_files_and_next_steps(npz, capsys, tmp_path, monkeypatch):
     # --note-file copies the note to <root>/notes/<slug>.md; a scratch root keeps it off the committed
     # notes/12-4-2.md, which the test used to overwrite and then delete

@@ -44,33 +44,78 @@ on:
   push:
     branches: [main]
   # The board-wide LER replica (issue #2614): a push to main now re-measures
-  # only what the merge changed, so the full re-measure of every claim moves
-  # to a weekly run, after refute-weekly.yml's Monday 06:00 sweep.
+  # only what changed since main was last covered, so the full re-measure moves
+  # to a weekly run, after refute-weekly.yml's Monday 06:00 sweep. It has the
+  # `ler-sweep` job to itself, in shards, and `weekly-report` keeps an issue
+  # open while the weekly run does not succeed.
   schedule:
     - cron: "0 8 * * 1"
   workflow_dispatch: {}
 
+# Coverage of main (issues #14052, #17381). Merges arrive faster than a run
+# finishes, so most of them never get a run of their own, and the rule is
+# about commits and not runs: every run on a push checks everything that
+# changed since the last successful run on main, not the pushed commit alone.
+# `detect` finds that commit (verify/ci_main_covered.sh) and hands it to
+# `self-tests`, `board-tests`, `ris-compile` and `verify`. When it cannot be
+# found, or its diff cannot be computed, everything runs.
+#
+# The group below makes that work. One push run is active and one waits; a
+# newer push replaces the one that waits, whole, before any of its jobs start.
+# Per-job groups used to do this job by job, so a run that got through
+# `verify` could lose a self-tests shard to a newer push and end cancelled.
+# On 24 December no run that started between 15:05 and 21:41 UTC ended in
+# success: a few failed and the rest were cancelled.
+# So a merge is covered when the active run ends and the next one succeeds,
+# within two run lengths. A run of the whole suite took 12 minutes on 25
+# December with free runners and 35 with busy ones, so that is about half an
+# hour, and a little over one on a busy day. A failing main is covered only
+# by the run that fixes it, which checks every merge since the last success.
+#
+# A successful weekly run or manual dispatch on main counts as covering its
+# commit too: it checks everything from scratch. That is the way out when more
+# circuit.ler claims have changed since the last success than `verify` can
+# measure on a push: dispatch this workflow on main, and once it succeeds the
+# pushes that start afterwards are compared with its commit. So a dispatch must
+# take no input that narrows it, and no job may skip a check on these two events.
+#
+# This was chosen over a merge queue. A queue tests each merge before it lands,
+# but needs a `merge_group` trigger on every required workflow and runs their
+# checks a second time for each group it lands, and the maintainers merge with
+# cli/merge_eligible_prs.py, which would have to enqueue instead. The cost of
+# this choice is that two changes that fail only together are seen after they
+# land, and the failing run names a range of merges rather than one.
+#
+# Every other event gets a group of its own here, so this never makes it wait.
+concurrency:
+  group: verify-push-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: false
+
 # On pull_request events, superseded runs of every job (`ris-compile`, `verify`,
 # `self-tests`, `compat-sweep`) cancel in-progress so obsolete pushes do not
-# keep billing full runs (issue #7800, issue #8613). Pushes to main, scheduled
-# runs, and manual dispatches keep `cancel-in-progress: false`. No run reuses an
-# earlier run's passing verdict: a re-run of `verify` checks everything again
-# (issue #17382).
+# keep billing full runs (issue #7800, issue #8613). The jobs of every other
+# event have a group per run, so no other run cancels them: a scheduled run
+# used to share its groups with pushes, and one cancelled it on 21 December.
+# No run reuses an earlier run's passing verdict: a re-run of `verify` checks
+# everything again (issue #17382).
 
 jobs:
   # Decides once which of the fan-out jobs below a run needs. A job skipped by
   # its `if:` bills no minutes; a job that boots and then exits inside a step
   # still bills the one-minute minimum, which is what every no-op shard used to
-  # cost on a pull request. Pull requests only: push, schedule and dispatch get
-  # every output set to run the job, so their behaviour is unchanged. Every
-  # output fails closed: a diff that cannot be computed means "needed".
+  # cost on a pull request. A pull request is compared with its base branch,
+  # and a push to main with the last commit a successful run covered. Schedule
+  # and dispatch get every output set to run the job. Every output fails
+  # closed: a diff that cannot be computed means "needed".
   detect:
     if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
+      actions: read           # ci_main_covered.sh lists the runs on main
     outputs:
+      covered: ${{ steps.covered.outputs.sha }}
       gated: ${{ steps.decide.outputs.gated }}
       data_only: ${{ steps.decide.outputs.data_only }}
       closure_changed: ${{ steps.decide.outputs.closure_changed }}
@@ -83,12 +128,29 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             .github/workflows/verify.yml
+            verify/ci_main_covered.sh
           sparse-checkout-cone-mode: false
+      - name: find the last commit a run on main covered (push to main)
+        if: github.event_name == 'push'
+        id: covered
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          sha=$(bash verify/ci_main_covered.sh) || sha=""
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ -n "$sha" ]; then
+            echo "main was last covered at $sha; this run covers the $(git rev-list --count "$sha"..HEAD) commit(s) since" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning title=No covered commit found on main::Every check runs in full."
+          fi
       - name: decide which jobs this run needs
         id: decide
         env:
           EVENT: ${{ github.event_name }}
           BASE: origin/${{ github.base_ref }}
+          COVERED: ${{ steps.covered.outputs.sha }}
         run: |
           gated=true
           data_only=false
@@ -119,6 +181,19 @@ jobs:
               closure_changed=false
               ris_changed=false
             fi
+          elif [ "$EVENT" = push ] && [ -n "$COVERED" ]; then
+            # The same rules against the last covered commit. A diff that
+            # cannot be computed exits non-zero, so data_only stays false and
+            # ris_changed stays true. `gated` stays true: `verify` runs on
+            # every push.
+            outside=""
+            for d in $DATA_SURFACE; do outside="$outside :(exclude)$d"; done
+            if ! git diff --quiet "$COVERED" HEAD -- $DATA_SURFACE && git diff --quiet "$COVERED" HEAD -- $outside; then
+              data_only=true
+            fi
+            if git diff --quiet "$COVERED" HEAD -- verify/ris_gpu.cu .github/workflows/verify.yml; then
+              ris_changed=false
+            fi
           fi
           echo "gated=$gated" >> "$GITHUB_OUTPUT"
           echo "data_only=$data_only" >> "$GITHUB_OUTPUT"
@@ -127,9 +202,9 @@ jobs:
           echo "event=$EVENT gated=$gated data_only=$data_only closure_changed=$closure_changed ris_changed=$ris_changed" | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Compile-only coverage for the optional CUDA accelerator.  This deliberately
-  # does not require a GPU.  On pull requests, skip installing CUDA when neither
-  # verify/ris_gpu.cu nor this workflow changed (fail closed when the diff
-  # cannot be computed); push, schedule, and workflow_dispatch always compile.
+  # does not require a GPU.  On pull requests and pushes, skip installing CUDA
+  # when neither verify/ris_gpu.cu nor this workflow changed (fail closed when
+  # the diff cannot be computed); schedule and workflow_dispatch always compile.
   # Step-level continue-on-error on the hosted toolkit install keeps transient
   # runner apt mirror outages advisory without marking the check run FAILURE
   # (job-level continue-on-error still turns the PR check rollup red), while a
@@ -142,7 +217,7 @@ jobs:
     needs: detect
     if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (needs.detect.outputs.ris_changed == 'true')
     concurrency:
-      group: verify-ris-compile-${{ github.event.pull_request.number || github.ref }}
+      group: verify-ris-compile-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -185,7 +260,7 @@ jobs:
     needs: detect
     if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (!cancelled() && needs.detect.outputs.gated != 'false')
     concurrency:
-      group: verify-${{ github.event.pull_request.number || github.ref }}
+      group: verify-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     # 90 min fast-pass cap (gate_changed.FAST_SECONDS) + ~30 min of fixed steps
@@ -240,25 +315,28 @@ jobs:
         # as the inline script it replaced did: both are the PR's own copy of a
         # pinned file, and the scope check refuses a submission that edits it.
         run: bash verify/ci_detect_changes.sh "origin/${{ github.base_ref }}"
-      - name: detect what the merge changed (push to main)
+      - name: detect what changed since main was last covered (push to main)
         if: github.event_name == 'push'
         id: merge
         working-directory: submitted
+        env:
+          COVERED: ${{ needs.detect.outputs.covered }}
         # Issue #2614. A push to main used to re-measure every circuit.ler
         # claim on the board, about 21 CPU-hours per merge, to reconfirm
         # numbers the PR that introduced them had measured hours earlier. The
-        # merge's own diff is what can have changed a claim: the entries it
-        # touched (verify_all --ler-base handles those) and the stack that
-        # measures them (the LER_STACK list in this job's env). A diff that
-        # cannot be computed, including the all-zero `before` of a new branch
-        # or a force push, counts as a stack change, so the fallback is the
-        # full re-measure, never a skip. A stack change the diff does show
-        # is re-measured as a sample, as on the pull request that made it.
+        # change since the last covered commit is what can have changed a
+        # claim no run has checked: the entries it touched (verify_all
+        # --ler-base handles those) and the stack that measures them (the
+        # LER_STACK list in this job's env). It used to be the pushed merge
+        # alone, so the claims of a merge whose run was replaced waited for
+        # the weekly run (issue #14052). No covered commit, or a diff that
+        # cannot be computed, counts as a stack change, so the fallback is
+        # the full re-measure, never a skip. A stack change the diff does
+        # show is re-measured as a sample, as on the pull request that made it.
         run: |
-          before="${{ github.event.before }}"
-          if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
+          if [ -z "$COVERED" ]; then
             ler_stack_changed=true
-          elif git diff --quiet "$before"...HEAD -- $LER_STACK; then
+          elif git diff --quiet "$COVERED" HEAD -- $LER_STACK; then
             ler_stack_changed=false
           else
             ler_stack_changed=true
@@ -416,7 +494,7 @@ jobs:
         # the committed data as a whole (conftest.py says which tests get the
         # mark). The marked set is the cheap one on purpose, seconds in all, so
         # the fast path stays fast: a test that pays for a full board pass is
-        # left out and still runs on the push.
+        # left out and still runs on the push, in `board-tests`.
         run: uv run --frozen --extra research python run_tests.py -m board --durations=20
       - name: "self-tests that name an entry this PR changed (issue #2940)"
         if: github.event_name == 'pull_request' && steps.changes.outputs.data_only == 'true' && steps.changes.outputs.slug_tests != ''
@@ -586,15 +664,16 @@ jobs:
       - name: verify all submissions (push to main, LER scoped to the merge)
         if: github.event_name == 'push' && steps.merge.outputs.ler_stack_changed != 'true'
         working-directory: submitted
-        # The merge's diff against the previous head of main. An entry the
-        # merge did not touch keeps the rate the PR that introduced it
-        # measured; a base that cannot be diffed makes verify_all re-measure
-        # everything (its own fail-open rule), so a skip is never silent.
+        # The diff against the last covered commit. An entry it does not
+        # touch keeps the rate the PR that introduced it measured; a base
+        # that cannot be diffed makes verify_all re-measure everything (its
+        # own fail-open rule), so a skip is never silent.
         # QLDPC_BOARD_CACHE is the memo restored above: the structural pass
-        # verifies the merge's entries and reads the rest.
+        # verifies the entries it does not hold and reads the rest.
         env:
+          COVERED: ${{ needs.detect.outputs.covered }}
           QLDPC_BOARD_CACHE: ${{ github.workspace }}/board-memo
-        run: uv run --frozen --extra research python verify/verify_all.py --ler-base ${{ github.event.before }} --circuit-record ../circuit-record/record.json --jobs 0 --circuit-jobs 0
+        run: uv run --frozen --extra research python verify/verify_all.py --ler-base "$COVERED" --circuit-record ../circuit-record/record.json --jobs 0 --circuit-jobs 0
       - name: verify all submissions (LER stack changed, or the weekly run)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && steps.merge.outputs.ler_stack_changed == 'true')
         working-directory: submitted
@@ -608,9 +687,11 @@ jobs:
         # shards, with the same LER sample (issue #5578, change E).
         #
         # The measured-rate tier is scoped by kind. The scheduled run and a
-        # manual dispatch pass no LER flag and re-measure every claim. That
-        # is the weekly re-derivation every skip in this file leans on, and
-        # a dispatch on a branch is how a maintainer asks for it before
+        # manual dispatch re-measure every claim, and the `ler-sweep` job
+        # below does it: --ler-elsewhere leaves the tier out here, and that
+        # job's `if:` holds for exactly the runs this script passes it on.
+        # That is the weekly re-derivation every skip in this file leans on,
+        # and a dispatch on a branch is how a maintainer asks for it before
         # merging a change that warrants it (a stim bump). A push that
         # changed the LER stack re-measures LER_SAMPLE claims and whatever
         # its own diff touched. It used to re-measure every claim, 26
@@ -619,12 +700,11 @@ jobs:
         # at this job's cap with no failure in any of them (issue #5578).
         # verify_all.py's docstring says what a sample shows and what it
         # leaves to the weekly runs. A push draws its sample with its run
-        # id. A push with no `before` to diff against (empty, or all zeros)
-        # passes no LER flag and re-measures everything, as it always did;
-        # one whose `before` is set but cannot be diffed passes the flags,
-        # and verify_all re-measures everything on its own rule. A push that
-        # is superseded while queued never runs, as was already true of the
-        # full re-measure, so the pull request's run is the one to count on.
+        # id. A push for which `detect` found no covered commit re-measures
+        # everything in `ler-sweep` too; one whose covered commit cannot be
+        # diffed passes the flags, and verify_all re-measures everything on
+        # its own rule. A push that is superseded while queued never runs, and
+        # the run that replaces it covers its change.
         # verify/test_verify_all.py runs this script for each kind and reads
         # the flags and this step's `if:` back.
         #
@@ -635,7 +715,7 @@ jobs:
         # reaches this step, and none is handed main's memo anywhere.
         env:
           EVENT_NAME: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
+          COVERED: ${{ needs.detect.outputs.covered }}
           RUN_ID: ${{ github.run_id }}
           LER_SAMPLE: "3"
           QLDPC_BOARD_CACHE: ${{ github.workspace }}/board-memo
@@ -643,13 +723,13 @@ jobs:
           record="--circuit-record ../circuit-record/record.json"
           case "$EVENT_NAME" in
             push)
-              scope="$record"
-              if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
-                scope="--ler-base $BEFORE --ler-sample $LER_SAMPLE --ler-seed $RUN_ID $record"
+              scope="--ler-elsewhere $record"
+              if [ -n "$COVERED" ]; then
+                scope="--ler-base $COVERED --ler-sample $LER_SAMPLE --ler-seed $RUN_ID $record"
               fi ;;
             *)
               rm -rf "$QLDPC_BOARD_CACHE"
-              scope="$record" ;;
+              scope="--ler-elsewhere $record" ;;
           esac
           uv run --frozen --extra research python verify/verify_all.py $scope --jobs 0 --circuit-jobs 0
       # always(): a sweep that fails on one entry still earned its other
@@ -745,8 +825,10 @@ jobs:
   # the suite, as it did inline: `verify` runs the board-marked tests and the
   # tests naming a changed entry in its place. The same diff is made here
   # because a job cannot read another job's step outputs without waiting for
-  # it, and this job runs beside `verify`, not after it. A push to main and
-  # the weekly run always run the whole suite. The job runs the pull
+  # it, and this job runs beside `verify`, not after it. On a push to main
+  # `detect` makes the same diff against the last covered commit, and
+  # `board-tests` below runs in place of this job when only data changed. The
+  # weekly run always runs the whole suite. The job runs the pull
   # request's own tests on the pull request's own tree, as the inline step
   # did; the trusted tree judges entries, not tests. verify/test_data_surface.py
   # and verify/test_workflow_paths.py read this job back.
@@ -754,7 +836,7 @@ jobs:
     needs: detect
     if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (needs.detect.outputs.data_only != 'true' && needs.detect.outputs.gated != 'false')
     concurrency:
-      group: verify-self-tests-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
+      group: verify-self-tests-${{ matrix.shard }}-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -856,11 +938,93 @@ jobs:
         # --durations: the shard's biggest fixed costs, which used to report one total
         run: uv run --frozen --extra research python run_tests.py --shard "$SHARD/$SHARDS" --durations=20
 
+  # The suite on a push to main when everything merged since main was last
+  # covered is data (issue #17381). No test's code or input outside the data
+  # changed, so a test that reads no data can only repeat the covered run. This
+  # runs the tests that do read it, in three parts (run_tests.py's DATA_PARTS):
+  # the files that load the whole board, the tests marked `board` or
+  # `fullboard`, and the files that name a changed entry. That is more than a
+  # data-only pull request runs, which leaves out the dear ones. conftest.py
+  # fails any other test that reads the data, so the set cannot fall behind.
+  board-tests:
+    needs: detect
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (github.event_name == 'push' && needs.detect.outputs.data_only == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [readers, marked]
+    env:
+      GATE_GOLDENS: verify/fixtures/validation_gate/golden   # as in `verify`
+    steps:
+      - name: check out main
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0          # the diff is against the last covered commit; tests replay history
+          filter: blob:none
+          path: submitted
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
+      - name: find the tests that name a changed entry
+        if: matrix.part == 'marked'
+        id: changes
+        working-directory: submitted
+        env:
+          COVERED: ${{ needs.detect.outputs.covered }}
+        run: bash verify/ci_detect_changes.sh "$COVERED"
+      - name: fetch the blobs of codes/ history
+        working-directory: submitted
+        # As in `self-tests`, which says why. Both parts hold a file in
+        # run_tests.py's HISTORY_READERS.
+        run: |
+          printf '/codes/\n' > .git/info/sparse-checkout
+          git -c core.sparseCheckout=true -c core.sparseCheckoutCone=true backfill --sparse --min-batch-size=100000
+          rm -f .git/info/sparse-checkout
+      # The optional RIS accelerator, best effort as in `verify`: the python
+      # passes are the baseline and the tests that need the extension skip
+      # or shorten without it.
+      - name: cache optional refutation accelerator
+        id: accel
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: submitted/verify/gf2_fast*.so
+          key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('submitted/.python-version', 'submitted/verify/gf2_fast.cpp', 'submitted/verify/setup_gf2_fast.py', 'submitted/Makefile') }}
+      - name: build optional refutation accelerator
+        if: steps.accel.outputs.cache-hit != 'true'
+        working-directory: submitted
+        continue-on-error: true
+        run: make fast
+      - name: date the restored accelerator after its sources
+        if: steps.accel.outputs.cache-hit == 'true'
+        working-directory: submitted
+        # As in `verify`: a restored extension keeps the modification time of
+        # the build that saved it, older than the sources just checked out,
+        # and `qldpc submit` would refuse it as stale (issue #9354).
+        run: touch verify/gf2_fast*.so
+      - name: reconcile derived provenance table (top-up, issue #4023)
+        working-directory: submitted
+        run: python3 research/derive_provenance.py --top-up
+      - name: self-tests that read the committed data
+        working-directory: submitted
+        env:
+          PART: ${{ matrix.part }}
+        run: uv run --frozen --extra research python run_tests.py --data-part "$PART" --durations=20
+      - name: self-tests that name a changed entry
+        if: "!cancelled() && matrix.part == 'marked' && steps.changes.outputs.slug_tests != ''"
+        working-directory: submitted
+        env:
+          SLUG_TESTS: ${{ steps.changes.outputs.slug_tests }}
+        run: uv run --frozen --extra research python run_tests.py --data-part named -q $SLUG_TESTS
+
   # One check for the shards, as compat-summary is for compat-sweep: it fails
   # unless every shard completed clean, and it is the name to require of a
-  # pull request (cli/merge_eligible_prs.py lists it).
+  # pull request (cli/merge_eligible_prs.py lists it). On a data-only push it
+  # reads `board-tests` in place of `self-tests`.
   self-tests-summary:
-    needs: [detect, self-tests]
+    needs: [detect, self-tests, board-tests]
     if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always())
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -871,11 +1035,17 @@ jobs:
           GATED: ${{ needs.detect.outputs.gated }}
           DATA_ONLY: ${{ needs.detect.outputs.data_only }}
           RESULT: ${{ needs.self-tests.result }}
+          EVENT: ${{ github.event_name }}
+          BOARD: ${{ needs.board-tests.result }}
         run: |
           [ "$DETECT" = success ] || { echo "change detection did not finish: $DETECT"; exit 1; }
           echo "self-test shards: $RESULT"
           if [ "$RESULT" = skipped ] && [ "$GATED" = false ]; then
             echo "nothing the suite reads changed: it is skipped by design"; exit 0
+          fi
+          if [ "$EVENT" = push ] && [ "$DATA_ONLY" = true ]; then
+            echo "only data changed since main was last covered; the tests that read it: $BOARD"
+            [ "$RESULT" = skipped ] && [ "$BOARD" = success ]; exit
           fi
           if [ "$RESULT" = skipped ] && [ "$DATA_ONLY" = true ]; then
             echo "data-only pull request: the suite is skipped by design"; exit 0
@@ -914,7 +1084,7 @@ jobs:
     needs: detect
     if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (github.event_name == 'pull_request' && needs.detect.outputs.closure_changed == 'true')
     concurrency:
-      group: verify-compat-sweep-${{ matrix.shard }}-${{ github.event.pull_request.number || github.ref }}
+      group: verify-compat-sweep-${{ matrix.shard }}-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -1007,3 +1177,114 @@ jobs:
             echo "the validator closure is unchanged; no compatibility sweep to run"; exit 0
           fi
           [ "$RESULT" = success ]
+
+  # Every circuit.ler claim on the board, measured again: on the weekly run, on
+  # a manual dispatch, and on a push for which `detect` found no covered commit.
+  # These are the runs on which `verify` passes --ler-elsewhere, and the two
+  # conditions have to agree (verify/test_ler_sweep.py checks that they do), but
+  # for a push whose `detect` failed. That run has failed already, so it does not
+  # hold the push queue for hours to measure every claim.
+  # The claims used to be measured in `verify`, one after another, at about 200 s
+  # each: 138 of them on 14 December 2026, 7.7 hours in a job capped at 130
+  # minutes. Five weekly runs from 9 November on were cut off in that tier.
+  #
+  # Shard I of verify/ler_sweep.py takes claims I, I+K, ... of the board. A
+  # claim takes 200 to 280 s on average and the slowest seen took 471 s. So with
+  # the 155 claims of 25 December a shard needs 45 to 60 minutes, and the
+  # twelve, four at a time, two to three hours. A shard opens no claim after 300
+  # minutes, which is room for 750 to 1,000 claims, and then fails and names what
+  # it did not reach. When the summary warns that a shard is running out of
+  # room, add one (the matrix list and SHARDS must agree).
+  # `!cancelled()` as in `verify`: the weekly run and a dispatch measure the
+  # claims even if `detect` failed.
+  ler-sweep:
+    needs: detect
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (!cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.detect.result == 'success' && needs.detect.outputs.covered == '')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4           # Monday morning's other sweeps and the pull requests need runners too
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      SHARDS: "12"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
+      - name: build optional refutation accelerator
+        continue-on-error: true
+        run: make fast
+      - name: re-measure this shard's circuit.ler claims
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: uv run --frozen --extra research python verify/ler_sweep.py --shard "$SHARD/$SHARDS" --max-minutes 300 --report "ler-shard-$SHARD.json"
+      - name: upload the shard report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ler-shard-${{ matrix.shard }}
+          path: ler-shard-${{ matrix.shard }}.json
+          if-no-files-found: warn
+          overwrite: true       # a re-run of this shard replaces its report
+
+  # Fails unless every claim on the board was measured exactly once and
+  # replicated. It compares the shard reports with its own list of the claims.
+  ler-summary:
+    needs: [detect, ler-sweep]
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.detect.result == 'success' && needs.detect.outputs.covered == '')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SHARDS: "12"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: ler-shard-*
+          merge-multiple: true
+          path: reports
+      - name: every claim measured once and replicated
+        run: uv run --frozen --extra research python verify/ler_sweep.py --summarize 'reports/ler-shard-*.json' --expect "$SHARDS"
+      - name: every shard completed clean
+        if: always()
+        env:
+          RESULT: ${{ needs.ler-sweep.result }}
+        run: |
+          echo "ler-sweep shards: $RESULT"
+          [ "$RESULT" = success ]
+
+  # Tells people when the weekly run did not succeed (verify/ci_weekly_report.sh).
+  # Every job of the weekly run is named here directly or through its summary.
+  # The only job of this workflow that can write anything, and it runs on the
+  # schedule alone, from main.
+  weekly-report:
+    needs: [detect, ris-compile, verify, self-tests-summary, ler-summary]
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && github.event_name == 'schedule')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read           # the last weekly run that succeeded
+      issues: write           # the tracking issue
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: verify/ci_weekly_report.sh
+          sparse-checkout-cone-mode: false
+      - name: keep the tracking issue current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: bash verify/ci_weekly_report.sh

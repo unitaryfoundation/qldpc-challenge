@@ -14,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 
+import pytest
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(_HERE)
 import check_prose
@@ -505,6 +507,7 @@ def main():
     return 0
 
 
+@pytest.mark.fullboard
 def test_main():
     """Pytest entry point; the suite body lives in main()."""
     assert main() == 0

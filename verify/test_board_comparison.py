@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 
+import pytest
 import qldpc_verify
 import validate_candidate
 
@@ -23,6 +24,7 @@ def _sample():
     return [p for paths in picked.values() for p in paths[:3]]
 
 
+@pytest.mark.fullboard
 def test_the_light_report_carries_what_a_full_report_does():
     for path in _sample():
         with open(path, encoding="utf-8") as f:
@@ -34,6 +36,7 @@ def test_the_light_report_carries_what_a_full_report_does():
         assert "ok" not in light, "the light read judges nothing"
 
 
+@pytest.mark.fullboard
 def test_without_a_memo_the_board_is_read_lightly_and_the_gate_sees_the_same(tmp_path, monkeypatch):
     for path in _sample():
         shutil.copy(path, tmp_path)
@@ -48,6 +51,7 @@ def test_without_a_memo_the_board_is_read_lightly_and_the_gate_sees_the_same(tmp
     assert validate_candidate._board_entries() == light
 
 
+@pytest.mark.fullboard
 def test_the_light_read_follows_the_board_as_entries_come_and_go(tmp_path, monkeypatch):
     first, second, third = _sample()[:3]
     for path in (first, second):

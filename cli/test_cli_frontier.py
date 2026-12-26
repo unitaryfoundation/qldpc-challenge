@@ -124,6 +124,7 @@ def test_an_occupied_point_is_refused_too(npz, capsys, tmp_path, monkeypatch):
     assert not os.path.exists(out)
 
 
+@pytest.mark.fullboard
 def test_a_board_that_neither_dominates_nor_ties_lets_it_through(npz, capsys, tmp_path, monkeypatch):
     monkeypatch.setattr(qldpc, "_load_board_entries", lambda quiet=False: [dict(HEAVY)])
     out = str(tmp_path / "codes")
@@ -171,6 +172,7 @@ def test_the_same_code_over_its_own_entry_is_a_revision_not_a_tie(monkeypatch):
     assert _check(monkeypatch, [dict(TWIN)], 2, no_circuit=True, revision=dict(elsewhere, same_code=False))[0] == 1
 
 
+@pytest.mark.fullboard
 def test_a_code_smaller_entries_match_side_by_side_is_refused(monkeypatch):
     """Two of the board's [[6,4,2]], certified at 2, hold a [[12,8,2]]."""
     piece = _row("6-4-2", 6, 4, 2, 6, "weight-6")
@@ -221,6 +223,7 @@ def test_open_pr_asks_mains_board_before_the_search(npz, capsys, tmp_path, monke
     assert record["error"]["stage"] == "frontier" and "on main now, held by [[12,4,2]]" in record["error"]["message"]
 
 
+@pytest.mark.fullboard
 def test_open_pr_asks_again_at_the_measured_distance_before_anything_is_written(npz, capsys, tmp_path, monkeypatch):
     live, out = _Live(dict(TWIN, d_circ=None)), str(tmp_path / "codes")
     assert _open_pr_run(npz, out, monkeypatch, live) == 1  # bare matrices declare no distance
@@ -229,6 +232,7 @@ def test_open_pr_asks_again_at_the_measured_distance_before_anything_is_written(
     assert len(live.asked) == 1 and live.asked[0]["d"] == 2
 
 
+@pytest.mark.fullboard
 def test_without_open_pr_main_is_not_asked(npz, capsys, tmp_path, monkeypatch):
     monkeypatch.setattr(qldpc, "_load_board_entries", lambda quiet=False: [dict(HEAVY)])
     monkeypatch.setattr(submit, "live_board", lambda root=None: pytest.fail("main was asked"))
