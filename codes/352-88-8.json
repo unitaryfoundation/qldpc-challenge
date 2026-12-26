@@ -292,18 +292,17 @@
    }
   },
   "Z": {
-   "value": 9,
+   "value": 8,
    "confidence": "upper_bound",
-   "witness": [88, 97, 189, 197, 198, 221, 270, 271, 280],
+   "witness": [143, 165, 271, 278, 293, 300, 315, 337],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 5,
-    "survived_samples": 20000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-25",
+    "found_at_samples": 20000,
+    "tool": "gf2_fast.dem_rand_witness one side, pair depth 8, 1 thread",
+    "seeds": [33224882]
    }
   }
  },
@@ -316,7 +315,8 @@
   "origin": "submission",
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Distance revision 2026-12-25 (witness by @MathysRennela): Z side 9 -> 8, one-sided random information-set search (gf2_fast.dem_rand_witness), 20,000 trials, seed 33224882; issue #15667."
  },
  "family": "pair-partition-cpm"
 }

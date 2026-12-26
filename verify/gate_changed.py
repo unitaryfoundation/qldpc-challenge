@@ -32,7 +32,10 @@ loop runs in the accelerator when it is built (gf2_fast.fold_rand_witness)
 and in python otherwise, so the stage runs on every path; like stage 1, a
 validated hit settles the verdict and a miss proves nothing. The in-verifier
 quick pass and the weekly sweep run the same fold at a smaller budget
-through refute_check.
+through refute_check. On a stabilizer code the stage also searches the
+operators made of one Pauli letter (heuristic_distance.pure_type_min_logical):
+all of them, with no seed, where the letter's kernel is small enough to
+enumerate, and a sample of them where it is not. The receipt says which.
 
 Stage 0 is the stabilizer-word pass, heuristic_distance.stabilizer_word_refute:
 a block-cyclic code with a qubit deleted and the checks through it dropped
@@ -1818,12 +1821,17 @@ def main(argv):
         fold_searched = 0
         fold_trials = 0
         fold_refuted = False
+        pure_type = None
         if not stab_refuted and not struct_refuted and cached is None:
             fold_trials, fold_seconds = (
                 (FOLD_TRIALS_DEEP, FOLD_SECONDS_DEEP) if deep else (FOLD_TRIALS_STD, FOLD_SECONDS_STD)
             )
             fres = H.orbit_fold_refute(doc, seed=seed + 13, trials=fold_trials, max_seconds=fold_seconds)
             fold_searched = fres[3]
+            # On a stabilizer code the call above also searched the operators
+            # of one Pauli letter (heuristic_distance.pure_type_min_logical);
+            # this records which letters it enumerated. None for a CSS code.
+            pure_type = H.pure_type_coverage(doc)
             if fold_searched:
                 results["orbit-fold"] = fres
                 fold_refuted = fres[0]
@@ -1979,6 +1987,8 @@ def main(argv):
         # run that went on past it still shows it.
         if stab_words and not stab_refuted:
             tag = f"stabilizer-word x {stab_words} + " + tag
+        if pure_type:
+            tag += f"; {pure_type['note']}"
         tag += f"; diff: {cls}"
         gate = {
             "refuted": bool(hits or circ_hits),
@@ -2005,6 +2015,9 @@ def main(argv):
             # nothing ran) and its per-fold trial budget.
             "fold_partitions": fold_searched,
             "fold_trials": fold_trials,
+            # Stabilizer codes: the kernel dimension of each pure-Pauli sector
+            # and whether it was enumerated or only sampled in stage 1b.
+            "pure_type": pure_type,
             # Candidate words the stabilizer-word stage proposed (0: the code
             # is not a deleted-qubit code, nothing ran).
             "stabilizer_words": stab_words,

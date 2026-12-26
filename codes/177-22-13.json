@@ -196,18 +196,17 @@
    }
   },
   "Z": {
-   "value": 15,
+   "value": 13,
    "confidence": "upper_bound",
-   "witness": [90, 95, 103, 108, 117, 119, 124, 133, 135, 152, 153, 155, 164, 166, 176],
+   "witness": [2, 6, 30, 34, 95, 103, 106, 117, 133, 164, 167, 173, 176],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-24",
-    "found_at_samples": 5,
-    "survived_samples": 20000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-25",
+    "found_at_samples": 20000,
+    "tool": "gf2_fast.dem_rand_witness one side, pair depth 8, 1 thread",
+    "seeds": [111860925]
    }
   }
  },
@@ -220,7 +219,8 @@
   "origin": "submission",
   "date": "2026-12-24",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Distance revision 2026-12-25 (witness by @MathysRennela): Z side 15 -> 13, one-sided random information-set search (gf2_fast.dem_rand_witness), 20,000 trials, seed 111860925; issue #15667."
  },
  "family": "other"
 }

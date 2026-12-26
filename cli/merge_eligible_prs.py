@@ -58,10 +58,13 @@ compares against the base as it is then (RunCache).
 
 By default the command runs one sweep and exits. `--watch` sweeps again and
 again, waiting `--idle-sleep` seconds after a sweep that merges nothing and
-stopping only after `--stall-limit` consecutive empty sweeps (or after
+stopping only after `--stall-limit` consecutive clean empty sweeps (or after
 `--max-passes`). A queue that is being refilled while checks finish can look
 empty for a sweep or two, so two empty sweeps are not evidence that it is
-drained, and a single-sweep caller has no way to say "keep going".
+drained. A sweep whose reads failed with a retryable GitHub error (a rate
+limit, a timeout, a 5xx) read nothing, so it is not counted as empty either:
+the loop backs off `--error-sleep` seconds and gives up after `--error-limit`
+consecutive failed sweeps.
 
 Safe-only is the default policy for merging: an otherwise eligible PR must also
 either carry an APPROVED review from a trusted maintainer on its current head
@@ -117,6 +120,12 @@ DEFAULT_MAX_WORKERS = 16
 # while CI finishes, so an empty sweep or two is not a drained queue.
 DEFAULT_STALL_LIMIT = 6
 DEFAULT_IDLE_SLEEP = 90
+# A sweep whose reads failed with a retryable GitHub error (a rate limit, a
+# timeout, a 5xx) read nothing, so it is not evidence the queue is drained:
+# --watch backs off this long and only counts a clean empty sweep toward the
+# stall limit, giving up after this many consecutive failed sweeps.
+DEFAULT_ERROR_SLEEP = 300
+DEFAULT_ERROR_LIMIT = 12
 REQUIRED_CHECKS = ("verify", "self-tests-summary", "pr-checks")
 # A head checked before pr-checks existed (issue #8813) has these three instead.
 # They are accepted only where there is no pr-checks run at all.
@@ -157,6 +166,12 @@ _RETRYABLE_ERROR_MARKERS = (
 )
 
 
+def _is_transient(message: object) -> bool:
+    """Return whether a GitHub failure is one worth retrying (rate limit, timeout, 5xx)."""
+    text = str(message).lower()
+    return any(marker in text for marker in _RETRYABLE_ERROR_MARKERS)
+
+
 def _run_gh(args: list[str], retries: int = 0) -> str:
     """Run gh without a shell and return stdout, raising on any error.
 
@@ -185,7 +200,7 @@ def _run_gh(args: list[str], retries: int = 0) -> str:
             return result.stdout
         detail = result.stderr.strip() or result.stdout.strip()
         last_error = GitHubCLIError(f"gh {' '.join(args)} failed: {detail}")
-        if attempt < retries and any(marker in detail.lower() for marker in _RETRYABLE_ERROR_MARKERS):
+        if attempt < retries and _is_transient(detail):
             time.sleep(min(2**attempt, 5))
             continue
         raise last_error
@@ -1323,6 +1338,9 @@ class Evaluation:
     approvers: list[str] = field(default_factory=list)
     strict_new_code: bool = False
     new_documents: dict[str, Any] = field(default_factory=dict)
+    # The read failed with a retryable GitHub error, so the PR was not really
+    # read: --watch must not count this as an empty queue.
+    api_failed: bool = False
 
 
 def evaluate_pr(
@@ -1494,6 +1512,7 @@ def evaluate_pr(
                     result.reasons.append(unmoved)
     except Exception as exc:
         result.reasons.append(f"could not verify PR: {exc}")
+        result.api_failed = _is_transient(exc)
 
     result.eligible = not result.reasons
     return result
@@ -1692,28 +1711,42 @@ def _single_instance_lock(repo: str):
             handle.close()
 
 
+@dataclass(frozen=True)
+class Sweep:
+    """What one sweep did, for the --watch loop.
+
+    ``merged`` is the number of PRs it merged. ``api_failed`` counts the
+    evaluations that could not read because a GitHub call failed with a
+    retryable error (a rate limit, a timeout, a 5xx): a sweep that read nothing
+    is not a drained queue.
+    """
+
+    exit_code: int
+    merged: int = 0
+    api_failed: int = 0
+
+
 def _run(args: argparse.Namespace) -> int:
     """One command: a single sweep, or repeated sweeps under --watch."""
     if args.watch:
         return _watch(args)
-    exit_code, _merged = _sweep(args)
-    return exit_code
+    return _sweep(args).exit_code
 
 
-def _sweep(args: argparse.Namespace) -> tuple[int, int]:
-    """List the open PRs and act on them once. Returns (exit code, merges)."""
+def _sweep(args: argparse.Namespace) -> Sweep:
+    """List the open PRs and act on them once."""
     global _ACTIVE_RUN_CACHE  # noqa: PLW0603 - one cache per sweep, shared by the sweep and the merge loop
     if args.list_reopenable:
-        return list_reopenable(args.repo, args.base), 0
+        return Sweep(exit_code=list_reopenable(args.repo, args.base))
     try:
         prs = list_open_prs(args.repo, args.base)
     except GitHubCLIError as exc:
         print(f"error: {exc}", file=sys.stderr)
-        return 2, 0
+        return Sweep(exit_code=2, api_failed=1 if _is_transient(exc) else 0)
 
     if args.close_dominated or args.list_dominated:
         code = close_dominated(args.repo, args.base, prs, apply=args.close_dominated, max_closes=args.max_closes)
-        return code, 0
+        return Sweep(exit_code=code)
 
     _ACTIVE_RUN_CACHE = RunCache()
     try:
@@ -1723,36 +1756,57 @@ def _sweep(args: argparse.Namespace) -> tuple[int, int]:
 
 
 def _watch(args: argparse.Namespace) -> int:
-    """Sweep repeatedly until the queue looks idle or a pass cap is reached.
+    """Sweep repeatedly until the queue looks idle or a cap is reached.
 
     A sweep that merges nothing does not end the run on its own: the queue is
     refilled while checks finish, so the loop waits ``--idle-sleep`` seconds and
-    only stops after ``--stall-limit`` consecutive empty sweeps, or after
-    ``--max-passes``. This is the loop a maintainer would otherwise write by
-    hand around a single sweep, and stop too early on two empty sweeps.
+    stops only after ``--stall-limit`` consecutive clean empty sweeps. A sweep
+    whose reads failed with a retryable GitHub error read nothing, so it is not
+    counted as empty: the loop backs off ``--error-sleep`` seconds and gives up
+    only after ``--error-limit`` consecutive failed sweeps. ``--max-passes``
+    bounds the loop either way.
     """
     total = 0
     stall = 0
+    failures = 0
     passes = 0
     exit_code = 0
     while True:
         passes += 1
-        code, merged = _sweep(args)
-        exit_code = max(exit_code, code)
-        total += merged
+        sweep = _sweep(args)
+        exit_code = max(exit_code, sweep.exit_code)
+        total += sweep.merged
         stamp = time.strftime("%H:%M:%S", time.gmtime())
-        print(f"[{stamp}] pass {passes}: merged {merged} (total {total})")
-        if merged:
+        print(f"[{stamp}] pass {passes}: merged {sweep.merged} (total {total})")
+        if sweep.merged:
             stall = 0
+            failures = 0
+        elif sweep.api_failed:
+            # The sweep could not read the queue, so it is not empty evidence.
+            stall = 0
+            failures += 1
         else:
+            failures = 0
             stall += 1
+
         if args.stall_limit and stall >= args.stall_limit:
             print(f"[{stamp}] {stall} consecutive empty passes; stopping")
+            break
+        if args.error_limit and failures >= args.error_limit:
+            print(f"[{stamp}] {failures} consecutive passes could not read the queue; stopping")
+            exit_code = max(exit_code, 1)
             break
         if args.max_passes and passes >= args.max_passes:
             print(f"[{stamp}] reached the {args.max_passes}-pass cap; stopping")
             break
-        if stall:
+
+        if sweep.api_failed:
+            print(
+                f"[{stamp}] pass hit {sweep.api_failed} transient read failure(s); "
+                f"backing off {args.error_sleep}s ({failures}/{args.error_limit or 'inf'})"
+            )
+            time.sleep(args.error_sleep)
+        elif stall:
             limit = args.stall_limit or "inf"
             print(f"[{stamp}] empty pass ({stall}/{limit}); waiting {args.idle_sleep}s for CI")
             time.sleep(args.idle_sleep)
@@ -1767,9 +1821,10 @@ def _forget_base() -> None:
         cache.forget_base()
 
 
-def _evaluate_and_merge(args: argparse.Namespace, prs: list[dict[str, Any]]) -> tuple[int, int]:
-    """Evaluate one sweep and merge the eligible PRs. Returns (exit code, merges)."""
+def _evaluate_and_merge(args: argparse.Namespace, prs: list[dict[str, Any]]) -> Sweep:
+    """Evaluate one sweep and merge the eligible PRs."""
     overall_error = False
+    api_failed = 0
     board = Board(args.repo, args.base)
     evaluations: list[Evaluation] = []
     events: list[dict[str, Any]] = []
@@ -1816,6 +1871,8 @@ def _evaluate_and_merge(args: argparse.Namespace, prs: list[dict[str, Any]]) -> 
                 evaluations.append(outcome[1])
             else:
                 overall_error = True
+                if _is_transient(outcome[1]):
+                    api_failed += 1
                 print(f"ERROR      BLOCKED  #{pr.get('number', '?')} could not verify PR: {outcome[1]}")
                 events.append(
                     {
@@ -1996,7 +2053,8 @@ def _evaluate_and_merge(args: argparse.Namespace, prs: list[dict[str, Any]]) -> 
             overall_error = True
             print(f"error: could not write JSON report {args.json_out}: {exc}", file=sys.stderr)
 
-    return (1 if overall_error else 0), merged
+    api_failed += sum(1 for evaluation in evaluations if evaluation.api_failed)
+    return Sweep(exit_code=1 if overall_error else 0, merged=merged, api_failed=api_failed)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2048,8 +2106,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--watch",
         action="store_true",
-        help="sweep repeatedly, waiting out empty passes, until --stall-limit consecutive passes merge "
-        "nothing or --max-passes is reached (default: one sweep)",
+        help="sweep repeatedly, waiting out empty passes and backing off on failed reads, until "
+        "--stall-limit consecutive passes merge nothing, --error-limit passes cannot read the queue, "
+        "or --max-passes is reached (default: one sweep)",
     )
     parser.add_argument(
         "--stall-limit",
@@ -2072,6 +2131,22 @@ def main(argv: list[str] | None = None) -> int:
         default=0,
         metavar="N",
         help="in --watch mode, stop after N passes (default: 0 = no pass cap)",
+    )
+    parser.add_argument(
+        "--error-sleep",
+        type=int,
+        default=DEFAULT_ERROR_SLEEP,
+        metavar="SECONDS",
+        help=f"in --watch mode, wait SECONDS after a pass whose reads failed with a retryable GitHub "
+        f"error (a rate limit, a timeout, a 5xx) before the next (default: {DEFAULT_ERROR_SLEEP})",
+    )
+    parser.add_argument(
+        "--error-limit",
+        type=int,
+        default=DEFAULT_ERROR_LIMIT,
+        metavar="N",
+        help=f"in --watch mode, stop after N consecutive passes that could not read the queue "
+        f"(default: {DEFAULT_ERROR_LIMIT}; 0 = never stop on read failures)",
     )
     parser.add_argument(
         "--workers",
@@ -2112,6 +2187,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--idle-sleep must be >= 0")
     if args.max_passes < 0:
         parser.error("--max-passes must be >= 0")
+    if args.error_sleep < 0:
+        parser.error("--error-sleep must be >= 0")
+    if args.error_limit < 0:
+        parser.error("--error-limit must be >= 0")
     if args.watch and not args.stall_limit and not args.max_passes:
         parser.error("--watch needs --stall-limit or --max-passes to stop")
     if args.watch and (args.list_dominated or args.close_dominated or args.list_reopenable):

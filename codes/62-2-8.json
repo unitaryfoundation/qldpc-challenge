@@ -1,0 +1,287 @@
+{
+ "schema_version": "0.8",
+ "name": "[[62,2,8]] weight-4 non-CSS stabilizer code",
+ "code_type": "stabilizer",
+ "family": "topological",
+ "n": 62,
+ "k": 2,
+ "checks": {
+  "S": [
+   {
+    "X": [5, 54, 61],
+    "Z": [54, 55]
+   },
+   {
+    "X": [6, 7],
+    "Z": [0, 7, 8]
+   },
+   {
+    "X": [1, 2, 57, 58],
+    "Z": []
+   },
+   {
+    "X": [3, 4, 59, 60],
+    "Z": []
+   },
+   {
+    "X": [0, 1, 8, 9],
+    "Z": []
+   },
+   {
+    "X": [2, 3, 10, 11],
+    "Z": []
+   },
+   {
+    "X": [4, 5, 12, 13],
+    "Z": []
+   },
+   {
+    "X": [6, 13, 14, 21],
+    "Z": []
+   },
+   {
+    "X": [7, 8, 15, 16],
+    "Z": []
+   },
+   {
+    "X": [9, 10, 17, 18],
+    "Z": []
+   },
+   {
+    "X": [11, 12, 19, 20],
+    "Z": []
+   },
+   {
+    "X": [14, 15, 22, 23],
+    "Z": []
+   },
+   {
+    "X": [16, 17, 24, 25],
+    "Z": []
+   },
+   {
+    "X": [18, 19, 26, 27],
+    "Z": []
+   },
+   {
+    "X": [20, 21, 28, 29],
+    "Z": []
+   },
+   {
+    "X": [22, 29, 30, 37],
+    "Z": []
+   },
+   {
+    "X": [23, 24, 31, 32],
+    "Z": []
+   },
+   {
+    "X": [25, 26, 33, 34],
+    "Z": []
+   },
+   {
+    "X": [27, 28, 35, 36],
+    "Z": []
+   },
+   {
+    "X": [30, 31, 38, 39],
+    "Z": []
+   },
+   {
+    "X": [32, 33, 40, 41],
+    "Z": []
+   },
+   {
+    "X": [34, 35, 42, 43],
+    "Z": []
+   },
+   {
+    "X": [36, 37, 44, 45],
+    "Z": []
+   },
+   {
+    "X": [38, 45, 46, 53],
+    "Z": []
+   },
+   {
+    "X": [39, 40, 47, 48],
+    "Z": []
+   },
+   {
+    "X": [41, 42, 49, 50],
+    "Z": []
+   },
+   {
+    "X": [43, 44, 51, 52],
+    "Z": []
+   },
+   {
+    "X": [46, 47, 54, 55],
+    "Z": []
+   },
+   {
+    "X": [48, 49, 56, 57],
+    "Z": []
+   },
+   {
+    "X": [50, 51, 58, 59],
+    "Z": []
+   },
+   {
+    "X": [52, 53, 60, 61],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [0, 1, 56, 57]
+   },
+   {
+    "X": [],
+    "Z": [2, 3, 58, 59]
+   },
+   {
+    "X": [],
+    "Z": [4, 5, 60, 61]
+   },
+   {
+    "X": [],
+    "Z": [1, 2, 9, 10]
+   },
+   {
+    "X": [],
+    "Z": [3, 4, 11, 12]
+   },
+   {
+    "X": [],
+    "Z": [6, 7, 14, 15]
+   },
+   {
+    "X": [],
+    "Z": [8, 9, 16, 17]
+   },
+   {
+    "X": [],
+    "Z": [10, 11, 18, 19]
+   },
+   {
+    "X": [],
+    "Z": [12, 13, 20, 21]
+   },
+   {
+    "X": [],
+    "Z": [14, 21, 22, 29]
+   },
+   {
+    "X": [],
+    "Z": [15, 16, 23, 24]
+   },
+   {
+    "X": [],
+    "Z": [17, 18, 25, 26]
+   },
+   {
+    "X": [],
+    "Z": [19, 20, 27, 28]
+   },
+   {
+    "X": [],
+    "Z": [22, 23, 30, 31]
+   },
+   {
+    "X": [],
+    "Z": [24, 25, 32, 33]
+   },
+   {
+    "X": [],
+    "Z": [26, 27, 34, 35]
+   },
+   {
+    "X": [],
+    "Z": [28, 29, 36, 37]
+   },
+   {
+    "X": [],
+    "Z": [30, 37, 38, 45]
+   },
+   {
+    "X": [],
+    "Z": [31, 32, 39, 40]
+   },
+   {
+    "X": [],
+    "Z": [33, 34, 41, 42]
+   },
+   {
+    "X": [],
+    "Z": [35, 36, 43, 44]
+   },
+   {
+    "X": [],
+    "Z": [38, 39, 46, 47]
+   },
+   {
+    "X": [],
+    "Z": [40, 41, 48, 49]
+   },
+   {
+    "X": [],
+    "Z": [42, 43, 50, 51]
+   },
+   {
+    "X": [],
+    "Z": [44, 45, 52, 53]
+   },
+   {
+    "X": [],
+    "Z": [46, 53, 54, 61]
+   },
+   {
+    "X": [],
+    "Z": [47, 48, 55, 56]
+   },
+   {
+    "X": [],
+    "Z": [49, 50, 57, 58]
+   },
+   {
+    "X": [],
+    "Z": [51, 52, 59, 60]
+   }
+  ]
+ },
+ "distance": {
+  "d": 8,
+  "P": {
+   "value": 8,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [],
+    "Z": [2, 11, 20, 28, 36, 44, 51, 58]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@sjbevins"
+    ],
+    "found_at_samples": 1,
+    "date": "2026-12-25"
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@sjbevins"
+  ],
+  "origin": "submission",
+  "novelty": "unknown",
+  "model": "Gemini 4 Helium",
+  "harness": "Antigravity",
+  "date": "2026-12-25",
+  "construction": "Single twisted Bell-type two-site Pauli contraction (pi cycles X to Z to Y to X on sites 0 and 1) applied to the weight-4 [[64,2,8]] CSS toric code codes/64-2-8.json, adapting the contraction method of codes/14-2-4-b.json (@22valeriy) and codes/24-2-5.json (@supercowmoo).",
+  "references": [
+   "https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/64-2-8.json",
+   "https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/14-2-4-b.json",
+   "https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/24-2-5.json"
+  ],
+  "notes": "Derived from codes/64-2-8.json (Kitaev, A. Yu., arXiv:quant-ph/9707021); contraction method adapted from codes/14-2-4-b.json (@22valeriy) and codes/24-2-5.json (@supercowmoo). Distance recorded as upper_bound backed by a verified weight-8 nontrivial logical witness; CaDiCaL195 SAT checks over all logical classes excluded nontrivial Pauli logicals of weight <= 7. Improves the weight-4 non-CSS stabilizer frontier past codes/64-2-8-s.json and codes/65-2-8.json."
+ }
+}

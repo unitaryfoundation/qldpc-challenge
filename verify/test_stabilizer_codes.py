@@ -168,6 +168,8 @@ def test_fixture_verifies_with_refutation(slug):
     assert rep["computed"]["flags"]["css"] is False
     assert "stabilizer_commutation" not in failed(rep)
     assert "distance_not_refuted" not in failed(rep)
+    detail = next(c["detail"] for c in rep["checks"] if c["check"] == "distance_not_refuted")
+    assert "pure-X/Y/Z operators enumerated" in detail and "not a lower bound" in detail
     assert "stabilizer_code_is_not_locally_css" not in failed(rep)
     assert "css_equivalent" not in rep
     assert Q.sides(doc) == ("P",)
@@ -756,4 +758,3 @@ def test_group_lc_css_catches_9_1_3_s_and_pins_rotated_surface_image():
     expected_z = frozenset({(0, 1, 3, 4), (4, 5, 7, 8), (1, 2), (6, 7)})
     got_sets = {frozenset(tuple(c) for c in res["pure_X"]), frozenset(tuple(c) for c in res["pure_Z"])}
     assert got_sets == {expected_x, expected_z}
-

@@ -1333,8 +1333,40 @@ def staged_slugs(out_dir, sub="certs"):
     return sorted(n[:-5] for n in os.listdir(d) if n.endswith(".json")) if os.path.isdir(d) else []
 
 
+# GitHub refuses a pull request body over 65,536 characters, which the 412
+# entries of 2026-12-21 passed at 72,100. The per-entry listings of pr_text
+# share these budgets; the text around them is about 5,000 characters.
+TABLE_CHARS = 48_000
+SLUG_LIST_CHARS = 5_000
+
+
+def _head_within(items, budget, sep=1):
+    """Return the longest head of ``items`` whose total length, ``sep`` more for each, is within ``budget``."""
+    used = 0
+    for i, item in enumerate(items):
+        used += len(item) + sep
+        if used > budget:
+            return items[:i]
+    return items
+
+
+def _omitted_note(shown, total):
+    """Return the body lines that say how many table rows were left out, none when all are shown."""
+    if shown == total:
+        return []
+    return [
+        "",
+        f"{total - shown} of these {total} rows are left out to stay under GitHub's length limit for a "
+        "description. The certs/ files this pull request changes are the complete list.",
+    ]
+
+
 def pr_text(m, staged=None):
-    """(title, body) of the certs-only PR for a run manifest."""
+    """(title, body) of the certs-only PR for a run manifest.
+
+    The totals and the method text are always whole; a long run's per-entry
+    listings are cut to TABLE_CHARS and SLUG_LIST_CHARS, and the body says so.
+    """
     rows = [r for r in m["results"] if r["outcome"] == "exact" and (staged is None or r["slug"] in staged)]
     partial = [r for r in m["results"] if r["outcome"] == "partial" and (staged is None or r["slug"] in staged)]
     n = len(rows)
@@ -1355,7 +1387,22 @@ def pr_text(m, staged=None):
     levels = Counter(r["level"] for r in rows)
     sat_rows = [r for r in rows if r.get("backend", "sat") == "sat"]
     tool_rows = [r for r in rows if r.get("backend") in ("tropidist", "qedist")]
-    solver = [r for r in sat_rows if r["level"] == "solver"]
+    solver = [r["slug"] for r in sat_rows if r["level"] == "solver"]
+    solver_shown = _head_within(solver, SLUG_LIST_CHARS, sep=2)
+    exact_lines = [
+        f"| {r['slug']} | {r['n']} | {r['k']} | {r['d']} | {r['level']} | "
+        f"{r.get('backend', 'sat')} | {_sides_cell(r['sides'])} |"
+        for r in rows
+    ]
+    partial_lines = [
+        f"| {r['slug']} | {r['n']} | {r['k']} | {r['d']} | d >= {r.get('d_lower')} | "
+        f"{r.get('level')} | {_sides_cell(r['sides'])} |"
+        for r in partial
+    ]
+    # Each table may use what the other leaves, and at least half.
+    half = TABLE_CHARS // 2
+    exact_shown = _head_within(exact_lines, TABLE_CHARS - min(half, sum(len(x) + 1 for x in partial_lines)))
+    partial_shown = _head_within(partial_lines, TABLE_CHARS - min(half, sum(len(x) + 1 for x in exact_lines)))
     tools = m.get("tools") or {}
     run = f" ([run]({m['run']}))" if m.get("run") else ""
     body = [
@@ -1408,7 +1455,8 @@ def pr_text(m, staged=None):
         f"{levels.get('solver', 0)} at solver"
         + (
             " (CryptoMiniSat closed both sides and the proof path did not finish on at least one side: "
-            + ", ".join(r["slug"] for r in solver)
+            + ", ".join(solver_shown)
+            + (f" and {len(solver) - len(solver_shown)} more, left out for length" if solver_shown != solver else "")
             + ")"
             if solver
             else ""
@@ -1417,11 +1465,7 @@ def pr_text(m, staged=None):
     ]
     if rows:
         body += ["", "| entry | n | k | d | level | backend | sides |", "|---|---|---|---|---|---|---|"]
-    for r in rows:
-        body.append(
-            f"| {r['slug']} | {r['n']} | {r['k']} | {r['d']} | {r['level']} | "
-            f"{r.get('backend', 'sat')} | {_sides_cell(r['sides'])} |"
-        )
+        body += exact_shown + _omitted_note(len(exact_shown), n)
     if partial:
         raised = [r for r in partial if r.get("raised")]
         by_tool = [r for r in partial if r.get("backend") == "tropidist"]
@@ -1457,11 +1501,7 @@ def pr_text(m, staged=None):
             "| entry | n | k | d | proved | level | sides |",
             "|---|---|---|---|---|---|---|",
         ]
-        for r in partial:
-            body.append(
-                f"| {r['slug']} | {r['n']} | {r['k']} | {r['d']} | d >= {r.get('d_lower')} | "
-                f"{r.get('level')} | {_sides_cell(r['sides'])} |"
-            )
+        body += partial_shown + _omitted_note(len(partial_shown), len(partial))
     body += [
         "",
         "The attempt log research/certs/attempts.jsonl on main records this run's attempts, including the "
