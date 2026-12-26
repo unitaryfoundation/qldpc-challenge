@@ -39,10 +39,10 @@ from site_rules import (
     cells_by_key,
     circuit_frontier,
     compute_records,
+    exact_records,
     family_label,
     geo_reference,
     ler_frontier,
-    proven_records,
     ranked_entries,
     route_tip,
     verified_gate_kinds,
@@ -972,7 +972,7 @@ def board_controls(entries, records):
         "<h2 class=track>Codes "
         f"<span class=tcount>&middot; {len(entries)} total, "
         f"{len(records)} records on the frontier, "
-        f"{len(proven_records(entries))} on the proven frontier</span>"
+        f"{len(exact_records(entries))} on the exact frontier</span>"
         '<button id=qchip class=qchip style="display:none" type=button '
         'title="an active search filter is hiding rows; click to clear">'
         "</button></h2>"
@@ -1000,7 +1000,7 @@ def board_controls(entries, records):
         "baselines use their publication year; entries with no date "
         "disappear), and recomputes the frontier and its stars among those codes "
         "using their current parameters. Upper bounds, not certified. The LER, "
-        'circuit and proven record chips stay those of the current board.">'
+        'circuit and exact record chips stay those of the current board.">'
         "<span class=wflabel>as of</span>"
         "<input type=date id=asof class=asofinput></label>"
         "<button type=button id=clearasof class=otog "
@@ -1018,7 +1018,7 @@ def board_controls(entries, records):
         + "; <code>record</code> "
         "keeps only frontier rows, <code>ler-record</code> only the "
         "(n, k, LER) frontier, and <code>circuit-record</code> only the "
-        "circuit tier's (n, k, d_circ, w) frontier; <code>proven-record</code> "
+        "circuit tier's (n, k, d_circ, w) frontier; <code>exact-record</code> "
         "keeps the frontier computed over exact distances alone; "
         "these three search all codes, and a name, slug or author does so at every weight; "
         "<code>literature</code> / "
@@ -1046,11 +1046,11 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset(), page="inde
     itself. lrec is the (n, k, LER) frontier, marked with its own chip and
     searchable as ler-record; crec is the (n, k, d_circ, w) frontier of the
     circuit tier (issue #7829), marked with its own chip and searchable as
-    circuit-record. The frontier over exact distances alone (proven_records)
-    is marked and searchable as proven-record. page names the data file a board
+    circuit-record. The frontier over exact distances alone (exact_records)
+    is marked and searchable as exact-record. page names the data file a board
     longer than BOARD_PAGE_ROWS is served from.
     """
-    proven = proven_records(entries)
+    erec = exact_records(entries)
 
     def chips(e):
         out = [
@@ -1250,7 +1250,7 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset(), page="inde
             "ler": e["ler"] if e["ler"] is not None else -1,
             "lrec": 1 if i in lrec else 0,
             "crec": 1 if i in crec else 0,
-            "proven": 1 if i in proven else 0,
+            "erec": 1 if i in erec else 0,
             "tier": e["tier"],
             "dlb": e["d_lb"] or 1,
             "circ": 1 if e["d_circ"] is not None else 0,
@@ -1306,9 +1306,9 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset(), page="inde
                 else ""
             )
             + (
-                '<span class=provchip title="proven record: Pareto-best on (n, k, d, w) among the entries '
-                'whose distance is certified exact; upper bounds are not compared">proven record</span>'
-                if i in proven
+                '<span class=exactrec title="exact record: Pareto-best on (n, k, d, w) among the entries '
+                'of tier exact, a solver&rsquo;s verdict included; upper bounds are not compared">exact record</span>'
+                if i in erec
                 else ""
             )
             + f'</td><td class="typecell col-type" data-label="type">{chips(e)}</td>'
@@ -1436,9 +1436,9 @@ def board_legend(asym=True):
         "verified syndrome-extraction circuits (d_circ the lower of the two "
         "bases, at most d); a record among committed schedules, independent "
         "of the record star</span>"
-        '<span><span class=provchip style="margin-left:0">proven record</span> '
-        "Pareto-best on (n, k, d, w) among the certified exact entries alone, "
-        "so no upper bound can take the place of a proven distance; a code can "
+        '<span><span class=exactrec style="margin-left:0">exact record</span> '
+        "Pareto-best on (n, k, d, w) among the exact entries alone, "
+        "so no upper bound can take the place of an exact distance; a code can "
         "have it without the star. Exact covers every certificate level: a "
         "solver&rsquo;s own verdict (solver-level) counts just as a checked "
         "proof or a formal one does, and each code page says which it has</span>"

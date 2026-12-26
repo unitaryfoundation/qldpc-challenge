@@ -56,7 +56,7 @@ def _open(tmp_path, monkeypatch, entries, steps, search=""):
     return _open_board(tmp_path, entries, _published(entries), STATE + steps)
 
 
-def test_proven_records_ignore_upper_bounds(css_entry):  # noqa: F811
+def test_exact_records_ignore_upper_bounds(css_entry):  # noqa: F811
     def entry(slug, d, tier, n=100, code_type="CSS"):
         e = copy.deepcopy(css_entry)
         e.update(slug=slug, n=n, k=4, d=d, tier=tier, code_type=code_type)
@@ -64,26 +64,29 @@ def test_proven_records_ignore_upper_bounds(css_entry):  # noqa: F811
 
     entries = [
         entry("claimed", 12, "ub"),
-        entry("proven", 10, "exact"),  # beaten only by a claim
-        entry("beaten", 8, "exact"),  # beaten by a proven distance
+        entry("certified", 10, "exact"),  # beaten only by a claim
+        entry("beaten", 8, "exact"),  # beaten by an exact distance
         entry("best", 20, "exact", n=200),
         entry("other-board", 6, "exact", code_type="stabilizer"),
     ]
     slugs = lambda idx: {entries[i]["slug"] for i in idx}  # noqa: E731
     assert slugs(site_rules.compute_records(entries)) == {"claimed", "best", "other-board"}
-    assert slugs(site_rules.proven_records(entries)) == {"proven", "best", "other-board"}
-    assert site_rules.proven_records(entries[:1]) == set() == site_rules.proven_records([])
+    assert slugs(site_rules.exact_records(entries)) == {"certified", "best", "other-board"}
+    assert site_rules.exact_records(entries[:1]) == set() == site_rules.exact_records([])
 
     # both are on the page: the heading counts, the flag, the chip and what exact means
     entries.pop()
     records = site_rules.compute_records(entries)
     controls = site_board.board_controls(entries, records)
-    assert "4 total, 2 records on the frontier, 2 on the proven frontier" in controls
+    assert "4 total, 2 records on the frontier, 2 on the exact frontier" in controls
     rows = re.findall(r"<tr class=.*?</tr>", site_board.board_table(entries, records), re.S)
-    flagged = {re.search(r'data-code="([^"]+)"', r).group(1) for r in rows if 'data-proven="1"' in r}
-    chipped = {re.search(r'data-code="([^"]+)"', r).group(1) for r in rows if "<span class=provchip" in r}
-    assert flagged == chipped == {"proven", "best"}
+    flagged = {re.search(r'data-code="([^"]+)"', r).group(1) for r in rows if 'data-erec="1"' in r}
+    chipped = {re.search(r'data-code="([^"]+)"', r).group(1) for r in rows if "<span class=exactrec" in r}
+    assert flagged == chipped == {"certified", "best"}
     assert "solver-level" in site_board.board_legend()
+    # the tier takes a solver's word, so neither the chip nor the heading says "proven"
+    assert all(">exact record</span>" in r for r in rows if "<span class=exactrec" in r)
+    assert not re.search(r"proven[ -](record|frontier)", "".join([controls, *rows, site_board.board_legend()]))
 
 
 @pytest.mark.parametrize("which", ["css_entry", "stabilizer_entry"])
@@ -158,7 +161,7 @@ def test_a_search_for_a_heavy_code_opens_the_weight_slider(css_entry, tmp_path, 
     const w=async(...a)=>{const s=await act(...a);s.w=+ids.whi.value;return s;};
     out.found=await w('boardsearch','input','901-1-7');
     out.after=await w('boardsearch','input','');
-    out.record=await w('boardsearch','input','proven-record');
+    out.record=await w('boardsearch','input','exact-record');
     await w('whi','input','9');
     out.moved=await w('boardsearch','input','901-1-7');
     """
@@ -173,10 +176,10 @@ def test_a_search_for_a_heavy_code_opens_the_weight_slider(css_entry, tmp_path, 
 def test_links_keep_their_rows_and_the_view_round_trips(css_entry, tmp_path, monkeypatch):  # noqa: F811
     entries = _board(css_entry, SIZE)
     for i, e in enumerate(entries):
-        # all exact and of one shape but for w, so the lightest are the proven frontier; a third are not records
+        # all exact and of one shape but for w, so the lightest are the exact frontier; a third are not records
         e["tier"] = "exact" if i % 2 else "ub"
-    records, proven = _records(entries), site_rules.proven_records(entries)
-    assert proven - records and records - proven
+    records, exact = _records(entries), site_rules.exact_records(entries)
+    assert exact - records and records - exact
     everything = lambda i, e: True  # noqa: E731
     light = lambda i, e: e["w"] <= 8  # noqa: E731
     front = lambda i, e: i in records  # noqa: E731
@@ -190,7 +193,7 @@ def test_links_keep_their_rows_and_the_view_round_trips(css_entry, tmp_path, mon
         "?q=w%3E%3D4&view=frontier": (front, True),
         "?q=w%3E%3D4&view=all": (everything, False),
         # a set of its own, not the part of it that is on the other frontier
-        "?q=proven-record": (lambda i, e: i in proven, False),
+        "?q=exact-record": (lambda i, e: i in exact, False),
     }
     for search, (keep, on_front) in cases.items():
         with monkeypatch.context() as m:
@@ -202,9 +205,40 @@ def test_links_keep_their_rows_and_the_view_round_trips(css_entry, tmp_path, mon
             assert (got["front"], got["all"]) == (on_front, not on_front), search
         assert got["url"] == search
     # typing the term gives the same set as the link to it
-    typed = "out.at=(await act('whi','input','10'),await act('boardsearch','input','proven-record'));"
+    typed = "out.at=(await act('whi','input','10'),await act('boardsearch','input','exact-record'));"
     got = _open(tmp_path, monkeypatch, entries, typed)["at"]
-    assert got["codes"] == _codes(entries, lambda i, e: i in proven)[: site_board.BOARD_PAGE_ROWS]
+    assert got["codes"] == _codes(entries, lambda i, e: i in exact)[: site_board.BOARD_PAGE_ROWS]
+
+
+@pytest.mark.parametrize("start", ["", "?asof=2026-02-01"])
+def test_a_new_search_drops_the_old_one_from_the_url(start, css_entry, tmp_path, monkeypatch):  # noqa: F811
+    import test_lazy_board as lazy
+
+    entries = _board(css_entry, SIZE)
+    entries[0]["slug"], entries[1]["authors"] = "900-1-7", "@only-here"
+    parts = """ids.asof={value:''};ids.asof.addEventListener=()=>{};
+    const pick=(k,v)=>{const e=new El({dataset:{[k]:v}});e.getAttribute=()=>v;return e;};
+    const tab=pick('q','2d-local'),cell=pick('cell','none');
+    document.querySelectorAll=s=>s==='.ttab'?[tab]:s==='[data-cell]'?[cell]:[];
+    """
+    monkeypatch.setattr(lazy, "BROWSER_JS", lazy.BROWSER_JS + parts)
+    steps = """
+    const old=async()=>{await act('boardsearch','input','900-1-7');return (await act('viewfront','click')).url;};
+    const click=async e=>{e.fire('click');await settle();return state().url;};
+    out.old=await old();out.typed=await act('boardsearch','input','@only-here');
+    await act('viewall','click');out.all=location.href.split('board/')[1];
+    out.typedall=await act('boardsearch','input','w<=4');
+    await old();out.tab=await click(tab);await old();out.cell=await click(cell);
+    """
+    got = _open(tmp_path, monkeypatch, entries, steps, start)
+    more = f"{start}&" if start else "?"
+    assert got["old"] == f"{more}q=900-1-7&view=frontier"
+    assert got["typed"]["url"] == start  # a reload opens the board, not the search before
+    assert start or got["typed"]["codes"] == [entries[1]["slug"]]
+    assert got["all"] == f"{more}q=%40only-here&view=all"
+    # the page stays on all codes; the link says nothing about a search it does not hold
+    assert got["typedall"]["url"] == start and got["typedall"]["all"] is True
+    assert got["tab"] == got["cell"] == start
 
 
 def test_a_past_date_shows_the_frontier_of_that_date(css_entry, tmp_path, monkeypatch):  # noqa: F811

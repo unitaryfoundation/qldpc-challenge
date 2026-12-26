@@ -665,7 +665,7 @@ border:1px solid #a7f3d0;vertical-align:2px;white-space:nowrap}}
 padding:3px 6px;border-radius:5px;background:#eef2ff;color:#3730a3;
 border:1px solid #c7d2fe;vertical-align:2px;white-space:nowrap}}
 /* the frontier over exact distances alone (issue #17480) */
-.provchip{{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
+.exactrec{{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
 padding:3px 6px;border-radius:5px;background:#fff;color:#065f46;
 border:1px solid var(--ex);vertical-align:2px;white-space:nowrap}}
 .lerv{{font-variant-numeric:tabular-nums;font-weight:600;min-width:5.5em}}
@@ -1278,7 +1278,7 @@ document.addEventListener('click',e=>{
  let opened=false;
  function openweight(){
   if(!wlo||!whi)return;
-  const find=others(terms()).some(t=>!/^(ler|circuit|proven)-record$|^cell:/.test(t));
+  const find=others(terms()).some(t=>!/^(ler|circuit|exact)-record$|^cell:/.test(t));
   if(find&&!opened&&wlo.value===wlo.defaultValue&&whi.value===whi.defaultValue){
    opened=true;whi.value=WMAX;wpaint();}
   else if(!find&&opened){opened=false;whi.value=whi.defaultValue;wpaint();}}
@@ -1286,7 +1286,7 @@ document.addEventListener('click',e=>{
   if(vfront)vfront.setAttribute('aria-pressed',f);
   if(vall)vall.setAttribute('aria-pressed',!f);}
  // The choice goes in the URL with the search it was made on, so the link
- // opens on the same view. A link without it means what it always has: the
+ // opens on the same view, and leaves it when another search takes its place. A link without it means what it always has: the
  // board as it opens, or with ?q= every code that matches.
  function syncview(){
   try{const u=new URL(location.href),f=q.value.trim();
@@ -1294,6 +1294,12 @@ document.addEventListener('click',e=>{
    if(all)u.searchParams.set('view','all');
    else if(f&&once)u.searchParams.set('view','frontier');
    else u.searchParams.delete('view');
+   history.replaceState(null,'',u);}catch(e){}}
+ // A search typed or picked since is not in the URL, so neither is the one before.
+ function unlinkview(){
+  try{const u=new URL(location.href);
+   if(!u.searchParams.has('q')&&!u.searchParams.has('view'))return;
+   u.searchParams.delete('q');u.searchParams.delete('view');
    history.replaceState(null,'',u);}catch(e){}}
  if(vfront)vfront.addEventListener('click',()=>{all=false;once=true;syncview();
   // back on the view the page was served with, and nothing drawn over it yet
@@ -1313,8 +1319,8 @@ document.addEventListener('click',e=>{
   // the circuit tier's (n, k, d_circ, w) frontier (issue #7829), separate again
   if(t==='circuit-record')return r.ds.crec==='1';
   // the frontier over exact distances alone (issue #17480): not a subset of
-  // the record star, since an upper bound may dominate a proven distance
-  if(t==='proven-record')return r.ds.proven==='1';
+  // the record star, since an upper bound may dominate an exact distance
+  if(t==='exact-record')return r.ds.erec==='1';
   // Distance provenance. 'exact' keeps only entries whose distance is proved
   // by a committed certificate; 'upper-bound' keeps the rest, which are the
   // ones a refutation could still move.
@@ -1488,7 +1494,7 @@ document.addEventListener('click',e=>{
  if(clrEl)clrEl.addEventListener('click',clearall);
  // typing syncs the active tab (the one whose filter term matches, else none).
  q.addEventListener('input',()=>{
-  once=null;openweight();
+  once=null;unlinkview();openweight();
   document.querySelectorAll('.ttab').forEach(t=>
    t.classList.toggle('active', t.dataset.q===q.value.trim()));
   apply();});
@@ -1496,7 +1502,7 @@ document.addEventListener('click',e=>{
   p.addEventListener('click',()=>{
    document.querySelectorAll('.ttab').forEach(t=>t.classList.remove('active'));
    p.classList.add('active');
-   q.value=p.dataset.q;once=null;openweight();
+   q.value=p.dataset.q;once=null;unlinkview();openweight();
    // the All tab (empty filter) also resets every range slider.
    if(p.dataset.q===''){resetsliders();}
    apply();});});
@@ -1555,7 +1561,7 @@ document.addEventListener('click',e=>{
    document.querySelectorAll('.ttab').forEach(t=>t.classList.remove('active'));
    resetsliders();q.value='cell:'+b.dataset.cell;
    // the button counts every code of the cell, so that is what it lists
-   once=false;apply();
+   once=false;unlinkview();apply();
    const bd=document.getElementById('board');
    if(bd)bd.scrollIntoView({behavior:'smooth'});});});
  if(lit)lit.addEventListener('click',()=>{lit.classList.toggle('active');apply();});
