@@ -43,6 +43,7 @@ TRUSTED = (
     ".github/workflows/formal-replay.yml",
     ".github/workflows/gate-coverage-weekly.yml",
     ".github/workflows/hygiene.yml",
+    ".github/workflows/land-on-main.yml",
     ".github/workflows/layouts-weekly.yml",
     ".github/workflows/ler-weekly.yml",
     ".github/workflows/pr-checks.yml",

@@ -6,10 +6,11 @@ name: arxiv-watch-weekly
 # state and review record. Nothing in it reasons about a paper: a screened-in
 # row is a paper for a reader, and a reader's verdict goes back into the ledger
 # with --review and --tried. This job runs the poll once a week, commits the
-# ledger it wrote, and keeps one tracking issue current with what the poll left
-# for a reader: screened-in papers with no verdict, verdicts a new version made
-# stale, and relevant papers whose mechanism nobody has tried here. The issue
-# is the hand-off to the ingestion loop in .agents/skills/literature-ingest.
+# ledger it wrote (through land-on-main.yml), and keeps one tracking issue
+# current with what the poll left for a reader: screened-in papers with no
+# verdict, verdicts a new version made stale, and relevant papers whose
+# mechanism nobody has tried here. The issue is the hand-off to the ingestion
+# loop in .agents/skills/literature-ingest.
 #
 # The poll goes through curl with a pause between requests and a backoff on
 # arXiv's 406 (research/literature/README.md, "Rate limits, and the 406"); on
@@ -18,7 +19,7 @@ name: arxiv-watch-weekly
 # poll instead of leaving a hole.
 
 permissions:
-  contents: write
+  contents: read
   issues: write
 
 on:
@@ -44,9 +45,13 @@ jobs:
     if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.land.outputs.changed }}
+      message: ${{ steps.land.outputs.message }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
           filter: blob:none
       - name: poll arXiv
@@ -70,26 +75,27 @@ jobs:
           python3 research/literature/watch_report.py \
             --poll "$RUNNER_TEMP/poll.json" --out "$RUNNER_TEMP/body.md" \
             --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: commit the ledger
+      - name: hand over the ledger, to be committed by the land job
+        id: land
         if: always() && steps.poll.outputs.rc == '0'
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/literature/arxiv-ledger.jsonl
           if git diff --cached --quiet; then
             echo "the poll changed nothing in the ledger"; exit 0
           fi
           added=$(git diff --cached --numstat | awk '{print $1}')
-          git commit -m "Weekly arXiv watch: $added ledger rows written [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git push origin HEAD:main; then
-              echo "pushed on attempt $attempt"; exit 0
-            fi
-            echo "push raced; rebasing and retrying ($attempt)"
-            git fetch origin main && git rebase origin/main || exit 1
-          done
-          echo "failed to push the ledger after 5 attempts"; exit 1
+          mkdir "$RUNNER_TEMP/for-main"
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/for-main/change.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "message=Weekly arXiv watch: $added ledger rows written" >> "$GITHUB_OUTPUT"
+      - name: keep the change for the job that lands it
+        if: always() && steps.land.outputs.changed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: for-main
+          path: ${{ runner.temp }}/for-main/change.patch
+          if-no-files-found: error
       - name: keep the tracking issue current
         if: always() && steps.report.outputs.clean != ''
         env:
@@ -116,3 +122,14 @@ jobs:
           else
             echo "nothing to change"
           fi
+
+  land:
+    needs: poll
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && always() && needs.poll.outputs.changed == 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/land-on-main.yml
+    with:
+      path: research/literature/arxiv-ledger.jsonl
+      message: ${{ needs.poll.outputs.message }}

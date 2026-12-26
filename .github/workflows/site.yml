@@ -13,8 +13,8 @@ name: site
 # Permissions are scoped per job below. The build runs repository code (the
 # kit constructors that multisize.py replays, site/build.py) with a read-only
 # token. The commit job holds contents: write and runs no repository code: it
-# validates the table the build uploaded and pushes that one file. The deploy
-# job alone gets the Pages environment and its OIDC token.
+# is land-on-main.yml, which checks the patch the build uploaded and pushes
+# that one file. The deploy job alone gets the Pages environment.
 
 on:
   push:
@@ -31,7 +31,7 @@ on:
       - "refs.bib"
       - "pyproject.toml"
       - "uv.lock"
-  # ler-weekly.yml commits new receipts with the job token, and such a push
+  # ler-weekly.yml commits new receipts in a push marked [skip ci], which
   # starts no workflow, so the site rebuild it needs comes from here instead
   # (issue #8063: it used to rebuild and commit the site itself).
   workflow_run:
@@ -51,6 +51,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    outputs:
+      changed: ${{ steps.land.outputs.changed }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -93,11 +95,22 @@ jobs:
           # The custom domain travels with the artifact; Pages reads it from
           # the site root.
           printf 'qecchallenge.com\n' > docs/CNAME
-      - name: upload the derived table
+      - name: hand over the derived table when it changed
+        id: land
+        run: |
+          git add research/repro/multisize.json
+          if git diff --cached --quiet; then
+            echo "derived table already up to date"; exit 0
+          fi
+          mkdir "$RUNNER_TEMP/for-main"
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/for-main/change.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: keep the change for the job that lands it
+        if: steps.land.outputs.changed == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: multisize-table
-          path: research/repro/multisize.json
+          name: for-main
+          path: ${{ runner.temp }}/for-main/change.patch
           if-no-files-found: error
       - name: upload the built site as the Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
@@ -113,48 +126,18 @@ jobs:
   commit-table:
     # Pushes research/repro/multisize.json when the build changed it. This is
     # the only job with contents: write, and it runs nothing from the
-    # repository: it checks out research/repro only, parses the uploaded file
-    # as JSON with the runner's own Python in isolated mode, and commits that
-    # one path.
+    # repository. A push that keeps losing the race is a warning: the next
+    # build regenerates the table.
     needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    if: needs.build.outputs.changed == 'true'
     permissions:
       contents: write   # research/repro/multisize.json, committed when it changed
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          filter: blob:none
-          sparse-checkout: research/repro
-      - name: download the derived table
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: multisize-table
-          path: ${{ runner.temp }}/multisize
-      - name: commit the derived table when it changed
-        run: |
-          table="$RUNNER_TEMP/multisize/multisize.json"
-          (cd "$RUNNER_TEMP" && python3 -I -c 'import json, sys; json.load(open(sys.argv[1]))' "$table")
-          cp "$table" research/repro/multisize.json
-          git add -- research/repro/multisize.json
-          if git diff --cached --quiet; then
-            echo "derived table already up to date"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Regenerate research/repro/multisize.json [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git push origin HEAD:main; then
-              echo "pushed the derived table on attempt $attempt"
-              exit 0
-            fi
-            echo "push raced; rebasing and retrying ($attempt)"
-            git pull --rebase origin main
-          done
-          echo "::warning::could not push research/repro/multisize.json; the site still deploys"
+      id-token: write   # see land-on-main.yml
+    uses: ./.github/workflows/land-on-main.yml
+    with:
+      path: research/repro/multisize.json
+      message: Regenerate research/repro/multisize.json
+      warn_only: true
 
   deploy:
     needs: build
