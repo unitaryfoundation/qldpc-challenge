@@ -6,7 +6,7 @@
     ".github/workflows/certify-weekly.yml": "c9f2b0729d8257625c8982f97b1e5acbce81bb5efb1027ad16ae8702798e87c1",
     ".github/workflows/erasure-weekly.yml": "636bfae36962c657b51798cff79658cfbef07b1e467ec690409436cd433d97a0",
     ".github/workflows/formal-replay.yml": "536ce7527286083e8fdff698066eb7c85335e1fb9fe4c53577fd5636a5dec544",
-    ".github/workflows/gate-coverage-weekly.yml": "76785ff0c71d4782727c6937ae8376176a2063635011ab2a1fe61e12dfd38616",
+    ".github/workflows/gate-coverage-weekly.yml": "11d2ffa76a0fa9c40ba1c58165a21ba4bc4b4acee3fec769f091cfbc512cd117",
     ".github/workflows/hygiene.yml": "b23dcb40b9b223f4507d66200d2b4b2fc3aae8728bd91f44503eaa2b23a22248",
     ".github/workflows/layouts-weekly.yml": "81326dc927cc60aa13f4ea1435316021ca32764e51f994c7fa8bfb91732a8a7d",
     ".github/workflows/ler-weekly.yml": "b478ae250c8ab3ca3ab99745a73bd7ab917da5281fdce5ce4eb4914f5493734f",
