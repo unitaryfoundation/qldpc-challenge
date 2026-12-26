@@ -913,18 +913,17 @@
  "distance": {
   "d": 26,
   "X": {
-   "value": 27,
+   "value": 26,
    "confidence": "upper_bound",
-   "witness": [29, 51, 53, 69, 112, 113, 133, 177, 259, 282, 321, 341, 383, 423, 470, 486, 510, 511, 529, 555, 572, 594, 596, 615, 660, 849, 873],
+   "witness": [19, 101, 124, 163, 183, 202, 265, 284, 328, 366, 392, 428, 457, 467, 469, 493, 502, 512, 557, 707, 770, 771, 789, 790, 835, 853],
    "witness_provenance": {
     "found_by": [
-     "@Ming-yuan-Liang"
+     "@MathysRennela"
     ],
-    "date": "2026-12-14",
-    "found_at_samples": 5000,
-    "survived_samples": 260000,
-    "tool": "research/kit/surrogate.lightest_logical",
-    "seeds": [780011]
+    "date": "2026-12-26",
+    "found_at_samples": 17105,
+    "tool": "sisyphus-qec 0.2.1 (verify/sisyphus_propose.py), one side",
+    "seeds": [15911293]
    }
   },
   "Z": {
@@ -950,7 +949,7 @@
   "construction": "Open-boundary weight-8 planar (bivariate-bicycle) tile code on a 21x21 lattice via research/local2d/boundary_engine.build_planar with the A/B supports above; exact half-infinite boundary gauge, corner convention + topological-order completion + cleanup; raw rows.",
   "references": [],
   "date": "2026-12-14",
-  "notes": "",
+  "notes": "Distance revision 2026-12-26 (witness by @MathysRennela): X side 27 -> 26, one-sided Sisyphus low-weight codeword search (verify/sisyphus_propose.py, sisyphus-qec 0.2.1), 17,105 steps, seed 15911293; issue #15667.",
   "harness": "supervisor-orchestrated ZCode CLI lane agent; numpy instrument, no gf2_fast",
   "origin": "submission",
   "search_budget": {

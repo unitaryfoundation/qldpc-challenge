@@ -406,18 +406,17 @@
    }
   },
   "Z": {
-   "value": 28,
+   "value": 26,
    "confidence": "upper_bound",
-   "witness": [30, 37, 51, 83, 88, 98, 114, 122, 131, 139, 178, 202, 209, 219, 240, 256, 272, 275, 280, 290, 302, 313, 317, 328, 334, 339, 344, 377],
+   "witness": [69, 70, 78, 95, 111, 112, 143, 159, 167, 169, 171, 184, 205, 233, 260, 267, 277, 279, 297, 303, 335, 336, 341, 355, 365, 367],
    "witness_provenance": {
     "found_by": [
-     "@Middletownbooks"
+     "@MathysRennela"
     ],
-    "date": "2026-12-16",
+    "date": "2026-12-25",
     "found_at_samples": 20000,
-    "survived_samples": 2000000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "tool": "gf2_fast.dem_rand_witness one side, pair depth 8, 1 thread",
+    "seeds": [246670510]
    }
   }
  },
@@ -429,7 +428,8 @@
   "origin": "submission",
   "date": "2026-12-16",
   "model": "Claude Opus 5.5",
-  "harness": "Claude Code"
+  "harness": "Claude Code",
+  "notes": "Distance revision 2026-12-25 (witness by @MathysRennela): Z side 28 -> 26, one-sided random information-set search (gf2_fast.dem_rand_witness), 20,000 trials, seed 246670510; issue #15667."
  },
  "family": "multivariate-bicycle"
 }

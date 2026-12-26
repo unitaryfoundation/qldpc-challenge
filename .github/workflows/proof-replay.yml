@@ -44,7 +44,7 @@ env:
   # deliberate edit here and not a drift in whatever apt ships.
   KISSAT_REF: 8af8e56f174b778aef3aa45af9f739b2a5f492c2    # rel-4.0.4
   DRAT_TRIM_REF: 2e3b2dc0ecf938addbd779d42877b6ed69d9a985
-  SHARDS: "12"
+  SHARDS: "20"
 
 jobs:
   subset:
@@ -77,10 +77,16 @@ jobs:
     runs-on: ubuntu-24.04
     # A 330-minute replay budget leaves a 30-minute margin under the runner cap.
     timeout-minutes: 360
+    # The work is about 41 runner-hours (December 2026), so a shard takes about
+    # two. The unit is one side of a certificate; the longest, 316-8-16 Z, is
+    # recorded at 1.9 hours. If every side took the longest time seen so far,
+    # the fullest shard would need 3.4 of its 5.5 hours. Twelve run at a time,
+    # as before, which leaves runners for pull requests.
     strategy:
       fail-fast: false
+      max-parallel: 12
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
@@ -102,8 +108,51 @@ jobs:
       - name: replay this shard of the proof_log certificates (fails on incomplete coverage)
         run: |
           set -o pipefail
-          uv run --frozen --extra certify python verify/replay_proofs.py --all --tlim 1800 --shard ${{ matrix.shard }}/$SHARDS --max-minutes 330 | tee replay.txt
+          uv run --frozen --extra certify python verify/replay_proofs.py --all --tlim 1800 --shard ${{ matrix.shard }}/$SHARDS --max-minutes 330 --report replay-${{ matrix.shard }}.json | tee replay.txt
           if grep -q "left unopened" replay.txt; then
             echo "::error title=proof replay shard ${{ matrix.shard }} incomplete::$(tail -1 replay.txt). Increase shard capacity before treating the weekly replay as complete."
             exit 1
           fi
+      # `overwrite` lets "Re-run failed jobs" replace a shard's report.
+      - name: keep what this shard replayed
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: replay-shard-${{ matrix.shard }}
+          path: replay-${{ matrix.shard }}.json
+          retention-days: 14
+          overwrite: true
+  # The shards vouch for their own part. This job lists the sides that need a
+  # replay itself and fails unless each was verified, by one shard, on this
+  # commit. proof-replay-report.yml reads the file it leaves; the issue is kept
+  # there because it needs a token that can write issues, and this workflow
+  # asks for nothing beyond reading the repository.
+  coverage:
+    needs: replay
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && github.event_name != 'pull_request')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
+      # No shard may have left a report; the next step then lists every side.
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        continue-on-error: true
+        with:
+          pattern: replay-shard-*
+          path: reports
+      - name: every side of every proof_log certificate was verified
+        run: |
+          set -o pipefail
+          uv run --frozen --extra certify python verify/replay_coverage.py merge --reports reports --out coverage.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: keep the coverage file
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: proof-replay-coverage
+          path: coverage.json
+          retention-days: 90
+          overwrite: true

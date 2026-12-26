@@ -1,0 +1,170 @@
+{
+ "schema_version": "0.4",
+ "name": "[[26,11,2]] weight-5 non-CSS stabilizer (cz_relabel) from 26-11-2-b",
+ "code_type": "stabilizer",
+ "family": "other",
+ "n": 26,
+ "k": 11,
+ "checks": {
+  "S": [
+   {
+    "X": [
+     0,
+     1,
+     6,
+     7
+    ],
+    "Z": [
+     2
+    ]
+   },
+   {
+    "X": [
+     2,
+     3,
+     8,
+     9
+    ],
+    "Z": [
+     0
+    ]
+   },
+   {
+    "X": [
+     4,
+     5,
+     10,
+     11
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     16,
+     17,
+     22,
+     23
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     14,
+     15,
+     20,
+     21
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     12,
+     13,
+     18,
+     19
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     24,
+     25
+    ],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [
+     15,
+     16,
+     20,
+     22
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     12,
+     15,
+     19,
+     21
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     1,
+     7,
+     13,
+     18
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     10,
+     11,
+     17,
+     23
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     14,
+     20,
+     24,
+     25
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     0,
+     2,
+     6,
+     9
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     3,
+     8
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "P": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [],
+    "Z": [
+     0,
+     1
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@sjbevins"
+  ],
+  "model": "Gemini 4 Helium",
+  "harness": "Antigravity",
+  "clifford_relabel_of": "26-11-2-b",
+  "clifford_block_size": 2,
+  "novelty": "known_parameters",
+  "construction": "Depth-1 pair-Clifford twist of codes/26-11-2-b.json applying 1 two-qubit CZ gate: CZ(0,2). CZ(0,2) maps X_0 -> X_0 Z_2, X_2 -> X_2 Z_0 and leaves Z checks fixed, yielding a non-CSS stabilizer code with 2 mixed X/Z checks."
+ }
+}
