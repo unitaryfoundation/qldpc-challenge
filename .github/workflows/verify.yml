@@ -738,10 +738,14 @@ jobs:
           path: circuit-record
           key: circuit-record-${{ github.run_id }}-${{ github.run_attempt }}
       # always(): a sweep that failed on one entry still verified the rest,
-      # and a report is the same verdict whichever way it went; a run that
-      # wrote nothing saves nothing.
+      # and a report is the same verdict whichever way it went. Not on a
+      # push: site.yml saves the memo as main moves, and a copy per push
+      # evicted the repository's other caches (issue #16877). The weekly run
+      # and a dispatch do save, because theirs is the memo made from scratch.
+      # No hashFiles: it timed out over this directory in site.yml, and the
+      # action only warns when there is nothing to save.
       - name: save the board memo (runs on main)
-        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && hashFiles('board-memo/**') != ''
+        if: always() && github.event_name != 'pull_request' && github.event_name != 'push' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: board-memo
