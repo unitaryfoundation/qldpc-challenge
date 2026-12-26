@@ -10,9 +10,8 @@ recorded fixture via ``--input`` for offline testing), buckets every job into:
 4. **teardown** (cache save, artifact upload, ``Post *``, ``Complete job``),
 
 and reports p50/p90 durations, top setup step costs, shard skew across parallel
-matrix shards, and cache signals (``passed-verdict`` early-exit hit rate plus
-``setup-uv``, ``make fast``, ``search-cache``, ``board-memo``, and
-``circuit-record`` timings).
+matrix shards, and cache signals (``setup-uv``, ``make fast``, ``search-cache``,
+``board-memo``, and ``circuit-record`` timings).
 
 Usage::
 
@@ -48,8 +47,6 @@ _SETUP_PATTERNS = (
     re.compile(r"^detect\b", re.I),
     re.compile(r"^does this pull request change\b", re.I),
     re.compile(r"^decide which jobs\b", re.I),
-    re.compile(r"^digest of what the gate reads", re.I),
-    re.compile(r"^look for a passing verdict", re.I),
     re.compile(r"^expected gate budget", re.I),
     re.compile(r"^capture pr body$", re.I),
     re.compile(r"^trusted validation stack integrity", re.I),
@@ -59,7 +56,6 @@ _TEARDOWN_PATTERNS = (
     re.compile(r"^complete job$", re.I),
     re.compile(r"^post\b", re.I),
     re.compile(r"^save\b", re.I),
-    re.compile(r"^record the passing verdict", re.I),
     re.compile(r"^upload\b", re.I),
 )
 
@@ -126,13 +122,10 @@ def bucket_job(job):
     wall = duration_seconds(job.get("started_at"), job.get("completed_at"))
     buckets = {"setup": 0.0, "execution": 0.0, "teardown": 0.0}
     step_timings = []
-    verdict_cache_hit = None
 
     for step in job.get("steps") or ():
         name = (step.get("name") or "").strip()
         conclusion = step.get("conclusion")
-        if name == "say what is being skipped":
-            verdict_cache_hit = conclusion == "success"
         if conclusion == "skipped":
             continue
         sec = duration_seconds(step.get("started_at"), step.get("completed_at"))
@@ -152,7 +145,6 @@ def bucket_job(job):
         "setup": buckets["setup"],
         "execution": buckets["execution"],
         "teardown": buckets["teardown"],
-        "verdict_cache_hit": verdict_cache_hit,
         "steps": step_timings,
     }
 
@@ -165,8 +157,6 @@ def analyze(runs, jobs_by_run):
     shard_skews = {}
 
     cache_stats = {
-        "passed_verdict_pr_runs": 0,
-        "passed_verdict_hits": 0,
         "setup_uv_steps": 0,
         "setup_uv_seconds": [],
         "make_fast_steps": 0,
@@ -186,7 +176,6 @@ def analyze(runs, jobs_by_run):
     for run in runs:
         rid = str(run["id"])
         wf = run.get("name") or "unknown"
-        event = run.get("event") or "unknown"
         jobs = jobs_by_run.get(rid) or jobs_by_run.get(run["id"]) or []
         per_group_shards = {}
 
@@ -220,12 +209,6 @@ def analyze(runs, jobs_by_run):
 
             if _SHARD_SUFFIX.search(b["name"]) and b["conclusion"] in ("success", "failure"):
                 per_group_shards.setdefault(key, []).append(b["wall"])
-
-            if wf == "verify" and b["group"] == "verify" and event == "pull_request":
-                if b["verdict_cache_hit"] is not None:
-                    cache_stats["passed_verdict_pr_runs"] += 1
-                    if b["verdict_cache_hit"]:
-                        cache_stats["passed_verdict_hits"] += 1
 
             for st in b["steps"]:
                 sname = st["name"]
@@ -314,14 +297,7 @@ def analyze(runs, jobs_by_run):
             }
         )
 
-    pv_runs = cache_stats["passed_verdict_pr_runs"]
-    pv_hits = cache_stats["passed_verdict_hits"]
     cache_summary = {
-        "passed_verdict": {
-            "pr_runs": pv_runs,
-            "hits": pv_hits,
-            "hit_rate_pct": round(100.0 * pv_hits / pv_runs, 1) if pv_runs else None,
-        },
         "setup_uv": {
             "steps": cache_stats["setup_uv_steps"],
             "total_minutes": round(sum(cache_stats["setup_uv_seconds"]) / 60.0, 1),
@@ -459,7 +435,6 @@ def format_markdown(summary):
             )
 
     cs = summary["cache_signals"]
-    pv = cs["passed_verdict"]
     uv = cs["setup_uv"]
     mf = cs["make_fast"]
     bf = cs["git_backfill"]
@@ -470,7 +445,6 @@ def format_markdown(summary):
         "",
         "### Cache & Build Signals",
         "",
-        f"- **`passed-verdict` (PR early-exit):** {pv['hits']}/{pv['pr_runs']} hits ({pv['hit_rate_pct']}%)",
         f"- **`setup-uv`:** {uv['steps']} steps, {uv['total_minutes']} min total "
         f"(p50={uv['p50_s']}s, p90={uv['p90_s']}s)",
         f"- **`make fast` (`gf2_fast.cpp`):** {mf['steps']} builds, {mf['total_minutes']} min total "

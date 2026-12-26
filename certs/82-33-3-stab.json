@@ -1,0 +1,27 @@
+{
+  "d": 3,
+  "d_exact": true,
+  "name": "[[82,33,3]] weight-7 non-CSS stabilizer (cz_relabel) from 82-33-3",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 3,
+      "secs": 0.6,
+      "status": "UNSAT",
+      "upper_bound": 3,
+      "value": 3,
+      "witness": [
+        10,
+        19,
+        25
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 90.0,
+  "verification": {
+    "checks_sha256": "1f7eeac47977317452d722b32f794e9a2126ae15bb94e7612d7a2c3b215840af",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

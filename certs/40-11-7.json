@@ -1,26 +1,31 @@
 {
- "d": 7,
- "d_exact": false,
- "d_lower": 2,
  "name": "[[40,11,7]] symplectic group-algebra stabilizer code (G=Z_10, w=8)",
+ "d": 7,
  "sides": {
   "P": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "value": 7,
+   "secs": 0.6,
+   "exact": true,
    "status": "UNSAT",
-   "value": 7
+   "witness": [
+    5,
+    12,
+    13,
+    16,
+    17,
+    27,
+    36
+   ],
+   "lower_bound": 7,
+   "upper_bound": 7
   }
  },
- "solver": "linear algebra (weight-one logical check)",
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
  "verification": {
-  "checks_sha256": "495ab9c94af3878602acfd5f565d8930dc77c02fa79ca20fd981796ba7047e16",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "495ab9c94af3878602acfd5f565d8930dc77c02fa79ca20fd981796ba7047e16"
  }
 }

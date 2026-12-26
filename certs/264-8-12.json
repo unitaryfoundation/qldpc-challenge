@@ -1,0 +1,48 @@
+{
+  "name": "[[264,8,12]] mixed CSS puncture with local-2d-single layout",
+  "d": 12,
+  "d_exact": false,
+  "d_lower": 3,
+  "solver": "linear algebra (exact weight-1 and weight-2 syndrome collision check)",
+  "sides": {
+    "X": {
+      "value": 12,
+      "exact": false,
+      "proved_min": 3,
+      "status": "UNSAT",
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "No logical X operator of weight < 3 exists."
+    },
+    "Z": {
+      "value": 12,
+      "exact": false,
+      "proved_min": 3,
+      "status": "UNSAT",
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "No logical Z operator of weight < 3 exists."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "81fd465f152cd3575b0baf3f4b54e5b4b25a0af05e5e992e69789e2fc364895a",
+    "note": "Proved d >= 3 by exact linear algebra; upper bound d <= 12 witnessed on both sides in codes/264-8-12.json."
+  }
+}

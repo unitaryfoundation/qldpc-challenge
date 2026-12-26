@@ -48,12 +48,6 @@ def _sample_fixture():
                         "completed_at": _ts(65),
                     },
                     {
-                        "name": "say what is being skipped",
-                        "conclusion": "skipped",
-                        "started_at": _ts(65),
-                        "completed_at": _ts(65),
-                    },
-                    {
                         "name": "build optional refutation accelerator (trusted tree)",
                         "conclusion": "success",
                         "started_at": _ts(65),
@@ -66,7 +60,7 @@ def _sample_fixture():
                         "completed_at": _ts(195),
                     },
                     {
-                        "name": "save the passing verdict",
+                        "name": "save completed searches",
                         "conclusion": "success",
                         "started_at": _ts(195),
                         "completed_at": _ts(205),
@@ -137,12 +131,6 @@ def _sample_fixture():
                         "completed_at": _ts(30),
                     },
                     {
-                        "name": "say what is being skipped",
-                        "conclusion": "success",
-                        "started_at": _ts(30),
-                        "completed_at": _ts(31),
-                    },
-                    {
                         "name": "upload verification receipts",
                         "conclusion": "success",
                         "started_at": _ts(31),
@@ -159,7 +147,7 @@ def test_step_classification_and_job_bucketing():
     assert CT.classify_step("Set up job") == "setup"
     assert CT.classify_step("build optional refutation accelerator (trusted tree)") == "setup"
     assert CT.classify_step("verify all submissions (trusted verifier for code changes)") == "execution"
-    assert CT.classify_step("save the passing verdict") == "teardown"
+    assert CT.classify_step("save completed searches") == "teardown"
     assert CT.classify_step("Post check out submitted tree") == "teardown"
     assert CT.job_group_name("self-tests (3)") == "self-tests"
 
@@ -169,16 +157,13 @@ def test_step_classification_and_job_bucketing():
     assert b["setup"] == 70.0  # 5 + 30 + 15 + 20
     assert b["execution"] == 110.0
     assert b["teardown"] == 20.0
-    assert b["verdict_cache_hit"] is False
 
 
-def test_analyze_reports_skew_and_cache_hits(tmp_path):
+def test_analyze_reports_skew_and_cache_signals(tmp_path):
     runs, jobs_by_run = _sample_fixture()
     summary = CT.analyze(runs, jobs_by_run)
     assert summary["runs_analyzed"] == 2
     assert summary["jobs_analyzed"] == 4
-    pv = summary["cache_signals"]["passed_verdict"]
-    assert pv == {"pr_runs": 2, "hits": 1, "hit_rate_pct": 50.0}
     assert summary["cache_signals"]["make_fast"]["steps"] == 1
     assert summary["cache_signals"]["git_backfill"]["steps"] == 1
     assert len(summary["shard_skew"]) == 1

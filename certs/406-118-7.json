@@ -1,38 +1,28 @@
 {
- "d": 7,
- "d_exact": false,
- "d_lower": 2,
  "name": "[[406,118,7]]",
+ "d": 7,
  "sides": {
   "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "value": 7,
+   "secs": 0.2,
+   "exact": true,
    "status": "UNSAT",
-   "value": 7
+   "note": "no logical < 7 exists"
   },
   "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "value": 7,
+   "secs": 0.2,
+   "exact": true,
    "status": "UNSAT",
-   "value": 7
+   "note": "no logical < 7 exists"
   }
  },
- "solver": "linear algebra (weight-one logical check)",
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
  "verification": {
-  "checks_sha256": "b44b885f101acb82022f57a123f1b674d582152e60fbc80bd84ea40269774ae6",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. No symmetry generators supplied.",
+  "checks_sha256": "b44b885f101acb82022f57a123f1b674d582152e60fbc80bd84ea40269774ae6"
  }
 }

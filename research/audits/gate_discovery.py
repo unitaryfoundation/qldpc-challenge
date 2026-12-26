@@ -36,6 +36,7 @@ while a random code has a trivial group and refines to singletons quickly.
 """
 
 import argparse
+import itertools
 import json
 import os
 import sys
@@ -174,9 +175,21 @@ def permutation_candidates(doc, max_nodes=200000, max_seconds=20.0, max_candidat
                         return out
 
     perm = [-1] * n
+    # shared[q][t]: how many X rows and how many Z rows hold both q and t, as one
+    # number. An automorphism keeps it for every pair, so a branch that breaks
+    # it has no completion.
+    shared = [[0] * n for _ in range(n)]
+    for rows, unit in ((xrows, 1), (zrows, len(xrows) + 1)):
+        for r in rows:
+            for q in r:
+                for t in r:
+                    shared[q][t] += unit
 
     def image_ok(q, img):
         """Return whether perm[q] = img is consistent with the images fixed so far."""
+        sq, si = shared[q], shared[img]
+        if any(p != -1 and sq[t] != si[p] for t, p in enumerate(perm)):
+            return False
         for rows, sets, ids in ((xrows, xsets, qx[q]), (zrows, zsets, qz[q])):
             for ri in ids:
                 r = sets[ri]
@@ -187,8 +200,8 @@ def permutation_candidates(doc, max_nodes=200000, max_seconds=20.0, max_candidat
                         return False
         return True
 
-    def candidates(q):
-        return [img for img in classes[base[q]] if img not in perm]
+    free = {c: len(cls) for c, cls in classes.items()}  # unused images left in each class
+    used = [False] * n
 
     def rec():
         if time.time() - started > max_seconds or nodes[0] > max_nodes or len(out) >= max_candidates:
@@ -200,19 +213,22 @@ def permutation_candidates(doc, max_nodes=200000, max_seconds=20.0, max_candidat
                 out.append(cand)
             return
         # first-fail: the unassigned qubit with the fewest live candidate images
-        q = min(unassigned, key=lambda q: len(candidates(q)))
-        for img in candidates(q):
-            if not image_ok(q, img):
+        q = min(unassigned, key=lambda q: free[base[q]])
+        for img in classes[base[q]]:
+            if used[img] or not image_ok(q, img):
                 continue
-            perm[q] = img
+            perm[q], used[img] = img, True
+            free[base[q]] -= 1
             nodes[0] += 1
             rec()
-            perm[q] = -1
+            perm[q], used[img] = -1, False
+            free[base[q]] += 1
             if len(out) >= max_candidates:
                 return
 
     rec()
-    if out:
+    # an exhausted search is an answer: no other permutation preserves the checks
+    if out or (time.time() - started <= max_seconds and nodes[0] <= max_nodes):
         return out
 
     # randomized fallback: sample uniform permutations inside the refined
@@ -307,19 +323,71 @@ def _verify_claim(doc, claim):
     return bool(ok) and all(c[1] for c in ok)
 
 
+def _match_screen(HX, HZ, n):
+    """Return ``fails(clifford, support, pairs)``: True only for a layer that cannot be a logical gate.
+
+    These are the two conditions ``verify/transversal_gates.py`` puts on a bare
+    `match` layer, on int bitsets: for every check row ``a`` of the side the
+    layer moves (X for "S", Z for "SHS"), with P the matching,
+
+        |a & support| + 2 #(pairs inside a) == 0 (mod 4), and
+        (a & support) ^ P a lies in the row space of the other side.
+
+    The verifier takes milliseconds per layer and the search tries tens of
+    thousands, nearly all of which fail the first condition on an early row.
+    This only discards: a layer that passes still goes to the verifier, which
+    alone decides (it also refuses a layer that acts trivially).
+    """
+    x_rows, z_rows = ([sum(1 << q for q in r) for r in rows] for rows in (HX, HZ))
+
+    def echelon(rows):
+        piv = {}
+        for row in rows:
+            r = reduce_row(piv, row)
+            if r:
+                piv[r.bit_length()] = r
+        return piv
+
+    def reduce_row(piv, r):
+        # clear the leading bit until no pivot matches it; 0 iff r is in the span
+        while r and r.bit_length() in piv:
+            r ^= piv[r.bit_length()]
+        return r
+
+    sides = {"S": (x_rows, echelon(z_rows)), "SHS": (z_rows, echelon(x_rows))}
+
+    def fails(clifford, support, pairs):
+        rows, other = sides[clifford]
+        s = sum(1 << q for q in support)
+        images = []
+        for a in rows:
+            image, count = a & s, (a & s).bit_count()
+            for i, j in pairs:
+                in_i, in_j = (a >> i) & 1, (a >> j) & 1
+                image ^= (in_i << j) | (in_j << i)
+                count += 2 * (in_i & in_j)
+            if count % 4:
+                return True
+            images.append(image)
+        return any(reduce_row(other, image) for image in images)
+
+    return fails
+
+
 def find_match(doc, max_seconds=25.0):
     """Return a nontrivial `match` claim (clifford, support, pairs), or None."""
     HX, HZ, n = _incidence(doc)
     if n > 256:
         return None
     started = time.time()
-    shapes = [
-        (c, s, p) for c in ("S", "SHS") for s in _s_support_candidates(HX, HZ, n) for p in _pair_candidates(HX, HZ, n)
-    ]
-    for clifford, support, pairs in shapes:
+    fails = _match_screen(HX, HZ, n)
+    supports, matchings = _s_support_candidates(HX, HZ, n), _pair_candidates(HX, HZ, n)
+    for clifford, support, pairs in itertools.product(("S", "SHS"), supports, matchings):
         if time.time() - started > max_seconds:
             return None
         if not support and not pairs:
+            continue
+        if fails(clifford, support, pairs):
             continue
         claim = {"gate": "match", "clifford": clifford, "support": support, "pairs": pairs}
         if _verify_claim(doc, claim):

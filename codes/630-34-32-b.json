@@ -624,18 +624,17 @@
    }
   },
   "Z": {
-   "value": 34,
+   "value": 32,
    "confidence": "upper_bound",
-   "witness": [20, 36, 54, 64, 67, 84, 85, 128, 129, 132, 178, 190, 210, 222, 241, 254, 255, 274, 287, 288, 363, 422, 426, 439, 469, 470, 489, 500, 503, 552, 566, 595, 596, 615],
+   "witness": [22, 23, 56, 86, 87, 116, 117, 119, 148, 149, 179, 212, 213, 243, 320, 325, 331, 336, 383, 388, 405, 446, 451, 457, 462, 468, 491, 496, 572, 577, 617, 622],
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@MathysRennela"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 20000,
-    "survived_samples": 2000000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-25",
+    "found_at_samples": 195626,
+    "tool": "gf2_fast.dem_rand_witness one side, pair depth 8, 1 thread",
+    "seeds": [142967252]
    }
   }
  },
@@ -647,7 +646,8 @@
   "origin": "submission",
   "date": "2026-12-23",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "opencode"
+  "harness": "opencode",
+  "notes": "Distance revision 2026-12-25 (witness by @MathysRennela): Z side 34 -> 32, one-sided random information-set search (gf2_fast.dem_rand_witness), 195,626 trials, seed 142967252; issue #15667."
  },
  "family": "other"
 }
