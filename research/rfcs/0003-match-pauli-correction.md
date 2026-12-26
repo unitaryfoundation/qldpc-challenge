@@ -1,7 +1,10 @@
 # RFC 0003: optional Pauli correction on `match` transversal gates
 
-Status: draft for maintainer design review. Tier 1 when implemented: it changes
-what the verifier accepts in `schema/code.schema.json`, `verify/transversal_gates.py`
+Status: implemented under issue #17705, with the field `pauli_correction:
+{"X": [...], "Z": [...]}` instead of the flat `correction` list below, and still
+under schema version 0.8; `schema/SCHEMA.md` is the specification. The rest of
+this document is the original draft, for maintainer design review. Tier 1 when
+implemented: it changes what the verifier accepts in `schema/code.schema.json`, `verify/transversal_gates.py`
 and the related tests (and possibly site rendering). This document is Tier 0.
 
 ## The gap
