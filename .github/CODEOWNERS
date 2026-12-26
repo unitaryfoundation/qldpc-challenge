@@ -75,3 +75,9 @@
 /research/derive_provenance.py        @FarLab @vprusso @MathysRennela
 /research/kit/erasure.py              @FarLab @vprusso @MathysRennela
 /research/kit/qedist.py               @FarLab @vprusso @MathysRennela
+
+# What the advisory emlint job installs and runs on every circuit pull request.
+# It holds no write token and no secret, so these two are not critical in
+# check_submission_scope.py and not pinned; an owner is only asked to review.
+/research/audits/emlint_advisory.py       @FarLab @vprusso @MathysRennela
+/research/audits/emlint-requirements.txt  @FarLab @vprusso @MathysRennela
