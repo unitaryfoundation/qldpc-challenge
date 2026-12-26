@@ -769,8 +769,8 @@ jobs:
           path: submitted
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
-          cache-dependency-glob: "**/uv.lock"
+          # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
+          enable-cache: false
       - name: detect a data-only pull request
         id: changes
         working-directory: submitted
@@ -929,8 +929,8 @@ jobs:
           path: submitted
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
-          cache-dependency-glob: "**/uv.lock"
+          # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
+          enable-cache: false
       - name: detect a verifier closure change
         id: closure
         working-directory: submitted

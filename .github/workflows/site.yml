@@ -58,8 +58,8 @@ jobs:
           filter: blob:none
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
-          cache-dependency-glob: "**/uv.lock"
+          # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
+          enable-cache: false
       # The board memo on main (issue #7253): the structural reports
       # verify.yml's runs on main wrote, keyed on each entry's bytes, the
       # structural verifier and the bytes of the entries it reads, so the
