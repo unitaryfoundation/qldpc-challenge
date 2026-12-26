@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "684-114-42",
+ "name": "684-114-39",
  "code_type": "stabilizer",
  "family": "pair-partition-cpm",
  "n": 684,
@@ -2290,22 +2290,22 @@
   ]
  },
  "distance": {
-  "d": 42,
+  "d": 39,
   "P": {
-   "value": 42,
+   "value": 39,
    "confidence": "upper_bound",
    "witness": {
-    "X": [0, 63, 74, 126, 163, 206, 213, 232, 254, 264, 272, 280, 290, 374, 378, 400, 411, 525, 536, 551, 608, 630, 681],
-    "Z": [10, 54, 81, 91, 176, 198, 231, 268, 290, 297, 334, 335, 406, 451, 483, 554, 564, 633, 648, 655]
+    "X": [31, 42, 82, 131, 174, 208, 232, 240, 248, 258, 314, 329, 336, 346, 368, 493, 504, 519, 576, 598, 606, 649],
+    "Z": [9, 42, 53, 86, 131, 208, 252, 253, 263, 296, 300, 322, 329, 346, 369, 438, 472, 482, 497, 504, 515, 573, 665]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@FarLab"
     ],
-    "date": "2026-12-24",
-    "found_at_samples": 3051610,
-    "tool": "sisyphus-qec",
-    "seeds": [202723640, 207826240, 207826241, 207826242, 207826243]
+    "date": "2026-12-26",
+    "found_at_samples": 1219265,
+    "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
+    "seeds": [460428664]
    }
   }
  },
@@ -2319,6 +2319,6 @@
   "model": "Gemini 4 Helium",
   "harness": "Antigravity",
   "construction": "Weight-8 non-CSS reversed symplectic fold of a 5-type, 6-block pair-partition CPM at lift P = 114 (c4=0, c6_proxy=0). a = [[74, 92, 12, 25, '-', '-'], [73, 41, 88, '-', 87, 70], [99, '-', '-', 87, '-', 86], [98, 47, 91, 1, 71, 107], ['-', 4, '-', 105, 46, 1]], b = [[28, 91, 43, '-', 23, '-'], [3, '-', 55, '-', '-', 12], [63, 81, '-', 68, 105, 60], ['-', 5, '-', 52, '-', '-'], ['-', '-', 99, 2, 18, 1]].",
-  "notes": "Hardened with 5 independent sisyphus-qec runs in 2n symplectic encoding (Pauli-weight rescored, per-seed ds=[64, 51, 50, 42, 54], d_min=42, total_shots=3051610, kd^2/n=294.00)."
+  "notes": "Hardened with 5 independent sisyphus-qec runs in 2n symplectic encoding (Pauli-weight rescored, per-seed ds=[64, 51, 50, 42, 54], d_min=42, total_shots=3051610, kd^2/n=294.00). Distance revision 2026-12-26 (witness by @FarLab): P side 42 -> 39 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 1,219,265 search steps, seed 460428664)."
  }
 }
