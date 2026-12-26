@@ -121,10 +121,15 @@ rows, not the `alpha = 1.0` one.
   of 11,129 with d >= 2 (1.50x, because a superseded entry is never removed),
   and 6,223 raw-frontier points over 4,578 `(n, k)` cells — about 4 to 6% of the
   ceiling. The board is an order of magnitude from saturation, not unbounded.
-* The frontier is a property of the code region, not of the board: it is fixed
-  near 10^5. What shrinks as codes arrive is the *addable* set, not the
-  frontier. Once every frontier point is on the board nothing more can be
-  added, because every other realisable point is dominated by a frontier point.
+* The live board barely reduces the ceiling. Under the model's own
+  `(n, k, d, w)` rule the board's entries dominate 18 of the 101,902 achievable
+  frontier points, and 56 at alpha = 0.5 — under 0.1%. Even ignoring the weight
+  axis, which lets a heavy entry block a light one, it closes 7% at alpha = 1.0
+  and 26% at alpha = 0.5. The ceiling is a property of the code region; the board
+  only decides which of its points are already taken.
+* What shrinks as codes arrive is the *addable* set, not the frontier. Once
+  every frontier point is on the board nothing more can be added, because every
+  other realisable point is dominated by a frontier point.
 * The frontier is thin at high distance: of the 101,902 achievable points, only
   17,776 (17%) have d >= 50, and 29,836 (29%) have d < 10. A code that
   dominates a whole block of cells buys more frontier than one that opens a
