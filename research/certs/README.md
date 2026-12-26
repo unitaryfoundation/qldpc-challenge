@@ -55,7 +55,12 @@ records, then band A to D with P last, then cheapest first (the peers'
 median seconds, then n), then slug. Quick entries lead because their proofs
 take seconds and a proved distance can be built on where a claimed one cannot.
 At most 1,440 of them lead, about two of the weekly run's four hours, so a
-large quick backlog cannot take the slow entries' share.
+large quick backlog cannot take the slow entries' share. The sweep holds them
+to that in seconds too: once quick entries have used half of `--job-seconds`,
+it moves the rest of them behind the slow ones (`QUICK_SHARE` in
+`certify_sweep.py`), and those it does not reach get no attempt row, so the
+next run can open them. It checks between entries, so the one entry that
+crosses the limit still runs to its own limit.
 Past them, a cheap certificate on an entry no frontier needs buys less than a
 dear one on a record, so value enters before cost. `next_ten` is the head of the queue, the
 successor list for #3629-style work.

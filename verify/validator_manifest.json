@@ -47,7 +47,7 @@
     "research/literature/watch_report.py": "b9bfc3b81793cffddf3c1f7ce400f6d473f6dc188bdbb5df559ded88c1782057",
     "research/certs/certification_queue.py": "65d5fbae8859bf638daaf12f3718553187049315e024fea063ec27130e4c8ce5",
     "research/certs/trivial_bound.py": "42b34a5e1505a0b0b8f5db95c3a99cf07ad294994659127a001076edd0adc2bb",
-    "research/certs/certify_sweep.py": "1f7744a643c418c4a138c328a158bd1af6de039d5bed253baef2984d0a3e5701",
+    "research/certs/certify_sweep.py": "41223f5598e074d7025c1d29c58cda98b922bbca6baf711356722b08f6c8e0c9",
     "research/certs/qedist_certify.py": "981f8725df287ade518183252535f90168ddce5074b1a86463ac86e5bddb469a",
     "research/certs/qedist_stabilizer_certify.py": "8ab81a3ac49bf3ab880b680b984bc199fd333b2ef0975c9c9b88da21e2fce706",
     "research/certs/routed_certify.py": "4ccb186edd95714f3d80cfda1a2b174073cec8b775530a6f1b14374e3a9de2bc",
