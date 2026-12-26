@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[682,60,92]]",
+ "name": "[[682,60,86]]",
  "n": 682,
  "k": 60,
  "code_type": "CSS",
@@ -694,32 +694,33 @@
   ]
  },
  "distance": {
-  "d": 92,
+  "d": 86,
   "X": {
-   "value": 96,
+   "value": 86,
    "confidence": "upper_bound",
-   "witness": [32, 46, 49, 59, 60, 62, 67, 69, 70, 72, 75, 79, 80, 81, 84, 85, 100, 126, 128, 133, 146, 147, 148, 149, 151, 156, 166, 167, 187, 189, 192, 205, 212, 219, 232, 235, 242, 247, 251, 254, 255, 272, 277, 291, 304, 305, 319, 325, 329, 332, 333, 334, 335, 352, 362, 363, 364, 385, 390, 394, 400, 406, 413, 430, 436, 449, 456, 458, 464, 472, 473, 476, 480, 481, 488, 490, 496, 514, 521, 529, 540, 542, 548, 562, 581, 583, 584, 591, 602, 614, 625, 630, 640, 664, 667, 676],
+   "witness": [8, 14, 22, 24, 34, 36, 38, 68, 71, 86, 87, 89, 105, 106, 132, 145, 148, 150, 152, 171, 173, 176, 194, 208, 210, 217, 230, 251, 259, 261, 263, 270, 277, 279, 287, 293, 294, 296, 343, 360, 367, 375, 376, 383, 391, 403, 410, 427, 451, 458, 460, 463, 469, 489, 494, 510, 515, 523, 524, 541, 549, 551, 554, 558, 560, 564, 580, 584, 592, 595, 596, 600, 601, 611, 613, 614, 617, 621, 634, 636, 640, 644, 645, 662, 663, 675],
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@FarLab"
     ],
-    "date": "2026-12-25",
-    "found_at_samples": 1885870,
-    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1)"
+    "date": "2026-12-26",
+    "found_at_samples": 97949442,
+    "tool": "verify/ris_gpu.py, pair depth 16, NVIDIA L40",
+    "seeds": [1636289256]
    }
   },
   "Z": {
-   "value": 92,
+   "value": 86,
    "confidence": "upper_bound",
-   "witness": [3, 20, 54, 70, 89, 93, 97, 107, 110, 131, 133, 137, 138, 149, 152, 159, 161, 167, 178, 179, 190, 199, 204, 216, 220, 222, 223, 228, 231, 239, 245, 251, 254, 256, 260, 262, 285, 316, 336, 338, 339, 351, 361, 363, 368, 369, 370, 378, 382, 383, 412, 416, 419, 421, 428, 431, 434, 445, 446, 477, 496, 505, 507, 509, 511, 515, 518, 519, 521, 543, 544, 545, 553, 560, 581, 583, 585, 589, 605, 606, 612, 615, 616, 632, 636, 637, 652, 660, 665, 675, 676, 679],
+   "witness": [15, 21, 24, 41, 42, 44, 45, 49, 62, 68, 76, 86, 89, 93, 104, 105, 112, 120, 130, 140, 141, 144, 155, 163, 178, 179, 190, 198, 207, 209, 224, 233, 235, 236, 237, 241, 245, 251, 253, 269, 279, 303, 310, 324, 327, 332, 335, 355, 358, 362, 393, 402, 405, 410, 422, 450, 465, 468, 471, 474, 479, 494, 513, 521, 530, 534, 561, 566, 576, 580, 586, 588, 589, 593, 597, 607, 608, 625, 631, 641, 655, 657, 661, 662, 667, 671],
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@FarLab"
     ],
-    "date": "2026-12-25",
-    "found_at_samples": 2899630,
-    "tool": "sisyphus-qec 0.2.1",
-    "seeds": [410583900]
+    "date": "2026-12-26",
+    "found_at_samples": 5160950,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [1038366164]
    }
   }
  },
@@ -732,6 +733,6 @@
   "date": "2026-12-25",
   "origin": "submission",
   "construction": "Cyclic generalized-bicycle CSS code over Z_341 (n=682, k=60, exact check weight w=14): H_X = [circ(a) | circ(b)] and H_Z = [circ(b)^T | circ(a)^T] with a = [0, 45, 79, 90, 178, 255, 278] and b = [0, 152, 175, 238, 244, 258, 325] (both multiples of a degree-30 divisor g(x) of x^341-1 over GF(2), found by birthday meet-in-the-middle mod g(x)).",
-  "notes": "Distance upper bound d <= 92 (kd^2/n = 744.63, tightened from d <= 96 using CI run 51744936916's weight-92 Z-logical witness). Beats prior weight <= 14 CSS record 547.28 (codes/682-72-72.json) by +197.35."
+  "notes": "Distance upper bound d <= 92 (kd^2/n = 744.63, tightened from d <= 96 using CI run 51744936916's weight-92 Z-logical witness). Beats prior weight <= 14 CSS record 547.28 (codes/682-72-72.json) by +197.35. Distance revision 2026-12-26 (witnesses by @FarLab): X side 96 -> 86 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 97,949,442 trials on this side on an NVIDIA L40, seed 1636289256); Z side 92 -> 86 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 5,160,950 search steps, seed 1038366164)."
  }
 }
