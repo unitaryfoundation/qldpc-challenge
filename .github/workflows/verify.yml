@@ -70,6 +70,13 @@ on:
 # hour, and a little over one on a busy day. A failing main is covered only
 # by the run that fixes it, which checks every merge since the last success.
 #
+# A successful weekly run or manual dispatch on main counts as covering its
+# commit too: it checks everything from scratch. That is the way out when more
+# circuit.ler claims have changed since the last success than `verify` can
+# measure on a push: dispatch this workflow on main, and once it succeeds the
+# pushes that start afterwards are compared with its commit. So a dispatch must
+# take no input that narrows it, and no job may skip a check on these two events.
+#
 # This was chosen over a merge queue. A queue tests each merge before it lands,
 # but needs a `merge_group` trigger on every required workflow and runs their
 # checks a second time for each group it lands, and the maintainers merge with
