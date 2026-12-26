@@ -1,0 +1,62 @@
+{
+  "campaign": {
+    "budget": {
+      "cpu_hours": 6
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "trials_cap": 200000
+      },
+      "bar": {
+        "axes": [
+          "k",
+          "d"
+        ],
+        "note": "the cyclic-stabilizer family leader on the board",
+        "slug": "127-14-16"
+      },
+      "budget": {
+        "cpu_hours": 6,
+        "trials_per_candidate": 20000
+      },
+      "cell": "unrestricted~weight-any",
+      "expected_value": "the same stabilizer find set at lower witness-search cost, or a lighter logical from the pure-type search that the X/Z search missed.",
+      "family": "cyclic-stabilizer",
+      "feasibility": "cross_sort_witness emits and validates the transported logical on the child alone, so FrontierSearch(validate_transported=True) can skip the witness search; screen_lc_css and css_images screen a stabilizer child for local-Clifford CSS equivalence; pure_type_witnesses is a binary information-set search for pure-X, pure-Y and pure-Z logicals. All are off by default.",
+      "hypothesis": "A transported logical from a double or halve child skips the witness search, the LC-CSS screen stops locally-CSS children early, and the pure-type search finds Y-containing logicals the X/Z search misses.",
+      "novelty": {
+        "against": "cc-stabilizer-multistep-2026-11 and the cc-symplectic-halve draft",
+        "claim": "the transported-witness fast path, the LC-CSS screen and the pure-type search have no campaign; the stabilizer-sort lanes re-searched every witness and searched only the two Pauli types the CSS ledger reads"
+      },
+      "what_a_negative_would_teach": "if transported witnesses never validate and the pure-type search finds nothing lighter, the stabilizer-sort children at these parents carry no cheap witness and the witness search is the floor."
+    },
+    "id": "cc-transported-stabilizer",
+    "methods": {
+      "families": [
+        "cyclic-stabilizer"
+      ],
+      "generators": [
+        "research/campaigns/cc-transported-stabilizer/run.py::first_experiment"
+      ]
+    },
+    "name": "Transported witnesses and the LC-CSS screen on the stabilizer sort",
+    "objective": {
+      "direction": "maximize",
+      "metric": "kd2_over_n"
+    },
+    "required_outputs": [
+      "experiment_ledger",
+      "surviving_candidates",
+      "negative_results",
+      "campaign_summary"
+    ],
+    "schema_version": 1,
+    "status": "draft",
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      }
+    ]
+  }
+}
