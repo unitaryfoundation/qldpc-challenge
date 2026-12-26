@@ -31,6 +31,8 @@ people least able to fix it (issue #2391).
 So a board entry the index has not seen gets its own bucket, `not_derived`,
 distinct from `no_match`. `--top-up` adds those rows and drops rows for
 entries that have left the board; it needs neither the index nor pynauty.
+A `literature` row whose entry was renamed moves with it (see "A distance
+revision keeps a literature verdict").
 Nobody runs it by hand: the `provenance-top-up` workflow runs it on `main`
 every Monday and commits the result, and a code PR gets a warning annotation
 from `verify.yml` with the number of entries the table has not seen
@@ -40,7 +42,8 @@ because only an index run (`--from-matches` with `--covered`) clears it
 (issue #4023).
 
 `--check` hard-fails only on what is wrong: an unknown bucket, `literature`
-with no evidence, or counts that disagree with the entries. Staleness is
+with no evidence or with no source that `sources.json` lists under
+`literature`, or counts that disagree with the entries. Staleness is
 reported loudly and exits 0.
 
 ## The board screen: what the repository can settle without the index
@@ -147,6 +150,14 @@ A source that appears in the index but in neither list is reported and treated
 as not-literature, so adding an index source can never silently promote board
 entries.
 
+To take a source back, move it to `not_literature` and merge a run in the same
+pull request: a merge drops every recorded match whose source is no longer
+listed under `literature` or `parameters_only`, and a row left without a match
+takes the run's verdict. Without the index, merge an empty run, a
+`--from-matches` file with only the header line and a `--covered` file holding
+`[]`; the row then becomes `not_derived`. Until that is done, `--check` fails
+on each `literature` row with none of its sources listed under `literature`.
+
 ## A run is merged, never substituted
 
 The first literature index is retired: nobody can rerun it, and its successor
@@ -173,16 +184,28 @@ it. A match says that two codes are the same, not which came first: compare
 the date with the entry's `provenance.date` before reading an entry as a
 reproduction.
 
+### A distance revision keeps a literature verdict
+
+A distance revision renames the entry and keeps its checks, and an isomorphism
+does not depend on d. Each `literature` row therefore stores `checks_sha256`,
+the hash of the checks it was recorded for (the same hash the certificates
+use). `--top-up` and `--from-matches` move the row to the entry with the same n
+and k that has exactly those checks now. If the checks changed in any way
+except row order, the row does not move and the new slug starts at
+`not_derived`. A `parameters_only` row never moves, because its (n, k, d) no
+longer matches. A row without the hash gets it at the next top-up, if its
+entry is still on the board.
+
 ## Regenerating
 
 ```
 # 1. run the isomorphism check (needs pynauty, networkx, and the index)
 LITERATURE_INDEX=/path/to/index python research/provenance/iso_check.py
 
-# 2. merge its output into the table
+# 2. merge its output into the table (step 1 writes both files beside the index)
 python research/derive_provenance.py \
     --from-matches isomorphism_matches.csv \
-    --covered covered.json      # JSON list of the slugs the run looked at
+    --covered covered.json
 
 # validate the committed table against codes/ (needs neither)
 python research/derive_provenance.py --check
@@ -199,6 +222,10 @@ working repository so the method is reviewable here rather than taken on
 trust. The literature index they read stays out of the repository (see
 "Building the index"). The board side reads `codes/` directly, so the
 checker runs against any checkout.
+
+Use the `covered.json` of the same run. A list made from `codes/` afterwards
+would also name the entries merged since and the ones `iso_check.py` could not
+load, and the merge would record them as checked.
 
 The table is keyed by slug and lives here rather than inside each
 `codes/*.json`, because a derived field written into a submission document
