@@ -35,9 +35,12 @@ lists. This script writes ``todo.json`` from ``codes/`` and ``certs/``:
   ``research/certs/trivial_bound.py``, and ``none`` when nothing is proved. A
   trivial bound makes the board show an interval, but it is not a solver
   result, so such an entry is not treated as bounded for ordering;
-* the order: CSS entries with 2 <= d <= 4 first, records or not. A proof there
-  takes seconds, and a proved distance is what other rules can build on where
-  a claimed one is not. After them records, then by band, then the entries with no solver
+* the order: quick entries first, records or not: CSS with 2 <= d <= 4 and
+  stabilizer with 2 <= d <= 8 (``QUICK_D``). A proof there takes seconds, and a
+  proved distance is what other rules can build on where a claimed one is not.
+  At most ``QUICK_HEAD`` of them lead, about half a weekly run at the measured
+  seconds, which leaves the slow entries the rest; any more wait under the next rule. After
+  the lead records, then by band, then the entries with no solver
   bound (``none`` and ``trivial``) before those a solver already bounded, then
   cheapest first (peer median, then n), then slug. A cheap certificate on an
   entry no frontier needs buys less than a dear one on a record, so value
@@ -82,9 +85,17 @@ BANDS = {
     "P": "stabilizer code: certified in Pauli weight only by the sweep's tropidist backend (solver level)",
 }
 BAND_ORDER = {b: i for i, b in enumerate("ABCDP")}
-SMALL_D = 4
+# The largest claimed d whose proof takes seconds, per code type. The two paths
+# cost differently: a CSS entry the tool closes goes on to the SAT proof path (4 s
+# on average for d <= 4 in the run of 2026-12-21, 109 s at d = 7), a stabilizer
+# entry stops at the tool (4 s on average for d <= 8 over the certificates on file).
+QUICK_D = {"CSS": 4, "stabilizer": 8}
+# How many quick entries lead: at about 5 s each, two of the weekly run's four hours.
+QUICK_HEAD = 1440
 RULE = (
-    f"CSS entries with 2 <= d <= {SMALL_D} first, whose proofs take seconds; within them and after them "
+    f"quick entries first, whose proofs take seconds (CSS with 2 <= d <= {QUICK_D['CSS']}, stabilizer with "
+    f"2 <= d <= {QUICK_D['stabilizer']}, every side value equal to d), at most {QUICK_HEAD} of them, records "
+    "first, then by n, d and slug; after them every other entry, "
     "records first (on a cell frontier or the global one), then band A to D (P last), then "
     "entries with no solver bound (bound_source none or trivial) before those a solver ladder "
     "already bounded, then cheapest first by the peers' median side seconds and then by n, then "
@@ -179,10 +190,30 @@ def cert_solver(slug):
         return None
 
 
+def is_quick(r):
+    """Whether a proof at the claimed distance is expected to take seconds.
+
+    An entry whose side values differ from d is never opened by the sweep, so
+    it must not take one of the QUICK_HEAD places.
+    """
+    return 2 <= r["d"] <= QUICK_D[r["code_type"]] and all(s["value"] == r["d"] for s in r["sides"].values())
+
+
+def quick_key(r):
+    """Return the order among quick entries: records, then n, d and slug, whatever the code type."""
+    return (0 if r["record"] else 1, r["n"], r["d"], r["slug"])
+
+
+def order_queue(rows):
+    """Return the rows in the order the header states: up to QUICK_HEAD quick entries, then the rest by queue_key."""
+    head = sorted(filter(is_quick, rows), key=quick_key)[:QUICK_HEAD]
+    lead = {r["slug"] for r in head}
+    return head + sorted((r for r in rows if r["slug"] not in lead), key=queue_key)
+
+
 def queue_key(r):
-    """Return the sort key the header states: small d, records, band, no solver bound first, peer cost, n, slug."""
+    """Return the sort key after the quick lead: records, band, no solver bound first, peer cost, n, slug."""
     return (
-        0 if r["code_type"] == "CSS" and 2 <= r["d"] <= SMALL_D else 1,
         0 if r["record"] else 1,
         BAND_ORDER[r["band"]],
         1 if r.get("bound_source") == "solver" else 0,
@@ -255,7 +286,7 @@ def build_queue(build, entries, records):
         if near:
             rec["measured_shape"] = near
         queue.append(rec)
-    queue.sort(key=queue_key)
+    queue = order_queue(queue)
     for pos, r in enumerate(queue, 1):
         r["position"] = pos
     return queue, len(honored), len(rows)
