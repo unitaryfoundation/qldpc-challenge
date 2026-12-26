@@ -3155,18 +3155,19 @@ def board_reports(code_dir, jobs=1):
                 misses.setdefault(data, []).append(len(entries) - 1)
         work = [(ps[0], data) for data, ps in misses.items()]
         with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, min(workers, len(work)))) as pool:
-            computed = list(
-                pool.map(_board_entry, [raw[i][0] for i, _ in work], [data for _, data in work], chunksize=8)
-            )
-        for (first, data), entry in zip(work, computed):
-            if cache_dir and data is not None and entry["size_error"] is None:
-                _memo_write(cache_dir, data, entry)
-            for i in misses[data]:
-                p = raw[i][0]
-                copy = dict(entry, path=p, slug=os.path.splitext(os.path.basename(p))[0])
-                if copy["size_error"] is not None:
-                    copy["size_error"] = file_size_error(p) or None
-                entries[i] = copy
+            computed = pool.map(_board_entry, [raw[i][0] for i, _ in work], [data for _, data in work], chunksize=8)
+            # Each report goes to the memo as it arrives, as in the serial
+            # pass, so a build that is cut off keeps what it finished and the
+            # next one starts from there (issue #16877).
+            for (first, data), entry in zip(work, computed):
+                if cache_dir and data is not None and entry["size_error"] is None:
+                    _memo_write(cache_dir, data, entry)
+                for i in misses[data]:
+                    p = raw[i][0]
+                    copy = dict(entry, path=p, slug=os.path.splitext(os.path.basename(p))[0])
+                    if copy["size_error"] is not None:
+                        copy["size_error"] = file_size_error(p) or None
+                    entries[i] = copy
     reports = tuple(entries)
     _BOARD_CACHE.clear()
     _BOARD_CACHE.update(dir=code_dir, key=key, reports=reports)
