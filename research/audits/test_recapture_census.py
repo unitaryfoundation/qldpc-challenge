@@ -345,39 +345,147 @@ def test_the_table_is_plain_files_censored_ids_are_dropped(tmp_path):
     assert est.load_table(path) == table
 
 
-def test_pull_and_push_append_commits_and_refuse_a_stale_base(tmp_path, monkeypatch):
+def _git_out(repo, *args):
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+V1_TABLE = {
+    "table_version": 1,
+    "updated": None,
+    "folded_records": 7,
+    "entries": {
+        "a": {
+            "X": {
+                "k": {
+                    "runs": ["1:1"],
+                    "trials": 1,
+                    "claimed_d": 3,
+                    "refuted_runs": 0,
+                    "classes": {
+                        "2": {"runs_with": 1, "censored": True, "op": {"00": 1, "01": 1}, "cls": {"02": 1}},
+                        "3": {"runs_with": 1, "censored": False, "op": {"0123456789ab": 2}, "cls": {}},
+                    },
+                }
+            }
+        }
+    },
+}
+
+
+@pytest.fixture
+def remote_and_clone(tmp_path, monkeypatch):
+    """Return a remote whose ``main`` once held the version 1 table, a shallow clone without it, and that commit."""
     for var in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
         monkeypatch.setenv(var, "t")
     for var in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
         monkeypatch.setenv(var, "t@example.invalid")
-    remote, repo = str(tmp_path / "remote.git"), str(tmp_path / "repo")
-    subprocess.run(["git", "init", "-q", "--bare", remote], check=True)
-    subprocess.run(["git", "init", "-q", repo], check=True)
+    remote, work, repo = (str(tmp_path / d) for d in ("remote.git", "work", "repo"))
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", remote], check=True)
+    # as GitHub does: any reachable commit can be fetched by its id
+    _git_out(remote, "config", "uploadpack.allowReachableSHA1InWant", "true")
+    subprocess.run(["git", "init", "-q", "-b", "main", work], check=True)
+    v1 = os.path.join(work, est.V1_PATH)
+    os.makedirs(os.path.dirname(v1))
+    with open(v1, "w") as f:
+        json.dump(V1_TABLE, f)
+    _git_out(work, "add", ".")
+    _git_out(work, "commit", "-q", "-m", "table on main")
+    seed = _git_out(work, "rev-parse", "HEAD")
+    _git_out(work, "rm", "-q", est.V1_PATH)
+    _git_out(work, "commit", "-q", "-m", "table off main")
+    _git_out(work, "push", "-q", remote, "main")
+    subprocess.run(["git", "clone", "-q", "--depth", "1", f"file://{remote}", repo], check=True)
+    return f"file://{remote}", repo, seed
+
+
+def _fold_count(table, path):
+    est.save_table({**est.load_table(path), "folded_records": table}, path)
+
+
+def test_the_first_run_creates_the_branch_and_the_marker_from_the_seed(tmp_path, remote_and_clone):
+    remote, repo, seed = remote_and_clone
     a, b = str(tmp_path / "a"), str(tmp_path / "b")
-
-    with pytest.raises(ValueError):  # a missing branch is not an empty table
+    with pytest.raises(ValueError, match="no seed"):  # a missing branch is not an empty table
         est.pull(a, remote, repo=repo)
-    with pytest.raises(subprocess.CalledProcessError):  # unreadable remote
-        est.pull(a, str(tmp_path / "missing.git"), repo=repo)
+    assert not os.path.exists(a)
 
-    # the branch as the first sweep left it
-    first = tmp_path / "first"
-    est.save_table(est.new_table(), str(first))
-    git = ["git", "-C", repo, f"--work-tree={first}"]
-    subprocess.run([*git, "add", "--all", "--force", "."], check=True)
-    subprocess.run([*git, "commit", "-q", "-m", "first"], check=True)
-    subprocess.run([*git, "push", "-q", remote, f"HEAD:refs/heads/{est.DATA_BRANCH}"], check=True)
+    # two first runs that both saw no branch: one creates it, the other is refused
+    assert est.pull(a, remote, repo=repo, seed=seed) == ""
+    assert est.pull(b, remote, repo=repo, seed=seed) == ""
+    table = est.load_table(a)
+    classes = table["entries"]["a"]["X"]["k"]["classes"]
+    assert table["folded_records"] == 7 and classes["3"]["op"] == {"0123456789ab": 2}
+    assert classes["2"]["floor"] == {"op": 2, "cls": 1} and classes["2"]["op"] == {}
+    first = est.push(a, remote, repo=repo)
+    _fold_count(99, b)
+    with pytest.raises(subprocess.CalledProcessError):
+        est.push(b, remote, repo=repo)
+    assert est._remote_refs(remote, repo) == (first, first)
 
+    # the refused one pulls again, now a normal run: the seed is ignored
+    assert est.pull(b, remote, repo=repo, seed=seed) == first
+    _fold_count(8, b)
+    second = est.push(b, remote, repo=repo)
+    assert est._remote_refs(remote, repo) == (second, first), "the marker never moves"
+    assert _git_out(repo, "rev-list", "--count", second) == "2"
+
+
+def test_a_lost_branch_is_not_a_first_run(tmp_path, remote_and_clone, capsys):
+    remote, repo, seed = remote_and_clone
+    a = str(tmp_path / "a")
+    est.pull(a, remote, repo=repo, seed=seed)
+    first = est.push(a, remote, repo=repo)
+    _git_out(repo, "push", "-q", remote, f":refs/heads/{est.DATA_BRANCH}")
+    before = sorted(os.listdir(a))
+    with pytest.raises(ValueError, match="lost"):
+        est.pull(a, remote, repo=repo, seed=seed)
+    assert sorted(os.listdir(a)) == before, "nothing was written"
+    assert est._remote_refs(remote, repo) == (None, first)
+    # a first run that pulled before the branch was created cannot recreate it either
+    _fold_count(8, a)
+    with open(a + ".base", "w") as f:
+        f.write("")
+    with pytest.raises(subprocess.CalledProcessError):
+        est.push(a, remote, repo=repo)
+    assert est._remote_refs(remote, repo) == (None, first)
+    # and the command the workflow runs exits 1
+    assert est.main(["pull", "--table", a, "--remote", remote, "--seed", seed]) == 1
+    assert "restore it" in capsys.readouterr().err
+
+
+def test_an_unreadable_remote_is_not_a_first_run(tmp_path, remote_and_clone, capsys):
+    _, repo, seed = remote_and_clone
+    a, gone = str(tmp_path / "a"), f"file://{tmp_path / 'missing.git'}"
+    with pytest.raises(subprocess.CalledProcessError):
+        est.pull(a, gone, repo=repo, seed=seed)
+    assert not os.path.exists(a)
+    assert est.main(["pull", "--table", a, "--remote", gone, "--seed", seed]) == 1
+    assert capsys.readouterr().err.strip()
+
+
+def test_a_branch_restored_without_its_marker_gets_one(tmp_path, remote_and_clone):
+    remote, repo, seed = remote_and_clone
+    a = str(tmp_path / "a")
+    est.pull(a, remote, repo=repo, seed=seed)
+    first = est.push(a, remote, repo=repo)
+    _git_out(repo, "push", "-q", remote, f":refs/tags/{est.MARKER_TAG}")
+    est.pull(a, remote, repo=repo)
+    _fold_count(8, a)
+    second = est.push(a, remote, repo=repo)
+    assert est._remote_refs(remote, repo) == (second, first)
+
+
+def test_a_push_never_overwrites_a_table_published_in_between(tmp_path, remote_and_clone):
+    remote, repo, seed = remote_and_clone
+    a, b = str(tmp_path / "a"), str(tmp_path / "b")
+    est.pull(a, remote, repo=repo, seed=seed)
+    est.push(a, remote, repo=repo)
     est.pull(a, remote, repo=repo)
     est.pull(b, remote, repo=repo)
-    est.save_table({**est.new_table(), "folded_records": 1}, a)
-    est.save_table({**est.new_table(), "folded_records": 2}, b)
+    _fold_count(1, a)
+    _fold_count(2, b)
     est.push(a, remote, repo=repo)
-    with pytest.raises(subprocess.CalledProcessError):  # published in between
+    with pytest.raises(subprocess.CalledProcessError):
         est.push(b, remote, repo=repo)
     est.pull(b, remote, repo=repo)
     assert est.load_table(b)["folded_records"] == 1
-    count = subprocess.run(
-        ["git", "-C", remote, "rev-list", "--count", est.DATA_BRANCH], capture_output=True, text=True, check=True
-    )
-    assert count.stdout.strip() == "2"

@@ -12,6 +12,7 @@ import os
 import numpy as np
 import pytest
 import qldpc
+from commands import submit
 from qldpc_verify import _matrix
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,6 +46,7 @@ def _npz(tmp, slug, name=None, perm=None):
 def _no_board(monkeypatch):
     monkeypatch.setattr(qldpc, "_load_board_entries", lambda: [])
     monkeypatch.setattr(qldpc, "_board_identities", lambda: ([], lambda rep: (set(), set())))
+    monkeypatch.setattr(submit, "live_board", lambda root=None: None)  # no network
     monkeypatch.setattr(qldpc, "_batch_index", lambda args: [])
 
 
@@ -179,6 +181,25 @@ def test_no_candidates_is_a_usage_error_record(tmp_path, capsys):
     rc = qldpc.main(["submit-batch", "--model", "Beam 1.0", str(empty), "--authors", "@me", "--json"])
     record, _ = _record(capsys)
     assert rc == 2 and record["error"]["class"] == "usage" and "no candidate files" in record["error"]["message"]
+
+
+def test_a_code_main_took_during_the_batch_is_dropped_and_the_rest_are_filed(tmp_path, capsys, monkeypatch):
+    def fake_open_pr(slug, out, *args, res=None, **kw):
+        if slug == "12-4-2":
+            res["error"] = {"stage": "frontier", "message": "on main now, its point is held"}
+            return 1
+        res["pr_url"] = "https://github.com/o/r/pull/1"
+        return 0
+
+    monkeypatch.setattr(qldpc, "open_pr", fake_open_pr)
+    a, b, out = _npz(tmp_path, "12-4-2"), _npz(tmp_path, "7-1-3"), str(tmp_path / "codes")
+    qldpc.main(
+        ["submit-batch", "--model", "Beam 1.0", a, b, "--authors", "@me", "--out", out, "--json", "--open-pr", *FAST]
+    )
+    record, _ = _record(capsys)
+    rows = _by_path(record)
+    assert rows["12-4-2.npz"]["status"] == "refused" and rows["7-1-3.npz"]["status"] == "filed"
+    assert os.listdir(out) == ["7-1-3.json"] and not record["stopped_early"]
 
 
 def test_open_pr_files_each_code_from_the_base_ref_and_stops_on_a_failure(tmp_path, capsys, monkeypatch):

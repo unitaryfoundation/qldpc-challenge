@@ -1198,11 +1198,17 @@ def promote(
         "advances_by": list(novelty.get("advances_by") or []),
         "ties": list(_ties),
     }
-    frontier_problems = frontier.blockers(dominated_by, advancing, _ties)
+    _pieces = () if dominated_by or _ties else frontier.side_by_side(_cand_row, prescreen._board_rows(), root)
+    report["frontier"]["side_by_side"] = [p["slug"] for p in _pieces]
+    frontier_problems = frontier.blockers(dominated_by, advancing, _ties, _pieces)
     if frontier_problems and _cand_row.get("w") is not None:
         # a code whose circuits advance the circuit frontier is the one exception (issue #13536)
         exempt, why = frontier.circuit_exemption(
-            _cand_row, prescreen._board_rows(), frontier.effective_d_circ(doc), os.path.join(root, "codes")
+            _cand_row,
+            prescreen._board_rows(),
+            frontier.effective_d_circ(doc),
+            os.path.join(root, "codes"),
+            pieces=_pieces,
         )
         report["frontier"]["circuit_exemption"] = {"exempt": exempt, "reason": why}
         if exempt:

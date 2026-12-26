@@ -45,6 +45,27 @@ which is what this module docstring promised before it could deliver it.
 body: the remainder only an index run can settle, which the weekly
 ``provenance-top-up`` workflow keeps published (issue #4023).
 
+``--from-matches`` merges a run into the committed table, it does not rebuild
+the table from the run (issue #10818). The index has been replaced once: the
+first one is retired and nobody can rerun it, and its successor cannot
+reproduce every verdict (it has no access to qecdb.org, and the parameter
+matcher was never committed). A rebuild would turn those verdicts into
+``no_match``. So a published match replaces whatever a row said, a
+``no_match`` replaces only ``no_match`` and ``not_derived``, and a verdict
+from the first index that the run did not reproduce stays, marked
+``"index": "retired"``. ``--covered`` is required, because without it a run
+cannot say which entries it looked at, and general stabilizer entries are
+never moved by a run, because the checker cannot decide them. A kept match
+is checked against today's ``sources.json``: one whose source is no longer
+listed there as published is dropped, and a row left without a match takes
+the run's verdict.
+
+A distance revision renames an entry and keeps its checks, and an isomorphism
+does not depend on d. So a ``literature`` row stores the hash of the checks it
+was recorded for (``checks_sha256``), and ``--top-up`` and ``--from-matches``
+move the row to the entry that has those checks now. A ``parameters_only`` row
+does not move, because its (n, k, d) no longer matches.
+
 Two things this deliberately does not do. It does not write to ``codes/``,
 because a derived field that lives in the submission document would drift from
 the derivation the moment the index grows; the table is the artifact and the
@@ -53,7 +74,8 @@ gates a submission, it only reports.
 
     # regenerate (needs the literature index and pynauty; see provenance/README.md)
     LITERATURE_INDEX=/path/to/index python research/provenance/iso_check.py
-    python research/derive_provenance.py --from-matches isomorphism_matches.csv
+    # iso_check.py writes both files beside the index and prints this command
+    python research/derive_provenance.py --from-matches isomorphism_matches.csv --covered covered.json
 
     # check the committed table still describes codes/ (no index needed)
     python research/derive_provenance.py --check
@@ -63,6 +85,7 @@ import argparse
 import collections
 import csv
 import datetime
+import hashlib
 import json
 import os
 import sys
@@ -74,6 +97,13 @@ SOURCES = os.path.join(PROV, "sources.json")
 DERIVED = os.path.join(PROV, "derived.json")
 
 BUCKETS = ("literature", "parameters_only", "no_match", "not_derived")
+
+# The value of a row's "index" field when its verdict comes from the first
+# literature index, which no longer exists. A row without the field comes from
+# the index the table's own "index" key names, or, in a table without that
+# key, from the first index.
+RETIRED = "retired"
+INDEX = "public"
 
 
 def _use_root(root):
@@ -100,6 +130,17 @@ def load_sources():
     with open(SOURCES, encoding="utf-8") as f:
         s = json.load(f)
     return s["literature"], s["not_literature"], s.get("parameters_only", {})
+
+
+def load_published():
+    """Publication date per index source, ``YYYY-MM`` or ``YYYY-MM-DD``; a source may have none.
+
+    A match says two codes are the same, not which came first. The date is
+    stored beside the match so that an entry which was on the board before the
+    paper appeared can be recognised.
+    """
+    with open(SOURCES, encoding="utf-8") as f:
+        return json.load(f).get("published", {})
 
 
 def board_slugs():
@@ -135,9 +176,12 @@ def derive(matches_csv, param_csv=None, covered=None):
 
     ``covered`` is the slug set the index run actually looked at. Anything
     outside it is ``not_derived`` rather than ``no_match``: the run cannot
-    clear an entry it never saw.
+    clear an entry it never saw. A general stabilizer entry with no
+    match is ``not_derived`` whatever ``covered`` says: the checker decides CSS
+    pairs only, so it cannot clear one.
     """
     lit_sources, not_lit, param_sources = load_sources()
+    published = load_published()
     hits = collections.defaultdict(list)
     params_from_iso = collections.defaultdict(list)
     unknown_sources = collections.Counter()
@@ -156,9 +200,15 @@ def derive(matches_csv, param_csv=None, covered=None):
                 continue
             if r["permutation_verified"] != "True":
                 continue
-            hits[r["board_slug"]].append(
-                {"source": src, "ref": lit_sources[src], "id": r["other_id"], "xz_swapped": r["xz_swapped"] == "True"}
-            )
+            match = {
+                "source": src,
+                "ref": lit_sources[src],
+                "id": r["other_id"],
+                "xz_swapped": r["xz_swapped"] == "True",
+            }
+            if src in published:
+                match["published"] = published[src]
+            hits[r["board_slug"]].append(match)
 
     # A same-(n, k, d) hit whose source ships no matrices cannot be decided
     # either way, so it lands in parameters_only rather than in either
@@ -174,17 +224,137 @@ def derive(matches_csv, param_csv=None, covered=None):
                     ref = lit_sources.get(src) or param_sources.get(src)
                     params[r["slug"]].append({"source": src, "ref": ref, "id": r.get("lit_id")})
 
+    undecidable = stabilizer_slugs()
     out = {}
     for slug in board_slugs():
         if slug in hits:
             out[slug] = {"bucket": "literature", "matches": hits[slug]}
         elif slug in params:
             out[slug] = {"bucket": "parameters_only", "matches": params[slug][:4]}
-        elif covered is None or slug in covered:
+        elif slug not in undecidable and (covered is None or slug in covered):
             out[slug] = {"bucket": "no_match", "matches": []}
         else:
             out[slug] = {"bucket": "not_derived", "matches": []}
     return out, unknown_sources
+
+
+def checks_sha256(slug):
+    """Return the hash of a CSS board entry's checks, or None if it has no readable CSS checks.
+
+    The same value as ``qldpc_verify.checks_sha256``, which is not imported
+    because the weekly top-up runs without numpy. Row order does not matter,
+    qubit labels do: a relabelled copy gets another hash, so a row is
+    never moved on anything weaker than identical checks.
+    """
+    try:
+        with open(os.path.join(ROOT, "codes", f"{slug}.json"), encoding="utf-8") as f:
+            checks = json.load(f)["checks"]
+        canon = {side: sorted(sorted(int(q) for q in row) for row in checks[side]) for side in ("X", "Z")}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return hashlib.sha256(json.dumps(canon, separators=(",", ":"), sort_keys=True).encode("ascii")).hexdigest()
+
+
+def stamp(table):
+    """Record in each ``literature`` row the hash of the checks it is about, once."""
+    for slug, row in table.items():
+        if row["bucket"] == "literature" and "checks_sha256" not in row:
+            h = checks_sha256(slug)
+            if h:
+                table[slug] = {**row, "checks_sha256": h}
+
+
+def carry(table):
+    """Move each ``literature`` row whose entry was renamed; return ``{new slug: old slug}``.
+
+    A row moves only to an entry with the same n and k in its slug and
+    exactly the checks the row was recorded for. An old slug that a different code took
+    over becomes ``not_derived``.
+    """
+    board = set(board_slugs())
+    # hash -> slug, for each row whose slug no longer has the row's checks
+    moving = {
+        row["checks_sha256"]: slug
+        for slug, row in table.items()
+        if row["bucket"] == "literature"
+        and row.get("checks_sha256")
+        and (slug not in board or checks_sha256(slug) != row["checks_sha256"])
+    }
+    sizes = {tuple(slug.split("-")[:2]) for slug in moving.values()}
+    moves = {}
+    for slug in sorted(board):
+        if tuple(slug.split("-")[:2]) in sizes:
+            h = checks_sha256(slug)
+            if h in moving and table.get(slug, {}).get("checks_sha256") != h:
+                moves[slug] = moving[h]
+    # take every row out before putting any back: one revision can land on the slug another one left
+    rows = {new: dict(table[old]) for new, old in moves.items()}
+    for old in set(moves.values()):
+        if old in board:
+            table[old] = {"bucket": "not_derived", "matches": []}
+        else:
+            del table[old]
+    table.update(rows)
+    return moves
+
+
+def relisted(row, lit_sources, param_sources):
+    """Return a recorded verdict without the matches whose source is no longer listed as published."""
+    if row["bucket"] not in ("literature", "parameters_only"):
+        return row
+    kept = [m for m in row["matches"] if m["source"] in lit_sources or m["source"] in param_sources]
+    if not kept:
+        return {"bucket": "not_derived", "matches": []}
+    out = {**row, "matches": kept}
+    if row["bucket"] == "literature" and not any(m["source"] in lit_sources for m in kept):
+        out["bucket"] = "parameters_only"
+        out.pop("checks_sha256", None)
+    return out
+
+
+def merge(payload, fresh):
+    """Merge a run's verdicts into a committed table; return the new entries and what happened.
+
+    ``payload`` is the committed document, ``fresh`` the output of ``derive``.
+    The strongest verdict wins: a literature match from the run, then a
+    literature match already recorded, then the same two for
+    ``parameters_only``, then ``no_match``, then ``not_derived``. The run
+    therefore never removes a verdict it merely failed to reproduce. A kept
+    verdict of the first index is marked ``"index": "retired"``. A recorded
+    match counts only while ``sources.json`` lists its source as published,
+    and a ``literature`` row follows its entry through a rename (``carry``).
+    """
+    first_index = "index" not in payload
+    lit_sources, _, param_sources = load_sources()
+    rank = {b: i for i, b in enumerate(BUCKETS)}
+    old = dict(payload["entries"])
+    moves = carry(old)
+    out = {}
+    log = {
+        "kept": [],
+        "changed": collections.Counter(),
+        "carried": [f"{was}->{now}" for now, was in sorted(moves.items())],
+        "delisted": [],
+        "departed": sorted(set(old) - set(fresh)),
+    }
+    for slug, new in fresh.items():
+        recorded = old.get(slug, {"bucket": "not_derived", "matches": []})
+        was = relisted(recorded, lit_sources, param_sources)
+        # the run wins ties, except that "not looked at" says nothing new
+        if new["bucket"] != "not_derived" and rank[new["bucket"]] <= rank[was["bucket"]]:
+            out[slug] = new
+        else:
+            out[slug] = dict(was)
+            if first_index and was["bucket"] != "not_derived":
+                out[slug]["index"] = RETIRED
+            if new["bucket"] != "not_derived":
+                log["kept"].append(slug)
+        if out[slug]["bucket"] != recorded["bucket"]:
+            if was["bucket"] != recorded["bucket"]:
+                log["delisted"].append(slug)
+            log["changed"][(recorded["bucket"], out[slug]["bucket"])] += 1
+    stamp(out)
+    return out, log
 
 
 def counts(table):
@@ -194,7 +364,8 @@ def counts(table):
 
 def write(table, unknown):
     payload = {
-        "derivation_version": 1,
+        "derivation_version": 2,
+        "index": INDEX,
         "method": (
             "permutation equivalence of the given generating sets, by "
             "nauty canonical form of the typed Tanner graph, every hit "
@@ -205,6 +376,11 @@ def write(table, unknown):
             "no_match means the index holds no match, not that the code "
             "is unpublished: two sparse generating sets of one "
             "stabilizer group can have non-isomorphic Tanner graphs"
+        ),
+        "retired_index": (
+            "a row marked index: retired keeps the verdict of the first "
+            "literature index, which can no longer be rerun; the current "
+            "index has not reproduced it"
         ),
         "counts": counts(table),
         "entries": table,
@@ -224,7 +400,8 @@ def top_up():
     """Reconcile the committed table with today's codes/, without the index.
 
     New board entries get a ``not_derived`` row and entries that have left are
-    dropped. Nothing already derived is touched, so this never launders an
+    dropped, except that a ``literature`` row follows its entry to a new slug
+    (``carry``). No verdict is made or changed here, so this never launders an
     unchecked code into a checked bucket; it only records what is not yet
     known. Needs no index and no pynauty, so whoever merges a code PR can run
     it, which is the thing that made the previous exact-coverage rule
@@ -234,12 +411,14 @@ def top_up():
         payload = json.load(f)
     table = payload["entries"]
     want = set(board_slugs())
+    moves = carry(table)
     added = sorted(want - set(table))
     gone = sorted(set(table) - want)
     for slug in added:
         table[slug] = {"bucket": "not_derived", "matches": []}
     for slug in gone:
         del table[slug]
+    stamp(table)
     payload["counts"] = counts(table)
     with open(DERIVED, "w", encoding="utf-8", newline="\n") as f:
         json.dump(payload, f, indent=1, sort_keys=True)
@@ -247,6 +426,10 @@ def top_up():
     print(f"topped up: +{len(added)} not_derived, -{len(gone)} departed, {len(table)} entries")
     if added:
         print("  added: " + " ".join(added[:12]) + (" ..." if len(added) > 12 else ""))
+    if moves:
+        print(
+            "  literature rows moved with a renamed entry: " + " ".join(f"{o}->{n}" for n, o in sorted(moves.items()))
+        )
     if gone:
         print("  dropped: " + " ".join(gone[:12]) + (" ..." if len(gone) > 12 else ""))
     return 0
@@ -285,9 +468,11 @@ def residual(path, run_url=None):
         "",
         "To clear it: run research/provenance/iso_check.py with LITERATURE_INDEX "
         "set, then `python research/derive_provenance.py --from-matches "
-        "isomorphism_matches.csv --from-params param_matches.csv --covered "
-        "<JSON list of the slugs the run saw>` (research/provenance/README.md). "
-        "Entries the run does not see stay not_derived.",
+        "isomorphism_matches.csv --covered covered.json` "
+        "(research/provenance/README.md). iso_check.py writes both files beside "
+        "the index. Use its covered.json, not a list made from codes/ "
+        "afterwards: that would also name entries the run never saw, and record "
+        "them as checked. Entries the run does not see stay not_derived.",
         "",
         f"<details><summary>{len(pending):,} entries not yet checked</summary>",
         "",
@@ -337,11 +522,19 @@ def check():
     # on being complete, or every merge of a code PR turns main red and the
     # people blocked are exactly the ones who cannot fix it.
     broken = []
+    lit_sources = load_sources()[0]
     for slug, v in sorted(table.items()):
         if v["bucket"] not in BUCKETS:
             broken.append(f"  {slug}: unknown bucket {v['bucket']!r}")
         if v["bucket"] == "literature" and not v["matches"]:
             broken.append(f"  {slug}: literature with no match recorded")
+        elif v["bucket"] == "literature" and not any(m["source"] in lit_sources for m in v["matches"]):
+            broken.append(
+                f"  {slug}: literature, but sources.json lists none of its sources as literature: "
+                + ", ".join(sorted({m["source"] for m in v["matches"]}))
+            )
+        if v.get("index", RETIRED) != RETIRED:
+            broken.append(f"  {slug}: unknown index {v['index']!r}")
     # Normalised both sides: a table written before a bucket existed omits it
     # rather than being wrong, and a schema addition must not read as
     # corruption.
@@ -389,7 +582,9 @@ def main(argv):
     ap.add_argument("--from-params", help="param_matches.csv from param_check.py")
     ap.add_argument(
         "--covered",
-        help="JSON list of the slugs the index run looked at; anything outside it is not_derived rather than no_match",
+        help="the covered.json that iso_check.py writes beside isomorphism_matches.csv: a JSON list of "
+        "the slugs the index run looked at (required with --from-matches); an entry outside it is "
+        "never recorded as no_match",
     )
     ap.add_argument("--check", action="store_true")
     ap.add_argument(
@@ -419,17 +614,32 @@ def main(argv):
             return residual(a.residual, a.run_url)
         if a.check or not a.from_matches:
             return check()
-        covered = None
-        if a.covered:
-            with open(a.covered, encoding="utf-8") as f:
-                covered = set(json.load(f))
-        table, unknown = derive(a.from_matches, a.from_params, covered)
+        if not a.covered:
+            ap.error(
+                "--from-matches needs --covered, the covered.json that iso_check.py wrote in the same run: "
+                "without it an entry the run never saw would read as checked"
+            )
+        with open(a.covered, encoding="utf-8") as f:
+            covered = set(json.load(f))
+        fresh, unknown = derive(a.from_matches, a.from_params, covered)
+        with open(DERIVED, encoding="utf-8") as f:
+            table, log = merge(json.load(f), fresh)
         payload = write(table, unknown)
         c = payload["counts"]
         print(
             f"wrote {DERIVED}: {c['literature']} literature, "
-            f"{c['parameters_only']} parameters-only, {c['no_match']} no-match"
+            f"{c['parameters_only']} parameters-only, {c['no_match']} no-match, {c['not_derived']} not-derived"
         )
+        for (was, now), n in sorted(log["changed"].items()):
+            print(f"  {n:>5}  {was} -> {now}")
+        for what, slugs in (
+            ("verdicts this run did not reproduce, kept", log["kept"]),
+            ("literature rows moved with a renamed entry", log["carried"]),
+            ("verdicts lost because sources.json no longer lists their source", log["delisted"]),
+            ("rows dropped, entry no longer on the board", log["departed"]),
+        ):
+            if slugs:
+                print(f"  {len(slugs)} {what}: " + " ".join(slugs[:12]) + (" ..." if len(slugs) > 12 else ""))
         return 0
     finally:
         if a.root:

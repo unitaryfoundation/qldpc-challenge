@@ -16,6 +16,23 @@ gate's: the same code type, and a weight class and a locality class each no
 looser than the candidate's. So a tighter locality class is not a tie, and a
 new trade-off that beats no entry passes.
 
+A second rule refuses what smaller entries already give together:
+
+    an entry is held when entries of its track cell, placed side by side and
+    repeated as needed, use no more qubits and no heavier checks, encode at
+    least as many logical qubits, and are each PROVED to have at least its d.
+
+Codes side by side have the sum of the n and of the k, the least d and the
+greatest w, and a layout of side-by-side patches stays in its class. The
+verifier refuses such a direct sum as an entry; this refuses a code that does
+no better. A distance counts only as far as a certificate on the base branch
+proves it (qldpc_verify.apply_certificate), never as claimed, so an inflated
+claim holds nobody. A match that needs unproved distances is printed as a note
+and holds nothing. Entries already on the board are not judged. The entries and
+certificates a PR touches are read as the base has them, so an edit does not
+switch the rule off; one the PR corrects to a lower d counts at that d, with no
+proof.
+
 It is a verdict of its own, apart from `passed`, and reads the claimed d. The
 distance search can only lower d, and a code held at its claimed d is held at
 any lower one, so this can run before the search.
@@ -29,11 +46,12 @@ What is not a new entry, and so is never held:
   PR's title or git's rename detection. An entry replaced by a DIFFERENT code
   still holds its point.
 
-Two exceptions:
+Two exceptions, to both rules:
 
 * a code that advances the circuit tier's frontier (n, k, d_circ, w), when
   every entry holding it ships circuits as well. An entry without circuits
-  needs circuits, not a second code at its point;
+  needs circuits, not a second code at its point. Entries side by side have the
+  least of their d_circ, so no placement of them may reach the code's either;
 * a PR carrying the label `non-frontier-record`, which only an account with
   triage rights can set: a maintainer's decision to record the code. It is
   read live, so re-running the job after labeling is enough.
@@ -50,6 +68,10 @@ CI passes --enforce. Without it every finding is a warning and the exit status i
 
 Usage:
   python verify/check_frontier.py --root PATH --base origin/main [--repo OWNER/NAME --pr-number N] [--enforce]
+  python verify/check_frontier.py --enforce --fetch --base upstream/main   # as the pre-push hook and preflight run it
+
+The branch is judged on the board as it is on the base: a file of codes/ or
+certs/ that the base changed since the branch left it is read from the base.
 """
 
 import argparse
@@ -75,8 +97,8 @@ def axes(doc):
     return doc["n"], doc["k"], doc["distance"]["d"], doc.get("code_type", "CSS")
 
 
-def row_of(doc, slug):
-    """Return a document as a frontier row.
+def row_of(doc, slug, layout=True):
+    """Return a document as a frontier row; without `layout` its layout is not measured and reads as none.
 
     The weight and the two classes are qldpc_verify.comparison_report's,
     without the identity keys it also computes; test_check_frontier.py pins
@@ -86,7 +108,7 @@ def row_of(doc, slug):
     supports = Q.generator_supports(doc)
     w = max((len(s) for s in supports), default=0)
     locality = "unrestricted"
-    loc = doc.get("locality")
+    loc = doc.get("locality") if layout else None
     if loc is not None:
         coords = loc["coordinates"]
         dims = {len(c) for c in coords}
@@ -130,6 +152,177 @@ def holds(entry, cand):
     )
 
 
+def proved_distance(doc, cert):
+    """Return the lower bound on d that a certificate proves for this entry: 1 when it proves none."""
+    claims = {side: doc["distance"][side] for side in ("X", "Z", "P") if side in doc["distance"]}
+    sector = Q.apply_certificate(Q.sector_distances(doc, claims), doc, cert)
+    return sector["d"]["lower"] or 1
+
+
+def moved_on_base(root, base):
+    """Return {path: text} of the codes/ and certs/ files the base changed since this branch left it.
+
+    CI judges the branch merged with the base, and the board moves by the
+    minute, so a local run reads the base's version of these files. The text is
+    None for a file the base removed. In CI's merged checkout there is usually
+    nothing to list.
+    """
+    out = _git(root, "diff", "--name-status", "--no-renames", f"HEAD...{base}", "--", "codes", "certs")
+    pairs = [line.split("\t", 1) for line in out.splitlines() if line.strip()]
+    return _at_base(root, base, {path: status != "D" for status, path in pairs})
+
+
+def local_changes(root, base):
+    """Return {path: text} that turns the working tree's codes/ and certs/ into the base's, uncommitted files too."""
+    out = _git(root, "diff", "--name-status", "--no-renames", base, "--", "codes", "certs")
+    pairs = [line.split("\t", 1) for line in out.splitlines() if line.strip()]
+    loose = _git(root, "ls-files", "--others", "--exclude-standard", "--", "codes", "certs").splitlines()
+    return _at_base(root, base, {**dict.fromkeys(loose, False), **{path: status != "A" for status, path in pairs}})
+
+
+def _at_base(root, base, paths):
+    """Return {path: its text on the base} for {path: whether the base has it}; None where it has not."""
+    named = [path for path, there in paths.items() if there]
+    moved = dict.fromkeys(paths)
+    if named:
+        proc = subprocess.run(
+            ["git", "cat-file", "--batch"],
+            cwd=root,
+            input="".join(f"{base}:{path}\n" for path in named).encode(),
+            capture_output=True,
+            check=True,
+        )
+        data, at = proc.stdout, 0
+        for path in named:
+            end = data.index(b"\n", at)
+            size = int(data[at:end].split()[-1])
+            moved[path] = data[end + 1 : end + 1 + size].decode()
+            at = end + size + 2
+    return moved
+
+
+def _names(root, moved):
+    """Return the names of the board's entry files once the base's changes are in."""
+    names = {n for n in os.listdir(os.path.join(root, "codes")) if n.endswith(".json")}
+    for path, text in moved.items():
+        if prs_api.is_entry(path):
+            (names.discard if text is None else names.add)(os.path.basename(path))
+    return sorted(names)
+
+
+def _read(root, path, moved):
+    """Return the JSON at `path`, the base's version when the base changed it, or None when it is absent."""
+    if path in moved:
+        return None if moved[path] is None else json.loads(moved[path])
+    if not os.path.exists(os.path.join(root, path)):
+        return None
+    with open(os.path.join(root, path), encoding="utf-8") as f:
+        return json.load(f)
+
+
+class SmallEntries:
+    """The board's entries as pieces of a side-by-side placement, each read once and only when a search needs it."""
+
+    def __init__(self, root, moved=None, lowered=None):
+        """Read entries and certificates from `root`, `moved` holding the texts to read instead.
+
+        `lowered` maps the path of an entry to the smaller d the PR corrects it
+        to: the entry counts at that d, and its certificate, made for the old
+        one, proves nothing.
+        """
+        self.root, self.moved, self.lowered, self.rows = root, moved or {}, lowered or {}, {}
+
+    def _row(self, slug):
+        """Return the entry's row with `proved`, its proved distance, or None when it cannot be read."""
+        if slug not in self.rows:
+            path = f"codes/{slug}.json"
+            try:
+                doc = _read(self.root, path, self.moved)
+                row = {**row_of(doc, slug), "proved": 1}
+                if self.lowered.get(path, row["d"]) < row["d"]:
+                    row["d"] = self.lowered[path]
+                else:
+                    row["proved"] = proved_distance(doc, _read(self.root, f"certs/{slug}.json", self.moved))
+                self.rows[slug] = row
+            except Exception as e:  # verify_all and check_certs report the file's own defects
+                print(f"note: {path} is not comparable ({type(e).__name__}: {e})")
+                self.rows[slug] = None
+        return self.rows[slug]
+
+    def placement(self, cand, distance="proved", *, d_circ=None, known=None):
+        """Return `side_by_side` over the smaller entries of the board, or None.
+
+        With `d_circ`, only entries whose circuits reach it count. `known`,
+        {slug: row}, limits the entries to its own and overrides what the files
+        say of them.
+
+        The slug gives n, k and the claimed d (pr-checks binds them), so an
+        unread entry stands in as the best it could be. A placement of entries
+        that were all read is then the best there is, and no placement at all
+        settles it too. Only what is still in play is read, the densest first,
+        in batches that double: reading the whole board took 20 s.
+        """
+        listed = []
+        for name in _names(self.root, self.moved):
+            m = _SLUG.match(f"codes/{name}")
+            if m and int(m[1]) < cand["n"] and int(m[3]) >= cand["d"] and (known is None or name[:-5] in known):
+                listed.append({**cand, "slug": name[:-5], "n": int(m[1]), "k": int(m[2]), "d": int(m[3])})
+        listed.sort(key=lambda r: (-r["k"] / r["n"], r["n"], r["slug"]))
+        rows, unread, batch = [], [{**r, "proved": r["d"], "w": 0} for r in listed], 16
+        while True:
+            pieces = side_by_side(cand, rows + unread, distance)
+            wanted = {p["slug"] for p in pieces or ()} & {r["slug"] for r in unread}
+            if not wanted:
+                return pieces
+            wanted |= {r["slug"] for r in unread[:batch]}
+            batch *= 2
+            read = [{**r, **(known or {}).get(r["slug"], {})} for r in map(self._row, sorted(wanted)) if r is not None]
+            rows += [r for r in read if d_circ is None or (r["d_circ"] or 0) >= d_circ]
+            unread = [r for r in unread if r["slug"] not in wanted]
+
+
+def side_by_side(cand, rows, distance="proved"):
+    """Return the entries that, side by side, are at least as good as `cand`, or None.
+
+    An exact knapsack: the most logical qubits that fit in cand's n, from
+    entries of its cell whose `distance` reaches its d, each usable any number
+    of times. Of the best fits it returns one on the fewest qubits, and the
+    order of `rows` does not matter.
+    """
+    best = {}
+    for r in sorted(rows, key=lambda r: (-r["n"], -r["k"], r["slug"])):
+        in_cell = holds({**r, "n": cand["n"], "k": cand["k"], "d": cand["d"]}, cand)
+        if in_cell and r["n"] < cand["n"] and r[distance] >= cand["d"]:
+            best.setdefault(r["n"], r)
+    top, last = [0] * (cand["n"] + 1), [None] * (cand["n"] + 1)
+    for size in range(1, cand["n"] + 1):
+        top[size] = top[size - 1]
+        for n, r in best.items():
+            if n <= size and top[size - n] + r["k"] > top[size]:
+                top[size], last[size] = top[size - n] + r["k"], r
+    if top[-1] < max(cand["k"], 1):  # an invalid entry with k = 0 is not matched by nothing at all
+        return None
+    pieces, size = [], cand["n"]
+    while top[size]:
+        if last[size] is None:
+            size -= 1
+        else:
+            pieces.append(last[size])
+            size -= last[size]["n"]
+    return pieces
+
+
+def describe_sum(pieces, distance="proved"):
+    """Name a side-by-side placement: its parts, and the code they make."""
+    counts = {}
+    for r in sorted(pieces, key=lambda r: (-r["n"], r["slug"])):
+        counts[r["slug"]] = counts.get(r["slug"], 0) + 1
+    parts = " + ".join(f"{c} x {slug}.json" if c > 1 else f"{slug}.json" for slug, c in counts.items())
+    n, k = sum(r["n"] for r in pieces), sum(r["k"] for r in pieces)
+    d, w = min(r[distance] for r in pieces), max(r["w"] for r in pieces)
+    return f"{parts}, side by side, which give [[{n},{k},{d}]] w={w}"
+
+
 def advances_circuit_frontier(cand, holders, board):
     """Report whether a held candidate is still a record of the circuit tier.
 
@@ -160,15 +353,15 @@ def changes(root, base):
     return {path: status[0] for status, path in pairs if prs_api.is_entry(path)}
 
 
-def split_new_and_revised(new, old):
-    """Split the PR's documents into (candidates, revisions, replaced).
+def revisions_of(new, old):
+    """Return {path: old path} for the documents of `new` that revise an entry of `old`.
 
     `new` maps each added or modified path to its document, `old` each deleted
     or modified path to the base's. A new document is a revision when an old
     one has its stabilizer group: unchanged checks at the same path, or a
-    shared fingerprint. `replaced` are the old paths no revision accounts for.
+    shared fingerprint.
     """
-    revisions, used, idents = set(), set(), {}
+    revisions, idents = {}, {}
 
     def fingerprints(side, path, doc):
         if (side, path) not in idents:
@@ -178,38 +371,48 @@ def split_new_and_revised(new, old):
     for path, doc in sorted(new.items()):
         prior = old.get(path)
         if prior is not None and all(prior.get(key) == doc.get(key) for key in ("n", "k", "checks", "code_type")):
-            revisions.add(path)
-            used.add(path)
+            revisions[path] = path
     for path, doc in sorted(new.items()):
         if path in revisions:
             continue
         for old_path, prior in sorted(old.items()):
-            if old_path in used or (prior["n"], prior["k"]) != (doc["n"], doc["k"]):
+            if old_path in revisions.values() or (prior["n"], prior["k"]) != (doc["n"], doc["k"]):
                 continue
             if fingerprints("new", path, doc) & fingerprints("old", old_path, prior):
-                revisions.add(path)
-                used.add(old_path)
+                revisions[path] = old_path
                 break
-    return sorted(set(new) - revisions), sorted(revisions), sorted(set(old) - used)
+    return revisions
 
 
-def board_rows(root, skip, cands):
+def split_new_and_revised(new, old):
+    """Split the PR's documents into (candidates, revisions, replaced).
+
+    `replaced` are the old paths no revision accounts for; see revisions_of.
+    """
+    revisions = revisions_of(new, old)
+    return sorted(set(new) - set(revisions)), sorted(revisions), sorted(set(old) - set(revisions.values()))
+
+
+def board_rows(root, skip, cands, moved=None):
     """Return the rows of root/codes that could hold or out-circuit one of `cands`, leaving out `skip`.
 
     An entry worse than every candidate on n or k can do neither, and most of
-    the board is, so the weight and the layout are measured for the rest only.
+    the board is, so the weight is measured for the rest only. The layout, whose
+    cost grows with n squared, decides nothing for a candidate without one, so
+    it is measured only for an entry that could hold a candidate laid out.
     """
-    rows = []
-    codes = os.path.join(root, "codes")
-    for name in sorted(os.listdir(codes)):
-        if not name.endswith(".json") or f"codes/{name}" in skip:
+    rows, moved = [], moved or {}
+    for name in _names(root, moved):
+        m = _SLUG.match(f"codes/{name}")
+        if f"codes/{name}" in skip or (m and not any(int(m[1]) <= c["n"] and int(m[2]) >= c["k"] for c in cands)):
             continue
         try:
-            with open(os.path.join(codes, name), encoding="utf-8") as f:
-                doc = json.load(f)
-            n, k, _d, code_type = axes(doc)
-            if any(n <= c["n"] and k >= c["k"] and code_type == c["code_type"] for c in cands):
-                rows.append(row_of(doc, name[:-5]))
+            doc = _read(root, f"codes/{name}", moved)
+            n, k, d, code_type = axes(doc)
+            near = [c for c in cands if n <= c["n"] and k >= c["k"] and code_type == c["code_type"]]
+            if near:
+                laid_out = any(d >= c["d"] and c["locality_class"] != "unrestricted" for c in near)
+                rows.append(row_of(doc, name[:-5], layout=laid_out))
         except Exception as e:  # verify_all reports the entry's own defects
             print(f"note: codes/{name} is not comparable ({type(e).__name__}: {e})")
     return rows
@@ -228,6 +431,77 @@ def judge(cands, board):
         if holders:
             found.append((cand, holders, advances_circuit_frontier(cand, holders, board + siblings)))
     return found
+
+
+def refusals(cands, board, smaller):
+    """Return (messages, slugs held) for the candidates `board` holds, singly or side by side.
+
+    `smaller`, a SmallEntries, is asked only about those that no single entry
+    holds. The circuit exception needs more there than an advance over every
+    single entry: the entries side by side have the least of their d_circ, and
+    a placement that reaches the candidate's gives as much on that tier too.
+    """
+    found, messages = judge(cands, board), []
+    for cand, holders, advances in found:
+        ties = [h for h in holders if is_tie(h, cand)]
+        named = ", ".join(describe(h) for h in (ties or holders)[:3])
+        more = len(ties or holders) - 3
+        named += f" and {more} more" if more > 0 else ""
+        if advances:
+            print(f"{describe(cand)}: held by {named}, but it advances the circuit frontier")
+            continue
+        why = "its (n, k, d, w) point is already held by" if ties else "it is dominated by"
+        messages.append(f"codes/{cand['slug']}.json does not advance its track cell: {why} {named}")
+    held = {cand["slug"] for cand, _, _ in found}
+    apart = [c for c in cands if c["slug"] not in held]
+    for cand in apart:
+        pieces = smaller.placement(cand)
+        if pieces is None:
+            pieces = smaller.placement(cand, "d")
+            if pieces is not None:
+                print(
+                    f"note: {describe(cand)} is matched by {describe_sum(pieces, 'd')}, on claimed distances that "
+                    "no certificate proves; this holds nothing"
+                )
+            continue
+        held.add(cand["slug"])
+        if advances_circuit_frontier(cand, pieces, board):
+            rivals = smaller.placement(cand, d_circ=cand["d_circ"])
+            if rivals is None:
+                print(f"{describe(cand)}: matched by {describe_sum(pieces)}, but it advances the circuit frontier")
+                continue
+            pieces = rivals
+        messages.append(
+            f"codes/{cand['slug']}.json does no better than smaller entries of its track cell: "
+            f"{describe_sum(pieces)}, with that distance proved"
+        )
+    return messages, held
+
+
+class BaseBoard:
+    """The board as it is on `base`, whatever the working tree holds, to judge a code before it is filed."""
+
+    def __init__(self, root, base, earlier=None):
+        """Read the board at `base`, keeping what an `earlier` BaseBoard of the same commit has read."""
+        self.root, self.moved = root, local_changes(root, base)
+        self.commit = _git(root, "rev-parse", f"{base}^{{commit}}").strip()
+        self.small = SmallEntries(root, self.moved)
+        if earlier is not None and earlier.commit == self.commit:
+            self.small.rows = earlier.small.rows
+
+    def refusals(self, cand, doc=None):
+        """Return why CI would refuse this row as a new entry.
+
+        With `doc`, the candidate's document, an entry that is the same code
+        does not hold it: that is a revision or a duplicate, which other checks
+        decide.
+        """
+        board = board_rows(self.root, set(), [cand], self.moved)
+        if doc is not None and any(holds(b, cand) for b in board):
+            ours = prs_api.identities(doc)[0]
+            read = lambda b: _read(self.root, f"codes/{b['slug']}.json", self.moved)  # noqa: E731
+            board = [b for b in board if not (holds(b, cand) and ours & prs_api.identities(read(b))[0])]
+        return refusals([cand], board, self.small)[0]
 
 
 def verify_passed(root, repo, number):
@@ -317,7 +591,9 @@ def check(root, base, repo=None, pr_number=None):
                 print(f"note: {path} is not comparable ({type(e).__name__}: {e})")
         if status != "A":
             old[path] = json.loads(_git(root, "show", f"{fork}:{path}"))
-    added, revised, replaced = split_new_and_revised(new, old)
+    revisions = revisions_of(new, old)
+    added, revised = sorted(set(new) - set(revisions)), sorted(revisions)
+    replaced = sorted(set(old) - set(revisions.values()))
     for path in revised:
         print(f"{path}: an edit or a correction of an existing entry, not a new one")
     if not added:
@@ -328,20 +604,13 @@ def check(root, base, repo=None, pr_number=None):
         return [row_of(docs[p], os.path.basename(p)[:-5]) for p in paths]
 
     cands = rows(new, added)
-    board = board_rows(root, set(touched), cands) + rows(new, revised) + rows(old, replaced)
-    found, messages = judge(cands, board), []
-    for cand, holders, advances in found:
-        ties = [h for h in holders if is_tie(h, cand)]
-        named = ", ".join(describe(h) for h in (ties or holders)[:3])
-        more = len(ties or holders) - 3
-        named += f" and {more} more" if more > 0 else ""
-        if advances:
-            print(f"{describe(cand)}: held by {named}, but it advances the circuit frontier")
-            continue
-        why = "its (n, k, d, w) point is already held by" if ties else "it is dominated by"
-        messages.append(f"codes/{cand['slug']}.json does not advance its track cell: {why} {named}")
+    moved = moved_on_base(root, base)
+    board = board_rows(root, set(touched), cands, moved) + rows(new, revised) + rows(old, replaced)
+    # the pieces and their proofs are the base's, so that editing a piece's files does not switch the rule off
+    d_of = {path: (new[path]["distance"]["d"], old[was]["distance"]["d"]) for path, was in revisions.items()}
+    lowered = {revisions[path]: d for path, (d, before) in d_of.items() if d < before}
+    messages, held = refusals(cands, board, SmallEntries(root, local_changes(root, base), lowered))
     if repo and pr_number:
-        held = {cand["slug"] for cand, _, _ in found}
         free = [c for c in cands if c["slug"] not in held]
         try:
             for cand, number, row, passed in open_pr_ties(root, repo, pr_number, free) if free else ():
@@ -366,16 +635,42 @@ def check(root, base, repo=None, pr_number=None):
     return messages
 
 
+def fetch_ref(root, source, branch, ref):
+    """Fetch `branch` of a remote or URL into `ref`, raising when it cannot be reached."""
+    cmd = ["git", "fetch", "--quiet", "--no-tags", source, f"+refs/heads/{branch}:{ref}"]
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    subprocess.run(cmd, cwd=root, check=True, capture_output=True, text=True, timeout=60, env=env)
+
+
+def fetch_base(root, base):
+    """Bring a <remote>/<branch> base up to date, so that a local run reads the board CI will read.
+
+    A fetch that fails leaves the last fetched base, with a warning: a local
+    run without a network still answers.
+    """
+    remote, _, branch = base.partition("/")
+    if not branch or remote not in _git(root, "remote").split():
+        return
+    try:
+        fetch_ref(root, remote, branch, f"refs/remotes/{base}")
+    except (subprocess.SubprocessError, OSError) as e:
+        detail = str(getattr(e, "stderr", None) or e).strip()
+        print(f"::warning::could not fetch {base} ({detail}); the board is read as last fetched")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", default=os.path.dirname(_HERE), help="the submitted checkout (default: this repository)")
     ap.add_argument("--base", default="origin/main")
     ap.add_argument("--repo", default=None, help="OWNER/NAME; with --pr-number, also read the open PRs and the label")
     ap.add_argument("--pr-number", type=int, default=None)
+    ap.add_argument("--fetch", action="store_true", help="fetch the base first, for a local run")
     ap.add_argument("--enforce", action="store_true", help="fail on a finding instead of warning")
     args = ap.parse_args(argv)
     kind = "error" if args.enforce else "warning"
     try:
+        if args.fetch:
+            fetch_base(args.root, args.base)
         messages = check(args.root, args.base, args.repo, args.pr_number)
     except (subprocess.CalledProcessError, OSError, ValueError) as e:
         detail = str(getattr(e, "stderr", None) or e).strip()
