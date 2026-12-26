@@ -11,6 +11,7 @@ import importlib.util
 import json
 import os
 import time
+import types
 
 import pytest
 
@@ -350,6 +351,64 @@ def test_the_budget_stops_opening_entries_and_reports_what_is_left(tmp_path):
         tools=lambda: {},
     )
     assert m["opened"] == 2 and m["selected"] == 2
+
+
+def _timed_run(tmp_path, monkeypatch, entries, seconds, *, out="out"):
+    """Run the tool backend on ``entries`` under a fake clock; each one takes ``seconds(slug)`` and fails."""
+    S = _script()
+    clock = [0.0]
+    monkeypatch.setattr(S, "time", types.SimpleNamespace(time=lambda: clock[0]))
+    codes = str(tmp_path / "codes")
+    for r in entries:
+        _write(os.path.join(codes, r["slug"] + ".json"), {"slug": r["slug"]})
+
+    def certify(doc, **kw):
+        clock[0] += seconds(doc["slug"])
+        raise ValueError("did not close")
+
+    attempts = str(tmp_path / "att.jsonl")
+    m = S.run_sweep(
+        queue={"entries": entries},
+        out_dir=str(tmp_path / out),
+        attempts_path=attempts,
+        tlim=600,
+        job_seconds=1000,
+        backend="tropidist",
+        certs_dir=str(tmp_path / "certs"),
+        codes_dir=codes,
+        certify_tropidist=certify,
+        tools=lambda: {},
+    )
+    return m, [r["slug"] for r in S.load_jsonl(attempts)], S.summary_markdown(m)
+
+
+def test_quick_entries_that_run_slow_give_way_after_half_the_budget(tmp_path, monkeypatch, capsys):
+    entries = [
+        _row("pauli-1", d=8, code_type="stabilizer"),
+        _row("css-2", d=4),
+        _row("pauli-3", d=3, code_type="stabilizer"),
+        _row("css-4", d=2),
+        _row("slow-css", d=5),
+        _row("slow-pauli", d=9, code_type="stabilizer"),
+    ]
+    m, tried, summary = _timed_run(tmp_path, monkeypatch, entries, lambda s: 100 if s.startswith("slow") else 300)
+    # css-2 crosses 500 s; the slow entries come next, and pauli-3 gets what is left of the budget
+    assert tried == ["pauli-1", "css-2", "slow-css", "slow-pauli", "pauli-3"]
+    assert m["quick_deferred"] == 2 and m["quick_seconds"] == 900
+    assert m["status"] == "stopped_by_budget" and m["left"] == 1
+    said = "the quick entries used 50% of the job budget: the 2 still unopened now wait behind the slow ones"
+    assert said in capsys.readouterr().out
+    assert "2 of them were moved behind the slow entries" in summary
+    # css-4 has no attempt row, so the next run opens it
+    m, tried, _ = _timed_run(tmp_path, monkeypatch, entries, lambda s: 1, out="out2")
+    assert tried[5:] == ["css-4"] and m["skipped"] == {"attempted": 5}
+
+
+def test_quick_entries_may_use_the_whole_budget_when_nothing_slow_waits(tmp_path, monkeypatch, capsys):
+    entries = [_row(f"q{i}") for i in range(5)]
+    m, tried, summary = _timed_run(tmp_path, monkeypatch, entries, lambda s: 300)
+    assert tried == ["q0", "q1", "q2", "q3"] and m["left"] == 1 and m["quick_deferred"] == 0
+    assert "behind the slow" not in capsys.readouterr().out + summary
 
 
 def _three_entry_run(tmp_path, certify, **kw):
