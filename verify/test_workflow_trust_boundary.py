@@ -168,6 +168,13 @@ def test_the_replay_tools_are_cached_only_by_runs_on_main():
     assert "actions/cache" not in subset and "replay-tools" not in subset
     assert "(github.event_name == 'pull_request')" in subset.splitlines()[0]
     assert "(github.event_name != 'pull_request')" in weekly.splitlines()[0]
+    # names from the pull request reach the replay in a file, not in a script's text
+    for name in (
+        "list the proof_log certificates this pull request changes",
+        "replay the changed certificates and a rotating subset",
+    ):
+        run = _run_text(_step(subset, name))
+        assert "changed-proofs.txt" in run and "${{" not in run, name
     cache = _step(weekly, "restore kissat and drat-trim (runs on main)")
     assert "\n        if: github.ref == 'refs/heads/main'\n" in cache
     assert "${{ env.KISSAT_REF }}-${{ env.DRAT_TRIM_REF }}" in cache and "restore-keys" not in cache

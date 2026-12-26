@@ -202,6 +202,31 @@ def test_budget_skips_a_side_that_wont_fit_and_runs_smaller_ones(monkeypatch, ca
     assert "3 of 4 sides verified, 0 contradicted, 0 unfinished, 1 left unopened" in capsys.readouterr().out
 
 
+def test_changed_entries_are_replayed_by_name_before_the_sample(tmp_path, monkeypatch, capsys, opened):
+    """The draw alone reached a pull request's own certificate only by chance."""
+    steps = {f"e{i}": {"X": (1, 0), "Z": (1, 0)} for i in range(20)}
+    steps |= {"slow": {"X": (300, 0), "Z": (30, 0)}, "long": {"X": (700, 0), "Z": (100, 0)}}
+    monkeypatch.setattr(R, "replayable", lambda: {slug: _cert() for slug in steps})
+    monkeypatch.setattr(R, "recorded_steps", lambda: steps)
+    changed = tmp_path / "changed.txt"
+    changed.write_text("slow\nlong\n")
+    assert R.main(["--changed", str(changed), "--sample", "3", "--seed", "1", "--max-minutes", "45"]) == 0
+    assert opened.calls[:3] == [("slow", "Z"), ("long", "Z"), ("slow", "X")]
+    assert len(opened.calls) == 9 and ("long", "X") not in opened.calls
+    out = capsys.readouterr().out
+    # 4 x 700 s is over the 45 minutes: said, side by side and in the total
+    assert "long X: unopened  recorded at 700 s, left to the weekly replay" in out
+    assert "9 of 10 sides verified" in out and "1 left unopened at the 45 min budget" in out
+    opened.outcomes["slow"] = "hash_mismatch"
+    assert R.main(["--changed", str(changed), "--sample", "3", "--seed", "1"]) == 1
+    changed.write_text("absent\n")
+    assert R.main(["--changed", str(changed), "--sample", "3"]) == 2
+    opened.calls.clear()
+    changed.write_text("")
+    assert R.main(["--changed", str(changed), "--sample", "3"]) == 0
+    assert len(opened.calls) == 6, "with nothing changed, the sample alone"
+
+
 @pytest.mark.parametrize(
     ("outcome", "count"), [("check_timeout", "0 contradicted, 2 unfinished"), ("satisfiable", "2 contradicted, 0 unf")]
 )

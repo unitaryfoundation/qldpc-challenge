@@ -10,8 +10,9 @@ permissions:
 # CNF from the code JSON, fails if the hash is not the recorded one, refutes
 # the formula again with kissat, and has drat-trim check the new proof.
 #
-# A pull request that adds or edits a proof_log certificate, or the emitter,
-# replays a rotating subset of the quick entries. verify.yml's `detect` job
+# A pull request that adds or edits a proof_log certificate, the code of one,
+# or the emitter, replays those certificates by name and then a rotating
+# subset of the quick entries, within a time budget. verify.yml's `detect` job
 # decides that (verify/ci_replays_needed.py reads each changed certificate's
 # tier, which a `paths:` filter cannot) and calls this workflow, so a pull
 # request with nothing to replay boots no runner here (issue #17383). The
@@ -50,10 +51,13 @@ jobs:
   subset:
     if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
-    # The per-PR subset is seconds; the cap is for a hang.
+    # The sample is seconds. The changed certificates get what is left of the
+    # 45 minutes --max-minutes allows below; the rest of the hour is for setup.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2  # the merge commit and its first parent, the base
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
         with:
           enable-cache: true
@@ -75,8 +79,22 @@ jobs:
           install -m 755 /tmp/kissat/build/kissat /usr/local/bin/kissat
           install -m 755 /tmp/drat-trim/drat-trim /usr/local/bin/drat-trim
           kissat --version
-      - name: replay a rotating subset
-        run: uv run --frozen --extra certify python verify/replay_proofs.py --sample 12 --seed ${{ github.event.pull_request.number }}
+      # The names come from the pull request, so they pass in a file, never
+      # through the shell, and the script refuses one that is not a plain slug.
+      - name: list the proof_log certificates this pull request changes
+        run: python3 verify/ci_replays_needed.py --changed-proofs 'HEAD^1' | tee "$RUNNER_TEMP/changed-proofs.txt"
+        shell: bash  # with pipefail
+      # A side that does not fit the budget is named in the log and left to the
+      # weekly run, with a warning on the pull request.
+      - name: replay the changed certificates and a rotating subset
+        env:
+          SEED: ${{ github.event.pull_request.number }}
+        run: |
+          set -o pipefail
+          uv run --frozen --extra certify python verify/replay_proofs.py --sample 12 --seed "$SEED" --changed "$RUNNER_TEMP/changed-proofs.txt" --max-minutes 45 | tee replay.txt
+          if grep -q "left unopened" replay.txt; then
+            echo "::warning title=proof replay incomplete::$(tail -1 replay.txt). The log names each side left to the weekly replay."
+          fi
   replay:
     if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (github.event_name != 'pull_request')
     runs-on: ubuntu-24.04

@@ -53,7 +53,7 @@ jobs:
           fi
           # A replayer or workflow change re-runs everything. A diff that cannot be
           # computed also falls back to everything (git exits non-zero).
-          if ! git diff --quiet "$BASE"...HEAD -- verify/replay_formal.py .github/workflows/formal-replay.yml .github/workflows/formal-replay-job.yml; then
+          if ! git diff --quiet "$BASE"...HEAD -- verify/replay_formal.py verify/formal_repos.py .github/workflows/formal-replay.yml .github/workflows/formal-replay-job.yml; then
             emit true "--all"; exit 0
           fi
           slugs=""
