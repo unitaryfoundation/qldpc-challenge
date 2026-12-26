@@ -108,7 +108,12 @@ The artifacts under `circuits/<slug>/` are part of that entry's claim surface,
 so a diff there counts as a change to `codes/<slug>.json` -- the same mapping
 gate_changed.py prices the circuit search on. Otherwise someone's committed
 .stim/.dem files could be swapped with their JSON left untouched, and this
-gate, which diffs only `codes/`, would never see it.
+gate, which diffs only `codes/`, would never see it. A binding that describes
+a change to the JSON alone (every one but a first circuit tier and a better
+schedule) therefore also requires the entry's committed circuits to hold what
+they held on the base, and so do a name put right and a move onto the entry's
+own slug. Contents are compared across a rename, since a distance revision
+moves circuits/<old>/ to circuits/<new>/ along with the entry.
 
 Fails CLOSED only on a definite author/PR-author mismatch. Anything ambiguous
 (no author info, git/parse error) fails OPEN with a warning -- a bug here must
@@ -202,6 +207,29 @@ def circuits_changed(base, root, slug):
             text=True,
         )
         return bool(out.strip())
+    except Exception:
+        return True
+
+
+def circuits_replaced(base, root, base_slug, slug):
+    """Report whether the entry's memory circuits differ in content from the base's.
+
+    Unlike `circuits_changed`, a move is not a change: circuits/<base_slug>/
+    at the merge base is compared with circuits/<slug>/ at HEAD, file by file,
+    on git's mode and blob id. A file added or dropped counts as a change.
+    Fails closed (True) when git cannot answer.
+    """
+
+    def tree_entry(rev, name):
+        out = subprocess.check_output(["git", "ls-tree", rev, "--", name], cwd=root, text=True)
+        return out.split("\t")[0]
+
+    try:
+        fork = subprocess.check_output(["git", "merge-base", base, "HEAD"], cwd=root, text=True).strip()
+        return any(
+            tree_entry(fork, f"circuits/{base_slug}/{name}") != tree_entry("HEAD", f"circuits/{slug}/{name}")
+            for name in ("memory_x.stim", "memory_z.stim")
+        )
     except Exception:
         return True
 
@@ -1084,6 +1112,12 @@ BINDINGS = (
 )
 
 
+# The bindings that describe a change to the committed circuits themselves. Any
+# other one is a change to the JSON, and a circuits/ diff beside it is a
+# replacement riding along.
+CIRCUIT_BINDINGS = {"circuit", "circuit_improvement"}
+
+
 def evident_binding(base_doc, new_doc):
     """Which binding a rejected change was evidently aiming for, so the report
     leads with one relevant rejection instead of three.
@@ -1280,11 +1314,13 @@ def main(argv):
                 print(f"ok    {f}: PR author @{author} is listed")
                 continue
         if base_doc is not None:
+            slug, base_slug = (os.path.splitext(os.path.basename(p_))[0] for p_ in (f, base_path))
+            swapped = circuits_replaced(base, root, base_slug, slug)
             if doc == base_doc:
-                if is_slug_correction(f, base_path, doc):
+                if is_slug_correction(f, base_path, doc) and not swapped:
                     print(f"ok    {f}: renamed from {base_path} onto its own [[n,k,d]] slug, content unchanged")
                     continue
-                if base_path != f:
+                if base_path != f and not swapped:
                     # A rename to anything else does change the board's
                     # canonical slug for this entry.
                     violations.append(
@@ -1314,7 +1350,7 @@ def main(argv):
                     )
                 )
                 continue
-            if is_name_correction(base_doc, doc):
+            if is_name_correction(base_doc, doc) and not swapped:
                 print(
                     f"ok    {f}: name corrected to this entry's own "
                     f"[[{doc['n']},{doc['k']},"
@@ -1322,7 +1358,6 @@ def main(argv):
                 )
                 continue
             attempts = []
-            slug = os.path.splitext(os.path.basename(f))[0]
             for label, bind, phrase in BINDINGS:
                 # Renaming an entry is reserved to its listed authors, and the
                 # other three bindings enforce that only as a side effect of
@@ -1381,6 +1416,16 @@ def main(argv):
                             "changed in the same diff; following a "
                             "renamed parent changes one field and "
                             "nothing else",
+                            label != evident_binding(base_doc, doc),
+                        )
+                    )
+                    continue
+                if swapped and label not in CIRCUIT_BINDINGS:
+                    attempts.append(
+                        (
+                            f"{label} binding failed: the entry's committed "
+                            "circuits/ artifacts changed in the same diff; "
+                            "replacing those is reserved to its listed authors",
                             label != evident_binding(base_doc, doc),
                         )
                     )

@@ -67,7 +67,7 @@
     "verify/attribution.py": "e8fd73d3351feb59b77b426e9dc2b30fa0011ad0753118203627cca043d1dd5a",
     "verify/board_frontier_audit.py": "5a69054fc2e448c8d97627359ab6e2db9932d1b6159243f9fe3d280d6229bbfd",
     "verify/build_receipt.py": "4ca4eda634f53e016c15764018f941ec11eccab49825f12fd094b3781eaa719c",
-    "verify/check_authorship.py": "56b99baebb55fa1fe069bb48f8d7010a05305c9e13e0af445ed5cf6bc0adc762",
+    "verify/check_authorship.py": "405d797038bcb831e62ed865722c9831dceb9882d813190ee2c19191dcaddd3a",
     "verify/check_certs.py": "77e5f261543c8570932de9e9c328e46902f00b3eee9db5a523c1bb60d62949f0",
     "verify/check_codes_format.py": "cb8bbd66f6f7087d50ef8fdc2defe600d7679b6bc7918ec5540c36b84dfa4a8f",
     "verify/check_frontier.py": "d7425c92ad30fd005cd95d55c394942b1afb1bddc0a80677c714355616605905",
