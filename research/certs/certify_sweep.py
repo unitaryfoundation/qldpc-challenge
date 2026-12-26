@@ -14,6 +14,12 @@ spent and records every attempt, closed or not, as one line of
 attempts.jsonl, so an entry that timed out at this budget is not reopened at
 the same budget next week and a reader can see what was tried.
 
+The queue puts the quick entries first (certification_queue.py, ``is_quick``).
+Once they have used ``QUICK_SHARE`` of the job budget, the run moves the ones
+still unopened behind the slow entries. Those it does not reach get no attempt
+row, so the next run can open them. The share is checked between entries, like
+the job budget, so the quick entry that crosses it still runs to its own limit.
+
 What it stages is the #3666 shape: the certifier's own record with the
 per-side proof block removed, written to <out-dir>/certs/<slug>.json, and for
 a proof_log certificate a row for certs/proof_log_batch.jsonl with the clause
@@ -88,6 +94,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "verify"))
 sys.path.insert(0, HERE)
 
+from certification_queue import is_quick  # noqa: E402
 from qedist_certify import error_line  # noqa: E402  (one line of a failed certifier's output, issue #7503)
 
 CODES = os.path.join(ROOT, "codes")
@@ -103,6 +110,9 @@ TROPIDIST_CERTIFY = os.path.join(HERE, "tropidist_certify.py")
 QEDIST_CERTIFY = os.path.join(HERE, "routed_certify.py")
 BACKENDS = ("sat", "tropidist", "tropidist+sat", "qedist", "qedist+sat")
 WALL_FLOOR = 300
+# The share of --job-seconds the quick entries may use before the slow ones get
+# their turn: two of the weekly run's four hours.
+QUICK_SHARE = 0.5
 
 
 def wall_clock(tlim, ladder=None):
@@ -872,6 +882,9 @@ def run_sweep(
 ):
     """Open entries in queue order until the budget is spent; stage what closes.
 
+    Quick entries still unopened when the quick ones have used QUICK_SHARE of
+    the budget are moved behind the slow ones.
+
     Returns the run manifest, which is also written to <out_dir>/run.json.
     Each entry runs in a subprocess under a wall clock; ``certify`` and
     ``certify_tropidist`` callables (the tests' stand-ins) run in-process
@@ -956,10 +969,12 @@ def run_sweep(
         "staged": [],
         "stopped_by_budget": False,
         "left": len(chosen),
+        "quick_seconds": 0.0,
+        "quick_deferred": 0,
         "status": "running",
     }
     os.makedirs(os.path.join(out_dir, "certs"), exist_ok=True)
-    t_start = time.time()
+    t_start, quick_secs = time.time(), 0.0
     # The manifest is rewritten after every entry, and a SIGTERM (the job
     # budget of the workflow, a kill from a shell) is turned into the
     # KeyboardInterrupt a Ctrl-C raises, so that a run cut short still
@@ -975,6 +990,7 @@ def run_sweep(
                 manifest["stopped_by_budget"] = True
                 manifest["left"] = len(chosen) - i
                 break
+            t_entry = time.time()
             _open_entry(
                 row,
                 manifest,
@@ -997,6 +1013,11 @@ def run_sweep(
                 url=url,
             )
             manifest["left"] = len(chosen) - i - 1
+            if is_quick(row):
+                quick_secs += time.time() - t_entry
+                manifest["quick_seconds"] = round(quick_secs, 1)
+                if quick_secs > QUICK_SHARE * job_seconds and not manifest["quick_deferred"]:
+                    manifest["quick_deferred"] = _defer_quick(chosen, i + 1)
             _flush(out_dir, _tally(manifest, t_start, reasons))
         else:
             manifest["left"] = 0
@@ -1010,6 +1031,24 @@ def run_sweep(
     manifest["status"] = "stopped_by_budget" if manifest["stopped_by_budget"] else "complete"
     _flush(out_dir, _tally(manifest, t_start, reasons))
     return manifest
+
+
+def _defer_quick(chosen, start):
+    """Move the quick entries from ``start`` on behind the slow ones, in place; return how many moved.
+
+    None move when no slow entry is waiting: the rest of the budget is theirs then.
+    """
+    rest = chosen[start:]
+    quick = [r for r in rest if is_quick(r)]
+    if not quick or len(quick) == len(rest):
+        return 0
+    chosen[start:] = [r for r in rest if not is_quick(r)] + quick
+    print(
+        f"the quick entries used {QUICK_SHARE:.0%} of the job budget: the {len(quick)} still unopened "
+        "now wait behind the slow ones",
+        flush=True,
+    )
+    return len(quick)
 
 
 def _handle_sigterm():
@@ -1224,6 +1263,12 @@ def summary_markdown(m):
             else f"; still running, or killed before it could say, with {m.get('left', 0)} left."
             if m.get("status") == "running"
             else "."
+        )
+        + (
+            f" The quick entries used {QUICK_SHARE:.0%} of the job budget, so {m['quick_deferred']} of them were "
+            "moved behind the slow entries."
+            if m.get("quick_deferred")
+            else ""
         ),
         "",
         f"exact {o.get('exact', 0)}, partial {o.get('partial', 0)}, timeout {o.get('timeout', 0)}, "
