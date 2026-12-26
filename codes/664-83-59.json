@@ -1,26 +1,26 @@
 {
  "schema_version": "0.8",
- "name": "[[664,83,66]] weight-8 non-CSS reversed mirror-fold pair-partition CPM stabilizer code, P = 83",
+ "name": "[[664,83,59]] weight-8 non-CSS reversed mirror-fold pair-partition CPM stabilizer code, P = 83",
  "code_type": "stabilizer",
  "n": 664,
  "k": 83,
  "distance": {
-  "d": 66,
+  "d": 59,
   "P": {
-   "value": 66,
+   "value": 59,
    "confidence": "upper_bound",
    "witness": {
-    "X": [8, 10, 82, 110, 113, 169, 173, 176, 184, 196, 198, 199, 245, 248, 281, 298, 334, 343, 353, 378, 382, 392, 403, 419, 461, 477, 498, 509, 544, 582, 613],
-    "Z": [66, 68, 83, 85, 97, 99, 104, 110, 149, 150, 232, 240, 259, 298, 305, 314, 317, 324, 342, 343, 359, 361, 382, 386, 392, 419, 426, 446, 447, 477, 498, 509, 519, 539, 552, 557, 574, 581, 592, 613, 627, 632, 635, 651, 657]
+    "X": [6, 32, 34, 50, 130, 211, 213, 216, 232, 249, 260, 291, 296, 311, 335, 354, 355, 368, 374, 386, 387, 401, 411, 437, 448, 461, 489, 529, 538, 543, 565, 626, 640, 645, 647],
+    "Z": [32, 34, 41, 99, 119, 124, 151, 206, 222, 248, 291, 305, 326, 367, 374, 413, 425, 428, 435, 443, 461, 487, 489, 505, 512, 531, 538, 577, 588, 591, 634]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@MicheldeMessieres"
     ],
     "date": "2026-12-25",
-    "found_at_samples": 11250000,
-    "tool": "sisyphus-qec 0.2.1 (2n symplectic) + twisted_shifts + descend",
-    "seeds": [3009]
+    "found_at_samples": 12946240,
+    "tool": "sisyphus-qec 0.2.1 symplectic encoding",
+    "seeds": [15501]
    }
   }
  },

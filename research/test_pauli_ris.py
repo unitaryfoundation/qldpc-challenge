@@ -4,6 +4,7 @@ import glob
 import json
 import os
 import sys
+import types
 
 import numpy as np
 import pytest
@@ -121,6 +122,108 @@ def test_cli_exits_2_on_an_inflated_claim(tmp_path):
     assert pr.main([str(path), "--trials", "128", "--backend", "numpy", "--json-out", str(out)]) == 2
     r = json.loads(out.read_text())[str(path)]
     assert r["verdict"] == "refuted" and r["weight"] == 4 and r["claimed"] == 6
+
+
+class CUDARuntimeError(RuntimeError):
+    """Stands in for cupy_backends' error of the same name, which a missing driver raises."""
+
+
+def fake_cupy(monkeypatch, device_count):
+    """Install a CuPy that imports but whose first device query runs ``device_count``."""
+    cp = types.ModuleType("cupy")
+    cp.cuda = types.SimpleNamespace(runtime=types.SimpleNamespace(getDeviceCount=device_count))
+    monkeypatch.setitem(sys.modules, "cupy", cp)
+
+
+def no_driver():
+    raise CUDARuntimeError("cudaErrorInsufficientDriver: CUDA driver version is insufficient")
+
+
+@pytest.mark.parametrize(
+    ("device_count", "said"), [(no_driver, "cudaErrorInsufficientDriver"), (lambda: 0, "sees no CUDA device")]
+)
+def test_unusable_gpu_falls_back_on_auto_and_fails_on_cupy(monkeypatch, device_count, said):
+    fake_cupy(monkeypatch, device_count)
+    A, B = pr.symplectic_matrices(load("5-1-3"))
+    with pytest.warns(RuntimeWarning, match=said):
+        r = pr.search(A, B, 64, backend="auto")
+    assert r["weight"] == 3 and r["backend"].startswith("numpy")
+    with pytest.raises(RuntimeError, match=said):
+        pr.search(A, B, 64, backend="cupy")
+
+
+def test_without_cupy_auto_is_silent(monkeypatch, recwarn):
+    monkeypatch.setitem(sys.modules, "cupy", None)
+    assert pr.get_backend("auto")[0] is np and not recwarn.list
+    with pytest.raises(ImportError):
+        pr.get_backend("cupy")
+
+
+def codes(*slugs):
+    return [os.path.join(ROOT, "codes", f"{s}.json") for s in slugs]
+
+
+def test_a_crash_keeps_finished_entries_and_the_running_ones_witness(tmp_path, monkeypatch):
+    """Entry 1 finishes; entry 2 finds a logical and dies. Both are saved, and a rerun does not overwrite them."""
+    out, (first, second) = tmp_path / "out.json", codes("5-1-3", "10-2-4")
+    real, calls = pr.run_batch, []
+
+    def dies_later(*a, **k):
+        calls.append(1)
+        if len(calls) == 4:  # two batches per entry: the crash is in the second batch of entry 2
+            raise MemoryError("device lost")
+        return real(*a, **k)
+
+    monkeypatch.setattr(pr, "run_batch", dies_later)
+    argv = ["--trials", "128", "--batch", "64", "--backend", "numpy", "--json-out", str(out)]
+    with pytest.raises(MemoryError):
+        pr.main([first, second, *argv])
+    assert not out.exists()  # a caller that skips entries with a result file must not skip this one
+    partial = tmp_path / "out.json.partial"
+    saved = json.loads(partial.read_text())
+    assert list(saved) == [first, second]
+    assert saved[first]["trials"] == 128 and saved[first]["verdict"] == "holds" and "complete" not in saved[first]
+    row = saved[second]
+    assert row["complete"] is False
+    A, B = pr.symplectic_matrices(load("10-2-4"))
+    v = np.zeros(20, dtype=np.int8)
+    v[row["witness"]["X"]] = 1
+    v[[10 + q for q in row["witness"]["Z"]]] = 1
+    assert row["trials"] == 64 and hd.valid_pauli_logical(v, A, B)
+    assert int(hd.pauli_weight_rows(v[None, :], 10)[0]) == row["weight"]
+
+    before = partial.read_text()
+    monkeypatch.setattr(pr, "run_batch", real)
+    assert pr.main([first, second, *argv]) == 0
+    assert list(json.loads(out.read_text())) == [first, second]
+    assert partial.read_text() == before
+    assert sorted(f.name for f in tmp_path.iterdir()) == ["out.json", "out.json.partial"]
+
+
+def test_an_interrupted_write_leaves_the_previous_results(tmp_path, monkeypatch):
+    out = tmp_path / "out.json"
+    pr.write_results(str(out), {"a": 1})
+    monkeypatch.setattr(pr.os, "fsync", lambda fd: (_ for _ in ()).throw(OSError("disk full")))
+    with pytest.raises(OSError, match="disk full"):
+        pr.write_results(str(out), {"a": 1, "b": 2})
+    assert json.loads(out.read_text()) == {"a": 1}
+
+
+def test_final_output_keeps_its_format(tmp_path):
+    out = tmp_path / "out.json"
+    paths = codes("5-1-3", "7-1-3")
+    assert pr.main([*paths, "--trials", "64", "--backend", "numpy", "--json-out", str(out)]) == 0
+    text = out.read_text()
+    data = json.loads(text)
+    assert text == json.dumps(data, indent=1) and list(data) == paths
+    assert (
+        list(data[paths[0]])
+        == (
+            "weight witness trials seconds backend batch k_sub pair_top seed n k normalizer_rows discarded "
+            "code claimed tool verdict"
+        ).split()
+    )
+    assert [f.name for f in tmp_path.iterdir()] == ["out.json"]
 
 
 def test_cupy_backend_agrees_on_soundness_when_present():
