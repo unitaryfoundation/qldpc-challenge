@@ -1,0 +1,29 @@
+{
+  "d": 6,
+  "d_exact": true,
+  "name": "[[630,128,6]] weight-6 non-CSS stabilizer twist of 630-128-6",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 6,
+      "secs": 7.3,
+      "status": "UNSAT",
+      "upper_bound": 6,
+      "value": 6,
+      "witness": [
+        50,
+        143,
+        538,
+        561,
+        562,
+        595
+      ]
+    }
+  },
+  "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 10.0,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

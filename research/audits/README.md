@@ -355,6 +355,14 @@ File it the way every merged correction has been filed:
    non-author to exactly this: the distance claim and an appended
    `provenance.notes` sentence. Any other change to `provenance.*` is the
    constructor's and will be refused.
+5. Repoint the entries that name the old slug. `git grep -l '"<old slug>"' --
+   codes/` lists them; in each, set `provenance.clifford_relabel_of` to the new
+   slug and change nothing else, in the same PR.
+   `verify/check_submission_scope.py` refuses the rename until this is done,
+   and `verify/check_authorship.py` accepts that one-field edit from anyone. A
+   `benchmark.surface_baseline.slug` or an architecture gadget's `partner` that
+   names the old slug blocks the rename too, but only a listed author of that
+   entry can change it. Notes may go on citing the old slug.
 
 `verify/gate_changed.py` classifies a revision with no survival stamp as a
 `tightening` diff and gives it the standard pass, because the entry already
@@ -460,6 +468,11 @@ and weight, which the summary job folds each sweep's records into. It lives as
 plain JSON, one file per entry, on the `recapture-data` branch, not on `main`;
 `pull` fetches it into `recapture/`, which git ignores (add `--remote` if the
 canonical repository is not `origin`).
+
+The first publication creates that branch, from the last table that was on
+`main`, together with the tag `recapture-data-created`. Leave the tag alone:
+while it exists, a missing branch counts as lost and the sweep refuses to
+start a new one over the weeks it held. Restore a lost branch from a clone.
 
 `recapture.py` estimates the census from that table:
 
@@ -1037,3 +1050,17 @@ random set of columns; it was compared with the measurement on the slowest
 entries, where the two agree in order of magnitude, and not otherwise tested.
 CSS codes under 200 qubits were not measured, and their target is unchanged.
 The timing is one progress line of one run.
+
+## The advisory emlint job
+
+`emlint_advisory.py` is what `.github/workflows/emlint-advisory.yml` runs on a
+pull request that touches `circuits/`: `emlint check --circuit` on each changed
+circuit and `emlint verify-witness` on each `d_circ` witness of a changed entry
+(issue #17713). It reports in the job summary and as annotations, never fails
+the run, and no verdict reads it. To run it on local commits:
+
+```
+python3 -m venv <venv>
+<venv>/bin/pip install --require-hashes --only-binary :all: -r research/audits/emlint-requirements.txt
+<venv>/bin/python research/audits/emlint_advisory.py --emlint <venv>/bin/emlint --base "$(git merge-base origin/main HEAD)"
+```
