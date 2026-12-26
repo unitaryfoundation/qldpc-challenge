@@ -527,6 +527,22 @@ def test_main_earlier_hit_means_the_search_is_not_started(tmp_path, monkeypatch)
     assert gate["refuted"] and gate["short_circuited_by"] in ("orbit-fold", "circulant-GB")
     assert "sisyphus" not in gate["methods"]
     assert gate["sisyphus"] == {"sides": [], "failed": None}
+    assert gate["pure_type"] is None, "a CSS code has no pure-type pass"
+
+
+def test_main_refutes_a_pure_y_logical_before_any_search_and_records_the_coverage(tmp_path, monkeypatch, capsys):
+    """The code of PR #17387 fails at stage 1b, and the receipt says which one-letter sectors were enumerated."""
+    from test_heuristic_distance import _mirror_204
+
+    monkeypatch.setattr(gc.H, "_fast", None)
+    # a silent fold: the refutation below must come from the pure-type pass
+    monkeypatch.setattr(gc.H, "orbit_fold_min_pauli_logical", lambda *a, **k: {"P": None, "partitions": 0, "frames": 1})
+    doc = dict(_doc(26), k=9, name="[[204,9,26]]", **_mirror_204(26))
+    rc, battery, gate, verdict = _gate(tmp_path, monkeypatch, doc, _boom, fold=True)
+    assert rc == 1 and battery == [] and not verdict["passed"]
+    assert "weight-20 logical < claimed distance 26" in capsys.readouterr().out
+    assert gate["short_circuited_by"] == "orbit-fold"
+    assert gate["pure_type"]["dims"] == {"X": 10, "Y": 18, "Z": 9} and gate["pure_type"]["sampled"] == []
 
 
 @pytest.mark.parametrize("accel, first", [(True, "RIS-fast"), (False, "RIS#0")], ids=["accelerator", "no-accelerator"])

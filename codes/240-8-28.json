@@ -245,18 +245,17 @@
  "distance": {
   "d": 28,
   "X": {
-   "value": 29,
+   "value": 28,
    "confidence": "upper_bound",
-   "witness": [8, 16, 20, 25, 43, 50, 53, 55, 56, 62, 66, 82, 93, 114, 125, 126, 133, 137, 152, 157, 158, 190, 205, 207, 210, 218, 232, 237, 239],
+   "witness": [1, 14, 19, 20, 22, 25, 28, 46, 54, 58, 61, 80, 81, 88, 93, 100, 138, 141, 149, 159, 175, 186, 191, 198, 200, 213, 215, 221],
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@MathysRennela"
     ],
-    "date": "2026-12-16",
-    "found_at_samples": 2880,
-    "survived_samples": 2000000,
-    "tool": "research/kit/surrogate.lightest_logical",
-    "seeds": [1]
+    "date": "2026-12-25",
+    "found_at_samples": 200000,
+    "tool": "gf2_fast.dem_rand_witness one side, pair depth 8, 1 thread",
+    "seeds": [6791718]
    }
   },
   "Z": {
@@ -283,7 +282,8 @@
   "origin": "submission",
   "date": "2026-12-16",
   "model": "DeepSeek V4.1 Flash 1214",
-  "harness": "opencode"
+  "harness": "opencode",
+  "notes": "Distance revision 2026-12-25 (witness by @MathysRennela): X side 29 -> 28, one-sided random information-set search (gf2_fast.dem_rand_witness), 200,000 trials, seed 6791718; issue #15667."
  },
  "family": "bivariate-bicycle"
 }

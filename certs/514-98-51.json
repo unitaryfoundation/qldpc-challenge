@@ -20,7 +20,7 @@
    "proved_min": 16,
    "secs": 3600.1,
    "status": "TIMEOUT",
-   "value": 54
+   "value": 51
   }
  },
  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",

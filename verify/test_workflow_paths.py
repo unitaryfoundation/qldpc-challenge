@@ -105,6 +105,12 @@ def test_weekly_proof_replay_fails_on_incomplete_shards():
     assert budget_check and "exit 1" in budget_check.group("body"), (
         "a scheduled proof replay with entries left unopened must fail"
     )
+    assert "--report replay-${{ matrix.shard }}.json" in replay_job, "each shard must report what it replayed"
+    coverage_job = workflow.split("  coverage:\n", 1)[1]
+    assert "needs: replay" in coverage_job and "always()" in coverage_job
+    assert "set -o pipefail" in coverage_job and "verify/replay_coverage.py merge" in coverage_job, (
+        "a side that no shard reported must fail the run"
+    )
     assert "verify/replay_proofs.py --sample 12" in workflow, "keep the bounded rotating pull-request proof sample"
 
 

@@ -4,6 +4,12 @@ name: gate-coverage-weekly
 # research/audits/gate_coverage.py lists the board-advancing CSS records with
 # a circuit tier that miss a verifiable H or S claim. A gap fails this run,
 # which is the signal; nothing is committed and no other workflow waits on it.
+#
+# The other gate kinds are searched, not decided, and only reported. Each search
+# stops after 10 seconds, and the searches are most of the run time.
+#
+# The audit has its own limit, below the job's, so that a run cut short still
+# says so: "did not finish" is an error of its own, never a coverage gap.
 
 permissions:
   contents: read
@@ -21,7 +27,7 @@ jobs:
   coverage:
     if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 190
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -34,10 +40,26 @@ jobs:
         run: |
           set -o pipefail
           status=0
-          uv run --frozen --extra research python research/audits/gate_coverage.py \
+          timeout --kill-after=60s 180m \
+            uv run --frozen --extra research python research/audits/gate_coverage.py \
             --check --json gate-coverage.json | tee gate-coverage.txt || status=$?
+          # the script writes its JSON last, so exit 1 without it is a crash, not a gap
+          if [ "$status" -eq 0 ]; then
+            verdict="Finished: no verifiable H or S claim is missing."
+          elif [ "$status" -eq 1 ] && [ -s gate-coverage.json ]; then
+            verdict="Finished: verifiable H or S claims are missing. research/gate_backfill.py files them."
+          elif [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            verdict="Did not finish: stopped at the time limit. This run says nothing about coverage."
+          else
+            verdict="Did not finish: the audit failed with status $status. This run says nothing about coverage."
+          fi
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=gate coverage::$verdict"
+          fi
           {
             echo "### Transversal-gate coverage"
+            echo
+            echo "$verdict"
             echo
             echo '```'
             cat gate-coverage.txt
