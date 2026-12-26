@@ -25,10 +25,19 @@ sweep with brute-force dominance for n <= 40.
 
 ``--alpha`` scales the achievable distance by a fraction, to model codes whose
 distance falls short of Gilbert-Varshamov (the board's sparse codes reach a
-median 0.46 of it).
+median 0.55 of it).
+
+Each cell's point pairs its strongest distance with the *lightest* admissible
+check weight, a pair no code realises: a CSS code whose generators all have
+weight <= 2 has distance <= 2, and the board carries no weight-2 entry. The
+pair inflates the point but not the count, because the frontier keeps the
+smallest n at each (k, d) level and the weight only picks the representative.
+``--floor`` raises every cell's weight to at least that value, deleting the
+phantom low-weight points; the count moves under 10% from floor 2 to floor 8.
 
     python research/audits/frontier_capacity.py --check
     python research/audits/frontier_capacity.py --alpha 0.4 0.5 0.7 0.9 1.0
+    python research/audits/frontier_capacity.py --alpha 0.5 1.0 --floor 4
     python research/audits/frontier_capacity.py --board --hist
 """
 
@@ -151,8 +160,12 @@ def brute_frontier(pts):
     ]
 
 
-def build(track, distance, max_n=MAX_N):
-    """Return the strongest point of every surviving (n, k), at its lightest check weight."""
+def build(track, distance, max_n=MAX_N, floor=2):
+    """Return the strongest point of every surviving (n, k), at its lightest check weight.
+
+    ``floor`` raises the weight to at least that value, to drop the phantom
+    low-weight points the distance ceiling cannot be realised at.
+    """
     pts = []
     for n in range(2, max_n + 1):
         w_cap = MAXW if n <= BASE_MAX_N else EXT_W
@@ -164,7 +177,7 @@ def build(track, distance, max_n=MAX_N):
                 d = EXT_D
             for w in range(2, w_cap + 1):
                 if exclusion_ok(track, n, k, w):
-                    pts.append((n, k, d, w))
+                    pts.append((n, k, d, max(w, floor)))
                     break
     return pts
 
@@ -239,7 +252,7 @@ def report_board(hist):
         print("raw frontier d-buckets:", dict(sorted(buckets.items())))
 
 
-def report_model(alphas, check, hist):
+def report_model(alphas, check, hist, floor=2):
     gv, hamming = distance_tables(MAX_N)
 
     def necessary(track, n, k):
@@ -261,7 +274,7 @@ def report_model(alphas, check, hist):
         distance = necessary if alpha is None else achievable(alpha)
         cells, fronts, buckets = {}, {}, Counter()
         for track in TRACKS:
-            pts = build(track, distance)
+            pts = build(track, distance, floor=floor)
             cells[track] = len(pts)
             maximal = frontier(pts)
             fronts[track] = len(maximal)
@@ -277,7 +290,7 @@ def report_model(alphas, check, hist):
 
     if check:
         for track in TRACKS:
-            pts = build(track, necessary, max_n=40)
+            pts = build(track, necessary, max_n=40, floor=floor)
             fast, slow = frontier(pts), brute_frontier(pts)
             print(
                 f"check n<=40 {track}: points={len(pts)} fenwick={len(fast)} brute={len(slow)} "
@@ -296,13 +309,16 @@ def main():
     )
     parser.add_argument("--check", action="store_true", help="compare the sweep with brute force for n <= 40")
     parser.add_argument("--board", action="store_true", help="measure the live board instead of the model")
+    parser.add_argument(
+        "--floor", type=int, default=2, help="raise every cell's check weight to at least this (default 2)"
+    )
     parser.add_argument("--hist", action="store_true", help="also print a distance breakdown")
     args = parser.parse_args()
 
     if args.board:
         report_board(args.hist)
     else:
-        report_model(args.alpha, args.check, args.hist)
+        report_model(args.alpha, args.check, args.hist, floor=args.floor)
 
 
 if __name__ == "__main__":
