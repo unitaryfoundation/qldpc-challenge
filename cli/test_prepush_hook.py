@@ -100,6 +100,26 @@ def test_prepush_blocks_bad_codes_format_and_honors_skip_env(tmp_path):
     assert proc_skip.returncode == 0
 
 
+def test_prepush_runs_the_frontier_rule_ci_enforces(tmp_path):
+    repo, git = _init_repo(tmp_path)
+    for fn in os.listdir(os.path.join(_ROOT, "verify")):
+        if fn.endswith((".py", ".so")):
+            shutil.copy2(os.path.join(_ROOT, "verify", fn), repo / "verify" / fn)
+    (repo / ".gitignore").write_text("verify/\n", encoding="utf-8")
+    doc = json.loads((repo / "codes" / "4-1-1.json").read_text(encoding="utf-8"))
+    doc["checks"] = {"X": [[0, 2]], "Z": [[1, 3]]}
+    (repo / "codes" / "4-1-1-b.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    git("add", ".gitignore", "codes/4-1-1-b.json")
+    git("commit", "-q", "-m", "a second code at an occupied point")
+
+    proc, dt = _run_hook(repo)
+    assert proc.returncode != 0
+    assert "already held by [[4,1,1]] w=2 4-1-1.json" in proc.stdout + proc.stderr
+    assert dt < 10.0, f"pre-push took {dt:.2f}s (budget <10s)"
+    recorded, _ = _run_hook(repo, extra_env={"QLDPC_NON_FRONTIER": "1"})
+    assert recorded.returncode == 0, recorded.stdout + recorded.stderr
+
+
 def test_prepush_blocks_banned_dem_blob(tmp_path):
     repo, git = _init_repo(tmp_path)
     (repo / "circuits" / "4-1-1").mkdir()

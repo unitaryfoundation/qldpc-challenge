@@ -54,7 +54,9 @@ contract, additions never remove one):
     collisions  slug ("n-k-d"), slug_taken_by (the file in codes/, or null),
                 suggested_slug (the first free suffix when it is taken),
                 same_parameters (entries with this n, k, d), ties (same n, k, d, w
-                in the candidate's cell: they hold the point, so packaging refuses it)
+                in the candidate's cell: they hold the point, so packaging refuses it),
+                side_by_side (smaller entries that together match it at certified
+                distances, repeated as often as used: packaging and CI refuse it)
 """
 
 import argparse
@@ -183,9 +185,11 @@ def collisions(board, cand, codes_dir=None):
     is this very code (the gate's dedup decides that; parameters cannot).
     ``ties`` are entries at the same (n, k, d, w) in the candidate's cell: not
     dominators, but they hold the point, so packaging refuses a second code
-    there (issue #13536).
+    there (issue #13536). ``side_by_side`` are smaller entries that match it
+    together (TRACKS.md, "Codes side by side"), which is refused as well.
     """
     codes_dir = codes_dir or os.path.join(ROOT, "codes")
+    pieces = frontier.side_by_side(cand, board, os.path.dirname(os.path.abspath(codes_dir)))
     slug = f"{cand['n']}-{cand['k']}-{cand['d']}"
     taken = os.path.join(codes_dir, f"{slug}.json")
     taken_by = os.path.relpath(taken, ROOT) if os.path.exists(taken) else None
@@ -197,6 +201,7 @@ def collisions(board, cand, codes_dir=None):
         "suggested_slug": suggested_slug(slug, codes_dir) if taken_by else None,
         "same_parameters": same,
         "ties": ties,
+        "side_by_side": [frontier.describe(p) for p in pieces],
     }
 
 
@@ -271,6 +276,8 @@ def main(argv=None):
         print(
             f"  point already held, so packaging refuses it ({len(col['ties'])}): {', '.join(col['ties'][: args.limit])}"
         )
+    if col["side_by_side"]:
+        print("  matched by smaller entries side by side, so packaging refuses it: " + " + ".join(col["side_by_side"]))
     return 0
 
 
