@@ -12,11 +12,13 @@ import json
 import os
 import sys
 
+import numpy as np
 import pytest
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(_ROOT, "cli"))
 import qldpc  # noqa: E402
+from commands import assemble  # noqa: E402
 
 
 def _ns(**over):
@@ -349,3 +351,115 @@ def test_a_recorded_side_deeper_than_the_run_keeps_its_record(tmp_path, monkeypa
     assert qldpc._candidate_depth(doc, None) is None  # the gate's reading
     monkeypatch.setattr(qldpc.hd, "_fast", None)
     assert qldpc._run_depth(_ns(reuse_witnesses=True)) is None
+
+
+# the accelerator returns one word, for the lighter side; the heavier side is searched on its own (issue #15667)
+
+
+def _surface(l1, l2):
+    """Return (HX, HZ) of the l1 x l2 planar surface code: d_Z = l1, d_X = l2."""
+
+    def rep(m):
+        h = np.zeros((m - 1, m), dtype=np.int8)
+        for i in range(m - 1):
+            h[i, i] = h[i, i + 1] = 1
+        return h
+
+    a, b = rep(l1), rep(l2)
+    eye = lambda m: np.eye(m, dtype=np.int8)  # noqa: E731
+    HX = np.hstack([np.kron(a, eye(l2)), np.kron(eye(l1 - 1), b.T)])
+    HZ = np.hstack([np.kron(eye(l1), b), np.kron(a.T, eye(l2 - 1))])
+    return HX.astype(np.int8), HZ.astype(np.int8)
+
+
+class _OneWordFast:
+    """An accelerator that reports ``word`` on ``side``, and ``other`` when asked for one side alone."""
+
+    def __init__(self, side, word, other=None):
+        self.side, self.word, self.other, self.calls = side, word, other, []
+
+    def distance_rand_witness(self, HX, HZ, trials, seed, pair_depth, threads):
+        return len(self.word), self.side, self.word
+
+    def dem_rand_witness(self, H, L, trials, seed, pair_depth, threads):
+        self.calls.append((H, trials))
+        return (len(self.other), self.other) if self.other else (None, None)
+
+
+def _light_and_heavy(HX, HZ):
+    """Return the lightest Z word, and a light and a heavier X word, of a surface code."""
+    z = qldpc.hd.ris_min_logical(HZ, HX, trials=50, seed=0)[1]
+    x = qldpc.hd.ris_min_logical(HX, HZ, trials=50, seed=0)[1]
+    heavy = next(h for h in ((x + row) % 2 for row in HX) if h.sum() > x.sum()).astype(np.int8)
+    return z, x, heavy
+
+
+def _tighten(monkeypatch, fast, HX, HZ, witX, witZ, trials=1000):
+    """Run the pass on a claim whose witnesses came from a 5-sample seed."""
+    monkeypatch.setattr(qldpc.hd, "_fast", fast)
+    args = argparse.Namespace(authors=["@me"], fast_trials=trials, seed=0)
+    seed = {"found_by": ["@me"], "date": "2026-12-24", "found_at_samples": 5, "survived_samples": 5, "tool": "seed"}
+    dX, witX, dZ, witZ, wp_x, wp_z = assemble._accelerator_tighten(
+        args, HX, HZ, int(witX.sum()), witX, int(witZ.sum()), witZ, dict(seed), dict(seed)
+    )
+    assert (int(witX.sum()), int(witZ.sum())) == (dX, dZ)
+    return dX, dZ, wp_x, wp_z
+
+
+def _support(v):
+    return [int(q) for q in np.nonzero(v)[0]]
+
+
+def test_the_heavier_side_is_searched_on_its_own_and_tightened(monkeypatch):
+    HX, HZ = _surface(3, 5)
+    z, x, heavy = _light_and_heavy(HX, HZ)
+    fast = _OneWordFast("Z", _support(z), other=_support(x))
+    dX, dZ, wp_x, wp_z = _tighten(monkeypatch, fast, HX, HZ, heavy, z)
+    assert (dX, dZ) == (5, 3)
+    assert [(H is HZ, trials) for H, trials in fast.calls] == [(True, 1000)]  # the X side only
+    assert wp_x["tool"] == "gf2_fast.dem_rand_witness"
+    assert wp_x["found_at_samples"] == wp_x["survived_samples"] == 1000
+    assert (wp_z["tool"], wp_z["survived_samples"]) == ("seed", 1000)  # recorded at the word's weight: it survived
+
+
+def test_a_heavier_side_nothing_beats_earns_the_depth_and_keeps_its_witness(monkeypatch):
+    HX, HZ = _surface(3, 5)
+    z, x, _ = _light_and_heavy(HX, HZ)
+    for other in (_support(x), None):
+        dX, _, wp_x, _ = _tighten(monkeypatch, _OneWordFast("Z", _support(z), other=other), HX, HZ, x, z)
+        assert (dX, wp_x["tool"], wp_x["found_at_samples"], wp_x["survived_samples"]) == (5, "seed", 5, 1000)
+
+
+def test_a_heavier_side_that_was_not_searched_alone_earns_no_depth(monkeypatch):
+    HX, HZ = _surface(3, 5)
+    z, x, heavy = _light_and_heavy(HX, HZ)
+    # an accelerator without the one-sided kernel
+    fast = _OneWordFast("Z", _support(z))
+    bare = argparse.Namespace(distance_rand_witness=fast.distance_rand_witness)
+    dX, _, wp_x, wp_z = _tighten(monkeypatch, bare, HX, HZ, heavy, z)
+    assert (dX, wp_x["survived_samples"], wp_z["survived_samples"]) == (int(heavy.sum()), 5, 1000)
+    # a lighter word that is no logical of that side is not kept, and is not a null result either
+    dX, _, wp_x, _ = _tighten(monkeypatch, _OneWordFast("Z", _support(z), other=[0]), HX, HZ, heavy, z)
+    assert (dX, wp_x["survived_samples"]) == (int(heavy.sum()), 5)
+
+
+def test_sides_at_the_reported_weight_are_not_searched_again(monkeypatch):
+    HX, HZ = _surface(4, 4)
+    z, x, _ = _light_and_heavy(HX, HZ)
+    fast = _OneWordFast("X", _support(x))
+    dX, dZ, wp_x, wp_z = _tighten(monkeypatch, fast, HX, HZ, x, z)
+    assert (dX, dZ, fast.calls) == (4, 4, [])
+    assert wp_x["survived_samples"] == wp_z["survived_samples"] == 1000
+
+
+@pytest.mark.skipif(qldpc.hd._fast is None, reason="the accelerator is not built")
+@pytest.mark.parametrize("l1,l2", [(3, 7), (7, 3)])
+def test_the_built_accelerator_finds_both_sides_of_an_asymmetric_code(monkeypatch, l1, l2):
+    # d_Z = l1 and d_X = l2 are the surface code's exact distances, so a swapped
+    # kernel or logical basis cannot pass in both orientations
+    HX, HZ = _surface(l1, l2)
+    z, x, _ = _light_and_heavy(HX, HZ)
+    ones = lambda v, H: next(h for h in ((v + r) % 2 for r in H) if h.sum() > v.sum()).astype(np.int8)  # noqa: E731
+    dX, dZ, wp_x, wp_z = _tighten(monkeypatch, qldpc.hd._fast, HX, HZ, ones(x, HX), ones(z, HZ))
+    assert (dX, dZ) == (l2, l1)
+    assert wp_x["survived_samples"] == wp_z["survived_samples"] == 1000
