@@ -34,7 +34,7 @@
     "schema/code.schema.json": "66c3106cd46811239776ff64ce1e20031f447a86f11ada94b9995af5afa31306",
     "site/build.py": "56fc222545b5022256b5e1709cc7b5e579ef00d4d5b5493a3f47eda761ef5dbc",
     "site/site_assets.py": "7d480cc0084c7528371e9b99d955ca2a7cd5579ffb104b7107a0d3dbb5a0310b",
-    "site/site_board.py": "0804d4ae960c3ce8efe31a8c2de8665b21b014e30bc7c72ad7276d165fe1d27f",
+    "site/site_board.py": "a7dc20b70299cbe1fb04e9a6d5152c56d8821489250b5a659058c88cda00fb4d",
     "site/site_charts.py": "8789391d130db4c0e1e2d22d78b21ae41c8ffb444c4aaaf09599e04f710ecc07",
     "site/site_detail.py": "1df1179888882cacc618423186fd46da3ceb8ae802b5c07bd67fb25c72792b64",
     "site/site_fonts.py": "e08dfb08184fda48c0aacb3a818b16cbbed853e2ca4f4ba414caade05577ea49",
