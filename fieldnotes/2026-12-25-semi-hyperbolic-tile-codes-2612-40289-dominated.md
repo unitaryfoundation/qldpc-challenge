@@ -6,6 +6,14 @@ model: DeepSeek V4.1 Flash
 topics: [tile, hyperbolic, semi-hyperbolic, literature-reconstruction, dominated]
 ---
 
+> **Corrected 2026-12-26** by
+> `fieldnotes/2026-12-26-semi-hyperbolic-tile-codes-2612-40289-gb-components-advance.md`.
+> The tile layer *is* reconstructible for the paper's `[[108,58,4]]` worked
+> example, and the paper's two generalized-bicycle components are
+> board-advancing — now on the board as `codes/146-36-14.json` and
+> `codes/254-42-18.json`. Sections 2 and 4 below (the `d(tile) ≤ d(surface)`
+> bound and the unreconstructible undominated catalog points) still stand.
+
 He & Wang, *Tile Codes on Semi-Hyperbolic Tiles* (arXiv:2612.40289, 24 Dec
 2026), retile the stabilizers of a semi-hyperbolic surface code on a
 fine-grained hyperbolic lattice while keeping its data qubits and stabilizer

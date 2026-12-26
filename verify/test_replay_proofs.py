@@ -9,8 +9,10 @@ replays end to end when the solver and checker are present.
 import copy
 import json
 import os
+import re
 import shutil
 import sys
+import types
 
 import pytest
 
@@ -45,8 +47,7 @@ def test_every_proof_log_certificate_is_replayable():
 
 
 def test_the_sample_is_deterministic_in_the_seed():
-    secs = R.recorded_secs()
-    pool = sorted(s for s in R.replayable() if secs.get(s, 0) <= 20)
+    pool = R.quick_pool(R.replayable(), R.recorded_steps(), 20)
     import random
 
     a = random.Random(7).sample(pool, 5)
@@ -61,21 +62,91 @@ def test_a_tampered_hash_fails_before_any_solving(tmp_path):
     bad["verification"]["cnf_sha256"] = ";".join(
         f"{p.split('=')[0]}={'0' * 64}" for p in cert["verification"]["cnf_sha256"].split(";")
     )
-    rep = R.replay(slug, bad, str(tmp_path), tlim=60)
-    assert not rep["ok"]
-    for blk in rep["sides"].values():
-        assert blk["cnf_sha256_matches"] is False
-        assert "kissat" not in blk, "a mismatched formula must not be solved"
+    for side in "XZ":
+        rep = R.replay_side(slug, bad, side, str(tmp_path), (60, 60))
+        assert rep["outcome"] == "hash_mismatch"
+        assert "solve_secs" not in rep, "a mismatched formula must not be solved"
 
 
 @pytest.mark.skipif(not TOOLS, reason="kissat and drat-trim not on PATH")
 def test_the_smallest_entry_replays_end_to_end(tmp_path):
     slug, cert = _one_small()
-    rep = R.replay(slug, cert, str(tmp_path), tlim=120)
-    assert rep["ok"], rep
-    for blk in rep["sides"].values():
-        assert blk["cnf_sha256_matches"] and blk["kissat"] == "UNSAT"
-        assert blk["drat_trim"] == "VERIFIED"
+    for side in "XZ":
+        rep = R.replay_side(slug, cert, side, str(tmp_path), (120, 120))
+        assert rep["outcome"] == R.VERIFIED, rep
+    assert os.listdir(tmp_path) == [], "the formula and the proof are working files"
+
+
+def _fake_tools(tmp_path, monkeypatch, kissat, drat_trim="exit 1"):
+    """Put stand-ins for the two tools first on PATH."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    for tool, body in (("kissat", kissat), ("drat-trim", drat_trim)):
+        (bin_dir / tool).write_text(f"#!/bin/sh\n{body}\n")
+        (bin_dir / tool).chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+
+
+@pytest.mark.parametrize(
+    ("kissat", "drat_trim", "outcome"),
+    [
+        ("exit 20", "echo 's VERIFIED'", "verified"),
+        ("exit 20", "echo 's NOT VERIFIED'; exit 1", "proof_rejected"),
+        ("exit 20", "echo 's TIMEOUT'", "check_timeout"),
+        ("exit 20", "exec sleep 30", "check_timeout"),
+        ("exit 20", "echo 's MEMORY ALLOCATION ERROR'", "tool_error"),
+        ("exit 20", "kill -9 $$", "tool_error"),
+        ("exec sleep 30", "echo 's VERIFIED'", "solver_timeout"),
+        ("exit 10", "echo 's VERIFIED'", "satisfiable"),
+        ("exit 1", "echo 's VERIFIED'", "tool_error"),
+    ],
+)
+def test_each_way_a_replay_can_end_has_its_own_outcome(tmp_path, monkeypatch, kissat, drat_trim, outcome):
+    """A drat-trim timeout used to be reported as a kissat one, and any other end as a refuted proof."""
+    slug, cert = _one_small()
+    _fake_tools(tmp_path, monkeypatch, kissat, drat_trim)
+    work = tmp_path / "work"
+    work.mkdir()
+    rep = R.replay_side(slug, cert, "X", str(work), (1, 1))
+    assert rep["outcome"] == outcome, rep
+    groups = [{R.VERIFIED}, set(R.CONTRADICTED), set(R.UNFINISHED)]
+    assert sum(outcome in g for g in groups) == 1
+
+
+def test_the_run_deadline_cuts_a_step_short(tmp_path, monkeypatch):
+    slug, cert = _one_small()
+    _fake_tools(tmp_path, monkeypatch, "exec sleep 30")
+    rep = R.replay_side(slug, cert, "X", str(tmp_path), (9999, 9999), deadline=R.time.time() + 1)
+    assert rep["outcome"] == "solver_timeout" and rep["secs"] < 20
+
+
+def _cert(sides=None, **kw):
+    return {"d": 5, "sides": sides or {}, "verification": {"level": "proof_log", "cnf_sha256": "X=aa;Z=bb"}} | kw
+
+
+def test_time_limits_follow_the_recorded_times():
+    """A fixed 1,800 s stopped every check recorded above it, each week."""
+    steps = {"long": {"X": (2000, 4700), "Z": (10, 20)}}
+    assert R.step_limits("long", _cert(), "X", steps, 1800) == (8000, 18800)
+    assert R.step_limits("long", _cert(), "Z", steps, 1800) == (1800, 1800)
+    # Not in the log: the certificate's own time for the rung the side rests on.
+    ladder = {"proved_min": 4, "secs": 1300, "ladder": [{"W": 2, "secs": 100}, {"W": 3, "secs": 1000}]}
+    assert R.side_secs("new", _cert({"X": ladder}), "X", steps) == 1000
+    assert R.step_limits("new", _cert({"X": ladder}), "X", steps, 1800) == (4000, 4000)
+    assert R.side_secs("new", _cert({"X": {"secs": 7}}), "X", steps) == 7
+    assert R.side_secs("new", _cert(), "X", steps) == R.UNKNOWN_REPLAY_SECS
+
+
+@pytest.mark.board
+def test_the_weekly_shards_cover_every_side_once():
+    with open(os.path.join(_ROOT, ".github", "workflows", "proof-replay.yml"), encoding="utf-8") as f:
+        k = int(re.search(r'^  SHARDS: "(\d+)"$', f.read(), re.M).group(1))
+    certs, steps = R.replayable(), R.recorded_steps()
+    units = R.sides_of(certs)
+    assert len(units) == 2 * len(certs)
+    secs = {(s, side): R.side_secs(s, certs[s], side, steps) for s, side in units}
+    shards = [R.select_shard(units, f"{i}/{k}", secs) for i in range(k)]
+    assert sorted(sum(shards, [])) == units
 
 
 def test_shards_partition_and_balance_by_recorded_runtime():
@@ -91,32 +162,54 @@ def test_shards_partition_and_balance_by_recorded_runtime():
             R.select_shard(items, bad, secs)
 
 
-def test_a_budget_stops_opening_entries_and_is_reported_not_failed(monkeypatch, capsys):
+@pytest.fixture
+def opened(monkeypatch):
+    """Stub the tools and the replay; list the sides that were opened."""
+    calls = []
+
+    def fake(slug, cert, side, work, limits, deadline=None):
+        calls.append((slug, side))
+        return {"slug": slug, "side": side, "cnf_sha256": "aa", "outcome": outcomes.get(slug, "verified"), "secs": 1}
+
+    outcomes = {}
+    monkeypatch.setattr(R.shutil, "which", lambda tool: "/usr/bin/" + tool)
+    monkeypatch.setattr(R, "replay_side", fake)
+    return types.SimpleNamespace(calls=calls, outcomes=outcomes)
+
+
+def test_a_budget_stops_opening_sides_and_is_reported_not_failed(monkeypatch, capsys, tmp_path, opened):
     """--max-minutes ends the run cleanly; what was not opened is counted, not failed."""
-    certs = {f"e{i}": {"verification": {"level": "proof_log"}} for i in range(5)}
-    monkeypatch.setattr(R, "replayable", lambda: certs)
-    monkeypatch.setattr(R.shutil, "which", lambda tool: "/usr/bin/" + tool)
-    opened = []
-    monkeypatch.setattr(R, "replay", lambda slug, cert, work, tlim: (opened.append(slug), {"ok": True, "sides": {}})[1])
-    rc = R.main(["--all", "--max-minutes", "0"])
-    out = capsys.readouterr().out
-    assert rc == 0 and opened == []
-    assert "0 replayed, 0 failed, 5 left unopened at the 0 min budget" in out
+    monkeypatch.setattr(R, "replayable", lambda: {f"e{i}": _cert() for i in range(3)})
+    monkeypatch.setattr(R, "recorded_steps", dict)
+    report = tmp_path / "r.json"
+    rc = R.main(["--all", "--max-minutes", "0", "--report", str(report)])
+    assert rc == 0 and opened.calls == []
+    assert (
+        "0 of 6 sides verified, 0 contradicted, 0 unfinished, 6 left unopened at the 0 min" in capsys.readouterr().out
+    )
+    assert [u["outcome"] for u in json.loads(report.read_text())["units"]] == ["unopened"] * 6
     rc = R.main(["--all", "--shard", "1/2"])
-    assert rc == 0 and opened == ["e1", "e3"]
-    assert "2 replayed, 0 failed" in capsys.readouterr().out
+    assert rc == 0 and opened.calls == [("e0", "Z"), ("e1", "Z"), ("e2", "Z")]
+    assert "3 of 3 sides verified" in capsys.readouterr().out
 
 
-def test_budget_skips_an_entry_that_wont_fit_and_runs_smaller_entries(monkeypatch, capsys):
-    certs = {slug: {"verification": {"level": "proof_log"}} for slug in ("a-long", "b-short")}
-    secs = {"a-long": 8, "b-short": 2}
-    monkeypatch.setattr(R, "replayable", lambda: certs)
-    monkeypatch.setattr(R, "recorded_secs", lambda: secs)
-    monkeypatch.setattr(R.shutil, "which", lambda tool: "/usr/bin/" + tool)
-    opened = []
-    monkeypatch.setattr(R, "replay", lambda slug, cert, work, tlim: (opened.append(slug), {"ok": True, "sides": {}})[1])
-
+def test_budget_skips_a_side_that_wont_fit_and_runs_smaller_ones(monkeypatch, capsys, opened):
+    steps = {"a-long": {"X": (3, 5), "Z": (0, 1)}, "b-short": {"X": (1, 1), "Z": (0, 1)}}
+    monkeypatch.setattr(R, "replayable", lambda: {slug: _cert() for slug in steps})
+    monkeypatch.setattr(R, "recorded_steps", lambda: steps)
     rc = R.main(["--all", "--max-minutes", "0.1"])
+    assert rc == 0 and ("a-long", "X") not in opened.calls and len(opened.calls) == 3
+    assert "3 of 4 sides verified, 0 contradicted, 0 unfinished, 1 left unopened" in capsys.readouterr().out
 
-    assert rc == 0 and opened == ["b-short"]
-    assert "1 replayed, 0 failed, 1 left unopened at the 0.1 min budget" in capsys.readouterr().out
+
+@pytest.mark.parametrize(
+    ("outcome", "count"), [("check_timeout", "0 contradicted, 2 unfinished"), ("satisfiable", "2 contradicted, 0 unf")]
+)
+def test_a_timeout_and_a_contradiction_both_fail_and_are_counted_apart(monkeypatch, capsys, opened, outcome, count):
+    monkeypatch.setattr(R, "replayable", lambda: {"a": _cert(), "b": _cert()})
+    monkeypatch.setattr(R, "recorded_steps", dict)
+    opened.outcomes["a"] = outcome
+    assert R.main(["--all"]) == 1
+    out = capsys.readouterr().out
+    assert f"2 of 4 sides verified, {count}" in out
+    assert f"a X: {outcome}" in out

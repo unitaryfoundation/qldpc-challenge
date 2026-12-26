@@ -205,6 +205,10 @@ entry. What changes, and what does not:
   detects (Pauli labels preserved) and also runs the search in random
   single-qubit Pauli frames, so a `Y`-heavy logical that the symplectic form
   counts as two bits per qubit is seen at its true Pauli weight.
+  Beside it, the operators made only of `X`, only of `Y` or only of `Z` are
+  searched by themselves: all of them when their kernel has dimension 24 or
+  less, otherwise a sample. The result names which letters were enumerated.
+  Finding nothing there says nothing about mixed Paulis.
 - A code whose every generator is pure `X` or pure `Z` is a CSS code, and a
   submission that types one `stabilizer` is rejected.
 - So is a code that becomes one under single-qubit Cliffords: a CSS code

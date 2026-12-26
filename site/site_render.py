@@ -178,7 +178,6 @@ def plausible_snippet(custom_properties=None):
         options["customProperties"] = custom_properties
     encoded = json_for_html(options, sort_keys=True, separators=(",", ":"))
     return (
-        "<!-- Privacy-friendly analytics by Plausible -->"
         f'<script async src="{html.escape(PLAUSIBLE_SCRIPT_SRC, quote=True)}">'
         "</script><script>"
         "window.plausible=window.plausible||function(){"
@@ -219,11 +218,12 @@ SKIP_LINK = '<a class=skip href="#main">Skip to content</a>'
 MAIN_OPEN = "<main class=wrap id=main tabindex=-1>"
 
 
-def head(title, rel="", page_properties=None, path=None, description=None):
+def head(title, rel="", page_properties=None, path=None, description=None, sprite=True):
     """Return the page head.
 
     Pass ``path`` (below SITE_URL) to give the page a canonical URL and share
-    tags; ``description`` defaults to the site's.
+    tags; ``description`` defaults to the site's. ``sprite=False`` leaves out
+    the inline marks, for a page that draws its icons from docs/icons.svg.
     """
     return "".join(
         [
@@ -234,7 +234,7 @@ def head(title, rel="", page_properties=None, path=None, description=None):
             f'<link rel=icon type="image/svg+xml" href="{rel}favicon.svg">',
             f'<link rel=stylesheet href="{rel}style.css">',
             plausible_snippet(page_properties),
-            f"</head><body>{SKIP_LINK}{MARK_SPRITE}",
+            f"</head><body>{SKIP_LINK}{MARK_SPRITE if sprite else ''}",
         ]
     )
 

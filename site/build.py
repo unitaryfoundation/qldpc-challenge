@@ -38,7 +38,7 @@ import site_og_image  # noqa: E402
 import stim  # noqa: E402
 from ler_verify import gate_point, points_of  # noqa: E402
 from qldpc_verify import board_reports, is_stabilizer  # noqa: E402
-from site_assets import CSS, DETAIL_JS, FAVICON, JS, prune_sprite  # noqa: E402
+from site_assets import CSS, FAVICON, ICONS_SVG, JS  # noqa: E402
 from site_board import (  # noqa: E402
     board_controls,
     board_legend,
@@ -49,7 +49,7 @@ from site_board import (  # noqa: E402
     stabilizer_page,
 )
 from site_charts import HERO_CAPS, best_eff_at, ler_frontier_panel, progress_panel, record_chart  # noqa: E402
-from site_detail import detail_page  # noqa: E402
+from site_detail import DETAIL_JS, detail_page  # noqa: E402
 from site_pages import (  # noqa: E402
     dataset_jsonld,
     faq_page,
@@ -462,7 +462,7 @@ def write_code_artifacts(entries):
     recipes = multisize_table().get("entries") or {}
     for e in entries:
         with open(os.path.join(DOCS, "codes", e["slug"] + ".html"), "w", encoding="utf-8") as f:
-            f.write(prune_sprite(detail_page(e, recipes.get(e["slug"]))))
+            f.write(detail_page(e, recipes.get(e["slug"])))
         with open(os.path.join(DOCS, "codes", e["slug"] + ".json"), "w", encoding="utf-8") as f:
             f.write(json.dumps(e["doc"], separators=(",", ":")) + "\n")
     with open(os.path.join(DOCS, "codes", INDEX_MANIFEST), "w", encoding="utf-8") as f:
@@ -739,6 +739,8 @@ def build(fonts=False):
         f.write(stabilizer_page(ranked_stab))
     with open(os.path.join(DOCS, "favicon.svg"), "w", encoding="utf-8") as f:
         f.write(FAVICON)
+    with open(os.path.join(DOCS, "icons.svg"), "w", encoding="utf-8") as f:
+        f.write(ICONS_SVG)
     with open(os.path.join(DOCS, "style.css"), "w", encoding="utf-8") as f:
         f.write((site_fonts.font_css() if fonts else "") + CSS)
     if fonts:
