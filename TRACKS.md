@@ -36,6 +36,23 @@ beats it on all of (n lower, k higher, d higher, w lower), with at least one
 strict. There can be many co-leaders. `kd^2/n` is a sortable headline figure per
 cell (see the caveat below), and never collapses the frontier into one rank.
 
+### Codes side by side
+
+A new code is also refused when smaller entries of its cell already give as
+much together. Codes placed side by side, with no check between them, have the
+sum of their `n`, the sum of their `k`, the least of their `d` and the greatest
+of their `w`: two copies of `[[471,122,15]]` make a `[[942,244,15]]`. The
+verifier refuses such a direct sum as an entry, and a connected code that does
+no better on any of the four numbers adds nothing to what the board offers.
+
+A smaller entry counts only at the distance a certificate proves, not at the
+one it claims, so an overestimated distance cannot refuse anyone. The rule
+applies to new entries alone, and the circuit-tier exception and the
+maintainers' `non-frontier-record` label apply to it as they do to dominance. Side by
+side, codes also have the least of their circuit distances, so the exception needs a
+circuit distance that no such placement reaches.
+`verify/check_frontier.py` holds it.
+
 Code type, from `code_type`, is a third cell dimension: CSS codes and general
 stabilizer codes are ranked on separate leaderboards. A stabilizer code is
 compared only with other stabilizer codes, so neither board's entries can

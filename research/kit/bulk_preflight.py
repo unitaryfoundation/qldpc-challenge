@@ -36,7 +36,8 @@ One line per candidate, then the counts. Statuses, most to least settled:
     blocked          the prescreen or the gate refused it
     duplicate        the gate found an exact or Weisfeiler-Leman duplicate on the
                      board, or an earlier candidate of the batch sits at its point
-    dominated        passed, but a board entry dominates it: a non-frontier result,
+    dominated        passed, but a board entry dominates it, or smaller entries match it
+                     side by side: a non-frontier result,
                      refused; a non-frontier record is a maintainer's decision, never a frontier code
     batch-dominated  passed, but another candidate of the batch dominates it
     needs-audit      passed and board-advancing, but the gain over a board entry is
@@ -282,6 +283,11 @@ def classify(entries, *, peer_audit_dir=None, board=()):
         if ties:
             e["status"] = "tie"
             e["reasons"] = frontier.blockers([], True, ties)
+            continue
+        pieces = frontier.side_by_side(frontier_row(e["doc"], verdict, e["path"]), board)
+        if pieces:
+            e["status"] = "dominated"
+            e["reasons"] = frontier.blockers([], True, (), pieces)
             continue
         if e["batch_dominated_by"]:
             e["status"] = "batch-dominated"

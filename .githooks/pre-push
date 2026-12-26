@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Blocking fast-gate pre-push hook (<10s) plus added-file size report.
+# Blocking fast-gate pre-push hook plus added-file size report. The checks take
+# under 10 s, with two exceptions, both for a push that adds an entry: the base
+# is fetched first, which waits up to 60 s on a bad network, and a large code
+# with a layout is compared with the board's layouts, up to 20 s at n = 1000.
 # Mirrors the cheap blocking checks of .github/workflows/pr-checks.yml so
 # broken formatting, banned blobs (.dem / oversize), orphan artifacts, broken
 # note citations, validator pin drift, and unlinted new Python files fail
@@ -55,12 +58,27 @@ if [ -n "$ADDED" ]; then
         "$COUNT" "$TOTAL" "${LINES:-0}" "$BASE"
 fi
 
-# 2. Blocking fast-gate checks (<10s total).
+# 2. Blocking fast-gate checks.
 PY="${QLDPC_PYTHON:-python3}"
 
 changed_codes=$(git diff --name-only --diff-filter=AMR "$BASE"...HEAD -- 'codes/*.json' 2>/dev/null || true)
 if [ -n "$changed_codes" ]; then
     "$PY" verify/check_codes_format.py --base "$BASE"
+fi
+
+# The frontier rule the verify job enforces on a new entry (ties, dominance,
+# codes side by side), over the board as it is on the base now. It needs numpy,
+# which a bare python3 may lack. A maintainer who records a non-frontier entry
+# sets QLDPC_NON_FRONTIER=1; CI still asks for the label.
+added_codes=$(git diff --name-only --no-renames --diff-filter=A "$BASE"...HEAD -- 'codes/*.json' 2>/dev/null || true)
+if [ -n "$added_codes" ] && [ -f verify/check_frontier.py ] && [ "${QLDPC_NON_FRONTIER:-0}" != "1" ]; then
+    if "$PY" -c 'import numpy' >/dev/null 2>&1; then
+        "$PY" verify/check_frontier.py --enforce --fetch --base "$BASE"
+    elif command -v uv >/dev/null 2>&1; then
+        uv run --frozen python verify/check_frontier.py --enforce --fetch --base "$BASE"
+    else
+        echo "[pre-push] warning: numpy/uv not found; skipping the frontier check on new entries" >&2
+    fi
 fi
 
 if [ -f verify/check_added_blobs.py ]; then

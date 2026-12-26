@@ -656,7 +656,7 @@ def cmd_preflight(args):
                 origin_url = (r.stdout or "").strip()
             except Exception:
                 origin_url = ""
-            canonical = "unitaryfoundation/qldpc-challenge"
+            canonical = common.CANONICAL
             if canonical not in origin_url:
                 print("ERROR: no upstream remote, and origin is not the canonical repository:", file=sys.stderr)
                 print("       %s" % (origin_url or "(none)"), file=sys.stderr)
@@ -692,6 +692,24 @@ def cmd_preflight(args):
     run(
         "submission scope",
         ["uv", "run", "--frozen", "python", "verify/check_submission_scope.py", "--root", common._ROOT, "--base", base],
+    )
+    # ties, dominance and codes that smaller entries give side by side, as
+    # verify judges them; CI also reads the open PRs and the maintainer's label
+    run(
+        "frontier",
+        [
+            "uv",
+            "run",
+            "--frozen",
+            "python",
+            "verify/check_frontier.py",
+            "--enforce",
+            "--fetch",
+            "--root",
+            common._ROOT,
+            "--base",
+            base,
+        ],
     )
     # canonical JSON and <n>-<k>-<d> naming of changed codes/ entries, as
     # pr-checks runs it: a hand-written indent-2 file passes every other

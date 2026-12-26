@@ -9,6 +9,7 @@ import tempfile
 
 import attribution
 import bounds
+import check_frontier
 import coordination
 import equivalence
 import family_rules
@@ -16,10 +17,11 @@ import frontier
 import heuristic_distance as hd
 import numpy as np
 import peer_audit
-from build import LOCALITY_LABEL, WEIGHT_LABEL, cells
 from check_authorship import HANDLE
 from check_codes_format import canonical as canonical_code_json
 from qldpc_verify import verify
+
+from build import LOCALITY_LABEL, WEIGHT_LABEL, cells
 
 from . import assemble, common, gate
 
@@ -1066,7 +1068,8 @@ def _frontier_check(doc, report, args, res):
     (issue #5700). The rule is ``research/kit/frontier.py``'s, shared with
     ``research/kit/promote.py``; the board is the one the site sees, the same
     rows the peer audit and the body's frontier section read. A tie on all of
-    (n, k, d, w) is refused as a dominated code is (issue #13536). There is no
+    (n, k, d, w) is refused as a dominated code is (issue #13536), and so is a
+    code that smaller entries match side by side. There is no
     opt-in: filing either as a non-frontier record is a maintainer's decision
     made outside this path. Two cases are not refused: the same code written
     over its own entry, which adds nothing to the board, and a code whose
@@ -1082,21 +1085,89 @@ def _frontier_check(doc, report, args, res):
     doms = frontier.dominators(entry, board)
     ties_list = frontier.ties(entry, board)
     args._ties = list(ties_list)
+    pieces = () if doms or ties_list else frontier.side_by_side(entry, board, common._ROOT)
+    args._pieces = pieces
     res["novelty"] = {
         "board_advancing": not doms,
         "dominated_by": list(doms),
         "ties": list(ties_list),
+        "side_by_side": [p["slug"] for p in pieces],
     }
-    problems = frontier.blockers(doms, not doms, ties_list)
+    problems = frontier.blockers(doms, not doms, ties_list, pieces)
+    if not problems and getattr(args, "open_pr", False) and not (res.get("revision") or {}).get("same_code"):
+        # nothing in this checkout holds it; main may have moved since (its pull request is judged there)
+        problems = live_problems(entry, live_board(), may_have_circuits=not args.no_circuit)
+        return _refuse_frontier(problems, args, res) if problems else 0
     if not problems:
         return 0
     if _revises_own_entry(args, res):
         res["novelty"]["revises_own_entry"] = True
         return 0
-    if not args.no_circuit and frontier.circuit_exemption(entry, board, entry["d"])[0]:
+    if not args.no_circuit and frontier.circuit_exemption(entry, board, entry["d"], pieces=pieces)[0]:
         args._frontier_problems = problems
         return 0
     return _refuse_frontier(problems, args, res)
+
+
+_LIVE = {}  # root -> the last live_board, whose reads the next one keeps if main has not moved
+
+
+def live_board(root=None):
+    """Return main's board as it is now (``check_frontier.BaseBoard``), or None with a warning when it cannot be read.
+
+    CI judges a pull request against the canonical repository's main, so that
+    is what is fetched, whatever ``--base-ref`` names and however old the
+    checkout is. A fork cloned without an upstream remote is served by URL.
+    """
+    root = root or common._ROOT
+    try:
+        remotes = common.git_remotes(root)
+        named = [name for name, url in remotes.items() if common.CANONICAL in url]
+        if named:
+            base = f"{'upstream' if 'upstream' in named else named[0]}/main"
+            check_frontier.fetch_base(root, base)
+        elif any("qldpc-challenge" in url for url in remotes.values()):
+            base = "refs/qldpc/main"
+            check_frontier.fetch_ref(root, f"https://github.com/{common.CANONICAL}.git", "main", base)
+        else:
+            return None  # not a clone of the challenge: there is no main to ask
+        _LIVE[root] = check_frontier.BaseBoard(root, base, _LIVE.get(root))
+        return _LIVE[root]
+    except (subprocess.SubprocessError, OSError, ValueError) as e:
+        detail = str(getattr(e, "stderr", None) or e).strip()
+        print(f"  warning: main's board could not be read ({detail}); CI will compare this code with it")
+        return None
+
+
+def live_problems(row, board, *, doc=None, may_have_circuits=False):
+    """Return why CI would refuse this code on main's board now; none when the board could not be read.
+
+    A run that will still attach circuits is judged as if they were the best
+    possible, and again with the real ones when its pull request is opened.
+    """
+    if board is None:
+        return []
+    row = {**row, "d_circ": row["d"] if may_have_circuits else row.get("d_circ")}
+    return [f"on main now, {m}" for m in board.refusals(row, doc)]
+
+
+def _declared_frontier_check(coords, draft, args, res):
+    """Ask main's board about the declared distance, before a search is spent; returns an exit code.
+
+    Only for a run that opens a pull request, and only when the draft declares
+    a distance and any layout is in it: the search can lower the distance but
+    never raise it, so a code refused here is refused after the search too.
+    """
+    if not args.open_pr or args.dry_run or args.coords or not isinstance(draft, dict) or not draft.get("checks"):
+        return 0
+    if not (draft.get("distance") or {}).get("d") or (coords is not None and "locality" not in draft):
+        return 0
+    try:
+        row = check_frontier.row_of(draft, f"{draft['n']}-{draft['k']}-{draft['distance']['d']}")
+        problems = live_problems(row, live_board(), doc=draft, may_have_circuits=not args.no_circuit)
+    except (KeyError, TypeError, ValueError, IndexError):
+        return 0  # a draft that cannot be read here is judged once it is built
+    return _refuse_frontier(problems, args, res) if problems else 0
 
 
 def _revises_own_entry(args, res):
@@ -1117,7 +1188,7 @@ def _circuit_exemption_check(doc, args, res):
     if not problems:
         return 0
     exempt, reason = frontier.circuit_exemption(
-        res["entry"], common._load_board_entries(), frontier.effective_d_circ(doc)
+        res["entry"], common._load_board_entries(), frontier.effective_d_circ(doc), pieces=args._pieces
     )
     res["novelty"]["circuit_exemption"] = {"exempt": exempt, "reason": reason}
     if exempt:
@@ -1457,6 +1528,9 @@ def cmd_submit(args):
         coords = np.asarray(coords, dtype=float)
     args._coords = coords
     args._draft = _draft
+    rc = _declared_frontier_check(coords, _draft, args, res)
+    if rc:
+        return rc
 
     stabilizer = (_draft or {}).get("code_type") == "stabilizer"
     if stabilizer:
@@ -1873,6 +1947,20 @@ def open_pr(
     # the staged files, BEFORE any git command touches the working tree. A
     # body the gate would reject stops here with the checker's own output.
     root = root or common._ROOT
+    board = None if (res.get("revision") or {}).get("same_code") else live_board(root)
+    if board is not None:
+        with open(out, encoding="utf-8") as fh:
+            problems = live_problems(check_frontier.row_of(json.load(fh), slug), board)
+        if problems:
+            print("\nno pull request opened; CI would refuse it:")
+            for p in problems:
+                print(f"  {p}")
+            res["error"] = {
+                "stage": "frontier",
+                "message": "; ".join(problems),
+                "hint": f"nothing was committed; the files written for {slug} are still in the working tree",
+            }
+            return 1
     if body_file:
         if os.path.exists(os.path.join(root, "verify", "check_prose.py")):
             files = [os.path.relpath(out, root)] + ([os.path.relpath(note_out, root)] if note_out else [])
