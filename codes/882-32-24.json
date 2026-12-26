@@ -912,18 +912,17 @@
    }
   },
   "Z": {
-   "value": 25,
+   "value": 24,
    "confidence": "upper_bound",
-   "witness": [45, 49, 53, 57, 61, 105, 113, 121, 129, 137, 145, 169, 173, 185, 217, 221, 233, 249, 257, 281, 305, 628, 689, 711, 750],
+   "witness": [127, 131, 135, 139, 143, 191, 199, 207, 215, 223, 255, 259, 303, 307, 319, 343, 367, 391, 440, 628, 775, 820, 836, 861],
    "witness_provenance": {
     "found_by": [
-     "@Ming-yuan-Liang"
+     "@MathysRennela"
     ],
-    "date": "2026-12-15",
-    "found_at_samples": 5000,
-    "survived_samples": 260000,
-    "tool": "research/kit/surrogate.lightest_logical",
-    "seeds": [770022]
+    "date": "2026-12-25",
+    "found_at_samples": 200000,
+    "tool": "gf2_fast.dem_rand_witness one side, pair depth 8, 1 thread",
+    "seeds": [230573992]
    }
   }
  },
@@ -934,7 +933,7 @@
   "construction": "Open-boundary weight-8 planar tile code (bivariate-bicycle) on a 21x21 lattice via research/local2d/boundary_engine.build_planar with A-support f=((0, 0), (1, 3), (4, 0), (4, 4)) and B-support g=((0, 4), (2, 1), (3, 2), (4, 0)), exact half-infinite boundary gauge, corner convention + topological-order completion + cleanup; raw check rows (Tanner-connected, max weight 8). Distance: upper_bound at the lightest verified reading per side from research/kit/surrogate.lightest_logical (numpy backend): 260000 X-side and 260000 Z-side randomized trials across fresh seeds [770021, 770022, 770023, 780031, 780032] (checkpointed 5000-trial chunks, each witness re-validated on the full pair).",
   "references": [],
   "date": "2026-12-15",
-  "notes": "",
+  "notes": "Distance revision 2026-12-25 (witness by @MathysRennela): Z side 25 -> 24, one-sided random information-set search (gf2_fast.dem_rand_witness), 200,000 trials, seed 230573992; issue #15667.",
   "harness": "supervisor-orchestrated ZCode CLI lane agent; numpy instrument, no gf2_fast",
   "origin": "submission",
   "search_budget": {

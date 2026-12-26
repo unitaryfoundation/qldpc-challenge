@@ -17,6 +17,7 @@ entry with a fresh random seed each run. `--all` sweeps the full board the old w
 import argparse
 import copy
 import glob
+import itertools
 import json
 import os
 import sys
@@ -24,6 +25,7 @@ import sys
 import gf2
 import heuristic_distance as H
 import numpy as np
+import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -457,3 +459,156 @@ def test_float_parity_product_matches_the_integer_one():
         want = ((R.astype(np.int64) @ L.T.astype(np.int64)) % 2).any(1)
         got = H._odd_against(R, H._parity_operand(L))
         assert got.dtype == bool and (got == want).all()
+
+
+# ---- pure-type pass (stabilizer codes) ----
+
+
+def _stab_doc(A, B, d):
+    gens = [{"X": np.flatnonzero(a).tolist(), "Z": np.flatnonzero(b).tolist()} for a, b in zip(A, B)]
+    return {"code_type": "stabilizer", "n": A.shape[1], "checks": {"S": gens}, "distance": {"d": d}}
+
+
+def _mirror_204(claim):
+    """Build the code of PR #17387: 204 translates of one weight-8 check, X moving up and Z down."""
+    n = 204
+    A, B = np.zeros((n, n), dtype=np.int8), np.zeros((n, n), dtype=np.int8)
+    for r in range(n):
+        A[r, [(q + r) % n for q in (0, 125, 134, 182)]] = 1
+        B[r, [(q - r) % n for q in (0, 12, 71, 129)]] = 1
+    return _stab_doc(A, B, claim)
+
+
+def _random_isotropic(rng, n, m):
+    """Return (A, B) of m independent, mutually commuting random Paulis on n qubits."""
+    S = np.zeros((0, 2 * n), dtype=np.int8)
+    while len(S) < m:
+        basis = gf2.kernel_basis(np.concatenate([S[:, n:], S[:, :n]], axis=1)) if len(S) else np.eye(2 * n, dtype=int)
+        v = (rng.integers(0, 2, len(basis)) @ basis % 2).astype(np.int8)
+        if gf2.rank(np.vstack([S, v[None, :]])) > len(S):
+            S = np.vstack([S, v[None, :]])
+    return S[:, :n], S[:, n:]
+
+
+def _brute_pure(A, B):
+    """Lightest one-letter logical by testing every support with the verifier's own check."""
+    n = A.shape[1]
+    for w in range(1, n + 1):
+        for sup in itertools.combinations(range(n), w):
+            v = np.zeros(n, dtype=np.int8)
+            v[list(sup)] = 1
+            for x, z in H.PURE_TYPES.values():
+                if H.valid_pauli_logical(np.concatenate([x * v, z * v]), A, B):
+                    return w
+    return None
+
+
+@pytest.mark.parametrize("engine", ["as built", "python"])
+def test_a_pure_y_logical_refutes_the_claim_at_every_seed(engine, monkeypatch):
+    """PR #17387 claimed 26 and passed; a pure-Y logical of weight 20 exists."""
+    if engine == "python":
+        monkeypatch.setattr(H, "_fast", None)
+    # the pass must not lean on the random stages beside it
+    monkeypatch.setattr(H, "orbit_fold_min_pauli_logical", lambda *a, **k: {"P": None, "partitions": 0, "frames": 1})
+    doc = _mirror_204(26)
+    A, B = H.stabilizer_matrices(doc)
+    assert doc["n"] - gf2.rank(np.concatenate([A, B], axis=1)) == 9
+    for seed in range(5):
+        for ref, found, wit, _ in (
+            H.orbit_fold_refute(doc, seed=seed, trials=1, max_seconds=5),
+            H.refute_check(doc, seed=seed, trials=1, max_seconds=5),
+        ):
+            assert ref and found == 20
+            assert wit["X"] == wit["Z"] and len(wit["X"]) == 20
+    cov = H.pure_type_coverage(doc)
+    assert cov["dims"] == {"X": 10, "Y": 18, "Z": 9} and not cov["sampled"]
+    # at the weight of that logical nothing pure is lighter, and that is all it says
+    assert H.orbit_fold_refute(_mirror_204(20), seed=0, trials=1, max_seconds=5)[:3] == (False, 20, None)
+    assert "not a lower bound" in cov["note"]
+
+
+def test_a_light_pure_stabilizer_does_not_refute():
+    """Shor's [[9,1,3]] has weight-2 stabilizers ZZ, lighter than every logical; also with ZZ turned into YY."""
+    A, B = np.zeros((8, 9), dtype=np.int8), np.zeros((8, 9), dtype=np.int8)
+    A[0, :6] = A[1, 3:] = 1
+    for r, q in enumerate((0, 1, 3, 4, 6, 7)):
+        B[2 + r, [q, q + 1]] = 1
+    for a, b, letter in ((A, B, "Z"), (A ^ B, B, "Y")):
+        x, z = H.PURE_TYPES[letter]
+        pair = np.array([1, 1] + [0] * 7, dtype=np.int8)
+        assert not (H._pure_constraint(a, b, letter) @ pair % 2).any()  # commutes, at weight 2
+        assert not H.valid_pauli_logical(np.concatenate([x * pair, z * pair]), a, b)
+        w, v = H.pure_type_min_logical(a, b)
+        assert w == 3 and H.valid_pauli_logical(v, a, b)
+        assert not H.orbit_fold_refute(_stab_doc(a, b, 3), seed=0, trials=20, max_seconds=5)[0]
+        assert H.orbit_fold_refute(_stab_doc(a, b, 4), seed=0, trials=20, max_seconds=5)[:2] == (True, 3)
+
+
+def test_pure_type_pass_agrees_with_brute_force():
+    rng = np.random.default_rng(16884)
+    weights = set()
+    for i in range(60):
+        n = int(rng.integers(3, 8))
+        A, B = _random_isotropic(rng, n, int(rng.integers(1, n + 1)))
+        want = _brute_pure(A, B)
+        got, v = H.pure_type_min_logical(A, B)
+        assert got == want, (i, A.tolist(), B.tolist())
+        assert v is None or H.valid_pauli_logical(v, A, B)
+        weights.add(want)
+    assert None in weights and len(weights) >= 4  # codes with no one-letter logical are in the sample
+
+
+def test_pure_enumeration_visits_the_whole_span():
+    """Below, at and above the block size, against a plain product over all combinations."""
+    rng = np.random.default_rng(5)
+    for dim in (1, 2, H.PURE_BLOCK_DIM - 1, H.PURE_BLOCK_DIM, H.PURE_BLOCK_DIM + 1, H.PURE_BLOCK_DIM + 3):
+        for n in (dim, 64, 65, 130):
+            if n < dim:
+                continue
+            K = np.concatenate([np.eye(dim, dtype=np.int8), rng.integers(0, 2, (dim, n - dim), dtype=np.int8)], axis=1)
+            classes = rng.integers(0, 2, (dim, 2), dtype=np.int8)
+            bits = (np.arange(1 << dim)[:, None] >> np.arange(dim)) & 1
+            logical = (bits @ classes % 2).any(axis=1)
+            want = (bits[logical] @ K % 2).sum(axis=1).min() if logical.any() else None
+            w, v = H._lightest_in_span(K, classes)
+            assert w == want and (v is None or int(v.sum()) == w)
+    assert H._lightest_in_span(np.eye(3, dtype=np.int8), np.zeros((3, 1), dtype=np.int8)) == (None, None)
+
+
+def test_pure_type_dimension_bound(monkeypatch):
+    """A sector at the bound is enumerated; one dimension over it is sampled, and the result says so."""
+    doc = _mirror_204(26)  # kernel dimensions X 10, Y 18, Z 9
+    A, B = H.stabilizer_matrices(doc)
+    sampled = []
+    monkeypatch.setattr(H, "_fold_search", lambda M, *a, **k: (sampled.append(M), (None, None))[1])
+    monkeypatch.setattr(H, "PURE_DIM_MAX", 18)
+    assert H.pure_type_min_logical(A, B)[0] == 20 and not sampled
+    assert H.pure_type_coverage(doc)["enumerated"] == ["X", "Y", "Z"]
+    monkeypatch.setattr(H, "PURE_DIM_MAX", 17)
+    assert H.pure_type_min_logical(A, B)[0] != 20
+    assert len(sampled) == 1 and (sampled[0] == A ^ B).all()
+    cov = H.pure_type_coverage(doc)
+    assert cov["enumerated"] == ["X", "Z"] and cov["sampled"] == ["Y"]
+    assert "pure-Y sampled only" in cov["note"] and "enumerated" in cov["note"]
+
+
+def test_a_sampled_sector_proposes_and_the_verifier_decides(monkeypatch):
+    A, B = H.stabilizer_matrices(_mirror_204(26))
+    monkeypatch.setattr(H, "PURE_DIM_MAX", -1)
+    w, v = H.pure_type_min_logical(A, B, seed=1)
+    assert w is not None and H.valid_pauli_logical(v, A, B)
+    # a proposal that is not a logical never comes back
+    bogus = np.eye(1, 204, dtype=np.int8)[0]
+    monkeypatch.setattr(H, "_fold_search", lambda *a, **k: (1, bogus))
+    assert H.pure_type_min_logical(A, B) == (None, None)
+
+
+def test_the_pure_type_pass_leaves_css_codes_alone(monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("the pure-type pass ran on a CSS code")
+
+    monkeypatch.setattr(H, "pure_type_min_logical", boom)
+    doc = json.load(open(os.path.join(ROOT, "verify", "fixtures", "72-6-6.json")))
+    assert H.pure_type_coverage(doc) is None
+    H.orbit_fold_refute(doc, seed=0, trials=20, max_seconds=5)
+    assert "pure_type" not in H.estimate(doc, trials=20, seed=0, fast_trials=0, max_seconds=5, fold_trials=20)
