@@ -274,7 +274,15 @@ def contributors_panel(entries, stabilizer=False):
             )
             + "</div>"
         )
-    cmd = f"git clone {REPO_ROOT}\ncd qldpc-challenge\n./qldpc submit mycode.npz --authors @you"
+    # The partial, sparse recipe; its directory list and hooks line are those of scripts/clone-sparse.sh.
+    clone = (
+        f"git clone --filter=blob:none --sparse {REPO_ROOT}\n"
+        "cd qldpc-challenge\n"
+        "git sparse-checkout set codes notes fieldnotes repro certs research "
+        "verify schema cli site receipts decode .githooks\n"
+        "git config core.hooksPath .githooks\n"
+    )
+    cmd = f"{clone}./qldpc submit mycode.npz --authors @you"
     hint = (
         "# bring your symplectic matrix S = (A | B) as mycode.npz (key s, or a and b)"
         if stabilizer
@@ -290,8 +298,7 @@ def contributors_panel(entries, stabilizer=False):
         "<div class=cbbar>"
         f'<button class=copybtn type=button data-copy="{html.escape(cmd)}">'
         "copy</button></div>"
-        f"<pre><code>git clone {REPO_ROOT}\n"
-        "cd qldpc-challenge\n"
+        f"<pre><code>{clone}"
         f"<span class=cmt>{hint}</span>\n"
         "./qldpc submit mycode.npz --authors @you</code></pre></div>"
         "<p class=modalfoot>It finds the distance witness, runs the verifier, "

@@ -14,6 +14,7 @@ import os
 import numpy as np
 import pytest
 import qldpc
+from commands import submit
 from qldpc_verify import _matrix
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -56,6 +57,7 @@ def _record(capsys):
 def _no_board(monkeypatch):
     monkeypatch.setattr(qldpc, "_load_board_entries", lambda: [])
     monkeypatch.setattr(qldpc, "_board_identities", lambda: ([], lambda rep: (set(), set())))
+    monkeypatch.setattr(submit, "live_board", lambda root=None: None)  # no network
 
 
 def test_open_pr_without_a_model_is_refused_before_the_search(tmp_path, capsys):

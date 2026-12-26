@@ -67,12 +67,12 @@ def test_code_distance_refutation_from_gate_log_and_receipt():
     assert refutes[0]["details"]["found_d"] == 10
     assert refutes[0]["details"]["claimed_d"] == 12
     assert "orbit-fold" in refutes[0]["summary"]
-    assert "--restage-on-tighten" in refutes[0]["fix"]
+    assert "./qldpc revise codes/" in refutes[0]["fix"]
 
     md = diag.render_markdown(report)
     assert md.startswith("<!-- qldpc-pr-diagnosis:head=abcdef1234567890 -->\n")
     assert "weight-10 logical" in md
-    assert "./qldpc submit" in md
+    assert "./qldpc revise" in md
 
 
 def test_refutation_below_d2_floor_explains_ineligibility():
@@ -219,3 +219,34 @@ def test_cli_json_and_verdict_mode(tmp_path, capsys):
     assert payload["head_sha"] == "abcdef1234567890"
     assert payload["error_count"] >= 2
     assert any(f["category"] == "code_distance_refuted" for f in payload["findings"])
+
+
+def _refutation_fix(path, witness, found=10):
+    log = f"REFUTED  {path} [sisyphus]: weight-{found} logical < claimed distance 12\n         witness = {witness}\n"
+    (finding,) = diag.diagnose(head_sha="4444dddd", gate_log=log)["findings"]
+    return finding["fix"]
+
+
+def test_a_refutation_carries_the_command_that_refiles_the_entry():
+    long = list(range(100, 160))
+    fix = _refutation_fix("codes/144-12-12-b.json", str(long), 60)
+    assert f"`./qldpc revise codes/144-12-12-b.json --witness {','.join(map(str, long))} --handle YOUR_HANDLE`" in fix
+    pauli = _refutation_fix("codes/60-6-12.json", "{'X': [1, 2], 'Z': [2, 3]}")
+    assert "add `--samples N`" in fix
+    assert """--witness '{"X":[1,2],"Z":[2,3]}' --handle""" in pauli
+
+
+def test_the_command_is_never_built_from_text_it_cannot_parse():
+    for path, witness in (
+        ("codes/144-12-12.json", "[1, 2]; rm -rf ~"),
+        ("codes/144-12-12.json", "$(id)"),
+        ("codes/144-12-12.json", "[]"),
+        ("codes/144-12-12.json", "{'X': [], 'Z': []}"),
+        ("codes/144-12-12.json", "[\u0661, \u0662]"),
+        ("codes/144-12-12.json", "{'X': [\u0661], 'Z': [2]}"),
+        ("codes/144-12-12.json", "{'X': [1], 'Z': [`id`]}"),
+        ("codes/$(id).json", "[1, 2]"),
+        ("codes/../x.json", "[1, 2]"),
+    ):
+        fix = _refutation_fix(path, witness)
+        assert "./qldpc revise" not in fix and "--restage-on-tighten" in fix
