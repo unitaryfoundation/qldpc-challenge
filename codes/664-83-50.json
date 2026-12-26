@@ -1,26 +1,27 @@
 {
  "schema_version": "0.8",
- "name": "[[664,83,56]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 83",
+ "name": "[[664,83,50]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 83",
  "code_type": "stabilizer",
  "n": 664,
  "k": 83,
  "distance": {
-  "d": 56,
+  "d": 50,
   "P": {
-   "value": 56,
+   "value": 50,
    "confidence": "upper_bound",
    "witness": {
-    "X": [7, 12, 40, 72, 84, 99, 104, 110, 117, 123, 135, 151, 155, 191, 223, 230, 280, 282, 306, 313, 316, 342, 361, 395, 422, 427, 487, 522, 530, 543, 582, 588, 608, 615, 626, 633, 645],
-    "Z": [70, 99, 110, 122, 142, 148, 151, 228, 313, 422, 427, 440, 452, 463, 473, 491, 531, 543, 548, 566, 593, 613, 625, 631, 639, 662]
+    "X": [42, 105, 132, 145, 151, 189, 202, 206, 207, 209, 263, 266, 297, 336, 341, 345, 376, 377, 378, 389, 418, 421, 497, 500, 534, 547, 551, 603, 604, 617],
+    "Z": [112, 118, 126, 127, 181, 206, 207, 270, 277, 345, 353, 354, 389, 426, 432, 437, 471, 484, 502, 507, 533, 551, 585, 598, 603, 641]
    },
    "witness_provenance": {
     "found_by": [
-     "@MicheldeMessieres"
+     "@daanish-ashraf"
     ],
-    "date": "2026-12-24",
-    "found_at_samples": 9844505,
-    "tool": "sisyphus-qec 0.2.1 symplectic encoding",
-    "seeds": [23321]
+    "date": "2026-12-26",
+    "found_at_samples": 1,
+    "survived_samples": 28366986,
+    "tool": "2n symplectic ISD with twisted-shift rescoring and Metropolis Pauli walk",
+    "seeds": [91827364]
    }
   }
  },
