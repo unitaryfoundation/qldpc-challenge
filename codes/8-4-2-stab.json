@@ -1,0 +1,77 @@
+{
+ "schema_version": "0.4",
+ "name": "[[8,4,2]] weight-5 non-CSS stabilizer (cz_relabel) from 8-4-2-b",
+ "code_type": "stabilizer",
+ "family": "other",
+ "n": 8,
+ "k": 4,
+ "checks": {
+  "S": [
+   {
+    "X": [
+     0,
+     1,
+     4,
+     5
+    ],
+    "Z": [
+     2
+    ]
+   },
+   {
+    "X": [
+     2,
+     3,
+     6,
+     7
+    ],
+    "Z": [
+     0
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "P": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [],
+    "Z": [
+     0,
+     1
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@sjbevins"
+  ],
+  "model": "Gemini 4 Helium",
+  "harness": "Antigravity",
+  "clifford_relabel_of": "8-4-2-b",
+  "clifford_block_size": 2,
+  "novelty": "known_parameters",
+  "construction": "Depth-1 pair-Clifford twist of codes/8-4-2-b.json applying 1 two-qubit CZ gate: CZ(0,2). CZ(0,2) maps X_0 -> X_0 Z_2, X_2 -> X_2 Z_0 and leaves Z checks fixed, yielding a non-CSS stabilizer code with 2 mixed X/Z checks."
+ }
+}
