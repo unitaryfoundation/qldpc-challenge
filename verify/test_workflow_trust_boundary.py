@@ -167,15 +167,12 @@ def test_site_scopes_contents_write_and_pages_oidc_to_their_jobs():
     # are not pinned, so its token is read-only.
     assert _permissions(build, 4) == {"contents": "read"}
     assert "research/kit/multisize.py run" in build
-    assert _permissions(commit, 4) == {"contents": "write"}
     assert _permissions(deploy, 4) == {"pages": "write", "id-token": "write"}
-    # The commit job runs no repository code: no uv, make, or repository
-    # script, and the runner's Python only in isolated mode on the artifact.
-    commit_run = "\n".join(_run_text(step) for _, step in _steps(commit))
-    for needle in ("uv ", "make ", "research/kit", "verify/", "site/"):
-        assert needle not in commit_run, f"commit-table runs {needle!r}"
-    assert "python3 -I " in commit_run
-    assert "sparse-checkout: research/repro" in commit
+    # The commit job runs no repository code: it is land-on-main.yml, which
+    # verify/test_land_on_main.py reads and runs.
+    assert _permissions(commit, 4) == {"contents": "write", "id-token": "write"}
+    assert "    uses: ./.github/workflows/land-on-main.yml" in commit
+    assert "steps:" not in commit
 
 
 def test_privileged_scripts_are_pinned_critical_and_code_owned():

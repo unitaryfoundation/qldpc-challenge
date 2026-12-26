@@ -8,7 +8,7 @@ name: ler-weekly
 # pending. It runs after verify.yml's Monday 08:00 board-wide pass.
 
 permissions:
-  contents: write
+  contents: read
   issues: write     # the tracking issue of failed and unverifiable points (#2820)
 
 on:
@@ -30,9 +30,13 @@ jobs:
     if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    outputs:
+      changed: ${{ steps.land.outputs.changed }}
+      message: ${{ steps.land.outputs.message }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
           filter: blob:none
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
@@ -59,26 +63,28 @@ jobs:
             --budget 1800 --seeds 3 --job-seconds 18000 \
             --head-sha "${{ github.sha }}" \
             ${SLUGS:+--slugs $SLUGS}
-      - name: commit the receipts (race-safe)
+      - name: hand over the receipts, to be committed by the land job
+        id: land
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add receipts/ler
           if git diff --cached --quiet; then
             echo "no receipt changed"; exit 0
           fi
-          git commit -m "Weekly LER replication receipts [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git push origin HEAD:main; then
-              echo "pushed on attempt $attempt"; break
-            fi
-            echo "push raced; rebasing and retrying ($attempt)"
-            git fetch origin main && git rebase origin/main || exit 1
-          done
+          mkdir "$RUNNER_TEMP/for-main"
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/for-main/change.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "message=Weekly LER replication receipts" >> "$GITHUB_OUTPUT"
           # The receipts change what the site shows. The site is not
           # committed (issue #8063): site.yml rebuilds and deploys it when
-          # this workflow completes (its workflow_run trigger), since a push
-          # made with this job's token does not start another workflow.
+          # this workflow completes, the land job included (its workflow_run
+          # trigger), since the push to main is marked [skip ci].
+      - name: keep the change for the job that lands it
+        if: steps.land.outputs.changed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: for-main
+          path: ${{ runner.temp }}/for-main/change.patch
+          if-no-files-found: error
       - name: keep the tracking issue of failed and unverifiable points current (issue #2820)
         # Reads the receipts this run committed and keeps one issue listing
         # every failed or unverifiable point: opened when the list is first
@@ -110,3 +116,14 @@ jobs:
           else
             echo "nothing to report and no open tracking issue"
           fi
+
+  land:
+    needs: replicate
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && !cancelled() && needs.replicate.outputs.changed == 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/land-on-main.yml
+    with:
+      path: receipts/ler
+      message: ${{ needs.replicate.outputs.message }}
