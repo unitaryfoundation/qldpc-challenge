@@ -5,7 +5,7 @@ import os
 
 import coordination
 
-from . import assemble, batch, common, gate, submit, targets
+from . import assemble, batch, common, gate, revise, submit, targets
 
 
 def build_parser():
@@ -518,6 +518,34 @@ def build_parser():
     gt.add_argument("--base-ref", default="", help="base to diff against (default origin/main)")
     gt.add_argument("--seed", type=int, default=None, help="refutation seed; default a fresh one, as in CI")
     gt.set_defaults(func=gate.cmd_gate)
+
+    rv = sub.add_parser(
+        "revise",
+        help="refile an entry at the distance a lighter logical shows: checks the witness, then moves the "
+        "entry, its note, certificate, circuits and manifest",
+    )
+    rv.add_argument("entry", help="the entry to correct, e.g. codes/476-68-25.json or 476-68-25")
+    rv.add_argument(
+        "--witness",
+        required=True,
+        help="the lighter logical: qubit indices such as 1,2,3, the X/Z pair the gate prints for a stabilizer "
+        "code, or @FILE",
+    )
+    rv.add_argument("--handle", required=True, help="your GitHub handle, named as the source of the correction")
+    rv.add_argument("--side", choices=["X", "Z", "P"], default=None, help="the side it lowers (default: worked out)")
+    rv.add_argument("--tool", default="", help="what found it, for the record, e.g. 'sisyphus-qec 0.2.1'")
+    rv.add_argument(
+        "--samples",
+        type=int,
+        default=None,
+        help="search samples spent when it was found; "
+        "needed to record witness_provenance, which correcting another author's entry requires",
+    )
+    rv.add_argument("--date", default="", help="YYYY-MM-DD (default: today)")
+    rv.add_argument("--root", default="", help="the checkout to edit (default: this one)")
+    rv.add_argument("--dry-run", action="store_true", help="check the witness and report the standing; write nothing")
+    rv.add_argument("--json", action="store_true", help="print one JSON record on stdout, the prose on stderr")
+    rv.set_defaults(func=revise.cmd_revise)
 
     r = sub.add_parser(
         "recent", help="what landed recently: codes, research notes, fieldnotes (read before you search)"
