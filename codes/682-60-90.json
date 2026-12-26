@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[682,60,92]]",
+ "name": "[[682,60,90]]",
  "n": 682,
  "k": 60,
  "code_type": "stabilizer",
@@ -2738,22 +2738,22 @@
   ]
  },
  "distance": {
-  "d": 92,
+  "d": 90,
   "P": {
-   "value": 92,
+   "value": 90,
    "confidence": "upper_bound",
    "witness": {
     "X": [],
-    "Z": [1, 3, 4, 9, 26, 60, 76, 95, 99, 103, 113, 116, 137, 139, 143, 144, 155, 158, 165, 167, 173, 184, 185, 196, 205, 210, 222, 226, 228, 229, 234, 237, 245, 251, 257, 260, 262, 266, 268, 291, 322, 341, 344, 357, 367, 369, 374, 375, 376, 384, 388, 389, 418, 422, 425, 427, 434, 437, 440, 451, 452, 483, 502, 511, 513, 515, 517, 521, 524, 525, 527, 549, 550, 551, 559, 566, 587, 589, 591, 595, 611, 612, 618, 621, 622, 638, 642, 643, 658, 666, 671, 681]
+    "Z": [0, 6, 8, 19, 23, 49, 57, 60, 62, 64, 73, 77, 86, 100, 102, 146, 157, 159, 164, 172, 174, 181, 183, 184, 185, 188, 190, 194, 196, 206, 233, 241, 250, 258, 264, 278, 280, 289, 293, 295, 297, 298, 299, 313, 319, 326, 339, 357, 359, 363, 376, 381, 383, 389, 401, 403, 418, 425, 438, 443, 446, 457, 466, 470, 478, 484, 489, 494, 508, 512, 520, 536, 541, 543, 544, 551, 565, 566, 577, 581, 590, 607, 608, 614, 643, 647, 661, 664, 667, 678]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@FarLab"
     ],
     "date": "2026-12-25",
-    "tool": "transformed parent cyclic-shift witness orbit + 2n symplectic Pauli-weight ISD",
-    "found_at_samples": 341,
-    "survived_samples": 39240
+    "found_at_samples": 560370,
+    "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
+    "seeds": [626825077]
    }
   }
  },
@@ -2769,6 +2769,6 @@
   "clifford_relabel_of": "682-60-92",
   "clifford_block_size": 2,
   "construction": "Derived from parent codes/682-60-92.json (CSS generalized-bicycle code, n=682, k=60, d<=92, max_w=14). Starting from its stacked CSS stabilizer matrix (X rows over Z rows), apply the following ordered sequence of 9 disjoint two-qubit Clifford gates from Sp(4,2) selected to strictly maintain check weight <= 15 and avoid lowering the transformed parent witness orbit. Each gate acts on symplectic row slice p=[x1,x2,z1,z2] on qubits (q1,q2) by p -> p*U mod 2, where the rows of U are (X1',X2',Z1',Z2'): CX=(XX,IX,ZI,ZZ); CZ=(XZ,ZX,ZI,IZ); G17=(XY,YZ,XX,ZZ); G20=(YY,IY,XI,XZ); G23=(ZZ,YX,IX,ZI). Ordered gates (q1,q2,gate): (372,441,G17) (677,501,G17) (473,603,G17) (476,285,G17) (620,645,G17) (660,170,G17) (10,142,G17) (331,552,CZ) (474,605,G23).",
-  "notes": "Disjoint two-qubit Clifford relabelling of codes/682-60-92.json (check weights 14..15, 181/682 mixed X+Z rows). Witness-backed upper bound d <= 92 (2n symplectic Pauli-weight ISD (39,240 bases, 469.8M candidates, 196,200 twist-and-descends, lightest found 102; zero witnesses below 92))."
+  "notes": "Disjoint two-qubit Clifford relabelling of codes/682-60-92.json (check weights 14..15, 181/682 mixed X+Z rows). Witness-backed upper bound d <= 92 (2n symplectic Pauli-weight ISD (39,240 bases, 469.8M candidates, 196,200 twist-and-descends, lightest found 102; zero witnesses below 92)). Distance revision 2026-12-25 (witness by @FarLab): P side 92 -> 90 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 560,370 search steps, seed 626825077)."
  }
 }
