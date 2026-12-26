@@ -18,7 +18,7 @@
     ".github/workflows/proof-replay.yml": "61e739ab4e8aeb93a6eac6f5010224f44261c224e91629af1188ebdcbb5d2f54",
     ".github/workflows/prose-sweep.yml": "d0fb3f9b1877a164c96294f29e9ac61c4092187d0617ef76d9d301fd1f9eed9b",
     ".github/workflows/provenance-top-up.yml": "c7759e863beeb2ec890b25d02e33977f48df686b345c74cc4f3ff08693fe13a2",
-    ".github/workflows/refute-weekly.yml": "2f589da04d0b10d0653286efe5c7c069ecb391bfabfc560368a5b861e7301592",
+    ".github/workflows/refute-weekly.yml": "f4b75fa593ed92d6bf3ef87242998bb3efc8374cabe52e5cb620f9afc9b15300",
     ".github/workflows/reproduce.yml": "f7f12ac7c291ad2d1a34ef184e775e7b2c122be635cdcea001d6e29bb13366b9",
     ".github/workflows/schedule-watch.yml": "975c6f24dbed9fd5087099f855fb47b59f6d188473b54fa2e472d251f6580a7b",
     ".github/workflows/site.yml": "f91f395e1086c63aef0b03c977622d57baed0f06fa8cc06feadbcdde220bad1d",

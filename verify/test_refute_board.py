@@ -23,6 +23,7 @@ Run: uv run python verify/test_refute_board.py  (or pytest)
 
 import json
 import os
+import re
 import sys
 import tempfile
 
@@ -537,6 +538,17 @@ def test_main_hands_the_sweep_the_gate_s_word_check_and_the_sisyphus_stage():
             RB.sisyphus_stage = orig_stage
             for sig, h in handlers.items():
                 signal.signal(sig, h)
+
+
+def test_the_weekly_matrix_runs_every_shard_the_board_is_divided_into():
+    """SHARDS divides the board and the matrix says which parts run: a part without a job is never searched."""
+    workflow = os.path.join(RB.ROOT, ".github", "workflows", "refute-weekly.yml")
+    with open(workflow, encoding="utf-8") as f:
+        text = f.read()
+    shards = [int(k) for k in re.findall(r"^  SHARDS: (\d+)$", text, re.M)]
+    matrix = [[int(i) for i in m.split(",")] for m in re.findall(r"^        shard: \[([\d, ]+)\]$", text, re.M)]
+    check("one SHARDS and one matrix list", len(shards) == 1 and len(matrix) == 1)
+    check("the matrix is 0 .. SHARDS - 1", matrix == [list(range(k)) for k in shards])
 
 
 def test_summarize():
