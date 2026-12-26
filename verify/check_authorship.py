@@ -64,6 +64,15 @@ costs its author nothing. That is the one case where reserving the fix to the
 author protects the wrong party. It is the narrowest form that can work: the
 tag and nothing else, not the name, not provenance, not a note.
 
+A binding for a renamed Clifford parent: `provenance.clifford_relabel_of`
+names another entry by slug, and a distance revision renames that entry, so
+whoever revises a parent has to repoint its children or leave them dangling
+(check_submission_scope.py refuses the rename until they do). A change to a
+child that ONLY moves that field from a slug this same PR renames to the new
+slug binds for anyone, provided the renamed entry's n, k, code_type and checks
+are unchanged, so the child still names the code its author named. The rename
+itself has to pass a binding of its own.
+
 A binding for measured-rate points (schema 0.5, issue #1278): a change that
 ONLY adds points to `circuit.ler`, keeping every point the entry already
 carried byte-identical (the pre-0.5 single object counts as one point), binds
@@ -924,6 +933,79 @@ def novelty_binding(author, base_doc, new_doc):
     return True, None
 
 
+CODE_JSON_PATH = re.compile(r"^codes/([^/]+)\.json$")
+
+
+def renamed_entries(base, root, changes):
+    """Return {old slug: new slug} for the entries this PR moves with their code unchanged.
+
+    An entry is renamed when its path is deleted and exactly one added path
+    holds the same n, k, code_type and checks. Reading the documents rather
+    than git's similarity score is the point: a deletion next to some other
+    new code is not a rename, however alike the two files look.
+    """
+
+    def code_of(doc):
+        if not isinstance(doc, dict) or not doc.get("checks"):
+            return None
+        return [doc.get(key) for key in ("n", "k", "code_type", "checks")]
+
+    gone, added = {}, {}
+    for path, status in changes.items():
+        m = CODE_JSON_PATH.match(path)
+        if m and status == "D":
+            gone[m.group(1)] = code_of(load_base_doc(base, path, root))
+        elif m and status == "A":
+            try:
+                with open(os.path.join(root, path), encoding="utf-8") as f:
+                    added[m.group(1)] = code_of(json.load(f))
+            except (OSError, ValueError):
+                continue
+    out = {}
+    for old, code in gone.items():
+        matches = [new for new, new_code in added.items() if code is not None and new_code == code]
+        if len(matches) == 1:
+            out[old] = matches[0]
+    return out
+
+
+def relabel_parent_binding(author, base_doc, new_doc, renames=None):
+    """Decide whether new_doc differs from base_doc by exactly a repointed Clifford parent.
+
+    `provenance.clifford_relabel_of` may move from a slug this PR renames to
+    the slug it renames it to (`renames`, from `renamed_entries`), and nothing
+    else may change: not the name, not notes, not the other provenance
+    fields. It is no claim by whoever makes it. The parent is the code the
+    child's author declared, under the name the board now gives it, so the
+    binding carries no credit and none is asked for. Adding the field,
+    dropping it, or naming any other entry stays with the listed authors.
+    """
+    for key in (set(base_doc) | set(new_doc)) - {"provenance"}:
+        if base_doc.get(key) != new_doc.get(key):
+            return False, (
+                f"field '{key}' changed (following a renamed parent may change provenance.clifford_relabel_of "
+                "and nothing else)"
+            )
+    bp, np_ = base_doc.get("provenance") or {}, new_doc.get("provenance") or {}
+    for key in (set(bp) | set(np_)) - {"clifford_relabel_of"}:
+        if bp.get(key) != np_.get(key):
+            return False, (
+                f"provenance.{key} changed (following a renamed parent may change provenance.clifford_relabel_of "
+                "and nothing else)"
+            )
+    old, new = bp.get("clifford_relabel_of"), np_.get("clifford_relabel_of")
+    if old == new:
+        return False, "provenance.clifford_relabel_of is unchanged"
+    if not isinstance(old, str) or not isinstance(new, str):
+        return False, "provenance.clifford_relabel_of may be repointed, not added or removed"
+    if (renames or {}).get(old) != new:
+        return False, (
+            f"provenance.clifford_relabel_of moved from {old} to {new}, but this PR does not rename "
+            f"codes/{old}.json to codes/{new}.json with its checks unchanged"
+        )
+    return True, ""
+
+
 def _rate_points(claim):
     """A basis's measured-rate claim as a list of points: the pre-0.5 single
     object is one point, a 0.5 list is itself, anything else is None.
@@ -998,6 +1080,7 @@ BINDINGS = (
     ("family", family_binding, "correcting the family tag of"),
     ("novelty", novelty_binding, "recording a literature match on"),
     ("rate", rate_binding, "adding measured-rate points to"),
+    ("relabel_parent", relabel_parent_binding, "following the renamed Clifford parent of"),
 )
 
 
@@ -1058,6 +1141,10 @@ def evident_binding(base_doc, new_doc):
     if base_doc.get("family") != new_doc.get("family") and base_doc.get("distance") == new_doc.get("distance"):
         return "family"
     bp, np_ = base_doc.get("provenance") or {}, new_doc.get("provenance") or {}
+    if base_doc.get("distance") == new_doc.get("distance") and bp.get("clifford_relabel_of") != np_.get(
+        "clifford_relabel_of"
+    ):
+        return "relabel_parent"
     if base_doc.get("distance") == new_doc.get("distance") and (
         bp.get("novelty") != np_.get("novelty") or bp.get("references") != np_.get("references")
     ):
@@ -1283,7 +1370,24 @@ def main(argv):
                         )
                     )
                     continue
+                # Following a renamed parent touches one JSON field of the
+                # child, so a move of the child itself or a diff under its
+                # circuits/ is some other change riding along.
+                if label == "relabel_parent" and (base_path != f or circuits_changed(base, root, slug)):
+                    attempts.append(
+                        (
+                            f"{label} binding failed: the entry was "
+                            "renamed or its circuits/ artifacts "
+                            "changed in the same diff; following a "
+                            "renamed parent changes one field and "
+                            "nothing else",
+                            label != evident_binding(base_doc, doc),
+                        )
+                    )
+                    continue
                 extra = {}
+                if label == "relabel_parent":
+                    extra["renames"] = renamed_entries(base, root, changes)
                 if label == "circuit_improvement":
                     # the shallower-schedule route reads the committed
                     # circuits on base and in the tree (issue #6834)
@@ -1313,7 +1417,9 @@ def main(argv):
             "gate-claim additions to an existing circuit block credited in "
             "appended provenance.notes, or exactly a d_circ refutation "
             "(values down with witnesses of the new weights, credited in "
-            "appended provenance.notes)."
+            "appended provenance.notes), or exactly "
+            "provenance.clifford_relabel_of moved from a slug this PR "
+            "renames to its new slug."
         )
         for f, hs, extra in violations:
             if isinstance(extra, str) and extra.startswith("provenance."):
