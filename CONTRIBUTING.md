@@ -409,6 +409,10 @@ the side that came down, and store the witness that lowered it with its
 append a sentence to `provenance.notes`, and refuses any other change to
 `provenance.*`, because the construction is the original author's.
 
+If another entry names the old slug in `provenance.clifford_relabel_of`, point it
+at the new one in the same PR. CI refuses the rename otherwise, and lets anyone
+make that one-field edit.
+
 Do not run it through the new-candidate path. A code whose checks match a
 board entry fingerprints as a duplicate there, which is correct, since it is
 not a new code. `verify/validate_candidate.py` will say so and name the entry

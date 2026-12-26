@@ -16,6 +16,7 @@ import sys
 import tempfile
 
 import check_authorship
+import pytest
 
 BASE_DOC = {
     "schema_version": "0.1",
@@ -1662,6 +1663,126 @@ def _circuit_refutation_cases():
     check("a no-fall change names the reason", not ok and "without its value decreasing" in why)
     ok, why = check_authorship.circuit_refutation_binding("bob", base, refuted(x=3, z=7)())
     check("a rise names the side", not ok and "d_circ.Z rose" in why)
+
+
+# -- following a renamed Clifford parent (#18254, #18325) ----------------------
+CHILD = {
+    "schema_version": "0.6",
+    "name": "[[60,8,4]] relabeling",
+    "code_type": "stabilizer",
+    "n": 60,
+    "k": 8,
+    "checks": {"P": [[[0, 1], [2]]]},
+    "distance": {"d": 4, "P": {"value": 4, "confidence": "upper_bound", "witness": [[0, 1], [2, 3]]}},
+    "provenance": {
+        "authors": ["@carol"],
+        "construction": "Derived from codes/60-8-6.json.",
+        "notes": "child.",
+        "clifford_relabel_of": "60-8-6",
+        "clifford_block_size": 2,
+    },
+}
+
+
+def _child(parent="60-8-5", **provenance):
+    doc = copy.deepcopy(CHILD)
+    doc["provenance"].update(clifford_relabel_of=parent, **provenance)
+    return doc
+
+
+def _follow(tmp_path, child, parent=None, author="bob", child_name="60-8-4-stab.json", base_extra=(), extra=()):
+    """Run the check on a PR by ``author`` that writes ``child`` and, with ``parent``, renames 60-8-6 to 60-8-5."""
+    td = str(tmp_path)
+    git(td, "init", "-q", "-b", "main")
+    write_code(td, "60-8-6.json", BASE_DOC)
+    write_code(td, "60-8-4-stab.json", CHILD)
+    for rel, content in base_extra:
+        write_file(td, rel, content)
+    git(td, "add", "-A")
+    git(td, "commit", "-q", "-m", "base")
+    git(td, "checkout", "-q", "-b", "change")
+    if parent is not None:
+        git(td, "rm", "-q", "codes/60-8-6.json")
+        write_code(td, "60-8-5.json", parent)
+    if child_name != "60-8-4-stab.json":
+        git(td, "rm", "-q", "codes/60-8-4-stab.json")
+    write_code(td, child_name, child)
+    for rel, content in extra:
+        write_file(td, rel, content)
+    git(td, "add", "-A")
+    git(td, "commit", "-q", "-m", "change")
+    return check_authorship.main(["--author", author, "--root", td, "--base", "main"])
+
+
+def test_a_non_author_revising_a_parent_may_repoint_its_child(tmp_path, capsys):
+    assert _follow(tmp_path, _child(), refuted()) == 0
+    assert "following the renamed Clifford parent of codes/60-8-4-stab.json" in capsys.readouterr().out
+
+
+def test_a_repoint_needs_the_rename_in_the_same_pr(tmp_path, capsys):
+    assert _follow(tmp_path, _child()) == 1
+    assert "does not rename codes/60-8-6.json to codes/60-8-5.json" in capsys.readouterr().out
+
+
+def test_a_repoint_to_any_other_slug_is_refused(tmp_path):
+    assert _follow(tmp_path, _child("60-8-3"), refuted()) == 1
+
+
+def test_a_repoint_to_a_code_with_other_checks_is_refused(tmp_path, capsys):
+    """Deleting a parent and adding someone's own code beside it is not a rename."""
+    other = refuted()
+    other["checks"]["X"] = [[0, 1, 3]]
+    other["provenance"]["authors"] = ["@bob"]
+    assert _follow(tmp_path, _child(), other) == 1
+    assert "with its checks unchanged" in capsys.readouterr().out
+
+
+def test_dropping_the_declaration_is_refused(tmp_path):
+    doc = _child()
+    del doc["provenance"]["clifford_relabel_of"]
+    assert _follow(tmp_path, doc, refuted()) == 1
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda d: d["provenance"].update(notes="child. Repointed by @bob."),
+        lambda d: d["provenance"].update(authors=["@carol", "@bob"]),
+        lambda d: d["provenance"].update(clifford_block_size=3),
+        lambda d: d["provenance"].update(construction="Derived from codes/60-8-5.json."),
+        lambda d: d.update(name="[[60,8,4]] renamed"),
+        lambda d: d.update(family="other"),
+        lambda d: d["checks"].update(P=[[[0, 1], [3]]]),
+        lambda d: d["distance"].update(d=3),
+    ],
+    ids=["notes", "authors", "block-size", "construction", "name", "family", "checks", "distance"],
+)
+def test_a_repoint_that_changes_anything_else_is_refused(tmp_path, edit):
+    doc = _child()
+    edit(doc)
+    assert _follow(tmp_path, doc, refuted()) == 1
+
+
+def test_a_repoint_that_also_moves_the_child_is_refused(tmp_path):
+    assert _follow(tmp_path, _child(), refuted(), child_name="60-8-4.json") == 1
+
+
+def test_a_repoint_that_also_swaps_the_childs_circuits_is_refused(tmp_path, capsys):
+    stim = "circuits/60-8-4-stab/memory_x.stim"
+    assert _follow(tmp_path, _child(), refuted(), base_extra=[(stim, "H 0\n")], extra=[(stim, "H 1\n")]) == 1
+    assert "changes one field and nothing else" in capsys.readouterr().out
+
+
+def test_a_repoint_does_not_excuse_the_parents_own_binding(tmp_path, capsys):
+    """The rename is still judged: an uncredited revision fails although its child follows."""
+    assert _follow(tmp_path, _child(), refuted(with_wp=False)) == 1
+    out = capsys.readouterr().out
+    assert "following the renamed Clifford parent" in out
+    assert "  codes/60-8-5.json: authors ['@alice'] do not include @bob" in out
+
+
+def test_the_childs_own_author_is_not_held_to_the_one_field(tmp_path):
+    assert _follow(tmp_path, _child(notes="child. More."), author="carol") == 0
 
 
 def test_main():
