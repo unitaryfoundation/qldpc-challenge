@@ -60,7 +60,7 @@
     "research/local2d/hinge_anneal.py": "370050084f4c853a7685e13c8bc194a03a995457e0127011b869352054721cd0",
     "research/local2d/torus_grid.py": "d157daf5ac29696312f507647aa95301cb435441b9ac2cc466fac345b0118682",
     "research/local2d/tri_hinge_anneal.py": "174856b840b677d0b5bde06dc1bc0fef4f21249b3258f4096d980e666c78b43c",
-    "research/derive_provenance.py": "a77eb52325bbd02941b0d861b4ea7dd02346e9200f754634189a759b0517fae3",
+    "research/derive_provenance.py": "0bec54e5aa0044929608fed61fa6668371aee1787eb01b39a93bc36258bb7622",
     "research/kit/erasure.py": "3b3d84181407555615768f3935b4b6e3c3fcb6c3cbe6a7a8cbfe236f01b7b8b5",
     "research/kit/qedist.py": "25d6eeaaea2de5472220aca31b4e7cf4be7553eaeea27191d4268851a1eeef56",
     "verify/attribution.py": "e8fd73d3351feb59b77b426e9dc2b30fa0011ad0753118203627cca043d1dd5a",
