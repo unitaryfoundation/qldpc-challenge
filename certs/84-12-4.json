@@ -1,0 +1,27 @@
+{
+  "d": 4,
+  "d_exact": true,
+  "name": "[[84,12,4]] weight-4 non-CSS stabilizer code",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 4,
+      "secs": 0.4,
+      "status": "UNSAT",
+      "upper_bound": 4,
+      "value": 4,
+      "witness": [
+        9,
+        75,
+        78,
+        81
+      ]
+    }
+  },
+  "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 10.0,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}
