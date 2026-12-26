@@ -19,7 +19,8 @@ else stdout) and prints one `::warning` workflow command per finding.
 The exit status is 0 whatever emlint finds, because cli/merge_eligible_prs.py
 refuses a head on which any workflow failed. An emlint run that crashes, times
 out or prints something unreadable is counted apart from the findings and leads
-the summary, so "no findings" is never printed for a circuit nobody checked.
+the summary, and one that saw an empty or partial model is listed as not
+checked, so "no findings" is never printed for a circuit nobody checked.
 
 The files are untrusted. They are read as blobs from git, never through the
 checkout, so a symlink is not followed, and copied under fixed names into an
@@ -221,6 +222,11 @@ def judge_check(code, report, value):
                 rows.append((FINDING, name, f"{r['severity']}: {claim}{r.get('message')}"))
     if not rows and code != 0:
         raise ToolFailure(f"exit {code}, but the report names no failing check")
+    # Every check passes on an empty model, and a partial one hides what emlint did not read.
+    if report.get("is_vacuous"):
+        rows.append((NOT_RUN, "is_vacuous", "the circuit has no error mechanisms, so there was nothing to check"))
+    if unknown := report.get("unknown_instructions"):
+        rows.append((NOT_RUN, "unknown_instructions", f"emlint checked only part of the model; not read: {unknown}"))
     return rows
 
 
@@ -302,7 +308,8 @@ def render(records, version):
             "",
         ]
     if count[NOT_RUN]:
-        lines += [f"**{count[NOT_RUN]} of {len(records)} runs were skipped.** Those were not checked.", ""]
+        what = "runs were skipped, or saw an empty or partial model"
+        lines += [f"**{count[NOT_RUN]} of {len(records)} {what}.** Those were not checked.", ""]
     if not records:
         lines += ["No circuit or `d_circ` witness changed.", ""]
     lines += [

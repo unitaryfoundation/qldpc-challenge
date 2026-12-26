@@ -49,7 +49,11 @@ if mode == "correctability":
     print(json.dumps(dict(results=[res("correctability", "warning")]))); sys.exit(2)
 if mode == "error":
     print(json.dumps(dict(results=[res("detectability", "error", message=rest)]))); sys.exit(1)
-print(json.dumps(dict(results=[res("a", "error", True), res("distance", "info", False, "skipped")])))
+flags = dict(is_vacuous=mode.startswith("vacuous"), unknown_instructions=rest.split() if "partial" in mode else [])
+rows = [res("a", "error", True), res("distance", "info", False, "skipped")]
+if mode.endswith("error"):
+    print(json.dumps(dict(results=[*rows, res("b", "error")], **flags))); sys.exit(1)
+print(json.dumps(dict(results=rows, **flags)))
 """
 
 
@@ -146,7 +150,24 @@ def test_a_witness_on_an_unreadable_circuit_says_why(run):
 
 def test_a_run_past_the_budget_is_named_as_not_checked(run):
     summary, _ = run({"circuits/a/memory_x.stim": "ok"}, budget=0)
-    assert "**1 of 1 runs were skipped.**" in summary and "budget was spent" in summary
+    assert (
+        "**1 of 1 runs were skipped, or saw an empty or partial model.**" in summary and "budget was spent" in summary
+    )
+
+
+def test_an_empty_or_partial_model_is_not_clean(run):
+    summary, log = run(
+        {
+            "circuits/a/memory_x.stim": "vacuous",
+            "circuits/b/memory_x.stim": "partial\nFOO BAR",
+            "circuits/c/memory_x.stim": "partial error\nFOO",
+        }
+    )
+    assert "| clean |" not in summary and summary.count("| not run |") == 2
+    assert "no error mechanisms" in summary and "'FOO', 'BAR'" in summary
+    # a finding on the part emlint did read is still a finding, and the gap is listed beside it
+    assert "| check | `circuits/c/memory_x.stim` | finding |" in summary
+    assert log.count("not run%3A unknown_instructions") == 2 and log.count("not run%3A is_vacuous") == 1
 
 
 def test_untrusted_text_cannot_issue_commands_or_markup(run):
