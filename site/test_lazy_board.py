@@ -544,10 +544,8 @@ def test_build_writes_the_data_files_and_clears_stale_ones(tmp_path, monkeypatch
 
 # On a phone-sized page: show all cards, scroll past the last one while the data
 # file is held back, then let it arrive and see how far the page moved by itself.
-# It waits for what has to happen, never for a time: this Chrome runs timers ahead
-# of the drawing of frames, but not while a request is open, so each turn of a wait
-# is a request.
-SCROLL_PAST = """<!doctype html><pre id=out></pre><script>
+# It waits for what has to happen, never for a time: each turn of a wait is a request.
+SCROLL_PAST = """<body><script>
 const until=async ok=>{for(let i=0;i<20000&&!ok();i++)await fetch('/stats.json',{cache:'no-store'});};
 (async()=>{const seen={};
 for(const [page,place,css] of [['index','list',''],['index','foot',''],
@@ -565,7 +563,7 @@ for(const [page,place,css] of [['index','list',''],['index','foot',''],
  await until(()=>asked);await frames();
  const from=w.scrollY,had=cards();arrive();await until(()=>cards()>had);await frames();
  seen[page+' '+place]={past:from>end,had,cards:cards(),moved:Math.round(w.scrollY-from)};f.remove();}
-document.getElementById('out').textContent='RESULT'+JSON.stringify(seen)+'END';})();
+await fetch('/result',{method:'POST',body:JSON.stringify(seen)});})();
 </script>"""
 
 
