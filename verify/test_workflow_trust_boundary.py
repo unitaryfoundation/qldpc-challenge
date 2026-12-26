@@ -135,6 +135,28 @@ def test_formal_replay_keeps_issues_write_out_of_the_pr_job():
     assert "ref: main" not in replay and "actions/checkout" not in report
 
 
+def test_proof_replay_holds_no_write_token_and_its_report_acts_only_on_main():
+    replay = _read("proof-replay.yml")
+    assert _permissions(replay, 0) == {"contents": "read"}
+    # A workflow that calls this one can grant no more than it holds itself.
+    assert replay.count("permissions:") == 1 and "GH_TOKEN" not in replay
+
+    text = _read("proof-replay-report.yml")
+    assert _permissions(text, 0) == {"contents": "read"}
+    report = _job(text, "report")
+    assert _permissions(report, 4) == {"contents": "read", "actions": "read", "issues": "write"}
+    condition = next(line for line in report.splitlines() if line.startswith("    if: "))
+    # The branch name alone is not enough: a fork's branch can be called main.
+    for clause in (
+        "github.event.workflow_run.head_branch == 'main' && (",
+        "github.event.workflow_run.event == 'schedule'",
+        "github.event.workflow_run.event == 'workflow_dispatch'",
+    ):
+        assert clause in condition
+    assert "pull_request" not in condition
+    assert "          ref: main\n          persist-credentials: false" in report
+
+
 def test_site_scopes_contents_write_and_pages_oidc_to_their_jobs():
     text = _read("site.yml")
     assert _permissions(text, 0) is None, "site.yml must not grant write/id-token workflow-wide"
@@ -182,6 +204,8 @@ def test_privileged_scripts_are_pinned_critical_and_code_owned():
         "verify/formal_repos.py",
         "verify/ler_replicate.py",
         "verify/ler_tracking_issue.py",
+        "verify/ci_replay_report.sh",
+        "verify/replay_coverage.py",
         "verify/replay_formal.py",
         "verify/sat_certify.py",
         "verify/schedule_watch.py",

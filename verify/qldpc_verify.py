@@ -2404,6 +2404,7 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
             import heuristic_distance
 
             refuted, d_found, wit, ntr = heuristic_distance.refute_check(doc, seed=run_seed)
+            pure = heuristic_distance.pure_type_coverage(doc)  # None for a CSS code
             record(
                 "distance_not_refuted",
                 not refuted,
@@ -2411,6 +2412,7 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
                     f"found weight-{d_found} logical < claimed {dist['d']} (seed {run_seed}); witness={wit}"
                     if refuted
                     else f"no lighter logical in {ntr} RIS trials (seed {run_seed})"
+                    + (f"; {pure['note']}" if pure else "")
                 ),
             )
             if refuted:

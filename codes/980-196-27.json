@@ -810,18 +810,17 @@
    }
   },
   "Z": {
-   "value": 100,
+   "value": 27,
    "confidence": "upper_bound",
-   "witness": [1, 13, 28, 32, 41, 44, 75, 80, 102, 124, 133, 153, 155, 167, 173, 174, 183, 185, 199, 211, 215, 222, 238, 239, 242, 247, 254, 257, 270, 276, 278, 281, 292, 295, 304, 313, 330, 336, 344, 355, 356, 369, 374, 402, 407, 415, 434, 438, 445, 458, 466, 467, 498, 504, 510, 530, 538, 544, 556, 569, 574, 577, 600, 601, 650, 656, 673, 679, 700, 703, 707, 708, 728, 730, 738, 743, 754, 761, 777, 797, 802, 806, 809, 828, 830, 836, 839, 841, 848, 849, 860, 861, 864, 893, 902, 916, 923, 927, 928, 970],
+   "witness": [61, 85, 129, 149, 327, 355, 361, 387, 450, 493, 494, 523, 527, 557, 614, 618, 645, 743, 746, 778, 807, 812, 835, 841, 845, 871, 875],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 5,
-    "survived_samples": 10000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-25",
+    "found_at_samples": 12665,
+    "tool": "sisyphus-qec 0.2.1 (verify/sisyphus_propose.py), one side",
+    "seeds": [1566702]
    }
   }
  },
@@ -835,7 +834,7 @@
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
   "harness": "Antigravity",
-  "notes": "Distance corrected from 36 to 27 on 2026-12-24 by @MathysRennela, after a lighter logical was found with Sisyphus."
+  "notes": "Distance corrected from 36 to 27 on 2026-12-24 by @MathysRennela, after a lighter logical was found with Sisyphus. Distance revision 2026-12-25 (witness by @MathysRennela): Z side 100 -> 27, one-sided Sisyphus low-weight codeword search (verify/sisyphus_propose.py, sisyphus-qec 0.2.1), 12,665 steps, seed 1566702; issue #15667."
  },
  "family": "other"
 }

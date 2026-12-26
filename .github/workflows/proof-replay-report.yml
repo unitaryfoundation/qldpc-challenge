@@ -1,0 +1,52 @@
+name: proof-replay-report
+
+# Keeps one issue open while the weekly proof replay does not verify every
+# certificate, with the date each one was last verified: opened by the first
+# run that falls short, updated by the next ones, closed by a complete run.
+#
+# It is separate from proof-replay.yml so that the replay, which runs solvers
+# for hours, never holds a token that can write issues, and so that another
+# workflow can still call the replay with a read-only token.
+#
+# Trust boundary: it checks out only `main`, and acts only on scheduled and
+# hand-started runs of `main`. A run on a pull request never gets here, even
+# one from a fork whose branch is called `main`, because the event is checked.
+
+on:
+  workflow_run:
+    workflows: [proof-replay]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proof-replay-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: github.repository == 'unitaryfoundation/qldpc-challenge' && github.event.workflow_run.head_branch == 'main' && (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read           # the coverage files of the recent runs
+      issues: write           # the tracking issue
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            verify/ci_replay_report.sh
+            verify/replay_coverage.py
+          sparse-checkout-cone-mode: false
+      - name: keep the tracking issue current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: bash verify/ci_replay_report.sh
