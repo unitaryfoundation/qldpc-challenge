@@ -1,0 +1,25 @@
+{
+  "d": 2,
+  "d_exact": true,
+  "name": "[[448,224,2]] weight-5 non-CSS stabilizer (cz_relabel) from 448-224-2",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 2,
+      "secs": 2.6,
+      "status": "UNSAT",
+      "upper_bound": 2,
+      "value": 2,
+      "witness": [
+        111,
+        336
+      ]
+    }
+  },
+  "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 10.0,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

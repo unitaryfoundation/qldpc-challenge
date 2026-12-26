@@ -5,9 +5,11 @@ cannot pair a circuit-artifact change with a verifier edit any more than a
 codes/ change.
 """
 
+import json
 import subprocess
 
 import check_submission_scope as S
+import pytest
 
 
 def test_code_data_includes_entries_and_their_circuits():
@@ -424,3 +426,95 @@ def test_a_deletion_named_in_code_cross_reference_is_refused(tmp_path, capsys):
     assert S.main(["--root", root, "--base", base]) == 1
     assert "codes/y-2-2.json" in capsys.readouterr().out
 
+
+
+# -- renames leaving dangling cross-references (#18254, #18325) --------------
+def _entry(d, **extra):
+    """Return an entry large enough that git pairs its old and new slug as one rename."""
+    doc = {"n": 60, "k": 8, "checks": {"X": [[i, i + 1, i + 2] for i in range(40)]}, "distance": {"d": d}, **extra}
+    return json.dumps(doc, indent=1) + "\n"
+
+
+def _names(slug, field="clifford_relabel_of"):
+    """Return an entry that names ``slug`` in the given cross-reference field."""
+    block = {
+        "clifford_relabel_of": {"provenance": {"clifford_relabel_of": slug}},
+        "surface_baseline": {"benchmark": {"surface_baseline": {"slug": slug}}},
+        "partner": {"architecture": {"gadgets": [{"partner": slug}]}},
+    }[field]
+    return json.dumps({"n": 60, "k": 8, "checks": {"P": [[1, 2]]}, **block}, indent=1) + "\n"
+
+
+RENAME = {"codes/60-8-6.json": None, "codes/60-8-5.json": _entry(5)}
+
+
+@pytest.mark.parametrize("field", ["clifford_relabel_of", "surface_baseline", "partner"])
+def test_a_rename_that_strands_a_cross_reference_is_refused(tmp_path, capsys, field):
+    root, base = _repo(
+        tmp_path, {"codes/60-8-6.json": _entry(6), "codes/60-8-4-stab.json": _names("60-8-6", field)}, RENAME
+    )
+    assert S.deleted_files(base, root) == [], "git must report this as a rename, or the test proves nothing"
+    assert S.renamed_code_slugs(base, root) == {"60-8-6": "60-8-5"}
+    assert S.main(["--root", root, "--base", base]) == 1
+    out = capsys.readouterr().out
+    assert "60-8-6 (now 60-8-5):\n    codes/60-8-4-stab.json" in out
+
+
+def test_a_rename_that_repoints_the_child_in_the_same_pr_passes(tmp_path):
+    """The second changed entry is an edit, so the one-new-code cap admits it."""
+    root, base = _repo(
+        tmp_path,
+        {"codes/60-8-6.json": _entry(6), "codes/60-8-4-stab.json": _names("60-8-6")},
+        {**RENAME, "codes/60-8-4-stab.json": _names("60-8-5"), "notes/60-8-5.md": "# [[60,8,5]]\n\nWas 60-8-6.\n"},
+    )
+    assert S.main(["--root", root, "--base", base]) == 0
+
+
+def test_the_one_new_code_cap_admits_a_repointed_child_when_git_sees_no_rename(tmp_path):
+    """A revision that rewrote most of a small file is a D plus an A: still one new code."""
+    root, base = _repo(
+        tmp_path,
+        {"codes/60-8-6.json": '{"n": 60, "distance": {"d": 6}}', "codes/60-8-4-stab.json": _names("60-8-6")},
+        {"codes/60-8-6.json": None, "codes/60-8-5.json": _entry(5), "codes/60-8-4-stab.json": _names("60-8-5")},
+    )
+    assert S.renamed_code_slugs(base, root) == {} and S.deleted_files(base, root) == ["codes/60-8-6.json"]
+    assert S.main(["--root", root, "--base", base]) == 0
+
+
+def test_a_rename_is_not_blocked_by_anything_but_a_cross_reference_field(tmp_path):
+    """Notes, certificates and prose inside an entry may go on citing the old slug."""
+    root, base = _repo(
+        tmp_path,
+        {
+            "codes/60-8-6.json": _entry(6),
+            "codes/60-8-4.json": '{"n": 60, "provenance": {"construction": "derived from codes/60-8-6.json"}}',
+            "codes/60-8-6-b.json": _names("60-8-6-c"),
+            "notes/60-8-4.md": "# [[60,8,4]]\n\nCompared against 60-8-6.\n",
+            "fieldnotes/x.md": "See 60-8-6.\n",
+            "certs/60-8-4.json": '{"parent": "60-8-6"}',
+        },
+        RENAME,
+    )
+    assert S.main(["--root", root, "--base", base]) == 0
+
+
+def test_the_helpers_check_prose_calls_still_do_not_see_a_rename(tmp_path):
+    """check_prose.py refuses a note that cites a slug these report, and a revision's notes do."""
+    root, base = _repo(tmp_path, {"codes/60-8-6.json": _entry(6), "notes/y.md": "See 60-8-6.\n"}, RENAME)
+    assert S.deleted_code_slugs(base, root) == []
+    assert S.deleted_files(base, root) == []
+
+
+def test_an_entry_moved_out_of_codes_is_a_rename_too(tmp_path, capsys):
+    root, base = _repo(
+        tmp_path,
+        {"codes/60-8-6.json": _entry(6), "codes/60-8-4-stab.json": _names("60-8-6")},
+        {"codes/60-8-6.json": None, "research/old.json": _entry(6)},
+    )
+    assert S.main(["--root", root, "--base", base]) == 1
+    assert "60-8-6 (now not a board entry)" in capsys.readouterr().out
+
+
+def test_renames_fail_closed_without_a_diff(tmp_path):
+    root, _ = _repo(tmp_path, {"codes/60-8-6.json": _entry(6)}, RENAME)
+    assert S.renamed_code_slugs("no-such-ref", root) is None

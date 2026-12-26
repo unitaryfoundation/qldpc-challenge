@@ -23,6 +23,14 @@ exported columns (issue #3810); the directory was admitted as a whole, so
 nothing refused them. A removal under repro/ is never refused, so an entry can
 leave with its evidence.
 
+A rename of an entry is refused while another entry under codes/ still names
+the old slug in a cross-reference field (`provenance.clifford_relabel_of`,
+`benchmark.surface_baseline.slug`, `architecture.gadgets[].partner`). The
+verifier reads those through codes/<slug>.json, so a distance revision that
+moved the parent alone turned every later full-board run red (#18254 and
+#18325, corrected by #18329 and #18330). Only those fields block a rename:
+notes may go on citing an old slug.
+
 Usage:
   python verify/check_submission_scope.py [--root PATH] [--base origin/main]
   python verify/check_submission_scope.py --classify [--root PATH] [--base origin/main]
@@ -151,6 +159,31 @@ def deleted_code_slugs(base, root):
         if m:
             out.append(m.group(1))
     return out
+
+
+def renamed_code_slugs(base, root):
+    """Return {old slug: new slug} for the board entries the PR renames, or None on git error.
+
+    `deleted_files` cannot see these: git reports a distance revision as one
+    R, not as a D plus an A. The two are kept apart because a deletion is
+    also refused over notes and certificates, and a rename is not. The new
+    slug is None when the entry moved to something that is not a board entry.
+    """
+    try:
+        out = subprocess.check_output(
+            ["git", "diff", "--name-status", "--diff-filter=R", f"{base}...HEAD"], cwd=root, text=True
+        )
+    except Exception as e:
+        print(f"could not diff vs {base}: {e}; failing closed")
+        return None
+    renamed = {}
+    for line in out.splitlines():
+        parts = line.split("\t")
+        old = _CODE_JSON_PATH.match(parts[1]) if len(parts) == 3 else None
+        if old:
+            new = _CODE_JSON_PATH.match(parts[2])
+            renamed[old.group(1)] = new.group(1) if new else None
+    return renamed
 
 
 def _git_grep_files(root, slug, pathspecs):
@@ -410,6 +443,23 @@ def main(argv):
         print("\nAdded .dem files:")
         for f in dems:
             print(f"  {f}")
+        return 1
+    renamed = renamed_code_slugs(base, root)
+    if renamed is None:
+        return 1
+    stale = code_deletion_references(sorted(renamed), root, scopes=("codes",))
+    if stale:
+        print("PR renames a board entry that another entry still names by its old slug.")
+        print("Point the field at the new slug in this same PR. For")
+        print("provenance.clifford_relabel_of you need not be an author of the entry that")
+        print("names it, as long as that one field is all you change there; for")
+        print("benchmark.surface_baseline.slug or an architecture gadget's partner, the edit")
+        print("is its listed authors' to make (verify/check_authorship.py).")
+        print("\nCross-references to a renamed entry:")
+        for slug, refs in stale:
+            print(f"  {slug} (now {renamed[slug] or 'not a board entry'}):")
+            for r in refs:
+                print(f"    {r}")
         return 1
     if not codes:
         print("submission scope ok")
