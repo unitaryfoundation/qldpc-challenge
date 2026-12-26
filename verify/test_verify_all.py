@@ -746,10 +746,10 @@ _SAMPLE_ENV = {"LER_SAMPLE": "3", "PR_NUMBER": "5578", "RUN_ID": "43263400509"}
 _COMPAT_ENV = {"SHARD": "1", "SHARDS": "4", "LER_STACK_CHANGED": "false", "LER_SAMPLE": "3", "PR_NUMBER": "5578"}
 
 
-def _workflow_steps():
-    """Return {step name: its lines} for verify.yml, read by indentation (no yaml dependency)."""
+def _workflow_steps(path=None):
+    """Return {step name: its lines} for verify.yml, or ``path``, read by indentation (no yaml dependency)."""
     steps, name = {}, None
-    with open(_WORKFLOW, encoding="utf-8") as f:
+    with open(path or _WORKFLOW, encoding="utf-8") as f:
         for line in f.read().splitlines():
             if line.startswith("      - name: "):
                 name = line[len("      - name: ") :]
@@ -1346,8 +1346,15 @@ def test_the_carried_board_memo_is_restored_and_saved_only_on_main():
     assert _uses_cache(steps[_MEMO_RESTORE], "restore")
     assert [ln.strip() for ln in steps[_MEMO_RESTORE] if ln.strip().startswith("path:")] == ["path: board-memo"]
     cond = next(ln for ln in steps[_MEMO_SAVE] if ln.startswith("        if: "))[len("        if: ") :]
-    for clause in ("always()", "github.event_name != 'pull_request'", "github.ref == 'refs/heads/main'"):
+    # not on a push: site.yml saves the memo as main moves (issue #16877)
+    for clause in (
+        "always()",
+        "github.event_name != 'pull_request'",
+        "github.event_name != 'push'",
+        "github.ref == 'refs/heads/main'",
+    ):
         assert clause in cond.split(" && "), (clause, cond)
+    assert "hashFiles" not in cond
     assert _uses_cache(steps[_MEMO_SAVE], "save")
     assert not _uses_combined_cache(steps[_MEMO_RESTORE] + steps[_MEMO_SAVE])
     # Both main sweeps read the restored directory, and nothing in between
@@ -1404,8 +1411,51 @@ def test_the_site_build_reads_and_saves_the_carried_memo():
     assert paths == ["path: board-memo", "path: board-memo"], paths
     keys = [ln.strip() for ln in lines if ln.strip().startswith("key:")]
     assert all(k.startswith("key: board-memo-") for k in keys) and len(keys) == 2, keys
-    save_if = next(ln for ln in lines if ln.startswith("        if: always()"))
-    assert "github.ref == 'refs/heads/main'" in save_if and "hashFiles('board-memo/**')" in save_if
+
+
+_SITE_MEMO_COUNT = "decide whether to save the board memo"
+_SITE_MEMO_SAVE = "save the board memo (main)"
+
+
+def test_a_failed_memo_save_cannot_block_the_deploy():
+    """The deploy job needs the build job, so what follows the Pages upload may not fail it.
+
+    On Dec 22 hashFiles() timed out in the save step's `if:` and a finished
+    build was not published (issue #16877). continue-on-error is not relied
+    on for an expression, so the condition reads a step output instead.
+    """
+    steps = _workflow_steps(_SITE_WORKFLOW)
+    names = list(steps)
+    upload = names.index("upload the built site as the Pages artifact")
+    count, save = names.index(_SITE_MEMO_COUNT), names.index(_SITE_MEMO_SAVE)
+    assert upload < count == save - 1
+    for name in (_SITE_MEMO_COUNT, _SITE_MEMO_SAVE):
+        assert "        continue-on-error: true" in steps[name], name
+        assert any(ln.startswith("        timeout-minutes: ") for ln in steps[name]), name
+    cond = next(ln for ln in steps[_SITE_MEMO_SAVE] if ln.startswith("        if: "))[len("        if: ") :]
+    assert cond == "always() && github.ref == 'refs/heads/main' && steps.memo.outputs.save == 'true'"
+    assert "        id: memo" in steps[_SITE_MEMO_COUNT]
+    with open(_SITE_WORKFLOW, encoding="utf-8") as f:
+        assert not any("hashFiles(" in ln for ln in _code(f.read().splitlines()))
+
+
+@pytest.mark.parametrize("new, saved", [(0, False), (499, False), (500, True)])
+def test_the_site_build_saves_the_memo_once_enough_reports_are_new(tmp_path, new, saved):
+    """Run the step's own script over a memo with old reports and ``new`` new ones."""
+    script = _script(_workflow_steps(_SITE_WORKFLOW)[_SITE_MEMO_COUNT])
+    memo = tmp_path / "board-memo" / "ab"
+    memo.mkdir(parents=True)
+    for i in range(600 + new):
+        path = memo / f"{i}.json"
+        path.write_text("{}")
+        os.utime(path, (1000, 1000) if i < 600 else (3000, 3000))
+    (tmp_path / "memo-start").write_text("")
+    os.utime(tmp_path / "memo-start", (2000, 2000))
+    out = tmp_path / "output"
+    out.write_text("")
+    env = {**os.environ, "RUNNER_TEMP": str(tmp_path), "GITHUB_OUTPUT": str(out)}
+    subprocess.run(["bash", "-e", "-c", script], cwd=tmp_path, env=env, check=True)
+    assert out.read_text() == ("save=true\n" if saved else "")
 
 
 def test_the_code_submission_sweep_verifies_what_changed(tmp_path):
