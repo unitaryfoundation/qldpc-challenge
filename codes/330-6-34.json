@@ -358,18 +358,17 @@
    }
   },
   "Z": {
-   "value": 44,
+   "value": 34,
    "confidence": "upper_bound",
-   "witness": [9, 22, 24, 26, 27, 34, 43, 51, 52, 63, 68, 95, 112, 118, 144, 146, 154, 171, 172, 174, 175, 181, 184, 200, 206, 207, 209, 217, 236, 239, 258, 269, 282, 284, 288, 290, 295, 301, 307, 308, 312, 313, 320, 321],
+   "witness": [5, 11, 15, 20, 27, 56, 63, 86, 90, 91, 95, 98, 110, 115, 117, 131, 132, 138, 153, 159, 204, 206, 233, 241, 246, 255, 264, 284, 289, 291, 298, 310, 312, 319],
    "witness_provenance": {
     "found_by": [
      "@MathysRennela"
     ],
-    "date": "2026-12-18",
-    "found_at_samples": 20000,
-    "survived_samples": 2000000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-25",
+    "found_at_samples": 51205,
+    "tool": "sisyphus-qec 0.2.1 (verify/sisyphus_propose.py), one side",
+    "seeds": [15910140]
    }
   }
  },
@@ -381,7 +380,8 @@
   "origin": "submission",
   "date": "2026-12-18",
   "model": "DeepSeek V4.1 Flash 1214",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2026-12-25 (witness by @MathysRennela): Z side 44 -> 34, one-sided Sisyphus low-weight codeword search (verify/sisyphus_propose.py, sisyphus-qec 0.2.1), 51,205 steps, seed 15910140; issue #15667."
  },
  "family": "generalized-bicycle"
 }
