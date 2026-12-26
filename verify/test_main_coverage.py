@@ -5,6 +5,7 @@ with a stand-in for `gh`. What GitHub does with the concurrency group and the
 job results is not tested here, only what the workflow asks of it.
 """
 
+import json
 import os
 import re
 import shutil
@@ -80,13 +81,36 @@ def repo(tmp_path):
     return path, git, commit
 
 
-def _covered(tmp_path, repo_path, answers, code=0):
-    """Run ci_main_covered.sh with a `gh` that prints `answers`; return (exit code, stdout, gh calls)."""
+def _run(sha, **change):
+    """Return a run as the API lists it: a successful push to main, unless `change` says otherwise."""
+    run = {
+        "event": "push",
+        "conclusion": "success",
+        "head_branch": "main",
+        "head_repository": {"full_name": "o/r"},
+        "head_sha": sha,
+        "created_at": "2026-12-26T09:00:00Z",
+    }
+    return {**run, **change}
+
+
+def _covered(tmp_path, repo_path, runs, fails="none"):
+    """Run ci_main_covered.sh with a `gh` that lists `runs`; return (exit code, stdout, gh calls).
+
+    The stand-in ignores the filters in the URL and applies --jq, so what a
+    test sees left out is what the script itself leaves out. A call whose URL
+    holds `fails` prints its answer and exits 1.
+    """
+    if shutil.which("jq") is None:
+        pytest.skip("jq is not installed")
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
-    (tmp_path / "answers").write_text("".join(f"{a}\n" for a in answers))
+    (tmp_path / "answer").write_text(json.dumps({"workflow_runs": runs}))
     gh = bin_dir / "gh"
-    gh.write_text(f'#!/bin/sh\necho "$@" >> "{tmp_path}/calls"\ncat "{tmp_path}/answers"\nexit {code}\n')
+    gh.write_text(
+        f'#!/bin/sh\necho "$2" >> "{tmp_path}/calls"\njq -r "$4" "{tmp_path}/answer"\n'
+        f'case "$2" in *"{fails}"*) exit 1 ;; esac\n'
+    )
     gh.chmod(0o755)
     got = _bash(
         f'bash "{_HERE}/ci_main_covered.sh"',
@@ -106,32 +130,100 @@ def test_the_covered_commit_is_the_newest_successful_one_in_this_history(tmp_pat
     side = commit("c")
     git("checkout", "-q", "-")
     commit("d")
-    rc, sha, calls = _covered(tmp_path, path, [side, "0" * 40, new, old])
+    rc, sha, calls = _covered(tmp_path, path, [_run(s) for s in (side, "0" * 40, new)] + [_run(old, created_at="2026")])
     assert (rc, sha) == (0, new)
-    assert len(calls) == 1 and "event=push&branch=main&status=success" in calls[0]
+    events = ("push", "schedule", "workflow_dispatch")
+    assert [c.split("?", 1)[1] for c in calls] == [f"event={e}&branch=main&status=success&per_page=50" for e in events]
+
+
+@pytest.mark.parametrize("event", ["schedule", "workflow_dispatch"])
+@pytest.mark.parametrize("newer", ["full", "push"])
+def test_a_full_run_on_main_covers_its_commit_and_the_newest_run_wins(tmp_path, repo, event, newer):
+    path, _, commit = repo
+    shas = {"push": commit("a"), "full": commit("b")} if newer == "full" else {"full": commit("a"), "push": commit("b")}
+    times = {kind: f"2026-12-26T0{9 if kind == newer else 8}:00:00Z" for kind in shas}
+    runs = [_run(shas["push"], created_at=times["push"]), _run(shas["full"], event=event, created_at=times["full"])]
+    assert _covered(tmp_path, path, runs)[:2] == (0, shas[newer])
+
+
+@pytest.mark.parametrize("event", ["push", "schedule", "workflow_dispatch"])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"head_branch": "side"},
+        {"head_branch": None},
+        {"head_repository": {"full_name": "fork/r"}},
+        {"head_repository": None},
+        {"conclusion": "failure"},
+        {"conclusion": "cancelled"},
+        {"conclusion": "skipped"},
+        {"conclusion": None},
+        {"event": "pull_request"},
+        {"event": "pull_request", "head_repository": {"full_name": "fork/r"}},
+        {"event": "repository_dispatch"},
+    ],
+)
+def test_a_run_elsewhere_or_without_success_covers_nothing(tmp_path, repo, event, change):
+    """Every one of these commits is in main's history, so only the run's own fields can rule it out."""
+    path, _, commit = repo
+    good, other = commit("a"), commit("b")
+    newer = _run(other, **{"event": event, "created_at": "2026-12-26T10:00:00Z", **change})
+    assert _covered(tmp_path, path, [newer, _run(good)])[:2] == (0, good)
 
 
 @pytest.mark.parametrize("answers", [[], ["not-a-sha", "--all", "HEAD"], ["f" * 40]])
 def test_no_commit_to_trust_is_an_error(tmp_path, repo, answers):
     path, _, commit = repo
     commit("a")
-    assert _covered(tmp_path, path, answers)[:2] == (1, "")
+    assert _covered(tmp_path, path, [_run(a) for a in answers])[:2] == (1, "")
 
 
-def test_an_api_that_fails_is_retried_and_its_output_is_not_used(tmp_path, repo):
+@pytest.mark.parametrize(("event", "calls_per_try"), [("push", 1), ("schedule", 2), ("workflow_dispatch", 3)])
+def test_an_api_that_fails_is_retried_and_its_output_is_not_used(tmp_path, repo, event, calls_per_try):
     path, _, commit = repo
-    rc, sha, calls = _covered(tmp_path, path, [commit("a")], code=1)
-    assert (rc, sha, len(calls)) == (1, "", 3)
+    rc, sha, calls = _covered(tmp_path, path, [_run(commit("a"))], fails=f"event={event}&")
+    assert (rc, sha, len(calls)) == (1, "", 3 * calls_per_try)
 
 
-def _decide(tmp_path, repo_path, covered):
-    """Run detect's `decide` step as a push to main and return its outputs."""
+@pytest.mark.parametrize("event", ["schedule", "workflow_dispatch"])
+def test_a_run_that_counts_as_full_checks_everything(tmp_path, repo, event):
+    """ci_main_covered.sh trusts these runs; test_verify_all.py pins what `verify` passes on them."""
+    path, _, commit = repo
+    commit("seed")
+    commit("codes/a.json")
+    got = _decide(tmp_path, path, "", event)
+    assert (got["gated"], got["data_only"], got["ris_changed"]) == ("true", "false", "true")
+    # A dispatch has no input that could narrow it, and only a push looks for a covered commit.
+    assert re.search(r"^  workflow_dispatch: \{\}$", _WORKFLOW, re.M)
+    find = _job("detect").split("      - name: find the last commit", 1)[1].split("      - name:", 1)[0]
+    assert "        if: github.event_name == 'push'\n" in find
+    # The suite's own diff is for pull requests, so every shard runs every file it holds.
+    shard = _bash(
+        _run_block(_job("self-tests").split("        id: changes\n", 1)[1]).replace("${{ github.event_name }}", event),
+        path,
+        GITHUB_OUTPUT=str(tmp_path / "shard"),
+    )
+    assert shard.returncode == 0 and (tmp_path / "shard").read_text() == "data_only=false\n"
+    # The jobs this event leaves out are the two for other events.
+    here = "(github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && "
+    conditions = {
+        "verify": "(!cancelled() && needs.detect.outputs.gated != 'false')",
+        "self-tests": "(needs.detect.outputs.data_only != 'true' && needs.detect.outputs.gated != 'false')",
+        "ris-compile": "(needs.detect.outputs.ris_changed == 'true')",
+        "self-tests-summary": "(always())",
+    }
+    for name, condition in conditions.items():
+        assert re.search(r"^    if: (.+)$", _job(name), re.M).group(1) == here + condition
+
+
+def _decide(tmp_path, repo_path, covered, event="push"):
+    """Run detect's `decide` step, as a push to main unless told otherwise, and return its outputs."""
     out = tmp_path / "out"
     env = dict(re.findall(r"^  (DATA_SURFACE|CLOSURE): (.+)$", _WORKFLOW, re.M))
     got = _bash(
         _run_block(_job("detect").split("        id: decide\n", 1)[1]),
         repo_path,
-        EVENT="push",
+        EVENT=event,
         BASE="origin/",
         COVERED=covered,
         GITHUB_OUTPUT=str(out),

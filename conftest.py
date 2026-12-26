@@ -56,7 +56,9 @@ def session_board_memo(tmp_path_factory):
 # any other test that reads the committed data, on every run of the suite, so a
 # new test of that kind cannot be left out of main without a word. An audit
 # hook notes each file opened for reading and each directory listed. Reads by a
-# process the test starts, by git, or by native code are not seen.
+# process the test starts, by git, or by native code are not seen. Nor is data
+# a test gets from a process-level cache that an earlier test filled, such as
+# the board index in research/kit/prescreen.py: mark such a test by hand.
 _DATA_DIRS = ("codes", "circuits", "notes", "fieldnotes", "repro", "certs")
 _data_watch = {"on": False, "installed": False, "reads": [], "modules": {}}
 _ENTRY_PATH = re.compile(
