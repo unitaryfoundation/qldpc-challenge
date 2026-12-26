@@ -44,6 +44,26 @@ Owners are roles. The impact lead is whoever runs the quarterly update.
 Metrics 1 to 4 are adoption, 5 to 7 community, 8 to 10 technical output, 11 and 12
 awareness. Volunteer hours and monetary equivalents are left out on purpose.
 
+## Reports from teams
+
+A team can report its use with the
+[use report form](https://github.com/unitaryfoundation/qldpc-challenge/issues/new?template=use-report.yml).
+It opens a public issue whose title starts with "Use report:". At each quarterly update the
+impact lead reads the new ones and decides, for each:
+
+1. **Does it count?** The team is an adopter as defined above, at least one kind of use
+   is selected, and the use falls in the last 12 months. A team that is already counted
+   is not counted again.
+2. **At which level?** *Confirmed* if a second person opened the public link and it shows
+   the use. *Self-reported* if there is no link, or the link does not open or does not show
+   the use. A report is never *inferred*. A self-reported team moves to confirmed, and is
+   no longer self-reported, once such a link exists.
+3. **Is it a repeat adopter?** One report is one piece of evidence, for one quarter. "We
+   still use it" does not add a second one: that takes a new report, or new public
+   evidence, from another calendar quarter.
+4. **May we name the team?** Only if the last answer is yes. Otherwise count it, and put
+   neither its name nor a link to its issue in a committed file.
+
 ## Quarterly update
 
 The latest baseline is [`baseline-2026-12-25.md`](baseline-2026-12-25.md). To make the next one:

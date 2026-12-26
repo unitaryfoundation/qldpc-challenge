@@ -253,6 +253,10 @@ The board changes with every merged PR, so always pin what you read:
 Do not cite the challenge as a paper, a preprint, or a company product, and do
 not attach a DOI or version number that this repository has not published.
 
+**Do you use the challenge in your research, software or teaching?** Please tell us with
+the [use report form](https://github.com/unitaryfoundation/qldpc-challenge/issues/new?template=use-report.yml);
+it opens a public issue, and naming your team is voluntary.
+
 ## Funding
 
 This material is based upon work supported by the U.S. Department of
