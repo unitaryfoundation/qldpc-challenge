@@ -2766,7 +2766,7 @@
   "date": "2026-12-25",
   "origin": "submission",
   "novelty": "known_parameters",
-  "clifford_relabel_of": "682-60-92",
+  "clifford_relabel_of": "682-60-86",
   "clifford_block_size": 2,
   "construction": "Derived from parent codes/682-60-92.json (CSS generalized-bicycle code, n=682, k=60, d<=92, max_w=14). Starting from its stacked CSS stabilizer matrix (X rows over Z rows), apply the following ordered sequence of 9 disjoint two-qubit Clifford gates from Sp(4,2) selected to strictly maintain check weight <= 15 and avoid lowering the transformed parent witness orbit. Each gate acts on symplectic row slice p=[x1,x2,z1,z2] on qubits (q1,q2) by p -> p*U mod 2, where the rows of U are (X1',X2',Z1',Z2'): CX=(XX,IX,ZI,ZZ); CZ=(XZ,ZX,ZI,IZ); G17=(XY,YZ,XX,ZZ); G20=(YY,IY,XI,XZ); G23=(ZZ,YX,IX,ZI). Ordered gates (q1,q2,gate): (372,441,G17) (677,501,G17) (473,603,G17) (476,285,G17) (620,645,G17) (660,170,G17) (10,142,G17) (331,552,CZ) (474,605,G23).",
   "notes": "Disjoint two-qubit Clifford relabelling of codes/682-60-92.json (check weights 14..15, 181/682 mixed X+Z rows). Witness-backed upper bound d <= 92 (2n symplectic Pauli-weight ISD (39,240 bases, 469.8M candidates, 196,200 twist-and-descends, lightest found 102; zero witnesses below 92)). Distance revision 2026-12-25 (witness by @FarLab): P side 92 -> 90 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 560,370 search steps, seed 626825077)."
