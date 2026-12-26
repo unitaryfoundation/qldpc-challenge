@@ -1177,7 +1177,9 @@ jobs:
   # Every circuit.ler claim on the board, measured again: on the weekly run, on
   # a manual dispatch, and on a push for which `detect` found no covered commit.
   # These are the runs on which `verify` passes --ler-elsewhere, and the two
-  # conditions have to agree (verify/test_ler_sweep.py checks that they do).
+  # conditions have to agree (verify/test_ler_sweep.py checks that they do), but
+  # for a push whose `detect` failed. That run has failed already, so it does not
+  # hold the push queue for hours to measure every claim.
   # The claims used to be measured in `verify`, one after another, at about 200 s
   # each: 138 of them on 14 December 2026, 7.7 hours in a job capped at 130
   # minutes. Five weekly runs from 9 November on were cut off in that tier.
@@ -1189,10 +1191,11 @@ jobs:
   # minutes, which is room for 750 to 1,000 claims, and then fails and names what
   # it did not reach. When the summary warns that a shard is running out of
   # room, add one (the matrix list and SHARDS must agree).
-  # `!cancelled()` as in `verify`: a `detect` that failed names no covered commit.
+  # `!cancelled()` as in `verify`: the weekly run and a dispatch measure the
+  # claims even if `detect` failed.
   ler-sweep:
     needs: detect
-    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (!cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.detect.outputs.covered == '')))
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (!cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.detect.result == 'success' && needs.detect.outputs.covered == '')))
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -1228,7 +1231,7 @@ jobs:
   # replicated. It compares the shard reports with its own list of the claims.
   ler-summary:
     needs: [detect, ler-sweep]
-    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.detect.outputs.covered == '')))
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.detect.result == 'success' && needs.detect.outputs.covered == '')))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:

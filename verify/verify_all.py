@@ -65,7 +65,7 @@ claim leaves it undrawn 88 times in 100, and one that affects five leaves all
 five undrawn about half the time. Those are found by the weekly runs, up to a
 week later, where they used to be found before the merge. That is what this
 flag gives up, and it leans on the weekly runs finishing. The full re-measure
-of of every claim stays one manual dispatch of verify.yml away, for a change
+of every claim stays one manual dispatch of verify.yml away, for a change
 that warrants it (a stim bump). A diff that cannot be computed still
 re-measures everything: the sample never narrows a fallback.
 

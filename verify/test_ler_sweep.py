@@ -136,10 +136,15 @@ def test_an_entry_that_cannot_be_read_stops_the_sweep(board, tmp_path):
 
 
 def test_the_sweep_runs_whenever_verify_leaves_the_rates_out():
-    """`verify` passes --ler-elsewhere for these runs (test_verify_all.py); the job must exist for each."""
+    """`verify` passes --ler-elsewhere for these runs (test_verify_all.py); the job must exist for each.
+
+    The one exception is a push whose `detect` failed: self-tests-summary fails
+    that run, so its claims are left to the next one.
+    """
     when = (
         "(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'"
-        " || (github.event_name == 'push' && needs.detect.outputs.covered == '')))\n"
+        " || (github.event_name == 'push' && needs.detect.result == 'success'"
+        " && needs.detect.outputs.covered == '')))\n"
     )
     assert f"(!cancelled() && {when}" in _job("ler-sweep")
     assert f"(always() && {when}" in _job("ler-summary")
@@ -173,8 +178,11 @@ def test_only_the_report_can_write():
     assert "      issues: write" in _job("weekly-report")
 
 
-def _report(tmp_path, results, open_issue="", api_code=0):
-    """Run ci_weekly_report.sh with a stand-in for `gh`; return its calls and the issue body."""
+def _report(tmp_path, results, open_issue="", api_code=0, list_failures=0, code=0):
+    """Run ci_weekly_report.sh with a stand-in for `gh`; return its calls and the issue body.
+
+    The first `list_failures` calls of `gh issue list` exit 1; the script has to exit with `code`.
+    """
     if shutil.which("jq") is None:
         pytest.skip("jq is not installed")
     bin_dir = tmp_path / "bin"
@@ -183,24 +191,29 @@ def _report(tmp_path, results, open_issue="", api_code=0):
     gh.write_text(
         "#!/bin/bash\n"
         f'echo "$@" >> "{tmp_path}/calls"\n'
-        f'if [ "$1 $2" = "issue list" ]; then echo "{open_issue}"; fi\n'
+        'if [ "$1 $2" = "issue list" ]; then\n'
+        f'  [ "$(grep -c "^issue list" "{tmp_path}/calls")" -gt {list_failures} ] || exit 1\n'
+        f'  echo "{open_issue}"\n'
+        "fi\n"
         f'if [ "$1" = api ]; then echo "2026-11-02, https://example.org/run"; exit {api_code}; fi\n'
         'while [ $# -gt 0 ]; do if [ "$1" = --body-file ]; then cp "$2" '
         f'"{tmp_path}/body"; fi; shift; done\n'
     )
     gh.chmod(0o755)
-    subprocess.run(
+    got = subprocess.run(
         ["bash", os.path.join(_HERE, "ci_weekly_report.sh")],
-        check=True,
+        check=False,
         env={
             **os.environ,
             "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
             "REPO": "o/r",
             "RUN_URL": "https://example.org/this",
             "SHA": "abc",
+            "RETRY_SECONDS": "0",
             "NEEDS": json.dumps({k: {"result": v, "outputs": {}} for k, v in results.items()}),
         },
     )
+    assert got.returncode == code
     body = tmp_path / "body"
     return (tmp_path / "calls").read_text(), body.read_text() if body.exists() else ""
 
@@ -229,6 +242,16 @@ def test_a_clean_run_closes_the_issue_and_opens_none(tmp_path):
 def test_a_clean_run_with_no_issue_does_nothing(tmp_path):
     calls, _ = _report(tmp_path, _CLEAN)
     assert calls.count("\n") == 1 and "issue list" in calls
+
+
+def test_a_failed_issue_lookup_is_tried_again(tmp_path):
+    calls, _ = _report(tmp_path, {**_CLEAN, "verify": "failure"}, open_issue="7", list_failures=2)
+    assert calls.count("issue list") == 3 and "issue edit 7" in calls and "issue create" not in calls
+
+
+def test_three_failed_lookups_fail_the_job_and_open_no_second_issue(tmp_path):
+    calls, _ = _report(tmp_path, {**_CLEAN, "verify": "failure"}, open_issue="7", list_failures=3, code=1)
+    assert calls.count("issue list") == 3 and calls.count("\n") == 3
 
 
 def test_no_results_are_reported_as_a_failure_even_if_the_api_is_down(tmp_path):

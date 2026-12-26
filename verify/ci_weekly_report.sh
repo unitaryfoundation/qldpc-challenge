@@ -13,9 +13,19 @@
 set -euo pipefail
 
 export TITLE="The weekly full verify run on main did not succeed"
-number=$(gh issue list --repo "$REPO" --state open --limit 50 \
-  --search "\"weekly full verify run\" in:title" --json number,title \
-  --jq 'first(.[] | select(.title == env.TITLE)) | .number // empty')
+# Three tries, as in ci_main_covered.sh: one API error must not turn a clean run
+# red or leave a failing one unreported. After that it fails, since opening an
+# issue without the answer could open a second one.
+for try in 1 2 3; do
+  if number=$(gh issue list --repo "$REPO" --state open --limit 50 \
+    --search "\"weekly full verify run\" in:title" --json number,title \
+    --jq 'first(.[] | select(.title == env.TITLE)) | .number // empty'); then break; fi
+  if [ "$try" = 3 ]; then
+    echo "::error title=The weekly run was not reported::gh issue list failed three times"
+    exit 1
+  fi
+  sleep "${RETRY_SECONDS:-10}"
+done
 
 # Anything but success counts, `skipped` too: every job named in `needs` has
 # to run on the schedule. An empty context is a failure, not a clean run.
