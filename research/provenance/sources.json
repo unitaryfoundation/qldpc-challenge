@@ -1,5 +1,5 @@
 {
-  "comment": "Which index sources count as published literature, and which do not. Derived provenance is only as honest as this list: the isomorphism index also carries our own deep-search output, and a match against that says the code was found here, not that it was published. A source absent from this file is treated as not-literature, so adding an index source without classifying it can never silently promote a board entry to 'literature'. A source under parameters_only is published but carries no matrices, so a hit there means the parameters are known and equivalence is undecided, never that the code is new.",
+  "comment": "Which index sources count as published literature, and which do not. Derived provenance is only as honest as this list: the isomorphism index also carries our own deep-search output, and a match against that says the code was found here, not that it was published. A source absent from this file is treated as not-literature, so adding an index source without classifying it can never silently promote a board entry to 'literature'. A source under parameters_only is published but carries no matrices, so a hit there means the parameters are known and equivalence is undecided, never that the code is new. 'published' dates each source: the day where the source states it, otherwise the month of the arXiv identifier. A match says two codes are the same, not which came first, so compare that date with the entry's own.",
   "literature": {
     "lin_pryadko_2bga_abelian": "arXiv:2306.16400",
     "lin_pryadko_2bga_nonabelian": "arXiv:2306.16400",
@@ -8,7 +8,14 @@
     "bravyi2024_bb": "arXiv:2308.07915",
     "qecdb": "https://qecdb.org",
     "tripier2026_walking_cat": "arXiv:2604.19481",
-    "ye_delfosse2025_bb5": "arXiv:2503.22071"
+    "ye_delfosse2025_bb5": "arXiv:2503.22071",
+    "liang2025_twisted_tori": "arXiv:2503.03827",
+    "symons2025_bb_covers": "arXiv:2511.13560",
+    "lu2026_weight8_bb": "arXiv:2609.06572",
+    "bhardwaj2026_yarn": "arXiv:2607.28795",
+    "okada_kasai2026_pp": "https://github.com/kasaikenta/canonical-logical-bases-pp-codes",
+    "lee2026_bicycle_race": "arXiv:2610.13880",
+    "lee2026_bicycle_race_update": "https://github.com/gideonlsx/bicycle-race (codes added after arXiv:2610.13880)"
   },
   "not_literature": {
     "deep_search_2026-09": "this project's own deep search, indexed to catch internal duplicates",
@@ -17,5 +24,21 @@
   },
   "parameters_only": {
     "codetables": "https://codetables.de -- bounds only, no construction to compare"
+  },
+  "published": {
+    "lin_pryadko_2bga_abelian": "2023-06",
+    "lin_pryadko_2bga_nonabelian": "2023-06",
+    "wang_pryadko_gb": "2022-03",
+    "qcode_discovery_bb": "2026-06",
+    "bravyi2024_bb": "2023-08",
+    "tripier2026_walking_cat": "2026-04",
+    "ye_delfosse2025_bb5": "2025-03",
+    "liang2025_twisted_tori": "2025-03",
+    "symons2025_bb_covers": "2025-11",
+    "lu2026_weight8_bb": "2026-09",
+    "bhardwaj2026_yarn": "2026-07",
+    "okada_kasai2026_pp": "2026-10-06",
+    "lee2026_bicycle_race": "2026-10-09",
+    "lee2026_bicycle_race_update": "2026-11-02"
   }
 }
