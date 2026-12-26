@@ -1,6 +1,7 @@
 """The gate-discovery tool finds and verifies `permutation` and `match` claims an entry admits."""
 
 import importlib.util
+import itertools
 import json
 import os
 
@@ -108,3 +109,52 @@ def test_signed_s_search_never_reports_the_degenerate_uniform_split():
         assert claim is not None
         assert claim["support_a"] and claim["support_b"]
         assert mod._verify_claim(doc, claim)
+
+
+def test_match_screen_discards_only_layers_the_verifier_refuses():
+    # The screen decides what the verifier never sees, so on small codes every
+    # layer the search would try, with and without the screen, is compared.
+    mod = _script()
+    kept = discarded = 0
+    for slug in ("4-2-2", "6-4-2", "7-1-3", "12-8-2"):
+        doc = _entry(slug)
+        HX, HZ, n = mod._incidence(doc)
+        fails = mod._match_screen(HX, HZ, n)
+        for clifford in ("S", "SHS"):
+            for support in mod._s_support_candidates(HX, HZ, n)[:40]:
+                for pairs in mod._pair_candidates(HX, HZ, n):
+                    if not support and not pairs:
+                        continue
+                    claim = {"gate": "match", "clifford": clifford, "support": support, "pairs": pairs}
+                    if fails(clifford, support, pairs):
+                        discarded += 1
+                        assert not mod._verify_claim(doc, claim), (slug, claim)
+                    else:
+                        kept += 1
+    assert kept and discarded
+
+
+def test_match_screen_checks_the_phase_and_the_row_space():
+    mod = _script()
+    x = [frozenset(range(4))]
+    fails = mod._match_screen(x, [frozenset(range(4)), frozenset({4, 5})], 6)
+    assert not fails("S", [0, 1, 2, 3], [])  # phase i^4, and the image is the first Z check
+    assert not fails("S", [], [[0, 1], [2, 3]])  # two pairs inside, the same image
+    assert fails("S", [0, 1], [])  # phase i^2
+    assert fails("S", [], [[0, 1]])  # one pair inside: phase -1
+    assert fails("SHS", [0, 1, 2, 3, 4, 5], [])  # the weight-2 Z check gets phase i^2
+    other = mod._match_screen(x, [frozenset({4, 5})], 6)
+    assert other("S", [0, 1, 2, 3], [])  # phase i^4, but the image is no Z stabilizer
+
+
+def test_permutation_search_returns_every_automorphism_of_a_small_code():
+    # The pairwise pruning must drop no automorphism, and the search says "none"
+    # without sampling once it has looked everywhere.
+    mod = _script()
+    rigid = {"n": 6, "checks": {"X": [[0, 1], [1, 2], [2, 3], [3, 4], [1, 4, 5]], "Z": [[0, 1, 2]]}}
+    for doc, count in ((_entry("7-1-3"), 5), (_entry("6-4-2"), 719), (rigid, 0)):
+        HX, HZ, n = mod._incidence(doc)
+        brute = {p for p in itertools.permutations(range(n)) if mod._check_image_ok(HX, HZ, p)} - {tuple(range(n))}
+        found = mod.permutation_candidates(doc, max_seconds=60, max_candidates=10**6)
+        assert len(brute) == count
+        assert {tuple(p) for p in found} == brute
