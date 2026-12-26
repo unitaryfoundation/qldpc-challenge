@@ -1,0 +1,24 @@
+{
+ "name": "[[937,108,20]]",
+ "d": 20,
+ "d_exact": true,
+ "d_lower": 20,
+ "solver": "dist-m4ri 0.17.5 (static build, sha256 437a0a1a), method=2, cross-checked by QEDist 1.0.0 Rust CLI (dd6a78c8), with CSS-to-Pauli distance transfer",
+ "encoding": "Full parent CSS code in each sector (the entry's checks mapped back through its ancilla transvection T(u) = u + <u,v>v, v = X_p Z_q X_a) and an ancilla transvection bound on physical Pauli support",
+ "symmetry": false,
+ "logical_classes": 108,
+ "sides": {
+  "P": {
+   "value": 20,
+   "exact": true,
+   "proved_min": 20,
+   "status": "EXACT",
+   "note": "Both parent CSS sectors excluded every logical below weight 20: dist-m4ri 0.17.5 (static build, sha256 437a0a1a), method=2 connected-cluster search through weight 18 with no symmetry assumption (X 69.1 s, Z 51.4 s) and again orbit-reduced, and QEDist 1.0.0 Rust CLI (dd6a78c8) certify --exact --no-symmetry (exact distance 20, last excluded cutoff 19, coverage full, both sectors). The ancilla transvection bound (every nontrivial logical of the entry has Pauli weight at least min(d_X, d_Z) of the parent) transfers the lower bound. The submitted weight-20 logical attains it."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "0cd989c6f4766118c4896e3432f3df0490996a0153d342b202f00394d0e4c552",
+  "note": "Parent rebuilt from the entry's own checks; it has k = 108, check weight 6, and the posted witness maps to a weight-20 parent X logical. Lower-bound argument: the ancilla transvection bound, the same argument as in notes/955-108-20.md; the proof is also written out in the pull request that added this certificate. Run: Transformer Lab job cb70bc98, board commit f31bba24."
+ }
+}
