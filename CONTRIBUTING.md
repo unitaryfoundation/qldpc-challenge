@@ -908,7 +908,9 @@ submit`, `submit-batch` and `promote.py` refuse it as they refuse a dominated co
 clone that is behind still gets CI's answer. `./qldpc submit --open-pr` and `submit-batch
 --open-pr` ask the same board themselves, hook or no hook: before the search when the input
 declares a distance, and again before the pull request opens. Only the open pull requests are left to CI: an
-earlier one at the same point can still hold yours.
+earlier one at the same point can still hold yours. A maintainer who records a non-frontier entry
+pushes with `QLDPC_NON_FRONTIER=1`, which skips this one check in the hook; the pull request still
+needs the `non-frontier-record` label to pass CI.
 
 A board-advancing code whose only strict gain over an entry is d (same n, k and w)
 calls for caution, not rejection: both distances are upper bounds, so re-measure the

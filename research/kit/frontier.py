@@ -176,25 +176,25 @@ def dominators(candidate, board):
     return novelty(candidate, board)["dominated_by"]
 
 
-_SMALL = {}  # root -> the rows of smaller entries already read, for a batch
+_SMALL = {}  # root -> the smaller entries already read, for a batch
 
 
-def side_by_side(candidate, board, root=None):
+def side_by_side(candidate, board, root=None, d_circ=None):
     """Return the smaller entries that placed side by side match the candidate, as rows, or ().
 
     CI's own rule and code (``verify/check_frontier.py``; TRACKS.md, "Codes
     side by side"): only entries of the candidate's cell count, each at the
     distance a certificate proves. ``board`` is the rows the ties and the
     dominators are read from, so one board answers all three; only the proofs
-    come from the files under ``root``.
+    come from the files under ``root``. With ``d_circ``, only entries whose
+    circuits reach it count.
     """
     known = {b.get("slug"): b for b in board}
     if not known or any(candidate.get(key) is None for key in ("n", "k", "d", "w", "weight_class", "locality_class")):
         return ()
     root = root or _ROOT
-    rows = check_frontier.small_rows(root, set(), [candidate], cache=_SMALL.setdefault(root, {}))
-    rows = [{**r, **known[r["slug"]]} for r in rows if r["slug"] in known]
-    return tuple(check_frontier.side_by_side(candidate, rows) or ())
+    entries = _SMALL.setdefault(root, check_frontier.SmallEntries(root))
+    return tuple(entries.placement(candidate, d_circ=d_circ, known=known) or ())
 
 
 def blockers(dominated_by, board_advancing, ties=(), pieces=()):
@@ -272,7 +272,9 @@ def circuit_exemption(candidate, board, d_circ, codes_dir=None, pieces=()):
     ``d_circ`` is the candidate's effective circuit distance (None without
     circuits); passing its code distance asks whether an exemption is possible
     at all, since d_circ never exceeds d. ``pieces`` are the entries that hold
-    it side by side, if any; they have to ship circuits as a blocking entry does.
+    it side by side, if any; they have to ship circuits as a blocking entry does,
+    and no placement may reach ``d_circ``: side by side, entries have the least
+    of their circuit distances.
     """
     codes_dir = codes_dir or os.path.join(_ROOT, "codes")
     if d_circ is None:
@@ -280,6 +282,10 @@ def circuit_exemption(candidate, board, d_circ, codes_dir=None, pieces=()):
     for p in pieces:
         if _entry_d_circ(p, codes_dir) is None:
             return False, f"{describe(p)} ships no circuit tier; contribute circuits to that entry instead"
+    rivals = side_by_side(candidate, board, os.path.dirname(os.path.abspath(codes_dir)), d_circ) if pieces else ()
+    if rivals:
+        theirs = min(_entry_d_circ(p, codes_dir) for p in rivals)
+        return False, f"{check_frontier.describe_sum(rivals)}, have circuit distance {theirs} against its {d_circ}"
     n, k, d, w = (candidate[key] for key in ("n", "k", "d", "w"))
     better = [
         b

@@ -48,7 +48,9 @@ no better on any of the four numbers adds nothing to what the board offers.
 A smaller entry counts only at the distance a certificate proves, not at the
 one it claims, so an overestimated distance cannot refuse anyone. The rule
 applies to new entries alone, and the circuit-tier exception and the
-maintainers' `non-frontier-record` label apply to it as they do to dominance.
+maintainers' `non-frontier-record` label apply to it as they do to dominance. Side by
+side, codes also have the least of their circuit distances, so the exception needs a
+circuit distance that no such placement reaches.
 `verify/check_frontier.py` holds it.
 
 Code type, from `code_type`, is a third cell dimension: CSS codes and general

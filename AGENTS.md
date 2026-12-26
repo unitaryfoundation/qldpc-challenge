@@ -40,8 +40,8 @@ staged with its witness, because its point reopens if the entry holding it is re
 a lower distance. The one exception is a code whose circuits advance the circuit
 frontier over entries that ship circuits themselves
 (`research/kit/frontier.py`, `circuit_exemption`). `passed: true` certifies a valid
-code and `gates.novelty.board_advancing` an undominated one (the gate's label does not
-read ties), and the gate labels the second without refusing on it, so `./qldpc submit`
+code and `gates.novelty.board_advancing` an undominated one (the gate's label reads
+neither ties nor codes side by side), and the gate labels the second without refusing on it, so `./qldpc submit`
 and `research/kit/promote.py` make the refusal: a dominated or tied candidate is refused with the entries named, and there is no flag that
 files it anyway (issues #5700, #13536).
 

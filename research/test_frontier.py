@@ -232,14 +232,16 @@ def test_side_by_side_reads_the_callers_board_and_the_circuit_exception_asks_eve
     bare, circuits = dict(pieces[0], d_circ=None), dict(pieces[0], d_circ=1)
     assert not F.circuit_exemption(cand, [bare], 2, pieces=(bare, circuits))[0]
     assert F.circuit_exemption(cand, [circuits], 2, pieces=(circuits, circuits))[0]
+    assert not F.circuit_exemption(cand, [circuits], 1, pieces=(circuits, circuits))[0]  # as good side by side
 
 
 def test_ci_and_the_packaging_tools_name_the_same_pieces():
     board = does_it_advance.load_board()
-    names = {b["slug"] for b in board}
+    points = [(b["slug"], b["n"], b["d"]) for b in board]
+    entries = F.check_frontier.SmallEntries(F._ROOT)
     rng = random.Random(3)
     for b in rng.sample([b for b in board if 20 < b["n"] < 200 and b["d"] >= 2], 12):
         cand = dict(b, slug="cand")
-        rows = [r for r in F.check_frontier.small_rows(F._ROOT, set(), [cand]) if r["slug"] in names]
+        rows = [entries._row(s) for s, n, d in points if n < cand["n"] and d >= cand["d"]]  # all of them, unlike ours
         ours = [p["slug"] for p in F.side_by_side(cand, board)]
         assert ours == [p["slug"] for p in F.check_frontier.side_by_side(cand, rows) or ()]

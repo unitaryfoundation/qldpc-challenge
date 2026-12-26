@@ -83,6 +83,28 @@ def test_row_of_reads_the_board_as_the_gate_does():
     assert len(seen) > 1
 
 
+def test_skipping_a_layout_changes_no_verdict(tmp_path):
+    """board_rows measures a layout only where it can matter; judged against fully measured rows, nothing moves."""
+    (tmp_path / "codes").mkdir()
+    full = []
+    for slug in ("16-4-3", "25-1-5", "72-12-6", "88-8-9", "12-4-2"):
+        with open(os.path.join(ROOT, "codes", f"{slug}.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        (tmp_path / "codes" / f"{slug}.json").write_text(json.dumps(doc), encoding="utf-8")
+        full.append(F.row_of(doc, slug))
+    assert any(r["locality_class"] != "unrestricted" for r in full)
+    verdicts = set()
+    for base in full:
+        for lc in F._LOCAL_ORDER:
+            for d in (base["d"], base["d"] + 1):
+                cand = dict(base, slug="cand", d=d, locality_class=lc)
+                held = [h["slug"] for _, holders, _ in F.judge([cand], full) for h in holders]
+                near = F.board_rows(str(tmp_path), set(), [cand])
+                assert sorted(held) == sorted(h["slug"] for _, hs, _ in F.judge([cand], near) for h in hs)
+                verdicts.add(bool(held))
+    assert verdicts == {True, False}
+
+
 def test_entries_of_one_pr_are_compared_with_each_other():
     a, b, worse = row(72, 12, 6, 6, "a"), row(72, 12, 6, 6, "b"), row(74, 12, 6, 6, "c")
     held = {cand["slug"]: [h["slug"] for h in holders] for cand, holders, _ in F.judge([a, b, worse], [])}
@@ -141,6 +163,36 @@ def test_the_search_for_a_placement_is_exact():
         assert (pieces is not None) == (max(reach.values()) >= cand["k"])
         if pieces is not None:
             assert sum(p["n"] for p in pieces) <= cand["n"] and sum(p["k"] for p in pieces) == max(reach.values())
+
+
+def test_reading_only_what_a_placement_needs_changes_no_answer(monkeypatch, tmp_path):
+    """The search over names alone, then over the files it asks for, agrees with the search over every file."""
+    rng = random.Random(4)
+    (tmp_path / "codes").mkdir()
+    unread = 0
+    for _ in range(200):
+        true = {}
+        for i in range(rng.randint(1, 60)):
+            r = small(rng.randint(3, 20), rng.randint(1, 6), rng.randint(5, 8), rng.choice((4, 6, 8)))
+            proved = rng.randint(4, r["d"])
+            true[f"{r['slug']}-s{i}"] = {**r, "slug": f"{r['slug']}-s{i}", "proved": proved, "d_circ": proved - 1}
+        entries = F.SmallEntries(str(tmp_path), {f"codes/{slug}.json": "" for slug in true})
+        asked = []
+        monkeypatch.setattr(entries, "_row", lambda slug, true=true, asked=asked: asked.append(slug) or true[slug])
+        cand = row(rng.randint(20, 60), rng.randint(4, 24), 6, 6, "cand")
+        for distance, d_circ in (("proved", None), ("d", None), ("proved", 5)):
+            rows = [r for r in true.values() if d_circ is None or r["d_circ"] >= d_circ]
+            want = F.side_by_side(cand, rows, distance)
+            asked.clear()
+            assert entries.placement(cand, distance, d_circ=d_circ) == want
+            unread += len(true) - len(asked)
+            assert len(asked) == len(set(asked))
+    assert unread > 0
+
+
+def test_an_entry_without_logical_qubits_is_matched_by_nothing():
+    assert F.side_by_side(dict(CAND, k=0), []) is None  # an invalid document; verify_all reports it
+    assert F.side_by_side(dict(CAND, k=0), [small(37, 6, 6)]) is not None
 
 
 def test_the_parameters_of_a_placement_are_the_verifiers():
@@ -358,10 +410,85 @@ def test_a_side_by_side_match_needs_a_certificate_on_the_base(repo, tmp_path, ca
         assert "note: [[8,2,2]]" in out and "this holds nothing" in out
 
 
+def _piece_on_main(root, slug, piece, cert):
+    """Leave one entry and its certificate on main and start the PR's branch from there."""
+
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, check=True)
+
+    git("checkout", "-q", "main")
+    (root / "codes" / "4-1-2.json").unlink()
+    (root / "codes" / f"{slug}.json").write_text(json.dumps(piece))
+    (root / "certs").mkdir()
+    (root / "certs" / f"{slug}.json").write_text(json.dumps(cert))
+    git("add", "-A")
+    git("commit", "-q", "-m", "piece")
+    git("checkout", "-q", "pr")
+    git("merge", "-q", "main")
+
+
+def _with_sides(doc, d=2):
+    doc["distance"] = {"d": d, "X": {"value": d}, "Z": {"value": d}}
+    return doc
+
+
+@pytest.mark.parametrize(
+    "edit", ["none", "rewrite the proof", "delete the proof", "edit the piece", "remove the piece"]
+)
+def test_a_pr_cannot_switch_the_rule_off_by_touching_a_piece(repo, tmp_path, capsys, edit):
+    root = tmp_path / "r"
+    piece = _with_sides(_doc(A))
+    _piece_on_main(root, "4-1-2", piece, _certificate(piece, 2))
+    cert, entries = root / "certs" / "4-1-2.json", {"8-2-2": _doc(([[0, 1, 2, 3]], [[4, 5, 6, 7]]), n=8, k=2)}
+    if edit == "rewrite the proof":
+        cert.write_text(json.dumps(_certificate(piece, 2), indent=1))
+    elif edit == "delete the proof":
+        cert.unlink()
+    elif edit == "edit the piece":
+        entries["4-1-2"] = {**piece, "references": ["x"]}
+    elif edit == "remove the piece":
+        entries["4-1-2"] = None
+    assert repo(entries, "--enforce") == 1
+    assert "2 x 4-1-2.json" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("renamed", [False, True])
+def test_a_piece_the_pr_corrects_counts_at_its_new_distance_without_its_proof(repo, tmp_path, capsys, renamed):
+    piece = _with_sides(_doc(A), 3)
+    _piece_on_main(tmp_path / "r", "4-1-3", piece, _certificate(piece, 3))
+    cand = {"8-2-2": _doc(([[0, 1, 2, 3]], [[4, 5, 6, 7]]), n=8, k=2)}
+    assert repo(cand, "--enforce") == 1, "held before the correction"
+    capsys.readouterr()
+    lower = _with_sides(_doc(A), 2)
+    assert repo({"4-1-3": None, "4-1-2": lower} if renamed else {"4-1-3": lower}, "--enforce") == 0
+    out = capsys.readouterr().out
+    assert "side by side, which give [[8,2,2]]" in out and "this holds nothing" in out  # at 2, and only claimed
+
+
 def test_the_circuit_exception_covers_a_side_by_side_match():
     pieces = [small(36, 6, 6, d_circ=4)] * 2
     assert F.advances_circuit_frontier(dict(CAND, d_circ=5), pieces, pieces)
     assert not F.advances_circuit_frontier(dict(CAND, d_circ=5), [small(36, 6, 6)] * 2, [])
+
+
+@pytest.mark.parametrize("d_circs, held", [((6,), True), ((5,), True), ((4,), False), ((4, 6), True), ((None,), True)])
+def test_the_circuit_exception_is_lost_to_a_placement_that_reaches_its_d_circ(tmp_path, capsys, d_circs, held):
+    """Two [[36,6,6]] with d_circ 6 give a [[72,12,6]] with d_circ 6, whichever placement is found first."""
+    (tmp_path / "codes").mkdir()
+    entries = F.SmallEntries(str(tmp_path), {f"codes/36-6-6-{i}.json": "" for i in range(len(d_circs))})
+    entries.rows = {f"36-6-6-{i}": {**small(36, 6, 6, d_circ=c), "slug": f"36-6-6-{i}"} for i, c in enumerate(d_circs)}
+    messages, slugs = F.refusals([dict(CAND, d_circ=5)], list(entries.rows.values()), entries)
+    assert bool(messages) == held and slugs == {"cand"}
+    assert ("advances the circuit frontier" in capsys.readouterr().out) != held
+
+
+def test_a_later_board_of_the_same_commit_keeps_what_was_read(repo, tmp_path):
+    root = str(tmp_path / "r")
+    first = F.BaseBoard(root, "main")
+    first.small._row("4-1-2")
+    assert "4-1-2" in F.BaseBoard(root, "main", first).small.rows
+    repo({"4-1-3": _doc(B, d=3)})
+    assert F.BaseBoard(root, "pr", first).small.rows == {}  # another commit
 
 
 def _github(monkeypatch, prs, docs, labels=(), passed=True):

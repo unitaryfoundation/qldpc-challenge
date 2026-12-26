@@ -1109,6 +1109,9 @@ def _frontier_check(doc, report, args, res):
     return _refuse_frontier(problems, args, res)
 
 
+_LIVE = {}  # root -> the last live_board, whose reads the next one keeps if main has not moved
+
+
 def live_board(root=None):
     """Return main's board as it is now (``check_frontier.BaseBoard``), or None with a warning when it cannot be read.
 
@@ -1128,7 +1131,8 @@ def live_board(root=None):
             check_frontier.fetch_ref(root, f"https://github.com/{common.CANONICAL}.git", "main", base)
         else:
             return None  # not a clone of the challenge: there is no main to ask
-        return check_frontier.BaseBoard(root, base)
+        _LIVE[root] = check_frontier.BaseBoard(root, base, _LIVE.get(root))
+        return _LIVE[root]
     except (subprocess.SubprocessError, OSError, ValueError) as e:
         detail = str(getattr(e, "stderr", None) or e).strip()
         print(f"  warning: main's board could not be read ({detail}); CI will compare this code with it")

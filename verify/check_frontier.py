@@ -28,7 +28,10 @@ verifier refuses such a direct sum as an entry; this refuses a code that does
 no better. A distance counts only as far as a certificate on the base branch
 proves it (qldpc_verify.apply_certificate), never as claimed, so an inflated
 claim holds nobody. A match that needs unproved distances is printed as a note
-and holds nothing. Entries already on the board are not judged.
+and holds nothing. Entries already on the board are not judged. The entries and
+certificates a PR touches are read as the base has them, so an edit does not
+switch the rule off; one the PR corrects to a lower d counts at that d, with no
+proof.
 
 It is a verdict of its own, apart from `passed`, and reads the claimed d. The
 distance search can only lower d, and a code held at its claimed d is held at
@@ -47,7 +50,8 @@ Two exceptions, to both rules:
 
 * a code that advances the circuit tier's frontier (n, k, d_circ, w), when
   every entry holding it ships circuits as well. An entry without circuits
-  needs circuits, not a second code at its point;
+  needs circuits, not a second code at its point. Entries side by side have the
+  least of their d_circ, so no placement of them may reach the code's either;
 * a PR carrying the label `non-frontier-record`, which only an account with
   triage rights can set: a maintainer's decision to record the code. It is
   read live, so re-running the job after labeling is enough.
@@ -93,8 +97,8 @@ def axes(doc):
     return doc["n"], doc["k"], doc["distance"]["d"], doc.get("code_type", "CSS")
 
 
-def row_of(doc, slug):
-    """Return a document as a frontier row.
+def row_of(doc, slug, layout=True):
+    """Return a document as a frontier row; without `layout` its layout is not measured and reads as none.
 
     The weight and the two classes are qldpc_verify.comparison_report's,
     without the identity keys it also computes; test_check_frontier.py pins
@@ -104,7 +108,7 @@ def row_of(doc, slug):
     supports = Q.generator_supports(doc)
     w = max((len(s) for s in supports), default=0)
     locality = "unrestricted"
-    loc = doc.get("locality")
+    loc = doc.get("locality") if layout else None
     if loc is not None:
         coords = loc["coordinates"]
         dims = {len(c) for c in coords}
@@ -216,33 +220,65 @@ def _read(root, path, moved):
         return json.load(f)
 
 
-def small_rows(root, skip, cands, moved=None, cache=None):
-    """Return the rows of root/codes smaller than some candidate, each with `proved`, its proved distance.
+class SmallEntries:
+    """The board's entries as pieces of a side-by-side placement, each read once and only when a search needs it."""
 
-    `skip` holds the paths the PR touches. An entry whose certificate the PR
-    touches keeps its row and proves nothing: only the base's proofs count.
-    The slug gives n and the claimed d (pr-checks binds the two), so most of
-    the board is passed over without being read. `cache`, a dict the caller
-    keeps, holds the rows already read, for a run that judges many codes.
-    """
-    rows, moved, cache = [], moved or {}, {} if cache is None else cache
-    for name in _names(root, moved):
-        path = f"codes/{name}"
-        m = _SLUG.match(path)
-        if m is None or path in skip:
-            continue
-        n, _k, d = map(int, m.groups())
-        if not any(n < c["n"] and d >= c["d"] for c in cands):
-            continue
-        try:
-            if path not in cache:
-                doc = _read(root, path, moved)
-                cert = None if f"certs/{name}" in skip else _read(root, f"certs/{name}", moved)
-                cache[path] = {**row_of(doc, name[:-5]), "proved": proved_distance(doc, cert)}
-            rows.append(cache[path])
-        except Exception as e:  # verify_all and check_certs report the file's own defects
-            print(f"note: {path} is not comparable ({type(e).__name__}: {e})")
-    return rows
+    def __init__(self, root, moved=None, lowered=None):
+        """Read entries and certificates from `root`, `moved` holding the texts to read instead.
+
+        `lowered` maps the path of an entry to the smaller d the PR corrects it
+        to: the entry counts at that d, and its certificate, made for the old
+        one, proves nothing.
+        """
+        self.root, self.moved, self.lowered, self.rows = root, moved or {}, lowered or {}, {}
+
+    def _row(self, slug):
+        """Return the entry's row with `proved`, its proved distance, or None when it cannot be read."""
+        if slug not in self.rows:
+            path = f"codes/{slug}.json"
+            try:
+                doc = _read(self.root, path, self.moved)
+                row = {**row_of(doc, slug), "proved": 1}
+                if self.lowered.get(path, row["d"]) < row["d"]:
+                    row["d"] = self.lowered[path]
+                else:
+                    row["proved"] = proved_distance(doc, _read(self.root, f"certs/{slug}.json", self.moved))
+                self.rows[slug] = row
+            except Exception as e:  # verify_all and check_certs report the file's own defects
+                print(f"note: {path} is not comparable ({type(e).__name__}: {e})")
+                self.rows[slug] = None
+        return self.rows[slug]
+
+    def placement(self, cand, distance="proved", *, d_circ=None, known=None):
+        """Return `side_by_side` over the smaller entries of the board, or None.
+
+        With `d_circ`, only entries whose circuits reach it count. `known`,
+        {slug: row}, limits the entries to its own and overrides what the files
+        say of them.
+
+        The slug gives n, k and the claimed d (pr-checks binds them), so an
+        unread entry stands in as the best it could be. A placement of entries
+        that were all read is then the best there is, and no placement at all
+        settles it too. Only what is still in play is read, the densest first,
+        in batches that double: reading the whole board took 20 s.
+        """
+        listed = []
+        for name in _names(self.root, self.moved):
+            m = _SLUG.match(f"codes/{name}")
+            if m and int(m[1]) < cand["n"] and int(m[3]) >= cand["d"] and (known is None or name[:-5] in known):
+                listed.append({**cand, "slug": name[:-5], "n": int(m[1]), "k": int(m[2]), "d": int(m[3])})
+        listed.sort(key=lambda r: (-r["k"] / r["n"], r["n"], r["slug"]))
+        rows, unread, batch = [], [{**r, "proved": r["d"], "w": 0} for r in listed], 16
+        while True:
+            pieces = side_by_side(cand, rows + unread, distance)
+            wanted = {p["slug"] for p in pieces or ()} & {r["slug"] for r in unread}
+            if not wanted:
+                return pieces
+            wanted |= {r["slug"] for r in unread[:batch]}
+            batch *= 2
+            read = [{**r, **(known or {}).get(r["slug"], {})} for r in map(self._row, sorted(wanted)) if r is not None]
+            rows += [r for r in read if d_circ is None or (r["d_circ"] or 0) >= d_circ]
+            unread = [r for r in unread if r["slug"] not in wanted]
 
 
 def side_by_side(cand, rows, distance="proved"):
@@ -250,21 +286,21 @@ def side_by_side(cand, rows, distance="proved"):
 
     An exact knapsack: the most logical qubits that fit in cand's n, from
     entries of its cell whose `distance` reaches its d, each usable any number
-    of times. Of the best fits it returns one on the fewest qubits.
+    of times. Of the best fits it returns one on the fewest qubits, and the
+    order of `rows` does not matter.
     """
     best = {}
-    for r in rows:
+    for r in sorted(rows, key=lambda r: (-r["n"], -r["k"], r["slug"])):
         in_cell = holds({**r, "n": cand["n"], "k": cand["k"], "d": cand["d"]}, cand)
         if in_cell and r["n"] < cand["n"] and r[distance] >= cand["d"]:
-            if r["n"] not in best or r["k"] > best[r["n"]]["k"]:
-                best[r["n"]] = r
+            best.setdefault(r["n"], r)
     top, last = [0] * (cand["n"] + 1), [None] * (cand["n"] + 1)
     for size in range(1, cand["n"] + 1):
         top[size] = top[size - 1]
         for n, r in best.items():
             if n <= size and top[size - n] + r["k"] > top[size]:
                 top[size], last[size] = top[size - n] + r["k"], r
-    if top[-1] < cand["k"]:
+    if top[-1] < max(cand["k"], 1):  # an invalid entry with k = 0 is not matched by nothing at all
         return None
     pieces, size = [], cand["n"]
     while top[size]:
@@ -317,15 +353,15 @@ def changes(root, base):
     return {path: status[0] for status, path in pairs if prs_api.is_entry(path)}
 
 
-def split_new_and_revised(new, old):
-    """Split the PR's documents into (candidates, revisions, replaced).
+def revisions_of(new, old):
+    """Return {path: old path} for the documents of `new` that revise an entry of `old`.
 
     `new` maps each added or modified path to its document, `old` each deleted
     or modified path to the base's. A new document is a revision when an old
     one has its stabilizer group: unchanged checks at the same path, or a
-    shared fingerprint. `replaced` are the old paths no revision accounts for.
+    shared fingerprint.
     """
-    revisions, used, idents = set(), set(), {}
+    revisions, idents = {}, {}
 
     def fingerprints(side, path, doc):
         if (side, path) not in idents:
@@ -335,26 +371,35 @@ def split_new_and_revised(new, old):
     for path, doc in sorted(new.items()):
         prior = old.get(path)
         if prior is not None and all(prior.get(key) == doc.get(key) for key in ("n", "k", "checks", "code_type")):
-            revisions.add(path)
-            used.add(path)
+            revisions[path] = path
     for path, doc in sorted(new.items()):
         if path in revisions:
             continue
         for old_path, prior in sorted(old.items()):
-            if old_path in used or (prior["n"], prior["k"]) != (doc["n"], doc["k"]):
+            if old_path in revisions.values() or (prior["n"], prior["k"]) != (doc["n"], doc["k"]):
                 continue
             if fingerprints("new", path, doc) & fingerprints("old", old_path, prior):
-                revisions.add(path)
-                used.add(old_path)
+                revisions[path] = old_path
                 break
-    return sorted(set(new) - revisions), sorted(revisions), sorted(set(old) - used)
+    return revisions
+
+
+def split_new_and_revised(new, old):
+    """Split the PR's documents into (candidates, revisions, replaced).
+
+    `replaced` are the old paths no revision accounts for; see revisions_of.
+    """
+    revisions = revisions_of(new, old)
+    return sorted(set(new) - set(revisions)), sorted(revisions), sorted(set(old) - set(revisions.values()))
 
 
 def board_rows(root, skip, cands, moved=None):
     """Return the rows of root/codes that could hold or out-circuit one of `cands`, leaving out `skip`.
 
     An entry worse than every candidate on n or k can do neither, and most of
-    the board is, so the weight and the layout are measured for the rest only.
+    the board is, so the weight is measured for the rest only. The layout, whose
+    cost grows with n squared, decides nothing for a candidate without one, so
+    it is measured only for an entry that could hold a candidate laid out.
     """
     rows, moved = [], moved or {}
     for name in _names(root, moved):
@@ -363,9 +408,11 @@ def board_rows(root, skip, cands, moved=None):
             continue
         try:
             doc = _read(root, f"codes/{name}", moved)
-            n, k, _d, code_type = axes(doc)
-            if any(n <= c["n"] and k >= c["k"] and code_type == c["code_type"] for c in cands):
-                rows.append(row_of(doc, name[:-5]))
+            n, k, d, code_type = axes(doc)
+            near = [c for c in cands if n <= c["n"] and k >= c["k"] and code_type == c["code_type"]]
+            if near:
+                laid_out = any(d >= c["d"] and c["locality_class"] != "unrestricted" for c in near)
+                rows.append(row_of(doc, name[:-5], layout=laid_out))
         except Exception as e:  # verify_all reports the entry's own defects
             print(f"note: codes/{name} is not comparable ({type(e).__name__}: {e})")
     return rows
@@ -389,8 +436,10 @@ def judge(cands, board):
 def refusals(cands, board, smaller):
     """Return (messages, slugs held) for the candidates `board` holds, singly or side by side.
 
-    `smaller` returns the `small_rows` of the candidates it is given; it is
-    asked only about those that no single entry holds.
+    `smaller`, a SmallEntries, is asked only about those that no single entry
+    holds. The circuit exception needs more there than an advance over every
+    single entry: the entries side by side have the least of their d_circ, and
+    a placement that reaches the candidate's gives as much on that tier too.
     """
     found, messages = judge(cands, board), []
     for cand, holders, advances in found:
@@ -405,11 +454,10 @@ def refusals(cands, board, smaller):
         messages.append(f"codes/{cand['slug']}.json does not advance its track cell: {why} {named}")
     held = {cand["slug"] for cand, _, _ in found}
     apart = [c for c in cands if c["slug"] not in held]
-    rows = smaller(apart) if apart else []
     for cand in apart:
-        pieces = side_by_side(cand, rows)
+        pieces = smaller.placement(cand)
         if pieces is None:
-            pieces = side_by_side(cand, rows, "d")
+            pieces = smaller.placement(cand, "d")
             if pieces is not None:
                 print(
                     f"note: {describe(cand)} is matched by {describe_sum(pieces, 'd')}, on claimed distances that "
@@ -418,8 +466,11 @@ def refusals(cands, board, smaller):
             continue
         held.add(cand["slug"])
         if advances_circuit_frontier(cand, pieces, board):
-            print(f"{describe(cand)}: matched by {describe_sum(pieces)}, but it advances the circuit frontier")
-            continue
+            rivals = smaller.placement(cand, d_circ=cand["d_circ"])
+            if rivals is None:
+                print(f"{describe(cand)}: matched by {describe_sum(pieces)}, but it advances the circuit frontier")
+                continue
+            pieces = rivals
         messages.append(
             f"codes/{cand['slug']}.json does no better than smaller entries of its track cell: "
             f"{describe_sum(pieces)}, with that distance proved"
@@ -430,8 +481,13 @@ def refusals(cands, board, smaller):
 class BaseBoard:
     """The board as it is on `base`, whatever the working tree holds, to judge a code before it is filed."""
 
-    def __init__(self, root, base):
-        self.root, self.moved, self.cache = root, local_changes(root, base), {}
+    def __init__(self, root, base, earlier=None):
+        """Read the board at `base`, keeping what an `earlier` BaseBoard of the same commit has read."""
+        self.root, self.moved = root, local_changes(root, base)
+        self.commit = _git(root, "rev-parse", f"{base}^{{commit}}").strip()
+        self.small = SmallEntries(root, self.moved)
+        if earlier is not None and earlier.commit == self.commit:
+            self.small.rows = earlier.small.rows
 
     def refusals(self, cand, doc=None):
         """Return why CI would refuse this row as a new entry.
@@ -445,7 +501,7 @@ class BaseBoard:
             ours = prs_api.identities(doc)[0]
             read = lambda b: _read(self.root, f"codes/{b['slug']}.json", self.moved)  # noqa: E731
             board = [b for b in board if not (holds(b, cand) and ours & prs_api.identities(read(b))[0])]
-        return refusals([cand], board, lambda c: small_rows(self.root, set(), c, self.moved, self.cache))[0]
+        return refusals([cand], board, self.small)[0]
 
 
 def verify_passed(root, repo, number):
@@ -535,7 +591,9 @@ def check(root, base, repo=None, pr_number=None):
                 print(f"note: {path} is not comparable ({type(e).__name__}: {e})")
         if status != "A":
             old[path] = json.loads(_git(root, "show", f"{fork}:{path}"))
-    added, revised, replaced = split_new_and_revised(new, old)
+    revisions = revisions_of(new, old)
+    added, revised = sorted(set(new) - set(revisions)), sorted(revisions)
+    replaced = sorted(set(old) - set(revisions.values()))
     for path in revised:
         print(f"{path}: an edit or a correction of an existing entry, not a new one")
     if not added:
@@ -548,10 +606,10 @@ def check(root, base, repo=None, pr_number=None):
     cands = rows(new, added)
     moved = moved_on_base(root, base)
     board = board_rows(root, set(touched), cands, moved) + rows(new, revised) + rows(old, replaced)
-    skip = set(touched) | set(
-        _git(root, "diff", "--name-only", "--no-renames", f"{base}...HEAD", "--", "certs").split()
-    )
-    messages, held = refusals(cands, board, lambda apart: small_rows(root, skip, apart, moved))
+    # the pieces and their proofs are the base's, so that editing a piece's files does not switch the rule off
+    d_of = {path: (new[path]["distance"]["d"], old[was]["distance"]["d"]) for path, was in revisions.items()}
+    lowered = {revisions[path]: d for path, (d, before) in d_of.items() if d < before}
+    messages, held = refusals(cands, board, SmallEntries(root, local_changes(root, base), lowered))
     if repo and pr_number:
         free = [c for c in cands if c["slug"] not in held]
         try:

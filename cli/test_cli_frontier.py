@@ -260,7 +260,7 @@ def test_the_board_is_the_canonical_repositorys_main(tmp_path, monkeypatch, caps
     calls = []
     monkeypatch.setattr(submit.check_frontier, "fetch_base", lambda root, base: calls.append(base))
     monkeypatch.setattr(submit.check_frontier, "fetch_ref", lambda root, url, branch, ref: calls.append((url, ref)))
-    monkeypatch.setattr(submit.check_frontier, "BaseBoard", lambda root, base: base)
+    monkeypatch.setattr(submit.check_frontier, "BaseBoard", lambda root, base, earlier: base)
     url = "https://github.com/{}.git".format
     real, fork = url("unitaryfoundation/qldpc-challenge"), url("someone/qldpc-challenge")
     for remotes, base, call in (
