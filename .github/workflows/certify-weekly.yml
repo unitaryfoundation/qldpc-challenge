@@ -93,6 +93,9 @@ jobs:
     # ladder budget past that, plus the builds and the replay. 360 is the
     # Actions ceiling.
     timeout-minutes: 360
+    outputs:
+      changed: ${{ steps.land.outputs.changed }}
+      message: ${{ steps.land.outputs.message }}
     env:
       PYTHONUNBUFFERED: "1"
       KISSAT_REF: 8af8e56f174b778aef3aa45af9f739b2a5f492c2
@@ -194,8 +197,10 @@ jobs:
           path: ${{ env.OUT_DIR }}
           retention-days: 30
           if-no-files-found: warn
-      - name: commit the attempt log (race-safe)
+      - name: hand over the attempt log, to be committed to main by the land job
+        id: land
         if: always() && steps.sweep.outcome != 'skipped'
+        # The commit is local: it keeps the log out of the pull request's branch below.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -204,15 +209,18 @@ jobs:
             echo "no attempt to record"; exit 0
           fi
           counts=$(cat "$OUT_DIR/counts.txt" 2>/dev/null || echo "run ended before its tally")
-          git commit -m "Weekly certification sweep: $counts [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git push origin HEAD:main; then
-              echo "pushed on attempt $attempt"; exit 0
-            fi
-            echo "push raced; rebasing and retrying ($attempt)"
-            git fetch origin main && git rebase origin/main || exit 1
-          done
-          echo "failed to push the attempt log after 5 attempts"; exit 1
+          git commit -q -m "attempt log, landed on main by the land job"
+          mkdir "$RUNNER_TEMP/for-main"
+          git diff --binary --no-renames HEAD^ HEAD > "$RUNNER_TEMP/for-main/change.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "message=Weekly certification sweep: ${counts%%$'\n'*}" >> "$GITHUB_OUTPUT"
+      - name: keep the change for the job that lands it
+        if: always() && steps.land.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: for-main
+          path: ${{ runner.temp }}/for-main/change.patch
+          if-no-files-found: error
       - name: stage the certificates on a branch and open the certs-only PR
         if: steps.sweep.outputs.staged != '0'
         env:
@@ -265,3 +273,14 @@ jobs:
             gh issue create --repo "$REPO" --title "$title" --body-file issue.md
           fi
           exit 1
+
+  land:
+    needs: sweep
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && always() && needs.sweep.outputs.changed == 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/land-on-main.yml
+    with:
+      path: research/certs/attempts.jsonl
+      message: ${{ needs.sweep.outputs.message }}

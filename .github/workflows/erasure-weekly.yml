@@ -1,7 +1,7 @@
 name: erasure-weekly
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   schedule:
@@ -17,9 +17,13 @@ jobs:
     if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    outputs:
+      changed: ${{ steps.land.outputs.changed }}
+      message: ${{ steps.land.outputs.message }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
           filter: blob:none
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -31,20 +35,32 @@ jobs:
           uv run --frozen --extra research python research/audits/erasure_board.py \
             --trials 1000 --workers 8 --max-n 200 --p 0.1 --sides both \
             --out research/audits/erasure.csv
-      - name: commit the audit (site rebuilds via site.yml on the next push)
+      - name: hand over the audit, to be committed by the land job (site rebuilds via site.yml on the next push)
+        id: land
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/audits/erasure.csv
           if git diff --cached --quiet; then
             echo "no audit changed"; exit 0
           fi
-          git commit -m "Weekly erasure audit [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git push origin HEAD:main; then
-              echo "pushed on attempt $attempt"; exit 0
-            fi
-            echo "push raced; rebasing and retrying ($attempt)"
-            git fetch origin main && git rebase origin/main || exit 1
-          done
-          echo "failed to push the audit after 5 attempts"; exit 1
+          mkdir "$RUNNER_TEMP/for-main"
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/for-main/change.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "message=Weekly erasure audit" >> "$GITHUB_OUTPUT"
+      - name: keep the change for the job that lands it
+        if: steps.land.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: for-main
+          path: ${{ runner.temp }}/for-main/change.patch
+          if-no-files-found: error
+
+  land:
+    needs: audit
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && !cancelled() && needs.audit.outputs.changed == 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/land-on-main.yml
+    with:
+      path: research/audits/erasure.csv
+      message: ${{ needs.audit.outputs.message }}
