@@ -1,0 +1,38 @@
+{
+ "d": 37,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[996,168,37]] non-pair-doubled tau-self-dual 5x12 pair-partition CPM CSS code, P = 83",
+ "sides": {
+  "X": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 37
+  },
+  "Z": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 37
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "3c49929ab87bb7aa53945a3e552bdc8505de68eff8165f8545272cc031154f74",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+ }
+}
