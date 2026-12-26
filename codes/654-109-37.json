@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "654-109-45",
+ "name": "654-109-37",
  "code_type": "stabilizer",
  "family": "pair-partition-cpm",
  "n": 654,
@@ -2190,22 +2190,22 @@
   ]
  },
  "distance": {
-  "d": 45,
+  "d": 37,
   "P": {
-   "value": 45,
+   "value": 37,
    "confidence": "upper_bound",
    "witness": {
-    "X": [37, 114, 165, 173, 178, 194, 205, 215, 238, 260, 270, 281, 292, 302, 393, 401, 430, 445, 463, 471, 498, 500, 503, 575, 580, 588, 634, 642, 644],
-    "Z": [43, 117, 125, 219, 246, 382, 390, 404, 439, 455, 500, 519, 521, 527, 537, 588, 609, 649]
+    "X": [89, 168, 175, 176, 213, 230, 265, 332, 335, 414, 433, 497, 519, 522, 524, 535, 601, 604, 610, 639, 646],
+    "Z": [16, 51, 59, 154, 213, 220, 261, 262, 291, 307, 340, 414, 484, 498, 500, 519, 522, 527, 588, 607]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@FarLab"
     ],
-    "date": "2026-12-24",
-    "found_at_samples": 6282420,
-    "tool": "sisyphus-qec",
-    "seeds": [202612241, 202612242, 202612243, 202612244, 202612245]
+    "date": "2026-12-25",
+    "found_at_samples": 411760,
+    "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
+    "seeds": [673529728]
    }
   }
  },
@@ -2219,6 +2219,6 @@
   "model": "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_S",
   "harness": "llama.cpp",
   "construction": "Weight-8 non-CSS reversed symplectic fold of a 5-type, 6-block pair-partition CPM at lift P = 109 (active_rows=[0, 1, 2, 3, 4], c4=0, pure_y_nullity=110). a = [[97, 2, 13, 49, '-', '-'], [55, 63, 107, '-', 16, 104], [6, '-', '-', 40, '-', 83], [16, 90, 73, 42, 48, 88], ['-', 16, '-', 5, 33, 1]], b = [[23, 97, 75, '-', 50, '-'], [25, '-', 50, '-', '-', 97], [63, 77, '-', 66, 35, 3], ['-', 40, '-', 87, '-', '-'], ['-', '-', 94, 66, 21, 0]].",
-  "notes": "Deeply hardened with 5 independent seeds x 60s of sisyphus-qec in 2n symplectic encoding (Pauli-weight rescored, per-seed ds=[47, 49, 52, 48, 45], d_min=45, total_shots=6282420, kd^2/n=337.50)."
+  "notes": "Deeply hardened with 5 independent seeds x 60s of sisyphus-qec in 2n symplectic encoding (Pauli-weight rescored, per-seed ds=[47, 49, 52, 48, 45], d_min=45, total_shots=6282420, kd^2/n=337.50). Distance revision 2026-12-25 (witness by @FarLab): P side 45 -> 37 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 411,760 search steps, seed 673529728)."
  }
 }
