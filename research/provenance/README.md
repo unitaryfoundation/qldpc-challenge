@@ -79,6 +79,61 @@ same stabilizer group can have non-isomorphic Tanner graphs, so a non-match is
 "not found in this index", not "not published". Any count that reads
 `no_match` as a novelty claim is overstating it.
 
+## Building the index
+
+The index is built on your machine from public sources and is never committed
+or uploaded (issue #10818):
+
+```
+# 1. download the pinned files (34 MB) and build the index (about 320 MB, two minutes)
+uv run python research/provenance/build_index.py
+
+# 2. compare the board with it (needs pynauty)
+uv run --extra research python research/provenance/iso_check.py
+```
+
+Both write to `research/out/literature-index/`, which git ignores; `--out` and
+`LITERATURE_INDEX` name another directory. The second command also writes
+`covered.json`, the list of entries it compared, for `--covered`, and prints
+the `derive_provenance.py` command that comes next.
+
+`index_sources.json` lists what is downloaded: for each repository the commit,
+the size and SHA-256 of every file, the paper, the licence it states, and how
+many codes each source yields. The build fails if a file or a count differs.
+It never executes, unpickles or extracts a download, and it leaves out a code
+whose checks do not commute or whose number of logical qubits is not the one
+its source states; `index_manifest.json` in the output lists those.
+
+| source | codes | paper |
+|---|---|---|
+| `lin_pryadko_2bga_abelian`, `lin_pryadko_2bga_nonabelian` | 72,637 | arXiv:2306.16400 |
+| `lee2026_bicycle_race` | 12,448 | arXiv:2610.13880 |
+| `lee2026_bicycle_race_update` | 7,487 | the same database, codes added on 2 November 2026 |
+| `qcode_discovery_bb` | 223 | arXiv:2606.02418, the catalogue tables only |
+| `liang2025_twisted_tori` | 75 | arXiv:2503.03827 |
+| `wang_pryadko_gb` | 72 | arXiv:2203.17216 |
+| `okada_kasai2026_pp` | 68 | Okada and Kasai, canonical logical bases |
+| `symons2025_bb_covers` | 30 | arXiv:2511.13560 |
+| `tripier2026_walking_cat` | 23 | arXiv:2604.19481 |
+| `bhardwaj2026_yarn` | 15 | arXiv:2607.28795 |
+| `bravyi2024_bb` | 8 | arXiv:2308.07915 |
+| `lu2026_weight8_bb` | 1 | arXiv:2609.06572 |
+
+The first index also held codes of qecdb.org and of arXiv:2503.22071, which
+have no public file to pin, so this index does not reproduce every match in
+`derived.json`.
+
+The archive of arXiv:2306.16400 states no licence: download it, do not
+redistribute it. That is one reason the built index must not be attached to a
+release or a CI artifact. The archive names group elements by their position
+in GAP's list, so `group_tables.jsonl.gz` holds the 939 groups it uses, written
+by `group_tables.g`; nobody needs GAP to build the index.
+
+To add a paper: add its files to `index_sources.json`, a reader for them to
+`READERS` in `build_index.py`, its reference and date to `sources.json`, and a
+test on one known code. Add published codes only, never output of a search of
+this project.
+
 ## Why the source list is separate
 
 `sources.json` says which index sources are published work. This matters
@@ -115,9 +170,8 @@ python research/derive_provenance.py --residual body.md
 
 `iso_check.py` and `iso_common.py` are vendored from this project'"'"'s `novelty`
 working repository so the method is reviewable here rather than taken on
-trust. Only the algorithm is committed: the literature index it reads is about
-1.3 GB of matrices, so it stays out of the repository and its location is
-given by `LITERATURE_INDEX`. The board side reads `codes/` directly, so the
+trust. The literature index they read stays out of the repository (see
+"Building the index"). The board side reads `codes/` directly, so the
 checker runs against any checkout.
 
 The table is keyed by slug and lives here rather than inside each
