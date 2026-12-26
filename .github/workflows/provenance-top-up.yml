@@ -12,7 +12,7 @@ name: provenance-top-up
 # (--from-matches) can clear. Nothing here gates a submission.
 
 permissions:
-  contents: write
+  contents: read
   issues: write
 
 on:
@@ -29,9 +29,15 @@ jobs:
     if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.land.outputs.changed }}
+      message: ${{ steps.land.outputs.message }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: top up the table and commit it (race-safe)
+        with:
+          persist-credentials: false
+      - name: top up the table and hand it over, to be committed by the land job
+        id: land
         # --check before and after goes to the step summary; the run fails
         # only if the table is BROKEN (an unknown bucket, literature with no
         # evidence, counts that disagree), which the top-up cannot cause and
@@ -48,21 +54,21 @@ jobs:
             cat before.txt topup.txt after.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/provenance/derived.json
           if git diff --cached --quiet; then
             echo "the table already covers the board"; exit 0
           fi
-          git commit -m "Weekly provenance top-up: $(sed -n 's/^topped up: \(.*\), [0-9]* entries$/\1/p' topup.txt) [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git push origin HEAD:main; then
-              echo "pushed on attempt $attempt"; exit 0
-            fi
-            echo "push raced; rebasing and retrying ($attempt)"
-            git fetch origin main && git rebase origin/main || exit 1
-          done
-          echo "failed to push the table after 5 attempts"; exit 1
+          mkdir "$RUNNER_TEMP/for-main"
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/for-main/change.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "message=Weekly provenance top-up: $(sed -n 's/^topped up: \(.*\), [0-9]* entries$/\1/p' topup.txt)" >> "$GITHUB_OUTPUT"
+      - name: keep the change for the job that lands it
+        if: steps.land.outputs.changed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: for-main
+          path: ${{ runner.temp }}/for-main/change.patch
+          if-no-files-found: error
       - name: keep the tracking issue of unchecked entries current
         # The issue is found by its exact title among open issues, so renaming
         # it starts a new one. Opened when the not_derived list is non-empty,
@@ -93,3 +99,14 @@ jobs:
           else
             echo "no unchecked entries and no open tracking issue"
           fi
+
+  land:
+    needs: top-up
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && !cancelled() && needs.top-up.outputs.changed == 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/land-on-main.yml
+    with:
+      path: research/provenance/derived.json
+      message: ${{ needs.top-up.outputs.message }}

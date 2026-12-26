@@ -1504,8 +1504,9 @@ def pr_text(m, staged=None):
         body += partial_shown + _omitted_note(len(partial_shown), len(partial))
     body += [
         "",
-        "The attempt log research/certs/attempts.jsonl on main records this run's attempts, including the "
-        "entries that did not close in budget.",
+        "This run's attempts, including the entries that did not close in budget, are added to the attempt log "
+        "research/certs/attempts.jsonl on main when the run ends, after this pull request opens. If that commit "
+        "fails, they are in the run's artifact.",
         "",
         "Opened by the certify-weekly workflow. A pull request opened with the Actions token gets no "
         "pull_request runs, so close and reopen it, or push an empty commit, to run verify.yml's "
