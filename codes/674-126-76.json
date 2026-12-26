@@ -1,36 +1,38 @@
 {
  "schema_version": "0.4",
- "name": "[[674,126,82]]",
+ "name": "[[674,126,76]]",
  "code_type": "CSS",
  "family": "generalized-bicycle",
  "n": 674,
  "k": 126,
  "distance": {
-  "d": 82,
+  "d": 76,
   "X": {
-   "value": 82,
+   "value": 76,
    "confidence": "upper_bound",
-   "witness": [7, 10, 24, 36, 57, 72, 75, 80, 98, 105, 149, 188, 216, 235, 253, 256, 258, 263, 291, 327, 337, 349, 355, 358, 360, 363, 373, 375, 379, 382, 395, 396, 398, 399, 400, 403, 405, 409, 412, 414, 420, 422, 423, 425, 427, 433, 441, 442, 446, 449, 453, 456, 464, 467, 468, 472, 476, 477, 481, 487, 489, 492, 495, 497, 499, 504, 505, 507, 513, 518, 520, 528, 551, 579, 582, 583, 591, 601, 604, 609, 641, 660],
+   "witness": [2, 3, 5, 15, 18, 19, 42, 43, 48, 51, 84, 88, 94, 96, 99, 106, 112, 118, 128, 137, 159, 162, 166, 168, 182, 214, 226, 228, 229, 232, 241, 254, 256, 266, 268, 270, 274, 297, 299, 315, 318, 330, 350, 358, 365, 366, 368, 381, 386, 392, 404, 413, 414, 433, 444, 451, 457, 463, 464, 468, 479, 504, 506, 515, 516, 563, 566, 580, 586, 594, 603, 624, 633, 643, 646, 661],
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@FarLab"
     ],
-    "date": "2026-12-25",
-    "found_at_samples": 4025980,
-    "tool": "sisyphus-qec 0.2.1"
+    "date": "2026-12-26",
+    "found_at_samples": 4222515,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [698433553]
    }
   },
   "Z": {
-   "value": 82,
+   "value": 80,
    "confidence": "upper_bound",
-   "witness": [0, 14, 33, 65, 70, 73, 83, 91, 92, 95, 123, 146, 154, 156, 161, 167, 169, 170, 175, 177, 179, 182, 185, 187, 193, 197, 198, 202, 206, 207, 210, 218, 221, 225, 228, 232, 233, 241, 247, 249, 251, 252, 254, 260, 262, 265, 269, 271, 274, 275, 276, 278, 279, 292, 295, 299, 301, 311, 314, 316, 319, 325, 347, 383, 411, 416, 418, 421, 439, 458, 486, 525, 569, 576, 594, 599, 602, 617, 638, 650, 664, 667],
+   "witness": [1, 2, 5, 6, 7, 8, 11, 14, 17, 19, 20, 22, 25, 26, 32, 33, 34, 37, 54, 55, 59, 65, 72, 75, 76, 81, 84, 92, 94, 95, 106, 107, 112, 115, 119, 124, 143, 147, 148, 150, 151, 156, 159, 161, 162, 163, 173, 177, 187, 191, 192, 194, 198, 207, 220, 224, 230, 232, 233, 237, 244, 248, 254, 285, 312, 315, 321, 391, 405, 415, 416, 424, 434, 527, 528, 555, 557, 624, 630, 649],
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@FarLab"
     ],
-    "date": "2026-12-25",
-    "found_at_samples": 4025980,
-    "tool": "sisyphus-qec 0.2.1"
+    "date": "2026-12-26",
+    "found_at_samples": 1469777363,
+    "tool": "verify/ris_gpu.py, sketch kernel (pair depth 0), NVIDIA L40",
+    "seeds": [1100917456]
    }
   }
  },
@@ -724,6 +726,6 @@
   "origin": "submission",
   "novelty": "unknown",
   "construction": "Cyclic generalized-bicycle CSS code over Z_337 (m=337, n=674, k=126, exact check weight w=26, Frobenius-related pair (wa=13, wb=13)): H_X = [circ(a) | circ(b)] and H_Z = [circ(b)^T | circ(a)^T] with a = [0, 3, 12, 26, 96, 102, 140, 187, 195, 212, 283, 298, 303] (a(x) = 1 + x^3 + x^12 + x^26 + x^96 + x^102 + x^140 + x^187 + x^195 + x^212 + x^283 + x^298 + x^303) and b = [0, 2, 75, 88, 100, 108, 160, 169, 213, 243, 261, 271, 311] (b(x) = 1 + x^2 + x^75 + x^88 + x^100 + x^108 + x^160 + x^169 + x^213 + x^243 + x^261 + x^271 + x^311).",
-  "notes": "Generalized-bicycle CSS code over Z_337 (exact check weight w=26, prime circulant length (no proper quotient folds)). Witness-backed upper bound d <= 82 (d_X <= 82, d_Z <= 82, sisyphus-qec 0.2.1; X/Z transpose automorphism (u|v) -> (Rv|Ru) preserves Pauli weight)."
+  "notes": "Generalized-bicycle CSS code over Z_337 (exact check weight w=26, prime circulant length (no proper quotient folds)). Witness-backed upper bound d <= 82 (d_X <= 82, d_Z <= 82, sisyphus-qec 0.2.1; X/Z transpose automorphism (u|v) -> (Rv|Ru) preserves Pauli weight). Distance revision 2026-12-26 (witnesses by @FarLab): X side 82 -> 76 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 4,222,515 search steps, seed 698433553); Z side 82 -> 80 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 0), 1,469,777,363 trials on this side on an NVIDIA L40, seed 1100917456)."
  }
 }
