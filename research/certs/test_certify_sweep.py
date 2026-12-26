@@ -1346,3 +1346,59 @@ def test_a_certifier_that_dies_after_printing_json_reports_the_line_that_says_wh
     )
     assert rec is None and not killed
     assert err == "RuntimeError: QEDist failed (exit 75): shard 2 incomplete"
+
+
+def _pr_manifest(n_exact, n_partial, *, level="proof_log"):
+    """Return a run manifest with rows as long as a d = 13 entry with a full ladder leaves."""
+
+    def row(i, outcome):
+        side = {"status": "UNSAT", "secs": 512.3, "proof": "verified", "proof_secs": 498.7, "lower_bound": 13}
+        side["rungs"] = [f"{w}:UNSAT" for w in range(1, 13)]
+        out = {"slug": f"{1000 + i}-120-13-b", "n": 1000 + i, "k": 120, "d": 13, "outcome": outcome, "level": level}
+        out.update(backend="sat", sides={"X": side, "Z": side})
+        return out | ({"d_lower": 12} if outcome == "partial" else {})
+
+    return {
+        "date": "2026-12-28",
+        "head": "0" * 40,
+        "run": "https://github.com/unitaryfoundation/qldpc-challenge/actions/runs/50796857492",
+        "tlim": 600,
+        "ladder": 300.0,
+        "tools": {"kissat": "4.0.4", "tropidist": "b" * 40},
+        "results": [row(i, "exact") for i in range(n_exact)] + [row(i, "partial") for i in range(n_partial)],
+    }
+
+
+@pytest.mark.parametrize(
+    "n_exact, n_partial, level",
+    [(2000, 0, "proof_log"), (0, 2000, "proof_log"), (1000, 1000, "proof_log"), (2000, 5, "solver")],
+)
+def test_a_long_runs_pr_body_stays_under_githubs_limit_and_says_what_it_left_out(n_exact, n_partial, level):
+    """The run of 2026-12-21 certified 412 entries and its PR was refused at 72,100 characters."""
+    S = _script()
+    title, body = S.pr_text(_pr_manifest(n_exact, n_partial, level=level))
+    assert len(title) < 256 and len(body) < 60_000, "GitHub refuses a body over 65,536 characters"
+    assert "issue #4148" in body and "Opened by the certify-weekly workflow." in body, "the text is whole"
+    lines = body.splitlines()
+    for total, header in ((n_exact, "| level | backend |"), (n_partial, "| proved | level |")):
+        if not total:
+            assert not any(header in x for x in lines)
+            continue
+        assert f"{total} " in title
+        start = next(i for i, x in enumerate(lines) if header in x) + 2
+        shown = next(i for i, x in enumerate(lines[start:]) if not x.startswith("| "))
+        if total == 5:
+            assert shown == 5, "a short table is not cut because the other one is long"
+        else:
+            assert 0 < shown < total and lines[start + shown] == "", "a blank line ends the table"
+            assert lines[start + shown + 1].startswith(f"{total - shown} of these {total} rows are left out")
+            assert "certs/ files" in lines[start + shown + 1]
+    assert ("more, left out for length)" in body) == (level == "solver")
+
+
+def test_a_run_that_fits_lists_every_entry_and_no_note():
+    S = _script()
+    _, body = S.pr_text(_pr_manifest(40, 20, level="solver"))
+    assert "left out" not in body
+    assert sum(x.startswith("| 1") for x in body.splitlines()) == 60
+    assert "1000-120-13-b, 1001-120-13-b" in body and "1039-120-13-b)." in body
