@@ -1,0 +1,120 @@
+name: land-on-main
+
+# Commits one file or directory to main for the workflows that keep derived
+# data there (issue #14051): arxiv-watch-weekly, certification-queue,
+# certify-weekly, erasure-weekly, layouts-weekly, ler-weekly,
+# provenance-top-up and site. The caller's own job does the work and uploads
+# a patch as the artifact `for-main`; this is the only place that pushes it.
+#
+# The push has to pass a rule that requires green checks on main, which a
+# direct push never has. A GitHub App on the ruleset's bypass list may, and
+# the job token cannot be put on that list. So when the repository variable
+# MAIN_PUSH_APP_CLIENT_ID names the App, the push uses a token of that App;
+# when it is unset, it uses the job token, as these pushes always did.
+#
+# No private key is stored. The App trusts GitHub's signed statement of which
+# workflow is asking (workload federation, a policy per caller in the App's
+# settings), which is what `id-token: write` is for. A pull request's run
+# cannot match those policies.
+#
+# This job runs nothing from the repository and nothing the caller fetched:
+# it has a runner of its own, reads the patch as data, refuses it unless it
+# stays inside the caller's path, and creates the token after that, as the
+# last thing before the push. The token lives in the push step's environment
+# only and is revoked when the job ends.
+#
+# Every commit made here ends in [skip ci]. A push with the App's token
+# starts workflows, which a push with the job token does not; the marker
+# keeps verify, hygiene and site from starting on it, and so keeps site from
+# starting itself.
+
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: "the one file or directory the patch may change"
+        type: string
+        required: true
+      message:
+        description: "the commit's subject; [skip ci] is added here"
+        type: string
+        required: true
+      warn_only:
+        description: "warn instead of failing when every push attempt was refused"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # the push, when no App is configured
+      id-token: write   # proves to the App which workflow is asking
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}   # the commit the caller's job made the patch on
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: /${{ inputs.path }}
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: for-main
+          path: ${{ runner.temp }}/for-main
+      - name: commit the patch if it stays inside its path
+        env:
+          ALLOWED: ${{ inputs.path }}
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          set -euo pipefail
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/for-main/change.patch"
+          outside=$(git diff --cached --no-renames --name-only -- . ":(exclude,literal)$ALLOWED")
+          if [ -n "$outside" ]; then
+            echo "::error::the patch changes files outside $ALLOWED"; echo "$outside"; exit 1
+          fi
+          # it would change how git stores the files of later commits, by a filter for example
+          attributes=$(git diff --cached --no-renames --name-only -- ':(glob)**/.gitattributes')
+          if [ -n "$attributes" ]; then
+            echo "::error::the patch changes a .gitattributes file"; echo "$attributes"; exit 1
+          fi
+          odd=$(git diff --cached --no-renames --raw | awk '$2 != "100644" && $2 != "000000"')
+          if [ -n "$odd" ]; then
+            echo "::error::the patch adds something other than a plain file"; echo "$odd"; exit 1
+          fi
+          git diff --cached --no-renames --name-only --diff-filter=d -z -- '*.json' |
+            xargs -0 -r python3 -I -c 'import json, sys; [json.load(open(p, encoding="utf-8")) for p in sys.argv[1:]]'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "${MESSAGE%%$'\n'*} [skip ci]"
+          git show --stat --format=%s HEAD
+      - name: create the App's token (only when the App is configured)
+        id: app
+        if: vars.MAIN_PUSH_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.MAIN_PUSH_APP_CLIENT_ID }}
+          permission-contents: write
+      - name: push to main (race-safe)
+        env:
+          TOKEN: ${{ steps.app.outputs.token || github.token }}
+          WARN_ONLY: ${{ inputs.warn_only }}
+        run: |
+          # git asks this helper for the token, so it is on no command line and in no file
+          helper='!f() { if [ "$1" = get ]; then echo username=x-access-token; echo "password=$TOKEN"; fi; }; f'
+          for attempt in 1 2 3 4 5; do
+            if git -c credential.helper= -c credential.helper="$helper" push origin HEAD:main; then
+              echo "pushed on attempt $attempt"; exit 0
+            fi
+            echo "push refused; rebasing and retrying ($attempt)"
+            git fetch origin main && git rebase origin/main || exit 1
+          done
+          if [ "$WARN_ONLY" = true ]; then
+            echo "::warning::could not push to main after 5 attempts"; exit 0
+          fi
+          echo "failed to push after 5 attempts"; exit 1
