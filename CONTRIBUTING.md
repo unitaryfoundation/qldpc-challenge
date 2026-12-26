@@ -425,6 +425,12 @@ still advances the board, and moves the entry with its note, certificate,
 circuits and manifest. It searches nothing and never runs git. CI's comment on
 a refuted pull request gives the same command with the witness filled in.
 
+An entry's `circuit.d_circ` may not exceed the distance of the opposite side.
+When the correction takes that distance below it, the command lowers `d_circ`
+too if you are a listed author. Otherwise it stops and tells you to lower
+`d_circ` in a pull request of its own first, because `check_authorship.py`
+does not accept both corrections from a non-author in one change.
+
 `research/audits/README.md`, "Filing a distance revision", has the step list
 and worked examples.
 

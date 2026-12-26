@@ -142,14 +142,14 @@ def _revise_command(path: str | None, wit_text: str | None) -> str | None:
     m = re.fullmatch(r"codes/([0-9]+-[0-9]+-[0-9]+(?:-[a-z0-9]+)?)\.json", str(path or ""))
     if not m or not wit_text or len(wit_text) > 20_000:
         return None
-    ints = r"\[\s*(?:\d{1,6}(?:\s*,\s*\d{1,6})*)?\s*\]"
+    ints = r"\[\s*(?:[0-9]{1,6}(?:\s*,\s*[0-9]{1,6})*)?\s*\]"  # not \d, which takes other scripts' digits
     text = wit_text.strip()
     pair = re.fullmatch(rf"\{{\s*['\"]X['\"]\s*:\s*({ints})\s*,\s*['\"]Z['\"]\s*:\s*({ints})\s*\}}", text)
     if pair:
-        x, z = (",".join(re.findall(r"\d+", part)) for part in pair.groups())
-        witness = f'\'{{"X":[{x}],"Z":[{z}]}}\''
+        x, z = (",".join(re.findall(r"[0-9]+", part)) for part in pair.groups())
+        witness = f'\'{{"X":[{x}],"Z":[{z}]}}\'' if x or z else None
     elif re.fullmatch(ints, text):
-        witness = ",".join(re.findall(r"\d+", text))
+        witness = ",".join(re.findall(r"[0-9]+", text))
     else:
         return None
     return f"./qldpc revise codes/{m.group(1)}.json --witness {witness} --handle YOUR_HANDLE" if witness else None
@@ -163,7 +163,9 @@ def _refutation_fix(path: str | None, found_d: int, wit_text: str | None) -> str
     return (
         f"On this branch, run `{command}`. It checks the witness, says whether the code still advances the board, "
         f"and refiles the entry at `d <= {found_d}`. The gate stops at the first lighter logical it meets, so the "
-        "distance may be lower still: run `./qldpc preflight --gate` before pushing."
+        "distance may be lower still: run `./qldpc preflight --gate` before pushing. If you are not a listed author "
+        "of the entry, add `--samples N`, the search samples spent: a correction of someone else's entry must record "
+        "them."
     )
 
 

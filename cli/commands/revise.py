@@ -3,9 +3,10 @@
 The filing half of a distance correction, from a witness in hand: the one CI
 printed when it refuted the claim, or one from any search. It checks the
 witness against the entry's own matrices, then moves the entry, its note, its
-partial certificate, its circuits and its reproduction manifest to the new
-slug. ``research/revision_harvest.py`` does the same from a search it runs
-itself, and the naming, the note fold and the serialization are its functions.
+certificate, its circuits and its reproduction manifest to the new slug, and
+lowers a circuit distance the new claim no longer allows.
+``research/revision_harvest.py`` files from a search it runs itself, and the naming, the
+note fold and the serialization are its functions.
 
 It searches nothing, so the new distance is an upper bound like the old one.
 It writes files and never runs git or gh.
@@ -82,11 +83,19 @@ def logical_sides(doc, witness):
     }
 
 
+def _proved(cert, side):
+    """Return the lower bound ``cert`` proves on ``side``, or None. The reading is qldpc_verify.apply_certificate's."""
+    block = (cert.get("sides") or {}).get(side) or {}
+    if block.get("exact") and block.get("value") is not None:
+        return block["value"]
+    # an exact certificate closes a side it marks not exact only up to d, the least distance over the sides
+    bounds = (block.get("proved_min"), cert.get("d") if cert.get("d_exact") else cert.get("d_lower"))
+    return max((b for b in bounds if b is not None), default=None)
+
+
 def certificate_conflict(cert, side, weight):
     """Name the proof in ``cert`` that a logical of this weight on this side would contradict, or None."""
-    block = (cert.get("sides") or {}).get(side) or {}
-    proved = block.get("value") if block.get("exact") or cert.get("d_exact") else block.get("proved_min")
-    proved = proved if proved is not None else cert.get("d_lower")
+    proved = _proved(cert, side)
     return f"it proves {side} >= {proved}" if proved is not None and weight < proved else None
 
 
@@ -109,6 +118,137 @@ def revised_document(doc, side, witness, weight, *, handle, date, tool, samples)
     sentence = f"Distance revision {date} (witness by {handle}): {side} side {old} -> {weight}"
     new["provenance"]["notes"] = f"{notes}{' ' if notes else ''}{sentence}{f', {tool}' if tool else ''}."
     return new
+
+
+def revised_certificate(cert, doc, new, side, old_slug, slug):
+    """Return ``cert`` restated for the revised entry, in the form verify/check_certs.py accepts.
+
+    What it proves does not change. A partial certificate whose bound the new
+    distance meets becomes an exact one, and check_certs.py then wants every
+    side's ``proved_min`` at that distance.
+    """
+    import revision_harvest as harvest
+
+    cert = copy.deepcopy(cert)
+    d = cert["d"] = new["distance"]["d"]
+    if cert.get("name"):
+        cert["name"] = harvest.rename_params(cert["name"], doc["n"], doc["k"], d)
+    verification = cert.get("verification") or {}
+    replay = verification.get("replay") or {}
+    if replay.get("emit"):  # the command names the entry
+        replay["emit"] = re.sub(rf"(?<![\w-]){re.escape(old_slug)}(?![\w-])", slug, replay["emit"])
+    blocks = cert.get("sides") or {}
+    if side in blocks:
+        blocks[side]["value"] = new["distance"][side]["value"]
+    if cert.get("d_exact") or cert.get("d_lower") != d:
+        for block in blocks.values():
+            if block.get("exact") and not cert.get("d_exact") and block.get("proved_min") != d:
+                block["exact"] = False  # in a partial certificate the flag is for a side closed at d itself
+        return cert
+    cert["d_exact"] = True
+    hashes = dict(part.split("=", 1) for part in verification.get("cnf_sha256", "").split(";") if "=" in part)
+    for name, block in blocks.items():
+        value, proved = new["distance"][name]["value"], block["proved_min"]
+        block.update(value=value, exact=proved >= value, proved_min=d, status="UNSAT")
+        if name in hashes and proved != d:  # the replay regenerates the formula at proved_min - 1
+            rungs = [r.get("cnf_sha256") for r in block.get("ladder") or [] if r["W"] == d - 1]
+            hashes[name] = rungs[0] if rungs else None
+    if hashes and all(hashes.values()):
+        verification["cnf_sha256"] = ";".join(f"{name}={h}" for name, h in sorted(hashes.items()))
+    elif hashes:  # no recorded proof at the rung the bound now rests on, so the level is the solver's verdict
+        for key in ("cnf_sha256", "checker", "replay", "artifact"):
+            verification.pop(key, None)
+        verification["level"] = "solver"
+    return cert
+
+
+def _readout_faults(doc, path, memory, support):
+    """Return the fault set that reads out ``support`` flipped in a committed CSS memory circuit, or None.
+
+    ``support`` is a logical of the side opposite to ``memory``. Flipping the
+    final measurement of each of its qubits fires no detector and flips an
+    observable, so it is a fault set of the logical's own weight.
+    """
+    import circuit_tools as ct
+    import circuit_verify as cv
+    import stim
+
+    if not os.path.isfile(path):
+        return None
+    try:
+        circuit = stim.Circuit(_read(path))
+        meas, detectors, observables = cv._resolve_records(ct.strip_noise(circuit).flattened())
+        dem = ct.derive_dem(circuit)
+    except (ValueError, IndexError):
+        return None
+    last = {q: i for i, (q, _name) in enumerate(meas) if q < doc["n"]}
+    index = {(tuple(sorted(ds)), tuple(sorted(ls))): j for j, (ds, ls) in enumerate(ct.dem_columns(dem))}
+    faults = []
+    for q in support:
+        rec = last.get(q)
+        fired = tuple(i for i, recs in enumerate(detectors) if recs.count(rec) % 2)
+        flipped = tuple(sorted(j for j, recs in observables.items() if recs.count(rec) % 2))
+        faults.append(index.get((fired, flipped)))
+    if None in faults or ct.witness_errors(dem, sorted(faults), len(support)):
+        return None
+    return sorted(faults)
+
+
+def fit_circuit_claims(root, doc, new, slug, handle):
+    """Lower in ``new`` each d_circ above the distance that caps it, or refuse with the way round.
+
+    verify/circuit_verify.py caps a memory's d_circ at the distance of the
+    logical it protects, the opposite side's. A listed author may lower it in
+    the same change; for anyone else verify/check_authorship.py takes a
+    distance correction and a circuit correction only one at a time.
+    """
+    claims = (new.get("circuit") or {}).get("d_circ") or {}
+    if not claims:
+        return []
+    import check_authorship
+    import circuit_verify as cv
+
+    over = {m: cv.basis_cap(new, m) for m in sorted(claims) if claims[m]["value"] > cv.basis_cap(new, m)}
+    if not over:
+        return []
+    stated = ", ".join(f"d_circ.{m} is {claims[m]['value']} and may be at most {cap}" for m, cap in over.items())
+    faults = {}
+    for memory, cap in over.items():
+        support = (new["distance"].get(cv.OPPOSITE[memory]) or {}).get("witness")
+        if isinstance(support, list) and len(support) == cap:
+            path = os.path.join(root, "circuits", slug, cv.SIDE_FILES[memory] + ".stim")
+            faults[memory] = _readout_faults(doc, path, memory, support)
+    ready = {m: f for m, f in faults.items() if f is not None}
+    authors = check_authorship.handles(doc)
+    if authors and handle.lstrip("@").lower() not in authors:
+        known = "".join(f" On the {m} memory this fault set shows {over[m]}: {f}." for m, f in ready.items())
+        raise SystemExit(
+            f"the entry's circuits claim more than the new distance allows: {stated}. Only a listed author may lower "
+            f"d_circ in the same change as the distance (verify/check_authorship.py). First open a pull request that "
+            f"lowers d_circ alone on codes/{slug}.json, with the witness of the lighter fault set, and names {handle} "
+            f"in provenance.notes.{known} Run this command again once it is merged; nothing was written."
+        )
+    if set(ready) != set(over):
+        raise SystemExit(
+            f"the entry's circuits claim more than the new distance allows: {stated}. No fault set of that weight "
+            f"could be read off the witness and circuits/{slug}/, so lower circuit.d_circ in codes/{slug}.json with "
+            "a witness first, or remove the circuit block and circuits/ and add them again; nothing was written."
+        )
+    changes = []
+    for memory, cap in over.items():
+        changes.append(f"d_circ.{memory} {claims[memory]['value']} -> {cap}")
+        claims[memory] = {"value": cap, "confidence": "upper_bound", "witness": ready[memory]}
+    new["provenance"]["notes"] += (
+        f" With it, {', '.join(changes)}: the final-readout flips along the same logical are an undetected fault set."
+    )
+    return changes
+
+
+def _repoint(text, moves):
+    """Rewrite the paths of ``moves`` in a note; a path inside a URL or a longer path keeps what it says."""
+    for a, b in moves:
+        text = re.sub(rf"(?<![\w./-])((?:\.{{1,2}}/)*){re.escape(a)}(?![\w-])", rf"\g<1>{b}", text)
+    return text
 
 
 def note_header(doc, new, slug, side, weight, *, handle, date, tool):
@@ -215,6 +355,7 @@ def cmd_revise(args):
     date = args.date or datetime.date.today().isoformat()
     new = revised_document(doc, side, witness, weight, handle=handle, date=date, tool=args.tool, samples=args.samples)
     slug = harvest.revision_slug(os.path.join(root, "codes"), old, doc["n"], doc["k"], new["distance"]["d"])
+    circuit_changes = fit_circuit_claims(root, doc, new, old, handle)
     report = Q.verify(new, refute=False)
     failed = [f"{c['check']}: {c['detail']}" for c in report["checks"] if not c["ok"]]
     if failed:
@@ -242,7 +383,14 @@ def cmd_revise(args):
         f"witness checked: a nontrivial {side} logical of weight {weight} (claim was {doc['distance'][side]['value']})"
     )
     print(f"{old} -> {slug}: d {doc['distance']['d']} -> {new['distance']['d']}")
-    if holders and not advances:
+    for change in circuit_changes:
+        print(f"circuit tier: {change}, the most the new distance allows")
+    if holders and advances:
+        print("at this distance its track cell holds its point, but its circuits advance the circuit frontier, so it")
+        print("still advances the board; the cell is held by:")
+        for h in holders[:5]:
+            print(f"  {h}")
+    elif holders:
         print("at this distance the entry no longer advances the board; it is held by:")
         for h in holders[:5]:
             print(f"  {h}")
@@ -258,13 +406,11 @@ def cmd_revise(args):
     for a, b in moves:
         os.rename(os.path.join(root, a), os.path.join(root, b))
         written.append(b)
+    note_path = f"notes/{slug}.md"
+    if moves and os.path.isfile(os.path.join(root, note_path)):
+        _write(root, note_path, _repoint(_read(os.path.join(root, note_path)), moves))
     if cert_text is not None:
-        cert = json.loads(cert_text)
-        cert["d"] = new["distance"]["d"]
-        if cert.get("name"):
-            cert["name"] = harvest.rename_params(cert["name"], doc["n"], doc["k"], cert["d"])
-        if side in cert.get("sides", {}):
-            cert["sides"][side]["value"] = weight
+        cert = revised_certificate(json.loads(cert_text), doc, new, side, old, slug)
         _write(root, f"certs/{slug}.json", _dump_like(cert_text, cert))
         written += [] if slug != old else [f"certs/{slug}.json"]
     manifest_path = f"repro/{slug}.json"

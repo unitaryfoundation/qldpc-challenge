@@ -232,6 +232,7 @@ def test_a_refutation_carries_the_command_that_refiles_the_entry():
     fix = _refutation_fix("codes/144-12-12-b.json", str(long), 60)
     assert f"`./qldpc revise codes/144-12-12-b.json --witness {','.join(map(str, long))} --handle YOUR_HANDLE`" in fix
     pauli = _refutation_fix("codes/60-6-12.json", "{'X': [1, 2], 'Z': [2, 3]}")
+    assert "add `--samples N`" in fix
     assert """--witness '{"X":[1,2],"Z":[2,3]}' --handle""" in pauli
 
 
@@ -240,6 +241,9 @@ def test_the_command_is_never_built_from_text_it_cannot_parse():
         ("codes/144-12-12.json", "[1, 2]; rm -rf ~"),
         ("codes/144-12-12.json", "$(id)"),
         ("codes/144-12-12.json", "[]"),
+        ("codes/144-12-12.json", "{'X': [], 'Z': []}"),
+        ("codes/144-12-12.json", "[\u0661, \u0662]"),
+        ("codes/144-12-12.json", "{'X': [\u0661], 'Z': [2]}"),
         ("codes/144-12-12.json", "{'X': [1], 'Z': [`id`]}"),
         ("codes/$(id).json", "[1, 2]"),
         ("codes/../x.json", "[1, 2]"),

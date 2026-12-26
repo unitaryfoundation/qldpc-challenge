@@ -11,7 +11,10 @@ for _p in ("cli", "verify", "research", os.path.join("research", "kit"), "site")
     sys.path.insert(0, os.path.join(_ROOT, _p))
 
 import check_authorship  # noqa: E402
+import check_certs  # noqa: E402
+import check_prose  # noqa: E402
 import qldpc  # noqa: E402
+import qldpc_verify  # noqa: E402
 
 # Shor's [[9,1,3]]: X checks on blocks of six, Z checks on pairs. Z logicals reach weight 3 (one qubit per
 # block), X logicals weight 3 (one block). The entry below over-claims its Z side with a weight-5 product.
@@ -37,14 +40,27 @@ def _entry():
     }
 
 
-def _cert(proved):
-    side = {"exact": False, "proved_min": proved, "ladder": [{"W": proved - 1, "status": "UNSAT"}]}
+def _cert(x, z=None, level="solver"):
+    """Return a partial certificate that proves ``x`` on the X side and ``z`` (default the same) on the Z side."""
+    proved = {"X": x, "Z": z or x}
+
+    def side(name, value):
+        rungs = [{"W": w, "status": "UNSAT", "cnf_sha256": f"{name}{w}"} for w in range(1, proved[name])]
+        return {"exact": False, "proved_min": proved[name], "ladder": rungs, "status": "TIMEOUT", "value": value}
+
+    verification = {"level": level, "checks_sha256": qldpc_verify.checks_sha256(_entry())}
+    if level == "proof_log":
+        verification["checker"] = "drat-trim"
+        verification["replay"] = {"emit": "python verify/replay_proofs.py 9-1-5", "check": "drat-trim"}
+        verification["cnf_sha256"] = ";".join(f"{s}={s}{proved[s] - 1}" for s in "XZ")
     return {
         "d": 5,
         "d_exact": False,
-        "d_lower": proved,
+        "d_lower": min(proved.values()),
         "name": "[[9,1,5]]",
-        "sides": {"X": {**side, "value": 9}, "Z": {**side, "value": 5}},
+        "sides": {"X": side("X", 9), "Z": side("Z", 5)},
+        "solver": "a solver",
+        "verification": verification,
     }
 
 
@@ -122,6 +138,124 @@ def test_a_witness_below_a_proved_bound_is_reported_and_writes_nothing(checkout)
     assert _files(checkout) == before
 
 
+def test_a_side_an_exact_certificate_leaves_open_is_bounded_by_d():
+    """The shape of certs/988-246-2.json: d proved exactly, the other side only above d."""
+    from commands import revise
+
+    cert = {"d": 2, "d_exact": True, "sides": {"X": {"exact": True, "value": 2}, "Z": {"exact": False, "value": 4}}}
+    assert revise.certificate_conflict(cert, "Z", 3) is None
+    assert "Z >= 2" in revise.certificate_conflict(cert, "Z", 1)
+    cert["sides"]["Z"]["proved_min"] = 3
+    assert revise.certificate_conflict(cert, "Z", 3) is None
+    assert "Z >= 3" in revise.certificate_conflict(cert, "Z", 2)
+    cert["sides"]["Z"]["exact"] = True
+    assert "Z >= 4" in revise.certificate_conflict(cert, "Z", 3)
+
+
+@pytest.mark.parametrize(
+    "cert, exact, proved",
+    [
+        (_cert(2), False, [2, 2]),
+        (_cert(3), True, [3, 3]),
+        (_cert(5, 3), True, [3, 3]),  # check_certs.py wants every side of an exact certificate at d
+        (_cert(3, level="proof_log"), True, [3, 3]),
+        (_cert(5, 3, level="proof_log"), True, [3, 3]),
+    ],
+)
+def test_the_rewritten_certificate_is_one_ci_accepts(checkout, monkeypatch, cert, exact, proved):
+    (checkout / "certs/9-1-5.json").write_text(json.dumps(cert, indent=1) + "\n")
+    monkeypatch.setattr(check_certs, "ROOT", str(checkout))  # main() sets it; this puts it back
+    assert check_certs.main(["--root", str(checkout)]) == 0, "the certificate is valid to begin with"
+    assert _revise(checkout, "0,3,6") == 0
+    assert check_certs.main(["--root", str(checkout)]) == 0
+    new = json.loads((checkout / "certs/9-1-3.json").read_text())
+    assert new["d_exact"] is exact and [new["sides"][s]["proved_min"] for s in "XZ"] == proved
+    if exact:
+        assert new["sides"]["Z"]["exact"] and not new["sides"]["X"]["exact"]
+    if new["verification"]["level"] == "proof_log":  # the replay regenerates the formula at proved_min - 1
+        assert new["verification"]["cnf_sha256"] == "X=X2;Z=Z2"
+        assert new["verification"]["replay"]["emit"].endswith(" 9-1-3")
+
+
+def test_a_proof_with_no_rung_at_the_new_distance_falls_back_to_the_solver_level():
+    from commands import revise
+
+    cert, new = _cert(5, 3, level="proof_log"), _entry()
+    cert["sides"]["X"]["ladder"] = cert["sides"]["X"]["ladder"][-1:]
+    new["distance"].update(d=3, Z=_side(3, [0, 3, 6]))
+    out = revise.revised_certificate(cert, _entry(), new, "Z", "9-1-5", "9-1-3")
+    assert set(out["verification"]) == {"level", "checks_sha256"} and out["verification"]["level"] == "solver"
+
+
+def test_the_note_cites_the_files_where_they_are_now(checkout):
+    with open(checkout / "notes/9-1-5.md", "a") as fh:
+        fh.write("Proof: `certs/9-1-5.json`, recipe repro/9-1-5.json, circuits/9-1-5/memory_x.stim and\n")
+        fh.write("[the bound](../certs/9-1-5.json). Not this entry's: certs/9-1-5-b.json.\n")
+        fh.write("Pinned: https://example.org/blob/abc/certs/9-1-5.json\n")
+    assert _revise(checkout, "0,3,6") == 0
+    text = (checkout / "notes/9-1-3.md").read_text()
+    for path in ("`certs/9-1-3.json`", "repro/9-1-3.json,", "circuits/9-1-3/memory_x.stim", "(../certs/9-1-3.json)"):
+        assert path in text
+    assert "certs/9-1-5-b.json" in text and "blob/abc/certs/9-1-5.json" in text, "other files keep their names"
+    problems = []
+    kept = "\n".join(line for line in text.splitlines() if "9-1-5-b" not in line and "Pinned" not in line)
+    check_prose.check_text(kept, "notes/9-1-3.md", str(checkout), problems, near="notes")
+    assert problems == []
+
+
+@pytest.fixture
+def with_circuits(checkout):
+    """Give the entry real memory circuits, each claiming the d_circ its cap allows before the revision."""
+    import circuit_tools as ct
+    import numpy as np
+
+    H = {s: np.zeros((len(rows), 9), dtype=np.int8) for s, rows in (("X", HX), ("Z", HZ))}
+    for s, rows in (("X", HX), ("Z", HZ)):
+        for i, row in enumerate(rows):
+            H[s][i, row] = 1
+    for basis in "XZ":
+        skeleton = ct.build_css_memory(H["X"], H["Z"], rounds=5, basis=basis)
+        path = checkout / f"circuits/9-1-5/memory_{basis.lower()}.stim"
+        path.write_text(str(ct.apply_noise(skeleton, 9)) + "\n")
+    import stim
+
+    claims = {"X": _side(5, list(range(5))), "Z": _side(9, list(range(9)))}
+    entry = {**_entry(), "schema_version": "0.3"}
+    entry["circuit"] = {"d_circ": claims, "rounds": 5, "stim_version": stim.__version__}
+    (checkout / "codes/9-1-5.json").write_text(json.dumps(entry))
+    return checkout
+
+
+def test_an_author_gets_circuit_claims_the_circuit_verifier_accepts(with_circuits, capsys):
+    import circuit_verify
+
+    argv = ["revise", "9-1-5", "--handle", "author", "--root", str(with_circuits), "--witness", "0,3,6"]
+    assert qldpc.main(argv) == 0
+    assert "d_circ.X 5 -> 3" in capsys.readouterr().out
+    new = json.loads((with_circuits / "codes/9-1-3.json").read_text())
+    assert new["circuit"]["d_circ"]["X"]["value"] == 3 and new["circuit"]["d_circ"]["Z"]["value"] == 9
+    report = circuit_verify.verify_circuit(new, str(with_circuits / "circuits/9-1-3"))
+    checks = {c["check"]: c for c in report["checks"]}
+    assert checks["X_witness_valid"]["ok"], checks["X_witness_valid"]
+
+
+def test_anyone_else_is_told_to_lower_the_circuit_claim_first(with_circuits):
+    before = _files(with_circuits)
+    with pytest.raises(SystemExit, match=r"d_circ.X is 5 and may be at most 3.*Only a listed author") as e:
+        _revise(with_circuits, "0,3,6", "--samples", "100")
+    assert "this fault set shows 3" in str(e.value)
+    assert _files(with_circuits) == before
+
+
+def test_a_circuit_claim_no_fault_set_backs_is_refused(with_circuits):
+    (with_circuits / "circuits/9-1-5/memory_x.stim").unlink()
+    before = _files(with_circuits)
+    argv = ["revise", "9-1-5", "--handle", "author", "--root", str(with_circuits), "--witness", "0,3,6"]
+    with pytest.raises(SystemExit, match="No fault set of that weight"):
+        qldpc.main(argv)
+    assert _files(with_circuits) == before
+
+
 def test_an_occupied_target_writes_nothing(checkout):
     (checkout / "circuits/9-1-3").mkdir()
     before = _files(checkout)
@@ -140,6 +274,16 @@ def test_the_standing_is_reported_and_a_dry_run_writes_nothing(checkout, capsys)
     assert res["d"] == 3 and res["slug"] == "9-1-3" and not res["written"]
     assert len(res["held_by"]) == 1 and "8-1-3.json" in res["held_by"][0]
     assert _files(checkout) == before
+
+
+def test_a_held_entry_whose_circuits_keep_it_names_its_holders(checkout, capsys, monkeypatch):
+    from commands import revise
+
+    monkeypatch.setattr(revise, "standing", lambda *a: (["[[8,1,3]] w=4 8-1-3.json"], True))
+    assert _revise(checkout, "0,3,6", "--dry-run") == 0
+    out = capsys.readouterr().out
+    assert "no entry of its track cell" not in out
+    assert "advance the circuit frontier" in out and "8-1-3.json" in out
 
 
 def test_a_looser_side_is_corrected_in_place(checkout):
