@@ -130,7 +130,14 @@ def test_the_cli_json_record_is_the_documented_one(tmp_path):
         "cell",
         "board",
     }
-    assert set(rec["collisions"]) == {"slug", "slug_taken_by", "suggested_slug", "same_parameters", "ties"}
+    assert set(rec["collisions"]) == {
+        "slug",
+        "slug_taken_by",
+        "suggested_slug",
+        "same_parameters",
+        "ties",
+        "side_by_side",
+    }
     assert rec["novelty"]["d_only_gain"] and rec["board"]["source"] == "quick"
     human = subprocess.run(
         [

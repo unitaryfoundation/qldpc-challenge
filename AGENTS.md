@@ -23,6 +23,8 @@ excludes a dominated code and a code at an occupied `(n, k, d, w)` point, whethe
 not the two codes are equivalent (issue #13536). A code that beats no existing entry
 but holds a new point is still a frontier extension, so "does not beat the cell
 leader" is never a reason to discard it. The board ranks by Pareto frontier, not by the kd^2/n leader.
+One further condition holds: the code must do better than smaller entries placed
+side by side (`TRACKS.md`, "Codes side by side").
 
 A board-advancing code whose only strict gain over an entry is distance (d, with n,
 k and w no better) needs caution, not rejection. Both distances are upper bounds, so
@@ -38,8 +40,8 @@ staged with its witness, because its point reopens if the entry holding it is re
 a lower distance. The one exception is a code whose circuits advance the circuit
 frontier over entries that ship circuits themselves
 (`research/kit/frontier.py`, `circuit_exemption`). `passed: true` certifies a valid
-code and `gates.novelty.board_advancing` an undominated one (the gate's label does not
-read ties), and the gate labels the second without refusing on it, so `./qldpc submit`
+code and `gates.novelty.board_advancing` an undominated one (the gate's label reads
+neither ties nor codes side by side), and the gate labels the second without refusing on it, so `./qldpc submit`
 and `research/kit/promote.py` make the refusal: a dominated or tied candidate is refused with the entries named, and there is no flag that
 files it anyway (issues #5700, #13536).
 

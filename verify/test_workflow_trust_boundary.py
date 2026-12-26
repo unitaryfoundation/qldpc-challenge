@@ -249,6 +249,7 @@ def test_privileged_scripts_are_pinned_critical_and_code_owned():
         "verify/formal_repos.py",
         "verify/ler_replicate.py",
         "verify/ler_tracking_issue.py",
+        "verify/refute_tracking_issue.py",
         "verify/ci_replay_report.sh",
         "verify/replay_coverage.py",
         "verify/replay_formal.py",
