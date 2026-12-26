@@ -48,9 +48,11 @@ def test_the_order_puts_unbounded_and_trivially_bounded_entries_before_solver_bo
     Q = _script()
 
     def rec(slug, source, n=100, median=None, record=False, band="B", d=8, code_type="CSS"):
+        sides = "XZ" if code_type == "CSS" else "P"
         return {
             "slug": slug,
             "d": d,
+            "sides": {s: {"value": d} for s in sides},
             "code_type": code_type,
             "record": record,
             "band": band,
@@ -73,8 +75,51 @@ def test_the_order_puts_unbounded_and_trivially_bounded_entries_before_solver_bo
         rec("d5", "none", n=10, d=5),
         rec("pauli", "none", n=10, band="P", d=3, code_type="stabilizer"),
     ]
-    order = [r["slug"] for r in sorted(rows, key=Q.queue_key)]
-    assert order == ["small-record", "small", "r", "d1", "d5", "b", "a", "c", "pauli"]
+    order = [r["slug"] for r in Q.order_queue(rows)]
+    assert order == ["small-record", "pauli", "small", "r", "d1", "d5", "b", "a", "c"]
+
+
+def _row(slug, code_type, d, n=100, record=False, sides=None):
+    names = "XZ" if code_type == "CSS" else "P"
+    return {
+        "slug": slug,
+        "code_type": code_type,
+        "n": n,
+        "d": d,
+        "record": record,
+        "band": "B" if code_type == "CSS" else "P",
+        "bound_source": "none",
+        "peers": {"median_side_secs": None},
+        "sides": sides or {s: {"value": d} for s in names},
+    }
+
+
+def test_quick_entries_of_both_code_types_lead():
+    Q = _script()
+    rows = [
+        _row("slow-css-record", "CSS", 5, n=10, record=True),
+        _row("slow-pauli-record", "stabilizer", 9, n=10, record=True),
+        _row("pauli-d8", "stabilizer", 8, n=30),
+        _row("css-d4", "CSS", 4, n=40),
+        _row("pauli-d3", "stabilizer", 3, n=50),
+        _row("pauli-d1", "stabilizer", 1, n=5),
+        # the sweep never opens it: a certificate at d would not be honored
+        _row("uneven", "CSS", 3, n=5, sides={"X": {"value": 3}, "Z": {"value": 7}}),
+    ]
+    order = [r["slug"] for r in Q.order_queue(rows)]
+    assert order[:3] == ["pauli-d8", "css-d4", "pauli-d3"]
+    assert order[3:] == ["slow-css-record", "slow-pauli-record", "uneven", "pauli-d1"]
+
+
+def test_a_quick_backlog_does_not_starve_the_slow_entries(monkeypatch):
+    Q = _script()
+    monkeypatch.setattr(Q, "QUICK_HEAD", 3)
+    rows = [_row(f"css-{i}", "CSS", 3, n=10 + i) for i in range(4)]
+    rows += [_row(f"pauli-{i}", "stabilizer", 6, n=10 + i) for i in range(4)]
+    rows += [_row("slow", "CSS", 12, record=True)]
+    order = [r["slug"] for r in Q.order_queue(rows)]
+    assert order[:4] == ["css-0", "pauli-0", "css-1", "slow"]
+    assert sorted(order) == sorted(r["slug"] for r in rows), "ordering neither adds nor drops an entry"
 
 
 @pytest.mark.board
@@ -108,8 +153,7 @@ def test_the_committed_queue_is_the_upper_bound_set_in_order():
     # A file written under an earlier rule is stale like the rest, and the next
     # Monday run rewrites it.
     if q["rule"] == Q.RULE:
-        keys = [Q.queue_key(r) for r in q["entries"]]
-        assert keys == sorted(keys), "the file is in the order its rule states"
+        assert [r["slug"] for r in Q.order_queue(q["entries"])] == listed, "the file is in the order its rule states"
     else:
         print("the queue was written under an earlier rule")
     assert all(r["bound_source"] in ("none", "trivial", "solver") for r in q["entries"])
