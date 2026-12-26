@@ -78,6 +78,11 @@ jobs:
           if [ -n "$outside" ]; then
             echo "::error::the patch changes files outside $ALLOWED"; echo "$outside"; exit 1
           fi
+          # it would change how git stores the files of later commits, by a filter for example
+          attributes=$(git diff --cached --no-renames --name-only -- ':(glob)**/.gitattributes')
+          if [ -n "$attributes" ]; then
+            echo "::error::the patch changes a .gitattributes file"; echo "$attributes"; exit 1
+          fi
           odd=$(git diff --cached --no-renames --raw | awk '$2 != "100644" && $2 != "000000"')
           if [ -n "$odd" ]; then
             echo "::error::the patch adds something other than a plain file"; echo "$odd"; exit 1

@@ -78,6 +78,18 @@ def test_a_caller_hands_over_one_path_and_runs_on_no_pull_request(name):
         assert granted["contents"] == "read", name
 
 
+def test_site_takes_nothing_from_the_run_that_triggers_it():
+    """A fork's own workflow named ler-weekly, on a branch named main, can trigger site.yml."""
+    text = "\n".join(re.sub(r"(^|\s)#.*", "", line) for line in _read("site.yml").splitlines())
+    assert "workflow_run" in _triggers(_read("site.yml"))
+    assert text.count("workflow_run") == 1, "the trigger is the only mention of that run"
+    # site.yml needs no event data at all, so every way to reach the run's fields is refused
+    assert not re.search(r"github\.event\b|github\[|toJSON\(\s*github|GITHUB_EVENT_PATH", text, re.I)
+    assert not re.search(r"download-artifact|gh run|gh api|actions/runs|run-id:", text)
+    # A workflow_run checkout is the default branch unless a step names another commit.
+    assert not re.search(r"^\s+(ref|repository):", text, re.M)
+
+
 def test_the_landing_job_runs_no_repository_code_and_takes_the_token_last():
     text = _read(LAND)
     job = _job(text, "push")
@@ -234,6 +246,8 @@ def _executable(repo):
         (_rename, "outside data"),
         (_symlink, "plain file"),
         (_executable, "plain file"),
+        (lambda r: r.write("data/.gitattributes", "*.json filter=lfs\n"), ".gitattributes"),
+        (lambda r: r.write("data/deep/er/.gitattributes", "*.json filter=lfs\n"), ".gitattributes"),
         (lambda r: r.write("data/a.json", "[1,\n"), "JSONDecodeError"),
     ],
 )
