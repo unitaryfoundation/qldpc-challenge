@@ -1,38 +1,33 @@
 {
- "d": 20,
- "d_exact": false,
- "d_lower": 2,
  "name": "[[864,100,20]]",
+ "d": 20,
+ "d_exact": true,
+ "d_lower": 20,
+ "solver": "dist-m4ri 0.17.5 (static build, sha256 437a0a1a), method=2",
+ "encoding": "css-sides",
+ "symmetry": false,
+ "logical_classes": 100,
  "sides": {
   "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 20
+   "value": 20,
+   "exact": true,
+   "proved_min": 20,
+   "status": "EXACT",
+   "secs": 38.6,
+   "note": "Unrestricted connected-cluster search through weight 18 (even weights; the solver's own dmin=20) excluded all lighter logicals. Cross-checked by QEDist 1.0.0 Rust CLI (dd6a78c8) certify --exact --no-symmetry: exact 20, coverage full (3.9 s). The entry contains a verified weight-20 witness."
   },
   "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 20
+   "value": 20,
+   "exact": true,
+   "proved_min": 20,
+   "status": "EXACT",
+   "secs": 26.1,
+   "note": "Unrestricted connected-cluster search through weight 18 (even weights; the solver's own dmin=20) excluded all lighter logicals. Cross-checked by QEDist 1.0.0 Rust CLI (dd6a78c8) certify --exact --no-symmetry: exact 20, coverage full (3.8 s). The entry contains a verified weight-20 witness."
   }
  },
- "solver": "linear algebra (weight-one logical check)",
  "verification": {
-  "checks_sha256": "7b0ba3ffe2f84a16d894ec0c49c3826c7b8ad54529b920b6eeaefc66a748bb6f",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  "checks_sha256": "7b0ba3ffe2f84a16d894ec0c49c3826c7b8ad54529b920b6eeaefc66a748bb6f",
+  "note": "Run on matrices with the same X and Z row spaces as this entry (rebuilt from 865-100-20 through its ancilla transvection; row-space equality checked in the job). Transformer Lab job cb39e9d4, board commit f31bba24."
  }
 }

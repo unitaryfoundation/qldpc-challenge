@@ -9,13 +9,12 @@ image has it.
 import contextlib
 import copy
 import functools
-import html
 import http.server
 import importlib.util
 import json
 import os
 import pathlib
-import re
+import queue
 import shutil
 import subprocess
 import threading
@@ -24,13 +23,20 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PHONE = 375
-HARNESS = """<!doctype html><pre id=out></pre><script>
+HARNESS = """<body><script>
 (async()=>{const widths={};for(const page of PAGES){const f=document.createElement('iframe');
 f.style='width:WIDTHpx;height:800px;border:0';f.src='/'+page;
 await new Promise(done=>{f.onload=done;document.body.append(f);});
 const d=f.contentDocument;d.querySelectorAll('details').forEach(e=>e.open=true);
 widths[page]=d.documentElement.scrollWidth;f.remove();}
-document.getElementById('out').textContent='RESULT'+JSON.stringify(widths)+'END';})();
+await fetch('/result',{method:'POST',body:JSON.stringify(widths)});})();
+</script>"""
+
+
+# A harness that breaks says so at once, instead of running into the time limit.
+REPORT_ERRORS = """<!doctype html><script>
+for(const type of ['error','unhandledrejection'])addEventListener(type,e=>
+  fetch('/result',{method:'POST',body:JSON.stringify({harness_error:String(e.message||e.reason)})}));
 </script>"""
 
 
@@ -45,10 +51,19 @@ def chrome():
 
 
 @contextlib.contextmanager
-def served(folder):
+def served(folder, results):
+    """Serve ``folder``; put the body of every POST to /result in the queue ``results``."""
+
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):
             pass
+
+        def do_POST(self):
+            body = self.rfile.read(int(self.headers["Content-Length"]))
+            self.send_response(204 if self.path == "/result" else 404)
+            self.end_headers()
+            if self.path == "/result":
+                results.put(body.decode("utf-8"))
 
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder)) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -58,23 +73,34 @@ def served(folder):
             server.shutdown()
 
 
-def measure(browser, site, profile, harness):
-    """Open ``harness`` as a page of ``site`` in headless Chrome; return what it leaves between RESULT and END."""
-    (site / "harness.html").write_text(harness, encoding="utf-8")
+def measure(browser, site, profile, harness, seconds=180):
+    """Open ``harness`` as a page of ``site`` in headless Chrome; return the JSON it posts to /result.
+
+    The page says when it is done. Chrome's --virtual-time-budget does not: on a busy
+    machine the budget could run out while a page was still loading.
+    """
+    (site / "harness.html").write_text(REPORT_ERRORS + harness, encoding="utf-8")
     command = [browser, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run"]
     # No page may wait on another server: the analytics script is the one it asks for.
     command += ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", f"--user-data-dir={profile}"]
-    with served(site) as url:
-        dom = subprocess.run(
-            [*command, "--virtual-time-budget=120000", "--dump-dom", f"{url}/harness.html"],
-            capture_output=True,
-            text=True,
-            timeout=180,
-            check=False,
-        ).stdout
-    m = re.search(r"RESULT(\{.*\})END</pre>", dom)
-    assert m, f"Chrome gave no result: {dom[-500:]}"
-    return json.loads(html.unescape(m.group(1)))
+    results = queue.Queue()
+    log = site.parent / "chrome.log"
+    with served(site, results) as url, log.open("wb") as out:
+        process = subprocess.Popen([*command, f"{url}/harness.html"], stdout=out, stderr=out)
+        try:
+            found = json.loads(results.get(timeout=seconds))
+        except queue.Empty:
+            tail = log.read_text(encoding="utf-8", errors="replace")[-500:]
+            pytest.fail(f"Chrome gave no result in {seconds} s (exit code {process.poll()}): {tail}")
+        finally:
+            process.terminate()
+            try:
+                process.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+    assert "harness_error" not in found, found
+    return found
 
 
 def widths(browser, site, profile, screen=PHONE):
