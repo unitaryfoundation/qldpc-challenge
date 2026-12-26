@@ -5,6 +5,8 @@ entry ``codes/664-83-51.json`` states its ``a`` and ``b`` shift arrays in full
 in ``notes/664-83-51.md``, so rebuilding the generators from them must
 reproduce the committed ``checks['S']`` exactly, the generators must commute
 symplectically, and ``k = n - rank`` must be the committed ``k = 83``.
+A distance revision renames the entry to ``664-83-48-b`` (code and note), so
+the test finds it under either name.
 
 No distance search runs here: the entry's distance is a witness-backed upper
 bound, not certified by this test.
@@ -46,13 +48,17 @@ B_664 = [
 ]
 
 
-def _committed(slug):
-    with open(os.path.join(ROOT, "codes", f"{slug}.json")) as fh:
-        return json.load(fh)
+def _committed(*slugs):
+    for slug in slugs:
+        path = os.path.join(ROOT, "codes", f"{slug}.json")
+        if os.path.exists(path):
+            with open(path) as fh:
+                return json.load(fh)
+    raise FileNotFoundError(f"none of {slugs} under codes/")
 
 
 def test_rebuilds_664_83_51():
-    entry = _committed("664-83-51")
+    entry = _committed("664-83-48-b", "664-83-51")
     n = L_664 * P_664
     assert entry["n"] == n
 
