@@ -1,0 +1,32 @@
+{
+  "d": 8,
+  "d_exact": true,
+  "name": "105-30-8-tv-t1",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 8,
+      "secs": 0.8,
+      "status": "UNSAT",
+      "upper_bound": 8,
+      "value": 8,
+      "witness": [
+        21,
+        23,
+        80,
+        83,
+        93,
+        95,
+        102,
+        103
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "e49a08403ee62d441654ee1e5c70f3f66f70a0b0cbf7136bcc81f1d4358632b8",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

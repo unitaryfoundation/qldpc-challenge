@@ -107,5 +107,35 @@
   "model": "Claude Opus 5.5",
   "harness": "Claude Code agent harness"
  },
- "family": "cyclic-stabilizer"
+ "family": "cyclic-stabilizer",
+ "locality": {
+  "coordinates": [
+   [0.0, 0.0, 0.0],
+   [0.0, 0.0, 1.0],
+   [0.0, 1.0, 0.0],
+   [0.0, 1.0, 1.0],
+   [0.0, 2.0, 0.0],
+   [0.0, 2.0, 1.0],
+   [1.0, 0.0, 0.0],
+   [1.0, 0.0, 1.0],
+   [1.0, 1.0, 0.0],
+   [1.0, 1.0, 1.0],
+   [1.0, 2.0, 0.0],
+   [1.0, 2.0, 1.0],
+   [2.0, 0.0, 0.0],
+   [2.0, 0.0, 1.0],
+   [2.0, 1.0, 0.0],
+   [2.0, 1.0, 1.0],
+   [2.0, 2.0, 0.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.0,
+  "contributed_by": {
+   "by": [
+    "@sjbevins"
+   ],
+   "date": "2026-12-25",
+   "method": "First 3D integer-lattice layout (3x3x2 box minus one corner, min spacing 1.0, layers = 1) optimized by greedy swaps (Gemini 4 Helium, Antigravity)"
+  }
+ }
 }

@@ -17,20 +17,40 @@ submission.
 
 ## Clone options
 
-The working tree is about 0.55 GB, about 0.3 GB of it `circuits/`. A partial
-clone avoids downloading every blob up front:
+Start from a partial clone. It downloads the whole commit history but leaves
+old file contents on the server until a command asks for them:
 
 ```bash
-# Partial clone: blobs fetched on demand (recommended)
+# Partial clone, enough to submit a code (recommended)
 git clone --filter=blob:none --sparse https://github.com/unitaryfoundation/qldpc-challenge.git
 cd qldpc-challenge
-git sparse-checkout set codes circuits notes fieldnotes repro certs
+git sparse-checkout set codes notes fieldnotes repro certs research verify schema cli site receipts decode .githooks
 
-# Codes and notes only (no circuits)
-git sparse-checkout set codes notes fieldnotes repro certs
+# Only if you need circuits: all of them, or circuits/<slug> for one entry
+git sparse-checkout add circuits
 ```
 
-Or run `./scripts/clone-sparse.sh [--no-circuits]`.
+Keep `cli`, `verify`, `schema` and `research` in the list: `./qldpc` does not
+start without them. Measured on 2026-12-25, one run each on a busy machine:
+
+| Clone | Time | `.git` | `.git` plus files |
+|---|---|---|---|
+| Full, `git clone` | 379 s | 1,339 MB | 2,054 MB |
+| Partial, all files (`--filter=blob:none`) | 42 s | 125 MB | 840 MB |
+| Partial and sparse, the recipe above | 60 s | 99 MB | 353 MB |
+| Snapshot without history (`--depth 1`) | 19 s | 87 MB | 802 MB |
+
+What a partial clone costs:
+
+- Commands that read old file contents fetch them first, so they need the
+  network and are slow the first time. `git blame AGENTS.md` took 28 s and
+  added 94 MB to `.git`. The same applies to `git log -p` and to checking out
+  an old commit. Without a network they stop with an error.
+- `git status`, committing, pushing, `git log` without `-p`, and
+  `git diff origin/main...HEAD` work as usual.
+
+Avoid `--depth 1` for a submission: `./qldpc recent` and `git blame` need the
+history that it leaves out.
 
 ## One command
 
@@ -205,6 +225,10 @@ entry. What changes, and what does not:
   detects (Pauli labels preserved) and also runs the search in random
   single-qubit Pauli frames, so a `Y`-heavy logical that the symplectic form
   counts as two bits per qubit is seen at its true Pauli weight.
+  Beside it, the operators made only of `X`, only of `Y` or only of `Z` are
+  searched by themselves: all of them when their kernel has dimension 24 or
+  less, otherwise a sample. The result names which letters were enumerated.
+  Finding nothing there says nothing about mixed Paulis.
 - A code whose every generator is pure `X` or pure `Z` is a CSS code, and a
   submission that types one `stabilizer` is rejected.
 - So is a code that becomes one under single-qubit Cliffords: a CSS code
@@ -545,7 +569,8 @@ An entry may carry verified transversal-gate claims in a top-level
 the legacy in-circuit `circuit.logicals` / `circuit.gates` fields. Both carry
 an explicit symplectic logical basis (k X-type and k Z-type representatives
 with identity pairing) and a list of gates (`H`, `S`, block-to-block `CX`,
-qubit `permutation`, or a `match` W <= 2 diagonal layer, each with its claimed
+qubit `permutation`, or a `match` W <= 2 diagonal layer with an optional
+`pauli_correction`, each with its claimed
 action on the logical basis). `verify/transversal_gates.py` checks stabilizer
 preservation and the exact logical action modulo stabilizers over GF(2), and
 requires every X-check to have weight 0 mod 4 for `S`. The claims are CSS-only

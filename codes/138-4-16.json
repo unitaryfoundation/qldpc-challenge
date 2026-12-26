@@ -166,18 +166,17 @@
    }
   },
   "Z": {
-   "value": 18,
+   "value": 16,
    "confidence": "upper_bound",
-   "witness": [11, 24, 27, 40, 47, 53, 69, 82, 86, 87, 91, 94, 98, 102, 103, 107, 120, 131],
+   "witness": [6, 22, 25, 26, 27, 53, 75, 76, 80, 94, 98, 99, 102, 119, 120, 123],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-24",
-    "found_at_samples": 5,
-    "survived_samples": 20000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-25",
+    "found_at_samples": 20000,
+    "tool": "gf2_fast.dem_rand_witness one side, pair depth 8, 1 thread",
+    "seeds": [10063511]
    }
   }
  },
@@ -190,7 +189,8 @@
   "origin": "submission",
   "date": "2026-12-24",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Distance revision 2026-12-25 (witness by @MathysRennela): Z side 18 -> 16, one-sided random information-set search (gf2_fast.dem_rand_witness), 20,000 trials, seed 10063511; issue #15667."
  },
  "family": "bivariate-bicycle"
 }

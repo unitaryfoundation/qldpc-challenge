@@ -1028,12 +1028,9 @@ def test_each_kind_of_run_reaches_the_sweep_meant_for_it():
         " && steps.changes.outputs.codes_changed != 'true'"
         " && steps.changes.outputs.ler_stack_changed != 'true'"
         " && steps.changes.outputs.closure_changed != 'true'"
-        " && steps.passed.outputs.skip != 'true'"
     )
     assert cond(_PR_SWEEPS[0]) == (
-        "github.event_name == 'pull_request'"
-        " && steps.changes.outputs.codes_changed == 'true'"
-        " && steps.passed.outputs.skip != 'true'"
+        "github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true'"
     )
     # The compatibility sweep runs when its own job found the closure changed.
     assert cond(_COMPAT) == "steps.closure.outputs.closure_changed == 'true'"

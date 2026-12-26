@@ -36,6 +36,14 @@ Exception: a PR whose every changed code record is a first-layout addition
 (`locality` block added to an existing entry, with nothing else changed) is a
 layout sweep and is merged as one unit.
 
+--close-dominated is a run of its own that merges nothing: it closes the open PRs
+whose one new code an entry already on the base branch strictly beats, and names
+that entry in a comment. A claim CI refuted is judged at the weight of the logical
+CI found, once the verifier has confirmed that logical. --list-dominated shows them first. Ties, corrections,
+circuit-tier advances and PRs with the non-frontier-record label are left to a
+person. Distances are upper bounds, so a dominating entry can come down later;
+--list-reopenable lists the PRs closed this way that nothing holds any more.
+
 Order matters: the queue is worked oldest PR first, so the PR that has waited
 longest is evaluated and merged before a newer one. GitHub returns this list
 newest first by default, so list_open_prs asks for created/ascending and the
@@ -48,6 +56,16 @@ at a revision -- while reviews, check runs, workflow runs and comments are
 always read fresh; the base tip is dropped after every merge, so the re-check
 compares against the base as it is then (RunCache).
 
+By default the command runs one sweep and exits. `--watch` sweeps again and
+again, waiting `--idle-sleep` seconds after a sweep that merges nothing and
+stopping only after `--stall-limit` consecutive clean empty sweeps (or after
+`--max-passes`). A queue that is being refilled while checks finish can look
+empty for a sweep or two, so two empty sweeps are not evidence that it is
+drained. A sweep whose reads failed with a retryable GitHub error (a rate
+limit, a timeout, a 5xx) read nothing, so it is not counted as empty either:
+the loop backs off `--error-sleep` seconds and gives up after `--error-limit`
+consecutive failed sweeps.
+
 Safe-only is the default policy for merging: an otherwise eligible PR must also
 either carry an APPROVED review from a trusted maintainer on its current head
 (commit_id == head SHA; author association OWNER/MEMBER/COLLABORATOR), or be a
@@ -57,6 +75,8 @@ diagnostics.
 """
 
 import argparse
+import ast
+import copy
 import fcntl
 import json
 import os
@@ -90,10 +110,22 @@ PAGE_SIZE = 100
 GH_TIMEOUT_SECONDS = 120
 GH_MAX_RETRIES = 2
 DEFAULT_MAX_MERGES = 5
+DEFAULT_MAX_CLOSES = 5
 # PRs evaluated concurrently in one sweep. The work is API-latency bound, so the
 # old ceiling of 8 left the network idle; the retry in _run_gh and the caller's
 # budget pause guard the secondary rate limit.
 DEFAULT_MAX_WORKERS = 16
+# --watch: stop after this many consecutive sweeps that merge nothing, and wait
+# this long after an empty sweep before the next one. The queue is refilled
+# while CI finishes, so an empty sweep or two is not a drained queue.
+DEFAULT_STALL_LIMIT = 6
+DEFAULT_IDLE_SLEEP = 90
+# A sweep whose reads failed with a retryable GitHub error (a rate limit, a
+# timeout, a 5xx) read nothing, so it is not evidence the queue is drained:
+# --watch backs off this long and only counts a clean empty sweep toward the
+# stall limit, giving up after this many consecutive failed sweeps.
+DEFAULT_ERROR_SLEEP = 300
+DEFAULT_ERROR_LIMIT = 12
 REQUIRED_CHECKS = ("verify", "self-tests-summary", "pr-checks")
 # A head checked before pr-checks existed (issue #8813) has these three instead.
 # They are accepted only where there is no pr-checks run at all.
@@ -134,6 +166,12 @@ _RETRYABLE_ERROR_MARKERS = (
 )
 
 
+def _is_transient(message: object) -> bool:
+    """Return whether a GitHub failure is one worth retrying (rate limit, timeout, 5xx)."""
+    text = str(message).lower()
+    return any(marker in text for marker in _RETRYABLE_ERROR_MARKERS)
+
+
 def _run_gh(args: list[str], retries: int = 0) -> str:
     """Run gh without a shell and return stdout, raising on any error.
 
@@ -162,7 +200,7 @@ def _run_gh(args: list[str], retries: int = 0) -> str:
             return result.stdout
         detail = result.stderr.strip() or result.stdout.strip()
         last_error = GitHubCLIError(f"gh {' '.join(args)} failed: {detail}")
-        if attempt < retries and any(marker in detail.lower() for marker in _RETRYABLE_ERROR_MARKERS):
+        if attempt < retries and _is_transient(detail):
             time.sleep(min(2**attempt, 5))
             continue
         raise last_error
@@ -1036,8 +1074,8 @@ class Board:
             self._merged.update(documents)
 
 
-def frontier_reason(board: Board, new: dict[str, Any], removed: list[str]) -> str | None:
-    """Name the entries that tie or dominate a code this PR adds, by check_frontier's rule.
+def judge_new_entries(board: Board, new: dict[str, Any], removed: list[str]) -> tuple[list[Any], list[Any]]:
+    """Return (rows of the entries this PR adds, check_frontier's findings on them) against the board as it is now.
 
     ``new`` maps each code record the PR adds or edits to its document and
     ``removed`` lists the ones it deletes or renames away. What is a new entry,
@@ -1046,13 +1084,13 @@ def frontier_reason(board: Board, new: dict[str, Any], removed: list[str]) -> st
     entries = board.entries()
     old = {path: entries[path] for path in {*new, *removed} if path in entries}
     added, revised, replaced = check_frontier.split_new_and_revised(new, old)
-    if not added:
-        return None
 
     def row(path: str, doc: Any) -> dict[str, Any]:
         return check_frontier.row_of(doc, os.path.basename(path)[: -len(".json")])
 
     cands = [row(path, new[path]) for path in added]
+    if not cands:
+        return [], []
     rows = [row(path, new[path]) for path in revised] + [row(path, old[path]) for path in replaced]
     for path, doc in entries.items():
         if path in new or path in old:
@@ -1060,8 +1098,13 @@ def frontier_reason(board: Board, new: dict[str, Any], removed: list[str]) -> st
         n, k, _d, code_type = check_frontier.axes(doc)
         if any(n <= c["n"] and k >= c["k"] and code_type == c["code_type"] for c in cands):
             rows.append(row(path, doc))
+    return cands, check_frontier.judge(cands, rows)
+
+
+def frontier_reason(board: Board, new: dict[str, Any], removed: list[str]) -> str | None:
+    """Name the entries that tie or dominate a code this PR adds, by check_frontier's rule."""
     problems = []
-    for cand, holders, advances in check_frontier.judge(cands, rows):
+    for cand, holders, advances in judge_new_entries(board, new, removed)[1]:
         if advances:
             continue
         ties = [h for h in holders if check_frontier.is_tie(h, cand)]
@@ -1072,6 +1115,210 @@ def frontier_reason(board: Board, new: dict[str, Any], removed: list[str]) -> st
     if not problems:
         return None
     return "does not advance the board as it is now: " + "; ".join(problems)
+
+
+@dataclass
+class Dominated:
+    """An open or closed PR whose one new code entries of the base branch strictly beat."""
+
+    number: int
+    head_sha: str
+    candidate: dict[str, Any]
+    by: list[dict[str, Any]]
+    claimed: int  # the d the PR claims; the candidate's own d is lower when CI's search refuted that
+
+
+_REFUTED = re.compile(
+    r"REFUTED\s+(?P<path>codes/\S+\.json) \[[^\]\n]*\]: weight-(?P<weight>\d+) logical < claimed distance \d+[^\n]*\n"
+    r"[^\n]*?witness = (?P<witness>[\[{][^\n]*)"
+)
+
+
+def _job_log(repo: str, job_id: int) -> str:
+    """Return a job's log with its colour codes removed. It is parsed here and never printed."""
+    endpoint = f"repos/{repo}/actions/jobs/{job_id}/logs"
+    try:
+        text = _run_gh(["api", "--allow-escape-sequences", endpoint], retries=GH_MAX_RETRIES)
+    except GitHubCLIError as exc:
+        if "unknown flag" not in str(exc):
+            raise
+        text = _run_gh(["api", endpoint], retries=GH_MAX_RETRIES)  # a gh from before the flag returns it as it is
+    return re.sub(r"\x1b\[[0-9;]*m", "", text)
+
+
+def refuted_document(repo: str, head_sha: str, path: str, document: dict[str, Any]) -> dict[str, Any] | None:
+    """Return the document at the distance CI's search showed, or None when no lighter logical is established.
+
+    The logical comes from the log of the latest failed ``verify`` job on this
+    head. A log is only text, so nothing in it is believed: the logical is put
+    in the document as the witness of a side, and the document counts only if
+    the verifier accepts it.
+    """
+    runs = [r for r in list_check_runs(repo, head_sha) if r.get("name") == "verify" and r.get("head_sha") == head_sha]
+    latest = max(runs, key=lambda r: (str(r.get("started_at") or ""), int(r.get("id") or 0)), default=None)
+    if latest is None or latest.get("conclusion") != "failure":
+        return None
+    best = None
+    for m in _REFUTED.finditer(_job_log(repo, int(latest["id"]))):
+        weight = int(m["weight"])
+        if m["path"] != path or weight >= (best or document)["distance"]["d"]:
+            continue
+        try:
+            witness = ast.literal_eval(m["witness"].strip())
+        except (SyntaxError, ValueError):
+            continue
+        for side in ("X", "Z", "P"):
+            if side not in document["distance"]:
+                continue
+            lowered = copy.deepcopy(document)
+            lowered["distance"][side] = {"value": weight, "confidence": "upper_bound", "witness": witness}
+            lowered["distance"]["d"] = weight
+            if check_frontier.Q.verify(lowered, refute=False)["ok"]:
+                best = lowered
+                break
+    return best
+
+
+def dominated_pr(repo: str, pr: dict[str, Any], base: str, board: Board) -> Dominated | None:
+    """Return why this PR may be closed as dominated, or None when that is not certain.
+
+    The PR must target ``base`` and add exactly one new code and nothing but
+    its artifacts, and an entry already on the base branch must be at least as
+    good on n, k, d and w and better on one. A tie, a circuit-tier advance, an
+    edit or a correction of an entry, and a PR carrying check_frontier's label
+    are left to a person. Another open PR never counts. The claimed d is read
+    as it stands: a search can only lower it, so a dominated claim stays so.
+    When nothing beats the claim but CI refuted it, the code is judged again
+    at the weight of the logical CI found, which bounds its distance.
+    """
+    number = int(pr["number"])
+    head_sha = (pr.get("head") or {}).get("sha") or ""
+    labels = {str(label.get("name")) for label in pr.get("labels") or []}
+    if not head_sha or (pr.get("base") or {}).get("ref") != base or check_frontier.LABEL in labels:
+        return None
+    files = _cached_pr_files(repo, number, head_sha)
+    if strict_new_code_reason(files) is not None:
+        return None
+    paths = [str(f["filename"]) for f in files if check_frontier.prs_api.is_entry(str(f.get("filename") or ""))]
+    if len(paths) != 1:
+        return None
+    path, document = paths[0], _cached_read_code_document(repo, paths[0], head_sha)
+
+    def beaten(doc: dict[str, Any]) -> Dominated | None:
+        cands, found = judge_new_entries(board, {path: doc}, [])
+        if len(cands) != 1 or len(found) != 1 or found[0][2]:
+            return None
+        cand, holders, _advances = found[0]
+        if any(check_frontier.is_tie(h, cand) for h in holders):
+            return None
+        return Dominated(number, head_sha, cand, holders, document["distance"]["d"])
+
+    at_claim = beaten(document)
+    if at_claim is not None:
+        return at_claim
+    lowered = refuted_document(repo, head_sha, path, document)
+    return None if lowered is None else beaten(lowered)
+
+
+CLOSED_MARKER = "qldpc-closed-dominated"
+CLOSED_PHRASE = "Closed as dominated by the board"
+
+
+def closing_comment(found: Dominated, base: str) -> str:
+    """Return the comment left on a PR closed as dominated. Every name in it comes from check_frontier's rows."""
+    beaten = "\n".join(f"- `{check_frontier.describe(h)}`" for h in found.by[:5])
+    more = f"\n- and {len(found.by) - 5} more" if len(found.by) > 5 else ""
+    d = found.candidate["d"]
+    refuted = (
+        f"CI refuted the claimed d = {found.claimed} with a logical of weight {d}, so this code has d <= {d}. The "
+        "verifier confirmed that logical.\n\n"
+        if d < found.claimed
+        else ""
+    )
+    return (
+        f"{CLOSED_PHRASE}: `{check_frontier.describe(found.candidate)}` does not advance its track cell. "
+        f"{refuted}These "
+        f"entries, already on `{base}`, are at least as good on n, k, d and w and better on one of them:\n\n"
+        f"{beaten}{more}\n\n"
+        "The code may well be valid; the board keeps only codes that extend its frontier. The claimed distances "
+        "are upper bounds, so if a correction lowers these entries until none holds this code, it can be reopened. "
+        "If this is a mistake, reply here and a maintainer will look.\n\n"
+        f"<!-- {CLOSED_MARKER}:head={found.head_sha}:d={d} -->"
+    )
+
+
+def close_dominated(repo: str, base: str, prs: list[dict[str, Any]], *, apply: bool, max_closes: int) -> int:
+    """List the open PRs the board dominates, and with ``apply`` close up to ``max_closes`` of them."""
+    board, errors, closed = Board(repo, base), False, 0
+    board.entries()  # an unreadable board stops the run here
+    for pr in prs:
+        if pr.get("draft"):
+            continue
+        number = pr["number"]
+        try:
+            found = dominated_pr(repo, pr, base, board)
+            if found is None:
+                continue
+            refuted = f" (claimed {found.claimed}, refuted by CI)" if found.candidate["d"] < found.claimed else ""
+            why = f"{check_frontier.describe(found.candidate)}{refuted} is dominated by " + ", ".join(
+                check_frontier.describe(h) for h in found.by[:3]
+            )
+            if not apply:
+                print(f"DOMINATED  #{number} {why}")
+                continue
+            if max_closes and closed >= max_closes:
+                print(f"SKIP       #{number} close cap of {max_closes} reached; {why}")
+                continue
+            # The sweep may be minutes old: read the PR and the board again.
+            fresh = _refresh_pr(repo, number)
+            same = fresh.get("state") == "open" and (fresh.get("head") or {}).get("sha") == found.head_sha
+            found = dominated_pr(repo, fresh, base, board) if same else None
+            if found is None:
+                print(f"SKIP       #{number} changed since it was read")
+                continue
+            _run_gh(["pr", "close", str(number), "--repo", repo, "--comment", closing_comment(found, base)])
+            closed += 1
+            print(f"CLOSED     #{number} {why}")
+        except Exception as exc:
+            errors = True
+            print(f"ERROR      #{number} left open: {exc}")
+    return 1 if errors else 0
+
+
+def list_reopenable(repo: str, base: str) -> int:
+    """List the PRs closed by ``close_dominated`` that no entry of the base branch holds any more. Reopens nothing."""
+    query = f'repo:{repo} is:pr is:closed is:unmerged in:comments "{CLOSED_PHRASE}"'
+    numbers = sorted(
+        {int(item["number"]) for item in _api_pages(f"search/issues?{urlencode({'q': query})}", collection="items")}
+    )
+    board, errors = Board(repo, base), False
+    for number in numbers:
+        try:
+            pr = _refresh_pr(repo, number)
+            sha = (pr.get("head") or {}).get("sha") or ""
+            marker = re.compile(rf"<!-- {CLOSED_MARKER}:head={re.escape(sha)}:d=(\d+) -->")
+            judged = [
+                int(m[1])
+                for c in list_comments(repo, number)
+                if (m := marker.search(str(c.get("body") or "")))
+                and _permission(repo, str((c.get("user") or {}).get("login") or "")) in HOLD_PERMISSIONS
+            ]
+            if not judged or pr.get("state") != "closed" or pr.get("merged_at"):
+                continue
+            files = _cached_pr_files(repo, number, sha)
+            if strict_new_code_reason(files) is not None:
+                continue
+            paths = [str(f["filename"]) for f in files if check_frontier.prs_api.is_entry(str(f["filename"]))]
+            documents = {p: copy.deepcopy(_cached_read_code_document(repo, p, sha)) for p in paths}
+            for doc in documents.values():  # at the distance it was closed at: its claim may have been refuted
+                doc["distance"]["d"] = min(judged + [doc["distance"]["d"]])
+            if frontier_reason(board, documents, []) is None:
+                print(f"REOPENABLE #{number} no entry of {base} holds " + ", ".join(sorted(documents)))
+        except Exception as exc:
+            errors = True
+            print(f"ERROR      #{number} could not be read: {exc}")
+    print(f"{len(numbers)} PR(s) closed as dominated were read")
+    return 1 if errors else 0
 
 
 @dataclass
@@ -1091,6 +1338,9 @@ class Evaluation:
     approvers: list[str] = field(default_factory=list)
     strict_new_code: bool = False
     new_documents: dict[str, Any] = field(default_factory=dict)
+    # The read failed with a retryable GitHub error, so the PR was not really
+    # read: --watch must not count this as an empty queue.
+    api_failed: bool = False
 
 
 def evaluate_pr(
@@ -1262,6 +1512,7 @@ def evaluate_pr(
                     result.reasons.append(unmoved)
     except Exception as exc:
         result.reasons.append(f"could not verify PR: {exc}")
+        result.api_failed = _is_transient(exc)
 
     result.eligible = not result.reasons
     return result
@@ -1460,19 +1711,107 @@ def _single_instance_lock(repo: str):
             handle.close()
 
 
+@dataclass(frozen=True)
+class Sweep:
+    """What one sweep did, for the --watch loop.
+
+    ``merged`` is the number of PRs it merged. ``api_failed`` counts the
+    evaluations that could not read because a GitHub call failed with a
+    retryable error (a rate limit, a timeout, a 5xx): a sweep that read nothing
+    is not a drained queue.
+    """
+
+    exit_code: int
+    merged: int = 0
+    api_failed: int = 0
+
+
 def _run(args: argparse.Namespace) -> int:
-    global _ACTIVE_RUN_CACHE  # noqa: PLW0603 - one cache per run, shared by the sweep and the merge loop
+    """One command: a single sweep, or repeated sweeps under --watch."""
+    if args.watch:
+        return _watch(args)
+    return _sweep(args).exit_code
+
+
+def _sweep(args: argparse.Namespace) -> Sweep:
+    """List the open PRs and act on them once."""
+    global _ACTIVE_RUN_CACHE  # noqa: PLW0603 - one cache per sweep, shared by the sweep and the merge loop
+    if args.list_reopenable:
+        return Sweep(exit_code=list_reopenable(args.repo, args.base))
     try:
         prs = list_open_prs(args.repo, args.base)
     except GitHubCLIError as exc:
         print(f"error: {exc}", file=sys.stderr)
-        return 2
+        return Sweep(exit_code=2, api_failed=1 if _is_transient(exc) else 0)
+
+    if args.close_dominated or args.list_dominated:
+        code = close_dominated(args.repo, args.base, prs, apply=args.close_dominated, max_closes=args.max_closes)
+        return Sweep(exit_code=code)
 
     _ACTIVE_RUN_CACHE = RunCache()
     try:
         return _evaluate_and_merge(args, prs)
     finally:
         _ACTIVE_RUN_CACHE = None
+
+
+def _watch(args: argparse.Namespace) -> int:
+    """Sweep repeatedly until the queue looks idle or a cap is reached.
+
+    A sweep that merges nothing does not end the run on its own: the queue is
+    refilled while checks finish, so the loop waits ``--idle-sleep`` seconds and
+    stops only after ``--stall-limit`` consecutive clean empty sweeps. A sweep
+    whose reads failed with a retryable GitHub error read nothing, so it is not
+    counted as empty: the loop backs off ``--error-sleep`` seconds and gives up
+    only after ``--error-limit`` consecutive failed sweeps. ``--max-passes``
+    bounds the loop either way.
+    """
+    total = 0
+    stall = 0
+    failures = 0
+    passes = 0
+    exit_code = 0
+    while True:
+        passes += 1
+        sweep = _sweep(args)
+        exit_code = max(exit_code, sweep.exit_code)
+        total += sweep.merged
+        stamp = time.strftime("%H:%M:%S", time.gmtime())
+        print(f"[{stamp}] pass {passes}: merged {sweep.merged} (total {total})")
+        if sweep.merged:
+            stall = 0
+            failures = 0
+        elif sweep.api_failed:
+            # The sweep could not read the queue, so it is not empty evidence.
+            stall = 0
+            failures += 1
+        else:
+            failures = 0
+            stall += 1
+
+        if args.stall_limit and stall >= args.stall_limit:
+            print(f"[{stamp}] {stall} consecutive empty passes; stopping")
+            break
+        if args.error_limit and failures >= args.error_limit:
+            print(f"[{stamp}] {failures} consecutive passes could not read the queue; stopping")
+            exit_code = max(exit_code, 1)
+            break
+        if args.max_passes and passes >= args.max_passes:
+            print(f"[{stamp}] reached the {args.max_passes}-pass cap; stopping")
+            break
+
+        if sweep.api_failed:
+            print(
+                f"[{stamp}] pass hit {sweep.api_failed} transient read failure(s); "
+                f"backing off {args.error_sleep}s ({failures}/{args.error_limit or 'inf'})"
+            )
+            time.sleep(args.error_sleep)
+        elif stall:
+            limit = args.stall_limit or "inf"
+            print(f"[{stamp}] empty pass ({stall}/{limit}); waiting {args.idle_sleep}s for CI")
+            time.sleep(args.idle_sleep)
+    print(f"total merged: {total}")
+    return exit_code
 
 
 def _forget_base() -> None:
@@ -1482,8 +1821,10 @@ def _forget_base() -> None:
         cache.forget_base()
 
 
-def _evaluate_and_merge(args: argparse.Namespace, prs: list[dict[str, Any]]) -> int:
+def _evaluate_and_merge(args: argparse.Namespace, prs: list[dict[str, Any]]) -> Sweep:
+    """Evaluate one sweep and merge the eligible PRs."""
     overall_error = False
+    api_failed = 0
     board = Board(args.repo, args.base)
     evaluations: list[Evaluation] = []
     events: list[dict[str, Any]] = []
@@ -1530,6 +1871,8 @@ def _evaluate_and_merge(args: argparse.Namespace, prs: list[dict[str, Any]]) -> 
                 evaluations.append(outcome[1])
             else:
                 overall_error = True
+                if _is_transient(outcome[1]):
+                    api_failed += 1
                 print(f"ERROR      BLOCKED  #{pr.get('number', '?')} could not verify PR: {outcome[1]}")
                 events.append(
                     {
@@ -1710,7 +2053,8 @@ def _evaluate_and_merge(args: argparse.Namespace, prs: list[dict[str, Any]]) -> 
             overall_error = True
             print(f"error: could not write JSON report {args.json_out}: {exc}", file=sys.stderr)
 
-    return 1 if overall_error else 0
+    api_failed += sum(1 for evaluation in evaluations if evaluation.api_failed)
+    return Sweep(exit_code=1 if overall_error else 0, merged=merged, api_failed=api_failed)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1726,6 +2070,20 @@ def main(argv: list[str] | None = None) -> int:
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--merge", action="store_true", help="squash-merge eligible PRs")
     action.add_argument("--dry-run", action="store_true", help="report only (the default)")
+    action.add_argument(
+        "--list-dominated", action="store_true", help="list the open PRs whose new code the board dominates"
+    )
+    action.add_argument(
+        "--close-dominated",
+        action="store_true",
+        help="close them, each with a comment naming the entries that dominate it; never a tie, never because "
+        "of another open PR",
+    )
+    action.add_argument(
+        "--list-reopenable",
+        action="store_true",
+        help="list the PRs closed that way that no entry holds any more, after a distance correction",
+    )
     parser.add_argument(
         "--comment",
         action="store_true",
@@ -1737,6 +2095,58 @@ def main(argv: list[str] | None = None) -> int:
         default=DEFAULT_MAX_MERGES,
         metavar="N",
         help=f"stop after N merges in one run (default: {DEFAULT_MAX_MERGES}; 0 = unlimited)",
+    )
+    parser.add_argument(
+        "--max-closes",
+        type=int,
+        default=DEFAULT_MAX_CLOSES,
+        metavar="N",
+        help=f"with --close-dominated, stop after N (default: {DEFAULT_MAX_CLOSES}; 0 = unlimited)",
+    )
+    parser.add_argument(
+        "--watch",
+        action="store_true",
+        help="sweep repeatedly, waiting out empty passes and backing off on failed reads, until "
+        "--stall-limit consecutive passes merge nothing, --error-limit passes cannot read the queue, "
+        "or --max-passes is reached (default: one sweep)",
+    )
+    parser.add_argument(
+        "--stall-limit",
+        type=int,
+        default=DEFAULT_STALL_LIMIT,
+        metavar="N",
+        help=f"in --watch mode, stop after N consecutive passes that merge nothing "
+        f"(default: {DEFAULT_STALL_LIMIT}; 0 = never stop on emptiness)",
+    )
+    parser.add_argument(
+        "--idle-sleep",
+        type=int,
+        default=DEFAULT_IDLE_SLEEP,
+        metavar="SECONDS",
+        help=f"in --watch mode, wait SECONDS after an empty pass before the next (default: {DEFAULT_IDLE_SLEEP})",
+    )
+    parser.add_argument(
+        "--max-passes",
+        type=int,
+        default=0,
+        metavar="N",
+        help="in --watch mode, stop after N passes (default: 0 = no pass cap)",
+    )
+    parser.add_argument(
+        "--error-sleep",
+        type=int,
+        default=DEFAULT_ERROR_SLEEP,
+        metavar="SECONDS",
+        help=f"in --watch mode, wait SECONDS after a pass whose reads failed with a retryable GitHub "
+        f"error (a rate limit, a timeout, a 5xx) before the next (default: {DEFAULT_ERROR_SLEEP})",
+    )
+    parser.add_argument(
+        "--error-limit",
+        type=int,
+        default=DEFAULT_ERROR_LIMIT,
+        metavar="N",
+        help=f"in --watch mode, stop after N consecutive passes that could not read the queue "
+        f"(default: {DEFAULT_ERROR_LIMIT}; 0 = never stop on read failures)",
     )
     parser.add_argument(
         "--workers",
@@ -1767,8 +2177,27 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.max_merges < 0:
         parser.error("--max-merges must be >= 0")
+    if args.max_closes < 0:
+        parser.error("--max-closes must be >= 0")
     if args.workers < 1:
         parser.error("--workers must be >= 1")
+    if args.stall_limit < 0:
+        parser.error("--stall-limit must be >= 0")
+    if args.idle_sleep < 0:
+        parser.error("--idle-sleep must be >= 0")
+    if args.max_passes < 0:
+        parser.error("--max-passes must be >= 0")
+    if args.error_sleep < 0:
+        parser.error("--error-sleep must be >= 0")
+    if args.error_limit < 0:
+        parser.error("--error-limit must be >= 0")
+    if args.watch and not args.stall_limit and not args.max_passes:
+        parser.error("--watch needs --stall-limit or --max-passes to stop")
+    if args.watch and (args.list_dominated or args.close_dominated or args.list_reopenable):
+        parser.error(
+            "--watch sweeps the merge/report queue; it does not combine with --list-dominated, "
+            "--close-dominated or --list-reopenable"
+        )
     try:
         with _single_instance_lock(args.repo):
             return _run(args)

@@ -1,0 +1,33 @@
+{
+  "d": 9,
+  "d_exact": true,
+  "name": "[[153,6,9]] MidN transvection of 152-6-9",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 9,
+      "secs": 0.9,
+      "status": "UNSAT",
+      "upper_bound": 9,
+      "value": 9,
+      "witness": [
+        33,
+        53,
+        57,
+        73,
+        93,
+        100,
+        107,
+        122,
+        129
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "c6712b774aacb980ee2dc4e2ae39725792aa2cd91ddd4e9a93ca5ca3ace72693",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

@@ -1,0 +1,33 @@
+{
+ "name": "[[828,96,20]]",
+ "d": 20,
+ "d_exact": true,
+ "d_lower": 20,
+ "solver": "dist-m4ri 0.17.5 (static build, sha256 437a0a1a), method=2",
+ "encoding": "css-sides",
+ "symmetry": false,
+ "logical_classes": 96,
+ "sides": {
+  "X": {
+   "value": 20,
+   "exact": true,
+   "proved_min": 20,
+   "status": "EXACT",
+   "secs": 37.8,
+   "note": "Unrestricted connected-cluster search through weight 18 (even weights; the solver's own dmin=20) excluded all lighter logicals. Cross-checked by QEDist 1.0.0 Rust CLI (dd6a78c8) certify --exact --no-symmetry: exact 20, coverage full (4.0 s). The entry contains a verified weight-20 witness."
+  },
+  "Z": {
+   "value": 20,
+   "exact": true,
+   "proved_min": 20,
+   "status": "EXACT",
+   "secs": 25.2,
+   "note": "Unrestricted connected-cluster search through weight 18 (even weights; the solver's own dmin=20) excluded all lighter logicals. Cross-checked by QEDist 1.0.0 Rust CLI (dd6a78c8) certify --exact --no-symmetry: exact 20, coverage full (4.0 s). The entry contains a verified weight-20 witness."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "e039ce2ed4dec365bf81833b049f774e1b8b3db86626f1f7fd9e88ee853dd378",
+  "note": "Run on matrices with the same X and Z row spaces as this entry (rebuilt from 829-96-20 through its ancilla transvection; row-space equality checked in the job). Transformer Lab job 04af92da, board commit f31bba24."
+ }
+}

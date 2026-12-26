@@ -1,10 +1,11 @@
-"""Hold that the trusted gate takes nothing it executes, or its skip, from the Actions cache.
+"""Hold that the trusted gate takes nothing it executes, and no verdict, from the Actions cache.
 
 On a pull request, actions/cache restores from the PR's own cache scope
 first, and the PR's code can write that scope (a push that edits the
 workflow can save any key). So the `verify` job must not restore anything
-the trusted gate executes, and its early exit on an already-passed digest
-must rest on what GitHub says about the run, not on a restored marker.
+the trusted gate executes, and no earlier run's passing verdict may stand
+in for a check. The job once skipped its sweep and gate on a saved verdict;
+that exit is gone (issue #17382).
 """
 
 import os
@@ -21,14 +22,6 @@ def _verify_job():
     start = text.index("\n  verify:\n")
     following = re.search(r"\n  [a-z][a-z0-9-]*:\n", text[start + 1 :])
     return text[start : start + 1 + following.start()] if following else text[start:]
-
-
-def _step(job, step_id):
-    """Return the text of the step with ``id: step_id``."""
-    at = job.index(f"id: {step_id}\n")
-    begin = job.rindex("\n      - ", 0, at)
-    end = job.find("\n      - ", at)
-    return job[begin : end if end != -1 else len(job)]
 
 
 def test_no_cache_restore_feeds_the_trusted_tree():
@@ -48,11 +41,12 @@ def test_the_verify_job_installs_without_the_uv_cache():
     assert "enable-cache: false" in job
 
 
-def test_the_skip_is_taken_only_from_the_checked_verdict():
+def test_no_saved_verdict_stands_in_for_the_sweep_or_the_gate():
+    """No step is conditioned on another run's verdict, and no verdict is saved for one."""
     job = _verify_job()
-    check = _step(job, "passed")
-    for needle in ("HEAD_SHA", '"conclusion": "success"', '"event": "pull_request"', ".github/workflows/verify.yml"):
-        assert needle in check, needle
-    # the restore's own hit is read once, by the check; every other step reads the check's answer
-    assert job.count("steps.verdict.outputs.cache-hit") == 1
-    assert "steps.verdict.outputs.cache-hit" in check
+    assert "steps.passed" not in job and "steps.verdict" not in job
+    assert "passed-verdict" not in job and "verify-passed-" not in job
+    # what the pull request path does restore: a submitted-tree build, and the
+    # search cache, whose refutations the gate re-validates (refutation_cache.py)
+    caches = re.findall(r"^          key: (\S+?)-\$\{\{", job, re.M)
+    assert sorted(set(caches)) == ["board-memo", "circuit-record", "gate-search", "gf2-fast"]

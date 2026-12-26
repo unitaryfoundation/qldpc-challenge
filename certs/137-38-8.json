@@ -1,0 +1,32 @@
+{
+  "d": 8,
+  "d_exact": true,
+  "name": "[[137,38,8]] ancilla transvection of 136-38-8-b",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 8,
+      "secs": 1.1,
+      "status": "UNSAT",
+      "upper_bound": 8,
+      "value": 8,
+      "witness": [
+        34,
+        42,
+        61,
+        72,
+        75,
+        81,
+        90,
+        126
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "80979eca819feaa59a1f4b7f31b0b754a5e7b666798c2b65c0fa66d7dd6acbf3",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

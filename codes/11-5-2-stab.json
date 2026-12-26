@@ -1,0 +1,98 @@
+{
+ "schema_version": "0.4",
+ "name": "[[11,5,2]] weight-5 non-CSS stabilizer (cz_relabel) from 11-5-2-b",
+ "code_type": "stabilizer",
+ "family": "other",
+ "n": 11,
+ "k": 5,
+ "checks": {
+  "S": [
+   {
+    "X": [
+     0,
+     1,
+     6,
+     8,
+     10
+    ],
+    "Z": [
+     0,
+     1
+    ]
+   },
+   {
+    "X": [
+     3,
+     4,
+     5,
+     7,
+     9
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     0,
+     2
+    ],
+    "Z": [
+     1
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     0,
+     2,
+     3,
+     7,
+     8
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     0,
+     2,
+     3,
+     9,
+     10
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     1,
+     4,
+     5,
+     6
+    ]
+   }
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "P": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [],
+    "Z": [
+     1,
+     6
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@sjbevins"
+  ],
+  "model": "Gemini 4 Helium",
+  "harness": "Antigravity",
+  "clifford_relabel_of": "11-5-2-b",
+  "clifford_block_size": 2,
+  "novelty": "known_parameters",
+  "construction": "Depth-1 pair-Clifford twist of codes/11-5-2-b.json applying 1 disjoint two-qubit CZ gate(s): CZ(0,1). Each CZ(a,b) maps X_a -> X_a Z_b, X_b -> X_b Z_a and leaves Z checks fixed, yielding a non-CSS stabilizer code with 2 mixed X/Z checks."
+ }
+}
