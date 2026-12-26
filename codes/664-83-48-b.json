@@ -1,26 +1,25 @@
 {
  "schema_version": "0.8",
- "name": "[[664,83,51]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 83",
+ "name": "[[664,83,48]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 83",
  "code_type": "stabilizer",
  "n": 664,
  "k": 83,
  "distance": {
-  "d": 51,
+  "d": 48,
   "P": {
-   "value": 51,
+   "value": 48,
    "confidence": "upper_bound",
    "witness": {
-    "X": [6, 43, 63, 75, 89, 135, 209, 229, 239, 241, 257, 270, 289, 316, 356, 391, 396, 402, 407, 467, 487, 504, 533, 550, 568, 585, 617, 652],
-    "Z": [31, 43, 49, 66, 78, 111, 123, 129, 135, 217, 254, 257, 278, 289, 317, 345, 372, 378, 395, 407, 411, 419, 446, 490, 506, 507, 546, 626]
+    "X": [12, 16, 27, 30, 38, 73, 99, 121, 140, 148, 196, 225, 257, 270, 279, 283, 298, 309, 370, 381, 397, 497, 524, 570, 589, 610, 615, 625, 637, 640, 641],
+    "Z": [15, 30, 64, 140, 158, 210, 225, 332, 355, 359, 422, 439, 441, 497, 524, 555, 570, 588, 591, 599, 606, 625, 652, 663]
    },
    "witness_provenance": {
     "found_by": [
-     "@MicheldeMessieres"
+     "@ishaybee"
     ],
-    "date": "2026-12-24",
-    "found_at_samples": 8805730,
-    "tool": "sisyphus-qec 0.2.1 symplectic encoding",
-    "seeds": [6221]
+    "date": "2026-12-26",
+    "found_at_samples": 6418534,
+    "tool": "2n symplectic Pauli-weight ISD with twisted-shift rescoring"
    }
   }
  },
