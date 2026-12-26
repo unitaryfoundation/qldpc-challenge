@@ -1,0 +1,65 @@
+{
+  "campaign": {
+    "budget": {
+      "cpu_hours": 6
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "note": "two fresh-seed rungs agreeing below the bar, or 200k RIS trials per candidate",
+        "trials_cap": 200000
+      },
+      "bar": {
+        "axes": [
+          "n",
+          "k",
+          "w"
+        ],
+        "note": "the weight-8 unrestricted cell the cc-onestep lanes aimed at",
+        "slug": "248-6-26"
+      },
+      "budget": {
+        "cpu_hours": 6,
+        "trials_per_candidate": 20000
+      },
+      "cell": "unrestricted~weight-8",
+      "expected_value": "a filtered parent set that reaches at least one board-advancing child, or a measured statement that cell-aware selection changes nothing at matched CPU.",
+      "family": "bivariate-bicycle",
+      "feasibility": "Search control only: load_parents(frontier_only=True, cell_aware=True), assess_frontier and the distance_quality record need no new distance computation. The parents are existing board entries, so the run costs what a one-step lane costs and no exact distance is spent on selection.",
+      "hypothesis": "Restricting the frontier parents to the leaders of their own track cell, keeping only entries whose distance_quality is trustworthy, focuses the same budget on board-advancing one-step moves.",
+      "novelty": {
+        "against": "the whole-board frontier sweeps cc-native-lanes-2026-12-16 and cc-unscreened-sampler",
+        "claim": "the cell-aware frontier with a minimum-confidence / minimum-survived-samples filter has not been run on this board; every prior cc-* lane loaded the global frontier"
+      },
+      "what_a_negative_would_teach": "if cell-aware selection finds no more than the unrestricted frontier at matched CPU, the parent-selection bottleneck is not dominance but the move families, and later campaigns should widen the lane set rather than the parent filter."
+    },
+    "id": "cc-cell-aware-frontier",
+    "methods": {
+      "families": [
+        "bivariate-bicycle",
+        "generalized-bicycle"
+      ],
+      "generators": [
+        "research/campaigns/cc-cell-aware-frontier/run.py::first_experiment"
+      ]
+    },
+    "name": "Cell-aware, quality-filtered frontier search",
+    "objective": {
+      "direction": "maximize",
+      "metric": "kd2_over_n"
+    },
+    "required_outputs": [
+      "experiment_ledger",
+      "surviving_candidates",
+      "negative_results",
+      "campaign_summary"
+    ],
+    "schema_version": 1,
+    "status": "draft",
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      }
+    ]
+  }
+}

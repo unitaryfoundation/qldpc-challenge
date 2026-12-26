@@ -1,0 +1,61 @@
+{
+  "campaign": {
+    "budget": {
+      "cpu_hours": 6
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "trials_cap": 200000
+      },
+      "bar": {
+        "axes": [
+          "kd2_over_n"
+        ],
+        "note": "a representative weight-6 anchor; each child is judged against its own cell/frontier",
+        "slug": "90-8-10"
+      },
+      "budget": {
+        "cpu_hours": 6,
+        "trials_per_candidate": 20000
+      },
+      "cell": "unrestricted~weight-6",
+      "expected_value": "certified strict improvements that the witness-only path misses, or a measured statement of how often the local price refuses on this family.",
+      "family": "other",
+      "feasibility": "local_price_provider computes the \u00a72c prices by a bounded SAT search on the deleted sector's rows and tags them as computed inputs; planner.plan and UnarySource take local_deletion_prices and local_cell_prices off by default. machine/farkas_certificates.py checks a lower bound in exact arithmetic and rests on no input. All are cheap on small parents.",
+      "hypothesis": "A move whose strict improvement is certified by a computed local price (gauging, peel, puncture, split) is accepted without an exact-distance search, so cheap certified improvements accumulate on the small parents where they are computable.",
+      "novelty": {
+        "against": "the witness-only strict-addition campaign cc-strict-addition-css-2026-11-11",
+        "claim": "no campaign has turned on the local SAT price providers; every strict-improvement claim so far rested on a witness search or an exact distance"
+      },
+      "what_a_negative_would_teach": "if the local prices refuse or undercut the oracle on every small parent, the priced cells are not usable as a cheap certificate and strict improvement needs the exact distance after all."
+    },
+    "id": "cc-price-certified-moves",
+    "methods": {
+      "families": [
+        "other"
+      ],
+      "generators": [
+        "research/campaigns/cc-price-certified-moves/run.py::first_experiment"
+      ]
+    },
+    "name": "Locally priced, certified strict improvements",
+    "objective": {
+      "direction": "maximize",
+      "metric": "kd2_over_n"
+    },
+    "required_outputs": [
+      "experiment_ledger",
+      "surviving_candidates",
+      "negative_results",
+      "campaign_summary"
+    ],
+    "schema_version": 1,
+    "status": "draft",
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      }
+    ]
+  }
+}

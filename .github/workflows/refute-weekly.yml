@@ -18,7 +18,11 @@ name: refute-weekly
 # entries at its --max-minutes budget and reports what it did not reach; the
 # summary job fails unless every shard completed clean. When a shard report
 # shows "stopped by budget", add a shard here (the matrix list and SHARDS must
-# agree). A manual run can pass scope=all for the full back catalogue.
+# agree, and verify/test_refute_board.py checks that they do). Six became twelve
+# on 2026-12-26: the records had grown from 4,042 on 21 December, when six shards
+# took 182 to 207 minutes each, to 7,447, an estimated 425 to 455 minutes a
+# shard on six and 213 to 228 on twelve.
+# A manual run can pass scope=all for the full back catalogue.
 #
 # Each shard also writes a recapture record per entry (refute_board.py
 # --recapture, issue #2897): every logical the search found at weight <= the
@@ -49,7 +53,7 @@ on:
         options: [records, all]
 
 env:
-  SHARDS: 6
+  SHARDS: 12
 
 jobs:
   refute-board:
@@ -59,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2

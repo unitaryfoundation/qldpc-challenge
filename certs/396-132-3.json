@@ -2,30 +2,75 @@
   "d": 3,
   "d_exact": true,
   "d_lower": 3,
-  "encoding": "css-sides",
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": 300.0,
+    "start": 1
+  },
   "logical_classes": 132,
   "name": "[[396,132,3]] even-m cyclic generalized-bicycle CSS m=198 designed divisor",
   "sides": {
     "X": {
       "exact": true,
-      "note": "no X-logical of weight < 3 exists (cc_cakepb_par v1.2, 2/2 cubes checked by HOL4/CakeML cake_pb with 0 rejects, 2 nodes)",
-      "secs": 0.02,
+      "ladder": [
+        {
+          "W": 1,
+          "cnf_sha256": "de4abf97aeebad5479a671f9b1e1e95441ddb867fdc746d8a1d0bc5e4bbd344b",
+          "proof": "verified",
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "cnf_sha256": "2d07060f47d0416d4669c5c5a32a7cd64c8052787326c6118087f720928efeae",
+          "proof": "verified",
+          "secs": 0.4,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 3 exists",
+      "proved_min": 3,
+      "secs": 0.8,
       "status": "UNSAT",
       "value": 3
     },
     "Z": {
       "exact": true,
-      "note": "no Z-logical of weight < 3 exists (cc_cakepb_par v1.2, 2/2 cubes checked by HOL4/CakeML cake_pb with 0 rejects, 7 nodes)",
-      "secs": 0.29,
+      "ladder": [
+        {
+          "W": 1,
+          "cnf_sha256": "33d2ebf010222f642b26624258879783f3bf55c7a34daebf9845f75cded1d88e",
+          "proof": "verified",
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "cnf_sha256": "8acc658a2552219a20b6aee62d6d978dd5ceb6ffec534c823229bf7d905d8ba3",
+          "proof": "verified",
+          "secs": 0.2,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 3 exists",
+      "proved_min": 3,
+      "secs": 0.4,
       "status": "UNSAT",
       "value": 3
     }
   },
-  "solver": "qdist-cert 1.1.0 58fab249ce7a (drillablehq/qdist-cert) cc_cakepb_par + HOL4/CakeML cake_pb",
+  "solver": "CryptoMiniSat 5.14 SAT",
   "symmetry": true,
+  "tlim_per_solve": 600,
   "verification": {
-    "checks_sha256": "3da7c702b484461c97571aced087d90c2df0ddd63b888875b9f80f2434889e07",
-    "level": "solver",
-    "note": "qdist-cert 1.1.0 (github.com/drillablehq/qdist-cert @ 58fab249ce7a) direct-to-VeriPB-3.0 connected-cluster search with bliss orbit reduction; every cube refutation was checked locally by HOL4/CakeML cake_pb with 0 rejects (filed at level solver because verify/replay_proofs.py only replays kissat+drat-trim)."
+    "checker": "drat-trim sha256:92f0aa9575ed519d",
+    "cnf_sha256": "X=2d07060f47d0416d4669c5c5a32a7cd64c8052787326c6118087f720928efeae;Z=8acc658a2552219a20b6aee62d6d978dd5ceb6ffec534c823229bf7d905d8ba3",
+    "level": "proof_log",
+    "note": "pure-CNF re-encoding refuted by kissat 4.0.4 and checked by drat-trim; the XOR path agrees. Confirms the CNF is unsatisfiable, not that it asks the distance question",
+    "replay": {
+      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+      "emit": "python verify/replay_proofs.py 396-132-3",
+      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
+    }
   }
 }
