@@ -1,0 +1,27 @@
+{
+  "d": 4,
+  "d_exact": true,
+  "name": "[[235,80,4]] MidN transvection of 234-80-4",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 4,
+      "secs": 1.4,
+      "status": "UNSAT",
+      "upper_bound": 4,
+      "value": 4,
+      "witness": [
+        12,
+        51,
+        63,
+        76
+      ]
+    }
+  },
+  "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 10.0,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

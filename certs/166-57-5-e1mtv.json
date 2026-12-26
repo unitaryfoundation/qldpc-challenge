@@ -1,0 +1,28 @@
+{
+  "d": 5,
+  "d_exact": true,
+  "name": "[[166,57,5]] MidN transvection of 165-57-5",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 5,
+      "secs": 1.5,
+      "status": "UNSAT",
+      "upper_bound": 5,
+      "value": 5,
+      "witness": [
+        9,
+        27,
+        52,
+        66,
+        113
+      ]
+    }
+  },
+  "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 10.0,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}
