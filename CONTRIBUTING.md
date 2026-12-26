@@ -414,6 +414,23 @@ board entry fingerprints as a duplicate there, which is correct, since it is
 not a new code. `verify/validate_candidate.py` will say so and name the entry
 you are revising.
 
+With the lighter logical in hand, one command does the filing:
+
+```
+./qldpc revise codes/<slug>.json --witness <qubits> --handle <you> --samples <spent>
+```
+
+It checks the witness against the entry's matrices, says whether the code
+still advances the board, and moves the entry with its note, certificate,
+circuits and manifest. It searches nothing and never runs git. CI's comment on
+a refuted pull request gives the same command with the witness filled in.
+
+An entry's `circuit.d_circ` may not exceed the distance of the opposite side.
+When the correction takes that distance below it, the command lowers `d_circ`
+too if you are a listed author. Otherwise it stops and tells you to lower
+`d_circ` in a pull request of its own first, because `check_authorship.py`
+does not accept both corrections from a non-author in one change.
+
 `research/audits/README.md`, "Filing a distance revision", has the step list
 and worked examples.
 
@@ -720,8 +737,8 @@ codes. Goal: find a CSS qLDPC code that advances a frontier, and submit it.
    tests, and prose checks in order and exits non-zero on the first
    failure.
 
-   Enable the repository's local git hooks so the codes-format, prose, and
-   validator-integrity checks run before each commit:
+   Enable the repository's local git hooks, so the codes-format, prose,
+   validator-integrity and frontier checks run before you commit or push:
        git config core.hooksPath .githooks
    The hooks live in .githooks/ and are version-controlled; without this
    setting they never run.
@@ -899,6 +916,18 @@ maintainer's decision (issue #5700). The one exception is a code whose circuits 
 circuit frontier: every entry blocking it must ship circuits, and no entry with circuits may
 be at least as good on (n, k, d_circ, w). If the blocking entry ships none, contribute
 circuits to that entry. A dry run reports what the real run would refuse.
+
+CI also refuses a new code that smaller entries of its cell match when placed side by
+side, counted at their certified distances (`TRACKS.md`, "Codes side by side"). `./qldpc
+submit`, `submit-batch` and `promote.py` refuse it as they refuse a dominated code, and
+`research/does_it_advance.py` reports it from the parameters alone. The pre-push hook and
+`./qldpc preflight` run CI's own check on the board as it is on `main` at that moment, so a
+clone that is behind still gets CI's answer. `./qldpc submit --open-pr` and `submit-batch
+--open-pr` ask the same board themselves, hook or no hook: before the search when the input
+declares a distance, and again before the pull request opens. Only the open pull requests are left to CI: an
+earlier one at the same point can still hold yours. A maintainer who records a non-frontier entry
+pushes with `QLDPC_NON_FRONTIER=1`, which skips this one check in the hook; the pull request still
+needs the `non-frontier-record` label to pass CI.
 
 A board-advancing code whose only strict gain over an entry is d (same n, k and w)
 calls for caution, not rejection: both distances are upper bounds, so re-measure the

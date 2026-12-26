@@ -132,6 +132,43 @@ def _re_stage_command(path: str | None, found_d: int | None) -> str:
     )
 
 
+def _revise_command(path: str | None, wit_text: str | None) -> str | None:
+    """Return the ``./qldpc revise`` line for a refuted board entry, or None when it cannot be built safely.
+
+    The log is untrusted text and the line is one a reader pastes into a
+    shell, so it is rebuilt from a path of the entry shape and from integers,
+    never quoted from the log.
+    """
+    m = re.fullmatch(r"codes/([0-9]+-[0-9]+-[0-9]+(?:-[a-z0-9]+)?)\.json", str(path or ""))
+    if not m or not wit_text or len(wit_text) > 20_000:
+        return None
+    ints = r"\[\s*(?:[0-9]{1,6}(?:\s*,\s*[0-9]{1,6})*)?\s*\]"  # not \d, which takes other scripts' digits
+    text = wit_text.strip()
+    pair = re.fullmatch(rf"\{{\s*['\"]X['\"]\s*:\s*({ints})\s*,\s*['\"]Z['\"]\s*:\s*({ints})\s*\}}", text)
+    if pair:
+        x, z = (",".join(re.findall(r"[0-9]+", part)) for part in pair.groups())
+        witness = f'\'{{"X":[{x}],"Z":[{z}]}}\'' if x or z else None
+    elif re.fullmatch(ints, text):
+        witness = ",".join(re.findall(r"[0-9]+", text))
+    else:
+        return None
+    return f"./qldpc revise codes/{m.group(1)}.json --witness {witness} --handle YOUR_HANDLE" if witness else None
+
+
+def _refutation_fix(path: str | None, found_d: int, wit_text: str | None) -> str:
+    """Say how to correct a refuted distance: the exact command when the log gave the witness."""
+    command = _revise_command(path, wit_text) if found_d >= 2 else None
+    if command is None:
+        return _re_stage_command(path, found_d)
+    return (
+        f"On this branch, run `{command}`. It checks the witness, says whether the code still advances the board, "
+        f"and refiles the entry at `d <= {found_d}`. The gate stops at the first lighter logical it meets, so the "
+        "distance may be lower still: run `./qldpc preflight --gate` before pushing. If you are not a listed author "
+        "of the entry, add `--samples N`, the search samples spent: a correction of someone else's entry must record "
+        "them."
+    )
+
+
 def parse_gate_log(text: str) -> list[dict[str, Any]]:
     """Extract refutation and gate-failure records from ``gate_changed.py`` output."""
     findings: list[dict[str, Any]] = []
@@ -145,11 +182,12 @@ def parse_gate_log(text: str) -> list[dict[str, Any]]:
             method = _clean_path(m_code.group("method"))
             found = int(m_code.group("found"))
             claimed = int(m_code.group("claimed"))
-            wit = None
+            wit = raw_wit = None
             if i + 1 < len(lines):
                 mw = _WITNESS_RE.match(lines[i + 1])
                 if mw:
-                    wit = _witness_preview(mw.group("wit"))
+                    raw_wit = mw.group("wit")
+                    wit = _witness_preview(raw_wit)
                     i += 1
             summary = (
                 f"Distance refuted on `{path}` by `{method}`: found weight-{found} logical < claimed `d = {claimed}`."
@@ -163,7 +201,7 @@ def parse_gate_log(text: str) -> list[dict[str, Any]]:
                 check="verify / distance gate",
                 path=path,
                 summary=summary,
-                fix=_re_stage_command(path, found),
+                fix=_refutation_fix(path, found, raw_wit),
                 details={"method": method, "found_d": found, "claimed_d": claimed, "witness": wit},
             )
             i += 1
