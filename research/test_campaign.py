@@ -1527,3 +1527,31 @@ def test_the_ledger_records_its_board_and_refuses_a_discovery_block_for_another(
     with pytest.raises(CampaignError, match="different board than the one claimed"):
         led.record_discovery(block)
     assert led.discovery is None
+
+
+def test_the_ledger_takes_its_board_from_the_root_it_is_given(tmp_path):
+    """A run that reads a pinned board records that board, not its own checkout.
+
+    The driver may point ``--board-root`` at a checkout other than the one the
+    campaign code lives in (a pinned worktree). The ledger used to snapshot the
+    board from the module's own tree regardless, so the manifest named a board
+    the run never read -- and record_discovery checked a claimed board against
+    that wrong one, defeating the issue #10055 check. Threading the root
+    through fixes both, and leaves the default (no ``board_root``) as it was.
+    """
+    old, new = _git_repo_with_two_boards(tmp_path)
+    root = str(tmp_path)
+    led = Ledger(Campaign(validate_campaign(camp())), board_root=root)
+    board = led.snapshot["board"]
+    assert board["root"] == root
+    assert board["head"] == new and board["codes_tree"] == commit_board_tree(new, root)
+    # the board actually read, not the code's own checkout
+    assert board["head"] != repo_snapshot()["head"]
+    # a discovery block for the board read is accepted ...
+    led.record_discovery(discovery_block(["7-1-3"], board_commit=new, root=root))
+    assert led.discovery is not None
+    # ... and one for another board is refused, still resolved at that root
+    other = Ledger(Campaign(validate_campaign(camp())), board_root=root)
+    other.snapshot["board"] = dict(other.snapshot["board"], codes_tree="0" * 40)
+    with pytest.raises(CampaignError, match="different board than the one claimed"):
+        other.record_discovery(discovery_block(["7-1-3"], board_commit=old, root=root))
