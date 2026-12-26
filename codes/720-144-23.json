@@ -602,18 +602,17 @@
    }
   },
   "Z": {
-   "value": 70,
+   "value": 23,
    "confidence": "upper_bound",
-   "witness": [1, 7, 10, 31, 65, 78, 89, 100, 105, 113, 125, 138, 146, 151, 188, 205, 213, 215, 219, 239, 250, 255, 256, 260, 265, 272, 276, 278, 283, 291, 313, 314, 327, 328, 331, 342, 350, 371, 382, 400, 401, 403, 407, 425, 458, 465, 478, 480, 502, 510, 524, 530, 541, 589, 590, 595, 600, 613, 615, 631, 641, 643, 652, 659, 667, 679, 698, 702, 703, 709],
+   "witness": [13, 16, 26, 107, 134, 194, 197, 202, 273, 283, 292, 311, 400, 409, 445, 508, 511, 530, 561, 597, 613, 632, 686],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 5,
-    "survived_samples": 20000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-25",
+    "found_at_samples": 200000,
+    "tool": "gf2_fast.dem_rand_witness one side, pair depth 8, 1 thread",
+    "seeds": [126304051]
    }
   }
  },
@@ -627,7 +626,7 @@
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
   "harness": "Antigravity",
-  "notes": "Distance corrected from 26 to 23 on 2026-12-24 by @MathysRennela, after a lighter logical was found with Sisyphus."
+  "notes": "Distance corrected from 26 to 23 on 2026-12-24 by @MathysRennela, after a lighter logical was found with Sisyphus. Distance revision 2026-12-25 (witness by @MathysRennela): Z side 70 -> 23, one-sided random information-set search (gf2_fast.dem_rand_witness), 200,000 trials, seed 126304051; issue #15667."
  },
  "family": "other"
 }

@@ -1,0 +1,77 @@
+name: Report that you use the QEC Challenge
+description: Tell us that your team uses the data, the verifier, the command line tool or a result. Takes about two minutes.
+title: "Use report: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This form opens a public issue.** Anyone can read it, and it shows your GitHub account name. An edit does not erase the first version: older text stays in the edit history.
+
+        **Please do not enter personal or confidential data**, such as people's names, email addresses or unpublished results.
+
+        **What we do with your answer:** we use it to count how many independent teams use the project, and we publish that number. With a public link that shows the use, your team counts as *confirmed*. Without one, it counts as *self-reported*, and we show that number separately. We name your team in our reports only if you say yes in the last question.
+
+  - type: input
+    id: team
+    attributes:
+      label: Team or group
+      description: >-
+        Giving a name is voluntary. A short description is enough, and it is the better choice
+        if you do not want the name to be public, because this issue is public whatever you
+        answer below.
+      placeholder: "Example: a university group working on decoders"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: use
+    attributes:
+      label: What do you use in your own research, software or teaching?
+      description: Select all that apply.
+      options:
+        - label: "The data: codes, circuits or certificates from the board"
+        - label: "The verifier: you check codes with it"
+        - label: "The command line tool: you run `./qldpc` in your work"
+        - label: "A result: your work builds on or reproduces one"
+
+  - type: input
+    id: since
+    attributes:
+      label: Since when?
+      description: A month or a quarter is enough. If you have stopped, please also say when.
+      placeholder: "Example: October 2026"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ongoing
+    attributes:
+      label: Do you still use it?
+      options:
+        - "Yes, we still use it"
+        - "No, we have stopped"
+    validations:
+      required: true
+
+  - type: input
+    id: link
+    attributes:
+      label: Public link, if there is one
+      description: >-
+        A paper, repository, course page or other document that shows the use and that anyone
+        can open. Leave this empty if there is none.
+      placeholder: "https://"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: listing
+    attributes:
+      label: May we name your team in our public reports?
+      description: If you change your mind later, say so in a comment on this issue.
+      options:
+        - "No, count us without a name"
+        - "Yes, you may name our team"
+      default: 0
+    validations:
+      required: true

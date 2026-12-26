@@ -1,26 +1,36 @@
 {
- "d": 12,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[93,5,12]]",
- "sides": {
-  "P": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "d": 12,
+  "d_exact": true,
+  "name": "[[93,5,12]]",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 12,
+      "secs": 8.0,
+      "status": "UNSAT",
+      "upper_bound": 12,
+      "value": 12,
+      "witness": [
+        3,
+        4,
+        23,
+        26,
+        30,
+        31,
+        53,
+        58,
+        59,
+        63,
+        68,
+        78
+      ]
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 12
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "ebb3568c37bf421a08682869b1590a20eb4b8d50286583a826313c0b801e5037",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "ebb3568c37bf421a08682869b1590a20eb4b8d50286583a826313c0b801e5037",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
- }
 }

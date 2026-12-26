@@ -3,6 +3,11 @@
 import importlib.util
 import json
 import os
+import re
+import subprocess
+import textwrap
+
+import pytest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(_HERE))
@@ -160,3 +165,41 @@ def test_searched_missing_finds_signed_s_where_uniform_s_fails(tmp_path):
     (row,) = mod.audit(root=root, slugs=["6-4-2"], search_seconds=40.0)
     assert "signed_s" in row["searched_missing"]
     assert "signed_s" not in row["missing"]
+
+
+def _weekly_audit_script():
+    """Return the shell script of the weekly workflow's audit step."""
+    with open(os.path.join(ROOT, ".github", "workflows", "gate-coverage-weekly.yml"), encoding="utf-8") as f:
+        text = f.read()
+    step = text[text.index("      - name: audit gate coverage\n") :]
+    return textwrap.dedent(re.search(r"        run: \|\n((?: {10}.*\n|\n)+)", step).group(1))
+
+
+@pytest.mark.parametrize(
+    ("status", "writes_json", "verdict", "is_error"),
+    [
+        (0, True, "Finished: no verifiable H or S claim is missing.", False),
+        (1, True, "Finished: verifiable H or S claims are missing.", True),
+        (1, False, "Did not finish: the audit failed with status 1.", True),
+        (124, False, "Did not finish: stopped at the time limit.", True),
+        (137, False, "Did not finish: stopped at the time limit.", True),
+        (143, False, "Did not finish: the audit failed with status 143.", True),
+    ],
+)
+def test_the_weekly_job_tells_a_gap_from_a_run_that_did_not_finish(tmp_path, status, writes_json, verdict, is_error):
+    """The step keeps the audit's exit status, and only a finished audit speaks about coverage."""
+    write = "echo '{}' > gate-coverage.json; " if writes_json else ""
+    stub = tmp_path / "bin" / "timeout"
+    stub.parent.mkdir()
+    stub.write_text(f"#!/bin/sh\necho report line; {write}exit {status}\n", encoding="utf-8")
+    stub.chmod(0o755)
+    summary = tmp_path / "summary.md"
+    env = {**os.environ, "PATH": f"{stub.parent}:{os.environ['PATH']}", "GITHUB_STEP_SUMMARY": str(summary)}
+    done = subprocess.run(
+        ["bash", "-e", "-c", _weekly_audit_script()], cwd=tmp_path, env=env, capture_output=True, text=True, check=False
+    )
+    assert done.returncode == status, done.stderr
+    assert ("::error" in done.stdout) is is_error
+    text = summary.read_text(encoding="utf-8")
+    assert verdict in text and "report line" in text
+    assert ("says nothing about coverage" in text) is verdict.startswith("Did not finish")
