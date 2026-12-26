@@ -310,41 +310,41 @@
  "code_type": "CSS",
  "distance": {
   "X": {
+   "value": 23,
    "confidence": "upper_bound",
-   "value": 26,
-   "witness": [1, 3, 10, 11, 31, 40, 43, 64, 71, 74, 83, 90, 102, 114, 121, 131, 145, 160, 173, 177, 187, 218, 227, 237, 267, 298],
+   "witness": [20, 49, 50, 60, 79, 101, 123, 146, 147, 148, 150, 151, 161, 181, 192, 215, 216, 224, 263, 293, 294, 299, 301],
    "witness_provenance": {
-    "date": "2026-12-26",
-    "found_at_samples": 200000,
     "found_by": [
      "@MathysRennela"
     ],
-    "seeds": [2000006],
-    "survived_samples": 200000,
-    "tool": "research/kit/surrogate.distance_rand_witness (fast)"
+    "date": "2026-12-26",
+    "found_at_samples": 450115,
+    "survived_samples": 450115,
+    "tool": "sisyphus-qec 0.2.1 (verify/sisyphus_propose.py --code-side X), 240 s x 8 seeds",
+    "seeds": [0, 1, 2, 3, 4, 5, 6, 7]
    }
   },
   "Z": {
+   "value": 23,
    "confidence": "upper_bound",
-   "value": 29,
-   "witness": [15, 49, 99, 105, 112, 128, 130, 132, 137, 139, 159, 162, 165, 169, 175, 200, 201, 214, 215, 239, 250, 251, 252, 254, 258, 281, 283, 288, 292],
+   "witness": [18, 28, 29, 31, 36, 37, 67, 106, 114, 115, 138, 149, 159, 180, 182, 183, 184, 207, 229, 251, 270, 280, 281],
    "witness_provenance": {
-    "date": "2026-12-26",
-    "found_at_samples": 8000,
     "found_by": [
      "@MathysRennela"
     ],
-    "seeds": [1],
-    "survived_samples": 8000,
-    "tool": "research/kit/surrogate.lightest_logical"
+    "date": "2026-12-26",
+    "found_at_samples": 741640,
+    "survived_samples": 741640,
+    "tool": "sisyphus-qec 0.2.1 (verify/sisyphus_propose.py --code-side Z), 240 s x 8 seeds",
+    "seeds": [0, 1, 2, 3, 4, 5, 6, 7]
    }
   },
-  "d": 26
+  "d": 23
  },
  "family": "generalized-bicycle",
  "k": 62,
  "n": 302,
- "name": "[[302,62,26]] cyclic generalized bicycle over Z_151",
+ "name": "[[302,62,23]] cyclic generalized bicycle over Z_151",
  "provenance": {
   "authors": [
    "@MathysRennela"
@@ -353,7 +353,7 @@
   "date": "2026-12-26",
   "harness": "OpenCode",
   "model": "DeepSeek V4.1 Flash",
-  "notes": "Found by the designed-divisor cyclic-GB search (research/cyclic_gb.py --mode find-advancing); distance is a RIS upper bound, confirmed by the deep-verify ladder.",
+  "notes": "Found by the designed-divisor cyclic-GB search (research/cyclic_gb.py --mode find-advancing). Distance is an upper bound: both sides carry a weight-23 logical witness, and the trusted verifier's Sisyphus search (verify/sisyphus_propose.py, sisyphus-qec 0.2.1) found nothing lighter on either side in 240 s per seed over 8 seeds.",
   "references": []
  },
  "schema_version": "0.2"
