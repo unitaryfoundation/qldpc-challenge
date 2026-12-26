@@ -62,6 +62,10 @@ is the search coverage the docstring above promises, written down, and a
 cancelled run keeps the lines it wrote. Nothing reads it back here; the
 estimator over the accumulated records is ``research/audits/recapture.py``.
 
+The ``--report`` file is also written at each refutation, so a run killed
+later still leaves its witness. ``refute_tracking_issue.py`` reads the reports
+and keeps one issue listing the refuted entries.
+
 Exit 0 only if nothing was refuted, nothing errored, and every entry was reached.
 
 Usage:
@@ -222,6 +226,7 @@ def refute_paths(
     recapture=None,
     words=None,
     sisyphus=None,
+    checkpoint=None,
 ):
     """Run the refuter over ``paths`` and return the report.
 
@@ -243,6 +248,9 @@ def refute_paths(
     No new entry is opened once ``max_seconds`` of wall clock have passed; the
     rest are listed under ``unreached``. A SIGTERM or SIGINT raised as ``_Stopped``
     mid-entry also ends the loop with that entry and its successors unreached.
+
+    ``checkpoint`` is called with a report of the run so far right after each
+    refutation, marked incomplete with the entries after it unreached.
 
     With ``recapture`` (a path), each checked entry's search runs with a
     ``recapture.Capture`` at the claimed distance and its record is appended
@@ -338,6 +346,9 @@ def refute_paths(
                     f"REFUTED  {rel}: found weight-{d_found} logical < claimed {doc['distance']['d']}{via}\n"
                     f"         witness = {wit}"
                 )
+                if checkpoint is not None:
+                    rest = [os.path.relpath(q, root) for q in paths[idx + 1 :]]
+                    checkpoint({**rep, "stopped_by": "a kill", "unreached": rest, "seconds": round(clock() - t0, 1)})
             else:
                 out(f"ok       {rel}: no logical lighter than {doc['distance']['d']} ({trials} RIS trials)")
         else:
@@ -490,6 +501,16 @@ def main(argv):
             return H.refute_check(doc, seed=seed, trials=50000, max_seconds=300.0, fold_trials=0, capture=capture)
     else:
         refute = H.refute_check
+
+    def write_report(rep):
+        rep["shard"] = args.shard
+        rep["scope"] = args.scope
+        if args.report:
+            tmp = args.report + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump(rep, f, indent=1)
+            os.replace(tmp, args.report)
+
     _install_stop_handlers()
     rep = refute_paths(
         paths,
@@ -500,12 +521,9 @@ def main(argv):
         recapture=args.recapture,
         words=H.stabilizer_word_refute,
         sisyphus=sisyphus_stage(deep=args.deep),
+        checkpoint=write_report,
     )
-    rep["shard"] = args.shard
-    rep["scope"] = args.scope
-    if args.report:
-        with open(args.report, "w") as f:
-            json.dump(rep, f, indent=1)
+    write_report(rep)
     code, line = verdict(rep)
     print(f"\n{summary_line(rep)}")
     if args.recapture:

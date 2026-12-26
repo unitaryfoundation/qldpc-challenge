@@ -469,6 +469,11 @@ plain JSON, one file per entry, on the `recapture-data` branch, not on `main`;
 `pull` fetches it into `recapture/`, which git ignores (add `--remote` if the
 canonical repository is not `origin`).
 
+The first publication creates that branch, from the last table that was on
+`main`, together with the tag `recapture-data-created`. Leave the tag alone:
+while it exists, a missing branch counts as lost and the sweep refuses to
+start a new one over the weeks it held. Restore a lost branch from a clone.
+
 `recapture.py` estimates the census from that table:
 
 ```
