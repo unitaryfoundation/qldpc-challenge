@@ -2,8 +2,8 @@
 
 Vendored from this project's `novelty` working repository so the method behind
 research/provenance/derived.json is reviewable here rather than on trust. Only
-the algorithm is committed; the literature index it reads is ~1.3 GB of
-matrices and stays out of the repository.
+the algorithm is committed; the literature index it reads is built locally
+from pinned public sources by build_index.py and stays out of the repository.
 
 Equivalence tested throughout this package (see REPORT.md for the discussion):
 
@@ -41,10 +41,11 @@ if TYPE_CHECKING:
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-# The literature index is ~1.3 GB of matrices and is not committed here. Point
-# LITERATURE_INDEX at it, or pass --index, to regenerate the derived table; the
-# committed table and its --check path need neither the index nor this module.
-DATA = os.environ.get("LITERATURE_INDEX") or os.path.join(HERE, "index")
+# The literature index is hundreds of megabytes of matrices and is not
+# committed. build_index.py writes it to this gitignored directory; set
+# LITERATURE_INDEX to read one kept elsewhere. The committed table and its
+# --check path need neither the index nor this module.
+DATA = os.environ.get("LITERATURE_INDEX") or os.path.join(REPO, "research", "out", "literature-index")
 
 sys.path.insert(0, os.path.join(REPO, "verify"))
 import gf2  # noqa: E402  (repo GF(2) utilities, read-only)

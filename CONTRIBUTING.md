@@ -17,20 +17,40 @@ submission.
 
 ## Clone options
 
-The working tree is about 0.55 GB, about 0.3 GB of it `circuits/`. A partial
-clone avoids downloading every blob up front:
+Start from a partial clone. It downloads the whole commit history but leaves
+old file contents on the server until a command asks for them:
 
 ```bash
-# Partial clone: blobs fetched on demand (recommended)
+# Partial clone, enough to submit a code (recommended)
 git clone --filter=blob:none --sparse https://github.com/unitaryfoundation/qldpc-challenge.git
 cd qldpc-challenge
-git sparse-checkout set codes circuits notes fieldnotes repro certs
+git sparse-checkout set codes notes fieldnotes repro certs research verify schema cli site receipts decode .githooks
 
-# Codes and notes only (no circuits)
-git sparse-checkout set codes notes fieldnotes repro certs
+# Only if you need circuits: all of them, or circuits/<slug> for one entry
+git sparse-checkout add circuits
 ```
 
-Or run `./scripts/clone-sparse.sh [--no-circuits]`.
+Keep `cli`, `verify`, `schema` and `research` in the list: `./qldpc` does not
+start without them. Measured on 2026-12-25, one run each on a busy machine:
+
+| Clone | Time | `.git` | `.git` plus files |
+|---|---|---|---|
+| Full, `git clone` | 379 s | 1,339 MB | 2,054 MB |
+| Partial, all files (`--filter=blob:none`) | 42 s | 125 MB | 840 MB |
+| Partial and sparse, the recipe above | 60 s | 99 MB | 353 MB |
+| Snapshot without history (`--depth 1`) | 19 s | 87 MB | 802 MB |
+
+What a partial clone costs:
+
+- Commands that read old file contents fetch them first, so they need the
+  network and are slow the first time. `git blame AGENTS.md` took 28 s and
+  added 94 MB to `.git`. The same applies to `git log -p` and to checking out
+  an old commit. Without a network they stop with an error.
+- `git status`, committing, pushing, `git log` without `-p`, and
+  `git diff origin/main...HEAD` work as usual.
+
+Avoid `--depth 1` for a submission: `./qldpc recent` and `git blame` need the
+history that it leaves out.
 
 ## One command
 
