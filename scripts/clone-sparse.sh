@@ -21,7 +21,8 @@ DIR="${DIR:-qldpc-challenge}"
 git clone --filter=blob:none --sparse "$URL" "$DIR"
 cd "$DIR"
 # ./qldpc does not start without cli, verify, schema and research. The website's
-# Participate box shows this same line; site/test_stabilizer_board.py compares them.
+# Participate box shows this same line and the hooks line below;
+# site/test_stabilizer_board.py compares them.
 git sparse-checkout set codes notes fieldnotes repro certs research verify schema cli site receipts decode .githooks
 if [ "$NO_CIRCUITS" = "0" ]; then
   git sparse-checkout add circuits

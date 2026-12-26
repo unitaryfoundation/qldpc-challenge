@@ -273,12 +273,13 @@ def contributors_panel(entries, stabilizer=False):
             )
             + "</div>"
         )
-    # The partial, sparse recipe; its directory list is the one in scripts/clone-sparse.sh.
+    # The partial, sparse recipe; its directory list and hooks line are those of scripts/clone-sparse.sh.
     clone = (
         f"git clone --filter=blob:none --sparse {REPO_ROOT}\n"
         "cd qldpc-challenge\n"
         "git sparse-checkout set codes notes fieldnotes repro certs research "
         "verify schema cli site receipts decode .githooks\n"
+        "git config core.hooksPath .githooks\n"
     )
     cmd = f"{clone}./qldpc submit mycode.npz --authors @you"
     hint = (

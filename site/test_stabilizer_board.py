@@ -141,9 +141,10 @@ def test_stabilizer_board_has_its_own_headline_cards_and_leaderboard(tmp_path):
     # its clone recipe is the one scripts/clone-sparse.sh runs, in the copy
     # button and in the visible text
     with open(os.path.join(ROOT, "scripts", "clone-sparse.sh"), encoding="utf-8") as fh:
-        sparse = re.search(r"^git sparse-checkout set .+$", fh.read(), re.M).group(0)
+        recipe = re.findall(r"^git (?:sparse-checkout set|config) .+$", fh.read(), re.M)
+    assert len(recipe) == 2  # the directories, and the hooks that check a commit and a push
     for page in (index, stab):
-        assert page.count(sparse) == 2
+        assert page.count("\n".join(recipe) + "\n") == 2
         assert page.count("git clone --filter=blob:none --sparse ") == 2
     # no layout, so no g: the headline card shows the dot, the row the dot
     assert "has no code with a verifier-accepted layout" in stab
