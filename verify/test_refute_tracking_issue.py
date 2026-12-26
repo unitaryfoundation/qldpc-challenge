@@ -25,10 +25,11 @@ WORKFLOW = os.path.join(os.path.dirname(_HERE), ".github", "workflows", "refute-
 
 
 class Api:
-    """Fake of the four REST calls the script makes."""
+    """Fake of the five REST calls the script makes."""
 
-    def __init__(self):
+    def __init__(self, unassignable=(), broken=()):
         self.issues, self.comments, self.calls = [], [], []
+        self.unassignable, self.broken = unassignable, broken
 
     def __call__(self, method, path, fields=None):
         self.calls.append((method, path))
@@ -40,6 +41,13 @@ class Api:
             self.add(fields["title"], fields["body"])
             return self.issues[-1]
         number = int(re.search(r"/issues/(\d+)", path).group(1))
+        if path.endswith("/assignees"):
+            (login,) = fields["assignees"]
+            if login in self.broken:
+                raise RuntimeError("422")
+            if login not in self.unassignable:  # GitHub leaves such an account out and answers as usual
+                self.issues[number - 1]["assignees"].append({"login": login})
+            return self.issues[number - 1]
         if method == "POST":
             self.comments.append((number, fields["body"]))
             return {}
@@ -49,7 +57,14 @@ class Api:
 
     def add(self, title, body, user=BOT):
         self.issues.append(
-            {"number": len(self.issues) + 1, "title": title, "body": body, "state": "open", "user": user}
+            {
+                "number": len(self.issues) + 1,
+                "title": title,
+                "body": body,
+                "state": "open",
+                "user": user,
+                "assignees": [],
+            }
         )
 
 
@@ -134,6 +149,55 @@ def test_a_clean_sweep_does_not_clear_an_entry_and_a_correction_does(board):
     assert len(api.issues) == 1, "a clean board opens nothing"
 
 
+def _rename(root, old, new, d, **over):
+    os.remove(root / "codes" / f"{old}.json")
+    _claim(root, new, d, **over)
+
+
+def test_a_revision_still_above_the_weight_found_keeps_the_row_under_the_new_name(board):
+    api = Api()
+    _rename(board, "7-1-4", "7-1-5", 5)
+    _report(board, refuted=[["codes/7-1-5.json", 3, 5, X3]])
+    _run(board, api, 1)
+    _rename(board, "7-1-5", "7-1-4", 4)
+    _report(board)
+    _run(board, api, 2)
+    (issue,) = api.issues
+    assert issue["state"] == "open" and "| `7-1-4` | 4 | 3 | X |" in issue["body"]
+    assert "7-1-5" not in issue["body"] and "actions/runs/1)" in issue["body"]
+    assert "`7-1-4`: weight 3 (X), claimed 4, listed before as `7-1-5`" in api.comments[-1][1]
+    _run(board, api, 3)
+    assert len(api.comments) == 1, "the move is announced once"
+    _rename(board, "7-1-4", "7-1-3", 3)
+    _run(board, api, 4)
+    assert issue["state"] == "closed"
+
+
+def test_a_missing_entry_moves_only_to_entries_its_witness_contradicts(board):
+    row = {"slug": "7-1-5", "weight": 3, "witness": X3, "run": 1, "found": "2026-12-14"}
+    # X3 is a stabilizer here, so not a logical; the others differ in k or claim no more than 3
+    _claim(board, "7-1-4", 4, checks={"X": [*STEANE, X3], "Z": STEANE})
+    _claim(board, "7-1-3", 3)
+    _claim(board, "7-2-4", 4, k=2)
+    still, settled = T.settle([row], str(board))
+    assert not still and [slug for slug, _ in settled] == ["7-1-5"]
+    _claim(board, "7-1-4-b", 4)
+    _claim(board, "e3-7-1-4-p2", 4)
+    still, settled = T.settle([row], str(board))
+    assert [r["slug"] for r in still] == ["7-1-4-b", "e3-7-1-4-p2"] and not settled
+    # a name that gives no n and k is settled, as any missing entry was
+    assert T.settle([{**row, "slug": "odd"}], str(board))[0] == []
+
+
+def test_a_moved_row_and_the_entrys_own_become_one_and_a_confirmed_one_wins(board):
+    moved = {"slug": "7-1-5", "weight": 3, "witness": X3, "run": 1, "found": "2026-12-14"}
+    own = {**moved, "slug": "7-1-4", "run": 2, "found": "2026-12-21"}
+    (row,), _ = T.settle([own, moved], str(board))
+    assert (row["slug"], row["run"]) == ("7-1-4", 1)
+    (row,), _ = T.settle([{**own, "weight": 2, "witness": [0, 1]}, moved], str(board))
+    assert (row["weight"], row["side"]) == (3, "X")
+
+
 def test_the_same_find_is_quiet_and_a_new_entry_is_announced(board):
     api = Api()
     _report(board, refuted=[HIT])
@@ -157,7 +221,49 @@ def test_a_witness_that_does_not_hold_is_kept_and_marked(board):
     api = Api()
     _report(board, refuted=[["codes/7-1-4.json", 3, 4, [0, 1, 2]]])
     _run(board, api)
-    assert "**not confirmed**" in api.issues[0]["body"]
+    body = api.issues[0]["body"]
+    assert "**not confirmed**" in body and "delete the entry's line from the `json` block" in body
+    # what the text says: without its line the row goes, and the issue with it
+    _report(board)
+    _run(board, api, 2)
+    assert api.issues[0]["state"] == "open"
+    api.issues[0]["body"] = "\n".join(line for line in body.splitlines() if not line.startswith("{"))
+    _run(board, api, 3)
+    assert api.issues[0]["state"] == "closed"
+
+
+OWNERS = "# mail @nobody\n/verify/ @ann-1 @Bob  # @carol\n/x @o/team a@b.org @ann-1\n/y @dan\n"
+
+
+def test_a_new_issue_is_assigned_to_the_code_owners_once(board):
+    (board / ".github").mkdir()
+    (board / ".github" / "CODEOWNERS").write_text(OWNERS)
+    api = Api()
+    _report(board, refuted=[HIT])
+    _run(board, api, 1)
+    assert [a["login"] for a in api.issues[0]["assignees"]] == ["Bob", "ann-1", "dan"]
+    api.issues[0]["assignees"] = []
+    _run(board, api, 2)
+    assert api.issues[0]["assignees"] == [], "an owner who left the issue is not put back"
+
+
+def test_an_owner_who_cannot_be_assigned_costs_neither_the_issue_nor_the_others(board, capsys):
+    (board / ".github").mkdir()
+    (board / ".github" / "CODEOWNERS").write_text(OWNERS)
+    api = Api(unassignable=["ann-1"], broken=["Bob"])
+    _report(board, refuted=[HIT])
+    _run(board, api)
+    assert "`7-1-4`" in api.issues[0]["body"] and api.issues[0]["assignees"] == [{"login": "dan"}]
+    out = capsys.readouterr().out
+    assert "could not be assigned to Bob" in out and "could not be assigned to ann-1" in out
+    assert "opened #1" in out
+
+
+def test_an_unreadable_code_owners_file_does_not_cost_the_issue(board, capsys):
+    api = Api()
+    _report(board, refuted=[HIT])
+    _run(board, api)
+    assert len(api.issues) == 1 and "assigned to nobody" in capsys.readouterr().out
 
 
 def test_the_side_of_each_kind_of_witness(board):

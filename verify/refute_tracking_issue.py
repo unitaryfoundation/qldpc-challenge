@@ -4,9 +4,9 @@ The weekly sweep (refute-weekly.yml, verify/refute_board.py) can find a logical
 lighter than an entry's claimed distance. On 2026-12-14 it found one of weight
 58 for 514-34-59, and the only sign was a red run that had failed in another job
 too. This keeps one issue with every such entry: its slug, the weight, the side
-and the witness. It is opened at the first refutation, edited in place, given a
-comment when an entry is added or a lighter logical is found, and closed when
-no entry is left.
+and the witness. It is opened at the first refutation and assigned to the code
+owners, edited in place, given a comment when an entry is added or a lighter
+logical is found, and closed when no entry is left.
 
 What the sweep cannot do (a shard that died, a table that was not published)
 is not a refutation and is not listed; the run fails for it.
@@ -14,10 +14,13 @@ is not a refutation and is not listed; the run fails for it.
 A clean sweep does not clear an entry, because each sweep draws a new seed and
 may miss the same logical. The rows are read back from the open issue, and a
 row goes only when the entry on main has a distance no larger than the weight
-found, or is gone. Each witness is checked again here, on the entry's own
-matrices, so the side comes from that check and neither a report nor the issue
-is taken at its word. Only an issue opened by the workflow's own account is
-read, and only values of the expected form are used from it.
+found, or is gone. A distance revision renames the entry, so for one that is
+gone the witness is tried on the entries with the same n and k, and the row
+moves to each one it still contradicts. Each witness is checked again here, on
+the entry's own matrices, so the side comes from that check and neither a
+report nor the issue is taken at its word. Only an issue opened by the
+workflow's own account is read, and only values of the expected form are used
+from it.
 
 When the run had no other problem than its refutations, the body says so in a
 hidden line naming the run, so that a report of failed runs need not repeat it.
@@ -44,6 +47,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TITLE = "Weekly refutation: board entries with a logical lighter than the claimed distance"
 AUTHOR = "github-actions[bot]"
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+SIZE = re.compile(r"(?:[a-z][a-z0-9]*-)?(\d+)-(\d+)-")  # n and k, as in 7-1-3, 10-2-3-b and e3-614-2-101-p307
+OWNER = re.compile(r"\s@([A-Za-z0-9-]+)(?=\s|$)")  # an account; a team (@org/name) cannot be assigned
 STATE = re.compile(r"^```json\n(.*?)\n```$", re.M | re.S)
 MAX_BODY = 60000  # GitHub refuses a body over 65,536 characters
 
@@ -150,27 +155,61 @@ def witness_side(doc, wit):
     return "Z" if H._valid_logical(v, HX, HZ) else None
 
 
+def read_entry(root, slug):
+    with open(os.path.join(root, "codes", slug + ".json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def renamed(row, root):
+    """Return ``row`` once for each entry of the same n and k that its witness contradicts.
+
+    For a row whose entry is gone: a revision that lowers the claim, but not to
+    the weight found, leaves the code refuted under another slug.
+    """
+    size = SIZE.match(row["slug"])
+    if not size:
+        return []
+    n, k = map(int, size.groups())
+    out = []
+    for path in sorted(glob.glob(os.path.join(glob.escape(str(root)), "codes", f"*{n}-{k}-*.json"))):
+        slug = os.path.splitext(os.path.basename(path))[0]
+        doc = read_entry(root, slug)
+        claimed = int(doc["distance"]["d"])
+        if (doc["n"], doc["k"]) != (n, k) or claimed <= row["weight"]:
+            continue
+        side = witness_side(doc, row["witness"])
+        if side:
+            out.append({**row, "slug": slug, "claimed": claimed, "side": side, "was": row["slug"]})
+    return out
+
+
 def settle(rows, root=ROOT):
     """Split ``rows`` into those the board still contradicts and the reasons the others are settled.
 
-    An open row gains ``claimed`` and ``side``. A witness that does not check
-    out on the entry as it is now keeps its row, with side None, for a person
-    to look at.
+    An open row gains ``claimed`` and ``side``, and ``was``, the old slug, when
+    it moved to a renamed entry. A witness that does not check out on the entry
+    as it is now keeps its row, with side None, for a person to look at.
     """
     still, settled = [], []
     for row in rows:
-        path = os.path.join(root, "codes", row["slug"] + ".json")
-        if not os.path.exists(path):
-            settled.append((row["slug"], "the entry is no longer on the board under this name"))
+        if not os.path.exists(os.path.join(root, "codes", row["slug"] + ".json")):
+            moved = renamed(row, root)
+            still += moved
+            if not moved:
+                reason = "the entry is gone, and no entry with the same n and k is contradicted by this logical"
+                settled.append((row["slug"], reason))
             continue
-        with open(path, encoding="utf-8") as f:
-            doc = json.load(f)
+        doc = read_entry(root, row["slug"])
         claimed = int(doc["distance"]["d"])
         if claimed <= row["weight"]:
             settled.append((row["slug"], f"the entry now claims distance {claimed}"))
             continue
         still.append({**row, "claimed": claimed, "side": witness_side(doc, row["witness"])})
-    return still, settled
+    # a moved row can meet the entry's own; one stays: confirmed, then lightest, then earliest
+    best = {}
+    for row in sorted(still, key=lambda r: (r["side"] is None, r["weight"], r["found"])):
+        best.setdefault(row["slug"], row)
+    return [best[slug] for slug in sorted(best)], settled
 
 
 # -- the issue ------------------------------------------------------------------
@@ -187,7 +226,8 @@ def render(rows, repo, accounts_for=None):
         "the claimed distance of each entry below, so the claimed distance is too high. The fix is a distance "
         "revision (`SUBMIT.md`); the witness is at the end.",
         "",
-        "A row stays until the entry on `main` claims no more than the weight found. A later sweep that does "
+        "A row stays until the entry on `main` claims no more than the weight found, and follows an entry that "
+        "a revision renames. A later sweep that does "
         "not find the logical again changes nothing, because every sweep searches with a new seed. Each witness "
         "was checked again on the entry's matrices when this was written (`verify/refute_tracking_issue.py`).",
         "",
@@ -197,7 +237,7 @@ def render(rows, repo, accounts_for=None):
     tail = []
     if accounts_for is not None:
         tail = ["", f"<!-- accounts-for-run: {accounts_for} -->"]
-    table, state, left = [], [], MAX_BODY - len("\n".join(head + tail)) - 400
+    table, state, left = [], [], MAX_BODY - len("\n".join(head + tail)) - 1000
     for row in rows:
         line = (
             f"| `{row['slug']}` | {row['claimed']} | {row['weight']} | {row['side'] or '**not confirmed**'} "
@@ -214,7 +254,10 @@ def render(rows, repo, accounts_for=None):
         notes += [
             "",
             "Not confirmed: the witness is not a logical of the entry's present matrices. The entry may have "
-            "changed since the sweep read it.",
+            "changed since the sweep read it. No sweep clears such a row by itself. To clear it, check the entry, "
+            "then edit this issue and delete the entry's line from the `json` block below; the next run drops "
+            "the row from the table, and closes the issue if it was the last. It comes back only if a sweep "
+            "finds a logical again.",
         ]
     if len(table) < len(rows):
         notes += ["", f"{len(rows) - len(table)} more do not fit here; their witnesses are in the shard logs."]
@@ -248,6 +291,28 @@ def find_issue(api, repo):
         page += 1
 
 
+def assign_owners(api, repo, number, root):
+    """Assign the issue to the accounts .github/CODEOWNERS names, one call each.
+
+    The issue exists by now, and a failure here is only printed: an owner who
+    cannot be assigned must not cost the others, or the refutation.
+    """
+    try:
+        with open(os.path.join(root, ".github", "CODEOWNERS"), encoding="utf-8") as f:
+            lines = [line.split("#")[0] for line in f]
+    except (OSError, ValueError) as e:
+        print(f"::warning::#{number} is assigned to nobody: {type(e).__name__} reading CODEOWNERS")
+        return
+    for login in sorted({name for line in lines for name in OWNER.findall(line)}):
+        try:
+            made = api("POST", f"repos/{repo}/issues/{number}/assignees", {"assignees": [login]})
+            # GitHub ignores an account it cannot assign, without an error
+            if login.lower() not in {a["login"].lower() for a in made["assignees"]}:
+                raise RuntimeError("not assignable")
+        except (RuntimeError, OSError, ValueError, KeyError, TypeError) as e:
+            print(f"::warning::#{number} could not be assigned to {login}: {type(e).__name__}")
+
+
 def update_issue(api, repo, new, run, only_refutations, root=ROOT):
     """Open, edit or close the issue; return a line saying what was done."""
     issue = find_issue(api, repo)
@@ -267,6 +332,7 @@ def update_issue(api, repo, new, run, only_refutations, root=ROOT):
     body = render(rows, repo, run if only_refutations and new else None)
     if not issue:
         made = api("POST", f"repos/{repo}/issues", {"title": TITLE, "body": body})
+        assign_owners(api, repo, made["number"], root)
         return f"opened #{made['number']} with {len(rows)} entries"
     number = issue["number"]
     api("PATCH", f"repos/{repo}/issues/{number}", {"body": body})
@@ -274,6 +340,7 @@ def update_issue(api, repo, new, run, only_refutations, root=ROOT):
         # an edit notifies nobody
         say = "".join(
             f"\n- `{r['slug']}`: weight {r['weight']} ({r['side'] or 'not confirmed'}), claimed {r['claimed']}"
+            + (f", listed before as `{r['was']}`" if "was" in r else "")
             for r in fresh[:50]
         )
         api("POST", f"repos/{repo}/issues/{number}/comments", {"body": f"New in run {run_link(repo, run)}:{say}"})
@@ -296,7 +363,7 @@ def main(argv=None, api=gh_api, root=ROOT):
             if method == "GET":
                 return real(method, path)
             print(f"DRY RUN {method} {path}\n{json.dumps(fields, indent=1)}")
-            return {"number": 0}
+            return {"number": 0, "assignees": [{"login": a} for a in (fields or {}).get("assignees", [])]}
 
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     new, clean, count = read_reports(a.reports, a.run_id, today)
