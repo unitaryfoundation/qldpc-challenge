@@ -1461,3 +1461,10 @@ def test_a_run_that_fits_lists_every_entry_and_no_note():
     assert "left out" not in body
     assert sum(x.startswith("| 1") for x in body.splitlines()) == 60
     assert "1000-120-13-b, 1001-120-13-b" in body and "1039-120-13-b)." in body
+
+
+def test_the_pr_body_says_the_attempt_log_lands_when_the_run_ends():
+    """The land job of certify-weekly.yml pushes the log after this pull request is opened (issue #14051)."""
+    S = _script()
+    _, body = S.pr_text(_pr_manifest(1, 0))
+    assert "are added to the attempt log research/certs/attempts.jsonl on main when the run ends" in body
