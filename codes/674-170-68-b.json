@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[674,170,71]]",
+ "name": "[[674,170,68]]",
  "code_type": "stabilizer",
  "n": 674,
  "k": 170,
@@ -2705,22 +2705,21 @@
   ]
  },
  "distance": {
-  "d": 71,
+  "d": 68,
   "P": {
-   "value": 71,
+   "value": 68,
    "confidence": "upper_bound",
    "witness": {
-    "X": [104, 113, 241, 293, 312, 320, 326, 331, 374, 388, 406, 498, 521, 588],
-    "Z": [104, 113, 241, 293, 312, 331, 347, 351, 352, 361, 365, 369, 375, 378, 386, 393, 397, 402, 409, 421, 423, 425, 438, 447, 459, 472, 478, 484, 504, 505, 507, 510, 512, 515, 517, 530, 531, 533, 545, 549, 552, 554, 555, 561, 570, 574, 576, 578, 588, 590, 593, 599, 608, 611, 626, 630, 631, 636, 639, 643, 648, 653, 662, 665]
+    "X": [30, 71, 110, 113, 123, 184, 296, 345, 363, 521],
+    "Z": [24, 28, 33, 38, 39, 44, 47, 50, 62, 67, 79, 82, 89, 112, 113, 120, 122, 125, 126, 132, 146, 149, 156, 160, 174, 176, 177, 180, 183, 195, 196, 211, 212, 221, 238, 252, 272, 279, 291, 299, 307, 318, 323, 330, 332, 333, 334, 345, 349, 363, 419, 431, 468, 485, 519, 539, 553, 623, 637, 649, 670]
    },
    "witness_provenance": {
     "found_by": [
      "@DennisWayo"
     ],
-    "date": "2026-12-26",
-    "found_at_samples": 105818,
-    "survived_samples": 23976025,
-    "tool": "pool of parent logicals mapped through the gates; sisyphus-qec 0.2.1 deep runs"
+    "date": "2026-12-27",
+    "found_at_samples": 179284,
+    "tool": "pool of parent logicals mapped through the gates (numpy)"
    }
   }
  },
@@ -2734,7 +2733,8 @@
   "model": "Claude Fable 5.2",
   "harness": "Claude Code agent harness",
   "clifford_relabel_of": "674-170-64",
-  "clifford_block_size": 2
+  "clifford_block_size": 2,
+  "notes": "Distance revision 2026-12-27 (witness by @DennisWayo): P side 71 -> 68 (lightest image under the gates of a pool of 179,284 known light logicals of the parent 674-170-64; the entry was built on a pool of 105,818)."
  },
  "family": "generalized-bicycle"
 }
