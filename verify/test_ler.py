@@ -13,8 +13,11 @@ Needs ldpc; skips as a module without it (the CI verify job installs the
 
 import copy
 import json
+import multiprocessing as mp
 import os
+import signal
 import tempfile
+import time
 
 import numpy as np
 import pytest
@@ -621,3 +624,72 @@ def test_worker_count_does_not_change_shots_done(artifact):
     for w in (1, 2, 5):
         _, done = lt.measure_failures(dem, 250, 3, workers=w)
         assert done == 250
+
+
+def _worker_that(monkeypatch, act):
+    """Make one decode worker do ``act`` when it reaches its first chunk; the rest decode."""
+    real, home = lt._failures, os.getpid()
+
+    def failures(pred, obs):
+        if os.getpid() != home and _first_in(os.environ["LER_TEST_ONCE"]):
+            act()
+        return real(pred, obs)
+
+    monkeypatch.setattr(lt, "_failures", failures)
+
+
+def _first_in(path):
+    try:
+        os.close(os.open(path, os.O_CREAT | os.O_EXCL))
+        return True
+    except FileExistsError:
+        return False
+
+
+needs_fork = pytest.mark.skipif("fork" not in mp.get_all_start_methods(), reason="the patched worker needs fork")
+
+
+@needs_fork
+@pytest.mark.parametrize("how", ["stopped", "spinning"])
+def test_a_stuck_worker_ends_the_measurement_at_twice_the_budget(artifact, monkeypatch, tmp_path, capfd, how):
+    """The hang of 2026-12-26: a job sat 50 minutes on a 120 s budget behind one worker."""
+    _doc, cdir = artifact
+    dem = _dem_from(cdir)
+
+    def spin():
+        while True:
+            pass
+
+    monkeypatch.setenv("LER_TEST_ONCE", str(tmp_path / "once"))
+    _worker_that(monkeypatch, spin if how == "spinning" else lambda: os.kill(os.getpid(), signal.SIGSTOP))
+    t0 = time.monotonic()
+    failures, done = lt.measure_failures(dem, 400, 11, max_seconds=3, workers=2)
+    assert time.monotonic() - t0 < 12
+    assert done < 400
+    assert "stuck worker" in capfd.readouterr().err
+    # What was counted is the serial count of the same leading shots
+    dets, obs, _ = dem.compile_sampler(seed=11).sample(shots=400)
+    monkeypatch.undo()
+    pred = lt.Predictor(dem, lt.DECODER_ID, None)
+    want = lt._failures(pred.predict(dets[:done].astype("uint8")), obs[:done].astype("uint8")) if done else 0
+    assert failures == want
+    assert not mp.active_children()
+
+
+@needs_fork
+@pytest.mark.parametrize("budget", [None, 60])
+@pytest.mark.parametrize("how", ["killed", "raised"])
+def test_a_lost_worker_is_noticed_and_its_shots_are_decoded(artifact, monkeypatch, tmp_path, capfd, how, budget):
+    """A Pool waits for ever for the chunk of a worker that was killed, with or without a budget."""
+    _doc, cdir = artifact
+    dem = _dem_from(cdir)
+    want = lt.measure_failures(dem, 400, 11, workers=1)
+
+    def fail():
+        raise MemoryError("test")
+
+    monkeypatch.setenv("LER_TEST_ONCE", str(tmp_path / "once"))
+    _worker_that(monkeypatch, fail if how == "raised" else lambda: os.kill(os.getpid(), signal.SIGKILL))
+    assert lt.measure_failures(dem, 400, 11, max_seconds=budget, workers=3) == want
+    assert "decoding serially" in capfd.readouterr().err
+    assert not mp.active_children()
