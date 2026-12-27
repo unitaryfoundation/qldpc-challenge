@@ -122,7 +122,7 @@ jobs:
       ris_changed: ${{ steps.decide.outputs.ris_changed }}
     steps:
       - name: check out submitted tree
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0          # the diffs below are against the base branch
           filter: blob:none
@@ -222,7 +222,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           filter: blob:none       # the diff below needs trees, not blobs (issue #5578)
@@ -241,7 +241,7 @@ jobs:
         if: github.event_name != 'pull_request' || steps.ris.outputs.changed == 'true'
         id: cuda
         continue-on-error: true
-        uses: Jimver/cuda-toolkit@4bd727d5619dc6fa323b1e76c3aa5dca94f5ec6d # v0.2.19
+        uses: Jimver/cuda-toolkit@b8bf9c6c28f8a92fbb04dcfcaee872e60c57462d # v0.2.36
         with:
           method: network
           sub-packages: '["nvcc"]'
@@ -282,7 +282,7 @@ jobs:
       # trusted tree is a worktree of this clone at the base branch, so the
       # 800 MB history pack is downloaded once instead of twice.
       - name: check out submitted tree
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0          # full history so the gate can diff vs the base
           filter: blob:none
@@ -300,7 +300,7 @@ jobs:
       # wheels on a hit, so the trusted gate's numpy, numba and stim would be
       # whatever the entry held. A cold install of the locked environment
       # takes about 15 s.
-      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
       - name: trusted validation stack integrity (the autoresearch gate can't be silently weakened)
@@ -437,7 +437,7 @@ jobs:
         run: make fast
       - name: cache optional refutation accelerator (submitted tree)
         id: accel_submitted
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: submitted/verify/gf2_fast*.so
           key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('submitted/.python-version', 'submitted/verify/gf2_fast.cpp', 'submitted/verify/setup_gf2_fast.py', 'submitted/Makefile') }}
@@ -632,7 +632,7 @@ jobs:
       # the prefix is what lets a later run find the newest record.
       - name: restore the circuit record (push to main)
         if: github.event_name == 'push'
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: circuit-record
           key: circuit-record-${{ github.run_id }}-${{ github.run_attempt }}
@@ -655,7 +655,7 @@ jobs:
       # verify/test_verify_all.py reads these conditions back.
       - name: restore the board memo (push to main)
         if: github.event_name == 'push'
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: board-memo
           key: board-memo-${{ github.run_id }}-${{ github.run_attempt }}
@@ -737,7 +737,7 @@ jobs:
       # never ran wrote nothing to save.
       - name: save the circuit record (runs on main)
         if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && hashFiles('circuit-record/record.json') != ''
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: circuit-record
           key: circuit-record-${{ github.run_id }}-${{ github.run_attempt }}
@@ -750,7 +750,7 @@ jobs:
       # action only warns when there is nothing to save.
       - name: save the board memo (runs on main)
         if: always() && github.event_name != 'pull_request' && github.event_name != 'push' && github.ref == 'refs/heads/main'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: board-memo
           key: board-memo-${{ github.run_id }}-${{ github.run_attempt }}
@@ -773,7 +773,7 @@ jobs:
       # prefix cannot reach another PR's entries.
       - name: restore completed searches
         if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true'
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: search-cache
           key: gate-search-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -792,7 +792,7 @@ jobs:
       # keyed per run and attempt because cache entries are immutable.
       - name: save completed searches
         if: always() && github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: search-cache
           key: gate-search-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -805,7 +805,7 @@ jobs:
         run: uv run --frozen --extra research python verify/gate_changed.py origin/${{ github.base_ref || 'main' }}
       - name: upload verification receipts
         if: always() && github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verification-receipts-${{ github.event.pull_request.number }}
           path: receipts/
@@ -848,15 +848,15 @@ jobs:
       SHARDS: "4"
     steps:
       - name: check out submitted tree
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0          # the data-only diff is against the base branch; tests replay history
           filter: blob:none
           path: submitted
-      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
-          cache-dependency-glob: "**/uv.lock"
+          # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
+          enable-cache: false
       - name: detect a data-only pull request
         id: changes
         working-directory: submitted
@@ -910,7 +910,7 @@ jobs:
       - name: cache optional refutation accelerator
         if: steps.changes.outputs.data_only != 'true'
         id: accel
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: submitted/verify/gf2_fast*.so
           key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('submitted/.python-version', 'submitted/verify/gf2_fast.cpp', 'submitted/verify/setup_gf2_fast.py', 'submitted/Makefile') }}
@@ -959,15 +959,15 @@ jobs:
       GATE_GOLDENS: verify/fixtures/validation_gate/golden   # as in `verify`
     steps:
       - name: check out main
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0          # the diff is against the last covered commit; tests replay history
           filter: blob:none
           path: submitted
-      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
-          cache-dependency-glob: "**/uv.lock"
+          # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
+          enable-cache: false
       - name: find the tests that name a changed entry
         if: matrix.part == 'marked'
         id: changes
@@ -988,7 +988,7 @@ jobs:
       # or shorten without it.
       - name: cache optional refutation accelerator
         id: accel
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: submitted/verify/gf2_fast*.so
           key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('submitted/.python-version', 'submitted/verify/gf2_fast.cpp', 'submitted/verify/setup_gf2_fast.py', 'submitted/Makefile') }}
@@ -1096,15 +1096,15 @@ jobs:
       SHARDS: "4"
     steps:
       - name: check out submitted tree
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0          # the closure diff is against the base branch
           filter: blob:none
           path: submitted
-      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
-          cache-dependency-glob: "**/uv.lock"
+          # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
+          enable-cache: false
       - name: detect a verifier closure change
         id: closure
         working-directory: submitted
@@ -1132,7 +1132,7 @@ jobs:
       - name: cache optional refutation accelerator (submitted tree)
         if: steps.closure.outputs.closure_changed == 'true'
         id: accel
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: submitted/verify/gf2_fast*.so
           key: gf2-fast-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('submitted/.python-version', 'submitted/verify/gf2_fast.cpp', 'submitted/verify/setup_gf2_fast.py', 'submitted/Makefile') }}
@@ -1210,11 +1210,11 @@ jobs:
     env:
       SHARDS: "12"
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
-          cache-dependency-glob: "**/uv.lock"
+          # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
+          enable-cache: false
       - name: build optional refutation accelerator
         continue-on-error: true
         run: make fast
@@ -1224,7 +1224,7 @@ jobs:
         run: uv run --frozen --extra research python verify/ler_sweep.py --shard "$SHARD/$SHARDS" --max-minutes 300 --report "ler-shard-$SHARD.json"
       - name: upload the shard report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ler-shard-${{ matrix.shard }}
           path: ler-shard-${{ matrix.shard }}.json
@@ -1241,12 +1241,12 @@ jobs:
     env:
       SHARDS: "12"
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
-          cache-dependency-glob: "**/uv.lock"
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+          # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: ler-shard-*
           merge-multiple: true
@@ -1275,7 +1275,7 @@ jobs:
       actions: read           # the last weekly run that succeeded
       issues: write           # the tracking issue
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: verify/ci_weekly_report.sh
