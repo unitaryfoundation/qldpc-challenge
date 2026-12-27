@@ -265,25 +265,101 @@ def _failures(pred, obs):
     return int(np.count_nonzero(np.any(pred != obs, axis=1)))
 
 
-_WORKER = {}
+class WorkerFailed(RuntimeError):
+    """A decode worker died or raised, so its chunk has no count."""
 
 
-def _worker_init(dem_text, decoder, circuit_text):
-    """Build one predictor per worker process and keep it for every chunk."""
-    import stim as _stim
+def _worker(conn, parents, dem_text, decoder, circuit_text, pieces):
+    """Decode the chunks whose numbers arrive on ``conn``; send back (number, failures).
 
-    dem = _stim.DetectorErrorModel(dem_text)
-    circuit = _stim.Circuit(circuit_text) if circuit_text is not None else None
-    _WORKER["pred"] = Predictor(dem, decoder, circuit)
-
-
-def _decode_chunk(args):
-    """Count failures in one chunk of shots.
-
-    Order-independent, so chunking cannot change the total.
+    Runs in its own process. A failure sends (None, what went wrong) and ends it.
+    ``parents`` are the parent's ends of the pipes, which a fork copies: closed
+    here, so that a parent that is killed leaves no worker waiting on them.
     """
-    dets, obs = args
-    return _failures(_WORKER["pred"].predict(dets), np.asarray(obs, dtype=np.uint8))
+    for c in parents:
+        c.close()
+    try:
+        import stim as _stim
+
+        circuit = _stim.Circuit(circuit_text) if circuit_text is not None else None
+        pred = Predictor(_stim.DetectorErrorModel(dem_text), decoder, circuit)
+        while True:
+            i = conn.recv()
+            dets, obs = pieces[i]
+            conn.send((i, _failures(pred.predict(dets), obs)))
+    except (EOFError, BrokenPipeError):  # the parent is gone
+        return
+    except Exception as e:
+        conn.send((None, repr(e)))
+
+
+def _count_parallel(ctx, workers, dem_text, decoder, circuit_text, pieces, max_seconds, deadline):
+    """Decode ``pieces`` on ``workers`` processes; return (failures, shots) of the chunks counted.
+
+    Chunks count in order and never past a missing one. Under a deadline the
+    count stops after the first chunk that is waited for past it, and that wait
+    is given up at twice ``max_seconds``. When every chunk takes longer than the
+    whole budget, only one would count, too few shots to admit a claim
+    (ler_verify.replica_verdict), so waiting longer would not change the
+    verdict. Counting whichever chunks came back first instead would favour the
+    quick ones, and a shot that fails is often slow to decode.
+
+    Not a multiprocessing.Pool: a Pool never gives up on the chunk of a worker
+    that was killed, and its terminate() can itself wait forever on one that
+    is stopped. Here the parent watches every process and ends with SIGKILL.
+    Only chunk numbers are sent to a worker, so no send can block on it.
+    """
+    import sys
+    import time
+    from multiprocessing.connection import wait
+
+    procs, counts, queue = {}, {}, iter(range(len(pieces)))
+    failures = done = turn = 0
+    try:
+        for _ in range(workers):
+            conn, theirs = ctx.Pipe()
+            args = (theirs, [*procs, conn], dem_text, decoder, circuit_text, pieces)
+            p = ctx.Process(target=_worker, args=args, daemon=True)
+            p.start()
+            theirs.close()
+            procs[conn] = p
+            conn.send(next(queue))
+        while True:
+            while turn in counts:
+                failures += counts.pop(turn)
+                done += pieces[turn][0].shape[0]
+                turn += 1
+                if turn == len(pieces) or (deadline and time.monotonic() > deadline):
+                    return failures, done
+            left = None if deadline is None else max(0.0, deadline + max_seconds - time.monotonic())
+            ready = wait([*procs, *(p.sentinel for p in procs.values())], timeout=left)
+            if not ready:
+                print(
+                    f"warning: chunk {turn + 1} of {len(pieces)} was still decoding at twice the {max_seconds:g} s "
+                    f"budget (a slow or stuck worker); counting the {done} shots before it",
+                    file=sys.stderr,
+                )
+                return failures, done
+            for conn in [c for c in ready if c in procs]:
+                try:
+                    i, got = conn.recv()
+                except (EOFError, OSError):
+                    raise WorkerFailed(f"a worker died (exit code {procs[conn].exitcode})") from None
+                if i is None:
+                    raise WorkerFailed(f"a worker failed: {got}")
+                counts[i] = got
+                i = next(queue, None)
+                if i is not None:
+                    conn.send(i)
+            for p in procs.values():
+                if p.sentinel in ready:
+                    raise WorkerFailed(f"a worker died (exit code {p.exitcode})")
+    finally:
+        for p in procs.values():
+            p.kill()
+        for conn, p in procs.items():
+            p.join(5)
+            conn.close()
 
 
 def measure_failures(dem, shots, seed, max_seconds=None, workers=None, decoder=DECODER_ID, circuit=None):
@@ -308,12 +384,16 @@ def measure_failures(dem, shots, seed, max_seconds=None, workers=None, decoder=D
     because the set of finished chunks depends on wall clock, and in the
     serial path because the loop stops at whichever shot the deadline lands
     on. That was already true before this was parallel, and it is why a claim
-    is only admitted when its budget is not truncating.
+    is only admitted when its budget is not truncating. The parallel path
+    returns within twice the budget even if a worker is stuck; the serial path
+    checks the clock every 100 shots. Without `max_seconds` there is no bound: a
+    slow worker and a stuck one look the same.
 
     `workers` defaults to one per available core, capped by the chunk count.
     Pass 1 to force the serial path, which the tests use as the reference.
     """
     import os
+    import sys
     import time
 
     dets, obs, _ = dem.compile_sampler(seed=seed).sample(shots=shots)
@@ -325,7 +405,7 @@ def measure_failures(dem, shots, seed, max_seconds=None, workers=None, decoder=D
     def serial():
         pred = Predictor(dem, decoder, circuit)
         failures = 0
-        step = 1000
+        step = 100  # shots between two looks at the clock
         for i in range(0, shots, step):
             failures += _failures(pred.predict(dets[i : i + step]), obs[i : i + step])
             if deadline and time.monotonic() > deadline:
@@ -349,25 +429,18 @@ def measure_failures(dem, shots, seed, max_seconds=None, workers=None, decoder=D
     # (measured at 1.03x on four threads), so parallelism has to be processes.
     # Prefer fork, which needs no __main__ guard in the caller; a library that
     # crashes when imported from an unguarded script is worse than a slow one,
-    # so any failure to build the pool falls back to the serial loop rather
-    # than propagating.
+    # so any failure to start the workers, or of one while it decodes, falls
+    # back to the serial loop rather than propagating.
     try:
         ctx = mp.get_context("fork")
     except ValueError:
         ctx = mp.get_context("spawn")
     try:
-        with ctx.Pool(
-            processes=min(workers, len(pieces)), initializer=_worker_init, initargs=(str(dem), decoder, circuit_text)
-        ) as pool:
-            failures, done = 0, 0
-            for got, piece in zip(pool.imap(_decode_chunk, pieces), pieces):
-                failures += got
-                done += piece[0].shape[0]
-                if deadline and time.monotonic() > deadline:
-                    pool.terminate()
-                    break
-            return failures, done
-    except (OSError, RuntimeError, ValueError, ImportError):
+        return _count_parallel(
+            ctx, min(workers, len(pieces)), str(dem), decoder, circuit_text, pieces, max_seconds, deadline
+        )
+    except (OSError, RuntimeError, ValueError, ImportError) as e:
+        print(f"warning: parallel decoding failed ({e}); decoding serially", file=sys.stderr)
         return serial()
 
 
