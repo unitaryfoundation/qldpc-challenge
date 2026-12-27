@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[680,85,51]] pair-partition CPM stabilizer code",
+ "name": "[[680,85,48]] pair-partition CPM stabilizer code",
  "code_type": "stabilizer",
  "n": 680,
  "k": 85,
@@ -2389,21 +2389,21 @@
   ]
  },
  "distance": {
-  "d": 51,
+  "d": 48,
   "P": {
-   "value": 51,
+   "value": 48,
    "confidence": "upper_bound",
    "witness": {
-    "X": [31, 69, 115, 138, 163, 181, 197, 208, 246, 247, 311, 358, 367, 373, 382, 396, 405, 462, 468, 473, 496, 500, 517, 523, 531, 539, 555, 560, 562, 564, 583, 587, 593, 619, 641, 679],
-    "Z": [84, 108, 233, 237, 241, 288, 311, 436, 442, 445, 462, 480, 483, 492, 538, 564, 593, 633, 650, 679]
+    "X": [4, 11, 29, 50, 57, 79, 88, 134, 196, 221, 243, 244, 264, 285, 319, 344, 353, 376, 388, 446, 483, 488, 511, 512, 514, 533, 558, 573, 585, 615, 659, 676],
+    "Z": [72, 88, 151, 157, 166, 177, 221, 309, 338, 346, 367, 376, 427, 462, 473, 495, 554, 558, 610, 650, 676]
    },
    "witness_provenance": {
     "found_by": [
      "@ishaybee"
     ],
-    "date": "2026-12-26",
-    "found_at_samples": 27409946,
-    "tool": "2n symplectic Pauli-weight ISD"
+    "date": "2026-12-27",
+    "found_at_samples": 1422368123,
+    "tool": "2n symplectic Pauli-weight ISD with twisted-shift rescoring"
    }
   }
  },
