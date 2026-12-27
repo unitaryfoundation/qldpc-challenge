@@ -74,6 +74,11 @@ def _board(entry, count):
     return out
 
 
+def _records(entries):
+    """Two entries in three: the frontier of a ``_board``, for tests that only need there to be one."""
+    return {i for i in range(len(entries)) if i % 3}
+
+
 @pytest.fixture(autouse=True)
 def _clean_data_files():
     site_render.page_data_files.clear()
@@ -173,9 +178,9 @@ def test_a_board_of_one_page_is_all_in_the_page(css_entry):
 
 @pytest.mark.parametrize("which", ["css_entry", "stabilizer_entry"])
 def test_a_longer_board_serves_the_head_of_the_loaded_view(which, request, tmp_path):
-    entries = _board(request.getfixturevalue(which), 3 * site_board.BOARD_PAGE_ROWS)
+    entries = _board(request.getfixturevalue(which), 5 * site_board.BOARD_PAGE_ROWS)
     page = "index" if which == "css_entry" else "stabilizer"
-    records = {0, 7, 11}
+    records = _records(entries)
     table = site_board.board_table(entries, records, page=page)
     served = [_served(r) for r in ROW.findall(table)]
     rows = _board_rows(tmp_path, _data(f"{page}-boardrows"))
@@ -188,15 +193,18 @@ def test_a_longer_board_serves_the_head_of_the_loaded_view(which, request, tmp_p
 
     # the served rows are the first page of what the controls load at, and each
     # is the very row the script would draw in its place
-    view = [r for r in rows if int(r[0]["w"]) <= site_board.BOARD_DEFAULT_W]
-    assert len(served) == site_board.BOARD_PAGE_ROWS < len(view) < len(rows)
+    light = [r for r in rows if int(r[0]["w"]) <= site_board.BOARD_DEFAULT_W]
+    view = [r for r in light if r[0]["record"] == "1"]
+    assert len(served) == site_board.BOARD_PAGE_ROWS < len(view) < len(light) < len(rows)
     assert [list(r) for r in served] == view[: len(served)]
     assert f"data-shown={len(view)} data-total={len(rows)}" in table
     controls = site_board.board_controls(entries, records)
     assert f'value={site_board.board_weights(entries)[2]} step=1 aria-label="maximum check weight"' in controls
+    assert f"frontier <b id=viewfrontn>{len(view)}</b>" in controls
+    assert f"all codes <b id=viewalln>{len(light)}</b>" in controls
 
     # a reader without the script is told what is missing and where it is
-    assert f"the first {len(served)} of the {len(view)} codes of check weight at most" in table
+    assert f"the first {len(served)} of the {len(view)} frontier codes of check weight at most" in table
     assert 'href="codes/_index.json"' in table
 
 
@@ -214,8 +222,8 @@ def test_submission_text_stays_escaped_in_the_data_file(css_entry, tmp_path):
 
 def test_page_does_not_grow_with_the_board(css_entry):
     """Ten times the codes: the page's table grows by nothing but its counts."""
-    short = site_board.board_table(_board(css_entry, 200), set())
-    long = site_board.board_table(_board(css_entry, 2000), set())
+    short, long = _board(css_entry, 400), _board(css_entry, 4000)
+    short, long = (site_board.board_table(entries, _records(entries)) for entries in (short, long))
     assert len(ROW.findall(short)) == len(ROW.findall(long)) == site_board.BOARD_PAGE_ROWS
     assert abs(len(long) - len(short)) < 0.02 * len(short)
 
@@ -320,18 +328,21 @@ def test_page_data_is_refused_when_it_is_another_builds(tmp_path, monkeypatch):
     assert failed["data"] == "it did not load; try again" and failed["again"] == ["old"]
 
 
+VIEW = ("viewfront", "viewall", "viewfrontn", "viewalln")
+
+
 def _open_board(tmp_path, entries, site, steps, **job):
     """Open the board page of ``entries`` while the site serves ``site``, and take ``steps``."""
-    table = site_board.board_table(entries, set())
+    table = site_board.board_table(entries, _records(entries))
     elements = {
         name: {"min": lo, "max": hi, "value": value}
         for name, lo, hi, value in re.findall(
             r"<input type=range id=(\w+) class=wfrange min=(\S+) max=(\S+)\s+value=(\S+)",
-            site_board.board_controls(entries, set()),
+            site_board.board_controls(entries, _records(entries)),
         )
     }
     assert set(elements) == {f"{x}{end}" for x in "wdnk" for end in ("lo", "hi")}
-    elements |= {name: {} for name in ("board", "box", "boardsearch", "boardcount")}
+    elements |= {name: {} for name in ("board", "box", "boardsearch", "boardcount", *VIEW)}
     elements["boardrows"] = _src(table, "boardrows")
     elements["mainboard"] = {"dataset": dict(re.findall(r" data-(page|shown|total|cols)=(\w+)", table))}
     setup = """
@@ -349,14 +360,16 @@ SCROLL = "ids.box.fire('scroll');await settle();out.scroll=see();"
 
 def _published(entries):
     site_render.page_data_files.clear()
-    site_board.board_table(entries, set())
+    site_board.board_table(entries, _records(entries))
     return dict(site_render.page_data_files)
 
 
 def _default_view(tmp_path, entries):
     _published(entries)
     rows = _board_rows(tmp_path, _data("index-boardrows"))
-    return [(ds["code"], cells) for ds, cells in rows if int(ds["w"]) <= site_board.BOARD_DEFAULT_W]
+    return [
+        (ds["code"], cells) for ds, cells in rows if int(ds["w"]) <= site_board.BOARD_DEFAULT_W and ds["record"] == "1"
+    ]
 
 
 def _next_board(entries):
@@ -364,11 +377,12 @@ def _next_board(entries):
     leader = copy.deepcopy(entries[0])
     leader["slug"], leader["eff"], leader["n"], leader["w"] = "brand-new", 1000.0, 5000, 4
     gone = {e["slug"] for e in sorted(entries, key=lambda e: -e["eff"])[3:5]}
-    return [e for e in entries if e["slug"] not in gone] + [leader]
+    kept = [e for e in entries if e["slug"] not in gone]
+    return [kept[0], leader, *kept[1:]]  # second, where _records counts it as one
 
 
 def test_scrolling_adds_to_the_served_rows(css_entry, tmp_path):
-    entries = _board(css_entry, 3 * site_board.BOARD_PAGE_ROWS)
+    entries = _board(css_entry, 5 * site_board.BOARD_PAGE_ROWS)
     view = _default_view(tmp_path, entries)
     got = _open_board(tmp_path, entries, _published(entries), SCROLL)["scroll"]
     assert list(zip(got["codes"], got["cells"])) == view[: 2 * site_board.BOARD_PAGE_ROWS]
@@ -376,7 +390,7 @@ def test_scrolling_adds_to_the_served_rows(css_entry, tmp_path):
 
 
 def test_a_board_open_across_a_deploy_shows_the_new_board_alone(css_entry, tmp_path):
-    entries = _board(css_entry, 3 * site_board.BOARD_PAGE_ROWS)
+    entries = _board(css_entry, 5 * site_board.BOARD_PAGE_ROWS)
     after = _next_board(entries)
     view = _default_view(tmp_path, after)
     assert view[0][0] == "brand-new" and len(after) == len(entries) - 1
@@ -390,7 +404,7 @@ def test_a_board_open_across_a_deploy_shows_the_new_board_alone(css_entry, tmp_p
 
 
 def test_a_board_whose_columns_changed_asks_for_a_reload(css_entry, tmp_path):
-    entries = _board(css_entry, 3 * site_board.BOARD_PAGE_ROWS)
+    entries = _board(css_entry, 5 * site_board.BOARD_PAGE_ROWS)
     after = copy.deepcopy(_next_board(entries))
     for e in after:
         e["asym"] = None  # the X/Z column goes
@@ -401,7 +415,7 @@ def test_a_board_whose_columns_changed_asks_for_a_reload(css_entry, tmp_path):
 
 
 def test_a_table_that_did_not_load_is_asked_for_again(css_entry, tmp_path):
-    entries = _board(css_entry, 3 * site_board.BOARD_PAGE_ROWS)
+    entries = _board(css_entry, 5 * site_board.BOARD_PAGE_ROWS)
     steps = SCROLL + "out.first=out.scroll;job.down=false;" + SCROLL
     got = _open_board(tmp_path, entries, _published(entries), steps, down=True)
     assert got["first"]["kept"] and got["first"]["label"] == "the full table did not load; try again"

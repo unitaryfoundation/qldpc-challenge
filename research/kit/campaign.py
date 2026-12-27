@@ -881,7 +881,7 @@ class Ledger:
     separate files merge cleanly anyway.
     """
 
-    def __init__(self, campaign, *, journal=None, manifest=None, params=None):
+    def __init__(self, campaign, *, journal=None, manifest=None, params=None, board_root=None):
         self.campaign = campaign
         self.journal = journal
         if journal:
@@ -892,11 +892,20 @@ class Ledger:
         # rather than re-derived, because the point is what ran, not what the
         # campaign file asked for.
         self.params = dict(params or {})
+        # The checkout the board is read from. A campaign may judge against a
+        # board other than the one its own code lives in (a pinned worktree),
+        # so the board snapshot and every board-claim check resolve against
+        # this root. Left to default, the ledger would record -- and accept --
+        # the board of its own working directory, which is not the board it
+        # actually read when ``--board-root`` names another checkout.
+        self.board_root = os.path.abspath(board_root) if board_root else _ROOT
         self.snapshot = repo_snapshot()
         # The board the run's judgments read, as a codes/ tree id, so a note
         # or a discovery block that names a board commit can be checked
         # against what was actually read (issue #10055).
-        self.snapshot["board"] = board_snapshot()
+        board = board_snapshot(root=self.board_root)
+        board["root"] = self.board_root
+        self.snapshot["board"] = board
         self.started_at = datetime.now(timezone.utc).isoformat()
         self.log_excerpts = []
         self.spent = dict.fromkeys(BUDGET_FIELDS, 0)
@@ -1486,7 +1495,7 @@ class Ledger:
         block = validate_discovery(dict(block))
         board = (self.snapshot or {}).get("board") or {}
         if board.get("codes_tree"):
-            problems = board_claim_problems(board, block["board_commit"])
+            problems = board_claim_problems(board, block["board_commit"], root=self.board_root)
             if problems:
                 raise CampaignError("record_discovery: " + "; ".join(problems))
         self.discovery = block
