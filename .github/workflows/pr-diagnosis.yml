@@ -47,7 +47,7 @@ jobs:
       # Only `main`, only the two scripts executed below. `ref` is a literal
       # branch name, never the PR head: a `workflow_run` job executes no
       # ref from the triggering payload.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
