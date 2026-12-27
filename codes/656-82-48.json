@@ -1,26 +1,25 @@
 {
  "schema_version": "0.8",
- "name": "[[656,82,52]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 82",
+ "name": "[[656,82,48]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 82",
  "code_type": "stabilizer",
  "n": 656,
  "k": 82,
  "distance": {
-  "d": 52,
+  "d": 48,
   "P": {
-   "value": 52,
+   "value": 48,
    "confidence": "upper_bound",
    "witness": {
-    "X": [0, 36, 41, 77, 89, 94, 130, 135, 167, 179, 208, 220, 268, 309, 352, 359, 366, 393, 400, 407, 417, 427, 444, 458, 468, 485, 507, 513, 548, 554, 582, 584, 623, 625],
-    "Z": [84, 86, 89, 111, 125, 127, 130, 152, 167, 208, 248, 289, 417, 439, 444, 458, 480, 485, 513, 518, 554, 559, 577, 579, 584, 599, 618, 620, 625, 640]
+    "X": [7, 118, 133, 159, 165, 174, 188, 197, 219, 237, 256, 273, 329, 374, 379, 466, 474, 475, 501, 503, 533, 557, 579, 600, 648],
+    "Z": [15, 26, 80, 88, 101, 114, 133, 139, 159, 182, 227, 256, 267, 337, 374, 399, 434, 436, 445, 457, 466, 496, 541, 552, 586, 595, 616, 637]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@ishaybee"
     ],
     "date": "2026-12-27",
-    "found_at_samples": 12885,
-    "tool": "2n symplectic Pauli-weight ISD + Z_2 quotient lift",
-    "seeds": [41001, 200009, 271828, 100003, 300007]
+    "found_at_samples": 115630867,
+    "tool": "2n symplectic Pauli-weight ISD + twisted-shift images"
    }
   }
  },
