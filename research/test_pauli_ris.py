@@ -62,6 +62,7 @@ def test_reaches_the_certified_distance_of_non_css_codes(slug):
     assert hd.valid_pauli_logical(v, A, B)
 
 
+@pytest.mark.fullboard
 def test_never_below_a_certified_distance():
     """Over every certified stabilizer entry up to n = 60, no reported weight is below the certificate."""
     checked = 0

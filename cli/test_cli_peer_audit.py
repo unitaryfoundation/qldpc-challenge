@@ -86,6 +86,7 @@ def test_a_d_only_gain_without_an_audit_is_refused_before_anything_is_written(np
     assert json.load(open(staged))["n"] == 12
 
 
+@pytest.mark.fullboard
 def test_a_dry_run_reports_what_the_real_run_would_refuse(npz, capsys, tmp_path):
     out = str(tmp_path / "codes")
     rc = qldpc.main(["submit", npz, "--authors", "@me", "--dry-run", "--json", "--out", out, *FAST])
@@ -96,6 +97,7 @@ def test_a_dry_run_reports_what_the_real_run_would_refuse(npz, capsys, tmp_path)
     assert "staged" not in record and not os.path.exists(str(tmp_path / "staging"))
 
 
+@pytest.mark.fullboard
 def test_a_credible_audit_at_depth_lets_the_submission_through(npz, capsys, tmp_path):
     out = str(tmp_path / "codes")
     audit = _audit(tmp_path / "audit.json")

@@ -1,28 +1,104 @@
 {
- "name": "[[104,52,6]]",
- "d": 6,
- "sides": {
-  "X": {
-   "value": 6,
-   "secs": 1.6,
-   "exact": true,
-   "status": "UNSAT",
-   "note": "no logical < 6 exists"
+  "d": 6,
+  "d_exact": true,
+  "d_lower": 6,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": 300.0,
+    "start": 2
   },
-  "Z": {
-   "value": 6,
-   "secs": 1.6,
-   "exact": true,
-   "status": "UNSAT",
-   "note": "no logical < 6 exists"
+  "logical_classes": 52,
+  "name": "[[104,52,6]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 2,
+          "cnf_sha256": "2a573d9c069c0c6e9ed1c11313335407e698f584dc980e0a48eb20cdc40300a0",
+          "proof": "verified",
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "cnf_sha256": "576e940c2356fc1666bc957f46d05c92c606a38f1754bf2d117665215fe04b96",
+          "proof": "verified",
+          "secs": 0.7,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "cnf_sha256": "6ed08e1d341694df1095e19bb00d0cb2d78457f760e83093c90cfcf862643e1f",
+          "proof": "verified",
+          "secs": 6.6,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "cnf_sha256": "11927b8627fbecbf7a05524ea449e2f6c8254aec45e90e94bb92336db32d179a",
+          "proof": "verified",
+          "secs": 25.5,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 6 exists",
+      "proved_min": 6,
+      "secs": 32.9,
+      "status": "UNSAT",
+      "value": 6
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 2,
+          "cnf_sha256": "4edc35746082951b14fc54acc4f44432a5dc782c376b41d6d49602633829d9bf",
+          "proof": "verified",
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "cnf_sha256": "2eb91c92c00f9a4533a092ffd574fdd16d8ff251d9653536904e66842c57f930",
+          "proof": "verified",
+          "secs": 0.6,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "cnf_sha256": "0126535a9cbc358e505232f344be1432f16775e9cf0a716e9e569e8e988d6b91",
+          "proof": "verified",
+          "secs": 8.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "cnf_sha256": "4dfdcbea5fc83a1802d2df96bc31fe0850ed05dba47c5982e123730d76b8a19c",
+          "proof": "verified",
+          "secs": 29.6,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 6 exists",
+      "proved_min": 6,
+      "secs": 38.6,
+      "status": "UNSAT",
+      "value": 6
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 600,
+  "verification": {
+    "checker": "drat-trim sha256:92f0aa9575ed519d",
+    "cnf_sha256": "X=11927b8627fbecbf7a05524ea449e2f6c8254aec45e90e94bb92336db32d179a;Z=4dfdcbea5fc83a1802d2df96bc31fe0850ed05dba47c5982e123730d76b8a19c",
+    "level": "proof_log",
+    "note": "pure-CNF re-encoding refuted by kissat 4.0.4 and checked by drat-trim; the XOR path agrees. Confirms the CNF is unsatisfiable, not that it asks the distance question",
+    "replay": {
+      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+      "emit": "python verify/replay_proofs.py 104-52-6",
+      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
+    }
   }
- },
- "d_exact": true,
- "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
- "tlim_per_solve": 10.0,
- "verification": {
-  "level": "solver",
-  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 2 Tanner-graph symmetry generators supplied and verified by the tool.",
-  "checks_sha256": "946233d068839cea26c625d15127b3e682613d570130f88a5349684e1a186988"
- }
 }

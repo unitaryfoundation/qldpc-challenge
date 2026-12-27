@@ -833,7 +833,7 @@ def test_no_pull_request_sweep_is_handed_the_record(tmp_path):
     cond = next(ln for ln in steps[_FULL_SWEEP] if ln.startswith("        if: "))
     assert "pull_request" not in cond, cond
     for event in ("push", "schedule", "workflow_dispatch"):
-        argv = _verify_all_argv(full, tmp_path, EVENT_NAME=event, BEFORE="abc123", **_SAMPLE_ENV)
+        argv = _verify_all_argv(full, tmp_path, EVENT_NAME=event, COVERED="abc123", **_SAMPLE_ENV)
         assert argv[-6:] == ["--circuit-record", _RECORD, "--jobs", "0", "--circuit-jobs", "0"], (event, argv)
         assert "--circuit-base" not in argv and "--board-base" not in argv, (event, argv)
     push = _code(steps[_PUSH_SWEEP])
@@ -1041,12 +1041,12 @@ def test_a_stack_change_is_sampled_and_the_weekly_run_is_not(tmp_path):
     lines = _workflow_steps()[_FULL_SWEEP]
     for line in (
         '          LER_SAMPLE: "3"',
-        "          BEFORE: ${{ github.event.before }}",
+        "          COVERED: ${{ needs.detect.outputs.covered }}",
         "          RUN_ID: ${{ github.run_id }}",
     ):
         assert line in lines, line
     script = _script(lines)
-    push = _verify_all_argv(script, tmp_path, EVENT_NAME="push", BEFORE="abc123", **_SAMPLE_ENV)
+    push = _verify_all_argv(script, tmp_path, EVENT_NAME="push", COVERED="abc123", **_SAMPLE_ENV)
     assert push == [
         "--ler-base",
         "abc123",
@@ -1061,18 +1061,41 @@ def test_a_stack_change_is_sampled_and_the_weekly_run_is_not(tmp_path):
         "--circuit-jobs",
         "0",
     ], push
-    # No LER flag at all means every claim: the weekly run, a manual dispatch,
-    # and a push with no `before` to diff against. (A `before` that is set
-    # but cannot be diffed gets the flags, and verify_all's own fallback:
+    # Every claim is measured by the ler-sweep job for the weekly run, a manual
+    # dispatch, and a push with no covered commit to diff against
+    # (test_ler_sweep.py pins that job to these runs). (One that is set but
+    # cannot be diffed gets the flags, and verify_all's own fallback:
     # test_sample_never_narrows_a_base_that_cannot_be_diffed.)
     for env in (
         {"EVENT_NAME": "schedule"},
         {"EVENT_NAME": "workflow_dispatch"},
         {"EVENT_NAME": "push"},
-        {"EVENT_NAME": "push", "BEFORE": "0" * 40},
+        {"EVENT_NAME": "push", "COVERED": ""},
     ):
         argv = _verify_all_argv(script, tmp_path, **env, **_SAMPLE_ENV)
-        assert argv == ["--circuit-record", _RECORD, "--jobs", "0", "--circuit-jobs", "0"], (env, argv)
+        assert argv == ["--ler-elsewhere", "--circuit-record", _RECORD, "--jobs", "0", "--circuit-jobs", "0"], (
+            env,
+            argv,
+        )
+
+
+def test_ler_elsewhere_measures_nothing_and_says_so(tmp_path, monkeypatch, capsys):
+    """Everything but the measured rates still runs, and no line claims a rate was checked."""
+    root = _repo(tmp_path)
+    rc, measured = _run(monkeypatch, ["--root", root, "--ler-elsewhere"])
+    out = capsys.readouterr().out
+    assert rc == 0 and measured == []
+    assert out.count("ler not measured here (the ler-sweep job of this run measures it)") == 3, out
+    for flags in (["--ler-base", "main"], ["--ler-sample", "3"]):
+        with pytest.raises(SystemExit):
+            VA.main(["--root", root, "--ler-elsewhere", *flags])
+
+
+def test_only_the_full_sweep_leaves_the_rates_to_another_job():
+    """No pull request sweep, and no push sweep with a covered commit, may skip the tier."""
+    steps = _workflow_steps()
+    users = {name for name, lines in steps.items() if any("--ler-elsewhere" in ln for ln in _code(lines))}
+    assert users == {_FULL_SWEEP}, sorted(users)
 
 
 def test_the_flags_the_workflow_passes_are_ones_verify_all_takes(tmp_path, monkeypatch):
@@ -1359,7 +1382,7 @@ def test_the_full_sweep_empties_the_memo_except_on_a_push(tmp_path):
         (memo / "ab").mkdir(parents=True)
         (memo / "ab" / "planted.json").write_text("{}")
         _verify_all_argv(
-            script, tmp_path, EVENT_NAME=event, BEFORE="abc123", QLDPC_BOARD_CACHE=str(memo), **_SAMPLE_ENV
+            script, tmp_path, EVENT_NAME=event, COVERED="abc123", QLDPC_BOARD_CACHE=str(memo), **_SAMPLE_ENV
         )
         assert memo.exists() is survives, event
 

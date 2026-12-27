@@ -1,28 +1,76 @@
 {
- "name": "[[114,38,3]] odd-L cyclic generalized-bicycle (2,4) weight-6 code over Z_57",
- "d": 3,
- "sides": {
-  "X": {
-   "value": 3,
-   "secs": 0.5,
-   "exact": true,
-   "status": "UNSAT",
-   "note": "no logical < 3 exists"
+  "d": 3,
+  "d_exact": true,
+  "d_lower": 3,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": 300.0,
+    "start": 1
   },
-  "Z": {
-   "value": 3,
-   "secs": 0.5,
-   "exact": true,
-   "status": "UNSAT",
-   "note": "no logical < 3 exists"
+  "logical_classes": 38,
+  "name": "[[114,38,3]] odd-L cyclic generalized-bicycle (2,4) weight-6 code over Z_57",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "cnf_sha256": "31d0764b294921fae781d245b043917bf1554713eabe79c50ca950bb60b0ffa8",
+          "proof": "verified",
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "cnf_sha256": "b1558daaf2c119af7959c1c92a0dcefa46a540c3807c99aa6ff3eea38107fc0c",
+          "proof": "verified",
+          "secs": 0.1,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 3 exists",
+      "proved_min": 3,
+      "secs": 0.2,
+      "status": "UNSAT",
+      "value": 3
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "cnf_sha256": "9fd185795cc4051350db4f7012e8d41d299ffd39a43368c3f276b2b690676143",
+          "proof": "verified",
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "cnf_sha256": "f8cdddfe01b62c4656fa4a687e3d604a5082b069a8d755547276f58a50700033",
+          "proof": "verified",
+          "secs": 0.1,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 3 exists",
+      "proved_min": 3,
+      "secs": 0.2,
+      "status": "UNSAT",
+      "value": 3
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": true,
+  "tlim_per_solve": 600,
+  "verification": {
+    "checker": "drat-trim sha256:92f0aa9575ed519d",
+    "cnf_sha256": "X=b1558daaf2c119af7959c1c92a0dcefa46a540c3807c99aa6ff3eea38107fc0c;Z=f8cdddfe01b62c4656fa4a687e3d604a5082b069a8d755547276f58a50700033",
+    "level": "proof_log",
+    "note": "pure-CNF re-encoding refuted by kissat 4.0.4 and checked by drat-trim; the XOR path agrees. Confirms the CNF is unsatisfiable, not that it asks the distance question",
+    "replay": {
+      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+      "emit": "python verify/replay_proofs.py 114-38-3",
+      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
+    }
   }
- },
- "d_exact": true,
- "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
- "tlim_per_solve": 10.0,
- "verification": {
-  "level": "solver",
-  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 2 Tanner-graph symmetry generators supplied and verified by the tool.",
-  "checks_sha256": "ea78113f19dd2aa8c14602264b75437ae791e7776b03def262dec9277f236ee0"
- }
 }

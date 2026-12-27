@@ -75,6 +75,7 @@ def _fake_gate(table):
 W4 = [[0, 1, 2, 3]]
 
 
+@pytest.mark.fullboard
 def test_every_status_is_reached_and_ordered_by_what_settles_it(tmp_path):
     docs = {
         "ready.json": _doc(20, 4, 3, W4, W4),

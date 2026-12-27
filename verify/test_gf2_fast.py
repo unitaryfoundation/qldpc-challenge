@@ -10,15 +10,17 @@ import json
 import os
 
 import numpy as np
+import pytest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 import gf2
 
+# Importing this module checks k on every committed entry.
+pytestmark = pytest.mark.fullboard
+
 try:
     import gf2_fast
 except ImportError:  # pragma: no cover - depends on `make fast`
-    import pytest
-
     pytest.skip(
         "gf2_fast not built (run `make fast`); the pure-Python fallback is the reference and needs no test here.",
         allow_module_level=True,

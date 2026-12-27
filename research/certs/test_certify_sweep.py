@@ -1298,6 +1298,7 @@ def test_targeted_filters_skip_records_bands_and_gap(tmp_path):
     assert "partial" not in slugs
 
 
+@pytest.mark.fullboard
 def test_dry_run_returns_zero_and_leaves_out_dir_empty(tmp_path):
     S = _script()
     out = tmp_path / "out"

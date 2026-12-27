@@ -3,6 +3,8 @@
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit"))
 
 import search as S  # noqa: E402
@@ -87,6 +89,7 @@ def test_sample_bb_dedup_keeps_first_presentations_and_counts_skips():
         assert S.fingerprint(HX, HZ) == S.fingerprint(*build_bb(spec["l"], spec["m"], spec["A"], spec["B"]))
 
 
+@pytest.mark.fullboard
 def test_dedup_can_be_enabled_from_the_search_cli(tmp_path):
     """--sampler-args passes dedup_presentations through to sample_bb."""
     out = tmp_path / "sweep.json"

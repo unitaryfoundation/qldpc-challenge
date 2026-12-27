@@ -41,6 +41,7 @@ def head_css_state(repo):
     return {path: value[:3] for (_rev, path), value in blobs.items() if value and value[3] == "CSS"}
 
 
+@pytest.mark.fullboard
 def test_replay_ends_where_head_is():
     """The state the walk reaches is the state the repository is in.
 
@@ -367,6 +368,7 @@ def test_cell_front_dominance_is_the_boards_rule():
     assert front.dominated((1000, 1, 1, 6)) and not front.dominated((900, 1, 1, 6))
 
 
+@pytest.mark.fullboard
 def test_cell_moves_run_on_the_real_history():
     """The replay the CLI column rests on finishes on the real history and dates the cell."""
     out = subprocess.run(

@@ -34,6 +34,7 @@ def test_the_projection_count():
     assert F.exclusion(7, 3, 3) == "projection"  # an exhaustive negative from the issue thread
 
 
+@pytest.mark.fullboard
 def test_no_exclusion_removes_a_board_entry():
     for r in F.board_rows():
         if r["d"] >= 2 and 1 <= r["w"] <= F.MAX_W:

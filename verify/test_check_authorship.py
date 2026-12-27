@@ -1785,6 +1785,95 @@ def test_the_childs_own_author_is_not_held_to_the_one_field(tmp_path):
     assert _follow(tmp_path, _child(notes="child. More."), author="carol") == 0
 
 
+# -- a circuit swap riding on a JSON-only change --------------------------------
+WITH_CIRCUIT = copy.deepcopy(BASE_DOC)
+WITH_CIRCUIT["circuit"] = {
+    "rounds": 6,
+    "d_circ": {"X": {"value": 4}, "Z": {"value": 4}},
+    "ler": {"X": [{"p": 0.001, "rate": 1}]},
+}
+STALE_NAME = {**copy.deepcopy(WITH_CIRCUIT), "name": "[[60,8,7]] synthetic test code"}
+STALE_SLUG = copy.deepcopy(WITH_CIRCUIT)
+STALE_SLUG["distance"]["d"] = 5
+
+
+def _edited(edit):
+    doc = copy.deepcopy(WITH_CIRCUIT)
+    edit(doc)
+    return doc
+
+
+def _donated(field):
+    return _edited(lambda d: d.update({field: {"contributed_by": {"by": ["@bob"]}}}))
+
+
+REFUTED = {**refuted(), "circuit": WITH_CIRCUIT["circuit"]}
+# (base document, new document, new file name), each of which binds for @bob
+JSON_ONLY = {
+    "refutation": (WITH_CIRCUIT, REFUTED, "60-8-6.json"),
+    "refutation-renamed": (WITH_CIRCUIT, REFUTED, "60-8-5.json"),
+    "layout": (WITH_CIRCUIT, _donated("locality"), "60-8-6.json"),
+    "benchmark": (WITH_CIRCUIT, _donated("benchmark"), "60-8-6.json"),
+    "architecture": (WITH_CIRCUIT, _donated("architecture"), "60-8-6.json"),
+    "family": (WITH_CIRCUIT, _edited(lambda d: d.update(family="other")), "60-8-6.json"),
+    "novelty": (
+        WITH_CIRCUIT,
+        _edited(lambda d: d["provenance"].update(novelty="known_parameters", references=["arXiv:1"])),
+        "60-8-6.json",
+    ),
+    "rate": (
+        WITH_CIRCUIT,
+        _edited(lambda d: d["circuit"]["ler"]["X"].append({"p": 0.002, "rate": 2})),
+        "60-8-6.json",
+    ),
+    "name-correction": (STALE_NAME, WITH_CIRCUIT, "60-8-6.json"),
+    "slug-correction": (STALE_SLUG, STALE_SLUG, "60-8-5.json"),
+}
+
+
+def _with_circuits(tmp_path, case, circuits_edit=None, author="bob"):
+    """Run the check on the PR in ``case``, its circuits moved with the entry and then edited."""
+    base_doc, doc, fname = case
+    td, slug = str(tmp_path), fname[: -len(".json")]
+    make_repo(td, base_doc=base_doc, extra=[(f"circuits/60-8-6/memory_{s}.stim", f"# {s}\n" * 20) for s in "xz"])
+    if slug != "60-8-6":
+        git(td, "mv", "codes/60-8-6.json", f"codes/{fname}")
+        git(td, "mv", "circuits/60-8-6", f"circuits/{slug}")
+    write_code(td, fname, doc)
+    if circuits_edit is not None:
+        circuits_edit(os.path.join(td, "circuits", slug, "memory_x.stim"))
+    git(td, "add", "-A")
+    git(td, "commit", "-q", "-m", "change")
+    return check_authorship.main(["--author", author, "--root", td, "--base", "main"])
+
+
+def _swap(path):
+    with open(path, "a") as f:
+        f.write("# someone else's schedule\n")
+
+
+@pytest.mark.parametrize("case", JSON_ONLY.values(), ids=JSON_ONLY.keys())
+def test_a_json_only_change_still_binds_with_the_circuits_untouched_or_moved(tmp_path, case):
+    assert _with_circuits(tmp_path, case) == 0
+
+
+@pytest.mark.parametrize("edit", [_swap, os.remove], ids=["edited", "dropped"])
+@pytest.mark.parametrize("case", JSON_ONLY.values(), ids=JSON_ONLY.keys())
+def test_a_json_only_change_may_not_carry_a_circuit_swap(tmp_path, capsys, case, edit):
+    assert _with_circuits(tmp_path, case, edit) == 1
+    assert "is reserved to its listed authors" in capsys.readouterr().out
+
+
+def test_a_listed_author_may_change_both(tmp_path):
+    assert _with_circuits(tmp_path, JSON_ONLY["family"], _swap, author="alice") == 0
+
+
+def test_the_circuit_comparison_fails_closed(tmp_path):
+    assert _with_circuits(tmp_path, JSON_ONLY["family"]) == 0
+    assert not check_authorship.circuits_replaced("main", str(tmp_path), "60-8-6", "60-8-6")
+    assert check_authorship.circuits_replaced("no-such-ref", str(tmp_path), "60-8-6", "60-8-6")
+
+
 def test_main():
     """Pytest entry point; the suite body lives in main()."""
     assert main() == 0
