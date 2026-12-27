@@ -1,0 +1,23 @@
+{
+ "name": "[[22,12,3]]",
+ "d": 3,
+ "solver": "scipy/HiGHS MILP",
+ "sides": {
+  "X": {
+   "value": 3,
+   "exact": true,
+   "note": "no logical < 3 exists"
+  },
+  "Z": {
+   "value": 3,
+   "exact": true,
+   "note": "no logical < 3 exists"
+  }
+ },
+ "d_exact": true,
+ "tlim_per_solve": 120,
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "6307f0bb74b71cd4e2de31731bc413f0992812d15fdb6b008e68b94590a1fbf7"
+ }
+}
