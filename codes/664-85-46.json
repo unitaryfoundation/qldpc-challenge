@@ -1,27 +1,26 @@
 {
  "schema_version": "0.8",
- "name": "[[664,85,50]] weight-8 non-CSS pair-partition CPM stabilizer code, P = 83",
+ "name": "[[664,85,46]] weight-8 non-CSS pair-partition CPM stabilizer code, P = 83",
  "code_type": "stabilizer",
  "family": "pair-partition-cpm",
  "n": 664,
  "k": 85,
  "distance": {
-  "d": 50,
+  "d": 46,
   "P": {
-   "value": 50,
+   "value": 46,
    "confidence": "upper_bound",
    "witness": {
-    "X": [29, 62, 76, 81, 97, 100, 114, 128, 150, 158, 168, 183, 198, 246, 297, 300, 312, 342, 348, 358, 381, 518, 532, 546, 576, 601, 626, 659],
-    "Z": [49, 51, 81, 84, 114, 145, 148, 150, 164, 210, 216, 250, 262, 270, 337, 348, 395, 440, 451, 453, 465, 484, 522, 532, 535, 555, 565, 576, 601, 659]
+    "X": [15, 45, 127, 156, 165, 179, 279, 337, 359, 362, 369, 383, 420, 462, 472, 473, 487, 510, 513, 521, 528, 534, 569, 594, 596, 604, 607, 617, 628, 629, 652],
+    "Z": [88, 106, 136, 213, 317, 337, 342, 344, 362, 371, 451, 472, 486, 487, 490, 524, 572, 617, 631, 638, 652]
    },
    "witness_provenance": {
     "found_by": [
-     "@MicheldeMessieres"
+     "@ishaybee"
     ],
-    "date": "2026-12-26",
-    "found_at_samples": 9058840,
-    "tool": "sisyphus-qec 0.2.1 symplectic encoding",
-    "seeds": [5231]
+    "date": "2026-12-27",
+    "found_at_samples": 134178628,
+    "tool": "2n symplectic Pauli-weight ISD with twisted-shift rescoring"
    }
   }
  },
