@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[678,113,97]] weight-13 non-CSS doubled mirror-fold pair-partition CPM stabilizer code, P = 113",
+ "name": "[[678,113,72]] weight-13 non-CSS doubled mirror-fold pair-partition CPM stabilizer code, P = 113",
  "code_type": "stabilizer",
  "n": 678,
  "k": 113,
@@ -2269,22 +2269,13 @@
   ]
  },
  "distance": {
-  "d": 97,
+  "d": 72,
   "P": {
-   "value": 97,
+   "value": 72,
    "confidence": "upper_bound",
    "witness": {
-    "X": [87, 90, 97, 100, 127, 130, 199, 200, 202, 203, 278, 281, 301, 304, 367, 370, 381, 384, 390, 393, 445, 447, 448, 450, 467, 470, 483, 486, 490, 491, 493, 494, 498, 501, 515, 518, 523, 526, 555, 558, 570, 573, 593, 596, 618, 619, 621, 622, 660, 663],
-    "Z": [3, 12, 41, 60, 80, 114, 115, 131, 139, 146, 147, 171, 172, 188, 203, 230, 233, 249, 256, 281, 289, 304, 313, 335, 336, 352, 378, 393, 394, 402, 410, 418, 426, 450, 453, 454, 462, 463, 470, 478, 493, 501, 502, 517, 518, 535, 558, 580, 581, 597, 605, 613, 621, 622, 630, 637, 638, 645, 654]
-   },
-   "witness_provenance": {
-    "found_by": [
-     "@ishaybee"
-    ],
-    "date": "2026-12-27",
-    "found_at_samples": 205888,
-    "tool": "2n symplectic Pauli-weight ISD on the base code, lifted, twisted-shift rescored",
-    "survived_samples": 2000000
+    "X": [9, 12, 227, 240, 243, 267, 270, 283, 286, 337, 358, 361, 404, 407, 512, 515, 528, 534, 555, 557, 560, 561, 603, 606, 624, 627, 670, 673],
+    "Z": [2, 4, 12, 13, 34, 53, 83, 96, 113, 115, 147, 158, 161, 163, 164, 166, 174, 191, 194, 207, 209, 220, 229, 230, 238, 243, 248, 256, 257, 275, 283, 305, 310, 334, 337, 350, 367, 412, 469, 477, 488, 493, 512, 534, 555, 573, 611, 622, 638, 660, 662, 673]
    }
   }
  },
@@ -2292,10 +2283,11 @@
   "authors": [
    "@ishaybee"
   ],
-  "construction": "Weight-13 non-CSS stabilizer code at P = 113, a column-wise lift of a new weight-9 reversed mirror-fold pair-partition CPM code on a 5 by 6 mask. Base generator (j, s), j = 0..4, s = 0..112, has X on qubit 113*c + ((a[j][c] + s) mod 113) and Z on qubit 113*c + ((b[j][c] - s) mod 113) for each block column c = 0..5 where the entry is set. Lift: every block column is of type X, so each X entry also puts X on qubit 113*c + ((a[j][c] + s + 3) mod 113). A qubit that gets both X and Z carries Y. Every column map has determinant 1 + x^3, so the generators still commute; all 565 generators are independent, so k = 113. P = 113 is prime, so the only cyclic quotient is the block-constant one, and its logicals lift to weight at least 113. The distance is an upper bound: the lightest Pauli logical found, by randomized 2n symplectic Pauli-weight information-set decoding on the base code, followed by lifting its low-weight logicals to this code, a greedy Pauli-weight descent and a twisted-shift rescoring. a = [[-, -, 2, 69, 31, 93], [-, 32, -, 92, 23, 14], [46, 44, -, 24, -, 107], [100, 17, 83, -, -, 31], [48, -, 77, 93, 96, -]], b = [[108, -, 80, 70, 99, 39], [26, 56, 78, 94, 9, -], [18, 12, 47, -, 93, 26], [10, 27, 101, 55, -, 90], [-, 41, 92, 70, 32, 40]].",
+  "construction": "Weight-13 non-CSS stabilizer code at P = 113, a column-wise lift of a new weight-9 reversed mirror-fold pair-partition CPM code on a 5 by 6 mask. Base generator (j, s), j = 0..4, s = 0..112, has X on qubit 113*c + ((a[j][c] + s) mod 113) and Z on qubit 113*c + ((b[j][c] - s) mod 113) for each block column c = 0..5 where the entry is set. Lift: every block column is of type X, so each X entry also puts X on qubit 113*c + ((a[j][c] + s + 3) mod 113). A qubit that gets both X and Z carries Y. Every column map has determinant 1 + x^3, so the generators still commute; all 565 generators are independent, so k = 113. P = 113 is prime, so the only cyclic quotient is the block-constant one, and its logicals lift to weight at least 113. The distance is an upper bound: the stored witness is a weight-72 logical posted in review. a = [[-, -, 2, 69, 31, 93], [-, 32, -, 92, 23, 14], [46, 44, -, 24, -, 107], [100, 17, 83, -, -, 31], [48, -, 77, 93, 96, -]], b = [[108, -, 80, 70, 99, 39], [26, 56, 78, 94, 9, -], [18, 12, 47, -, 93, 26], [10, 27, 101, 55, -, 90], [-, 41, 92, 70, 32, 40]].",
   "origin": "submission",
   "date": "2026-12-27",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revised from 97 to 72 with a weight-72 logical posted in review of #18446."
  },
  "family": "pair-partition-cpm"
 }
