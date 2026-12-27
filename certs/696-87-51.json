@@ -1,0 +1,26 @@
+{
+ "d": 51,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[696,87,51]] weight-8 reversed mirror-fold pair-partition CPM stabilizer code (P = 87)",
+ "sides": {
+  "P": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 51
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "ba148299be93049830e1ef54ba49b63e31998ebac430f51550772ad3091a4581",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
+ }
+}
