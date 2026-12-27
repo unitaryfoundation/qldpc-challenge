@@ -93,6 +93,7 @@ def small_board(monkeypatch):
     )
 
 
+@pytest.mark.fullboard
 def test_brief_reports_the_cell_frontier_and_bar(small_board):
     args = _args(json=True)
     buf = io.StringIO()
@@ -107,6 +108,7 @@ def test_brief_reports_the_cell_frontier_and_bar(small_board):
     assert "best kd2/n 12.0" in buf.getvalue()
 
 
+@pytest.mark.fullboard
 def test_brief_with_a_family_composes_screening_recent_and_notes(small_board):
     args = _args(family="bivariate-bicycle", json=True)
     buf = io.StringIO()
@@ -122,6 +124,7 @@ def test_brief_with_a_family_composes_screening_recent_and_notes(small_board):
     assert "landed in 30 days for bivariate-bicycle: 1 code" in out
 
 
+@pytest.mark.fullboard
 def test_brief_is_bounded_by_limit_and_top(small_board, monkeypatch):
     many = [dict(ENTRIES[0], n=100 + i, k=2 + i, d=6, slug=f"x{i}") for i in range(20)]
     monkeypatch.setattr(qldpc, "_load_board_entries", lambda quiet=False: many)
@@ -138,6 +141,7 @@ def test_brief_rejects_an_unknown_cell(small_board):
         qldpc.cmd_brief(_args(cell="weight-99/moon"))
 
 
+@pytest.mark.fullboard
 def test_brief_json_is_one_record(small_board, capsys):
     rc = qldpc.main(["brief", "--cell", "weight-6/unrestricted", "--json"])
     captured = capsys.readouterr()

@@ -21,6 +21,7 @@ import importlib.util
 import json
 import os
 
+import pytest
 import qldpc_verify as qv
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -316,6 +317,7 @@ def test_stabilizer_with_top_level_gates_and_old_schema_reports_one_error():
     assert errs == ["transversal gate claims are not accepted on a stabilizer entry"]
 
 
+@pytest.mark.fullboard
 def test_existing_board_files_still_validate():
     # the fields are optional: every committed entry passes the schema
     # unchanged, and none of them has gates, so nothing is computed for them

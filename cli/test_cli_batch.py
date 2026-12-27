@@ -395,6 +395,7 @@ def test_a_declared_d_1_placeholder_is_dropped_before_its_search(tmp_path, capsy
     assert os.listdir(out) == ["7-1-3.json"]
 
 
+@pytest.mark.fullboard
 def test_a_declared_point_the_board_dominates_is_refused_before_its_search(tmp_path, capsys, monkeypatch):
     better = {"slug": "10-4-2", "n": 10, "k": 4, "d": 2, "w": 5, "code_type": "CSS"}
     better.update(weight_class="weight-6", locality_class="unrestricted")

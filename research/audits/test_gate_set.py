@@ -7,6 +7,7 @@ import math
 import os
 
 import numpy as np
+import pytest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(_HERE))
@@ -143,6 +144,7 @@ def test_local_clifford_names_cover_sp2():
     assert names == set(MOD._LOCAL_NAMES.values())
 
 
+@pytest.mark.fullboard
 def test_main_writes_json_for_named_slugs(tmp_path, capsys):
     out = tmp_path / "gs.json"
     assert MOD.main(["--slugs", "7-1-3", "4-2-2", "--json", str(out)]) == 0

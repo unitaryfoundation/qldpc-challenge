@@ -12,6 +12,8 @@ import os
 import random
 import sys
 
+import pytest
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, "kit"))
 sys.path.insert(0, _HERE)
@@ -222,6 +224,7 @@ def test_a_row_without_a_circuit_distance_is_read_from_its_file(tmp_path):
     assert not F.circuit_exemption(CAND, [dict(twin, slug="absent")], 5, str(tmp_path))[0]
 
 
+@pytest.mark.fullboard
 def test_side_by_side_reads_the_callers_board_and_the_circuit_exception_asks_every_piece():
     cand, piece = row(12, 8, 2, 6, slug="cand"), row(6, 4, 2, 6)
     pieces = F.side_by_side(cand, [piece])
@@ -235,6 +238,7 @@ def test_side_by_side_reads_the_callers_board_and_the_circuit_exception_asks_eve
     assert not F.circuit_exemption(cand, [circuits], 1, pieces=(circuits, circuits))[0]  # as good side by side
 
 
+@pytest.mark.fullboard
 def test_ci_and_the_packaging_tools_name_the_same_pieces():
     board = does_it_advance.load_board()
     points = [(b["slug"], b["n"], b["d"]) for b in board]

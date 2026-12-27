@@ -24,6 +24,10 @@ import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+
+# The fixture board is cut from codes/16-2-4.json, and CI cannot select a file in
+# a hyphenated directory by the entry it names (verify/ci_detect_changes.sh).
+pytestmark = pytest.mark.fullboard
 # Loaded by path under its own name: other campaign folders have a run.py too.
 _spec = importlib.util.spec_from_file_location("board_deep_refute_run", os.path.join(HERE, "run.py"))
 run = importlib.util.module_from_spec(_spec)

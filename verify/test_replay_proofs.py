@@ -46,6 +46,7 @@ def test_every_proof_log_certificate_is_replayable():
             assert v.get("replay") and v.get("cnf_sha256"), p
 
 
+@pytest.mark.fullboard
 def test_the_sample_is_deterministic_in_the_seed():
     pool = R.quick_pool(R.replayable(), R.recorded_steps(), 20)
     import random
@@ -55,6 +56,7 @@ def test_the_sample_is_deterministic_in_the_seed():
     assert a == b and len(set(a)) == 5
 
 
+@pytest.mark.fullboard
 @pytest.mark.skipif(not TOOLS, reason="kissat and drat-trim not on PATH")
 def test_a_tampered_hash_fails_before_any_solving(tmp_path):
     slug, cert = _one_small()
@@ -68,6 +70,7 @@ def test_a_tampered_hash_fails_before_any_solving(tmp_path):
         assert "solve_secs" not in rep, "a mismatched formula must not be solved"
 
 
+@pytest.mark.fullboard
 @pytest.mark.skipif(not TOOLS, reason="kissat and drat-trim not on PATH")
 def test_the_smallest_entry_replays_end_to_end(tmp_path):
     slug, cert = _one_small()
@@ -87,6 +90,7 @@ def _fake_tools(tmp_path, monkeypatch, kissat, drat_trim="exit 1"):
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
 
 
+@pytest.mark.fullboard
 @pytest.mark.parametrize(
     ("kissat", "drat_trim", "outcome"),
     [
@@ -113,6 +117,7 @@ def test_each_way_a_replay_can_end_has_its_own_outcome(tmp_path, monkeypatch, ki
     assert sum(outcome in g for g in groups) == 1
 
 
+@pytest.mark.fullboard
 def test_the_run_deadline_cuts_a_step_short(tmp_path, monkeypatch):
     slug, cert = _one_small()
     _fake_tools(tmp_path, monkeypatch, "exec sleep 30")

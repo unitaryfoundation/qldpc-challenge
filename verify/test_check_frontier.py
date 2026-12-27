@@ -65,6 +65,7 @@ def test_the_rule_is_the_packaging_tools_rule():
     assert seen == {True, False}
 
 
+@pytest.mark.fullboard
 def test_row_of_reads_the_board_as_the_gate_does():
     names = sorted(f for f in os.listdir(os.path.join(ROOT, "codes")) if f.endswith(".json"))
     seen = set()
