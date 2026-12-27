@@ -39,6 +39,7 @@ from site_rules import (
     cells_by_key,
     circuit_frontier,
     compute_records,
+    exact_records,
     family_label,
     geo_reference,
     ler_frontier,
@@ -804,6 +805,17 @@ def board_weights(entries):
     return wmin, wmax, min(max(BOARD_DEFAULT_W, wmin), wmax)
 
 
+def loaded_rows(entries):
+    """Return the indices of the entries inside the filters the page loads with.
+
+    Only the weight slider loads short of its end. What the table opens on is
+    the frontier among these; "all codes" is the rest of them too (issue
+    #17480).
+    """
+    wdef = board_weights(entries)[2]
+    return [i for i, e in enumerate(entries) if e["w"] is not None and e["w"] <= wdef]
+
+
 def text_column(values):
     """Pack one column of strings as {p, s, v} or {p, s, u, i}.
 
@@ -849,7 +861,8 @@ def board_controls(entries, records):
 
     The JS finds the table by id, so its position relative to the table is free.
     Filters: a 2D-local pill (locality is computed), a family-tag pill per family
-    present, and the check-weight slider.
+    present, and the check-weight slider. Beside the search box, a two-state
+    control picks between the frontier, which the table opens on, and all codes.
     """
     # A tab strip (All + 2D-local + one per family) for picking the view, in the
     # OpenRouter rankings style. Each tab filters the table; the active
@@ -949,11 +962,24 @@ def board_controls(entries, records):
     kmin, kmax = (min(ks), max(ks)) if ks else (0, 0)
     nslider = rslider("n", "n", nmin, nmax, "physical qubits n")
     kslider = rslider("k", "k", kmin, kmax, "logical qubits k")
+    loaded = loaded_rows(entries)
+    views = (
+        '<span class=viewpick role=group aria-label="which codes the table lists">'
+        "<button type=button id=viewfront aria-pressed=true "
+        'title="the records: codes on the Pareto frontier of a cell or of this board. '
+        'The count is of those within the other filters">'
+        f"frontier <b id=viewfrontn>{sum(1 for i in loaded if i in records)}</b></button>"
+        "<button type=button id=viewall aria-pressed=false "
+        'title="every ranked code, dominated ones included. '
+        'The count is of those within the other filters">'
+        f"all codes <b id=viewalln>{len(loaded)}</b></button></span>"
+    )
     return (
         "<section id=board>"
         "<h2 class=track>Codes "
         f"<span class=tcount>&middot; {len(entries)} total, "
-        f"{len(records)} records</span>"
+        f"{len(records)} records on the frontier, "
+        f"{len(exact_records(entries))} on the exact frontier</span>"
         '<button id=qchip class=qchip style="display:none" type=button '
         'title="an active search filter is hiding rows; click to clear">'
         "</button></h2>"
@@ -961,6 +987,7 @@ def board_controls(entries, records):
         "<input id=boardsearch type=text autocomplete=off "
         'placeholder="search, e.g.  w&lt;=6 k&gt;=10 d&gt;=8  or  '
         'eff&gt;5" aria-label="search codes">'
+        f"{views}"
         "<span id=boardcount class=searchcount></span></div>"
         f"<nav class=tracktabs>{tabs}"
         "<button type=button id=littoggle class=otog "
@@ -978,8 +1005,9 @@ def board_controls(entries, records):
         '<label class=wfilter title="table only: filters rows to codes whose '
         "declared provenance date is on or before this day (literature "
         "baselines use their publication year; entries with no date "
-        "disappear), and recomputes frontier stars among those codes using "
-        'their current parameters. Upper bounds, not certified.">'
+        "disappear), and recomputes the frontier and its stars among those codes "
+        "using their current parameters. Upper bounds, not certified. The LER, "
+        'circuit and exact record chips stay those of the current board.">'
         "<span class=wflabel>as of</span>"
         "<input type=date id=asof class=asofinput></label>"
         "<button type=button id=clearasof class=otog "
@@ -988,7 +1016,8 @@ def board_controls(entries, records):
         "<button type=button id=clearfilters class=otog "
         'title="reset search, sliders, and every active filter">'
         "clear filters</button></div>"
-        "<p class=searchhelp>Type terms (all must match): a family, author, "
+        "<p class=searchhelp>The table opens on the frontier; <b>all codes</b> adds the "
+        "dominated ones. Type terms (all must match): a family, name, slug, author, "
         "or a comparison like <code>k&gt;=10</code> <code>d&gt;8</code> "
         "<code>eff&gt;=5</code> <code>g&gt;=0.1</code> <code>swaps&lt;=50</code>; "
         "<code>ler&lt;=0.005</code>"
@@ -996,11 +1025,15 @@ def board_controls(entries, records):
         + "; <code>record</code> "
         "keeps only frontier rows, <code>ler-record</code> only the "
         "(n, k, LER) frontier, and <code>circuit-record</code> only the "
-        "circuit tier's (n, k, d_circ, w) frontier; <code>literature</code> / "
+        "circuit tier's (n, k, d_circ, w) frontier; <code>exact-record</code> "
+        "keeps the frontier computed over exact distances alone; "
+        "these three search all codes, and a name, slug or author does so at every weight; "
+        "<code>literature</code> / "
         "<code>submitted</code> filter by origin; <code>with-layout</code> "
         "/ <code>no-layout</code> filter by layout status; "
         "<code>exact</code> / <code>upper-bound</code> filter by whether "
-        "the distance is proved; <code>with-circuit</code> (alias "
+        "the distance is proved, where <code>exact</code> includes a solver&rsquo;s "
+        "verdict as well as a checked or formal proof; <code>with-circuit</code> (alias "
         "<code>circuit</code>) / <code>no-circuit</code> filter by whether "
         "the entry ships verified memory circuits; <code>modular</code> "
         "keeps the entries whose layout assigns every qubit to a module; "
@@ -1020,9 +1053,11 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset(), page="inde
     itself. lrec is the (n, k, LER) frontier, marked with its own chip and
     searchable as ler-record; crec is the (n, k, d_circ, w) frontier of the
     circuit tier (issue #7829), marked with its own chip and searchable as
-    circuit-record. page names the data file a board longer than
-    BOARD_PAGE_ROWS is served from.
+    circuit-record. The frontier over exact distances alone (exact_records)
+    is marked and searchable as exact-record. page names the data file a board
+    longer than BOARD_PAGE_ROWS is served from.
     """
+    erec = exact_records(entries)
 
     def chips(e):
         out = [
@@ -1222,6 +1257,7 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset(), page="inde
             "ler": e["ler"] if e["ler"] is not None else -1,
             "lrec": 1 if i in lrec else 0,
             "crec": 1 if i in crec else 0,
+            "erec": 1 if i in erec else 0,
             "tier": e["tier"],
             "dlb": e["d_lb"] or 1,
             "circ": 1 if e["d_circ"] is not None else 0,
@@ -1274,6 +1310,12 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset(), page="inde
                 f"verified at ({e['ler']:.3g}/round at p={e['ler_key'][0]:g}); "
                 'independent of the distance record star">LER record</span>'
                 if i in lrec
+                else ""
+            )
+            + (
+                '<span class=exactrec title="exact record: Pareto-best on (n, k, d, w) among the entries '
+                'of tier exact, a solver&rsquo;s verdict included; upper bounds are not compared">exact record</span>'
+                if i in erec
                 else ""
             )
             + f'</td><td class="typecell col-type" data-label="type">{chips(e)}</td>'
@@ -1339,17 +1381,19 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset(), page="inde
         return f'<tr class="{"fr" if attrs["record"] == "1" else ""}" {data}>{"".join(cells)}</tr>'
 
     # A board of one page is all here. A longer one carries the first page of
-    # what the loaded filters show, which is what a reader sees before touching
-    # anything, and the script takes every row from the data file after that.
+    # what the loaded filters show (the frontier, within the loaded weights),
+    # which is what a reader sees before touching anything, and the script takes
+    # every row from the data file after that.
     inline, shown, lazy = rows, len(rows), ""
     cols_id = hashlib.sha256(" ".join([head, *(rows[0][0] if rows else ())]).encode("utf-8")).hexdigest()[:12]
     if len(rows) > BOARD_PAGE_ROWS:
         wdef = board_weights(entries)[2]
-        default = [row for i, row in zip(order, rows) if entries[i]["w"] is not None and entries[i]["w"] <= wdef]
+        loaded = records & set(loaded_rows(entries))
+        default = [row for i, row in zip(order, rows) if i in loaded]
         inline, shown = default[:BOARD_PAGE_ROWS], len(default)
         lazy = page_data_script("boardrows", board_rows_data(rows, cols_id), page) + (
             f"<noscript><p class=searchhelp>Without JavaScript this table lists the first {len(inline)} "
-            f"of the {shown} codes of check weight at most {wdef}, out of {len(rows)} on the board. "
+            f"of the {shown} frontier codes of check weight at most {wdef}, out of {len(rows)} codes on the board. "
             f'<a href="codes/{INDEX_MANIFEST}">Every code, as JSON</a>.</p></noscript>'
         )
     return (
@@ -1399,6 +1443,12 @@ def board_legend(asym=True):
         "verified syndrome-extraction circuits (d_circ the lower of the two "
         "bases, at most d); a record among committed schedules, independent "
         "of the record star</span>"
+        '<span><span class=exactrec style="margin-left:0">exact record</span> '
+        "Pareto-best on (n, k, d, w) among the exact entries alone, "
+        "so no upper bound can take the place of an exact distance; a code can "
+        "have it without the star. Exact covers every certificate level: a "
+        "solver&rsquo;s own verdict (solver-level) counts just as a checked "
+        "proof or a formal one does, and each code page says which it has</span>"
         "<span class=collegend><b>columns:</b> "
         "<b>n</b> physical qubits &middot; <b>k</b> logical qubits "
         "&middot; <b>d</b> distance (smallest undetectable error"
