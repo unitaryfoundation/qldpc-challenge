@@ -1,26 +1,25 @@
 {
  "schema_version": "0.8",
- "name": "[[696,116,56]] weight-9 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 116",
+ "name": "[[696,116,54]]",
  "code_type": "stabilizer",
  "n": 696,
  "k": 116,
  "distance": {
-  "d": 56,
+  "d": 54,
   "P": {
-   "value": 56,
+   "value": 54,
    "confidence": "upper_bound",
    "witness": {
-    "X": [25, 38, 83, 96, 128, 154, 155, 157, 186, 212, 213, 215, 271, 284, 329, 342, 404, 462, 481, 520, 539, 578, 592, 650],
-    "Z": [0, 57, 58, 115, 118, 128, 155, 176, 186, 213, 255, 270, 274, 276, 284, 313, 328, 332, 334, 342, 358, 393, 416, 451, 469, 518, 527, 576, 586, 591, 597, 599, 603, 644, 649, 655, 657, 661]
+    "X": [58, 107, 120, 170, 195, 217, 255, 259, 288, 333, 337, 345, 369, 414, 427, 442, 502, 505, 565, 570, 645, 692],
+    "Z": [4, 27, 59, 63, 111, 142, 146, 153, 154, 170, 199, 203, 221, 234, 271, 288, 300, 304, 346, 361, 381, 393, 414, 451, 456, 460, 480, 505, 508, 517, 536, 570, 584, 609, 621, 675, 679]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@ishaybee"
     ],
     "date": "2026-12-27",
-    "found_at_samples": 15177,
-    "tool": "2n symplectic Pauli-weight ISD + Z_58 lift + T_s descent",
-    "seeds": [100003, 200009, 314159, 424242, 777777, 5231, 33333, 66666]
+    "found_at_samples": 1,
+    "tool": "pre-merge peer review witness"
    }
   }
  },
@@ -34,7 +33,7 @@
   "model": "Gemini 4 Helium",
   "harness": "Antigravity",
   "construction": "5x6 overlapping (4,5) reversed mirror-fold pair-partition CPM at P=116 = 4x29 (rank_S = 580, k = 116, c4 = 0, w_hist = {8: 18, 9: 562}, pureX_rank = 580, pureZ_rank = 577, pureY_rank = 580). Original mask and shifts with cross-row conflict count f_full = 0, min_perm = 931, lam2 = 38.428. a=[[66, 0, 5, 66, '-', '-'], [0, '-', 63, '-', 17, 36], ['-', 77, '-', 23, 63, 23], [100, 110, 36, '-', '-', 63], ['-', 95, '-', 4, 110, 0]], b=[[37, 30, 27, 55, '-', 0], [83, '-', 22, 103, 74, 0], ['-', 32, 74, 43, 110, 0], [102, 111, 0, 57, 0, '-'], [0, 0, '-', 0, 0, 0]].",
-  "notes": "5x6 overlapping (4,5) reversed mirror-fold pair-partition CPM stabilizer code at P = 116 = 4x29 (580 generators of rank 580 giving k = 116, max check weight 9, weight histogram 562x9 and 18x8, c4 = 0 on the 2n check graph, non-CSS under all local Cliffords, connected Tanner graph). Original mask, pairing, and shifts with f_full = 0, min_perm = 931, lam2 = 38.428. Witness-backed upper bound d <= 56 (kd^2/n = 522.6667): full-code 2n symplectic Pauli-weight ISD survived 158,917,669,745 candidates (6,340,310 shots, min weight 57), while the Z_58 quotient survived 1,476,055,772 candidates (216,605 shots, min quotient weight 28), lifting 2x to the stored weight-56 logical. Quotients Z_29 (d_29 = 17, lift 68), Z_4 (d_4 = 4, lift 116), and Z_2 (d_2 = 2, lift 116) all lift strictly above 56. See notes/696-116-56.md."
+  "notes": "5x6 overlapping (4,5) reversed mirror-fold pair-partition CPM stabilizer code at P = 116 = 4x29 (580 generators of rank 580 giving k = 116, max check weight 9, weight histogram 562x9 and 18x8, c4 = 0 on the 2n check graph, non-CSS under all local Cliffords, connected Tanner graph). Original mask, pairing, and shifts with f_full = 0, min_perm = 931, lam2 = 38.428. Witness-backed upper bound d <= 54 (kd^2/n = 486.0000): full-code 2n symplectic Pauli-weight ISD survived 158,917,669,745 candidates (6,340,310 shots, min weight 57), while the Z_58 quotient survived 1,476,055,772 candidates (216,605 shots, min quotient weight 28), lifting 2x to the stored weight-56 logical. Quotients Z_29 (d_29 = 17, lift 68), Z_4 (d_4 = 4, lift 116), and Z_2 (d_2 = 2, lift 116) all lift strictly above 56. See notes/696-116-54.md. Distance tightened from d <= 56 to d <= 54 (kd^2/n = 486.00) using the weight-54 witness contributed by @ishaybee (2x60s paired-ISD check at target 53 found no lighter logical)."
  },
  "family": "pair-partition-cpm",
  "checks": {
