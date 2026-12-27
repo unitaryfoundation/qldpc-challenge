@@ -24,10 +24,14 @@ that this run did not get there. Both fail a replay.
     python verify/replay_proofs.py --all                  # the weekly audit
     python verify/replay_proofs.py --sample 12 --seed 2754  # a PR's rotating subset
     python verify/replay_proofs.py 72-12-6 144-12-12      # named entries
+    python verify/replay_proofs.py --changed FILE --sample 12 --max-minutes 45
+                                                          # a PR's own entries, then its subset
 
 The sample excludes entries whose recorded solve and check time exceeds
 --max-secs, so a pull request pays for a few seconds of replay while the
-weekly run pays for all of it.
+weekly run pays for all of it. The entries in --changed come first, the
+quickest side first and with no limit but --max-minutes; each side the budget
+leaves out is named in the output.
 """
 
 import argparse
@@ -253,6 +257,13 @@ def main(argv=None):
     ap.add_argument("slugs", nargs="*", help="entries to replay")
     ap.add_argument("--all", action="store_true", help="replay every proof_log certificate")
     ap.add_argument("--sample", type=int, default=0, help="replay this many entries chosen by --seed")
+    ap.add_argument(
+        "--changed",
+        default=None,
+        metavar="FILE",
+        help="first replay the entries FILE names, one per line, quickest side first; "
+        f"with --max-minutes, a side is opened only if {STEP_LIMIT_FACTOR:g} times its recorded time fits",
+    )
     ap.add_argument("--seed", type=int, default=None, help="which rotating subset; defaults to the day number")
     ap.add_argument(
         "--max-secs",
@@ -297,12 +308,26 @@ def main(argv=None):
         chosen = sorted(random.Random(seed).sample(pool, min(a.sample, len(pool))))
     else:
         chosen = a.slugs
+    changed = []
+    if a.changed:
+        with open(a.changed, encoding="utf-8") as f:
+            changed = sorted(set(f.read().split()))
+        chosen = changed + [s for s in chosen if s not in changed]
     missing = [s for s in chosen if s not in certs]
     if missing:
         print(f"not replayable (no proof_log certificate with a replay recipe): {' '.join(missing)}")
         return 2
     units = sides_of({s: certs[s] for s in chosen})
     secs = {(s, side): side_secs(s, certs[s], side, steps) for s, side in units}
+    # A pull request is not failed for a slow runner: with --changed, a side is
+    # opened only if STEP_LIMIT_FACTOR times its recorded time fits, so the
+    # budget leaves a long proof to the weekly run instead of stopping it.
+    margin = STEP_LIMIT_FACTOR if a.changed else REPLAY_ESTIMATE_SAFETY_FACTOR
+    if a.changed:
+        units.sort(key=lambda u: (u[0] not in changed, secs[u], u))
+        print(
+            f"{len(changed)} changed proof_log certificate(s) to replay by name, {len(chosen) - len(changed)} sampled"
+        )
     if a.shard is not None:
         try:
             units = select_shard(units, a.shard, secs)
@@ -325,7 +350,7 @@ def main(argv=None):
     reports = []
     try:
         for slug, side in units:
-            fits = deadline is None or secs[slug, side] * REPLAY_ESTIMATE_SAFETY_FACTOR < deadline - time.time()
+            fits = deadline is None or secs[slug, side] * margin < deadline - time.time()
             if fits:
                 limits = step_limits(slug, certs[slug], side, steps, a.tlim)
                 rep = replay_side(slug, certs[slug], side, work, limits, deadline)
@@ -339,6 +364,8 @@ def main(argv=None):
             elif fits:
                 detail = f"  {rep['detail']}" if rep.get("detail") else ""
                 print(f"{slug} {side}: {rep['outcome']}  {rep.get('secs', 0)} s{detail}")
+            elif a.changed:
+                print(f"{slug} {side}: unopened  recorded at {secs[slug, side]:g} s, left to the weekly replay")
     finally:
         shutil.rmtree(work, ignore_errors=True)
     against = [r for r in reports if r["outcome"] in CONTRADICTED]
