@@ -54,6 +54,7 @@ Machine mode: pass `--json`. Exit code 0 = success. On failure, `res.error` name
 
 - `--family bivariate-bicycle` — construction family tag.
 - `--construction "..."` — how it was built.
+- `--pr-title "Add [[50,34,3]]: C-DELETE-CHECK of 51-34-4"` — the PR title and commit message, when the default `Add [[n,k,d]] <descriptor>` hides the rule and parents a reviewer reads first. The default descriptor is `--construction`, else `--family`, else the draft's own, so a staged candidate filed with `--no-deep` still names its construction; a title that names only `[[n,k,d]]` is refused.
 - `--coords coords.npz --layers 2` — 2D layout (layers required with coords).
 - `--note-file note.md` — note staged as `notes/<slug>.md` (10 KiB cap); always pass one (else the CLI warns and ships none).
 - `--circuit` — also build and verify the circuit tier (`--no-circuit` is the default). Gate claims: CONTRIBUTING.md.
@@ -102,6 +103,7 @@ Both must exit 0. In a fork, add `upstream` first: `git remote add upstream http
 - **The distance claim.** CI refutes a distance its search can beat; the fix is a lower claim with the lighter witness, not a refile (run `./qldpc gate` first, at more than one `--seed`). A distance is `upper_bound` until a certificate says otherwise, so the body must match the file: never call a witnessed bound certified.
 - **Revisions and renames.** A revision (changing an existing slug's d) must fold the old note forward (>=70% of body lines) or reclassify into `fieldnotes/`; a deleted or renamed code leaves `research/provenance/derived.json` stale, so run `uv run python research/derive_provenance.py --top-up` and commit it in the same PR. Repoint any entry whose `provenance.clifford_relabel_of` names the old slug, changing nothing else in it.
 - **Family tag** must match `provenance.construction`; `verify/test_family_tag_consistency.py` fails a mismatch.
+- **The PR title.** `Add [[n,k,d]]` alone names no code. The default title appends the construction, else the family, read from `--construction`/`--family` or the draft's own; a title that is only `Add [[n,k,d]]` while the entry carries a family is refused. `--pr-title` overrides the default.
 - **One new code per PR.** No stray files under `research/` or directories under `repro/`.
 - **The `codes/` artifact.** One file `codes/<slug>.json`, never a directory; no `.dem` files or oversized entries (`verify/check_added_blobs.py`); a hand-written JSON (indent 2, a misnamed file) fails `pr-checks`; `preflight` runs `verify/check_codes_format.py`, whose `--fix` rewrites it.
 - **Notes.** A note named `<n>-<k>-<d>.md` states its own `[[n,k,d]]` first and follows the sections of `notes/TEMPLATE.md`; a fieldnote you add credits your own GitHub handle in its frontmatter `author:` line (CI passes `--pr-author` to the prose check).
