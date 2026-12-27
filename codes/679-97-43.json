@@ -1,26 +1,25 @@
 {
  "schema_version": "0.8",
- "name": "[[679,97,45]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 97",
+ "name": "[[679,97,43]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 97",
  "code_type": "stabilizer",
  "n": 679,
  "k": 97,
  "distance": {
-  "d": 45,
+  "d": 43,
   "P": {
-   "value": 45,
+   "value": 43,
    "confidence": "upper_bound",
    "witness": {
-    "X": [34, 46, 54, 69, 87, 113, 133, 143, 151, 158, 176, 192, 202, 209, 228, 272, 281, 307, 370, 594, 628, 630, 661],
-    "Z": [23, 151, 194, 202, 235, 258, 265, 273, 299, 307, 310, 337, 343, 395, 403, 433, 449, 455, 510, 518, 521, 546, 577, 594, 598, 628, 664]
+    "X": [38, 51, 58, 100, 114, 132, 156, 196, 204, 209, 253, 262, 270, 271, 294, 398, 520, 525, 543, 589],
+    "Z": [13, 18, 89, 93, 100, 112, 156, 204, 223, 225, 248, 253, 302, 320, 330, 356, 398, 399, 401, 408, 513, 541, 565, 595, 631, 639, 670, 677]
    },
    "witness_provenance": {
     "found_by": [
-     "@MicheldeMessieres"
+     "@ishaybee"
     ],
-    "date": "2026-12-24",
-    "found_at_samples": 10956140,
-    "tool": "sisyphus-qec 0.2.1 symplectic encoding",
-    "seeds": [3501]
+    "date": "2026-12-27",
+    "found_at_samples": 4599071,
+    "tool": "2n symplectic Pauli-weight ISD with twisted-shift rescoring"
    }
   }
  },
