@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[972,166,36]] spectral-selected pair-partition CPM code, G = Z_81",
+ "name": "[[972,166,34]] spectral-selected pair-partition CPM code, G = Z_81",
  "code_type": "CSS",
  "n": 972,
  "k": 166,
@@ -821,16 +821,34 @@
   ]
  },
  "distance": {
-  "d": 36,
+  "d": 34,
   "X": {
-   "value": 38,
+   "value": 34,
    "confidence": "upper_bound",
-   "witness": [30, 49, 52, 59, 108, 126, 158, 161, 182, 194, 214, 220, 222, 279, 284, 287, 325, 372, 408, 411, 429, 440, 461, 466, 525, 528, 575, 578, 585, 647, 728, 809, 829, 832, 840, 912, 962, 964]
+   "witness": [17, 28, 29, 65, 83, 84, 94, 121, 124, 166, 183, 235, 270, 294, 304, 307, 326, 363, 390, 427, 444, 458, 461, 464, 475, 585, 622, 636, 696, 743, 745, 889, 932, 962],
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-27",
+    "found_at_samples": 791140,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [1181510834]
+   }
   },
   "Z": {
-   "value": 36,
+   "value": 34,
    "confidence": "upper_bound",
-   "witness": [2, 9, 24, 26, 70, 90, 145, 146, 158, 161, 179, 197, 234, 300, 343, 371, 396, 405, 439, 454, 469, 485, 486, 504, 561, 564, 638, 639, 675, 750, 781, 797, 823, 827, 877, 905]
+   "witness": [3, 23, 63, 73, 86, 114, 155, 167, 201, 211, 258, 268, 303, 313, 339, 362, 388, 409, 438, 456, 480, 498, 543, 591, 610, 641, 663, 708, 727, 779, 791, 845, 849, 934],
+   "witness_provenance": {
+    "found_by": [
+     "@FarLab"
+    ],
+    "date": "2026-12-27",
+    "found_at_samples": 3876660,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [1462020550]
+   }
   }
  },
  "provenance": {
@@ -843,7 +861,8 @@
   "construction": "Irregular 5x12 pair-partition CPM CSS code using the PR #4102 pairing (6 forced block hexagons per side) lifted at composite P=81 in the Phi_3 mod-3 rank-deficient coset of codes/972-166-34.json (preserving k=2P+4=166), filtered to the exact hexagon floor (c4=0, c6=6 on both X and Z) with Z_27 quotient c4=0 and d_27>=14, and selected at the spectral Ramanujan extreme (lam2=16.9541, tr(G^4)=12432.2 vs 19.2158 and 12475.9 for codes/972-166-34.json).",
   "search_budget": {
    "cpu_hours": 0.6
-  }
+  },
+  "notes": "Distance revision 2026-12-27 (witnesses by @FarLab): X side 38 -> 34 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 791,140 search steps, seed 1181510834); Z side 36 -> 34 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 3,876,660 search steps, seed 1462020550)."
  },
  "family": "pair-partition-cpm"
 }
