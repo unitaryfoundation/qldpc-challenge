@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[682,62,57]] cyclic generalized-bicycle CSS code over Z_341, w=12",
+ "name": "[[682,62,55]] cyclic generalized-bicycle CSS code over Z_341, w=12",
  "code_type": "CSS",
  "n": 682,
  "k": 62,
@@ -693,7 +693,7 @@
   ]
  },
  "distance": {
-  "d": 57,
+  "d": 55,
   "X": {
    "value": 58,
    "confidence": "upper_bound",
@@ -709,17 +709,17 @@
    }
   },
   "Z": {
-   "value": 57,
+   "value": 55,
    "confidence": "upper_bound",
-   "witness": [7, 13, 49, 52, 55, 61, 84, 132, 135, 148, 194, 197, 229, 232, 236, 239, 241, 258, 261, 271, 274, 293, 296, 300, 303, 347, 350, 363, 388, 392, 395, 424, 427, 430, 438, 443, 450, 466, 476, 479, 480, 498, 511, 527, 536, 556, 560, 563, 566, 579, 620, 623, 627, 636, 643, 653, 672],
+   "witness": [4, 23, 39, 49, 52, 65, 68, 94, 110, 116, 126, 145, 219, 236, 239, 251, 264, 271, 325, 341, 347, 354, 363, 370, 373, 389, 392, 398, 405, 421, 424, 466, 472, 480, 492, 514, 524, 527, 544, 546, 556, 560, 563, 566, 589, 592, 598, 604, 620, 624, 640, 650, 656, 672, 679],
    "witness_provenance": {
     "found_by": [
      "@FarLab"
     ],
     "date": "2026-12-26",
-    "found_at_samples": 2008335,
+    "found_at_samples": 4656645,
     "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
-    "seeds": [1356108779]
+    "seeds": [1150063176]
    }
   }
  },
@@ -735,7 +735,7 @@
    "arXiv:1904.02703"
   ],
   "date": "2026-12-25",
-  "notes": "Distance is a witness-backed upper bound obtained via 3 x 90 s sisyphus-qec 0.2.1 side_distance runs per side (1,724,590 X-side shots and 1,683,780 Z-side shots); no lower bound is claimed. Distinct divisor ideal from codes/682-62-76.json. Matched-depth sisyphus-qec 0.2.1 audit (4 workers, 120 s per side, seeds 0, 1, 2): codes/682-62-76.json returned 76 on Z (seed 0) and X (seed 1) across 9,462,270 total shots (Z: 76, 82, 86; X: 85, 76, 82), while this code returned no logical lighter than 85 across 9,986,100 total shots (Z: 90, 85, 85; X: 90, 85, 88); the conservative weight-82 upper-bound witnesses are retained. Distance revision 2026-12-26 (witnesses by @FarLab): X side 82 -> 58 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 2,784,095 search steps, seed 2041314136); Z side 82 -> 57 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 2,008,335 search steps, seed 1356108779).",
+  "notes": "Distance is a witness-backed upper bound obtained via 3 x 90 s sisyphus-qec 0.2.1 side_distance runs per side (1,724,590 X-side shots and 1,683,780 Z-side shots); no lower bound is claimed. Distinct divisor ideal from codes/682-62-76.json. Matched-depth sisyphus-qec 0.2.1 audit (4 workers, 120 s per side, seeds 0, 1, 2): codes/682-62-76.json returned 76 on Z (seed 0) and X (seed 1) across 9,462,270 total shots (Z: 76, 82, 86; X: 85, 76, 82), while this code returned no logical lighter than 85 across 9,986,100 total shots (Z: 90, 85, 85; X: 90, 85, 88); the conservative weight-82 upper-bound witnesses are retained. Distance revision 2026-12-26 (witnesses by @FarLab): X side 82 -> 58 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 2,784,095 search steps, seed 2041314136); Z side 82 -> 57 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 2,008,335 search steps, seed 1356108779). Distance revision 2026-12-26 (witness by @FarLab): Z side 57 -> 55 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 4,656,645 search steps, seed 1150063176).",
   "model": "Gemini 4 Helium",
   "harness": "Antigravity"
  }
