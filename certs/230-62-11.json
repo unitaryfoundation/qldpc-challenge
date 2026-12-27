@@ -1,0 +1,38 @@
+{
+  "d": 11,
+  "d_exact": false,
+  "d_lower": 2,
+  "name": "[[230,62,11]]",
+  "sides": {
+    "X": {
+      "exact": false,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 2,
+      "status": "UNSAT",
+      "value": 11
+    },
+    "Z": {
+      "exact": false,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 2,
+      "status": "UNSAT",
+      "value": 11
+    }
+  },
+  "solver": "linear algebra (weight-one logical check)",
+  "verification": {
+    "checks_sha256": "e6643717284e024b67ec09e398e91b56ab0dc033f0fdbfc0ec3d9e47fc66926a",
+    "level": "solver",
+    "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  }
+}
