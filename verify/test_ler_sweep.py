@@ -163,12 +163,15 @@ def test_the_matrix_the_shard_count_and_the_time_limit_agree():
 
 
 def test_the_report_waits_for_every_job_of_the_weekly_run():
-    """Each job is named directly or through its summary, but for the two that never run on the schedule."""
+    """Each job is named directly or through its summary, but for those that never run on the schedule."""
     jobs = set(re.findall(r"^  ([a-z][a-z-]*):$", _WORKFLOW.split("\njobs:\n", 1)[1], re.M))
     report = _job("weekly-report")
     needs = set(re.search(r"needs: \[(.*)\]", report)[1].split(", "))
     behind = {"self-tests", "ler-sweep"}
-    never = {"board-tests", "compat-sweep", "compat-summary"}
+    replays = {"proof-replay", "formal-replay"}  # their own workflows run them weekly
+    for job in replays:
+        assert "&& github.event_name == 'pull_request' &&" in _job(job)
+    never = {"board-tests", "compat-sweep", "compat-summary"} | replays
     assert jobs - {"weekly-report"} == needs | behind | never
     assert "(always() && github.event_name == 'schedule')\n" in report
 
