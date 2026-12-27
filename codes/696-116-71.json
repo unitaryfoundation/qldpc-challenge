@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[696,116,76]]-stab-w13-s15",
+ "name": "[[696,116,71]]",
  "code_type": "stabilizer",
  "n": 696,
  "k": 116,
@@ -2330,23 +2330,21 @@
   ]
  },
  "distance": {
-  "d": 76,
+  "d": 71,
   "P": {
-   "value": 76,
+   "value": 71,
    "confidence": "upper_bound",
    "witness": {
-    "X": [133, 135, 155, 170, 191, 193, 213, 228, 367, 382, 425, 440, 490, 505, 548, 563, 597, 614, 655, 672],
-    "Z": [2, 6, 60, 64, 116, 118, 122, 133, 135, 142, 159, 174, 176, 180, 191, 193, 200, 217, 233, 243, 246, 248, 276, 286, 289, 291, 301, 304, 306, 334, 344, 347, 356, 358, 365, 369, 373, 375, 382, 392, 399, 414, 416, 423, 427, 431, 433, 440, 450, 457, 471, 490, 520, 529, 548, 578, 597, 599, 607, 610, 618, 655, 657, 665, 668, 676]
+    "X": [29, 44, 96, 111, 117, 132, 139, 154, 208, 223, 255, 259, 267, 270, 274, 282, 293, 297, 308, 312, 326, 341, 349, 379, 407, 422, 487, 502, 540, 543, 555, 558, 582, 583, 614, 629, 683, 684],
+    "Z": [21, 25, 73, 82, 105, 116, 132, 161, 165, 220, 224, 231, 233, 250, 262, 266, 308, 312, 341, 355, 376, 413, 418, 422, 426, 439, 459, 467, 470, 479, 493, 498, 532, 558, 583, 615, 637, 641, 662, 687]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@ishaybee"
     ],
     "date": "2026-12-27",
-    "found_at_samples": 6168499845,
-    "survived_samples": 177753751608,
-    "tool": "Z_58 quotient v6 + full v8/v6 + stride-15 SA + sisyphus",
-    "seeds": [1337, 100003, 314159, 424242, 20261227]
+    "found_at_samples": 1,
+    "tool": "pre-merge peer review witness"
    }
   }
  },
@@ -2359,6 +2357,6 @@
   "origin": "submission",
   "date": "2026-12-27",
   "construction": "Column-wise (1 + x^15) doubled-mirror-fold lift (column types XXXXXX, mapping X_c -> (1+x^15) X_c over F_2[x]/(x^116-1)) applied to @sjbevins 5x6 weight-9 reversed mirror-fold pair-partition CPM stabilizer parent PR #18401 ([[696,116,56]]). Preserves exact commutation over GF(2) and k=116, with max check weight 13.",
-  "notes": "Max check weight 13 (kd^2/n = 962.67). Witness is 2x lift of Z_58 quotient weight-38 logical (wt=76, X=20, Z=66, Y=10). Hardened across 177,753,751,608 full-code v8/v6 candidates (6x240s -> v8:[81,82,81], v6:[86,84,86]), 1,555,952 stride-15 SA restarts (180s -> 76), 1,529,195 sisyphus-qec 0.2.1 side-P steps (240s -> 116), and Z_58/Z_29/Z_4/Z_1 quotients (min lift=76)."
+  "notes": "Max check weight 13 (kd^2/n = 840.17). Witness is 2x lift of Z_58 quotient weight-38 logical (wt=76, X=20, Z=66, Y=10). Hardened across 177,753,751,608 full-code v8/v6 candidates (6x240s -> v8:[81,82,81], v6:[86,84,86]), 1,555,952 stride-15 SA restarts (180s -> 76), 1,529,195 sisyphus-qec 0.2.1 side-P steps (240s -> 116), and Z_58/Z_29/Z_4/Z_1 quotients (min lift=76). Tightened from d <= 76 to d <= 71 (kd^2/n = 840.17) using @ishaybee's weight-71 witness (45s greedy stabilizer descent found no lighter logical)."
  }
 }
