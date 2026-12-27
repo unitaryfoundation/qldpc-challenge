@@ -39,16 +39,21 @@ Soundness first, search second:
    `total_violations` is a defect to report, not a find.
 2. `machine.experiments.bench_witness_guided_add --json` — the witness-guided
    `C-ADD-CHECK` moves against the blind moves, per parent.
-3. the board-parent pricing (the stub `price_board_parents` in `run.py`):
-   price `C-ADD-CHECK` gauging and `E-PEEL`/`E-PUNCTURE`/`E-SPLIT` on the
-   smallest board parents and check each certified strict improvement against
-   `machine.oracle`'s exact distance. Record every `local_price_refused` and
-   every provider refusal.
+3. `price_board_parents` in `run.py`: propose the four priced-cell moves on the
+   smallest frontier board parents with the calculus's own planner
+   (`machine.planner.plan` over `local_price_provider.CELL_FAMILIES`), price
+   each survivor with the matching provider (`gauging_prices`, `peel_prices`,
+   `puncture_prices`, `split_block_intervals`), transport each computed price
+   through the ledger cell, and audit it against `machine.oracle`'s exact
+   distances: `certifies_raise` (the price alone proves `d(child) > d(parent)`),
+   `overstated` (the price exceeds the child's exact distance — a defect to
+   report, never a find), and `actually_raises`. Every provider refusal and
+   every ledger refusal is recorded with its reason.
 
-The provider call shape (`gauging_prices(parent_state, sector, support, ...)`,
-`peel_prices(parent_state, qubit, sector, row_id, ...)`) and how a move's
-sector/support are read off a parent must be reconciled against the checkout
-before step 3 runs.
+The arm audits parents whose `n` is at most `min(LOCAL_PRICE_N_CEILING,
+ORACLE_N_CEILING)` (20), the largest the exact oracle admits; a larger
+`--max-n` records the parents it skips under `parents_above_ceiling` in
+`board-parents.json`.
 
 ## Card
 
