@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[696,89,52]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 87",
+ "name": "[[696,89,51]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 87",
  "code_type": "stabilizer",
  "n": 696,
  "k": 89,
@@ -2445,20 +2445,20 @@
   ]
  },
  "distance": {
-  "d": 52,
+  "d": 51,
   "P": {
-   "value": 52,
+   "value": 51,
    "confidence": "upper_bound",
    "witness": {
-    "X": [3, 56, 96, 119, 136, 138, 164, 173, 185, 227, 257, 312, 320, 357, 388, 389, 406, 416, 423, 436, 443, 450, 506, 549, 553, 570, 584, 598, 599, 607, 621, 664],
-    "Z": [80, 113, 120, 121, 148, 158, 167, 207, 227, 257, 272, 305, 312, 340, 342, 397, 423, 436, 440, 443, 469, 506, 527, 553, 564, 570, 591, 598, 612, 654, 664]
+    "X": [15, 24, 38, 46, 64, 70, 78, 85, 99, 107, 140, 155, 175, 176, 178, 192, 199, 207, 225, 354, 363, 405, 425, 428, 462, 521, 532, 544, 558, 564, 605, 673],
+    "Z": [28, 64, 99, 100, 104, 140, 155, 163, 175, 323, 368, 378, 410, 433, 439, 504, 518, 532, 535, 589, 605, 609, 635, 656, 670, 673, 689]
    },
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
     "date": "2026-12-27",
-    "found_at_samples": 9044,
+    "found_at_samples": 40502,
     "tool": "2n symplectic Pauli-weight ISD + T_s orbit descent"
    }
   }
@@ -2471,7 +2471,7 @@
   "origin": "submission",
   "date": "2026-12-27",
   "model": "Claude Opus 5.5",
-  "notes": "Distance revised from 55 to 52 with the weight-52 logical that @sjbevins reported on #18387, found by 2n symplectic Pauli-weight ISD with T_s orbit descent; found_at_samples is the 9,044 shots stated there."
+  "notes": "Distance revised from 55 to 52 with the weight-52 logical that @sjbevins reported on #18387, found by 2n symplectic Pauli-weight ISD with T_s orbit descent; found_at_samples is the 9,044 shots stated there. Distance revised from 52 to 51 with a GF(2)-verified weight-51 logical (|X|=32, |Z|=27, |Y|=8, symplectic weight 59) found by @sjbevins using 2n symplectic Pauli-weight ISD with T_s orbit descent (seed 20261227, t=34.46s, 40,502 shots)."
  },
  "family": "pair-partition-cpm"
 }
