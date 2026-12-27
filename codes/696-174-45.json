@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[696,174,50]] weight-10 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 87",
+ "name": "[[696,174,45]] weight-10 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 87",
  "code_type": "stabilizer",
  "n": 696,
  "k": 174,
@@ -2097,22 +2097,21 @@
   ]
  },
  "distance": {
-  "d": 50,
+  "d": 45,
   "P": {
-   "value": 50,
+   "value": 45,
    "confidence": "upper_bound",
    "witness": {
-    "X": [7, 42, 46, 51, 52, 58, 84, 113, 135, 171, 279, 285, 301, 336, 394, 409, 453, 495, 499, 570, 593, 598, 608, 637, 686],
-    "Z": [6, 7, 51, 84, 106, 112, 113, 122, 141, 151, 160, 190, 193, 238, 349, 355, 365, 412, 559, 579, 588, 590, 599, 602, 608, 632, 638, 641, 647, 681, 686]
+    "X": [11, 22, 36, 42, 62, 74, 125, 151, 181, 199, 214, 222, 225, 229, 286, 311, 317, 334, 354, 384, 417, 420, 430, 463, 515],
+    "Z": [32, 42, 55, 99, 173, 196, 209, 222, 293, 319, 337, 348, 384, 390, 420, 456, 472, 495, 522, 535, 583, 608, 631, 657]
    },
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@sjbevins"
     ],
     "date": "2026-12-27",
-    "found_at_samples": 17703545,
-    "tool": "2n symplectic Pauli-weight ISD with twisted-shift rescoring",
-    "survived_samples": 2000000
+    "found_at_samples": 27095,
+    "tool": "2n symplectic Pauli-weight ISD + cyclic orbit descent"
    }
   }
  },
@@ -2123,7 +2122,8 @@
   "construction": "Weight-10 reversed mirror-fold pair-partition CPM stabilizer code at P = 87 on a new 6 by 8 mask: generator (j, s), j = 0..5, s = 0..86, has X on qubit 87*c + ((a[j][c] + s) mod 87) and Z on qubit 87*c + ((b[j][c] - s) mod 87) for each block column c = 0..7 where the entry is set, and a qubit that gets both carries Y; all 522 generators are independent, so k = 174. The distance is an upper bound: the lightest Pauli logical found by randomized 2n symplectic Pauli-weight information-set decoding. a = [[48, 51, 57, 67, -, -, -, 15], [13, 70, 16, 34, 71, -, -, -], [77, -, 9, -, 54, 8, -, 55], [65, -, 78, -, 69, 64, 51, -], [-, 62, -, 84, 50, 74, 26, 85], [-, 31, -, 21, -, 72, 43, 4]], b = [[20, 62, -, -, 30, -, 6, 85], [7, 58, 49, -, 78, -, 22, -], [-, -, 33, 58, 24, 82, -, 6], [-, 12, 25, 35, 72, 24, -, -], [-, 11, -, -, -, 15, 73, 62], [79, -, -, 61, -, 45, 3, 65]].",
   "origin": "submission",
   "date": "2026-12-27",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revised from 50 to 45 with the weight-45 logical that @sjbevins reported on #18395, found by 2n symplectic Pauli-weight ISD with cyclic orbit descent; found_at_samples is the 27,095 shots stated there."
  },
  "family": "pair-partition-cpm"
 }
