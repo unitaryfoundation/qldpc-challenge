@@ -15,6 +15,32 @@ submission.
 | Certify an entry's distance | `uv run python research/certs/routed_certify.py codes/<slug>.json --qedist <dir> --json` | `research/certs/README.md`, "The QEDist backend"; `CONTRIBUTING.md`, "What exact certification currently costs, and where it stops" |
 | Lower an entry's distance | rename the entry, lower the side, store the witness | `CONTRIBUTING.md`, "Correcting a distance already on the board"; `research/audits/README.md`, "Filing a distance revision" |
 
+## When to open an issue
+
+Open an issue for something only a maintainer can settle:
+
+- a reproducible bug, with the command and its output;
+- wrong data on the board, with the entry and the evidence, when you cannot
+  file the correction yourself;
+- a decision the rules leave open, such as adding a family to the vocabulary.
+
+A result is not an issue. Send it in the form that can be checked:
+
+- **A code, a certificate or a corrected distance** is a pull request. The
+  table above names the command for each.
+- **A new certification or search method** is one general tool, not a result
+  for one code. Before you open an issue, put it in a public repository with a
+  licence, a commit to pin, a command that takes a `codes/<slug>.json`, and the
+  argument for why its search is complete, if it claims a lower bound. The
+  issue links to these. `.agents/skills/integrate-tool/SKILL.md` lists the
+  checks it will go through.
+
+Search open and closed issues first, and keep one thread per method: a second
+code closed by the same method is a comment there. An issue that announces a
+result without its evidence, or asks which format to use when this file already
+says, may be closed with a link to this section. It can be reopened once the
+missing part is there.
+
 ## Clone options
 
 Start from a partial clone. It downloads the whole commit history but leaves
@@ -829,8 +855,9 @@ codes exist at n = 180, 198, 200, 231, 240, 264 and 299, all at low k.
 **So the rule is:** a code beyond that envelope stays a witness-backed upper
 bound, refutation-tested at PR time and in the weekly sweeps. That is not a
 lesser result, it is the honest one, and `d <=` is what the board displays. If
-you have a certification approach that closes these, please open an issue; the
-two n = 180 codes above are a good regression test.
+you have a general tool that closes these, publish it as "When to open an issue"
+describes, then open one issue for it; the two n = 180 codes above are a good
+regression test.
 
 What the weekly sweep can still prove about such a code is a lower bound
 (issue #4230): `verify/sat_certify.py --ladder` asks the same question at

@@ -249,6 +249,20 @@ family tag, the artifact shape, one concern per PR, derived provenance after a r
 fork base, the note header, and fieldnote attribution. Each has a tool that refuses it and
 says why, and `SUBMIT.md` lists them by that refusal.
 
+## Opening an issue
+
+Every issue costs a maintainer's time. Follow "When to open an issue" in
+[`CONTRIBUTING.md`](CONTRIBUTING.md), and:
+
+- **Open an issue only when the user asks for one.** Otherwise report the
+  finding to the user.
+- **Do the work instead of announcing it.** A certificate, a corrected distance
+  or a small fix is a pull request, once the user has authorized one.
+- **Search open and closed issues first**, and add to the existing thread rather
+  than opening another for the next code.
+- **Group follow-ups.** What one session leaves over is one list for the user,
+  not one issue per item.
+
 ## Size of a change: look before you push, never merge in bulk
 
 A Tier 0 PR is judged by the gate, and the gate does not judge size. In
