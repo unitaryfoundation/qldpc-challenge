@@ -1,0 +1,21 @@
+{
+ "name": "[[13,6,3]] single-layer stabilizer code from coupled eight- and five-qubit blocks",
+ "d": 3,
+ "d_exact": true,
+ "solver": "SciPy 1.17.1 / HiGHS 1.12.0 MILP and exhaustive Pauli enumeration",
+ "encoding": "pauli-mechanisms",
+ "tlim_per_solve": 120,
+ "sides": {
+  "P": {
+   "value": 3,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "No logical Pauli of weight at most two. Confirmed by enumeration of all 741 nonidentity Paulis through weight two and independent HiGHS MILP."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "8a83750f0f64cef761c7d47d967b0420fc6b9fa1cc41bc882387061c0794de0f",
+  "note": "Both exact checks in research/certs/stabilizer_crosscheck.py returned no lighter logical. The upper bound is the Pauli witness in the entry."
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "schema_version": "0.4",
+ "name": "[[13,6,3]] single-layer stabilizer code from coupled eight- and five-qubit blocks",
+ "code_type": "stabilizer",
+ "n": 13,
+ "k": 6,
+ "checks": {
+  "S": [
+   {
+    "X": [5, 7, 8],
+    "Z": [0, 2, 11]
+   },
+   {
+    "X": [0, 2, 5, 11, 12],
+    "Z": [5, 10, 11]
+   },
+   {
+    "X": [2, 6, 8, 10],
+    "Z": [2, 3, 6, 8, 9, 10]
+   },
+   {
+    "X": [3, 7, 9],
+    "Z": [1, 11, 12]
+   },
+   {
+    "X": [0, 4, 6, 8, 11],
+    "Z": [0, 1, 3]
+   },
+   {
+    "X": [1, 2, 3, 10],
+    "Z": [1, 3, 4, 8, 12]
+   },
+   {
+    "X": [4, 7, 9, 10, 11, 12],
+    "Z": [0, 4, 7, 9, 12]
+   }
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "P": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [3],
+    "Z": [4, 10]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@fykuang02"
+    ],
+    "date": "2026-12-25",
+    "found_at_samples": 20000,
+    "survived_samples": 1000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [13067]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@fykuang02"
+  ],
+  "construction": "Place the affine eight-qubit code in rows 0 through 4 with uniform X and Z followed by bit columns q and alpha*q over GF(8) with alpha^3=alpha+1. Place the four consecutive right shifts of XZZXI on the last five qubits in rows 3 through 6, sharing two checks. Apply ten local-axis/CNOT layers and select seven sparse products via a greedy generator basis.",
+  "origin": "submission",
+  "date": "2026-12-27",
+  "model": "GPT-6",
+  "harness": "Codex"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.0, 0.0],
+   [1.000001, 0.0],
+   [0.5000005, 0.8660262698098423],
+   [-0.5000005, 0.8660262698098423],
+   [-1.000001, 0.0],
+   [-0.5000005, -0.8660262698098423],
+   [0.5000005, -0.8660262698098423],
+   [1.5000014999999998, -0.8660262698098423],
+   [1.5000014999999998, 0.8660262698098423],
+   [0.0, 1.7320525396196846],
+   [-1.5000014999999998, 0.8660262698098423],
+   [-1.5000014999999998, -0.8660262698098423],
+   [0.0, -1.7320525396196846]
+  ],
+  "layers": 1
+ }
+}
