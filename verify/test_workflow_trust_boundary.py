@@ -121,8 +121,13 @@ def _run_text(step, comments=False):
 def test_formal_replay_keeps_issues_write_out_of_the_pr_job():
     text = _read("formal-replay.yml")
     assert _permissions(text, 0) == {"contents": "read"}
-    replay = _job(text, "replay")
-    assert "issues: write" not in replay
+    # the replay runs certificates' recipes, from a file verify.yml calls on pull requests too
+    assert "uses: ./.github/workflows/formal-replay-job.yml" in _job(text, "replay")
+    assert _permissions(_job(text, "replay"), 4) == {"contents": "read"}
+    called = _read("formal-replay-job.yml")
+    assert _permissions(called, 0) == {"contents": "read"}
+    replay = _job(called, "replay")
+    assert "permissions:" not in replay
     assert "GH_TOKEN" not in replay
     report = _job(text, "report")
     perms = _permissions(report, 4)
@@ -133,6 +138,46 @@ def test_formal_replay_keeps_issues_write_out_of_the_pr_job():
     guard = "github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'"
     assert guard in report
     assert "ref: main" not in replay and "actions/checkout" not in report
+
+
+def test_the_workflows_verify_calls_ask_for_no_more_than_the_call_grants():
+    """GitHub refuses to start a run that calls a workflow asking for more, skipped jobs included.
+
+    So a write permission added to either called file would stop every
+    verify run, and no pull request may hold one (issue #17383).
+    """
+    verify = _read("verify.yml")
+    calls = re.findall(r"^    uses: \./\.github/workflows/(\S+)$", verify, re.M)
+    assert sorted(calls) == ["formal-replay-job.yml", "proof-replay.yml"]
+    for job in ("proof-replay", "formal-replay"):
+        block = _job(verify, job)
+        assert _permissions(block, 4) == {"contents": "read"}
+        assert "secrets:" not in block
+    for name in calls:
+        called = _read(name)
+        assert "\n  workflow_call: {}\n" in called and "\n  pull_request:" not in called, name
+        assert _permissions(called, 0) == {"contents": "read"}, name
+        jobs = called.split("\njobs:\n", 1)[1]
+        assert "permissions:" not in jobs and "${{ secrets." not in called, name
+
+
+def test_the_replay_tools_are_cached_only_by_runs_on_main():
+    """A pull request can write its own cache scope, so its drat-trim is built and never restored."""
+    text = _read("proof-replay.yml")
+    subset, weekly = _job(text, "subset"), _job(text, "replay")
+    assert "actions/cache" not in subset and "replay-tools" not in subset
+    assert "(github.event_name == 'pull_request')" in subset.splitlines()[0]
+    assert "(github.event_name != 'pull_request')" in weekly.splitlines()[0]
+    # names from the pull request reach the replay in a file, not in a script's text
+    for name in (
+        "list the proof_log certificates this pull request changes",
+        "replay the changed certificates and a rotating subset",
+    ):
+        run = _run_text(_step(subset, name))
+        assert "changed-proofs.txt" in run and "${{" not in run, name
+    cache = _step(weekly, "restore kissat and drat-trim (runs on main)")
+    assert "\n        if: github.ref == 'refs/heads/main'\n" in cache
+    assert "${{ env.KISSAT_REF }}-${{ env.DRAT_TRIM_REF }}" in cache and "restore-keys" not in cache
 
 
 def test_proof_replay_holds_no_write_token_and_its_report_acts_only_on_main():
