@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[696,89,55]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 87",
+ "name": "[[696,89,52]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 87",
  "code_type": "stabilizer",
  "n": 696,
  "k": 89,
@@ -2445,22 +2445,21 @@
   ]
  },
  "distance": {
-  "d": 55,
+  "d": 52,
   "P": {
-   "value": 55,
+   "value": 52,
    "confidence": "upper_bound",
    "witness": {
-    "X": [31, 49, 68, 72, 80, 86, 101, 138, 147, 200, 246, 247, 308, 339, 354, 411, 412, 415, 494, 500, 511, 523, 539, 561, 565, 598, 638, 656, 671, 675],
-    "Z": [11, 62, 85, 97, 101, 102, 165, 170, 196, 212, 232, 270, 289, 321, 325, 339, 355, 411, 441, 448, 451, 495, 511, 512, 539, 553, 565, 576, 598, 602, 615, 638, 656, 675, 680]
+    "X": [3, 56, 96, 119, 136, 138, 164, 173, 185, 227, 257, 312, 320, 357, 388, 389, 406, 416, 423, 436, 443, 450, 506, 549, 553, 570, 584, 598, 599, 607, 621, 664],
+    "Z": [80, 113, 120, 121, 148, 158, 167, 207, 227, 257, 272, 305, 312, 340, 342, 397, 423, 436, 440, 443, 469, 506, 527, 553, 564, 570, 591, 598, 612, 654, 664]
    },
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@sjbevins"
     ],
     "date": "2026-12-27",
-    "found_at_samples": 1064977,
-    "tool": "2n symplectic Pauli-weight ISD with twisted-shift rescoring",
-    "survived_samples": 2000000
+    "found_at_samples": 9044,
+    "tool": "2n symplectic Pauli-weight ISD + T_s orbit descent"
    }
   }
  },
@@ -2471,7 +2470,8 @@
   "construction": "Weight-8 reversed mirror-fold pair-partition CPM stabilizer code at P = 87 on the 7 by 8 mask of @sjbevins's codes/696-87-49.json (first filed as [[696,87,76]] in #17411; the same mask as @enk100's [[664,83]] entry first filed in #17393), with new shifts: generator (j, s), j = 0..6, s = 0..86, has X on qubit 87*c + ((a[j][c] + s) mod 87) and Z on qubit 87*c + ((b[j][c] - s) mod 87) for each block column c = 0..7 where the entry is set, and a qubit that gets both carries Y; all 609 generators are kept and have rank 607, so k = 89. The distance is an upper bound: the lightest Pauli logical found by randomized 2n symplectic Pauli-weight information-set decoding. a = [[-, 50, -, 23, 12, -, 48, 61], [75, -, 15, -, 44, 50, 24, -], [20, -, 29, 55, 86, -, -, -], [-, -, -, 32, -, 39, -, 43], [56, 62, -, -, 48, 61, -, -], [-, -, 35, -, -, -, 14, 42], [60, 63, 33, 81, -, -, -, -]], b = [[-, 20, -, 1, -, -, -, 12], [-, -, -, -, 33, 46, 69, -], [22, -, -, 25, 14, -, 81, -], [35, -, 22, 70, -, 10, -, 21], [-, 50, -, 68, 12, 18, -, -], [-, 19, 9, -, -, 18, 18, 30], [51, 57, 78, -, -, -, -, 18]].",
   "origin": "submission",
   "date": "2026-12-27",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revised from 55 to 52 with the weight-52 logical that @sjbevins reported on #18387, found by 2n symplectic Pauli-weight ISD with T_s orbit descent; found_at_samples is the 9,044 shots stated there."
  },
  "family": "pair-partition-cpm"
 }
