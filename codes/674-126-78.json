@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[674,126,81]]-stab-w30",
+ "name": "[[674,126,78]]-stab-w30",
  "code_type": "stabilizer",
  "n": 674,
  "k": 126,
@@ -2706,23 +2706,22 @@
   ]
  },
  "distance": {
-  "d": 81,
+  "d": 78,
   "P": {
-   "value": 81,
+   "value": 78,
    "confidence": "upper_bound",
    "witness": {
-    "X": [3, 22, 23, 25, 39, 61, 62, 68, 71, 104, 108, 116, 119, 126, 138, 158, 179, 182, 186, 234, 248, 249, 252, 253, 261, 274, 276, 286, 290, 294, 317, 319, 344, 370, 378, 386, 388, 401, 406, 412, 424, 433, 434, 449, 453, 477, 483, 484, 488, 499, 524, 526, 535, 536, 586, 600, 623, 644, 653, 663, 666],
-    "Z": [1, 13, 35, 38, 63, 132, 148, 157, 188, 202, 246, 288, 335, 385, 464, 544, 565, 583, 606, 614]
+    "X": [4, 19, 20, 21, 24, 34, 41, 42, 51, 56, 67, 68, 69, 87, 88, 98, 100, 105, 127, 133, 135, 136, 137, 138, 145, 153, 160, 173, 177, 183, 185, 198, 206, 208, 210, 221, 228, 235, 238, 248, 264, 270, 273, 275, 278, 281, 282, 294, 297, 303, 304, 308, 309, 310, 312, 314, 316, 318, 322, 331, 339, 342, 348, 354, 360, 361, 363, 369, 423, 519, 589, 597, 645, 646, 671],
+    "Z": [118, 332, 349]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@FarLab"
     ],
     "date": "2026-12-27",
-    "found_at_samples": 674,
-    "survived_samples": 2356810,
-    "tool": "shifted parent witness pool + sisyphus-qec 0.2.1 side P",
-    "seeds": [12701, 12702, 12703, 12704]
+    "found_at_samples": 134870204,
+    "tool": "verify/ris_gpu.py, sketch kernel (pair depth 0), NVIDIA L40",
+    "seeds": [2085491873]
    }
   }
  },
@@ -2737,6 +2736,6 @@
   "clifford_relabel_of": "674-126-76",
   "clifford_block_size": 2,
   "construction": "Clifford deformation of CSS generalized-bicycle parent 674-126-76 (n=674, k=126): take its stabilizer matrix (all X rows followed by all Z rows) and apply 88 disjoint entangling two-qubit Clifford gates on qubit pairs (order-independent depth-1 matching). A gate on (q1,q2) maps symplectic slice p=[x1,x2,z1,z2] to p*U mod 2, with gate generators CZ_H1H2:[X1->X2Z1,X2->X1Z2,Z1->X1,Z2->X2]; H1H2_CZ:[X1->Z1,X2->Z2,Z1->X1Z2,Z2->X2Z1]; H1_CZ:[X1->Z1,X2->X2Z1,Z1->X1Z2,Z2->Z2]; H2_CZ:[X1->X1Z2,X2->Z2,Z1->Z1,Z2->X2Z1]. Pairs and gates: (96,113,CZ_H1H2) (61,148,CZ_H1H2) (124,245,CZ_H1H2) (35,3,CZ_H1H2) (132,253,CZ_H1H2) (89,54,CZ_H1H2) (320,661,CZ_H1H2) (237,90,CZ_H1H2) (267,196,CZ_H1H2) (329,272,CZ_H1H2) (13,158,CZ_H1H2) (168,271,CZ_H1H2) (428,185,H1_CZ) (150,435,H1H2_CZ) (147,441,H1_CZ) (12,220,CZ_H1H2) (80,321,CZ_H1H2) (81,64,CZ_H1H2) (91,416,H2_CZ) (38,451,H1_CZ) (29,229,CZ_H1H2) (59,2,CZ_H1H2) (63,449,CZ_H1H2) (218,612,CZ_H1H2) (184,11,H1H2_CZ) (298,533,H1_CZ) (122,142,H1H2_CZ) (288,364,H1_CZ) (279,43,H1H2_CZ) (40,31,H1_CZ) (107,591,H1H2_CZ) (65,350,H1H2_CZ) (82,268,H2_CZ) (188,201,H1H2_CZ) (157,287,H1H2_CZ) (70,95,H1H2_CZ) (562,163,H1H2_CZ) (291,47,CZ_H1H2) (151,436,H1_CZ) (540,202,H1H2_CZ) (186,471,H2_CZ) (304,60,H2_CZ) (247,313,CZ_H1H2) (172,262,CZ_H1H2) (241,551,H1H2_CZ) (153,464,H2_CZ) (71,565,H2_CZ) (32,614,H2_CZ) (243,456,H1_CZ) (266,516,H1H2_CZ) (281,592,H2_CZ) (114,499,H1_CZ) (561,326,H1_CZ) (111,590,H1_CZ) (273,583,H2_CZ) (171,635,H2_CZ) (242,553,H2_CZ) (93,564,H2_CZ) (99,512,CZ_H1H2) (232,366,H2_CZ) (160,459,H2_CZ) (134,574,H1_CZ) (226,5,CZ_H1H2) (260,402,H2_CZ) (251,385,H2_CZ) (300,349,H2_CZ) (115,594,H2_CZ) (1,596,H1_CZ) (588,109,H2_CZ) (200,613,H1H2_CZ) (207,79,H2_CZ) (100,606,H2_CZ) (504,236,H2_CZ) (234,544,H2_CZ) (244,373,H1H2_CZ) (301,292,H2_CZ) (323,335,H1H2_CZ) (246,531,H1H2_CZ) (259,384,H1H2_CZ) (155,372,H2_CZ) (199,641,H1H2_CZ) (26,497,H1H2_CZ) (219,118,H1H2_CZ) (18,557,H1H2_CZ) (128,37,H1_CZ) (88,332,CZ_H1H2) (223,334,H1H2_CZ) (495,579,H1H2_CZ). Chosen by weight-bounded CEGAR greedy search under max check weight 30; result is non-CSS stabilizer with k = 126.",
-  "notes": "Max check weight 30. Witness is shift shifted_parent_pool (weight 81); Hardened across 2,356,810 side-P steps of sisyphus-qec 0.2.1 (4 workers, seeds [12701, 12702, 12703, 12704], lightest sisyphus=83) and all 674 cyclic shifts of parent X/Z witnesses (pool_min=81)."
+  "notes": "Max check weight 30. Witness is shift shifted_parent_pool (weight 81); Hardened across 2,356,810 side-P steps of sisyphus-qec 0.2.1 (4 workers, seeds [12701, 12702, 12703, 12704], lightest sisyphus=83) and all 674 cyclic shifts of parent X/Z witnesses (pool_min=81). Distance revision 2026-12-27 (witness by @FarLab): P side 81 -> 78 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 0), 134,870,204 trials on this side on an NVIDIA L40, seed 2085491873)."
  }
 }
