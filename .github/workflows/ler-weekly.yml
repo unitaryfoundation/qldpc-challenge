@@ -50,7 +50,11 @@ jobs:
         # 30 minutes per point across three seeds is the cap, not the cost: a
         # point where failures are common replicates in seconds. The job
         # budget stops opening new entries at five hours, so a board longer
-        # than one run is covered across weeks rather than timing out.
+        # than one run is covered across weeks rather than timing out. An entry
+        # opened before that can still need two hours or more, so the step is
+        # stopped at 5.5 hours: the receipts of the finished entries are on disk
+        # and are committed below, and the entry it stopped in comes up again
+        # next week. At the job's own limit they would all be lost.
         env:
           SLUGS: ${{ github.event.inputs.slugs }}
         run: |
@@ -59,10 +63,17 @@ jobs:
               case "$s" in *[!A-Za-z0-9._-]*) echo "invalid slug: $s"; exit 1;; esac
             done
           fi
-          uv run --frozen --extra research python verify/ler_replicate.py \
+          rc=0
+          timeout --kill-after=60 19800 \
+            uv run --frozen --extra research python verify/ler_replicate.py \
             --budget 1800 --seeds 3 --job-seconds 18000 \
             --head-sha "${{ github.sha }}" \
-            ${SLUGS:+--slugs $SLUGS}
+            ${SLUGS:+--slugs $SLUGS} || rc=$?
+          if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then
+            echo "::warning::stopped at 5.5 hours inside an entry; it is left for the next run"
+          elif [ "$rc" != 0 ]; then
+            exit "$rc"
+          fi
       - name: hand over the receipts, to be committed by the land job
         id: land
         run: |
