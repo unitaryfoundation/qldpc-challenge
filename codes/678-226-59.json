@@ -461,7 +461,7 @@
   ]
  },
  "schema_version": "0.3",
- "name": "678-226-60 cyclic six-block CSS",
+ "name": "678-226-59 cyclic six-block CSS",
  "family": "other",
  "provenance": {
   "authors": [
@@ -475,7 +475,7 @@
   "model": "GPT-6.2"
  },
  "distance": {
-  "d": 60,
+  "d": 59,
   "X": {
    "value": 62,
    "confidence": "upper_bound",
@@ -491,17 +491,16 @@
    }
   },
   "Z": {
-   "value": 60,
+   "value": 59,
    "confidence": "upper_bound",
-   "witness": [1, 12, 38, 44, 64, 69, 72, 85, 97, 126, 147, 149, 160, 166, 170, 172, 179, 218, 219, 235, 253, 289, 294, 308, 334, 338, 342, 344, 357, 382, 393, 394, 399, 401, 402, 404, 414, 427, 429, 446, 453, 459, 462, 477, 493, 498, 501, 517, 526, 596, 607, 608, 610, 612, 620, 626, 636, 644, 648, 657],
+   "witness": [31, 33, 42, 43, 52, 65, 75, 84, 117, 126, 136, 138, 140, 149, 159, 161, 164, 167, 183, 187, 188, 190, 211, 222, 225, 231, 241, 269, 280, 284, 291, 295, 321, 327, 332, 335, 341, 354, 356, 365, 376, 380, 417, 423, 427, 447, 453, 482, 486, 499, 514, 516, 530, 540, 562, 577, 579, 605, 613],
    "witness_provenance": {
     "found_by": [
-     "@FarLab"
+     "@ishaybee"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 5248725,
-    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
-    "seeds": [1041332654]
+    "date": "2026-12-28",
+    "found_at_samples": 5697624,
+    "tool": "information-set decoding: 2n symplectic, then one-side on the Z checks"
    }
   }
  }
