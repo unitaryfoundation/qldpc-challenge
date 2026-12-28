@@ -62,6 +62,35 @@ def make_receipt(slug, digest, report, *, head_sha=None, when=None):
     }
 
 
+def stopped_receipt(slug, digest, doc, previous=None, *, head_sha=None, when=None):
+    """Return the receipt that stands if the run is stopped while it measures ``slug``.
+
+    ``stopped_at`` puts the entry behind the others in the next run, so an
+    entry too slow for one run cannot be opened first every week. Results of a
+    ``previous`` receipt for the same claim are kept; otherwise every claimed
+    point reads as unverifiable, with no shots.
+    """
+    when = when or datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    if previous and previous.get("claim_digest") == digest:
+        return previous | {"stopped_at": when}
+    computed = {}
+    for side, claimed in doc["circuit"]["ler"].items():
+        computed[side] = {"points": {}}
+        for q in claimed:
+            decoder = q.get("decoder", lt.DECODER_ID)
+            computed[side]["points"][lt.point_key(q["p"], decoder)] = {
+                "status": "unverifiable",
+                "p": q["p"],
+                "decoder": decoder,
+                "claimed_p_shot": q["failures"] / q["shots"],
+                "replica_shots": 0,
+                "replica_failures": 0,
+                "detectable_factor": None,
+            }
+    receipt = make_receipt(slug, digest, {"ok": False, "computed": computed}, head_sha=head_sha, when=when)
+    return receipt | {"stopped_at": when}
+
+
 def write_receipt(root, receipt):
     path = receipt_path(root, receipt["slug"])
     os.makedirs(os.path.dirname(path), exist_ok=True)

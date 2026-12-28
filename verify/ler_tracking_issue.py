@@ -27,6 +27,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ler_receipts as lr
+import ler_tools as lt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARKER = "<!-- ler-tracking-issue -->"
@@ -35,13 +36,13 @@ REPORTED = ("failed", "unverifiable")
 
 
 def _claimed_points(doc):
-    """(basis, rate string) -> claimed point, from the entry's circuit.ler block."""
+    """(basis, point key) -> claimed point, from the entry's circuit.ler block."""
     out = {}
     for side, points in ((doc.get("circuit") or {}).get("ler") or {}).items():
         if isinstance(points, list):
             for q in points:
                 if isinstance(q, dict) and "p" in q:
-                    out[(side, str(q["p"]))] = q
+                    out[(side, lt.point_key(q["p"], q.get("decoder", lt.DECODER_ID)))] = q
     return out
 
 
@@ -85,7 +86,7 @@ def collect(root=ROOT):
                         "measured_at": rec.get("measured_at"),
                     }
                 )
-    rows.sort(key=lambda r: (REPORTED.index(r["status"]), r["slug"], r["basis"], -float(r["p"])))
+    rows.sort(key=lambda r: (REPORTED.index(r["status"]), r["slug"], r["basis"], -float(r["p"].split("@")[0]), r["p"]))
     return rows, stale, receipts
 
 
@@ -99,7 +100,8 @@ def body(rows, stale, receipts):
         MARKER,
         "Points of measured-rate claims whose weekly re-measurement (`ler-weekly`, "
         "`verify/ler_replicate.py`) disagreed with the claim (failed) or could not reach the "
-        "admissibility bound inside its budget (unverifiable). A failed point is a claim on the board "
+        "admissibility bound inside its budget (unverifiable; with 0 shots, the run was stopped before the "
+        "entry was finished). A failed point is a claim on the board "
         "that an independent replica contradicts. The entry page shows the same status, and neither "
         "kind counts toward the frontier. Written from `receipts/ler/` by "
         "`verify/ler_tracking_issue.py`, which reports and changes nothing (issue #2820).",
