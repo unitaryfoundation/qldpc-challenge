@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[682,120,82]] weight-25 cyclic generalized-bicycle CSS code over Z_341",
+ "name": "[[682,120,79]] weight-25 cyclic generalized-bicycle CSS code over Z_341",
  "code_type": "CSS",
  "n": 682,
  "k": 120,
@@ -693,33 +693,33 @@
   ]
  },
  "distance": {
-  "d": 82,
+  "d": 79,
   "X": {
-   "value": 82,
+   "value": 79,
    "confidence": "upper_bound",
-   "witness": [1, 16, 23, 39, 47, 51, 60, 63, 64, 67, 69, 76, 77, 82, 86, 93, 96, 102, 115, 141, 146, 150, 159, 195, 201, 220, 230, 231, 234, 237, 240, 243, 253, 254, 268, 273, 282, 283, 302, 313, 331, 333, 342, 360, 365, 369, 370, 371, 385, 405, 425, 433, 440, 442, 453, 459, 460, 466, 468, 471, 472, 484, 490, 524, 527, 530, 573, 597, 604, 611, 613, 622, 623, 625, 626, 629, 645, 649, 656, 667, 670, 678],
+   "witness": [20, 36, 40, 48, 52, 77, 82, 111, 121, 129, 144, 178, 183, 185, 189, 197, 205, 208, 216, 219, 221, 229, 230, 232, 236, 250, 254, 256, 257, 261, 262, 264, 266, 268, 274, 279, 280, 283, 285, 293, 301, 307, 308, 315, 318, 319, 326, 330, 331, 332, 333, 336, 340, 346, 350, 352, 357, 363, 391, 392, 403, 437, 446, 468, 474, 483, 496, 537, 540, 548, 549, 568, 579, 591, 612, 628, 634, 670, 676],
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@FarLab"
     ],
-    "date": "2026-12-27",
-    "found_at_samples": 168077615,
-    "tool": "randomized information-set decoding",
-    "survived_samples": 2000000
+    "date": "2026-12-28",
+    "found_at_samples": 474585,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [577196822]
    }
   },
   "Z": {
-   "value": 82,
+   "value": 80,
    "confidence": "upper_bound",
-   "witness": [4, 12, 15, 26, 33, 37, 53, 56, 57, 59, 60, 69, 71, 78, 85, 109, 152, 155, 158, 192, 198, 210, 211, 214, 216, 222, 223, 229, 240, 242, 249, 257, 277, 297, 311, 312, 313, 317, 322, 340, 349, 351, 369, 380, 399, 400, 409, 414, 428, 429, 439, 442, 445, 448, 451, 452, 462, 481, 487, 523, 532, 536, 541, 567, 580, 586, 589, 596, 600, 605, 606, 613, 615, 618, 619, 622, 631, 635, 643, 659, 666, 681],
+   "witness": [1, 9, 11, 49, 58, 89, 125, 133, 137, 147, 157, 165, 168, 175, 198, 204, 211, 233, 275, 294, 303, 330, 336, 338, 345, 354, 355, 359, 363, 364, 365, 367, 368, 370, 376, 378, 379, 381, 387, 388, 389, 390, 392, 395, 401, 403, 407, 411, 413, 418, 424, 425, 428, 429, 431, 433, 434, 436, 438, 447, 456, 467, 472, 477, 480, 483, 488, 509, 513, 514, 517, 518, 552, 565, 579, 581, 623, 629, 633, 670],
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@FarLab"
     ],
-    "date": "2026-12-27",
-    "found_at_samples": 168077615,
-    "tool": "randomized information-set decoding",
-    "survived_samples": 2000000
+    "date": "2026-12-28",
+    "found_at_samples": 5157755,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [1449898283]
    }
   }
  },
@@ -730,7 +730,8 @@
   "construction": "Cyclic generalized-bicycle CSS code over Z_341 (n = 682): H_X = [circ(a) | circ(b)], H_Z = [circ(b)^T | circ(a)^T] with a = [0, 2, 12, 72, 96, 115, 137, 171, 184, 191, 221, 323, 326] (weight 13) and b = [39, 80, 111, 118, 123, 163, 178, 200, 211, 233, 304, 332] (weight 12), so every check has weight 25. a and b are multiples of g, the product of the minimal polynomials over GF(2) of the cyclotomic cosets of 1, 3, 5, 7, 23 and 149 mod 341 (degree 60, divisor_poly=0x1617bdeb39dd5f09); gcd(a, x^341 - 1) = g and gcd(b, x^341 - 1) = (x + 1) g, so k = 2 deg g = 120. The distance is an upper bound: the lightest logical found by randomized information-set decoding. The X witness is the image of the Z witness under the code's X-Z symmetry (swap the two blocks and send i to -i mod 341).",
   "origin": "submission",
   "date": "2026-12-27",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revision 2026-12-28 (witnesses by @FarLab): X side 82 -> 79 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 474,585 search steps, seed 577196822); Z side 82 -> 80 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 5,157,755 search steps, seed 1449898283)."
  },
  "family": "generalized-bicycle"
 }
