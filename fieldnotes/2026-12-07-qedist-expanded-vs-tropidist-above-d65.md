@@ -40,9 +40,9 @@ whether the routing boundary should move.
   generalized-bicycle CSS (`502-2-71`, `620-4-74`, `682-140-78`, `690-12-84`), a
   bivariate-bicycle (`600-8-70`), both two-block group-algebra families
   (`684-10-90` coset, `684-18-72` non-abelian), and three stabilizer entries
-  including the largest (`337-22-71`, `341-71-67`, `662-122-86`). They span
+  including the largest (`337-22-71`, `341-71-66`, `662-122-86`). They span
   n = 337 to 690 and check weight 12 to 32.
-- **Controls.** Two controls, `502-2-71` asked at 81 and `341-71-67` asked at 77,
+- **Controls.** Two controls, `502-2-71` asked at 81 and `341-71-66` asked at 77,
   with the stored witness removed. A logical below the cutoff then exists, and a
   tool can only report it by finding it.
 
@@ -67,10 +67,10 @@ Lower bound proved in 300 s (X / Z for CSS, P for stabilizer). No run ended
 | 684-10-90 | 2BGA coset | 12 | 90 | 18 / 18 | none / none |
 | 684-18-72 | 2BGA non-abelian | 16 | 72 | 18 / 17 | none / none |
 | 337-22-71 | stabilizer | 12 | 71 | 14 | 1 |
-| 341-71-67 | stabilizer | 32 | 67 | 10 | 1 |
+| 341-71-66 | stabilizer | 32 | 67 | 10 | 1 |
 | 662-122-86 | stabilizer GB | 32 | 86 | 8 | 1 |
 | 502-2-71, asked 81 | control | 24 | 81 | 14 / 14 | none / none |
-| 341-71-67, asked 77 | control | 32 | 77 | 10 | 1 |
+| 341-71-66, asked 77 | control | 32 | 77 | 10 | 1 |
 
 - On a CSS entry, QEDist at a single cutoff that it does not finish files no
   lower bound at all. On a stabilizer entry it files the trivial bound 1.
@@ -80,7 +80,7 @@ Lower bound proved in 300 s (X / Z for CSS, P for stabilizer). No run ended
   the lightest vector it returned weighed 120, above the cutoff of 76.
 - Neither tool found the logical the controls are known to contain. At this
   size, a 300 s run of either tool is not a refutation search.
-- A separate run gave QEDist 1,200 s on `341-71-67` (one shard, under load),
+- A separate run gave QEDist 1,200 s on `341-71-66` (one shard, under load),
   four times this budget, and it still proved only 1.
 - Peak memory over each tool's process tree: QEDist 26 to 68 MiB, tropidist 48
   to 138 MiB.
