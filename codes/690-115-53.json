@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "690-115-55-b",
+ "name": "[[690,115,53]]",
  "code_type": "stabilizer",
  "n": 690,
  "k": 115,
@@ -2309,21 +2309,21 @@
   ]
  },
  "distance": {
-  "d": 55,
+  "d": 53,
   "P": {
-   "value": 55,
+   "value": 53,
    "confidence": "upper_bound",
    "witness": {
-    "X": [19, 77, 162, 200, 256, 264, 277, 281, 285, 301, 307, 324, 330, 346, 363, 369, 379, 396, 398, 406, 439, 445, 497, 513, 626, 669, 675, 679, 685],
-    "Z": [32, 38, 40, 99, 116, 122, 145, 165, 180, 183, 219, 240, 264, 291, 301, 312, 324, 330, 355, 379, 390, 400, 406, 412, 414, 435, 445, 447, 451, 457, 466, 531, 642]
+    "X": [96, 98, 146, 176, 261, 275, 298, 304, 315, 368, 394, 409, 413, 454, 497, 522, 537, 544, 553, 555, 602, 649, 660],
+    "Z": [53, 64, 68, 90, 96, 108, 131, 138, 144, 183, 187, 199, 206, 233, 251, 259, 261, 272, 276, 298, 302, 304, 315, 336, 348, 362, 364, 366, 368, 393, 397, 416, 479, 547, 602, 627, 629]
    },
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
     "date": "2026-12-28",
-    "tool": "pauli-isd v8o xzbias=-0.70 sm=14 sd=140009 (3.27B cands)",
-    "found_at_samples": 164242
+    "found_at_samples": 712482,
+    "tool": "Z-biased (1:3) 2n symplectic Pauli-weight ISD (v8_xzbias)"
    }
   }
  },
@@ -2334,7 +2334,8 @@
   "construction": "Weight-9 non-CSS stabilizer code at P = 115 on a 5 by 6 CPM template: generator (j, s), j = 0..4, s = 0..114, has X on qubit 115*c + ((a[j][c] + s) mod 115) and Z on qubit 115*c + ((b[j][c] - s) mod 115) for each block column c = 0..5 where the entry is set, and a qubit that gets both carries Y. The template is a reversed mirror-fold pair-partition CPM template with mask rows .YYYXY, YZXZYY, YYZ.YY, YYYYX., Y.ZYYY (X: X part only, Z: Z part only, Y: both, .: empty); the overlap terms of every pair of rows are matched in pairs and the shifts a, b solve the resulting commutation equations mod 115. The 575 generators have full rank, so k = 115. The distance is an upper bound: the lightest Pauli logical found by randomized 2n symplectic Pauli-weight information-set decoding with symmetry-orbit images of found words. a = [[-, 0, 0, 0, 0, 0], [0, -, 10, -, 81, 110], [0, 91, -, -, 29, 77], [0, 37, 93, 17, 54, -], [0, -, -, 85, 38, 101]], b = [[-, 0, 1, 40, -, 101], [0, 37, -, 85, 37, 85], [32, 10, 10, -, 27, 27], [98, 74, 78, 74, -, -], [104, -, 109, 0, 70, 109]].",
   "origin": "submission",
   "date": "2026-12-28",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revised 55 -> 53 (kd^2/n: 504.17 -> 468.17) on 2026-12-28 via a GF(2)-verified nontrivial Pauli logical (|X|=23, |Z|=37, |Y|=7, symp=60, comm_fails=0) found by Z-biased (1:3) 2n symplectic Pauli-weight ISD (v8_xzbias mode=8 xz_mode=3 sm=10 seed=910404, 712,482 shots, 13.02B cands, 76.22s)."
  },
  "family": "pair-partition-cpm"
 }
