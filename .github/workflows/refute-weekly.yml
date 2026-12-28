@@ -101,7 +101,6 @@ jobs:
       contents: write     # the incidence table on the recapture-data branch (#2897)
     outputs:
       publish: ${{ steps.publish.outcome }}
-      audit: ${{ steps.audit.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -152,16 +151,34 @@ jobs:
         run: >
           uv run --frozen --extra research python verify/refute_board.py
           --summarize "reports/refute-shard-*.json" --expect ${{ env.SHARDS }}
+
+  # Reads the board and no shard report, so it waits for no shard. Part of it
+  # compares every entry with every other one: 11,755 entries take about 10
+  # minutes, and twice as many would take close to 30.
+  frontier-audit:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
+          enable-cache: false
       - name: frontier consistency audit (the three record implementations)
-        id: audit
-        if: ${{ !cancelled() }}
+        env:
+          PYTHONUNBUFFERED: "1"   # a run that is cut off shows how far it got
         run: uv run --frozen python verify/board_frontier_audit.py
 
   refutations:
-    # After `summary` only to know whether the run had another problem; it
-    # runs whatever the other jobs did. It checks out main as it is now, not
+    # After `summary` and `frontier-audit` only to know whether the run had another
+    # problem; it runs whatever the other jobs did. It checks out main as it is now, not
     # the commit the sweep read, so an entry corrected meanwhile is not listed.
-    needs: [refute-board, summary]
+    needs: [refute-board, summary, frontier-audit]
     if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -190,7 +207,7 @@ jobs:
       - name: keep the tracking issue of refuted entries current
         env:
           GH_TOKEN: ${{ github.token }}
-          OTHER_JOBS_OK: ${{ needs.summary.outputs.publish == 'success' && needs.summary.outputs.audit == 'success' }}
+          OTHER_JOBS_OK: ${{ needs.summary.outputs.publish == 'success' && needs.frontier-audit.result == 'success' }}
         run: |
           args=()
           if [ "$OTHER_JOBS_OK" = true ]; then args+=(--other-jobs-ok); fi
