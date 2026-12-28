@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[696,174,49]] weight-11 non-CSS reversed mirror-fold pair-partition CPM stabilizer code, P = 87",
+ "name": "[[696,174,47]] weight-11 non-CSS reversed mirror-fold pair-partition CPM stabilizer code, P = 87",
  "code_type": "stabilizer",
  "n": 696,
  "k": 174,
@@ -2098,21 +2098,21 @@
   ]
  },
  "distance": {
-  "d": 49,
+  "d": 47,
   "P": {
-   "value": 49,
+   "value": 47,
    "confidence": "upper_bound",
    "witness": {
-    "X": [9, 65, 86, 117, 138, 189, 190, 214, 263, 284, 286, 296, 319, 321, 395, 437, 480, 502, 571, 581, 695],
-    "Z": [1, 30, 36, 43, 51, 86, 117, 130, 138, 140, 179, 190, 201, 215, 223, 233, 299, 321, 342, 374, 375, 438, 464, 510, 538, 540, 553, 571, 592, 594, 613, 646, 648, 667]
+    "X": [2, 4, 58, 62, 68, 100, 131, 135, 143, 161, 165, 182, 187, 278, 312, 315, 360, 398, 486, 518, 580, 587, 601, 618, 649],
+    "Z": [2, 17, 27, 58, 69, 71, 100, 155, 156, 182, 184, 187, 197, 205, 217, 219, 220, 249, 293, 312, 326, 329, 360, 361, 413, 497, 578, 595, 601, 695]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@ishaybee"
     ],
-    "date": "2026-12-27",
-    "found_at_samples": 331218,
-    "tool": "symplectic Pauli-weight ISD (pauli-isd-v8)"
+    "date": "2026-12-28",
+    "found_at_samples": 23364464574,
+    "tool": "2n symplectic Pauli-weight ISD"
    }
   }
  },
