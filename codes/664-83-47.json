@@ -1,27 +1,25 @@
 {
  "schema_version": "0.8",
- "name": "[[664,83,50]] weight-8 non-CSS mirror-fold pair-partition CPM stabilizer code, P = 83",
+ "name": "664-83-47",
  "code_type": "stabilizer",
  "n": 664,
  "k": 83,
  "distance": {
-  "d": 50,
+  "d": 47,
   "P": {
-   "value": 50,
+   "value": 47,
    "confidence": "upper_bound",
    "witness": {
-    "X": [42, 105, 132, 145, 151, 189, 202, 206, 207, 209, 263, 266, 297, 336, 341, 345, 376, 377, 378, 389, 418, 421, 497, 500, 534, 547, 551, 603, 604, 617],
-    "Z": [112, 118, 126, 127, 181, 206, 207, 270, 277, 345, 353, 354, 389, 426, 432, 437, 471, 484, 502, 507, 533, 551, 585, 598, 603, 641]
+    "X": [37, 58, 76, 79, 141, 190, 225, 229, 242, 243, 246, 333, 349, 374, 389, 399, 401, 475, 499, 524, 529, 533, 559, 639],
+    "Z": [2, 37, 45, 62, 87, 104, 122, 169, 170, 172, 190, 191, 225, 229, 383, 389, 397, 414, 423, 441, 466, 480, 497, 512, 520, 524, 533, 550, 568, 589]
    },
    "witness_provenance": {
     "found_by": [
-     "@daanish-ashraf"
+     "@sjbevins"
     ],
-    "date": "2026-12-26",
-    "found_at_samples": 1,
-    "survived_samples": 28366986,
-    "tool": "2n symplectic ISD with twisted-shift rescoring and Metropolis Pauli walk",
-    "seeds": [91827364]
+    "date": "2026-12-28",
+    "found_at_samples": 312292,
+    "tool": "2n symplectic Pauli-weight ISD (v8o_k768 mode=5 sm=22)"
    }
   }
  },
