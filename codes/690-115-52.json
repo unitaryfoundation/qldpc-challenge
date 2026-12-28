@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[690,115,55]] weight-9 non-CSS reversed mirror-fold pair-partition CPM stabilizer code, P = 115",
+ "name": "[[690,115,52]] weight-9 non-CSS reversed mirror-fold pair-partition CPM stabilizer code, P = 115",
  "code_type": "stabilizer",
  "n": 690,
  "k": 115,
@@ -2310,21 +2310,21 @@
   ]
  },
  "distance": {
-  "d": 55,
+  "d": 52,
   "P": {
-   "value": 55,
+   "value": 52,
    "confidence": "upper_bound",
    "witness": {
-    "X": [41, 57, 62, 68, 75, 79, 133, 144, 198, 235, 244, 247, 249, 262, 266, 267, 269, 278, 340, 351, 357, 371, 457, 466, 543, 548, 551, 555, 584, 589, 617, 618, 622, 629],
-    "Z": [15, 26, 31, 57, 68, 75, 79, 81, 86, 120, 168, 172, 229, 240, 251, 266, 340, 354, 358, 384, 442, 474, 550, 556, 567, 586, 633]
+    "X": [26, 40, 63, 113, 182, 221, 223, 245, 246, 268, 274, 316, 349, 355, 370, 376, 462, 465, 466, 555, 559, 565, 566, 616, 623, 639, 667],
+    "Z": [15, 41, 46, 50, 69, 136, 145, 156, 174, 191, 193, 195, 212, 223, 246, 317, 334, 338, 348, 349, 353, 355, 378, 404, 465, 466, 477, 559, 584, 623, 624, 626, 684]
    },
    "witness_provenance": {
     "found_by": [
      "@ishaybee"
     ],
-    "date": "2026-12-27",
-    "tool": "pre-merge peer review witness",
-    "found_at_samples": 1
+    "date": "2026-12-28",
+    "found_at_samples": 7600782977,
+    "tool": "2n symplectic Pauli-weight ISD + local descent"
    }
   }
  },
