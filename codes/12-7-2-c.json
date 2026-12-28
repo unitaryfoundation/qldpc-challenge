@@ -1,0 +1,63 @@
+{
+ "schema_version": "0.4",
+ "name": "[[12,7,2]]",
+ "code_type": "stabilizer",
+ "n": 12,
+ "k": 7,
+ "checks": {
+  "S": [
+   {
+    "X": [0, 1, 3, 4, 7, 9],
+    "Z": [0, 1, 2, 7, 9]
+   },
+   {
+    "X": [0, 3, 4, 6, 7, 10],
+    "Z": [4, 6, 9, 10, 11]
+   },
+   {
+    "X": [0, 2, 5, 6, 8, 9],
+    "Z": [2, 4, 7, 8, 9]
+   },
+   {
+    "X": [2, 4, 7, 8, 10, 11],
+    "Z": [0, 2, 5, 6, 7]
+   },
+   {
+    "X": [1, 2, 5, 7, 10, 11],
+    "Z": [2, 3, 4, 9, 11]
+   }
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "P": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [6],
+    "Z": [6, 8]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-28",
+    "found_at_samples": 1,
+    "survived_samples": 20000,
+    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast survival",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE of the CSS board entry codes/24-14-3.json. The halving data came from machine.halving_data.mirror_pairings (supplier: mirror). The parent's ledger is transported by SymplecticLedger.halve and validated with cross_sort_witness.validate_emitted_witness; the child's own checks are tightened with machine.pauli_search pure-type and information-set searches; the child is screened by machine.lc_to_css.screen_lc_css and the distance is the lightest witness the ledger holds, an upper bound, not a proof. Parent: codes/24-14-3.json at board a133f757db24; halving data mirror_pairings.",
+  "origin": "submission",
+  "date": "2026-12-28",
+  "model": "DeepSeek V4.1 Flash",
+  "harness": "OpenCode"
+ },
+ "family": "other"
+}
