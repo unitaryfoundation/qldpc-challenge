@@ -1,0 +1,24 @@
+{
+ "name": "[[985,84,25]]",
+ "d": 25,
+ "d_exact": true,
+ "d_lower": 25,
+ "solver": "dist-m4ri 0.17.5 (static build, sha256 437a0a1a), method=2, cross-checked by QEDist 1.0.0 Rust CLI (dd6a78c8), with CSS-to-Pauli distance transfer",
+ "encoding": "Full parent CSS code in each sector (the entry's checks mapped back through its ancilla transvection T(u) = u + <u,v>v, v = X_495 Z_251 X_984) and an ancilla transvection bound on physical Pauli support",
+ "symmetry": false,
+ "logical_classes": 84,
+ "sides": {
+  "P": {
+   "value": 25,
+   "exact": true,
+   "proved_min": 25,
+   "status": "EXACT",
+   "note": "Both parent CSS sectors excluded every logical below weight 25: dist-m4ri 0.17.5 (static build, sha256 437a0a1a), method=2 connected-cluster search through weight 24, orbit-reduced under the parent's verified block-shift automorphism (P = 41, start columns = block starts; X 1283 s, Z 4500 s; X side no-symmetry run did not finish (rc 0 dmin 24) Z side no-symmetry run did not finish (rc 0 dmin 22)), and QEDist 1.0.0 Rust CLI (dd6a78c8) certify --exact --no-symmetry (exact distance 25, last excluded cutoff 24, coverage full, both sectors; X 49 s, Z 48 s). The ancilla transvection bound (every nontrivial logical of the entry has Pauli weight at least min(d_X, d_Z) of the parent; the same argument as in notes/955-108-20.md, also written out in the pull request that added this certificate) transfers the lower bound. The submitted weight-25 logical attains it."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "7b5d30ca70bcdd0d08b6f404c2f28a79cd14ff461efcbfff58d33699a1c28abd",
+  "note": "Parent rebuilt from the entry's 901 checks: images CSS, ancilla part I or Z, rank 901 containing Z_984, so the two dropped weight-8 rows are redundant; parent [[984,84]] has weight 6, commutes, block-shift automorphism on both sides; posted witness maps to a weight-25 parent X logical. Lemma: the same argument as in notes/955-108-20.md. Jobs 230cd06f (X), 90eadd71 (Z); board 9a89fa19."
+ }
+}
