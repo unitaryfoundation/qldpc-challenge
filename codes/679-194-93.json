@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[679,194,97]] weight-30 non-CSS unit-lifted reversed mirror-fold pair-partition CPM stabilizer code, P = 97",
+ "name": "[[679,194,93]] weight-30 non-CSS unit-lifted reversed mirror-fold pair-partition CPM stabilizer code, P = 97",
  "code_type": "stabilizer",
  "n": 679,
  "k": 194,
@@ -1949,22 +1949,21 @@
   ]
  },
  "distance": {
-  "d": 97,
+  "d": 93,
   "P": {
-   "value": 97,
+   "value": 93,
    "confidence": "upper_bound",
    "witness": {
-    "X": [3, 7, 11, 13, 15, 18, 22, 33, 36, 37, 40, 51, 58, 62, 66, 73, 77, 81, 91, 121, 185, 189, 199, 200, 201, 212, 218, 232, 244, 245, 265, 284, 411, 415, 419, 423, 424, 428, 438, 442, 444, 452, 457, 471, 503, 530, 534, 548, 552, 563, 567, 571, 581, 583, 602, 606, 612, 630, 631, 634, 638, 642, 663, 664, 671, 676],
-    "Z": [11, 18, 24, 31, 55, 62, 107, 138, 145, 151, 158, 160, 173, 182, 189, 293, 306, 337, 436, 449, 480, 490, 503, 505, 519, 534, 541, 554, 558, 571, 572, 587, 594, 600, 602, 607, 610, 631, 638, 655, 663, 668, 676]
+    "X": [18, 22, 25, 28, 33, 37, 51, 53, 57, 59, 63, 66, 86, 89, 93, 96, 154, 158, 187, 196, 206, 215, 227, 237, 238, 240, 246, 250, 259, 269, 282, 394, 398, 403, 407, 419, 423, 427, 436, 452, 489, 498, 514, 547, 549, 553, 562, 566, 583, 587, 616],
+    "Z": [7, 9, 22, 35, 37, 40, 44, 50, 51, 57, 66, 73, 81, 86, 88, 93, 99, 108, 109, 112, 130, 139, 140, 174, 192, 193, 214, 218, 282, 328, 341, 372, 434, 447, 478, 500, 510, 527, 540, 553, 563, 566, 571, 576, 583, 592, 602, 615, 636, 645, 646, 649, 658]
    },
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@sjbevins"
     ],
     "date": "2026-12-28",
-    "found_at_samples": 38189935,
-    "tool": "lifted base-code ISD words + 2n symplectic Pauli-weight descent",
-    "survived_samples": 2000000
+    "found_at_samples": 246730,
+    "tool": "base-coordinate lifted 2n symplectic Pauli-weight ISD"
    }
   }
  },
@@ -1975,7 +1974,8 @@
   "construction": "Weight-30 non-CSS stabilizer code at P = 97: a 5 by 7 weight-10 reversed mirror-fold pair-partition CPM template (mask rows YY.YYXZ, XZYYYZX, .YYYXYZ, YZXYXZY, ZYYZZXY; X: X part only, Z: Z part only, Y: both, .: empty) whose block columns are lifted by weight-3 units of F2[x]/(x^97 - 1). With f = 1 + x^29 + x^93 and g = 1 + x^31 + x^44, block columns 0, 1, 3, 4, 5, 6 take F = f, G = g and block column 2 take F = g, G = f. Generator (j, s), j = 0..4, s = 0..96, acts as X on qubit 97*c + ((a[j][c] + s + e) mod 97) for each exponent e of F (block column c) and as Z on qubit 97*c + ((b[j][c] - s - e) mod 97) for each exponent e of G, for each block column c = 0..6 where the entry is set; a qubit that gets both carries Y. The overlap terms of every pair of template rows cancel in pairs, and F G = f g is the same polynomial in every block column, so all generators commute. The 485 generators have full rank, so k = 194. The distance is an upper bound: the lightest Pauli logical found by Pauli-weight descent from lifted light words of the template code before the lift (randomized 2n symplectic ISD). a = [[52, 78, -, 0, 25, 31, -], [7, -, 58, 46, 27, -, 1], [-, 52, 63, 88, 0, 12, -], [39, -, 67, 32, 78, -, 48], [-, 60, 86, -, -, 32, 24]], b = [[51, 26, -, 18, 71, -, 70], [-, 10, 21, 83, 54, 17, -], [-, 32, 15, 51, -, 58, 93], [38, 71, -, 22, -, 43, 32], [39, 27, 75, 63, 12, -, 48]].",
   "origin": "submission",
   "date": "2026-12-28",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revised from 97 to 93 (kd^2/n: 2,688.29 -> 2,471.14) by @sjbevins using dual-representation base-coordinate lifted 2n symplectic Pauli-weight ISD (lifted_v8o mode=8, cad=400: sm=6 s=666006 [90s, 5.73B cands, 246,730 shots] hit wt=93 [X=51, Z=53, Y=11, symp=104]; earlier runs also independently hit wt=95 three times at sm=14 s=111111, sm=10 s=333333, and sm=10 s=777777, plus wt=96 at sm=8 s=444444). Stored witness is GF(2)-verified (comm_fails = 0, strictly outside rank-485 stabilizer rowspace). Analysis model: Gemini 4 Helium (Antigravity)."
  },
  "family": "pair-partition-cpm"
 }
