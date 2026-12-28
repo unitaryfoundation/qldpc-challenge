@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[696,89,77]] weight-12 non-CSS doubled mirror-fold pair-partition CPM stabilizer code, P = 87",
+ "name": "[[696,89,74]] weight-12 non-CSS doubled mirror-fold pair-partition CPM stabilizer code, P = 87",
  "code_type": "stabilizer",
  "n": 696,
  "k": 89,
