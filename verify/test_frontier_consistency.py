@@ -103,6 +103,10 @@ def test_mirror_matches_the_verifier_on_a_board_sample():
     assert not bad, "_locality_rank diverges from the verifier:\n  " + "\n  ".join(bad)
 
 
+def _refuse_to_verify(*args, **kwargs):
+    raise AssertionError("the gate verified the document again")
+
+
 def test_the_audit_hands_the_gate_the_report_it_would_compute(monkeypatch):
     """The weekly audit reuses its own pass; the gate's verdict must be the one it reaches alone."""
     import board_frontier_audit as audit
@@ -128,7 +132,10 @@ def test_the_audit_hands_the_gate_the_report_it_would_compute(monkeypatch):
         monkeypatch.setitem(audit._PASS, "reports", {"own": {"doc": doc, "report": report}})
         monkeypatch.setitem(audit._PASS, "board", board)
         before = copy.deepcopy(report)
-        assert audit._gate_advances("own") is want
+        with monkeypatch.context() as m:
+            # verifying again would be right but slow, and would show only as a timeout
+            m.setattr(qldpc_verify, "verify", _refuse_to_verify)
+            assert audit._gate_advances("own") is want
         assert report == before
         monkeypatch.setattr(V, "_board_entries", lambda board=board: board[1:])
         alone = V.validate_candidate(doc, refute=False, seed=0)
