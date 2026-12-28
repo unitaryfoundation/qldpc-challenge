@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[679,194,93]] weight-30 non-CSS unit-lifted reversed mirror-fold pair-partition CPM stabilizer code, P = 97",
+ "name": "[[679,194,89]] weight-30 non-CSS unit-lifted reversed mirror-fold pair-partition CPM stabilizer code, P = 97",
  "code_type": "stabilizer",
  "n": 679,
  "k": 194,
@@ -1949,21 +1949,21 @@
   ]
  },
  "distance": {
-  "d": 93,
+  "d": 89,
   "P": {
-   "value": 93,
+   "value": 89,
    "confidence": "upper_bound",
    "witness": {
-    "X": [18, 22, 25, 28, 33, 37, 51, 53, 57, 59, 63, 66, 86, 89, 93, 96, 154, 158, 187, 196, 206, 215, 227, 237, 238, 240, 246, 250, 259, 269, 282, 394, 398, 403, 407, 419, 423, 427, 436, 452, 489, 498, 514, 547, 549, 553, 562, 566, 583, 587, 616],
-    "Z": [7, 9, 22, 35, 37, 40, 44, 50, 51, 57, 66, 73, 81, 86, 88, 93, 99, 108, 109, 112, 130, 139, 140, 174, 192, 193, 214, 218, 282, 328, 341, 372, 434, 447, 478, 500, 510, 527, 540, 553, 563, 566, 571, 576, 583, 592, 602, 615, 636, 645, 646, 649, 658]
+    "X": [0, 58, 62, 64, 68, 91, 109, 173, 177, 201, 205, 219, 225, 228, 236, 245, 249, 256, 259, 269, 272, 285, 296, 330, 334, 360, 363, 364, 395, 399, 428, 490, 494, 503, 511, 523, 542, 546, 567, 571, 579],
+    "Z": [4, 15, 21, 30, 35, 68, 74, 81, 83, 87, 88, 96, 103, 121, 129, 147, 160, 174, 187, 293, 313, 316, 319, 326, 329, 332, 333, 357, 359, 360, 363, 377, 487, 494, 501, 514, 518, 527, 547, 554, 558, 560, 567, 571, 582, 595, 609, 623, 636, 639, 662, 667, 670, 675]
    },
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
     "date": "2026-12-28",
-    "found_at_samples": 246730,
-    "tool": "base-coordinate lifted 2n symplectic Pauli-weight ISD"
+    "tool": "lifted_v8o mode=8 sm=12 cad=400 sw=8 seed=333331",
+    "found_at_samples": 14364631191
    }
   }
  },
@@ -1975,7 +1975,7 @@
   "origin": "submission",
   "date": "2026-12-28",
   "model": "Claude Opus 5.5",
-  "notes": "Distance revised from 97 to 93 (kd^2/n: 2,688.29 -> 2,471.14) by @sjbevins using dual-representation base-coordinate lifted 2n symplectic Pauli-weight ISD (lifted_v8o mode=8, cad=400: sm=6 s=666006 [90s, 5.73B cands, 246,730 shots] hit wt=93 [X=51, Z=53, Y=11, symp=104]; earlier runs also independently hit wt=95 three times at sm=14 s=111111, sm=10 s=333333, and sm=10 s=777777, plus wt=96 at sm=8 s=444444). Stored witness is GF(2)-verified (comm_fails = 0, strictly outside rank-485 stabilizer rowspace). Analysis model: Gemini 4 Helium (Antigravity)."
+  "notes": "Distance revised from 97 to 93 (kd^2/n: 2,688.29 -> 2,471.14) by @sjbevins using dual-representation base-coordinate lifted 2n symplectic Pauli-weight ISD (lifted_v8o mode=8, cad=400: sm=6 s=666006 [90s, 5.73B cands, 246,730 shots] hit wt=93 [X=51, Z=53, Y=11, symp=104]; earlier runs also independently hit wt=95 three times at sm=14 s=111111, sm=10 s=333333, and sm=10 s=777777, plus wt=96 at sm=8 s=444444). Stored witness is GF(2)-verified (comm_fails = 0, strictly outside rank-485 stabilizer rowspace). Analysis model: Gemini 4 Helium (Antigravity). Distance further revised from 93 to 89 (kd^2/n: 2,471.14 -> 2,263.17) by @sjbevins using dual-representation base-coordinate lifted 2n symplectic Pauli-weight ISD (lifted_v8o mode=8, cad=400, sw=8, sm=12, seed=333331, 180s, 3 threads, 14.36B cands: wt=89, |X|=41, |Z|=54, |Y|=6, symp=95; sm=10 seed=222227 also hit wt=92, |Y|=5, symp=97 in 21.90B cands). Stored witness is GF(2)-verified (comm_fails = 0, strictly outside rank-485 stabilizer rowspace). Analysis model: Gemini 4 Helium (Antigravity)."
  },
  "family": "pair-partition-cpm"
 }
