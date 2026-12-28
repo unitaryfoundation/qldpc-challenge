@@ -81,7 +81,7 @@
   "authors": [
    "@MathysRennela"
   ],
-  "construction": "contributed via qldpc submit",
+  "construction": "code-calculus v0.4.0 X-SYMPLECTIC-DOUBLE (github.com/unitaryfoundation/code-calculus @ c7be87fb03516dc11a74bfb16fe749ff2d6b607e, spec/OPERATIONAL_SEMANTICS.md, *Cross-sort rules*; contract-proved section 4.101.2) of the stabilizer board entry codes/28-11-6.json. The parent's Pauli witness is transported by SymplecticLedger.double; the child's own checks are then read with verify/heuristic_distance.py::ris_min_logical, and the distance is the lighter per-side upper bound, not a proof. Parent: codes/28-11-6.json at board 9a89fa19101f.",
   "origin": "submission",
   "date": "2026-12-28",
   "model": "DeepSeek V4.1 Flash",
