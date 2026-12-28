@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[696,174,66]] weight-15 non-CSS column-lifted mirror-fold pair-partition CPM stabilizer code, P = 87",
+ "name": "[[696,174,65]] weight-15 non-CSS column-lifted mirror-fold pair-partition CPM stabilizer code, P = 87",
  "code_type": "stabilizer",
  "n": 696,
  "k": 174,
@@ -2097,22 +2097,21 @@
   ]
  },
  "distance": {
-  "d": 66,
+  "d": 65,
   "P": {
-   "value": 66,
+   "value": 65,
    "confidence": "upper_bound",
    "witness": {
-    "X": [183, 200, 202, 218, 238, 239, 253, 299, 300, 313, 316, 317, 318, 330, 331, 336, 337, 351, 354, 402, 403, 405, 419, 461, 476, 493, 494, 496, 511, 522, 556, 557, 588, 589, 607, 632, 648, 684],
-    "Z": [20, 30, 84, 87, 212, 213, 265, 300, 338, 371, 372, 444, 445, 446, 447, 461, 462, 496, 497, 498, 499, 572, 573, 574, 588, 589, 590, 591, 592, 630, 632, 682, 684, 686, 687]
+    "X": [18, 19, 25, 26, 56, 57, 104, 105, 121, 122, 139, 141, 146, 147, 199, 202, 218, 241, 299, 300, 338, 339, 350, 405, 420, 421, 459, 461, 478, 498, 500, 512, 555, 556, 626, 634, 645, 651, 683, 694],
+    "Z": [12, 18, 43, 48, 100, 108, 147, 233, 234, 284, 285, 330, 336, 339, 459, 460, 480, 481, 496, 499, 533, 568, 588, 631, 632, 633, 634, 683, 684, 691, 692]
    },
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@sjbevins"
     ],
-    "date": "2026-12-27",
-    "found_at_samples": 182130,
-    "tool": "unseeded 2n symplectic Pauli-weight ISD with symmetry-orbit images",
-    "survived_samples": 2000000
+    "date": "2026-12-28",
+    "found_at_samples": 6396617,
+    "tool": "Type-selective Q-lift ISD + Tabu/SA T_s orbit descent"
    }
   }
  },
@@ -2123,7 +2122,8 @@
   "construction": "Weight-15 column-wise lift of a reversed mirror-fold pair-partition CPM stabilizer code at P = 87 given by codes/696-174-45.json (the same a and b), with Q = 1 + x over F2[x]/(x^87 - 1): generator (j, s), j = 0..5, s = 0..86, has X on qubit 87*c + ((a[j][c] + s) mod 87) and, where t[c] is set, also on 87*c + ((a[j][c] + t[c] + s) mod 87), and Z on qubit 87*c + ((b[j][c] - s) mod 87) and, where u[c] is set, also on 87*c + ((b[j][c] - u[c] - s) mod 87), for each block column c = 0..7 where the entry is set; a qubit that gets both carries Y. t = [1, 1, -, 1, -, -, 1, -], u = [-, -, 1, -, 1, 1, -, 1]: columns 0, 1, 3 and 6 multiply the X part by Q and columns 2, 4, 5 and 7 multiply the Z part by Q. In every column the X factor times the reflected Z factor is Q, so every commutation polynomial is multiplied by Q and the generators still commute; all 522 generators are independent, so k = 174. The distance is an upper bound: the witness is the lightest Pauli logical found by randomized 2n symplectic Pauli-weight information-set decoding with symmetry-orbit images, run unseeded on the full code. P = 87 = 3 x 29: the mod-3 quotient code [[24,6]] has distance 3, and its weight-3 logicals lift to logicals of weight 87; the mod-29 quotient code [[232,58]] (the same rule with every exponent, t and u read mod 29, on 8 blocks of 29 qubits; quotient qubit 29*c + r becomes the qubits 87*c + r, 87*c + r + 29 and 87*c + r + 58) has a logical of weight 24, which lifts to a logical of weight 72. a = [[48, 51, 57, 67, -, -, -, 15], [13, 70, 16, 34, 71, -, -, -], [77, -, 9, -, 54, 8, -, 55], [65, -, 78, -, 69, 64, 51, -], [-, 62, -, 84, 50, 74, 26, 85], [-, 31, -, 21, -, 72, 43, 4]], b = [[20, 62, -, -, 30, -, 6, 85], [7, 58, 49, -, 78, -, 22, -], [-, -, 33, 58, 24, 82, -, 6], [-, 12, 25, 35, 72, 24, -, -], [-, 11, -, -, -, 15, 73, 62], [79, -, -, 61, -, 45, 3, 65]].",
   "origin": "submission",
   "date": "2026-12-27",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revision 2026-12-28 (witness by @sjbevins): P side 66 -> 65 (|X|=40, |Z|=31, |Y|=6, kd^2/n 1089.00 -> 1056.25), found by Type-selective Q-lift ISD + Tabu/SA T_s orbit descent (found_at_samples=6396617)."
  },
  "family": "pair-partition-cpm"
 }
