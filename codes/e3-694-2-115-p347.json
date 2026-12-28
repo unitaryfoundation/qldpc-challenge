@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[694,2,115]]",
+ "name": "[[694,2,113]]",
  "code_type": "stabilizer",
  "family": "generalized-bicycle",
  "n": 694,
@@ -2786,20 +2786,22 @@
   ]
  },
  "distance": {
-  "d": 115,
+  "d": 113,
   "P": {
-   "value": 115,
+   "value": 113,
    "confidence": "upper_bound",
    "witness": {
     "X": [],
-    "Z": [8, 13, 16, 28, 45, 46, 60, 62, 63, 71, 75, 80, 82, 86, 92, 98, 108, 122, 125, 126, 131, 135, 148, 151, 163, 164, 168, 178, 180, 181, 182, 207, 209, 210, 212, 222, 225, 236, 240, 245, 253, 259, 262, 265, 268, 270, 291, 296, 299, 301, 302, 310, 312, 317, 326, 335, 341, 365, 372, 375, 379, 380, 381, 383, 386, 388, 389, 391, 401, 403, 410, 415, 421, 424, 434, 437, 440, 444, 450, 462, 476, 478, 481, 491, 495, 503, 522, 523, 536, 537, 540, 542, 552, 554, 555, 556, 559, 563, 568, 574, 577, 581, 585, 614, 625, 626, 635, 637, 644, 649, 653, 655, 662, 675, 692]
+    "Z": [1, 4, 25, 33, 43, 46, 56, 61, 70, 81, 82, 87, 90, 99, 117, 152, 176, 198, 201, 229, 234, 235, 236, 239, 240, 241, 243, 247, 250, 254, 257, 259, 260, 262, 263, 270, 271, 274, 277, 282, 290, 292, 299, 304, 305, 310, 311, 314, 317, 318, 319, 320, 325, 328, 331, 333, 334, 336, 339, 341, 349, 351, 352, 355, 358, 362, 365, 366, 368, 370, 371, 374, 377, 379, 380, 382, 395, 399, 401, 403, 405, 411, 413, 416, 420, 425, 427, 435, 436, 437, 438, 439, 447, 448, 453, 454, 455, 483, 498, 502, 508, 538, 539, 552, 560, 563, 583, 608, 638, 649, 655, 657, 687]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@FarLab"
     ],
     "date": "2026-12-25",
-    "found_at_samples": 196950
+    "found_at_samples": 1389855,
+    "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
+    "seeds": [1539783662]
    }
   }
  },
@@ -2813,6 +2815,6 @@
   "model": "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_S",
   "harness": "llama.cpp",
   "construction": "Cyclic generalized-bicycle code on Z_347 with a=[0, 1, 3, 32, 70, 73, 83, 155, 157, 245, 264, 276], b=[0, 3, 34, 87, 124, 140, 144, 160, 197, 250, 281, 284]; then apply 21 disjoint two-qubit Clifford gates under X1=ZY, Z1=ZX, X2=YZ, Z2=XZ on zero-based pairs [(0,361), (17,364), (34,392), (51,409), (68,428), (85,446), (102,449), (119,477), (136,494), (153,513), (170,531), (187,534), (204,562), (221,579), (238,598), (255,616), (272,619), (289,647), (306,664), (323,683), (340,354)] (694/694 rows bit-for-bit verified).",
-  "notes": "Distance upper bound tightened from 118 to 115 with sisyphus-qec 0.2.1 (2x30s confirmation screen, 196,950 total steps)."
+  "notes": "Distance upper bound tightened from 118 to 115 with sisyphus-qec 0.2.1 (2x30s confirmation screen, 196,950 total steps). Distance revision 2026-12-25 (witness by @FarLab): P side 115 -> 113 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 1,389,855 search steps, seed 1539783662)."
  }
 }
