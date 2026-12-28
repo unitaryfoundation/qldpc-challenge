@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[696,117,55]] weight-9 non-CSS D_4 four-sheet-cover mirror-fold pair-partition CPM stabilizer code, P = 29",
+ "name": "[[696,117,51]] weight-9 non-CSS D_4 four-sheet-cover mirror-fold pair-partition CPM stabilizer code, P = 29",
  "code_type": "stabilizer",
  "n": 696,
  "k": 117,
@@ -2329,21 +2329,21 @@
   ]
  },
  "distance": {
-  "d": 55,
+  "d": 51,
   "P": {
-   "value": 55,
+   "value": 51,
    "confidence": "upper_bound",
    "witness": {
-    "X": [14, 26, 66, 68, 78, 82, 115, 137, 152, 160, 168, 180, 193, 196, 201, 277, 289, 290, 312, 319, 334, 434, 438, 443, 453, 491, 539, 556, 562, 603, 614, 686, 694],
-    "Z": [65, 75, 82, 91, 121, 135, 180, 201, 217, 223, 282, 296, 301, 304, 319, 416, 475, 498, 548, 551, 577, 582, 608, 625, 649, 658]
+    "X": [2, 31, 43, 47, 77, 86, 90, 96, 97, 100, 108, 126, 133, 139, 149, 206, 213, 219, 248, 300, 323, 336, 351, 396, 420, 523, 663],
+    "Z": [47, 77, 126, 148, 170, 190, 214, 226, 252, 288, 319, 321, 365, 380, 426, 488, 506, 514, 520, 528, 550, 553, 558, 569, 598, 607, 629]
    },
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
     "date": "2026-12-27",
-    "found_at_samples": 1,
-    "tool": "lighter logical posted in pre-merge review"
+    "found_at_samples": 1373812,
+    "tool": "2n symplectic Pauli-weight ISD + P=29 T_s orbit descent"
    }
   }
  },
