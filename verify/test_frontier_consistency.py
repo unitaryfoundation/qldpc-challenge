@@ -101,3 +101,36 @@ def test_mirror_matches_the_verifier_on_a_board_sample():
         if got != want:
             bad.append(f"{slug}: _locality_rank={got}, verifier={want}")
     assert not bad, "_locality_rank diverges from the verifier:\n  " + "\n  ".join(bad)
+
+
+def test_the_audit_hands_the_gate_the_report_it_would_compute(monkeypatch):
+    """The weekly audit reuses its own pass; the gate's verdict must be the one it reaches alone."""
+    import board_frontier_audit as audit
+    import validate_candidate as V
+
+    doc = _fixture()
+    report = qldpc_verify.verify(doc)
+    comp = report["computed"]
+    peer = {
+        "name": "peer.json",
+        "n": doc["n"],
+        "k": doc["k"] + 1,
+        "d": doc["distance"]["d"],
+        "code_type": doc.get("code_type", "CSS"),
+        "fingerprint": "other",
+        "sig": "other",
+        "weight_class": comp["weight_class"],
+        "w": comp["max_check_weight"],
+        "locality_class": comp["locality_class"],
+    }
+    itself = dict(peer, name="own.json", k=doc["k"], fingerprint=report["fingerprint"])
+    for board, want in (([itself], True), ([itself, peer], False)):
+        monkeypatch.setitem(audit._PASS, "reports", {"own": {"doc": doc, "report": report}})
+        monkeypatch.setitem(audit._PASS, "board", board)
+        before = copy.deepcopy(report)
+        assert audit._gate_advances("own") is want
+        assert report == before
+        monkeypatch.setattr(V, "_board_entries", lambda board=board: board[1:])
+        alone = V.validate_candidate(doc, refute=False, seed=0)
+        assert alone["gates"]["novelty"]["board_advancing"] is want
+        monkeypatch.undo()

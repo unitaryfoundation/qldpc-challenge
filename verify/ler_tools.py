@@ -293,16 +293,38 @@ def _worker(conn, parents, dem_text, decoder, circuit_text, pieces):
         conn.send((None, repr(e)))
 
 
+FIRST_CHUNK = 25  # shots
+
+
+def _chunk_bounds(shots, workers):
+    """Split ``shots`` into consecutive (start, end) chunks, small ones first.
+
+    A truncated run counts whole chunks only, so a chunk must be small beside
+    what is decoded before it: some circuits take a second a shot, and equal
+    sixteenths of 10,000 shots kept them from finishing one chunk in the 120 s
+    of the gate. Each chunk is 1/(8 * workers) of the shots before it, at least
+    FIRST_CHUNK and at most 1/(4 * workers) of the whole sample, which keeps the
+    number of chunks in the hundreds for the largest sample. The split depends
+    on the arguments alone, never on the clock.
+    """
+    bounds, start, most = [], 0, max(1, -(-shots // (4 * workers)))
+    while start < shots:
+        end = min(shots, start + min(most, max(FIRST_CHUNK, start // (8 * workers))))
+        bounds.append((start, end))
+        start = end
+    return bounds
+
+
 def _count_parallel(ctx, workers, dem_text, decoder, circuit_text, pieces, max_seconds, deadline):
     """Decode ``pieces`` on ``workers`` processes; return (failures, shots) of the chunks counted.
 
     Chunks count in order and never past a missing one. Under a deadline the
     count stops after the first chunk that is waited for past it, and that wait
-    is given up at twice ``max_seconds``. When every chunk takes longer than the
-    whole budget, only one would count, too few shots to admit a claim
-    (ler_verify.replica_verdict), so waiting longer would not change the
-    verdict. Counting whichever chunks came back first instead would favour the
-    quick ones, and a shot that fails is often slow to decode.
+    is given up at twice ``max_seconds``. The first chunks are small
+    (_chunk_bounds), so only a stuck worker, or a decoder that needs seconds
+    for one shot, gets that far. Counting whichever chunks came back first
+    instead would favour the quick ones, and a shot that fails is often slow to
+    decode.
 
     Not a multiprocessing.Pool: a Pool never gives up on the chunk of a worker
     that was killed, and its terminate() can itself wait forever on one that
@@ -414,17 +436,13 @@ def measure_failures(dem, shots, seed, max_seconds=None, workers=None, decoder=D
 
     if workers is None:
         workers = max(1, (os.cpu_count() or 1))
-    # Chunks are sized so every worker gets several, which keeps a slow chunk
-    # from deciding the wall time, and so a truncated run stops on a chunk
-    # boundary rather than mid-flight.
-    target_chunks = max(1, workers * 4)
-    chunk = max(1, -(-shots // target_chunks))
-    if workers == 1 or shots <= chunk:
+    bounds = _chunk_bounds(shots, workers)
+    if workers == 1 or len(bounds) <= 1:
         return serial()
 
     import multiprocessing as mp
 
-    pieces = [(dets[i : i + chunk], obs[i : i + chunk]) for i in range(0, shots, chunk)]
+    pieces = [(dets[i:j], obs[i:j]) for i, j in bounds]
     # Threads are useless here: the decoder holds the GIL through decode
     # (measured at 1.03x on four threads), so parallelism has to be processes.
     # Prefer fork, which needs no __main__ guard in the caller; a library that
