@@ -503,5 +503,29 @@
    "date": "2026-12-19",
    "method": "fold_layout.anneal on a 11 x 11 integer grid, 2 per site, seed 11, 100000 iterations (research/local2d/layout_sweep.py)"
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 16,
+    "confidence": "upper_bound",
+    "witness": [148591, 148655, 148757, 149376, 149402, 151143, 151161, 152828, 152829, 152851, 152853, 152902, 152965, 152985, 153028, 153032]
+   },
+   "Z": {
+    "value": 16,
+    "confidence": "upper_bound",
+    "witness": [152463, 152464, 152715, 152717, 152725, 152728, 152774, 152827, 152835, 152865, 152866, 152882, 152886, 152901, 152934, 152956]
+   }
+  },
+  "rounds": 18,
+  "stim_version": "1.16.0",
+  "notes": "Local-ASC depth-7 cycle-aligned schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T). Per round: RX on X-check ancillas shares the first CX layer, M on Z-check ancillas shares the last, then one layer of MX on X-check ancillas and R on Z-check ancillas; 8 layers per round, 432 qubits. The claimed d_circ are witnessed upper bounds found by dist_m4ri; tropidist excludes lighter fault sets up to weight 14 (X) and 14 (Z).",
+  "contributed_by": {
+   "by": [
+    "@0hsuanyin"
+   ],
+   "date": "2026-12-27",
+   "method": "Local-ASC depth-7 cycle-aligned schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T)"
+  }
  }
 }
