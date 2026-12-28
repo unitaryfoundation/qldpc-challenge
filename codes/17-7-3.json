@@ -1,0 +1,89 @@
+{
+ "schema_version": "0.2",
+ "name": "[[17,7,3]]",
+ "code_type": "CSS",
+ "n": 17,
+ "k": 7,
+ "checks": {
+  "X": [
+   [0, 2, 4, 5, 7, 8, 9],
+   [1, 2, 5, 8, 11, 13, 15],
+   [3, 4, 5, 9, 12, 13, 16],
+   [6, 7, 8, 9, 14, 15, 16],
+   [10, 11, 12, 13, 14, 15, 16]
+  ],
+  "Z": [
+   [2, 3, 4, 8, 9, 10, 12],
+   [0, 3, 4, 5, 8, 13, 15],
+   [1, 8, 9, 11, 12, 14, 15],
+   [2, 3, 5, 7, 9, 14, 16],
+   [5, 6, 7, 11, 13, 14, 15]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [1, 6, 11],
+   "witness_provenance": {
+    "found_by": [
+     "@fykuang02"
+    ],
+    "date": "2026-12-28",
+    "found_at_samples": 1000000,
+    "survived_samples": 1000000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [170703]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [1, 4, 5],
+   "witness_provenance": {
+    "found_by": [
+     "@fykuang02"
+    ],
+    "date": "2026-12-28",
+    "found_at_samples": 1000000,
+    "survived_samples": 1000000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [170704]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@fykuang02"
+  ],
+  "construction": "Read the following decimal columns in order with bit 0 in row zero. X = [1, 2, 3, 4, 5, 7, 8, 9, 11, 13, 16, 18, 20, 22, 24, 26, 28]. Z = [2, 4, 9, 11, 3, 26, 16, 24, 7, 13, 1, 20, 5, 18, 28, 22, 8]. Both have five weight-seven rows. All 25 cross intersections are even. The two zero-sum triple families are disjoint. A single layer of a near-triangular lattice connects each check by nearest-neighbor steps.",
+  "origin": "submission",
+  "date": "2026-12-28",
+  "model": "GPT-6",
+  "harness": "Codex"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.757597550233, 1.850958151845],
+   [-0.757597550233, -1.850958151845],
+   [1.60297678084, -0.656098724347],
+   [1.369686553094, 1.06016925171],
+   [1.981775555956, 0.269380351576],
+   [0.0, 0.0],
+   [-1.224178005723, 1.581577800269],
+   [-0.233290227745, 1.716267976057],
+   [0.990887777978, 0.134690175788],
+   [0.378798775116, 0.925479075922],
+   [1.224178005723, -1.581577800269],
+   [-1.369686553094, -1.06016925171],
+   [0.233290227745, -1.716267976057],
+   [-0.378798775116, -0.925479075922],
+   [-0.612089002862, 0.790788900134],
+   [-0.990887777978, -0.134690175788],
+   [0.612089002862, -0.790788900134]
+  ],
+  "layers": 1
+ }
+}
