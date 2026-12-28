@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[682,62,55]] cyclic generalized-bicycle CSS code over Z_341, w=12",
+ "name": "[[682,62,49]] cyclic generalized-bicycle CSS code over Z_341, w=12",
  "code_type": "CSS",
  "n": 682,
  "k": 62,
@@ -693,19 +693,18 @@
   ]
  },
  "distance": {
-  "d": 55,
+  "d": 49,
   "X": {
-   "value": 58,
+   "value": 49,
    "confidence": "upper_bound",
-   "witness": [20, 24, 50, 63, 69, 79, 108, 111, 133, 134, 143, 146, 159, 172, 175, 191, 192, 217, 233, 249, 252, 259, 262, 271, 272, 278, 281, 287, 288, 300, 304, 307, 361, 371, 384, 403, 416, 419, 429, 451, 467, 509, 512, 515, 519, 528, 531, 532, 538, 544, 551, 564, 570, 577, 602, 605, 609, 680],
+   "witness": [12, 29, 45, 57, 67, 77, 83, 90, 106, 118, 131, 132, 144, 161, 164, 206, 209, 211, 254, 263, 270, 299, 312, 337, 356, 359, 362, 372, 385, 391, 420, 452, 455, 472, 488, 501, 504, 507, 533, 549, 581, 594, 597, 620, 639, 649, 652, 665, 681],
    "witness_provenance": {
     "found_by": [
-     "@FarLab"
+     "@ishaybee"
     ],
-    "date": "2026-12-26",
-    "found_at_samples": 2784095,
-    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
-    "seeds": [2041314136]
+    "date": "2026-12-28",
+    "found_at_samples": 1177915,
+    "tool": "information-set decoding: one-side runs on the X checks, then local descent"
    }
   },
   "Z": {
