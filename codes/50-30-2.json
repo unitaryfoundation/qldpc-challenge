@@ -1,0 +1,123 @@
+{
+ "schema_version": "0.4",
+ "name": "[[50,30,2]]",
+ "code_type": "stabilizer",
+ "n": 50,
+ "k": 30,
+ "checks": {
+  "S": [
+   {
+    "X": [9, 33, 40, 48],
+    "Z": [4, 13, 22, 37, 42]
+   },
+   {
+    "X": [0, 34, 41, 49],
+    "Z": [3, 12, 21, 36, 41]
+   },
+   {
+    "X": [1, 35, 40, 42],
+    "Z": [2, 11, 20, 35, 40]
+   },
+   {
+    "X": [2, 36, 41, 43],
+    "Z": [1, 10, 29, 34, 49]
+   },
+   {
+    "X": [3, 37, 42, 44],
+    "Z": [0, 19, 28, 33, 48]
+   },
+   {
+    "X": [4, 38, 43, 45],
+    "Z": [9, 18, 27, 32, 47]
+   },
+   {
+    "X": [5, 39, 44, 46],
+    "Z": [8, 17, 26, 31, 46]
+   },
+   {
+    "X": [6, 30, 45, 47],
+    "Z": [7, 16, 25, 30, 45]
+   },
+   {
+    "X": [7, 31, 46, 48],
+    "Z": [6, 15, 24, 39, 44]
+   },
+   {
+    "X": [8, 32, 47, 49],
+    "Z": [5, 14, 23, 38, 43]
+   },
+   {
+    "X": [3, 10, 18, 29],
+    "Z": [2, 17, 22, 34, 43]
+   },
+   {
+    "X": [4, 11, 19, 20],
+    "Z": [1, 16, 21, 33, 42]
+   },
+   {
+    "X": [5, 10, 12, 21],
+    "Z": [0, 15, 20, 32, 41]
+   },
+   {
+    "X": [6, 11, 13, 22],
+    "Z": [9, 14, 29, 31, 40]
+   },
+   {
+    "X": [7, 12, 14, 23],
+    "Z": [8, 13, 28, 30, 49]
+   },
+   {
+    "X": [8, 13, 15, 24],
+    "Z": [7, 12, 27, 39, 48]
+   },
+   {
+    "X": [9, 14, 16, 25],
+    "Z": [6, 11, 26, 38, 47]
+   },
+   {
+    "X": [0, 15, 17, 26],
+    "Z": [5, 10, 25, 37, 46]
+   },
+   {
+    "X": [1, 16, 18, 27],
+    "Z": [4, 19, 24, 36, 45]
+   },
+   {
+    "X": [2, 17, 19, 28],
+    "Z": [3, 18, 23, 35, 44]
+   }
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "P": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [30],
+    "Z": [23, 30]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-28",
+    "found_at_samples": 1,
+    "survived_samples": 20000,
+    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast survival",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE of the CSS board entry codes/100-60-3.json. The halving data came from machine.halving_data.mirror_pairings (supplier: mirror). The parent's ledger is transported by SymplecticLedger.halve and validated with cross_sort_witness.validate_emitted_witness; the child's own checks are tightened with machine.pauli_search pure-type and information-set searches; the child is screened by machine.lc_to_css.screen_lc_css and the distance is the lightest witness the ledger holds, an upper bound, not a proof. Parent: codes/100-60-3.json at board a133f757db24; halving data mirror_pairings.",
+  "origin": "submission",
+  "date": "2026-12-28",
+  "model": "DeepSeek V4.1 Flash",
+  "harness": "OpenCode"
+ },
+ "family": "other"
+}
