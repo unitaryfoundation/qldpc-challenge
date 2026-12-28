@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[679,194,89]] weight-30 non-CSS unit-lifted reversed mirror-fold pair-partition CPM stabilizer code, P = 97",
+ "name": "[[679,194,74]] weight-30 non-CSS unit-lifted reversed mirror-fold pair-partition CPM stabilizer code, P = 97",
  "code_type": "stabilizer",
  "n": 679,
  "k": 194,
@@ -1949,21 +1949,21 @@
   ]
  },
  "distance": {
-  "d": 89,
+  "d": 74,
   "P": {
-   "value": 89,
+   "value": 74,
    "confidence": "upper_bound",
    "witness": {
-    "X": [0, 58, 62, 64, 68, 91, 109, 173, 177, 201, 205, 219, 225, 228, 236, 245, 249, 256, 259, 269, 272, 285, 296, 330, 334, 360, 363, 364, 395, 399, 428, 490, 494, 503, 511, 523, 542, 546, 567, 571, 579],
-    "Z": [4, 15, 21, 30, 35, 68, 74, 81, 83, 87, 88, 96, 103, 121, 129, 147, 160, 174, 187, 293, 313, 316, 319, 326, 329, 332, 333, 357, 359, 360, 363, 377, 487, 494, 501, 514, 518, 527, 547, 554, 558, 560, 567, 571, 582, 595, 609, 623, 636, 639, 662, 667, 670, 675]
+    "X": [199, 209, 218, 219, 221, 224, 230, 234, 236, 238, 243, 250, 253, 254, 266, 289],
+    "Z": [5, 24, 49, 56, 69, 76, 83, 85, 92, 95, 105, 110, 111, 115, 120, 122, 128, 130, 137, 140, 166, 172, 318, 322, 325, 333, 334, 335, 340, 350, 353, 354, 360, 369, 497, 507, 520, 533, 540, 548, 550, 553, 556, 565, 568, 579, 586, 589, 596, 615, 625, 629, 632, 641, 642, 657, 661, 674]
    },
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
     "date": "2026-12-28",
-    "tool": "lifted_v8o mode=8 sm=12 cad=400 sw=8 seed=333331",
-    "found_at_samples": 14364631191
+    "tool": "exact F_2[x]/(x^97-1) Cramer-rule 5x5 minor (T2=ZZXZZZZ, drop col 4)",
+    "found_at_samples": 1
    }
   }
  },
@@ -1975,7 +1975,7 @@
   "origin": "submission",
   "date": "2026-12-28",
   "model": "Claude Opus 5.5",
-  "notes": "Distance revised from 97 to 93 (kd^2/n: 2,688.29 -> 2,471.14) by @sjbevins using dual-representation base-coordinate lifted 2n symplectic Pauli-weight ISD (lifted_v8o mode=8, cad=400: sm=6 s=666006 [90s, 5.73B cands, 246,730 shots] hit wt=93 [X=51, Z=53, Y=11, symp=104]; earlier runs also independently hit wt=95 three times at sm=14 s=111111, sm=10 s=333333, and sm=10 s=777777, plus wt=96 at sm=8 s=444444). Stored witness is GF(2)-verified (comm_fails = 0, strictly outside rank-485 stabilizer rowspace). Analysis model: Gemini 4 Helium (Antigravity). Distance further revised from 93 to 89 (kd^2/n: 2,471.14 -> 2,263.17) by @sjbevins using dual-representation base-coordinate lifted 2n symplectic Pauli-weight ISD (lifted_v8o mode=8, cad=400, sw=8, sm=12, seed=333331, 180s, 3 threads, 14.36B cands: wt=89, |X|=41, |Z|=54, |Y|=6, symp=95; sm=10 seed=222227 also hit wt=92, |Y|=5, symp=97 in 21.90B cands). Stored witness is GF(2)-verified (comm_fails = 0, strictly outside rank-485 stabilizer rowspace). Analysis model: Gemini 4 Helium (Antigravity)."
+  "notes": "Distance revised from 97 to 93 (kd^2/n: 2,688.29 -> 2,471.14) by @sjbevins using dual-representation base-coordinate lifted 2n symplectic Pauli-weight ISD (lifted_v8o mode=8, cad=400: sm=6 s=666006 [90s, 5.73B cands, 246,730 shots] hit wt=93 [X=51, Z=53, Y=11, symp=104]; earlier runs also independently hit wt=95 three times at sm=14 s=111111, sm=10 s=333333, and sm=10 s=777777, plus wt=96 at sm=8 s=444444). Stored witness is GF(2)-verified (comm_fails = 0, strictly outside rank-485 stabilizer rowspace). Analysis model: Gemini 4 Helium (Antigravity). Distance further revised from 93 to 89 (kd^2/n: 2,471.14 -> 2,263.17) by @sjbevins using dual-representation base-coordinate lifted 2n symplectic Pauli-weight ISD (lifted_v8o mode=8, cad=400, sw=8, sm=12, seed=333331, 180s, 3 threads, 14.36B cands: wt=89, |X|=41, |Z|=54, |Y|=6, symp=95; sm=10 seed=222227 also hit wt=92, |Y|=5, symp=97 in 21.90B cands). Stored witness is GF(2)-verified (comm_fails = 0, strictly outside rank-485 stabilizer rowspace). Analysis model: Gemini 4 Helium (Antigravity). Distance further revised from 89 to 74 (kd^2/n: 2,263.17 -> 1,564.59) by @sjbevins via exact F_2[x]/(x^97-1) Cramer-rule 5x5 minor on the unlifted base matrix for type pattern T2 = ZZXZZZZ (g cancels in block col 2 and f cancels in all other cols, dropping col 4): wt=74, |X|=16, |Z|=58, |Y|=0 (dropping col 3 also gave wt=80, |X|=14, |Z|=66, |Y|=0; dropping col 0 gave wt=90). Stored witness is GF(2)-verified (comm_fails = 0, strictly outside rank-485 stabilizer rowspace). Analysis model: Gemini 4 Helium (Antigravity)."
  },
  "family": "pair-partition-cpm"
 }

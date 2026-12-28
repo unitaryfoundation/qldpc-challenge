@@ -12,11 +12,14 @@ entries that carry a rate: every point, --budget wall seconds per point
 split across --seeds independent replicas, and writes one receipt per entry
 under receipts/ler/<slug>.json (verify/ler_receipts.py). Entries are taken
 stalest first: no receipt, then a receipt for a different claim digest (the
-claim or its circuits changed since), then the oldest measured_at; the run
-stops opening new entries once --job-seconds have elapsed, so a long board
-is covered across runs rather than timing a job out. A point the budget
-cannot check records as unverifiable, a disagreeing one as failed; the site
-shows both, and neither counts as a verified point.
+claim or its circuits changed since), then the oldest measured_at. An entry
+gets a receipt marked stopped_at before it is measured, replaced when the
+measurement ends, so an entry the run was stopped in goes to the back of the
+queue instead of being opened first again. The run stops opening new entries
+once --job-seconds have elapsed, so a long board is covered across runs
+rather than timing a job out. A point the budget cannot check records as
+unverifiable, a disagreeing one as failed; the site shows both, and neither
+counts as a verified point.
 
 The scheduled workflow (.github/workflows/ler-weekly.yml) runs this on
 Mondays and commits the receipts.
@@ -47,14 +50,35 @@ def entries_with_rates(root):
 
 
 def staleness_key(root, slug, doc):
-    """(rank, measured_at): rank 0 no receipt, 1 stale digest, 2 current."""
+    """(rank, last tried): rank 0 no receipt, 1 stale digest, 2 current."""
     cdir = os.path.join(root, "circuits", slug)
     rec = lr.load_receipt(root, slug)
     if rec is None:
         return (0, "")
-    if rec.get("claim_digest") != lr.claim_digest(doc, cdir):
-        return (1, rec.get("measured_at", ""))
-    return (2, rec.get("measured_at", ""))
+    tried = rec.get("stopped_at") or rec.get("measured_at", "")
+    return (1 if rec.get("claim_digest") != lr.claim_digest(doc, cdir) else 2, tried)
+
+
+def _measure(root, slug, doc, a):
+    """Measure one entry and write its receipt.
+
+    A stopped process leaves the stopped receipt in place; an error puts the
+    earlier one back.
+    """
+    cdir = os.path.join(root, "circuits", slug)
+    digest = lr.claim_digest(doc, cdir)
+    previous = lr.load_receipt(root, slug)
+    path = lr.write_receipt(root, lr.stopped_receipt(slug, digest, doc, previous, head_sha=a.head_sha))
+    try:
+        rep = lv.verify_ler(doc, cdir, mode="all", budget=a.budget, seeds=a.seeds)
+    except BaseException:
+        if previous is None:
+            os.remove(path)
+        else:
+            lr.write_receipt(root, previous)
+        raise
+    lr.write_receipt(root, lr.make_receipt(slug, digest, rep, head_sha=a.head_sha))
+    return rep, path
 
 
 def main(argv=None):
@@ -82,13 +106,10 @@ def main(argv=None):
         if time.monotonic() - t0 > a.job_seconds:
             print(f"job budget reached after {done} entries; {len(todo) - done - skipped} left for the next run")
             break
-        cdir = os.path.join(root, "circuits", slug)
         print(f"== {slug}", flush=True)
-        rep = lv.verify_ler(doc, cdir, mode="all", budget=a.budget, seeds=a.seeds)
+        rep, path = _measure(root, slug, doc, a)
         for c in rep["checks"]:
             print(f"  {'ok ' if c['ok'] else 'BAD'} {c['check']}: {c['detail'][:200]}", flush=True)
-        receipt = lr.make_receipt(slug, lr.claim_digest(doc, cdir), rep, head_sha=a.head_sha)
-        path = lr.write_receipt(root, receipt)
         print(f"  receipt {os.path.relpath(path, root)}", flush=True)
         done += 1
     print(f"replicated {done} entries, skipped {skipped} current, {time.monotonic() - t0:.0f} s")

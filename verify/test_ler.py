@@ -15,6 +15,7 @@ import copy
 import json
 import multiprocessing as mp
 import os
+import shutil
 import signal
 import tempfile
 import time
@@ -26,7 +27,9 @@ pytest.importorskip("ldpc", reason="ler tier needs the `research` extra")
 import circuit_tools as ct
 import ler_measure as lm
 import ler_receipts as lr
+import ler_replicate as lrep
 import ler_tools as lt
+import ler_tracking_issue as lti
 import ler_verify as lv
 import stim
 
@@ -493,6 +496,67 @@ def test_receipt_roundtrip_and_staleness(artifact, tmp_path):
     edited["circuit"]["ler"]["X"][1]["seed"] += 1
     assert lr.point_status(back, lr.claim_digest(edited, cdir), "X", 0.001) == "pending"
     assert lr.point_status(None, digest, "X", 0.001) == "pending"
+
+
+def _killed_while_measuring(*args, **kwargs):
+    os.kill(os.getpid(), signal.SIGKILL)
+
+
+def _fails_while_measuring(*args, **kwargs):
+    raise RuntimeError("decoder")
+
+
+@pytest.fixture
+def replicate_board(multi, tmp_path):
+    """Return a root with two entries carrying the same claim, and that claim's digest."""
+    doc, cdir = multi
+    (tmp_path / "codes").mkdir()
+    for slug in ("a", "b"):
+        (tmp_path / "codes" / f"{slug}.json").write_text(json.dumps(doc))
+        shutil.copytree(cdir, tmp_path / "circuits" / slug)
+    return str(tmp_path), lr.claim_digest(doc, cdir)
+
+
+def test_an_entry_the_run_was_killed_in_goes_last_next_time(replicate_board, monkeypatch):
+    root, digest = replicate_board
+    monkeypatch.setattr(lv, "verify_ler", _killed_while_measuring)
+    child = mp.get_context("fork").Process(target=lrep.main, args=(["--root", root],))
+    child.start()
+    child.join(60)
+    assert child.exitcode == -signal.SIGKILL
+    rec = lr.load_receipt(root, "a")
+    assert rec["stopped_at"] and not rec["ok"] and lr.load_receipt(root, "b") is None
+    # every claimed point, under every decoder, reads as unverifiable
+    assert "0.005@mwpm" in rec["points"]["X"]
+    assert {r["status"] for pts in rec["points"].values() for r in pts.values()} == {"unverifiable"}
+    rows, stale, _ = lti.collect(root)
+    assert len(rows) == sum(len(pts) for pts in rec["points"].values()) and not stale
+    assert all(r["claimed_p_shot"] > 0 and r["replica_shots"] == 0 for r in rows)
+    assert "| 0.005@mwpm | unverifiable |" in lti.body(rows, stale, 1)
+
+    order = []
+    ok = {"ok": True, "checks": [], "computed": {"X": {"points": {"0.005": {"status": "verified"}}}}}
+    monkeypatch.setattr(lv, "verify_ler", lambda doc, cdir, **kw: order.append(os.path.basename(cdir)) or ok)
+    assert lrep.main(["--root", root]) == 0
+    assert order == ["b", "a"]
+    assert "stopped_at" not in lr.load_receipt(root, "a")
+
+
+def test_a_stop_keeps_an_earlier_result_and_an_error_leaves_no_trace(replicate_board, monkeypatch):
+    root, digest = replicate_board
+    earlier = {"slug": "a", "claim_digest": digest, "measured_at": "2026-01-01", "points": {"X": {"0.005": {}}}}
+    doc = json.load(open(os.path.join(root, "codes", "a.json")))
+    stopped = lr.stopped_receipt("a", digest, doc, earlier, when="2026-02-01")
+    assert stopped == earlier | {"stopped_at": "2026-02-01"}
+    assert lr.stopped_receipt("a", "other claim", doc, earlier)["points"]["X"]["0.005"]["status"] == "unverifiable"
+    lr.write_receipt(root, stopped)
+    assert lrep.staleness_key(root, "a", doc) == (2, "2026-02-01")
+
+    monkeypatch.setattr(lv, "verify_ler", _fails_while_measuring)
+    for slug, before in (("a", stopped), ("b", None)):
+        with pytest.raises(RuntimeError):
+            lrep.main(["--root", root, "--slugs", slug])
+        assert lr.load_receipt(root, slug) == before
 
 
 def test_measure_point_raises_shots_to_the_failure_floor(artifact):
