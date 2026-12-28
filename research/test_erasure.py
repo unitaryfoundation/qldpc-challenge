@@ -90,14 +90,27 @@ def test_equal_erasure_counts_can_hide_different_pair_risks(index, expected):
     assert Counter(pairs.values()) == expected
 
 
-def test_seven_pairs_remain_correctable_after_erasing_1_and_5_in_class_926():
+def test_logical_loss_histogram_after_erasing_1_and_5_in_class_926():
     x, z = eight_qubit_checks(926)
-    safe = {
-        pair
-        for pair in itertools.combinations([0, 2, 3, 4, 6, 7], 2)
-        if E.stabilizer_erasure_correctable(x, z, (1, 5) + pair)
-    }
-    assert safe == {(0, 6), (2, 3), (2, 4), (2, 6), (2, 7), (3, 6), (6, 7)}
+    qubits = set(range(8))
+    initial = {1, 5}
+    by_dimension = {0: set(), 1: set(), 2: set()}
+
+    # In Lucas Fonzo's example k = 1, so the logical Pauli dimensions on
+    # an erased set and its complement sum to 2. Correctability means j = 0.
+    for pair in itertools.combinations(sorted(qubits - initial), 2):
+        erased = initial.union(pair)
+        if E.stabilizer_erasure_correctable(x, z, sorted(erased)):
+            j = 0
+        elif E.stabilizer_erasure_correctable(x, z, sorted(qubits - erased)):
+            j = 2
+        else:
+            j = 1
+        by_dimension[j].add(pair)
+
+    assert by_dimension[0] == {(0, 6), (2, 3), (2, 4), (2, 6), (2, 7), (3, 6), (6, 7)}
+    assert by_dimension[2] == {(0, 2)}
+    assert {j: len(pairs) for j, pairs in by_dimension.items()} == {0: 7, 1: 7, 2: 1}
 
 
 def test_the_monte_carlo_rate_agrees_with_the_exact_failure_polynomial():
