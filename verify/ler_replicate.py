@@ -17,8 +17,9 @@ gets a receipt marked stopped_at before it is measured, replaced when the
 measurement ends, so an entry the run was stopped in goes to the back of the
 queue instead of being opened first again. The run stops opening new entries
 once --job-seconds have elapsed, so a long board is covered across runs
-rather than timing a job out. A point the budget cannot check records as unverifiable, a disagreeing one as failed; the site
-shows both, and neither counts as a verified point.
+rather than timing a job out. A point the budget cannot check records as
+unverifiable, a disagreeing one as failed; the site shows both, and neither
+counts as a verified point.
 
 The scheduled workflow (.github/workflows/ler-weekly.yml) runs this on
 Mondays and commits the receipts.
