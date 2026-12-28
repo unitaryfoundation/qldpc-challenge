@@ -53,8 +53,9 @@ jobs:
         # than one run is covered across weeks rather than timing out. An entry
         # opened before that can still need two hours or more, so the step is
         # stopped at 5.5 hours: the receipts of the finished entries are on disk
-        # and are committed below, and the entry it stopped in comes up again
-        # next week. At the job's own limit they would all be lost.
+        # and are committed below, and the entry it stopped in has one marked
+        # as stopped, which puts it last in the queue. At the job's own limit
+        # they would all be lost.
         env:
           SLUGS: ${{ github.event.inputs.slugs }}
         run: |
@@ -69,8 +70,9 @@ jobs:
             --budget 1800 --seeds 3 --job-seconds 18000 \
             --head-sha "${{ github.sha }}" \
             ${SLUGS:+--slugs $SLUGS} || rc=$?
-          if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then
-            echo "::warning::stopped at 5.5 hours inside an entry; it is left for the next run"
+          # 137 is also what an out-of-memory kill gives, and that is an error
+          if { [ "$rc" = 124 ] || [ "$rc" = 137 ]; } && [ "$SECONDS" -ge 19800 ]; then
+            echo "::warning::stopped at 5.5 hours inside an entry; its receipt is marked as stopped"
           elif [ "$rc" != 0 ]; then
             exit "$rc"
           fi
