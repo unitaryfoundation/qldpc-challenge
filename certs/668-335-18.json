@@ -1,10 +1,10 @@
 {
- "d": 19,
+ "d": 18,
  "d_exact": false,
  "d_lower": 9,
  "encoding": "pauli-mechanisms",
  "logical_classes": 335,
- "name": "[[668,335,19]]",
+ "name": "[[668,335,18]]",
  "sides": {
   "P": {
    "exact": false,
@@ -13,7 +13,7 @@
    "proved_min": 9,
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 19
+   "value": 18
   }
  },
  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
