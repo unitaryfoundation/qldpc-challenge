@@ -1,10 +1,10 @@
 {
- "d": 77,
+ "d": 70,
  "d_exact": false,
  "d_lower": 14,
  "encoding": "css-sides",
  "logical_classes": 122,
- "name": "[[662,122,77]] recombined cyclic generalized bicycle",
+ "name": "[[662,122,70]] recombined cyclic generalized bicycle",
  "sides": {
   "X": {
    "exact": false,
@@ -13,7 +13,7 @@
    "proved_min": 14,
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 77
+   "value": 70
   },
   "Z": {
    "exact": false,
