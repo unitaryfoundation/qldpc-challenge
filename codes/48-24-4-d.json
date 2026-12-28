@@ -1,0 +1,139 @@
+{
+ "schema_version": "0.4",
+ "name": "[[48,24,4]]",
+ "code_type": "stabilizer",
+ "n": 48,
+ "k": 24,
+ "checks": {
+  "S": [
+   {
+    "X": [4, 11, 20, 33, 37],
+    "Z": [6, 17, 27, 45]
+   },
+   {
+    "X": [5, 9, 18, 38, 46],
+    "Z": [12, 19, 28, 34]
+   },
+   {
+    "X": [0, 7, 22, 35, 39],
+    "Z": [8, 13, 29, 47]
+   },
+   {
+    "X": [1, 11, 20, 40, 42],
+    "Z": [14, 21, 24, 30]
+   },
+   {
+    "X": [2, 9, 18, 31, 41],
+    "Z": [10, 15, 25, 43]
+   },
+   {
+    "X": [3, 7, 22, 36, 44],
+    "Z": [16, 23, 26, 32]
+   },
+   {
+    "X": [2, 10, 17, 39, 43],
+    "Z": [12, 23, 27, 33]
+   },
+   {
+    "X": [0, 11, 15, 28, 44],
+    "Z": [1, 18, 34, 40]
+   },
+   {
+    "X": [4, 6, 13, 41, 45],
+    "Z": [14, 19, 29, 35]
+   },
+   {
+    "X": [2, 7, 17, 24, 46],
+    "Z": [3, 20, 30, 36]
+   },
+   {
+    "X": [0, 8, 15, 37, 47],
+    "Z": [16, 21, 25, 31]
+   },
+   {
+    "X": [4, 9, 13, 26, 42],
+    "Z": [5, 22, 32, 38]
+   },
+   {
+    "X": [8, 16, 23, 25, 45],
+    "Z": [5, 18, 33, 39]
+   },
+   {
+    "X": [6, 17, 21, 26, 34],
+    "Z": [0, 7, 40, 46]
+   },
+   {
+    "X": [10, 12, 19, 27, 47],
+    "Z": [1, 20, 35, 41]
+   },
+   {
+    "X": [8, 13, 23, 28, 30],
+    "Z": [2, 9, 36, 42]
+   },
+   {
+    "X": [6, 14, 21, 29, 43],
+    "Z": [3, 22, 31, 37]
+   },
+   {
+    "X": [10, 15, 19, 24, 32],
+    "Z": [4, 11, 38, 44]
+   },
+   {
+    "X": [5, 14, 22, 27, 31],
+    "Z": [0, 11, 39, 45]
+   },
+   {
+    "X": [3, 12, 23, 32, 40],
+    "Z": [6, 13, 28, 46]
+   },
+   {
+    "X": [1, 16, 18, 29, 33],
+    "Z": [2, 7, 41, 47]
+   },
+   {
+    "X": [5, 14, 19, 34, 36],
+    "Z": [8, 15, 24, 42]
+   },
+   {
+    "X": [3, 12, 20, 25, 35],
+    "Z": [4, 9, 37, 43]
+   },
+   {
+    "X": [1, 16, 21, 30, 38],
+    "Z": [10, 17, 26, 44]
+   }
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "P": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [3, 20, 41],
+    "Z": [29]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-28",
+    "found_at_samples": 1,
+    "survived_samples": 20000,
+    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast survival",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE of the CSS board entry codes/96-48-4.json. The halving data came from machine.halving_data.twisted_mirror_pairings (supplier: mirror). The parent's ledger is transported by SymplecticLedger.halve and validated with cross_sort_witness.validate_emitted_witness; the child's own checks are tightened with machine.pauli_search pure-type and information-set searches; the child is screened by machine.lc_to_css.screen_lc_css and the distance is the lightest witness the ledger holds, an upper bound, not a proof. Parent: codes/96-48-4.json at board a133f757db24; halving data twisted_mirror_pairings.",
+  "origin": "submission",
+  "date": "2026-12-28",
+  "model": "DeepSeek V4.1 Flash",
+  "harness": "OpenCode"
+ },
+ "family": "other"
+}
