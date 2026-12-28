@@ -1,0 +1,97 @@
+{
+ "X": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 9,
+   "classes": {
+    "9": {
+     "censored": false,
+     "cls": {
+      "05b264782baf": 1,
+      "05c9ae9b4686": 1,
+      "07cf7a1d1ff3": 1,
+      "0f5b591232ad": 1,
+      "12bc81d24a6d": 1,
+      "1972b2dc4531": 1,
+      "19afa3c9c6f3": 1,
+      "238caef41c23": 1,
+      "24e615c09df4": 1,
+      "2a63de09db8a": 1,
+      "2b93d1b52672": 1,
+      "2f307df7065c": 1,
+      "3dc0263d9c02": 1,
+      "402e7adc1421": 1,
+      "4b32aa2e42fa": 1,
+      "4b495624998b": 1,
+      "59b6599bcca3": 1,
+      "60eac9f4a915": 1,
+      "7a27ecf12a87": 1,
+      "936790749d8f": 1,
+      "9bfa3d451f7f": 1,
+      "a21cac922199": 1,
+      "a8abf5ac4019": 1,
+      "b06e1bc4ca6f": 1,
+      "b8b2b49fc2db": 1,
+      "d060b47b62cb": 1,
+      "d94335d31d9b": 1,
+      "da50db8fd4e2": 1,
+      "dc1139b7a48f": 1,
+      "e1c6215e5da3": 1,
+      "edf8fe2c75a5": 1,
+      "f08f4ee986fe": 1
+     },
+     "op": {
+      "02dea2faa118": 1,
+      "156e2ff69f57": 1,
+      "19eae91351aa": 1,
+      "38f110c73733": 1,
+      "3ccbf9ac044b": 1,
+      "3fa7e288a74b": 1,
+      "50ed54fef6b3": 1,
+      "520ebef9db6d": 1,
+      "55b3f802a918": 1,
+      "5ec06dc76dce": 1,
+      "5f169c4d71b8": 1,
+      "7349aa808fbd": 1,
+      "75b6ef0d2e99": 1,
+      "7c93c751f574": 1,
+      "816cdc3d4078": 1,
+      "85d7b57e4e26": 1,
+      "8bec7831fd29": 1,
+      "92bec7011e20": 1,
+      "a17cb594dc28": 1,
+      "a24b4c28aed9": 1,
+      "a424f24778d5": 1,
+      "a8d5a52dd784": 1,
+      "aef724da9db7": 1,
+      "ba91160613ce": 1,
+      "be3fbfb34c9c": 1,
+      "c6fbec73fda4": 1,
+      "c8be67bcd498": 1,
+      "cabf9786c07d": 1,
+      "d3bc5a0b0a67": 1,
+      "eae903cb1d4c": 1,
+      "eaf30991b261": 1,
+      "ed0fc21559d1": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "758250998:114644846"
+   ],
+   "trials": 8000
+  }
+ },
+ "Z": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 9,
+   "classes": {},
+   "refuted_runs": 0,
+   "runs": [
+    "758250998:114644846"
+   ],
+   "trials": 8000
+  }
+ }
+}

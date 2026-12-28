@@ -1,0 +1,98 @@
+{
+ "X": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 11,
+   "classes": {
+    "11": {
+     "censored": false,
+     "cls": {
+      "06342f522aa3": 1,
+      "0abdcc3a6e8e": 1,
+      "1cd61750de52": 1,
+      "6a765a99076b": 1,
+      "95c6883690be": 1,
+      "e117a3d58a23": 1
+     },
+     "op": {
+      "127f9cf73a29": 1,
+      "372dc8dce01e": 1,
+      "72bc3bdf14e3": 1,
+      "84cd275e1687": 1,
+      "899bfeacc5c1": 1,
+      "9c3e1f4cbb8e": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "343065150:145234577"
+   ],
+   "trials": 8000
+  }
+ },
+ "Z": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 11,
+   "classes": {
+    "11": {
+     "censored": false,
+     "cls": {
+      "0bd35bdccb5b": 1,
+      "0cdffb4eb376": 1,
+      "0d965f91482b": 1,
+      "29b2f0edc2f0": 1,
+      "2bb1bc1deb2d": 1,
+      "2ca36fc75b14": 1,
+      "363ad9e00787": 1,
+      "529f54f1aa81": 1,
+      "596210b7e954": 1,
+      "65a60546fbea": 1,
+      "7c3f9791f323": 1,
+      "8a41d55bcb6b": 1,
+      "947b5a44ba4c": 1,
+      "a9439af0c094": 1,
+      "b0d966095a61": 1,
+      "da689c45e2bb": 1,
+      "dc111d719546": 1,
+      "e04a55fff174": 1,
+      "ed49e561532c": 1,
+      "ed9ad09d9eb2": 1,
+      "f993afb51392": 1
+     },
+     "op": {
+      "0719dee38d10": 1,
+      "07e4fcd78a42": 1,
+      "176555c2cac0": 1,
+      "2ab0363a86dd": 1,
+      "2c113bc4c0eb": 1,
+      "35cc56506747": 1,
+      "3e32102cee17": 1,
+      "3ee5f5a3cfa3": 1,
+      "4e2af601ab8e": 1,
+      "588eafdc4dba": 1,
+      "7f0e314bdcdc": 1,
+      "80664ccdcd26": 1,
+      "8ef11f97d8bf": 1,
+      "99285a2a1751": 1,
+      "9dec7be4515f": 1,
+      "b2fca66f6dbe": 1,
+      "bb71a743b30b": 1,
+      "bda855889b64": 1,
+      "c6d14cbdbf5d": 1,
+      "cc6da1562e99": 1,
+      "d7e5d496f6d8": 1,
+      "e6af66b157f8": 1,
+      "fe6f9b51a014": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "343065150:145234577"
+   ],
+   "trials": 8000
+  }
+ }
+}

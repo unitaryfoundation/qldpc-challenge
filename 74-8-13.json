@@ -1,0 +1,26 @@
+{
+ "P": {
+  "ris-pauli+orbit-fold/py/10s": {
+   "claimed_d": 13,
+   "classes": {
+    "13": {
+     "censored": false,
+     "cls": {
+      "15c341814dee": 1,
+      "1843666f1c24": 1
+     },
+     "op": {
+      "461db19b292c": 1,
+      "a11e20b4ec36": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "1194544308:138627657"
+   ],
+   "trials": 5460
+  }
+ }
+}

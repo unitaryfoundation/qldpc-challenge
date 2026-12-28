@@ -1,0 +1,44 @@
+{
+ "P": {
+  "ris-pauli+orbit-fold/py/10s": {
+   "claimed_d": 10,
+   "classes": {
+    "10": {
+     "censored": false,
+     "cls": {
+      "84aa7eb90d1e": 1,
+      "8b40841c2fcc": 1,
+      "95d5e5a35a2f": 1,
+      "b76cbb7c7169": 1,
+      "d40338ecb53a": 1,
+      "e82cf7e14417": 1
+     },
+     "op": {
+      "13e621c39298": 1,
+      "15edf0c8e9ab": 1,
+      "31d2d85d256b": 1,
+      "3768dd53c4ce": 1,
+      "4fa2ec8edd14": 1,
+      "4fe6bf53a81a": 1,
+      "5e65bd393d81": 1,
+      "7258756b6e27": 1,
+      "7844b7290a83": 1,
+      "9537ba6b8185": 1,
+      "b76cbb7c7169": 1,
+      "b7b6c531bfce": 1,
+      "b98d387b2db7": 1,
+      "bcd5e0246723": 1,
+      "d0879b28bfc9": 1,
+      "d8a4a9c5bc4c": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "260735225:1441347943"
+   ],
+   "trials": 8000
+  }
+ }
+}

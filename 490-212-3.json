@@ -1,0 +1,126 @@
+{
+ "X": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 3,
+   "classes": {
+    "3": {
+     "censored": false,
+     "cls": {
+      "06c8915e862c": 1,
+      "13922771a77d": 1,
+      "1c79618d7d3d": 1,
+      "2789aaea5bd5": 1,
+      "279fbf68c738": 1,
+      "39e71badc8a5": 1,
+      "5d7fb6566b19": 1,
+      "5f3deb6e0f25": 1,
+      "619e6517617c": 1,
+      "62ee2d383c74": 1,
+      "654a1ffd5dc8": 1,
+      "6a5366f0e783": 1,
+      "6b0a948089af": 1,
+      "85aec24ad7cb": 1,
+      "8e56953f4986": 1,
+      "9194f78d712e": 1,
+      "94e0bccd10ae": 1,
+      "9835e16a24ec": 1,
+      "9c905d88ecf2": 1,
+      "a1248ee0bcb1": 1,
+      "afe3bb28412d": 1,
+      "b7edda0a85b3": 1,
+      "bf46ba8414b2": 1,
+      "bf4821cbb7c6": 1,
+      "cd25aaf4f7dd": 1,
+      "d8cabcd12bf7": 1,
+      "f3b22a9707bb": 1,
+      "fd21d2e4b992": 1
+     },
+     "op": {
+      "02bccd845e9d": 1,
+      "06c8915e862c": 1,
+      "0b2b13aad569": 1,
+      "0b66b6eef9c8": 1,
+      "118b7491c6b1": 1,
+      "1c79618d7d3d": 1,
+      "20193e3c136d": 1,
+      "2bf51fc926b8": 1,
+      "39e71badc8a5": 1,
+      "4c6d66dd354c": 1,
+      "4e9e41423acb": 1,
+      "56a614ff2cb9": 1,
+      "5d7fb6566b19": 1,
+      "62ee2d383c74": 1,
+      "654a1ffd5dc8": 1,
+      "6a5366f0e783": 1,
+      "6b0a948089af": 1,
+      "8e56953f4986": 1,
+      "8fdea5b3cb51": 1,
+      "94e0bccd10ae": 1,
+      "9835e16a24ec": 1,
+      "afe3bb28412d": 1,
+      "bf46ba8414b2": 1,
+      "cfb75fea69e7": 1,
+      "d4638bf0e986": 1,
+      "dcbf405254a3": 1,
+      "f27a13fdf071": 1,
+      "fd21d2e4b992": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "343065150:1974074223"
+   ],
+   "trials": 8000
+  }
+ },
+ "Z": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 3,
+   "classes": {
+    "3": {
+     "censored": false,
+     "cls": {
+      "019ba0107ebf": 1,
+      "160dd46809e7": 1,
+      "28da5fcf6033": 1,
+      "3e08b6ffed31": 1,
+      "5f5a3afd6284": 1,
+      "623ce3c2535a": 1,
+      "7740abae23b8": 1,
+      "92bfb3594dd8": 1,
+      "94b6c117a6da": 1,
+      "a58ec7acabef": 1,
+      "ef2dfe5d2089": 1,
+      "f0fe64f11cab": 1,
+      "f53ea1db8803": 1,
+      "fadb16f3491b": 1
+     },
+     "op": {
+      "28da5fcf6033": 1,
+      "2a5d5b5196eb": 1,
+      "4bf79ae8701f": 1,
+      "5f5a3afd6284": 1,
+      "623ce3c2535a": 1,
+      "6868d469d212": 1,
+      "84c0c923cd35": 1,
+      "92bfb3594dd8": 1,
+      "94b6c117a6da": 1,
+      "a58ec7acabef": 1,
+      "ad6c299fc7d7": 1,
+      "bb68a896e43b": 1,
+      "ed5f1e8219da": 1,
+      "f0fe64f11cab": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "343065150:1974074223"
+   ],
+   "trials": 8000
+  }
+ }
+}

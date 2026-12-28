@@ -1,0 +1,64 @@
+{
+ "X": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 13,
+   "classes": {
+    "13": {
+     "censored": false,
+     "cls": {
+      "0c2fab9757b7": 1,
+      "25a71882ae96": 1,
+      "482804e921a2": 1,
+      "65a861543665": 1,
+      "8d5216022acf": 1
+     },
+     "op": {
+      "3e9112ec751a": 1,
+      "5b2d99f2ea10": 1,
+      "6f2b6d541c6c": 1,
+      "78d35448b83c": 1,
+      "a2867c7e17bc": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "1945223350:409824552"
+   ],
+   "trials": 8000
+  }
+ },
+ "Z": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 13,
+   "classes": {
+    "13": {
+     "censored": false,
+     "cls": {
+      "2be03dbf7747": 1,
+      "3a33debc50de": 1,
+      "5b46a4971e5c": 1,
+      "7f931e3c45d2": 1,
+      "890025d17bb2": 1,
+      "ce4ebba45b21": 1
+     },
+     "op": {
+      "3e7003b9ebe5": 1,
+      "62d747d83e7e": 1,
+      "70e257ac33d6": 1,
+      "ac7f1b96ac1c": 1,
+      "c07f779e4d32": 1,
+      "c6d5e1468b73": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "1945223350:409824552"
+   ],
+   "trials": 8000
+  }
+ }
+}

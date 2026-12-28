@@ -1,0 +1,48 @@
+{
+ "X": {
+  "ris/py/10s": {
+   "claimed_d": 10,
+   "classes": {
+    "10": {
+     "censored": false,
+     "cls": {
+      "93ece5576c57": 1
+     },
+     "op": {
+      "8273af08a857": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "758250998:150388657"
+   ],
+   "trials": 8000
+  }
+ },
+ "Z": {
+  "ris/py/10s": {
+   "claimed_d": 10,
+   "classes": {
+    "10": {
+     "censored": false,
+     "cls": {
+      "283c4617ceb9": 1,
+      "47abaa2bc5ea": 1
+     },
+     "op": {
+      "283c4617ceb9": 1,
+      "43fa2f0c5338": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "758250998:150388657"
+   ],
+   "trials": 8000
+  }
+ }
+}

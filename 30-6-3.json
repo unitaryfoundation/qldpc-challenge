@@ -1,0 +1,108 @@
+{
+ "X": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 3,
+   "classes": {
+    "3": {
+     "censored": false,
+     "cls": {
+      "018f234e7c95": 1,
+      "0b96a7e24890": 1,
+      "2b0507fc6f8e": 1,
+      "6dba77f7e8bf": 1,
+      "8392ff92df4c": 1,
+      "898ec2d025cd": 1,
+      "8b188621950f": 1,
+      "8e18e989e0e0": 1,
+      "b687ddf3ca55": 1
+     },
+     "op": {
+      "018f234e7c95": 1,
+      "0bf2431eb6ca": 1,
+      "1007fbf1f1a2": 1,
+      "10e0274c7af6": 1,
+      "1d5fbf93b2c3": 1,
+      "2b0c09db033b": 1,
+      "41bc3d4feaef": 1,
+      "5b2c6ac9525b": 1,
+      "5e62b6b31705": 1,
+      "631f8fa299c1": 1,
+      "6cb5a8ec7215": 1,
+      "6dba77f7e8bf": 1,
+      "817582fca69e": 1,
+      "8392ff92df4c": 1,
+      "898ec2d025cd": 1,
+      "8e18e989e0e0": 1,
+      "a3f94e868f85": 1,
+      "b687ddf3ca55": 1,
+      "c88b30d06e6d": 1,
+      "c9befec0b4ce": 1,
+      "d06b35bb4614": 1,
+      "d50e8fb9e3dd": 1,
+      "dd97e7cf54b2": 1,
+      "ddb6cecd6884": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "1149238879:1576974325"
+   ],
+   "trials": 3700
+  }
+ },
+ "Z": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 3,
+   "classes": {
+    "3": {
+     "censored": false,
+     "cls": {
+      "062f1a5f780d": 1,
+      "3f6bbd724634": 1,
+      "499aaccbb459": 1,
+      "52781e6a4502": 1,
+      "67910c9bee61": 1,
+      "77878aec8cc7": 1,
+      "ab859a88ceb0": 1,
+      "b8df0e8dead4": 1,
+      "e01cb3462e69": 1
+     },
+     "op": {
+      "154bf22b9d82": 1,
+      "21c111e2e7fe": 1,
+      "2abb37f16690": 1,
+      "3888ef8e441a": 1,
+      "462782c5ae0f": 1,
+      "499aaccbb459": 1,
+      "5ba623f5d5a3": 1,
+      "6fc862de0e0b": 1,
+      "7026e868ac12": 1,
+      "768c9284d9c4": 1,
+      "87ea0d57e93d": 1,
+      "8e49c35cf85a": 1,
+      "95a0deb48126": 1,
+      "a0bd8c0d619a": 1,
+      "a10b11ffbdf8": 1,
+      "ab859a88ceb0": 1,
+      "b5d9e1d90fdf": 1,
+      "b8df0e8dead4": 1,
+      "b944bee69ca7": 1,
+      "ce9a30de7fc7": 1,
+      "d476687adfb2": 1,
+      "eb33568e5b11": 1,
+      "ee539d0f4369": 1,
+      "fc9dbc22287c": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "1149238879:1576974325"
+   ],
+   "trials": 3700
+  }
+ }
+}

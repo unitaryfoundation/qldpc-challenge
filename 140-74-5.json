@@ -1,0 +1,74 @@
+{
+ "X": {
+  "ris/py/10s": {
+   "claimed_d": 5,
+   "classes": {
+    "5": {
+     "censored": false,
+     "cls": {
+      "3a1a81866c99": 1,
+      "411a061ac8d9": 1,
+      "5490ac3b92ab": 1,
+      "7922a2ce0828": 1,
+      "9f4e6a0a8d9d": 1,
+      "b9c10574821e": 1,
+      "b9cfbd043056": 1,
+      "c61701e29ea2": 1
+     },
+     "op": {
+      "0f6ae0486b74": 1,
+      "5490ac3b92ab": 1,
+      "7922a2ce0828": 1,
+      "a6832d6c6af0": 1,
+      "b6f1bfffa781": 1,
+      "b9cfbd043056": 1,
+      "ba8c9bdfa9ae": 1,
+      "cbaa3a2e77e7": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "1129186392:598102750"
+   ],
+   "trials": 8000
+  }
+ },
+ "Z": {
+  "ris/py/10s": {
+   "claimed_d": 5,
+   "classes": {
+    "5": {
+     "censored": false,
+     "cls": {
+      "17f32d0aaad9": 1,
+      "18e98ec9c670": 1,
+      "1eb0a8adbf26": 1,
+      "2d04d4e2509e": 1,
+      "30b634f517dc": 1,
+      "5fe596216708": 1,
+      "bed6213fcb62": 1,
+      "c577b527dee5": 1
+     },
+     "op": {
+      "1914cb706196": 1,
+      "2a5f559ac308": 1,
+      "458a203ded77": 1,
+      "4ac650f34c65": 1,
+      "4b88b4b5e15e": 1,
+      "bed6213fcb62": 1,
+      "c577b527dee5": 1,
+      "f6adaeb3b77c": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "1129186392:598102750"
+   ],
+   "trials": 8000
+  }
+ }
+}

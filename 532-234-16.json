@@ -1,0 +1,24 @@
+{
+ "X": {
+  "ris/py/10s": {
+   "claimed_d": 16,
+   "classes": {},
+   "refuted_runs": 0,
+   "runs": [
+    "1194544308:364494644"
+   ],
+   "trials": 8000
+  }
+ },
+ "Z": {
+  "ris/py/10s": {
+   "claimed_d": 16,
+   "classes": {},
+   "refuted_runs": 0,
+   "runs": [
+    "1194544308:364494644"
+   ],
+   "trials": 8000
+  }
+ }
+}

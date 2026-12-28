@@ -1,0 +1,13 @@
+{
+ "P": {
+  "ris-pauli/py/10s": {
+   "claimed_d": 69,
+   "classes": {},
+   "refuted_runs": 0,
+   "runs": [
+    "1539646032:462634190"
+   ],
+   "trials": 8000
+  }
+ }
+}

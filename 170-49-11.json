@@ -1,0 +1,35 @@
+{
+ "X": {
+  "ris/py/10s": {
+   "claimed_d": 11,
+   "classes": {},
+   "refuted_runs": 0,
+   "runs": [
+    "202474351:1861277132"
+   ],
+   "trials": 8000
+  }
+ },
+ "Z": {
+  "ris/py/10s": {
+   "claimed_d": 11,
+   "classes": {
+    "11": {
+     "censored": false,
+     "cls": {
+      "61a82e2bfec5": 1
+     },
+     "op": {
+      "1ef83378e975": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "202474351:1861277132"
+   ],
+   "trials": 8000
+  }
+ }
+}

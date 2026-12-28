@@ -1,0 +1,48 @@
+{
+ "X": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 13,
+   "classes": {
+    "13": {
+     "censored": false,
+     "cls": {
+      "3b5f0b7091b9": 1,
+      "bf86b4e608c0": 1
+     },
+     "op": {
+      "4f347a8cc201": 1,
+      "f3230b6c4734": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "1684411390:80872553"
+   ],
+   "trials": 8000
+  }
+ },
+ "Z": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 13,
+   "classes": {
+    "13": {
+     "censored": false,
+     "cls": {
+      "3fe7fca9a671": 1
+     },
+     "op": {
+      "09de3e93f50b": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "1684411390:80872553"
+   ],
+   "trials": 8000
+  }
+ }
+}

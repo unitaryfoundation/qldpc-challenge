@@ -1,0 +1,26 @@
+{
+ "X": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 38,
+   "classes": {},
+   "refuted_runs": 0,
+   "runs": [
+    "1918360855:1180244110",
+    "1149238879:411122134"
+   ],
+   "trials": 16000
+  }
+ },
+ "Z": {
+  "ris+orbit-fold/py/10s": {
+   "claimed_d": 38,
+   "classes": {},
+   "refuted_runs": 0,
+   "runs": [
+    "1918360855:1180244110",
+    "1149238879:411122134"
+   ],
+   "trials": 16000
+  }
+ }
+}

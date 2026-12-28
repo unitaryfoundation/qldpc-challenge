@@ -1,0 +1,60 @@
+{
+ "P": {
+  "ris-pauli+orbit-fold/py/10s": {
+   "claimed_d": 4,
+   "classes": {
+    "4": {
+     "censored": false,
+     "cls": {
+      "0364a93a94aa": 1,
+      "070318bed6c6": 1,
+      "32e1ce01e4d5": 1,
+      "33e70ccfe8df": 1,
+      "493f3fefa3ee": 1,
+      "653718d1bf4c": 1,
+      "7f14bd184422": 1,
+      "9be91d7670b8": 1,
+      "a2573a655872": 1,
+      "a5926d3972e9": 1,
+      "b4644f17544a": 1,
+      "c7da6fe6c4f9": 1,
+      "cde07d55d775": 1,
+      "d0f18b04ebbe": 1,
+      "d31a9a8cffb3": 1,
+      "e9bfd4c1e87a": 1,
+      "efc19103f30c": 1,
+      "f34eb75037db": 1,
+      "f9f187b1cc3c": 1
+     },
+     "op": {
+      "143c1e7d006d": 1,
+      "16952ef47d16": 1,
+      "38fad0a65c9a": 1,
+      "3aebd5c02377": 1,
+      "478c106d5d45": 1,
+      "6337f4d7109f": 1,
+      "8be39ad8e198": 1,
+      "a6eeeca935b8": 1,
+      "afdb68000d56": 1,
+      "b8a7da7e74b7": 1,
+      "bee70ff9aaaa": 1,
+      "c2bccff64c77": 1,
+      "ca9f9d378312": 1,
+      "d0bbb7dfa149": 1,
+      "e41e0d8aed24": 1,
+      "e5c9d799e936": 1,
+      "ead3963411a5": 1,
+      "ed7fa7f122d4": 1,
+      "fbe1dc107fdc": 1
+     },
+     "runs_with": 1
+    }
+   },
+   "refuted_runs": 0,
+   "runs": [
+    "1906863161:1454259143"
+   ],
+   "trials": 8000
+  }
+ }
+}
