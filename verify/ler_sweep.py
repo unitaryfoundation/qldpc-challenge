@@ -14,7 +14,9 @@ verify.yml, and pass verify_all.py --ler-elsewhere, which does everything else.
 
 The check is ler_verify.verify_ler, called as verify_all.py calls it: same
 mode, same budget, one claim at a time, so a claim never shares the CPUs with
-another one. Only where it runs has changed.
+another one. One thing is added: a claim that ran out of its 120 s before it
+could be judged is measured once more with SECOND_TRY_SECONDS. A claim that
+was judged and disagrees fails at once, whatever its other basis did.
 
 Shard I takes claims I, I+K, I+2K, ... of the board in path order. It opens
 no new claim after --max-minutes, names the ones it did not reach, and fails.
@@ -40,6 +42,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The share of its budget a shard may use before the summary asks for another
 # shard: the board can grow by half in a month.
 HEADROOM = 0.6
+# Seconds per basis for a claim the gate's budget could not judge. 88-6-6 needs
+# about 1,700 shots on its X basis, at about a second each on one core.
+SECOND_TRY_SECONDS = 900.0
 
 
 def board_claims(root):
@@ -64,18 +69,42 @@ def head_commit(root):
     ).stdout.strip()
 
 
+def only_ran_out_of_time(report):
+    """Return True when every failed check of ``report`` is a basis no point of which could be judged.
+
+    False when any point disagrees with its claim, or when anything else failed.
+    """
+    computed = report.get("computed") or {}
+    points = [p for side in computed.values() for p in side["points"].values()]
+    if any(p["status"] not in ("verified", "deferred") for p in points):
+        return False
+    failed = [c for c in report["checks"] if not c["ok"]]
+    return bool(failed) and all(
+        "_ler_replicated" in c["check"]
+        and any(p["status"] == "deferred" for p in computed.get(c["check"][0], {"points": {}})["points"].values())
+        for c in failed
+    )
+
+
 def measure(root, slug):
     """Return the record of one claim: whether it replicated, and what failed if not."""
     started = time.monotonic()
+    second_try = False
     try:
         with open(os.path.join(root, "codes", slug + ".json"), encoding="utf-8") as f:
             doc = json.load(f)
-        report = verify_ler(doc, os.path.join(root, "circuits", slug))
+        circuits = os.path.join(root, "circuits", slug)
+        report = verify_ler(doc, circuits)
+        if report["ok"] is not True and only_ran_out_of_time(report):
+            second_try = True
+            print(f"      {slug}  out of time; measuring again with {SECOND_TRY_SECONDS:.0f} s per basis", flush=True)
+            report = verify_ler(doc, circuits, budget=SECOND_TRY_SECONDS)
         ok = report["ok"] is True
         failed = [f"{c['check']}: {c['detail']}" for c in report["checks"] if not c["ok"]]
     except Exception as e:  # noqa: BLE001 -- a check that did not finish is a failure of this claim
         ok, failed = False, [f"{type(e).__name__}: {e}"]
-    return {"slug": slug, "ok": ok, "failed": failed, "seconds": round(time.monotonic() - started, 1)}
+    seconds = round(time.monotonic() - started, 1)
+    return {"slug": slug, "ok": ok, "failed": failed, "seconds": seconds, "second_try": second_try}
 
 
 def run_shard(root, shard, report_path, max_minutes=None):
@@ -154,6 +183,9 @@ def summarize(root, pattern, expect):
         problems.append(f"measured but not a claim on this commit: {', '.join(unknown)}")
     lines.append("")
     lines += [f"- {p}" for p in problems]
+    slow = sorted(x["slug"] for r in reports for x in r["results"] if x.get("second_try"))
+    if slow:
+        lines.append(f"- needed a second try with {SECOND_TRY_SECONDS:.0f} s per basis: {', '.join(slow)}")
     if not problems:
         lines.append(f"All {len(claims)} circuit.ler claims were measured once at {commit} and replicated.")
     text = "\n".join(lines)
