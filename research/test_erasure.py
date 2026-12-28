@@ -113,3 +113,22 @@ def test_main_writes_a_json_profile(tmp_path, capsys):
     assert rc == 0 and "erasure distance 2" in capsys.readouterr().out
     rec = json.loads(out.read_text(encoding="utf-8"))
     assert rec["d"] == 2 and rec["rates"]["both"][0]["trials"] == 200
+
+
+def test_the_sampling_test_gives_the_verdict_of_the_full_width_ranks():
+    """erasure_test reads the erased columns only; correctable is the reference it must equal."""
+    rng = np.random.default_rng(7)
+    seen = set()
+    for slug in ("7-1-3", "72-12-6", "5-1-3"):
+        kind, M1, M2 = E.matrices(entry(slug))
+        # a repeated row: the test may not assume independent checks
+        M1, M2 = np.vstack([M1, M1[:1]]), np.vstack([M2, M2[:1]])
+        for side in (None, "X", "Z") if kind == "CSS" else (None,):
+            ok = E.erasure_test(kind, M1, M2, side)
+            for p in (0.1, 0.3, 0.5):
+                for _ in range(20):
+                    lost = np.flatnonzero(rng.random(M1.shape[1]) < p)
+                    want = E.correctable(kind, M1, M2, lost, side)
+                    assert ok(lost) == want, (slug, side, lost)
+                    seen.add((kind, want))
+    assert seen == {("CSS", True), ("CSS", False), ("stabilizer", True), ("stabilizer", False)}

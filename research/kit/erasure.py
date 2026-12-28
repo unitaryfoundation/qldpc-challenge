@@ -50,7 +50,7 @@ for _p in (os.path.join(_ROOT, "verify"),):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from gf2 import rank  # noqa: E402
+from gf2 import kernel_basis, rank  # noqa: E402
 
 DEFAULT_PS = (0.01, 0.02, 0.05, 0.1, 0.2)
 
@@ -142,6 +142,56 @@ def correctable(kind, M1, M2, E, side=None):
     return stabilizer_erasure_correctable(M1, M2, E)
 
 
+def _columns(M):
+    """Return the columns of a binary matrix as integers, bit i for row i."""
+    packed = np.packbits(_mat(M), axis=0, bitorder="little")
+    return [int.from_bytes(packed[:, c].tobytes(), "little") for c in range(packed.shape[1])]
+
+
+def _column_rank(cols):
+    """Rank over GF(2) of the integers ``cols`` read as bit vectors."""
+    basis = {}
+    for col in cols:
+        v = col
+        while v:
+            top = v.bit_length()
+            if top not in basis:
+                basis[top] = v
+                break
+            v ^= basis[top]
+    return len(basis)
+
+
+def erasure_test(kind, M1, M2, side=None):
+    """Return ``correctable(kind, M1, M2, E, side)`` as a function of ``E`` alone, for testing many erasures.
+
+    The same exact answer from the erased columns only. The stabilizers inside
+    E number rank H - rank H[:, not E], and equally |E| - rank K[:, E] for K a
+    basis of the kernel of H, because the row space of H is what K annihilates.
+    So E is correctable when the checks a logical must commute with and K have
+    the same rank on E. K is computed once, and each erasure then costs two
+    ranks of about pn columns in place of two full-width ones.
+    """
+    if kind == "CSS":
+        pairs = [(M1, M2)] * (side != "Z") + [(M2, M1)] * (side != "X")
+        parts = [(_columns(other), _columns(kernel_basis(_mat(same)))) for same, other in pairs]
+    else:
+        # (x | z) coordinates: the commutation checks are [B | A]
+        A, B = _mat(M1), _mat(M2)
+        parts = [
+            (_columns(np.concatenate([B, A], axis=1)), _columns(kernel_basis(np.concatenate([A, B], axis=1)))),
+        ]
+    n = M1.shape[1]
+
+    def test(E):
+        E = [int(q) for q in E]
+        if kind != "CSS":
+            E = E + [q + n for q in E]
+        return all(_column_rank([c[q] for q in E]) == _column_rank([K[q] for q in E]) for c, K in parts)
+
+    return test
+
+
 def wilson(failures, trials, z=1.96):
     """Return the Wilson score interval for a binomial proportion."""
     if trials == 0:
@@ -162,10 +212,11 @@ def erasure_failure_rate(kind, M1, M2, p, *, trials=2000, seed=1, side=None):
     """
     n = M1.shape[1]
     rng = np.random.default_rng(int(seed))
+    ok = erasure_test(kind, M1, M2, side)
     failures = 0
     for _ in range(int(trials)):
         E = np.flatnonzero(rng.random(n) < p)
-        if E.size and not correctable(kind, M1, M2, E, side):
+        if E.size and not ok(E):
             failures += 1
     lo, hi = wilson(failures, trials)
     return {"p": p, "trials": int(trials), "failures": failures, "rate": failures / trials, "ci95": [lo, hi]}
