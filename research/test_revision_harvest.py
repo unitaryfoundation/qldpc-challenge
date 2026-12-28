@@ -244,6 +244,23 @@ def test_apply_moves_the_entry_and_folds_the_note(tmp_path):
     assert CP.retention(old_note, note) >= CP.RETENTION_MIN
 
 
+def test_the_children_of_a_renamed_parent_follow_it_and_nothing_else_changes(tmp_path):
+    codes = tmp_path / "codes"
+    codes.mkdir()
+    _write(codes / "9-1-5.json", OVERCLAIM)
+    child = '{\n   "n": 9, "provenance": {"clifford_relabel_of" : "9-1-5", "notes": "caf\\u00e9 of 9-1-5"}\n}'
+    others = {"9-1-5-c.json": child.replace('"9-1-5",', '"9-1-5-b",'), "9-1-4.json": '{"name": "9-1-5"}\n'}
+    (codes / "9-1-5-b.json").write_text(child)
+    for name, text in others.items():
+        (codes / name).write_text(text)
+    assert RH.repoint_children(str(tmp_path), "9-1-5", "9-1-3", write=False) == ["codes/9-1-5-b.json"]
+    assert (codes / "9-1-5-b.json").read_text() == child
+    written = RH.apply_revision(str(tmp_path), "9-1-5", "9-1-3", CORRECT, "# h\n")
+    assert [os.path.relpath(p, tmp_path) for p in written] == ["codes/9-1-3.json", "codes/9-1-5-b.json"]
+    assert (codes / "9-1-5-b.json").read_text() == child.replace('"9-1-5",', '"9-1-3",')
+    assert {name: (codes / name).read_text() for name in others} == others
+
+
 def test_apply_refuses_a_missing_or_occupied_target(tmp_path):
     checkout = tmp_path / "repo"
     (checkout / "codes").mkdir(parents=True)

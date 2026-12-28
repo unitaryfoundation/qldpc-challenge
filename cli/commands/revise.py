@@ -3,13 +3,15 @@
 The filing half of a distance correction, from a witness in hand: the one CI
 printed when it refuted the claim, or one from any search. It checks the
 witness against the entry's own matrices, then moves the entry, its note, its
-certificate, its circuits and its reproduction manifest to the new slug, and
+certificate, its circuits and its reproduction manifest to the new slug,
+points the entries that name it as their Clifford parent at that slug, and
 lowers a circuit distance the new claim no longer allows.
 ``research/revision_harvest.py`` files from a search it runs itself, and the naming, the
 note fold and the serialization are its functions.
 
 It searches nothing, so the new distance is an upper bound like the old one.
-It writes files and never runs git or gh.
+It commits, pushes and opens nothing; git only reads main's board, to say
+whether the code still advances it.
 """
 
 import ast
@@ -289,6 +291,25 @@ def standing(root, old_path, new, slug):
     return [frontier.describe(h) + (" (tie)" if frontier.is_tie(h, row) else "") for h in holders], advances
 
 
+def refused_as_new(root, old_path, new, slug):
+    """Return (why CI would refuse the revised code as a new entry, whether main's board was read).
+
+    ``standing`` compares it with one entry at a time. This is CI's own rule,
+    which also refuses what smaller entries give side by side at proved
+    distances. Without main's board, this checkout's stands in.
+    """
+    import check_frontier as frontier
+
+    from . import submit
+
+    row = frontier.row_of(new, slug)
+    board = submit.live_board(root)
+    if board is not None:
+        return board.refusals(row, new), True
+    rows = frontier.board_rows(root, {old_path}, [row])
+    return frontier.refusals([row], rows, frontier.SmallEntries(root, {old_path: None}))[0], False
+
+
 def _companions(root, old, new):
     """Return [(old path, new path)] of the entry's files other than its code and note, relative to ``root``."""
     pairs = [
@@ -361,11 +382,13 @@ def cmd_revise(args):
     if failed:
         raise SystemExit("the revised entry fails the verifier; nothing was written:\n  " + "\n  ".join(failed))
     holders, advances = standing(root, old_path, new, slug)
+    refused, on_main = ([], None) if holders else refused_as_new(root, old_path, new, slug)
 
     moves = _companions(root, old, slug) if slug != old else []
     taken = [b for _a, b in moves if os.path.exists(os.path.join(root, b))]
     if taken:
         raise SystemExit(f"already present: {', '.join(taken)}; nothing was written")
+    children = harvest.repoint_children(root, old, slug, write=False) if slug != old else []
 
     res = common._result(args)
     res.update(
@@ -376,6 +399,8 @@ def cmd_revise(args):
         d_old=doc["distance"]["d"],
         d=new["distance"]["d"],
         held_by=holders,
+        refused_as_new=refused,
+        repointed=children,
         advances_circuit_tier=advances,
         written=not args.dry_run,
     )
@@ -395,8 +420,16 @@ def cmd_revise(args):
         for h in holders[:5]:
             print(f"  {h}")
         print("a new submission should be closed; an entry already on the board is still corrected")
+    elif refused:
+        print(f"at this distance CI would refuse it as a new entry, on {'main' if on_main else 'this checkout'}:")
+        for why in refused:
+            print(f"  {why}")
+        print("a new submission should be closed; an entry already on the board is still corrected")
     else:
         print("at this distance no entry of its track cell holds its point, so it still advances the board")
+    if children:
+        verb = "would be pointed" if args.dry_run else "pointed"
+        print(f"clifford_relabel_of {verb} at {slug} in {', '.join(children)}")
     if args.dry_run:
         print("dry run: nothing written")
         return 0
