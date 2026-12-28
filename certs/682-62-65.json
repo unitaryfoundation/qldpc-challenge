@@ -1,10 +1,10 @@
 {
- "d": 76,
+ "d": 65,
  "d_exact": false,
  "d_lower": 21,
  "encoding": "css-sides",
  "logical_classes": 62,
- "name": "[[682,62,76]] cyclic generalized-bicycle CSS code over Z_341, w=12",
+ "name": "[[682,62,65]] cyclic generalized-bicycle CSS code over Z_341, w=12",
  "sides": {
   "X": {
    "exact": false,
@@ -12,7 +12,7 @@
    "proved_min": 21,
    "secs": 3600.1,
    "status": "TIMEOUT",
-   "value": 80
+   "value": 65
   },
   "Z": {
    "exact": false,
