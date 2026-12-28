@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[510,114,48]]",
+ "name": "[[510,114,40]]",
  "code_type": "CSS",
  "n": 510,
  "k": 114,
@@ -521,35 +521,35 @@
   ]
  },
  "distance": {
-  "d": 48,
+  "d": 40,
   "X": {
-   "value": 48,
+   "value": 40,
    "confidence": "upper_bound",
-   "witness": [2, 43, 54, 55, 58, 64, 80, 82, 87, 128, 139, 140, 143, 149, 165, 167, 172, 213, 224, 225, 228, 234, 250, 252, 259, 262, 270, 283, 284, 290, 328, 332, 344, 347, 355, 368, 369, 375, 413, 417, 429, 432, 440, 453, 454, 460, 498, 502],
+   "witness": [2, 32, 39, 41, 47, 73, 93, 103, 114, 118, 126, 137, 146, 148, 152, 213, 231, 239, 242, 254, 263, 292, 293, 329, 337, 342, 353, 372, 383, 411, 412, 414, 419, 443, 446, 456, 458, 472, 504, 506],
    "witness_provenance": {
     "found_by": [
      "@Ronaldoengenhariadacomputacao"
     ],
     "date": "2026-12-27",
-    "found_at_samples": 10000,
-    "survived_samples": 8000000,
-    "tool": "orbit-fold (verify/heuristic_distance.py); RIS gf2_fast 8M x2 seeds",
-    "seeds": [7, 999, 42]
+    "found_at_samples": 50000,
+    "survived_samples": 2000000,
+    "tool": "orbit-fold (verify/heuristic_distance.py), CI witness; Z by negation map",
+    "seeds": [901892936]
    }
   },
   "Z": {
-   "value": 48,
+   "value": 40,
    "confidence": "upper_bound",
-   "witness": [1, 9, 12, 24, 28, 66, 72, 73, 86, 94, 97, 109, 113, 151, 157, 158, 171, 179, 182, 194, 198, 236, 242, 243, 269, 274, 276, 292, 298, 301, 302, 313, 354, 359, 361, 377, 383, 386, 387, 398, 439, 444, 446, 462, 468, 471, 472, 483],
+   "witness": [4, 6, 38, 52, 54, 64, 67, 91, 96, 98, 99, 127, 138, 157, 168, 173, 181, 217, 218, 247, 256, 268, 271, 279, 297, 358, 362, 364, 373, 384, 392, 396, 407, 417, 437, 463, 469, 471, 478, 508],
    "witness_provenance": {
     "found_by": [
      "@Ronaldoengenhariadacomputacao"
     ],
     "date": "2026-12-27",
-    "found_at_samples": 10000,
-    "survived_samples": 8000000,
-    "tool": "orbit-fold (verify/heuristic_distance.py); RIS gf2_fast 8M x2 seeds",
-    "seeds": [7, 999, 42]
+    "found_at_samples": 50000,
+    "survived_samples": 2000000,
+    "tool": "orbit-fold (verify/heuristic_distance.py), CI witness; Z by negation map",
+    "seeds": [901892936]
    }
   }
  },
