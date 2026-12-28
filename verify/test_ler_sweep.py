@@ -114,6 +114,50 @@ def test_a_claim_that_fails_or_cannot_be_measured_fails_its_shard(board, tmp_pat
     assert rep["results"][1]["ok"] is False and rep["results"][1]["failed"][0].startswith("StopIteration")
 
 
+def _report(x="verified", z="verified", **more):
+    """Return a gate report with one point per basis, failed where the point is not verified."""
+    sides = {"X": x, "Z": z}
+    checks = [{"check": f"{s}_ler_replicated", "ok": st == "verified", "detail": st} for s, st in sides.items()]
+    computed = {s: {"mode": "gate", "points": {"0.002": {"status": st}}} for s, st in sides.items()}
+    return {"ok": all(c["ok"] for c in checks), "checks": checks, "computed": computed, **more}
+
+
+@pytest.mark.parametrize(
+    "first, tries",
+    [
+        (_report(), 1),
+        (_report(x="deferred"), 2),
+        (_report(x="deferred", z="deferred"), 2),
+        (_report(x="failed"), 1),
+        (_report(x="failed", z="deferred"), 1),
+        (_report(x="deferred", z="inadmissible"), 1),
+        ({**_report(x="deferred"), "computed": {}}, 1),  # a circuit that could not be loaded
+        ({"ok": False, "checks": [{"check": "X_ler_arithmetic", "ok": False, "detail": "off"}], "computed": {}}, 1),
+    ],
+)
+@pytest.mark.parametrize("second", [_report(), _report(x="failed"), _report(x="deferred")])
+def test_only_a_claim_that_ran_out_of_time_gets_a_second_try(board, monkeypatch, first, tries, second):
+    budgets = []
+
+    def verify_ler(doc, circuits, budget=None):
+        budgets.append(budget)
+        return first if len(budgets) == 1 else second
+
+    monkeypatch.setattr(ler_sweep, "verify_ler", verify_ler)
+    res = ler_sweep.measure(str(board), "c00")
+    assert budgets == [None, ler_sweep.SECOND_TRY_SECONDS][:tries]
+    assert res["second_try"] is (tries == 2)
+    assert res["ok"] is (first if tries == 1 else second)["ok"]
+
+
+def test_the_summary_names_the_claims_that_needed_a_second_try(board, tmp_path, capsys):
+    _, rep = _shard(board, tmp_path, 0, 1)
+    rep["results"][2]["second_try"] = True
+    (tmp_path / "r0.json").write_text(json.dumps(rep))
+    assert _summary(board, tmp_path, 1) == 0
+    assert "needed a second try with 900 s per basis: c02" in capsys.readouterr().out
+
+
 def test_a_shard_out_of_time_names_what_it_left_and_fails(board, tmp_path, capsys):
     rc, rep = _shard(board, tmp_path, 0, 1, "--max-minutes", "0")
     assert rc == 1 and rep["unreached"] == CLAIMS and rep["results"] == []
