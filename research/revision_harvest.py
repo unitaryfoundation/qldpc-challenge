@@ -471,6 +471,28 @@ def pr_text(old_slug, new_slug, old_doc, new_doc, best, *, backend, pair_depth, 
 
 
 # --- filing -----------------------------------------------------------------------
+def repoint_children(checkout, old_slug, new_slug, *, write=True):
+    """Point every entry whose ``provenance.clifford_relabel_of`` is ``old_slug`` at ``new_slug``.
+
+    Returns the paths, relative to ``checkout``. A child that still names the
+    old slug fails the verifier, and verify/check_authorship.py lets anyone
+    make this edit when nothing else in the child changes, so only the slug is
+    replaced in its text.
+    """
+    field = re.compile(rf'("clifford_relabel_of"\s*:\s*"){re.escape(old_slug)}(?=")')
+    children = []
+    for path in sorted(glob.glob(os.path.join(checkout, "codes", "*.json"))):
+        with open(path, encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        if not field.search(text) or json.loads(text)["provenance"]["clifford_relabel_of"] != old_slug:
+            continue
+        children.append(os.path.relpath(path, checkout))
+        if write:
+            with open(path, "w", encoding="utf-8", newline="") as fh:
+                fh.write(field.sub(rf"\g<1>{new_slug}", text))
+    return children
+
+
 def apply_revision(checkout, old_slug, new_slug, new_doc, header):
     """Perform the filing steps in ``checkout``: move the entry and fold the note. Returns the paths written.
 
@@ -478,7 +500,8 @@ def apply_revision(checkout, old_slug, new_slug, new_doc, header):
     content, and ``notes/<old>.md`` (when it exists) by ``notes/<new>.md``
     with ``header`` on top and the previous note in full under
     ``## Original note, with the file paths updated``, its old-slug paths
-    pointed at the new slug. No git command runs; ``git add -A codes notes``
+    pointed at the new slug. The entries that name the old slug as their
+    Clifford parent follow it (``repoint_children``). No git command runs; ``git add -A codes notes``
     records the moves.
     """
     codes_dir, notes_dir = os.path.join(checkout, "codes"), os.path.join(checkout, "notes")
@@ -520,6 +543,8 @@ def apply_revision(checkout, old_slug, new_slug, new_doc, header):
                 "10240 bytes on render, so trim the original narrative or move it to a fieldnote",
                 flush=True,
             )
+    if not in_place:
+        written += [os.path.join(checkout, child) for child in repoint_children(checkout, old_slug, new_slug)]
     return written
 
 

@@ -437,7 +437,7 @@ append a sentence to `provenance.notes`, and refuses any other change to
 
 If another entry names the old slug in `provenance.clifford_relabel_of`, point it
 at the new one in the same PR. CI refuses the rename otherwise, and lets anyone
-make that one-field edit.
+make that one-field edit. `./qldpc revise` below does it for you.
 
 Do not run it through the new-candidate path. A code whose checks match a
 board entry fingerprints as a duplicate there, which is correct, since it is
@@ -452,8 +452,9 @@ With the lighter logical in hand, one command does the filing:
 
 It checks the witness against the entry's matrices, says whether the code
 still advances the board, and moves the entry with its note, certificate,
-circuits and manifest. It searches nothing and never runs git. CI's comment on
-a refuted pull request gives the same command with the witness filled in.
+circuits and manifest. It searches nothing, and commits and pushes nothing: git
+only fetches main's board for the comparison. CI's comment on a refuted pull
+request gives the same command with the witness filled in.
 
 An entry's `circuit.d_circ` may not exceed the distance of the opposite side.
 When the correction takes that distance below it, the command lowers `d_circ`

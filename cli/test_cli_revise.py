@@ -286,6 +286,81 @@ def test_a_held_entry_whose_circuits_keep_it_names_its_holders(checkout, capsys,
     assert "advance the circuit frontier" in out and "8-1-3.json" in out
 
 
+def test_the_entries_that_name_it_as_their_parent_follow_it(checkout, capsys):
+    """Left behind, they fail clifford_relabel_parent_on_board and turn every open pull request red."""
+    child = _entry()
+    child["provenance"]["clifford_relabel_of"] = "9-1-5"
+    text = json.dumps(child, indent=3)
+    (checkout / "codes/9-1-4.json").write_text(text)
+    before = _files(checkout)
+    assert _revise(checkout, "0,3,6", "--dry-run") == 0
+    assert "would be pointed at 9-1-3 in codes/9-1-4.json" in capsys.readouterr().out
+    assert _files(checkout) == before
+    assert _revise(checkout, "0,3,6", "--json") == 0
+    res = json.loads(capsys.readouterr().out)
+    assert res["repointed"] == ["codes/9-1-4.json"] and "codes/9-1-4.json" in res["files"]
+    after = (checkout / "codes/9-1-4.json").read_text()
+    assert after == text.replace('"clifford_relabel_of": "9-1-5"', '"clifford_relabel_of": "9-1-3"')
+    ok, why = check_authorship.relabel_parent_binding("finder", child, json.loads(after), {"9-1-5": "9-1-3"})
+    assert ok, why
+
+
+# [[8,4,2]], no direct sum, over-claimed at 4 on both sides. Two [[4,2,2]] codes side by side give as much.
+SUM_CHECKS = {"X": [list(range(8))], "Z": [list(range(8)), [0, 1, 2, 3], [0, 1, 4, 5]]}
+
+
+@pytest.fixture
+def matched_side_by_side(tmp_path):
+    def put(rel, value):
+        (tmp_path / rel).parent.mkdir(exist_ok=True)
+        (tmp_path / rel).write_text(json.dumps(value))
+
+    big = {**_entry(), "name": "[[8,4,4]]", "n": 8, "k": 4, "checks": SUM_CHECKS}
+    big["distance"] = {"d": 4, "X": _side(4, [2, 3, 6, 7]), "Z": _side(4, [0, 1, 2, 4])}
+    four = [[0, 1, 2, 3]]
+    small = {**_entry(), "name": "[[4,2,2]]", "n": 4, "k": 2, "checks": {"X": four, "Z": four}}
+    small["distance"] = {"d": 2, "X": _side(2, [0, 1]), "Z": _side(2, [0, 1])}
+    side = {"value": 2, "exact": True, "proved_min": 2, "status": "UNSAT"}
+    cert = {"d": 2, "d_exact": True, "d_lower": 2, "name": "[[4,2,2]]", "sides": {"X": side, "Z": side}}
+    cert["verification"] = {"level": "solver", "checks_sha256": qldpc_verify.checks_sha256(small)}
+    put("codes/8-4-4.json", big)
+    put("codes/4-2-2.json", small)
+    put("certs/4-2-2.json", cert)
+    return tmp_path
+
+
+def _revise_sum(root):
+    argv = ["revise", "8-4-4", "--witness", "0,1", "--handle", "finder", "--root", str(root), "--dry-run"]
+    assert qldpc.main(argv) == 0
+
+
+def test_a_code_smaller_entries_match_side_by_side_does_not_advance(matched_side_by_side, capsys):
+    _revise_sum(matched_side_by_side)
+    out = capsys.readouterr().out
+    assert "still advances the board" not in out
+    assert "CI would refuse it as a new entry, on this checkout" in out and "2 x 4-2-2.json, side by side" in out
+    (matched_side_by_side / "certs/4-2-2.json").unlink()  # a claimed distance holds nobody
+    _revise_sum(matched_side_by_side)
+    assert "still advances the board" in capsys.readouterr().out
+
+
+def test_the_standing_is_read_on_main_when_it_can_be(matched_side_by_side, capsys, monkeypatch):
+    import subprocess
+
+    import check_frontier
+    from commands import submit
+
+    root = matched_side_by_side
+    who = ["-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false"]
+    for argv in (["init", "-q", "-b", "main"], ["add", "."], [*who, "commit", "-q", "-m", "board"]):
+        subprocess.run(["git", *argv], cwd=root, check=True)
+    (root / "codes/4-2-2.json").unlink()  # this checkout is behind; main has it, and has the entry being revised
+    monkeypatch.setattr(submit, "live_board", lambda root: check_frontier.BaseBoard(root, "main"))
+    _revise_sum(root)
+    out = capsys.readouterr().out
+    assert "as a new entry, on main" in out and "2 x 4-2-2.json, side by side" in out and "8-4-4.json" not in out
+
+
 def test_a_looser_side_is_corrected_in_place(checkout):
     assert _revise(checkout, "[0, 1, 2]", "--side", "X") == 0  # 3 on X, below its 9 and below d
     assert json.loads((checkout / "codes/9-1-3.json").read_text())["distance"]["X"]["value"] == 3
