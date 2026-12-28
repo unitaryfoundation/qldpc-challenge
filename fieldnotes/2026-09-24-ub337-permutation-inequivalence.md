@@ -5,7 +5,7 @@ author: "@vprusso"
 topics: [generalized-bicycle, code-equivalence, cyclic-ideals]
 ---
 
-The two explicit [[674,170]] CSS constructions below are inequivalent to one another and to both compared [[674,170]] board matrix pairs under arbitrary physical qubit permutations, including permutations composed with a uniform global Hadamard. The board comparisons are [674-170-64](../codes/674-170-64.json) and [674-170-76](../codes/674-170-64-b.json); both compared JSON snapshots actually contain distance upper bounds of 64. The result concerns their matrices, independently of any distance estimate or stale filename. It establishes neither inequivalence under arbitrary local Clifford transformations nor novelty against the literature.
+The two explicit [[674,170]] CSS constructions below are inequivalent to one another and to both compared [[674,170]] board matrix pairs under arbitrary physical qubit permutations, including permutations composed with a uniform global Hadamard. The board comparisons are [674-170-62](../codes/674-170-62.json) and [674-170-76](../codes/674-170-64-b.json); both compared JSON snapshots actually contain distance upper bounds of 64. The result concerns their matrices, independently of any distance estimate or stale filename. It establishes neither inequivalence under arbitrary local Clifford transformations nor novelty against the literature.
 
 ## The two matrix pairs
 
@@ -34,7 +34,7 @@ Exponents are reduced modulo 337. In each case the left and right projections of
 | --- | ---: | ---: | ---: | --- |
 | 036-f2 | 252 | 252 | 252 | 252, 252, 252 |
 | 067-f2 | 252 | 252 | 252 | 252, 252, 252 |
-| Board 674-170-64 | 252 | 252 | 252 | 252, 252, 252 |
+| Board 674-170-62 | 252 | 252 | 252 | 252, 252, 252 |
 | Board 674-170-76 | 252 | 252 | 252 | 252, 252, 252 |
 
 Equality of the full rank with each projected rank proves injectivity. Both full row sets are invariant under the simultaneous shift of the two blocks of 337 coordinates. The integer 337 is prime.
@@ -65,7 +65,7 @@ Encode a polynomial by the nonnegative integer whose bit i is its x^i coefficien
 | --- | ---: | ---: | ---: |
 | 036-f2 | 39055717386231510123236041 | 39055717386231510123236041 | 16 |
 | 067-f2 | 65083167261774274452856359 | 40596226193011322631504845 | 16 |
-| Board 674-170-64 | 76678917870283549950206349 | 39019755261139131293320123 | 16 |
+| Board 674-170-62 | 76678917870283549950206349 | 39019755261139131293320123 | 16 |
 | Board 674-170-76 | 71899348617285251479121621 | 39019755261139131293320123 | 16 |
 
 Each construction's 16-element set is disjoint from the other construction's set and from the common orbit of the two board controls. Thus all five stated comparisons exclude a normalizing equivalence and therefore exclude every coordinate-permutation equivalence. Equality of the two board controls' ideal orbits is not a proof that those controls are equivalent. The invariant is the projection ideal of the entire row space; a mismatch between sparse generating supports alone would not prove an inequivalence claim.

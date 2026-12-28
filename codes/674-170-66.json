@@ -2733,7 +2733,7 @@
   "date": "2026-12-26",
   "model": "Claude Fable 5.2",
   "harness": "Claude Code agent harness",
-  "clifford_relabel_of": "674-170-64",
+  "clifford_relabel_of": "674-170-62",
   "clifford_block_size": 2
  },
  "family": "generalized-bicycle"

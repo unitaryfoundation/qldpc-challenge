@@ -2732,7 +2732,7 @@
   "date": "2026-12-26",
   "model": "Claude Fable 5.2",
   "harness": "Claude Code agent harness",
-  "clifford_relabel_of": "674-170-64",
+  "clifford_relabel_of": "674-170-62",
   "clifford_block_size": 2,
   "notes": "Distance revision 2026-12-27 (witness by @DennisWayo): P side 71 -> 68 (lightest image under the gates of a pool of 179,284 known light logicals of the parent 674-170-64; the entry was built on a pool of 105,818)."
  },
