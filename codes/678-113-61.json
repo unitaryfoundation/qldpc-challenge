@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[678,113,166]]-stab-w32-p113-sympUb",
+ "name": "[[678,113,61]]-stab-w32-p113-sympUb",
  "code_type": "stabilizer",
  "n": 678,
  "k": 113,
@@ -2270,23 +2270,21 @@
   ]
  },
  "distance": {
-  "d": 166,
+  "d": 61,
   "P": {
-   "value": 166,
+   "value": 61,
    "confidence": "upper_bound",
    "witness": {
-    "X": [8, 14, 15, 21, 23, 29, 31, 42, 52, 56, 58, 66, 67, 68, 80, 84, 86, 88, 95, 109, 110, 118, 121, 123, 128, 134, 142, 145, 147, 148, 157, 159, 170, 176, 177, 186, 199, 201, 207, 217, 218, 227, 232, 234, 243, 256, 262, 265, 266, 272, 273, 276, 277, 278, 283, 291, 294, 299, 300, 306, 309, 324, 330, 332, 338, 342, 345, 361, 369, 376, 378, 387, 389, 398, 400, 423, 428, 436, 437, 440, 442, 449, 451, 454, 456, 467, 471, 476, 477, 484, 485, 486, 489, 509, 511, 512, 524, 544, 545, 546, 556, 559, 570, 571, 582, 584, 605, 614, 617, 618, 626, 633, 635, 636, 655, 656, 659, 661, 669, 674],
-    "Z": [0, 1, 8, 10, 15, 16, 23, 42, 52, 56, 58, 62, 63, 64, 66, 76, 86, 88, 110, 118, 121, 128, 132, 140, 142, 177, 183, 186, 197, 201, 227, 229, 234, 239, 256, 259, 261, 262, 263, 274, 277, 278, 280, 281, 283, 294, 295, 299, 309, 313, 323, 324, 336, 338, 345, 364, 369, 374, 382, 389, 397, 400, 428, 434, 447, 451, 452, 456, 465, 467, 471, 477, 484, 486, 489, 501, 511, 512, 517, 518, 524, 527, 535, 556, 570, 571, 582, 596, 601, 618, 626, 633, 634, 637, 644, 646, 649, 652, 655, 665, 674]
+    "X": [3, 10, 26, 33, 34, 38, 71, 78, 79, 83, 106, 114, 148, 154, 207, 221, 230, 371, 380, 444, 453, 463, 468, 471, 480, 481, 486, 489, 498, 504, 596, 608, 617, 653],
+    "Z": [0, 4, 37, 44, 72, 105, 112, 151, 210, 224, 240, 339, 372, 403, 412, 421, 443, 462, 472, 477, 480, 489, 495, 590, 602, 611, 614, 623, 647]
    },
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
-    "date": "2026-12-27",
-    "found_at_samples": 201133060192,
-    "survived_samples": 201133060192,
-    "tool": "v6p_m2 + v8p/v10/v9f + sisyphus + greedy descent",
-    "seeds": [1337, 100003, 314159, 424242, 777777, 20261227]
+    "date": "2026-12-28",
+    "found_at_samples": 1,
+    "tool": "U_b^-1 parent pullback + orbit search (self-audit)"
    }
   }
  },
@@ -2299,6 +2297,6 @@
   "origin": "submission",
   "date": "2026-12-27",
   "construction": "Non-local circulant symplectic-circuit lift U_b = [[1+R_b^2, R_b], [R_b, 1]] (cols 0,1,4) and U_b^T (cols 2,3,5) with R_b = x^{a_b} + x^{-a_b} over F_2[x]/(x^113 - 1) using 6 distinct shifts a=[34,3,10,41,9,6], applied to @sjbevins prime P=113 5x6 weight-8 reversed mirror-fold pair-partition CPM parent z1w8_p113_6 (Z_1-proof, d_1(Z_1)=2, wt1=0, n=678, k=113). Since det(U_b)=1 and U_b(1)=I_2, exact symplectic commutation, k=113, and Z_1=226 are preserved identically while eliminating all common-factor half-space kernels; max check weight 32 (mean 31.03), prime P=113 (zero nontrivial cyclic quotients).",
-  "notes": "Max check weight 32 (kd^2/n = 4592.67). Exact Z_1 floor 226 (d_1=2, wt1=0). All 5 half-space classical ISD checks (20s each): H_X=217, H_Z=216, H_X+H_Z=218, [X_A|Z_B]=219, [X_B|Z_A]=217. Exact U_b^-1 pullback (2000 trials): min_raw=401, min_gd=305. Hardened across 201,133,060,192 full-code candidates (8x240s: v8p:[181,177,178], v10:[177,180], v9f:[180,180], v6p:[166]) and 1,498,230 sisyphus-qec 0.2.1 side-P steps (240s -> 185); lowest witness from v6p_m2 (s=1337, wt=166)."
+  "notes": "Max check weight 32 (kd^2/n = 4592.67). Exact Z_1 floor 226 (d_1=2, wt1=0). All 5 half-space classical ISD checks (20s each): H_X=217, H_Z=216, H_X+H_Z=218, [X_A|Z_B]=219, [X_B|Z_A]=217. Exact U_b^-1 pullback (2000 trials): min_raw=401, min_gd=305. Hardened across 201,133,060,192 full-code candidates (8x240s: v8p:[181,177,178], v10:[177,180], v9f:[180,180], v6p:[166]) and 1,498,230 sisyphus-qec 0.2.1 side-P steps (240s -> 185); lowest witness from v6p_m2 (s=1337, wt=166). Distance revised from 166 to 61 (|X|=34, |Z|=29, |Y|=2, kd^2/n=620.17) by self-audit via exact U_b^-1 parent recovery and the 113-element automorphism orbit G_s = U_b o T_s o U_b^-1: mapping a raw parent logical (U_b^-1 image: pure 12X+9Z, wt=21) through T_92 and back via U_b yielded this weight-61 logical in 0.1s; all 729 single-Pauli-per-block half-spaces gave >= 212 and all 20 3-block full-Pauli subcodes gave >= 179."
  }
 }
