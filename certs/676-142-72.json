@@ -1,8 +1,8 @@
 {
- "d": 75,
+ "d": 72,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[676,142,75]]",
+ "name": "[[676,142,72]]",
  "sides": {
   "X": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 75
+   "value": 72
   },
   "Z": {
    "exact": false,
