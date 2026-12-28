@@ -1,5 +1,5 @@
 {
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "name": "[[216,8,18]]",
  "code_type": "CSS",
  "n": 216,
@@ -2451,5 +2451,55 @@
   ],
   "notes": "Reproduction of a published quantum Tanner code from arXiv:2512.20532 (Table 1b). Parity-check matrices taken verbatim from the paper's auxiliary files. Distance is witness-backed upper_bound; the paper reports a QDistRnd upper bound."
  },
- "family": "quantum-tanner"
+ "family": "quantum-tanner",
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     258619,
+     258621,
+     258656,
+     258679,
+     258680,
+     258712,
+     258735,
+     258765,
+     258787,
+     258816,
+     258839,
+     258883
+    ]
+   },
+   "Z": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [
+     257115,
+     257116,
+     257158,
+     257160,
+     257638,
+     257640,
+     257670,
+     258560,
+     258745,
+     258854,
+     258858,
+     258946
+    ]
+   }
+  },
+  "rounds": 18,
+  "stim_version": "1.16.0",
+  "notes": "Local-ASC depth-10 schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T). Per round: one layer of RX on X-check ancillas and R on Z-check ancillas, the 10 CX layers, then one layer of MX on X-check ancillas and M on Z-check ancillas; 12 layers per round, 432 qubits. The claimed d_circ are witnessed upper bounds found by dist_m4ri; tropidist excludes lighter fault sets up to weight 8 (X) and 8 (Z).",
+  "contributed_by": {
+   "by": [
+    "@0hsuanyin"
+   ],
+   "date": "2026-12-28",
+   "method": "Local-ASC depth-10 schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T)"
+  }
+ }
 }
