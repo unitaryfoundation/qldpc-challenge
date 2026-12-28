@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[696,174,87]] weight-25 non-CSS determinant-lifted mirror-fold pair-partition CPM stabilizer code, P = 87",
+ "name": "[[696,174,84]] weight-25 non-CSS determinant-lifted mirror-fold pair-partition CPM stabilizer code, P = 87",
  "code_type": "stabilizer",
  "n": 696,
  "k": 174,
@@ -2097,22 +2097,21 @@
   ]
  },
  "distance": {
-  "d": 87,
+  "d": 84,
   "P": {
-   "value": 87,
+   "value": 84,
    "confidence": "upper_bound",
    "witness": {
-    "X": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86],
-    "Z": []
+    "X": [10, 11, 23, 43, 44, 45, 49, 51, 57, 64, 84, 86, 94, 95, 135, 141, 174, 180, 181, 183, 189, 193, 220, 226, 227, 229, 230, 234, 287, 293, 294, 304, 327, 332, 334, 335, 336, 338, 341, 345, 381, 382, 432, 446, 450, 457, 458, 493, 496, 497, 502, 504, 536, 542, 582, 583, 632, 633, 637, 638, 672, 677, 680, 685],
+    "Z": [10, 17, 23, 44, 56, 84, 101, 147, 174, 291, 298, 305, 338, 450, 456, 457, 460, 497, 502, 503, 504, 507, 509, 543, 546, 561, 583, 592, 641, 654, 682, 687]
    },
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@sjbevins"
     ],
-    "date": "2026-12-27",
-    "found_at_samples": 1,
-    "tool": "pull-back of a weight-3 logical of the mod-3 quotient code (exact algebra)",
-    "survived_samples": 2000000
+    "date": "2026-12-28",
+    "found_at_samples": 8602454648,
+    "tool": "lifted_v8o_m8_sm14_s888887 (dual-rep base-coord lifted Pauli ISD)"
    }
   }
  },

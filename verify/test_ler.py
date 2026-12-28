@@ -740,6 +740,37 @@ def test_a_stuck_worker_ends_the_measurement_at_twice_the_budget(artifact, monke
     assert not mp.active_children()
 
 
+def test_chunks_cover_the_sample_in_order_and_start_small():
+    """Every shot is in one chunk, and a chunk is small beside what is counted before it."""
+    for shots in (1, 24, 10_000, 2_000_000):
+        for workers in (2, 4, 32):
+            bounds = lt._chunk_bounds(shots, workers)
+            assert [s for s, _ in bounds] == [0] + [e for _, e in bounds[:-1]] and bounds[-1][1] == shots
+            assert all(0 < e - s <= max(lt.FIRST_CHUNK, s // (8 * workers)) for s, e in bounds)
+            assert len(bounds) < 100 * workers
+
+
+@needs_fork
+def test_a_slow_decoder_counts_what_it_decoded_inside_the_budget(artifact, monkeypatch, capfd):
+    """Run 52254484610: a sixteenth of the sample took over twice the budget, so nothing counted."""
+    _doc, cdir = artifact
+    dem = _dem_from(cdir)
+    real = lt.Predictor.predict
+
+    def slow(self, dets):
+        time.sleep(0.02 * len(dets))  # a sixteenth of 10,000 shots: 12.5 s
+        return real(self, dets)
+
+    monkeypatch.setattr(lt.Predictor, "predict", slow)
+    start = time.monotonic()
+    failures, done = lt.measure_failures(dem, 10_000, 5, max_seconds=3, workers=4)
+    assert time.monotonic() - start < 6 and "stuck worker" not in capfd.readouterr().err
+    assert 200 <= done < 10_000
+    monkeypatch.undo()
+    dets, obs, _ = dem.compile_sampler(seed=5).sample(shots=10_000)
+    assert failures == lt._failures(lt.Predictor(dem).predict(dets[:done].astype("uint8")), obs[:done].astype("uint8"))
+
+
 @needs_fork
 @pytest.mark.parametrize("budget", [None, 60])
 @pytest.mark.parametrize("how", ["killed", "raised"])
