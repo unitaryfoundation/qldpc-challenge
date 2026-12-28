@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[690,115,57]] weight-9 non-CSS reversed mirror-fold pair-partition CPM stabilizer code, P = 115",
+ "name": "[[690,115,56]] weight-9 non-CSS reversed mirror-fold pair-partition CPM stabilizer code, P = 115",
  "code_type": "stabilizer",
  "n": 690,
  "k": 115,
@@ -2309,22 +2309,21 @@
   ]
  },
  "distance": {
-  "d": 57,
+  "d": 56,
   "P": {
-   "value": 57,
+   "value": 56,
    "confidence": "upper_bound",
    "witness": {
-    "X": [5, 40, 141, 181, 236, 244, 246, 296, 300, 301, 355, 361, 365, 378, 390, 408, 410, 435, 455, 460, 468, 491, 547, 550, 557, 581, 591, 663],
-    "Z": [11, 21, 52, 62, 82, 136, 161, 164, 173, 190, 200, 210, 225, 237, 246, 260, 262, 280, 319, 322, 326, 330, 358, 361, 365, 403, 410, 420, 435, 441, 455, 481, 562, 599, 607]
+    "X": [2, 99, 109, 126, 132, 136, 147, 168, 237, 336, 376, 420, 425, 430, 438, 505, 509, 543, 557, 591, 596, 611, 645, 662, 687],
+    "Z": [21, 93, 99, 129, 136, 145, 146, 184, 190, 195, 205, 209, 225, 240, 246, 250, 260, 289, 295, 315, 354, 355, 414, 425, 433, 435, 454, 455, 480, 585, 591, 596, 634, 645, 658, 663, 673]
    },
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@sjbevins"
     ],
     "date": "2026-12-28",
-    "found_at_samples": 31222504,
-    "tool": "2n symplectic Pauli-weight ISD with symmetry-orbit images of found words",
-    "survived_samples": 2000000
+    "tool": "pauli-isd v8o k768 sm=38 seed=500009 (8.65B cands)",
+    "found_at_samples": 424488
    }
   }
  },
