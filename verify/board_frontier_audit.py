@@ -19,7 +19,7 @@ That comparison needs a full structural pass over the board plus one gate
 verdict per entry (~10 minutes on four cores for 11,755 entries), so it is not
 in the PR gate: this file is not
 named test_*.py, pytest never auto-collects it, and the weekly refute job
-(refute-weekly.yml) runs it as its own step. The per-rule pinning of the
+(refute-weekly.yml) runs it as a job of its own. The per-rule pinning of the
 mirror stays in verify/test_frontier_consistency.py (seconds, PR gate).
 
 Run standalone:  uv run --frozen python verify/board_frontier_audit.py

@@ -405,11 +405,11 @@ def measure_failures(dem, shots, seed, max_seconds=None, workers=None, decoder=D
     Under `max_seconds` the result is timing-dependent, in the parallel path
     because the set of finished chunks depends on wall clock, and in the
     serial path because the loop stops at whichever shot the deadline lands
-    on. That was already true before this was parallel, and it is why a claim
-    is only admitted when its budget is not truncating. The parallel path
-    returns within twice the budget even if a worker is stuck; the serial path
-    checks the clock every 100 shots. Without `max_seconds` there is no bound: a
-    slow worker and a stuck one look the same.
+    on. A truncated count is still a fair sample, and whether it holds enough
+    shots to judge a claim is ler_verify.replica_verdict's decision. The
+    parallel path returns within twice the budget even if a worker is stuck; the
+    serial path checks the clock every 100 shots. Without `max_seconds` there is
+    no bound: a slow worker and a stuck one look the same.
 
     `workers` defaults to one per available core, capped by the chunk count.
     Pass 1 to force the serial path, which the tests use as the reference.
