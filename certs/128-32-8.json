@@ -1,0 +1,122 @@
+{
+  "d": 8,
+  "d_exact": true,
+  "d_lower": 8,
+  "encoding": "CSS support branch and bound",
+  "name": "[[128,32,8]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "note": "128 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "note": "128 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "note": "384 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "note": "936 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "note": "3617 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "note": "11921 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 7,
+          "note": "43177 branch nodes",
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 8,
+      "secs": 0.002292,
+      "value": 8,
+      "witness": [
+        0,
+        5,
+        17,
+        30,
+        32,
+        35,
+        67,
+        109
+      ]
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "note": "128 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "note": "128 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "note": "192 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "note": "731 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "note": "2217 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "note": "8050 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 7,
+          "note": "30456 branch nodes",
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 8,
+      "secs": 0.001656,
+      "value": 8,
+      "witness": [
+        0,
+        1,
+        16,
+        28,
+        39,
+        49,
+        60,
+        119
+      ]
+    }
+  },
+  "solver": "exact_css_dist.c sha256 c9c95f1380dc933dfa1513eb268c4377d6abbd072a40dbc099aaed64542b5365",
+  "symmetry": false,
+  "verification": {
+    "checks_sha256": "0cd83067423fe68ca168969afd5ff82b09fa80336ce0c84eb19c717a7b08a5f5",
+    "level": "solver",
+    "note": "Exhaustive integer syndrome search with row-space filtering, repeated by an independent pure Python search with a tail table. See the note for the completeness argument."
+  }
+}
