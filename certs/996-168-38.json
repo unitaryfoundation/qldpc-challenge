@@ -1,0 +1,38 @@
+{
+ "d": 38,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[996,168,38]] non-pair-doubled tau-self-dual 5x12 pair-partition CPM code, lift P=83",
+ "sides": {
+  "X": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 38
+  },
+  "Z": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 38
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "b486937901ff4f9d2dba4834c65236846c06c0b042b73eb2c5c318fa8f729754",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+ }
+}
