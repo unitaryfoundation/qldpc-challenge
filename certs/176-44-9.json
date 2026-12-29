@@ -1,0 +1,30 @@
+{
+  "name": "[[176,44,9]] weight-7 cyclic CSS lift",
+  "d": 9,
+  "solver": "CaDiCaL 1.9.5 via python-sat 1.9.dev15",
+  "encoding": "sat_certify.side_cnf, first occupied block, simultaneous cyclic shift of period 22",
+  "symmetry": true,
+  "logical_classes": 44,
+  "sides": {
+    "X": {
+      "status": "UNSAT",
+      "value": 9,
+      "exact": true,
+      "secs": 32.802,
+      "note": "UNSAT in all 8 cases at W = 8."
+    },
+    "Z": {
+      "status": "UNSAT",
+      "value": 9,
+      "exact": true,
+      "secs": 17.988,
+      "note": "UNSAT in all 8 cases at W = 8."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "fa4ce087975c5b2f2a6547407091dc53db55eb7aa33c7b7ed6fd0092c564723b",
+    "note": "Verified both stabilizer row spaces under a one-step simultaneous block rotation. For each possible first nonempty block, fix every previous block to zero and the first bit of that block to one. Any nonzero logical rotates into one case. Each side uses the unmodified verifier CNF at W = d - 1."
+  },
+  "d_exact": true
+}
