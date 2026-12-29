@@ -1,0 +1,63 @@
+{
+  "name": "[[160,5,8]] XZZX toric cover",
+  "d": 8,
+  "d_exact": true,
+  "d_lower": 8,
+  "logical_classes": 10,
+  "solver": "CryptoMiniSat via pycryptosat 5.14.7",
+  "encoding": "sat_certify selector on interleaved (x,z,x XOR z) triples. Each Pauli weight W corresponds to binary weight 2W.",
+  "tlim_per_solve": 180,
+  "symmetry": false,
+  "sides": {
+    "P": {
+      "value": 8,
+      "exact": true,
+      "status": "UNSAT",
+      "proved_min": 8,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT",
+          "secs": 0.015
+        },
+        {
+          "W": 2,
+          "status": "UNSAT",
+          "secs": 0.081
+        },
+        {
+          "W": 3,
+          "status": "UNSAT",
+          "secs": 0.388
+        },
+        {
+          "W": 4,
+          "status": "UNSAT",
+          "secs": 0.643
+        },
+        {
+          "W": 5,
+          "status": "UNSAT",
+          "secs": 2.896
+        },
+        {
+          "W": 6,
+          "status": "UNSAT",
+          "secs": 6.936
+        },
+        {
+          "W": 7,
+          "status": "UNSAT",
+          "secs": 10.321
+        }
+      ],
+      "secs": 21.285,
+      "note": "The CSS X sector of the binary triple image spans the full Pauli quotient. All rungs use Pauli units."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "7734e001f45de50b573703dad648e2d11050a93532287232671d8e1fa13d91ed",
+    "note": "UNSAT in the X sector of the triple image at twice the Pauli cutoff. See the note for the binary reduction and replay. No proof log."
+  }
+}
