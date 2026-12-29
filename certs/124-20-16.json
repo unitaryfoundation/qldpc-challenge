@@ -1,8 +1,8 @@
 {
- "d": 18,
+ "d": 16,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[124,20,18]]",
+ "name": "[[124,20,16]]",
  "sides": {
   "P": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 18
+   "value": 16
   }
  },
  "solver": "linear algebra (weight-one logical check)",
