@@ -1,0 +1,96 @@
+{
+ "schema_version": "0.2",
+ "name": "[[22,10,4]]",
+ "code_type": "CSS",
+ "n": 22,
+ "k": 10,
+ "checks": {
+  "X": [
+   [0, 4, 7, 9, 13, 14, 15, 18],
+   [2, 4, 5, 8, 11, 14, 17, 20],
+   [1, 5, 7, 8, 10, 13, 16, 19],
+   [3, 4, 5, 6, 7, 8, 12, 13, 14, 21],
+   [0, 4, 6, 8, 10, 11, 12, 16, 17, 18],
+   [1, 5, 6, 9, 11, 13, 16, 18, 20, 21]
+  ],
+  "Z": [
+   [2, 4, 7, 10, 12, 17, 20, 21],
+   [1, 5, 6, 8, 13, 17, 18, 20],
+   [0, 2, 4, 8, 13, 14, 16, 19],
+   [0, 4, 5, 6, 7, 9, 10, 11, 16, 20],
+   [4, 5, 7, 11, 13, 14, 15, 16, 18, 21],
+   [3, 4, 5, 8, 9, 10, 12, 14, 16, 18]
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "X": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [10, 11, 17, 18],
+   "witness_provenance": {
+    "found_by": [
+     "@fykuang02"
+    ],
+    "date": "2026-12-30",
+    "found_at_samples": 1000000,
+    "survived_samples": 1000000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [221003]
+   }
+  },
+  "Z": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [12, 15, 18, 21],
+   "witness_provenance": {
+    "found_by": [
+     "@fykuang02"
+    ],
+    "date": "2026-12-30",
+    "found_at_samples": 1000000,
+    "survived_samples": 1000000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [221004]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@fykuang02"
+  ],
+  "construction": "Read the following decimal columns in order with bit 0 in row zero. X = [17, 36, 2, 8, 27, 46, 56, 13, 30, 33, 20, 50, 24, 45, 11, 1, 52, 18, 49, 4, 34, 40]. Z = [12, 2, 5, 32, 61, 58, 10, 25, 38, 40, 41, 24, 33, 22, 52, 16, 60, 3, 50, 4, 11, 17]. Both have six rows of weight at most ten. All 36 cross intersections are even. The two zero-sum quadruple families are disjoint. A single layer of a near-triangular lattice connects each check by nearest-neighbor steps.",
+  "origin": "submission",
+  "date": "2026-12-30",
+  "model": "GPT-6",
+  "harness": "Codex"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [-1.425677, 2.228777],
+   [0.640767, -1.609167],
+   [-0.496624, 2.598724],
+   [1.56982, -1.23922],
+   [-0.640767, 1.609167],
+   [0.929053, 0.369947],
+   [0.144143, 0.989557],
+   [0.288286, 1.979114],
+   [0.0, 0.0],
+   [-1.713963, 0.249663],
+   [1.073196, 1.359504],
+   [-1.56982, 1.23922],
+   [1.217339, 2.349061],
+   [-0.929053, -0.369947],
+   [-0.78491, 0.61961],
+   [-1.073196, -1.359504],
+   [0.78491, -0.61961],
+   [2.002249, 1.729451],
+   [-0.144143, -0.989557],
+   [-1.858106, -0.739894],
+   [1.858106, 0.739894],
+   [1.713963, -0.249663]
+  ],
+  "layers": 1
+ }
+}
