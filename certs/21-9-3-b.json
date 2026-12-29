@@ -1,0 +1,76 @@
+{
+  "d": 3,
+  "d_exact": true,
+  "d_lower": 3,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": null,
+    "start": 1
+  },
+  "logical_classes": 9,
+  "name": "[[21,9,3]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "cnf_sha256": "42091adce799ed604dc943cd61fa057122416f6b49d36c60f2122a78dbd90467",
+          "proof": "verified",
+          "secs": 0.4,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "cnf_sha256": "542a2a749ca4968e335e73ee2fff5fa0493ee0900c4e28e115aa765d83be7f1a",
+          "proof": "verified",
+          "secs": 0.2,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 3 exists",
+      "proved_min": 3,
+      "secs": 0.6,
+      "status": "UNSAT",
+      "value": 3
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "cnf_sha256": "a8abd4eecedb682e2ecf74fc4c9ace713806a33d83afbc7986873b1b1f36545c",
+          "proof": "verified",
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "cnf_sha256": "6972cf3d51e7b328aeb78ee443a1be7f6de2252301c4c3d173f9e8831bec93fb",
+          "proof": "verified",
+          "secs": 0.3,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 3 exists",
+      "proved_min": 3,
+      "secs": 0.4,
+      "status": "UNSAT",
+      "value": 3
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 600,
+  "verification": {
+    "checker": "drat-trim sha256:e17cd2e8de37c4c4",
+    "cnf_sha256": "X=542a2a749ca4968e335e73ee2fff5fa0493ee0900c4e28e115aa765d83be7f1a;Z=6972cf3d51e7b328aeb78ee443a1be7f6de2252301c4c3d173f9e8831bec93fb",
+    "level": "proof_log",
+    "note": "pure-CNF re-encoding refuted by kissat 4.0.4 and checked by drat-trim; the XOR path agrees. Confirms the CNF is unsatisfiable, not that it asks the distance question",
+    "replay": {
+      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+      "emit": "python verify/replay_proofs.py 21-9-3-b",
+      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
+    }
+  }
+}
