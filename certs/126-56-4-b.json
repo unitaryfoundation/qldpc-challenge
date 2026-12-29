@@ -1,0 +1,72 @@
+{
+ "name": "[[126,56,4]] CSS surface code from a cyclic cover of degree 9",
+ "d": 4,
+ "solver": "CryptoMiniSat 5.14 SAT",
+ "encoding": "selector",
+ "sides": {
+  "X": {
+   "value": 4,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.2,
+   "proved_min": 4,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT",
+     "secs": 0.0
+    },
+    {
+     "W": 2,
+     "status": "UNSAT",
+     "secs": 0.0
+    },
+    {
+     "W": 3,
+     "status": "UNSAT",
+     "secs": 0.2
+    }
+   ],
+   "note": "no logical < 4 exists"
+  },
+  "Z": {
+   "value": 4,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.2,
+   "proved_min": 4,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT",
+     "secs": 0.0
+    },
+    {
+     "W": 2,
+     "status": "UNSAT",
+     "secs": 0.0
+    },
+    {
+     "W": 3,
+     "status": "UNSAT",
+     "secs": 0.2
+    }
+   ],
+   "note": "no logical < 4 exists"
+  }
+ },
+ "tlim_per_solve": 60,
+ "logical_classes": 56,
+ "ladder": {
+  "start": 1,
+  "budget_per_side": null
+ },
+ "symmetry": false,
+ "d_exact": true,
+ "d_lower": 4,
+ "verification": {
+  "level": "solver",
+  "note": "no proof path was run; a solver verdict with no artifact a third party can check",
+  "checks_sha256": "873a8ce4dd13dd6ed39d713e1b170dec3d358dea73a58d653b101b2cc34c78d5"
+ }
+}
