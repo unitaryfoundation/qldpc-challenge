@@ -3654,7 +3654,7 @@
   "d": 12,
   "X": {
    "value": 12,
-   "confidence": "exact",
+   "confidence": "upper_bound",
    "witness": [
     0,
     79,
@@ -3672,7 +3672,7 @@
   },
   "Z": {
    "value": 12,
-   "confidence": "exact",
+   "confidence": "upper_bound",
    "witness": [
     0,
     94,
@@ -3701,6 +3701,6 @@
    "https://qecchallenge.com/codes/154-14-8.json"
   ],
   "construction": "Pair-partition cyclic lift of the incidence pattern in 154-14-8 with period 26. Shift coordinates [1, 14, 5, 23] in the ordered free basis supplied in the study. Maximum row weight 5.",
-  "notes": "Local research export. Anonymous authorship pending attribution by the submitter."
+  "notes": "Local research export; submitted by @ahrazzle. Witness-backed upper bounds; matched-depth peer audit in the research note."
  }
 }
