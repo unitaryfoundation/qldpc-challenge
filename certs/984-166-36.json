@@ -1,8 +1,8 @@
 {
- "d": 38,
+ "d": 36,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[984,166,38]] weight-8 all-even 10x24 Z_2-cover pair-partition CPM CSS code (P = 41)",
+ "name": "[[984,166,36]] weight-8 all-even 10x24 Z_2-cover pair-partition CPM CSS code (P = 41)",
  "sides": {
   "X": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 38
+   "value": 36
   },
   "Z": {
    "exact": false,
@@ -26,7 +26,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 38
+   "value": 36
   }
  },
  "solver": "linear algebra (weight-one logical check)",

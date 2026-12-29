@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[984,166,38]] weight-8 all-even 10x24 Z_2-cover pair-partition CPM CSS code (P = 41)",
+ "name": "[[984,166,36]] weight-8 all-even 10x24 Z_2-cover pair-partition CPM CSS code (P = 41)",
  "code_type": "CSS",
  "n": 984,
  "k": 166,
@@ -831,35 +831,33 @@
   ]
  },
  "distance": {
-  "d": 38,
+  "d": 36,
   "X": {
-   "value": 38,
+   "value": 36,
    "confidence": "upper_bound",
-   "witness": [1, 35, 40, 77, 93, 108, 112, 116, 147, 165, 200, 204, 250, 252, 272, 275, 290, 308, 352, 374, 418, 462, 464, 466, 604, 622, 635, 637, 672, 691, 733, 746, 832, 882, 889, 923, 927, 960],
+   "witness": [33, 53, 100, 106, 128, 165, 185, 217, 248, 264, 272, 329, 331, 334, 362, 394, 414, 434, 454, 548, 626, 630, 631, 676, 677, 739, 762, 817, 821, 850, 859, 878, 900, 941, 978, 982],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@FarLab"
     ],
     "date": "2026-12-29",
-    "found_at_samples": 3855000,
-    "survived_samples": 3855000,
-    "tool": "sisyphus-qec 0.2.1",
-    "seeds": [202633408]
+    "found_at_samples": 3834330,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [1590517415]
    }
   },
   "Z": {
-   "value": 38,
+   "value": 36,
    "confidence": "upper_bound",
-   "witness": [5, 42, 47, 81, 99, 130, 134, 138, 153, 206, 210, 245, 266, 284, 299, 302, 322, 324, 364, 386, 436, 438, 440, 484, 593, 595, 608, 626, 661, 703, 722, 812, 833, 840, 890, 926, 959, 963],
+   "witness": [14, 70, 71, 87, 134, 142, 233, 234, 235, 268, 306, 324, 334, 442, 457, 471, 478, 506, 512, 528, 537, 542, 587, 597, 640, 701, 790, 793, 806, 829, 834, 890, 896, 930, 952, 981],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@FarLab"
     ],
     "date": "2026-12-29",
-    "found_at_samples": 3855000,
-    "survived_samples": 3855000,
-    "tool": "sisyphus-qec 0.2.1",
-    "seeds": [202633409]
+    "found_at_samples": 3913210,
+    "tool": "verify/sisyphus_propose.py (sisyphus-qec 0.2.1), 4 workers, 240 s",
+    "seeds": [1750445149]
    }
   }
  },
@@ -870,7 +868,7 @@
   "construction": "All-even 10x24 tau-involution Z_2-cover pair-partition CPM CSS code (1^984 in both row(H_X) and row(H_Z), making all odd-weight logicals mathematically impossible; rank(H_X) = rank(H_Z) = 409, k = 166, uniform check weight 8, 656 deg-3 and 328 deg-4 qubits, c4 = 0, c6 = 492) lifted over prime P = 41 (n = 984, Z_2-sector spectrum l2_+ = 15.9173, lam2_d3 = 11.2407, M6_+ = 2,085,082, min_+ = 1.7385).",
   "references": [],
   "date": "2026-12-29",
-  "notes": "All-even 10x24 Z_2-cover lift over prime P = 41 (exact X<->Z tau-duality; 1^984 in both check row spaces). Hardened across 3,855,000 balanced full-code sisyphus-qec shots (including 10 exact CI-horizon 250k-trial islands totaling 3,125,000 pure CI-250k shots: 44, 38, 40, 42, 40, 44, 38, 38) plus 230,000 subcode shots (16-deg3 = 50/62, all 20 opposite-row complements = 52/54) with zero logicals <= 36. See notes/984-166-38.md.",
+  "notes": "All-even 10x24 Z_2-cover lift over prime P = 41 (exact X<->Z tau-duality; 1^984 in both check row spaces). Hardened across 3,855,000 balanced full-code sisyphus-qec shots (including 10 exact CI-horizon 250k-trial islands totaling 3,125,000 pure CI-250k shots: 44, 38, 40, 42, 40, 44, 38, 38) plus 230,000 subcode shots (16-deg3 = 50/62, all 20 opposite-row complements = 52/54) with zero logicals <= 36. See notes/984-166-38.md. Distance revision 2026-12-29 (witnesses by @FarLab): X side 38 -> 36 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 3,834,330 search steps, seed 1590517415); Z side 38 -> 36 (Sisyphus low-weight codeword search (verify/sisyphus_propose.py, the gate's stage 1c, PyPI package sisyphus-qec 0.2.1), 240 s on this side with 4 workers, 3,913,210 search steps, seed 1750445149).",
   "model": "Gemini 3.1 Pro",
   "harness": "Antigravity",
   "search_budget": {
