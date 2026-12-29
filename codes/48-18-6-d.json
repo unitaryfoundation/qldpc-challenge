@@ -161,7 +161,8 @@
   "origin": "submission",
   "date": "2026-12-29",
   "model": "GPT-6.3 Astra",
-  "harness": "Codex CLI"
+  "harness": "Codex CLI",
+  "clifford_relabel_of": "48-18-6-c"
  },
  "family": "other"
 }
