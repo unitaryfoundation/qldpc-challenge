@@ -1,6 +1,6 @@
 {
- "name": "[[678,226,59]]",
- "d": 59,
+ "name": "[[678,226,56]]",
+ "d": 56,
  "d_exact": false,
  "d_lower": 2,
  "solver": "linear algebra (weight-one logical check)",
@@ -18,7 +18,7 @@
    ]
   },
   "Z": {
-   "value": 59,
+   "value": 56,
    "exact": false,
    "status": "UNSAT",
    "proved_min": 2,

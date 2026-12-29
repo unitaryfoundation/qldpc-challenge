@@ -461,7 +461,7 @@
   ]
  },
  "schema_version": "0.3",
- "name": "678-226-59 cyclic six-block CSS",
+ "name": "678-226-56 cyclic six-block CSS",
  "family": "other",
  "provenance": {
   "authors": [
@@ -475,7 +475,7 @@
   "model": "GPT-6.2"
  },
  "distance": {
-  "d": 59,
+  "d": 56,
   "X": {
    "value": 62,
    "confidence": "upper_bound",
@@ -491,16 +491,16 @@
    }
   },
   "Z": {
-   "value": 59,
+   "value": 56,
    "confidence": "upper_bound",
-   "witness": [31, 33, 42, 43, 52, 65, 75, 84, 117, 126, 136, 138, 140, 149, 159, 161, 164, 167, 183, 187, 188, 190, 211, 222, 225, 231, 241, 269, 280, 284, 291, 295, 321, 327, 332, 335, 341, 354, 356, 365, 376, 380, 417, 423, 427, 447, 453, 482, 486, 499, 514, 516, 530, 540, 562, 577, 579, 605, 613],
+   "witness": [1, 8, 10, 11, 17, 29, 37, 41, 46, 97, 99, 114, 115, 143, 144, 164, 165, 172, 198, 211, 220, 227, 237, 240, 260, 273, 322, 325, 328, 329, 331, 336, 347, 354, 355, 363, 378, 399, 411, 423, 434, 445, 461, 468, 499, 515, 524, 526, 538, 574, 594, 603, 611, 614, 622, 659],
    "witness_provenance": {
     "found_by": [
      "@ishaybee"
     ],
-    "date": "2026-12-28",
-    "found_at_samples": 5697624,
-    "tool": "information-set decoding: 2n symplectic, then one-side on the Z checks"
+    "date": "2026-12-29",
+    "found_at_samples": 2407936,
+    "tool": "information-set decoding: one-side run on the Z checks"
    }
   }
  }
