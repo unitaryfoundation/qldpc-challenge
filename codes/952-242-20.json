@@ -747,7 +747,7 @@
    "https://qecchallenge.com/codes/472-122-16.json"
   ],
   "construction": "Pair-partition cyclic lift of the incidence pattern in 472-122-16 with period 119. Shift coordinates [14, 81, 50, 93, 7, 56] in the ordered free basis supplied in the study. Maximum row weight 8.",
-  "notes": "Witness-backed upper bounds d_X <= 20 and d_Z <= 20. Exact local searches in both sectors found no logical lighter than 20; exact certification on this board runs through the challenge certification step.",
+  "notes": "Witness-backed upper bounds d_X <= 20 and d_Z <= 20. The original study reports exhaustive searches; no replayable exact lower-bound certificate is filed. Matched-depth peer audit recorded in research note.",
   "origin": "submission",
   "date": "2026-12-27"
  }
