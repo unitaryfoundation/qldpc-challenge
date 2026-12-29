@@ -1,0 +1,158 @@
+{
+  "d": 11,
+  "d_exact": true,
+  "d_lower": 11,
+  "encoding": "CSS support branch and bound",
+  "name": "[[90,2,11]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "note": "90 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "note": "90 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "note": "228 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "note": "274 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "note": "909 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "note": "1574 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 7,
+          "note": "3435 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 8,
+          "note": "9868 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 9,
+          "note": "25360 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 10,
+          "note": "67941 branch nodes",
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 11,
+      "secs": 0.005678,
+      "value": 11,
+      "witness": [
+        0,
+        1,
+        2,
+        9,
+        10,
+        37,
+        38,
+        47,
+        53,
+        70,
+        77
+      ]
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "note": "90 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "note": "90 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "note": "93 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "note": "220 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "note": "668 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "note": "1275 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 7,
+          "note": "2833 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 8,
+          "note": "7969 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 9,
+          "note": "19400 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 10,
+          "note": "53205 branch nodes",
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 11,
+      "secs": 0.0045,
+      "value": 11,
+      "witness": [
+        0,
+        4,
+        15,
+        26,
+        34,
+        41,
+        71,
+        80,
+        81,
+        84,
+        85
+      ]
+    }
+  },
+  "solver": "exact_css_dist.c sha256 c9c95f1380dc933dfa1513eb268c4377d6abbd072a40dbc099aaed64542b5365",
+  "symmetry": false,
+  "verification": {
+    "checks_sha256": "cd684f0beff22de9a9263707327856b5bb30d59997abcc5733b47a23ff807cd3",
+    "level": "solver",
+    "note": "Exhaustive integer syndrome search with row-space filtering, repeated by an independent pure Python search with a tail table. See the note for the completeness argument."
+  }
+}
