@@ -1,0 +1,38 @@
+{
+ "d": 39,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[984,164,39]] weight-8 non-pair-doubled SV=62 pair-partition CPM CSS code (P = 82)",
+ "sides": {
+  "X": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 39
+  },
+  "Z": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 39
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "342dd29f65e1b20b0045159d8e7b5f7074f2733f5e34b8bfa8d86711d10a99de",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+ }
+}
