@@ -1,0 +1,141 @@
+{
+  "d": 11,
+  "d_exact": true,
+  "d_lower": 11,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": null,
+    "start": 1
+  },
+  "logical_classes": 2,
+  "name": "[[124,2,11]] tilted torus",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 7,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 8,
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 9,
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 10,
+          "secs": 0.9,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 11 exists",
+      "proved_min": 11,
+      "secs": 1.4,
+      "status": "UNSAT",
+      "value": 11
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 7,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 8,
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 9,
+          "secs": 0.3,
+          "status": "UNSAT"
+        },
+        {
+          "W": 10,
+          "secs": 0.8,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 11 exists",
+      "proved_min": 11,
+      "secs": 1.4,
+      "status": "UNSAT",
+      "value": 11
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 180,
+  "verification": {
+    "level": "solver",
+    "note": "no proof path was run; a solver verdict with no artifact a third party can check"
+  }
+}
