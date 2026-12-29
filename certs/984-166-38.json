@@ -1,0 +1,38 @@
+{
+ "d": 38,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[984,166,38]] weight-8 all-even 10x24 Z_2-cover pair-partition CPM CSS code (P = 41)",
+ "sides": {
+  "X": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 38
+  },
+  "Z": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 38
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "035e0dc3ebba70cadba2dfe801cdb0d98a9dd9a37b4811fcc86bf39bac159023",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+ }
+}
