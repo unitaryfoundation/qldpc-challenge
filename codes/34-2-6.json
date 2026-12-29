@@ -171,5 +171,52 @@
    "https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/24-2-5.json"
   ],
   "notes": "Derived from codes/36-2-6.json (Kitaev, A. Yu., arXiv:quant-ph/9707021); contraction method adapted from codes/14-2-4-b.json (@22valeriy) and codes/24-2-5.json (@supercowmoo). Distance recorded as upper_bound backed by a verified weight-6 nontrivial logical witness; CaDiCaL195 SAT checks over all logical classes excluded nontrivial Pauli logicals of weight <= 5. Improves the weight-4 non-CSS stabilizer frontier past codes/36-2-6-s.json."
+ },
+ "locality": {
+  "coordinates": [
+   [0.517246, 0.963713],
+   [2.112679, 1.758534],
+   [0.051281, 0.017739],
+   [-3.167274, 0.19008],
+   [1.087376, -2.146758],
+   [3.197741, -0.025451],
+   [2.687539, 0.898686],
+   [2.062722, -1.827901],
+   [-0.95677, -0.025126],
+   [-2.2756, -1.793749],
+   [0.14205, -1.786992],
+   [2.121846, -0.039063],
+   [2.621353, -0.920226],
+   [1.598777, -0.912731],
+   [-0.517553, -2.847376],
+   [0.601992, -3.086181],
+   [-0.481058, -0.939674],
+   [-0.485274, 0.876415],
+   [1.070746, 1.861308],
+   [0.569113, -0.873457],
+   [-1.003907, -1.812797],
+   [-1.689264, -2.631451],
+   [-2.134523, -0.018844],
+   [-2.191804, 2.082082],
+   [0.451675, 2.729085],
+   [1.07518, 0.014492],
+   [-1.579941, 0.820693],
+   [-1.612618, -0.983923],
+   [-2.7667, -0.823035],
+   [-1.164605, 1.846178],
+   [-0.750071, 2.909201],
+   [1.583999, 0.895271],
+   [-0.116198, 1.823554],
+   [-2.68737, 1.073655]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.6046,
+  "contributed_by": {
+   "by": [
+    "@pdaszko"
+   ],
+   "date": "2026-12-29",
+   "method": "Swap simulated annealing and smooth minimax gradient refinement"
+  }
  }
 }
