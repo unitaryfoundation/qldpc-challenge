@@ -1,10 +1,10 @@
 {
- "d": 77,
+ "d": 76,
  "d_exact": false,
  "d_lower": 14,
  "encoding": "css-sides",
  "logical_classes": 128,
- "name": "[[674,128,d<=77]] designed-divisor generalized-bicycle code",
+ "name": "[[674,128,d<=76]] designed-divisor generalized-bicycle code",
  "sides": {
   "X": {
    "exact": false,
@@ -13,7 +13,7 @@
    "proved_min": 14,
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 79
+   "value": 76
   },
   "Z": {
    "exact": false,
