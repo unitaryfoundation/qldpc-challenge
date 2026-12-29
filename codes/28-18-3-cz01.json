@@ -1,0 +1,237 @@
+{
+ "schema_version": "0.4",
+ "name": "Stabilizer CZ relabel of [[28,18,3]] (0,2)",
+ "code_type": "stabilizer",
+ "family": "other",
+ "n": 28,
+ "k": 18,
+ "checks": {
+  "S": [
+   {
+    "X": [
+     0,
+     2,
+     4,
+     6,
+     8,
+     10,
+     12,
+     15,
+     17,
+     19,
+     22,
+     26,
+     27
+    ],
+    "Z": [
+     0,
+     2
+    ]
+   },
+   {
+    "X": [
+     1,
+     2,
+     5,
+     6,
+     9,
+     10,
+     13,
+     16,
+     17,
+     20,
+     23,
+     25,
+     27
+    ],
+    "Z": [
+     0
+    ]
+   },
+   {
+    "X": [
+     3,
+     4,
+     5,
+     6,
+     11,
+     12,
+     13,
+     18,
+     19,
+     20,
+     24,
+     25,
+     26
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27
+    ],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [
+     0,
+     2,
+     4,
+     6,
+     8,
+     10,
+     12,
+     15,
+     17,
+     19,
+     22,
+     23,
+     27
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     1,
+     2,
+     5,
+     6,
+     9,
+     10,
+     13,
+     16,
+     17,
+     20,
+     25,
+     26,
+     27
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     3,
+     4,
+     5,
+     6,
+     11,
+     12,
+     13,
+     18,
+     19,
+     20,
+     23,
+     24,
+     25
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     13,
+     18,
+     19,
+     21,
+     22,
+     23,
+     25,
+     26,
+     27
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     10,
+     12,
+     14,
+     15,
+     16,
+     17,
+     18,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ]
+   }
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "P": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [],
+    "Z": [
+     3,
+     7,
+     11
+    ]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@sjbevins"
+    ],
+    "date": "2026-12-28",
+    "found_at_samples": 3000,
+    "tool": "gf2_fast_ris"
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@sjbevins"
+  ],
+  "construction": "CZ(0,2) block-2 Clifford relabel of codes/28-18-3.json conjugating X_0 -> X_0Z_2 and X_2 -> Z_0X_2 with Z checks unchanged (max Pauli weight 14).",
+  "origin": "submission",
+  "date": "2026-12-28",
+  "model": "Gemini 4 Helium",
+  "harness": "Antigravity",
+  "clifford_relabel_of": "28-18-3",
+  "clifford_block_size": 2,
+  "notes": "Single CZ(0,2) conjugation of parent generators preserves n=28, k=18, and the parent pure-Z logical witness of weight 3; two-seed Pauli RIS (3000 trials) found no logical below weight 3."
+ }
+}
