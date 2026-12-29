@@ -1,0 +1,110 @@
+{
+  "d": 7,
+  "d_exact": true,
+  "d_lower": 7,
+  "encoding": "CSS support branch and bound",
+  "name": "[[79,17,7]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "note": "79 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "note": "79 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "note": "149 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "note": "464 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "note": "1660 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "note": "6874 branch nodes",
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 7,
+      "secs": 0.000424,
+      "value": 7,
+      "witness": [
+        0,
+        2,
+        13,
+        34,
+        38,
+        42,
+        66
+      ]
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "note": "79 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "note": "79 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "note": "209 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "note": "578 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "note": "1886 branch nodes",
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "note": "7103 branch nodes",
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 7,
+      "secs": 0.000505,
+      "value": 7,
+      "witness": [
+        0,
+        2,
+        16,
+        23,
+        28,
+        38,
+        39
+      ]
+    }
+  },
+  "solver": "exact_css_dist.c sha256 c9c95f1380dc933dfa1513eb268c4377d6abbd072a40dbc099aaed64542b5365",
+  "symmetry": false,
+  "verification": {
+    "checks_sha256": "8554e54cb8128d97b1c53eabed192d46f5d4e32e44db68f4e803ae450214bfbb",
+    "level": "solver",
+    "note": "Exhaustive integer syndrome search with row-space filtering, repeated by an independent pure Python search with a tail table. See the note for the completeness argument."
+  }
+}
