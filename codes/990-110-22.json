@@ -894,19 +894,19 @@
   "d": 22,
   "X": {
    "value": 22,
-   "confidence": "exact",
+   "confidence": "upper_bound",
    "witness": [19, 23, 33, 224, 267, 325, 341, 465, 495, 504, 537, 570, 600, 643, 672, 718, 770, 820, 825, 875, 922, 985]
   },
   "Z": {
    "value": 22,
-   "confidence": "exact",
+   "confidence": "upper_bound",
    "witness": [0, 13, 46, 60, 90, 127, 208, 272, 275, 280, 330, 335, 398, 445, 517, 527, 531, 723, 766, 775, 869, 965]
   }
  },
  "family": "pair-partition-cpm",
  "provenance": {
   "authors": [
-   "Anonymous"
+   "@ahrazzle"
   ],
   "novelty": "unknown",
   "construction": "Pair-partition lift of 972-108-23. Period 55, shifts [44, 1, 8, 30].",
