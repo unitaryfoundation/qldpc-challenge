@@ -681,7 +681,7 @@
    "https://qecchallenge.com/codes/210-42-11.json"
   ],
   "construction": "Pair-partition cyclic lift of the incidence pattern in 210-42-11 with period 81. Shift coordinates [1, 61, 53, 21] in the ordered free basis supplied in the study. Maximum row weight 7.",
-  "notes": "Witness-backed upper bounds d_X <= 17 and d_Z <= 17. Exact local searches in both sectors found no logical lighter than 17; exact certification on this board runs through the challenge certification step.",
+  "notes": "Witness-backed upper bounds d_X <= 17 and d_Z <= 17. The original study reports exhaustive searches; no replayable exact lower-bound certificate is filed. Matched-depth peer audit recorded in research note.",
   "origin": "submission",
   "date": "2026-12-27"
  }
