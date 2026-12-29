@@ -1,0 +1,100 @@
+{
+ "schema_version": "0.2",
+ "name": "[[26,14,4]]",
+ "code_type": "CSS",
+ "n": 26,
+ "k": 14,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+   [1, 2, 6, 9, 10, 13, 14, 15, 17, 18, 22, 23],
+   [0, 1, 2, 3, 14, 15, 16, 17, 18, 19, 24, 25],
+   [1, 4, 8, 9, 11, 14, 18, 19, 21, 22, 23, 24],
+   [3, 4, 5, 9, 10, 11, 12, 16, 17, 18, 22, 24],
+   [0, 1, 4, 7, 10, 11, 14, 17, 20, 23, 24, 25]
+  ],
+  "Z": [
+   [10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+   [0, 1, 2, 4, 12, 16, 17, 19, 21, 22, 24, 25],
+   [0, 1, 2, 6, 8, 9, 13, 14, 16, 18, 20, 22],
+   [1, 5, 8, 9, 10, 11, 12, 18, 22, 23, 24, 25],
+   [2, 3, 4, 8, 11, 14, 16, 19, 20, 22, 23, 24],
+   [1, 2, 4, 6, 7, 8, 10, 14, 17, 18, 23, 25]
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "X": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [3, 10, 19, 25],
+   "witness_provenance": {
+    "found_by": [
+     "@fykuang02"
+    ],
+    "date": "2026-12-30",
+    "found_at_samples": 1000000,
+    "survived_samples": 1000000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [261403]
+   }
+  },
+  "Z": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": [4, 7, 13, 22],
+   "witness_provenance": {
+    "found_by": [
+     "@fykuang02"
+    ],
+    "date": "2026-12-30",
+    "found_at_samples": 1000000,
+    "survived_samples": 1000000,
+    "tool": "research/kit/surrogate.lightest_logical",
+    "seeds": [261404]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@fykuang02"
+  ],
+  "construction": "Read the following decimal columns in order with bit 0 in row zero. X = [37, 47, 7, 21, 57, 17, 3, 33, 9, 27, 50, 56, 16, 2, 46, 6, 20, 54, 30, 12, 32, 8, 26, 42, 60, 36]. Z = [6, 46, 54, 16, 50, 8, 36, 32, 60, 12, 41, 25, 11, 5, 53, 1, 23, 35, 45, 19, 20, 2, 30, 56, 26, 42]. Both have one row of weight ten and five rows of weight twelve. All 36 cross intersections are even. The two zero-sum quadruple families are disjoint. Two layers on a triangular lattice connect each check through nearest-neighbor sites.",
+  "origin": "submission",
+  "date": "2026-12-30",
+  "model": "GPT-6",
+  "harness": "Codex"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [-0.144143, 0.989557],
+   [0.144143, -0.989557],
+   [-0.640767, -1.609167],
+   [0.144143, -0.989557],
+   [-0.78491, -0.61961],
+   [1.073196, -1.359504],
+   [0.78491, 0.61961],
+   [0.288286, -1.979114],
+   [0.0, 0.0],
+   [0.929053, -0.369947],
+   [-1.56982, -1.23922],
+   [-0.640767, -1.609167],
+   [-1.713963, -0.249663],
+   [-1.858106, 0.739894],
+   [-1.713963, -0.249663],
+   [-1.073196, 1.359504],
+   [-0.929053, 0.369947],
+   [0.0, 0.0],
+   [-0.78491, -0.61961],
+   [-1.858106, 0.739894],
+   [-1.56982, -1.23922],
+   [-1.073196, 1.359504],
+   [-0.144143, 0.989557],
+   [-0.929053, 0.369947],
+   [0.78491, 0.61961],
+   [0.929053, -0.369947]
+  ],
+  "layers": 2
+ }
+}
