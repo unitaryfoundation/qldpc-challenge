@@ -1,0 +1,131 @@
+{
+  "d": 10,
+  "d_exact": true,
+  "d_lower": 10,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": null,
+    "start": 1
+  },
+  "logical_classes": 10,
+  "name": "[[120,10,10]] bilayer CSS shortening",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "secs": 1.8,
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "secs": 5.5,
+          "status": "UNSAT"
+        },
+        {
+          "W": 7,
+          "secs": 26.4,
+          "status": "UNSAT"
+        },
+        {
+          "W": 8,
+          "secs": 45.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 9,
+          "secs": 115.8,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 10 exists",
+      "proved_min": 10,
+      "secs": 194.8,
+      "status": "UNSAT",
+      "value": 10
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "secs": 0.5,
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "secs": 2.8,
+          "status": "UNSAT"
+        },
+        {
+          "W": 7,
+          "secs": 12.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 8,
+          "secs": 25.7,
+          "status": "UNSAT"
+        },
+        {
+          "W": 9,
+          "secs": 74.5,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 10 exists",
+      "proved_min": 10,
+      "secs": 115.8,
+      "status": "UNSAT",
+      "value": 10
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 180,
+  "verification": {
+    "level": "solver",
+    "note": "no proof path was run; a solver verdict with no artifact a third party can check"
+  }
+}
