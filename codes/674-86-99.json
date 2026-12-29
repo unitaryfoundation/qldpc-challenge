@@ -2706,21 +2706,21 @@
   ]
  },
  "distance": {
-  "d": 101,
+  "d": 99,
   "P": {
-   "value": 101,
+   "value": 99,
    "confidence": "upper_bound",
    "witness": {
-    "X": [129, 184, 233, 254, 292, 293, 360, 444, 583, 590],
-    "Z": [12, 15, 16, 18, 27, 40, 41, 42, 52, 70, 78, 88, 118, 130, 132, 151, 153, 155, 161, 163, 165, 175, 176, 183, 185, 188, 191, 194, 205, 206, 211, 213, 229, 235, 236, 250, 259, 268, 287, 288, 293, 298, 305, 314, 345, 354, 355, 374, 397, 399, 400, 402, 405, 408, 422, 424, 426, 430, 431, 438, 439, 441, 444, 455, 460, 462, 463, 464, 465, 482, 498, 521, 525, 529, 538, 542, 547, 548, 558, 567, 569, 575, 580, 592, 612, 627, 635, 641, 646, 649, 651, 659, 667]
+    "X": [35, 101, 122, 139, 158, 159, 195, 200, 209, 224, 264, 292, 313, 333, 348, 389, 390, 415, 447, 488, 503, 524, 559, 596, 648, 666],
+    "Z": [11, 16, 31, 50, 57, 75, 84, 91, 105, 120, 148, 150, 152, 157, 179, 180, 187, 189, 193, 194, 210, 212, 214, 219, 234, 237, 242, 244, 259, 270, 272, 276, 291, 293, 294, 300, 334, 345, 353, 359, 363, 369, 374, 379, 401, 408, 424, 433, 444, 464, 473, 474, 486, 490, 494, 507, 517, 543, 563, 565, 567, 582, 586, 588, 607, 612, 617, 637, 643, 644, 651, 653, 669]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@MathysRennela"
     ],
-    "date": "2026-12-24",
-    "found_at_samples": 12142880,
-    "tool": "sisyphus-qec"
+    "date": "2026-12-29",
+    "found_at_samples": 1,
+    "tool": "revised-parent witness pullback through the listed gates"
    }
   }
  },
@@ -2733,6 +2733,6 @@
   "date": "2026-12-24",
   "model": "Gemini 4 Helium",
   "harness": "Antigravity",
-  "notes": "Derived from codes/674-86-87.json (@vprusso) via 182 two-qubit Clifford gates. Distance upper bound d <= 101 hardened with multi-basis C_1^n rotations (I, S, H, HS, SH, HSH) and deep sisyphus-qec search (12,142,880 total samples, plus independent CI refutation check)."
+  "notes": "Derived from codes/674-86-87.json (@vprusso) via 182 two-qubit Clifford gates. Distance upper bound d <= 101 hardened with multi-basis C_1^n rotations (I, S, H, HS, SH, HSH) and deep sisyphus-qec search (12,142,880 total samples, plus independent CI refutation check). Distance revision 2026-12-29 (witness by @MathysRennela): 101 -> 99, a weight-99 logical from the witness of the revised parent codes/674-86-80.json, shifted by 44 (reflected) and mapped through the 182 listed gates (kd^2/n = 1,301.61 -> 1,250.57)."
  }
 }
