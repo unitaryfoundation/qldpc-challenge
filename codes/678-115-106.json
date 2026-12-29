@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[678,115,108]] weight-17 non-CSS column-lifted mirror-fold pair-partition CPM stabilizer code, P = 113",
+ "name": "[[678,115,106]] weight-17 non-CSS column-lifted mirror-fold pair-partition CPM stabilizer code, P = 113",
  "code_type": "stabilizer",
  "n": 678,
  "k": 115,
@@ -2269,22 +2269,21 @@
   ]
  },
  "distance": {
-  "d": 108,
+  "d": 106,
   "P": {
-   "value": 108,
+   "value": 106,
    "confidence": "upper_bound",
    "witness": {
-    "X": [0, 1, 4, 5, 19, 49, 51, 59, 66, 67, 81, 100, 103, 110, 120, 121, 122, 124, 126, 137, 172, 173, 175, 182, 241, 252, 297, 302, 309, 311, 325, 365, 369, 376, 380, 415, 418, 419, 420, 421, 426, 429, 431, 432, 441, 473, 475, 486, 495, 521, 529, 535, 539, 542, 546, 550, 551, 553, 554, 577, 578, 618, 625, 626, 628, 629, 674, 677],
-    "Z": [1, 7, 10, 11, 62, 63, 69, 72, 99, 110, 118, 119, 120, 121, 124, 126, 129, 135, 169, 171, 177, 181, 191, 194, 246, 268, 292, 300, 303, 305, 309, 311, 313, 315, 320, 324, 326, 327, 358, 365, 369, 374, 377, 380, 382, 415, 418, 419, 421, 429, 468, 469, 476, 492, 535, 550, 551, 627, 638]
+    "X": [11, 36, 47, 54, 83, 87, 94, 98, 121, 132, 141, 166, 181, 203, 206, 217, 230, 237, 241, 253, 258, 292, 309, 321, 361, 362, 363, 376, 379, 385, 387, 409, 412, 419, 435, 438, 449, 454, 455, 458, 471, 482, 507, 520, 533, 535, 538, 539, 550, 556, 573, 599, 605, 621, 628, 646, 656, 657, 664, 672, 673, 675],
+    "Z": [15, 30, 33, 36, 47, 48, 55, 64, 69, 81, 84, 110, 116, 136, 137, 162, 167, 189, 202, 217, 224, 237, 242, 253, 282, 299, 338, 343, 346, 358, 376, 394, 398, 405, 408, 409, 419, 420, 431, 438, 455, 466, 469, 472, 477, 480, 491, 494, 539, 556, 577, 578, 610, 621, 622, 658, 662, 672]
    },
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@sjbevins"
     ],
     "date": "2026-12-29",
-    "found_at_samples": 61911905,
-    "tool": "randomized information-set search on the lifted code",
-    "survived_samples": 2000000
+    "found_at_samples": 546939361,
+    "tool": "blind 2n symplectic Pauli-weight information-set decoding"
    }
   }
  },
@@ -2292,7 +2291,7 @@
   "authors": [
    "@ishaybee"
   ],
-  "construction": "Column lift of a weight-10 [[678,114]] mirror-fold pair-partition CPM parent code by Q = 1 + x^102 in F2[x]/(x^113 - 1). The parent uses the 5 by 6 mask of the parent code of the [[678,114,91]] code of PR #18515 (the same set entries), with new exponent tables a and b (below). Generator (j, s), j = 0..4, s = 0..112, acts as X on qubit 113c + ((a[j][c] + e + s) mod 113) for every e in F[c] and as Z on qubit 113c + ((b[j][c] - e - s) mod 113) for every e in G[c], over the set entries of the tables (a qubit hit by both is Y). Block columns 3 and 4 take F = {0, 102} and G = {0}; block columns 2 and 5 take F = {0} and G = {0, 102}; block columns 0 and 1 take F = G = {0, 51}, since (1 + x^51)^2 = 1 + x^102. F = G = {0} gives the parent code. In every column F(x) G(x) = Q(x), so every commutation polynomial of the parent code is multiplied by Q and the generators commute. The lifted generators have rank 563, so k = 115. The largest generator weight is 17. Distance (upper bound): the witness is a weight-108 logical found by a randomized information-set search on the lifted code. a = [[5, -, 87, 38, -, 65], [-, 21, 79, 39, 88, 54], [90, 29, -, 53, 74, 101], [20, 76, 38, 92, 89, -], [88, 47, 51, -, 91, 101]], b = [[46, 5, 64, -, -, 105], [-, 109, 71, 89, 23, 50], [9, 109, -, 14, 11, 21], [47, 18, 22, 86, 31, -], [39, -, 91, 51, 108, 99]].",
+  "construction": "Column lift of a weight-10 [[678,114]] mirror-fold pair-partition CPM parent code by Q = 1 + x^102 in F2[x]/(x^113 - 1). The parent uses the 5 by 6 mask of the parent code of the [[678,114,91]] code of PR #18515 (the same set entries), with new exponent tables a and b (below). Generator (j, s), j = 0..4, s = 0..112, acts as X on qubit 113c + ((a[j][c] + e + s) mod 113) for every e in F[c] and as Z on qubit 113c + ((b[j][c] - e - s) mod 113) for every e in G[c], over the set entries of the tables (a qubit hit by both is Y). Block columns 3 and 4 take F = {0, 102} and G = {0}; block columns 2 and 5 take F = {0} and G = {0, 102}; block columns 0 and 1 take F = G = {0, 51}, since (1 + x^51)^2 = 1 + x^102. F = G = {0} gives the parent code. In every column F(x) G(x) = Q(x), so every commutation polynomial of the parent code is multiplied by Q and the generators commute. The lifted generators have rank 563, so k = 115. The largest generator weight is 17. Distance (upper bound): the witness is a weight-106 logical posted in review, found by a blind 2n symplectic Pauli-weight information-set decoding. a = [[5, -, 87, 38, -, 65], [-, 21, 79, 39, 88, 54], [90, 29, -, 53, 74, 101], [20, 76, 38, 92, 89, -], [88, 47, 51, -, 91, 101]], b = [[46, 5, 64, -, -, 105], [-, 109, 71, 89, 23, 50], [9, 109, -, 14, 11, 21], [47, 18, 22, 86, 31, -], [39, -, 91, 51, 108, 99]].",
   "origin": "submission",
   "date": "2026-12-29",
   "model": "Claude Opus 5.5"
