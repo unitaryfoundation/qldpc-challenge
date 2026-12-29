@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[88,6,18]]",
+ "name": "[[88,6,16]]",
  "code_type": "stabilizer",
  "n": 88,
  "k": 6,
@@ -337,23 +337,22 @@
   ]
  },
  "distance": {
-  "d": 18,
+  "d": 16,
   "P": {
-   "value": 18,
+   "value": 16,
    "confidence": "upper_bound",
    "witness": {
-    "X": [5, 12, 14, 20, 23, 27, 44, 51, 52, 59, 64, 74, 81, 85, 87],
-    "Z": [12, 14, 23, 41, 44, 67, 81, 84, 87]
+    "X": [8, 13, 14, 22, 23, 42, 52, 57, 58, 66, 67, 86],
+    "Z": [8, 9, 13, 22, 27, 42, 52, 53, 57, 66, 71, 86]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@FarLab"
     ],
-    "date": "2026-12-28",
-    "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast survival",
-    "seeds": [0]
+    "date": "2026-12-29",
+    "found_at_samples": 18630,
+    "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
+    "seeds": [1520639508]
    }
   }
  },
@@ -365,7 +364,8 @@
   "origin": "submission",
   "date": "2026-12-28",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2026-12-29 (witness by @FarLab): P side 18 -> 16 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 18,630 search steps, seed 1520639508)."
  },
  "family": "other"
 }
