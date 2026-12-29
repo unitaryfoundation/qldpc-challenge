@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[678,114,96]] weight-16 non-CSS column-lifted mirror-fold pair-partition CPM stabilizer code, P = 113",
+ "name": "[[678,114,95]] weight-16 non-CSS column-lifted mirror-fold pair-partition CPM stabilizer code, P = 113",
  "code_type": "stabilizer",
  "n": 678,
  "k": 114,
@@ -2269,22 +2269,21 @@
   ]
  },
  "distance": {
-  "d": 96,
+  "d": 95,
   "P": {
-   "value": 96,
+   "value": 95,
    "confidence": "upper_bound",
    "witness": {
-    "X": [6, 7, 18, 24, 32, 63, 71, 73, 80, 85, 92, 112, 116, 126, 138, 143, 163, 172, 174, 213, 247, 249, 260, 297, 378, 396, 415, 424, 426, 468, 470, 473, 482, 490, 516, 517, 529, 535, 539, 546, 547, 548, 555, 575, 577, 583, 585, 596, 603, 611, 614, 632, 651],
-    "Z": [8, 25, 33, 35, 61, 72, 73, 92, 100, 101, 110, 114, 116, 118, 123, 126, 133, 135, 137, 143, 147, 162, 163, 174, 190, 202, 204, 240, 241, 243, 279, 297, 334, 341, 349, 358, 360, 377, 388, 395, 397, 415, 416, 460, 469, 508, 529, 554, 557, 575, 576, 577, 603, 611, 632, 649, 651, 671, 677]
+    "X": [7, 16, 18, 22, 44, 59, 107, 109, 133, 155, 157, 181, 183, 258, 269, 295, 326, 340, 342, 351, 353, 355, 359, 364, 368, 370, 377, 394, 403, 407, 427, 431, 438, 472, 480, 487, 489, 493, 506, 517, 530, 533, 537, 545, 550, 552, 563, 575, 603, 612, 642, 657, 666, 668],
+    "Z": [5, 7, 16, 53, 57, 66, 94, 96, 116, 129, 140, 155, 162, 166, 168, 170, 181, 187, 199, 207, 211, 214, 252, 274, 308, 334, 340, 342, 362, 370, 388, 390, 394, 414, 420, 427, 433, 438, 465, 472, 487, 500, 517, 550, 554, 563, 573, 575, 594, 595, 612, 614, 625, 634, 651, 660, 662, 670]
    },
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@sjbevins"
     ],
     "date": "2026-12-29",
-    "found_at_samples": 505976392,
-    "tool": "randomized information-set search on the lifted code",
-    "survived_samples": 2000000
+    "found_at_samples": 591115,
+    "tool": "v8_xzbias_pauli_w32 (2n symplectic Pauli-weight ISD, mode=2, sm=14)"
    }
   }
  },
@@ -2295,7 +2294,8 @@
   "construction": "Column lift of a weight-10 [[678,114]] mirror-fold pair-partition CPM parent code by Q = 1 + x^74 in F2[x]/(x^113 - 1). The parent uses the 5 by 6 mask of the parent code of the [[678,114,91]] code of PR #18515 (the same set entries), with new exponent tables a and b (below). Generator (j, s), j = 0..4, s = 0..112, acts as X on qubit 113c + ((a[j][c] + e + s) mod 113) for every e in F[c] and as Z on qubit 113c + ((b[j][c] - e - s) mod 113) for every e in G[c], over the set entries of the tables (a qubit hit by both is Y). Block columns 0 and 4 take F = {0, 74} and G = {0}; block columns 1, 3 and 5 take F = {0} and G = {0, 74}; block column 2 takes F = G = {0, 37}, since (1 + x^37)^2 = 1 + x^74. F = G = {0} gives the parent code. In every column F(x) G(x) = Q(x), so every commutation polynomial of the parent code is multiplied by Q and the generators commute. The lifted generators have rank 564, so k = 114. The largest generator weight is 16. Distance (upper bound): the witness is a weight-96 logical found by a randomized information-set search on the lifted code. a = [[5, -, 87, 38, -, 65], [-, 21, 79, 39, 88, 54], [90, 29, -, 53, 74, 101], [20, 76, 38, 92, 89, -], [88, 47, 51, -, 91, 101]], b = [[46, 5, 64, -, -, 105], [-, 109, 71, 89, 23, 50], [9, 109, -, 14, 11, 21], [47, 18, 22, 86, 31, -], [39, -, 91, 51, 108, 99]].",
   "origin": "submission",
   "date": "2026-12-29",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revision (2026-12-29): @sjbevins lowered the upper bound from d = 96 to d = 95 (37 pure X, 41 pure Z, 17 Y; len(X) = 54, len(Z) = 58, Hamming weight 112; kd^2/n = 1517.478) with a verified nontrivial logical Pauli operator found by v8_xzbias_pauli_w32 (mode = 2, sm = 14, 591,115 shots, 2,813,435,042 candidates, 67.96 s)."
  },
  "family": "pair-partition-cpm"
 }
