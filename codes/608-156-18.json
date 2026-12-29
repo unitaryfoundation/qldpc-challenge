@@ -4628,7 +4628,7 @@
   "origin": "submission",
   "date": "2026-12-27",
   "construction": "Pair-partition cyclic lift of the incidence pattern in 472-122-16 with period 76. Shift coordinates [61, 58, 74, 51, 42, 71] in the ordered free basis supplied in the study. Maximum row weight 8.",
-  "notes": "Local research export. Anonymous authorship pending attribution by the submitter.",
+  "notes": "Local research export; submitted by @ahrazzle. Witness-backed upper bounds; matched-depth peer audit in the research note.",
   "references": [
    "https://qecchallenge.com/codes/472-122-16.json"
   ],
