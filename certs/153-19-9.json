@@ -1,0 +1,139 @@
+{
+  "d": 9,
+  "d_exact": true,
+  "d_lower": 9,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": 3000.0,
+    "start": 2
+  },
+  "logical_classes": 19,
+  "name": "[[153,19,9]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 2,
+          "cnf_sha256": "f22779786a5b8915676a9ea92e4900b8ad457498b4579bc30ff661cff388b221",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 0.8,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "cnf_sha256": "c7a97d4f7ad788a880c724ccbe9b9db94660ca350bb42aa3fea98545c388216e",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 1.4,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "cnf_sha256": "cc3430c48b09421b1ab1509c48d94e562d57d7333962d716b1a4702730e0ef2c",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 5.3,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "cnf_sha256": "1eb87e686f20271de3facb70b905944c0496dc63af00f0c24249c8e78348edb1",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 9.4,
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "cnf_sha256": "ab97d870107380618e37e5ff92e8c88eafe85544ea0ab23f2d54aed10516d50f",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 30.7,
+          "status": "UNSAT"
+        },
+        {
+          "W": 7,
+          "cnf_sha256": "2b34250c4ddd6098efbdd196a3e0381a5b08b0b984af7d00b90226fc2c324cb7",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 71.5,
+          "status": "UNSAT"
+        },
+        {
+          "W": 8,
+          "cnf_sha256": "0a79b29919a140208e2d844eccb6f093c1fb9c7c80f0530a5cc8a3bea0f38279",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 95.4,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 9 exists",
+      "proved_min": 9,
+      "secs": 214.7,
+      "status": "UNSAT",
+      "value": 9
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 2,
+          "cnf_sha256": "b1d78e391867dcd9f317bc5700eaa5b8044f849a19056237d7aef659381f5f6e",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "cnf_sha256": "bfc9ff2864cd3b98ebc5b7ca00d03774a24a1b8eee6bf865cbfa3c2c0750dc82",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "cnf_sha256": "7a1cb6b703b9808ccdee62a5c645f8a3e55fd6412bdd045cd73f003f22b3e478",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 1.5,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "cnf_sha256": "f3cd2a3d8dfa6f9d681fc4cf2ec6ee532983c13afe503a36113c72418d188a50",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 5.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "cnf_sha256": "d41a09194dbd9118a08cf7b742e493ca9f496e5298fa492b5d143e4f3d28db9f",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 18.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 7,
+          "cnf_sha256": "3a84bcdb7abc52a29ea72003b2cf641887115a66e7d678b0cb868cdbffc5f692",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 40.8,
+          "status": "UNSAT"
+        },
+        {
+          "W": 8,
+          "cnf_sha256": "786e1f79f434a4a5b7908aef1af11c5f0546bf31c2db6f619ad2446dc3a5c9d6",
+          "proof": "[Errno 2] No such file or directory: 'kissat'",
+          "secs": 157.9,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 9 exists",
+      "proved_min": 9,
+      "secs": 223.6,
+      "status": "UNSAT",
+      "value": 9
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 3000,
+  "verification": {
+    "level": "solver",
+    "note": "proof path did not complete: [Errno 2] No such file or directory: 'kissat'"
+  }
+}
