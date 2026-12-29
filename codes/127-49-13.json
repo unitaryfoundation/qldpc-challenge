@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[127,49,14]]",
+ "name": "[[127,49,13]]",
  "code_type": "stabilizer",
  "n": 127,
  "k": 49,
@@ -321,23 +321,22 @@
   ]
  },
  "distance": {
-  "d": 14,
+  "d": 13,
   "P": {
-   "value": 14,
+   "value": 13,
    "confidence": "upper_bound",
    "witness": {
-    "X": [2, 22, 35, 36, 59, 69, 73, 76, 109, 112, 123],
-    "Z": [2, 22, 35, 44, 52, 108, 123]
+    "X": [4, 9, 27, 86, 97, 111, 116, 126],
+    "Z": [3, 4, 9, 27, 38, 55, 97, 111, 114, 116, 117, 126]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@FarLab"
     ],
-    "date": "2026-12-28",
-    "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "verify/gate_changed.py witness (sisyphus); gf2_fast 20k survival",
-    "seeds": [0]
+    "date": "2026-12-29",
+    "found_at_samples": 7484595,
+    "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
+    "seeds": [1399576788]
    }
   }
  },
@@ -349,7 +348,8 @@
   "origin": "submission",
   "date": "2026-12-28",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2026-12-29 (witness by @FarLab): P side 14 -> 13 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 7,484,595 search steps, seed 1399576788)."
  },
  "family": "other"
 }
