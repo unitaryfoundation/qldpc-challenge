@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[678,113,64]]-stab-w13-p113",
+ "name": "[[678,113,56]]-stab-w13-p113",
  "code_type": "stabilizer",
  "n": 678,
  "k": 113,
@@ -2270,23 +2270,21 @@
   ]
  },
  "distance": {
-  "d": 64,
+  "d": 56,
   "P": {
-   "value": 64,
+   "value": 56,
    "confidence": "upper_bound",
    "witness": {
-    "X": [7, 45, 53, 61, 69, 112, 153, 161, 251, 255, 280, 302, 311, 324, 337, 351, 384, 417, 446, 454, 459, 462, 467, 494, 502, 512, 520, 521, 527, 529, 535, 570, 578, 612, 620, 621, 629, 661, 669],
-    "Z": [14, 23, 37, 45, 61, 112, 164, 166, 190, 208, 233, 302, 310, 338, 341, 351, 356, 359, 364, 391, 399, 431, 439, 446, 459, 483, 503, 556, 560, 614, 623, 638]
+    "X": [75, 83, 113, 201, 209, 218, 265, 329, 352, 365, 387, 396, 398, 445, 451, 457, 493, 501, 562, 571, 579, 589, 597, 602, 610, 611, 619, 620, 628, 635, 643],
+    "Z": [62, 93, 109, 111, 209, 239, 247, 255, 263, 264, 272, 301, 309, 321, 328, 329, 336, 352, 360, 441, 449, 457, 493, 497, 517, 542, 548, 575, 620, 637, 657]
    },
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
-    "date": "2026-12-27",
-    "found_at_samples": 40872695316,
-    "survived_samples": 222917391877,
-    "tool": "custom C++ symplectic Pauli ISD (v8+v6) and stride-8 SA",
-    "seeds": [100003, 314159, 424242, 20261227]
+    "date": "2026-12-29",
+    "found_at_samples": 5158324727,
+    "tool": "lifted_v8_xzbias_col (mode=6, sm=20)"
    }
   }
  },
@@ -2299,6 +2297,6 @@
   "origin": "submission",
   "date": "2026-12-27",
   "construction": "Column-wise (1 + x^8) doubled-mirror-fold lift with column types XXZZXX applied to a prime P=113 5x6 weight-8 c6=0 reversed mirror-fold pair-partition CPM stabilizer parent (n=678, k=113, d<=39). Type-X columns map X_c -> (1+x^8) X_c and type-Z columns map Z_c -> (1+x^-8) Z_c, preserving exact commutation over GF(2) while yielding max check weight 13 (row weights 10 to 13, mean 12.15), prime cyclic period P=113 (zero nontrivial cyclic quotients), and 565/565 mixed X/Z generators.",
-  "notes": "Max check weight 13 (kd^2/n = 682.67). Hardened across 222,917,391,877 candidates (6 x 240s, 4 threads: v8 sm=12 seeds [100003, 314159, 424242] -> [64, 66, 64]; v6 mode=2 seeds [100003, 314159, 20261227] -> [67, 68, 67]) plus 1,277,328 stride-8 SA + greedy/2-opt restarts (120s -> best 64) and exact Z_1 quotient check (d_1=1 -> 113)."
+  "notes": "Max check weight 13 (kd^2/n = 682.67). Hardened across 222,917,391,877 candidates (6 x 240s, 4 threads: v8 sm=12 seeds [100003, 314159, 424242] -> [64, 66, 64]; v6 mode=2 seeds [100003, 314159, 20261227] -> [67, 68, 67]) plus 1,277,328 stride-8 SA + greedy/2-opt restarts (120s -> best 64) and exact Z_1 quotient check (d_1=1 -> 113). Distance revision (2026-12-29): @sjbevins lowered the upper bound from d = 64 to d = 56 (25 pure X, 25 pure Z, 6 Y; len(X) = 31, len(Z) = 31, Hamming weight 62; kd^2/n = 522.667) with a verified nontrivial logical Pauli operator found by lifted_v8_xzbias_col (mode = 6, sm = 20, cap = 0.0, 5,158,324,727 candidates)."
  }
 }
