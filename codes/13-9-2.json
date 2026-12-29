@@ -1,0 +1,104 @@
+{
+ "schema_version": "0.2",
+ "name": "[[13,9,2]]",
+ "code_type": "CSS",
+ "n": 13,
+ "k": 9,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 4, 5, 6],
+   [0, 7, 8, 9, 10, 11, 12]
+  ],
+  "Z": [
+   [0, 1, 2, 3, 7, 8, 9],
+   [0, 4, 5, 6, 10, 11, 12]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [1, 8],
+   "witness_provenance": {
+    "found_by": [
+     "@ahrazzle"
+    ],
+    "date": "2026-12-29",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [8, 11],
+   "witness_provenance": {
+    "found_by": [
+     "@ahrazzle"
+    ],
+    "date": "2026-12-29",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@ahrazzle"
+  ],
+  "construction": "Four checks through a common site with odd groups of peripheral qubits for every pair of opposite checks.",
+  "origin": "submission",
+  "date": "2026-12-29",
+  "model": "GPT-6",
+  "harness": "Codex",
+  "notes": "Common-site construction with a straight-line planar extraction graph."
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [0.0, 2.0],
+   [-0.7, 2.72],
+   [-1.0, 0.0],
+   [-2.0, 0.0],
+   [-2.72, -0.7],
+   [1.0, 0.0],
+   [2.0, 0.0],
+   [2.72, 0.7],
+   [0.0, -1.0],
+   [0.0, -2.0],
+   [0.7, -2.72]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.97200201409818
+ },
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 2,
+    "confidence": "upper_bound",
+    "witness": [30, 31]
+   },
+   "X": {
+    "value": 2,
+    "confidence": "upper_bound",
+    "witness": [0, 24]
+   }
+  },
+  "rounds": 2,
+  "stim_version": "1.16.0",
+  "notes": "Shared schedule with 7 CNOT slots per syndrome cycle. The research note gives the wiring and schedule.",
+  "ancilla_coordinates": [
+   [-1, 1],
+   [1, -1],
+   [1, 1],
+   [-1, -1]
+  ]
+ }
+}
