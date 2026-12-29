@@ -1,0 +1,24 @@
+{
+ "name": "[[75,21,6]]",
+ "d": 6,
+ "d_exact": true,
+ "d_lower": 6,
+ "solver": "CaDiCaL 1.9.5 via python-sat 1.9.dev15",
+ "encoding": "Pauli X/Z/Y indicators, symplectic logical pairings and sequential counter",
+ "logical_classes": 42,
+ "sides": {
+  "P": {
+   "value": 6,
+   "secs": 5.629,
+   "exact": true,
+   "status": "UNSAT",
+   "lower_bound": 6,
+   "upper_bound": 6
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "22b0337341fd6ffbc929d168eefe63fcf90d904cf38d27e1d6ab0f1231de7342",
+  "note": "Pauli SAT at weight <= 5 using verify/sat_certify.py side_cnf on the three-letter syndrome and logical matrices. Every positive letter assumption was refuted in order, fixing earlier letters false. The final solve was also UNSAT. See notes/75-21-6.md for the encoding."
+ }
+}
