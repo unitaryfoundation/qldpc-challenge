@@ -2706,21 +2706,21 @@
   ]
  },
  "distance": {
-  "d": 69,
+  "d": 68,
   "P": {
-   "value": 69,
+   "value": 68,
    "confidence": "upper_bound",
    "witness": {
-    "X": [124, 375, 418],
-    "Z": [1, 11, 12, 22, 27, 29, 33, 41, 47, 52, 58, 85, 99, 101, 133, 138, 156, 160, 165, 167, 179, 200, 210, 212, 214, 221, 244, 249, 251, 284, 288, 328, 353, 368, 378, 384, 391, 407, 410, 427, 428, 472, 475, 478, 480, 484, 498, 503, 514, 522, 526, 529, 548, 557, 564, 565, 574, 607, 623, 629, 632, 665, 668, 669, 672, 673]
+    "X": [332, 406, 435, 654],
+    "Z": [77, 278, 341, 353, 372, 378, 392, 396, 398, 399, 401, 404, 409, 411, 415, 424, 425, 427, 439, 443, 446, 448, 449, 455, 464, 465, 470, 472, 482, 484, 487, 489, 493, 502, 505, 520, 524, 525, 530, 533, 537, 542, 547, 556, 559, 578, 582, 583, 592, 596, 600, 605, 609, 617, 619, 624, 628, 633, 634, 637, 640, 652, 656, 669]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@MathysRennela"
     ],
-    "date": "2026-12-24",
-    "found_at_samples": 1646600,
-    "tool": "sisyphus-qec"
+    "date": "2026-12-29",
+    "found_at_samples": 1,
+    "tool": "parent-witness pullback through the listed Clifford gates"
    }
   }
  },
@@ -2733,6 +2733,6 @@
   "date": "2026-12-24",
   "model": "Gemini 4 Helium",
   "harness": "Antigravity",
-  "notes": "Derived from codes/674-170-64.json (@DennisWayo) via 99 two-qubit Clifford gates. Distance upper bound tightened to d <= 69 (kd^2/n = 1,200.85) via verify/sisyphus_propose.py --code-side P (seed 3033, 1,646,600 steps) after earlier searches found d <= 79, 77, 76, 74."
+  "notes": "Derived from codes/674-170-64.json (@DennisWayo) via 99 two-qubit Clifford gates. Distance upper bound tightened to d <= 69 (kd^2/n = 1,200.85) via verify/sisyphus_propose.py --code-side P (seed 3033, 1,646,600 steps) after earlier searches found d <= 79, 77, 76, 74. Distance revision 2026-12-29 (witness by @MathysRennela): 69 -> 68, a weight-68 logical from the parent witness of codes/674-170-64.json shifted by 36 and mapped through the 99 listed gates (kd^2/n = 1,200.85 -> 1,166.29)."
  }
 }
