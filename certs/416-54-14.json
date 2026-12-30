@@ -1,0 +1,197 @@
+{
+ "name": "[[416,54,14]] cyclic pair-partition CPM lift of period 26",
+ "d": 14,
+ "d_exact": true,
+ "d_lower": 14,
+ "solver": "PySAT 1.9.dev15 / MiniSat 2.2 (Minisat22)",
+ "encoding": "verify/sat_certify.py side_cnf, full-rank opposite logical selectors, sequential counter, cyclic anchors, minimum-weight and block-count leader clauses, disjoint odd-check packing clauses and incremental assumption solves. See the accompanying note.",
+ "symmetry": true,
+ "logical_classes": 54,
+ "sides": {
+  "X": {
+   "value": 14,
+   "status": "UNSAT",
+   "exact": true,
+   "proved_min": 14,
+   "secs": 36.082,
+   "note": "All 16 orbit queries UNSAT at W = 13, with 289168 disjoint-check clauses and 8886 prefix queries. Total conflicts 871829.",
+   "orbits": [
+    [
+     6,
+     591949,
+     164563
+    ],
+    [
+     7,
+     163654,
+     61269
+    ],
+    [
+     10,
+     66122,
+     32394
+    ],
+    [
+     12,
+     33734,
+     19070
+    ],
+    [
+     14,
+     10512,
+     6565
+    ],
+    [
+     15,
+     4910,
+     4209
+    ],
+    [
+     0,
+     238,
+     489
+    ],
+    [
+     1,
+     466,
+     228
+    ],
+    [
+     2,
+     214,
+     334
+    ],
+    [
+     3,
+     26,
+     36
+    ],
+    [
+     4,
+     4,
+     11
+    ],
+    [
+     5,
+     0,
+     0
+    ],
+    [
+     8,
+     0,
+     0
+    ],
+    [
+     9,
+     0,
+     0
+    ],
+    [
+     11,
+     0,
+     0
+    ],
+    [
+     13,
+     0,
+     0
+    ]
+   ]
+  },
+  "Z": {
+   "value": 14,
+   "status": "UNSAT",
+   "exact": true,
+   "proved_min": 14,
+   "secs": 49.847,
+   "note": "All 16 orbit queries UNSAT at W = 13, with 276908 disjoint-check clauses and 8080 prefix queries. Total conflicts 834475.",
+   "orbits": [
+    [
+     0,
+     567198,
+     165752
+    ],
+    [
+     1,
+     163818,
+     61190
+    ],
+    [
+     2,
+     66221,
+     27208
+    ],
+    [
+     3,
+     29663,
+     15141
+    ],
+    [
+     4,
+     5248,
+     4379
+    ],
+    [
+     5,
+     1942,
+     2294
+    ],
+    [
+     6,
+     170,
+     526
+    ],
+    [
+     7,
+     108,
+     215
+    ],
+    [
+     8,
+     0,
+     0
+    ],
+    [
+     9,
+     95,
+     179
+    ],
+    [
+     10,
+     12,
+     21
+    ],
+    [
+     11,
+     0,
+     0
+    ],
+    [
+     12,
+     0,
+     3
+    ],
+    [
+     13,
+     0,
+     0
+    ],
+    [
+     14,
+     0,
+     0
+    ],
+    [
+     15,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "a06c998db323cc9ea0ac23d3faa24dab76842e5444836811483bef1636a88bd6",
+  "note": "Solver-level UNSAT for both logical sectors below the witnessed distance. No separate proof log."
+ }
+}
