@@ -220,13 +220,15 @@ def _identity_sets(rep):
     return fps - {None}, sigs - {None}
 
 
-def validate_candidate(doc, *, seed=None, refute=True):
+def validate_candidate(doc, *, seed=None, refute=True, renamed=None):
     """Run the trusted gate on a candidate submission ``doc``.
 
     ``refute`` defaults to True and preserves the full candidate-gate behavior.
     Trusted callers that already ran the independent distance gate may set it to
     False to obtain the structural, deduplication, and frontier verdict without
-    repeating the expensive random search.
+    repeating the expensive random search. ``renamed`` is passed to the verifier
+    (``qldpc_verify.verify``): the entries the change under test renames, which
+    only ``gate_changed.py`` supplies.
 
     Returns a structured verdict (JSON-serializable). ``passed`` is the honest bottom
     line; ``gates`` is the evidence for each check; ``labels`` are the human-facing
@@ -248,7 +250,7 @@ def validate_candidate(doc, *, seed=None, refute=True):
     # 1+2. VERIFY + REFUTE -- the normal path does schema/n/k/CSS/weight/witnesses
     #      and the random-seed distance refutation in one call. Receipt generation
     #      can reuse the structural portion after gate_changed.py has already run.
-    rep = qldpc_verify.verify(doc, refute=refute, seed=seed)
+    rep = qldpc_verify.verify(doc, refute=refute, seed=seed, renamed=renamed)
     checks = rep["checks"]
     nd = next((c for c in checks if c["check"] == "distance_not_refuted"), None)
     refuted = nd is not None and not nd["ok"]

@@ -361,6 +361,22 @@ def test_an_absent_partner_is_part_of_the_key(tmp_path, memo):
     assert Q._memo_path(str(memo), child) != Q._memo_path(str(memo), child.replace(b"orphan", b"orphan2"))
 
 
+def test_a_report_that_used_a_renamed_parent_is_not_kept(tmp_path, memo, monkeypatch):
+    """The key covers the partners in the checkout and not a document handed in beside it (#18985)."""
+    board = _relabel_board(tmp_path)
+    monkeypatch.setattr(Q, "_checkout_codes_dir", lambda: str(board))
+    parent = json.loads((board / "72-6-6.json").read_text())
+    (board / "72-6-6.json").unlink()
+
+    def on_board(entry):
+        return next(c["ok"] for c in entry["report"]["checks"] if c["check"] == "clifford_relabel_parent_on_board")
+
+    child = board / "72-6-6-b.json"
+    assert on_board(Q._board_entry(str(child), child.read_bytes(), {"72-6-6": parent}))
+    assert not list(memo.rglob("*.json"))
+    assert not on_board(fresh(board)[0]), "a later pass without the rename finds the parent missing"
+
+
 def test_a_version_one_memo_is_a_miss(board, memo, monkeypatch):
     """The key changed meaning, so a file the old key would have answered from is not read."""
     fresh(board)
