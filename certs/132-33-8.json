@@ -1,0 +1,24 @@
+{
+ "name": "[[132,33,8]] mixed-Pauli lift with opposite shifts over Z/33",
+ "d": 8,
+ "d_exact": true,
+ "solver": "MiniSat 2.2 via python-sat 1.9.dev15, cross-checked with CaDiCaL 1.9.5",
+ "encoding": "pauli-mechanisms",
+ "symmetry": false,
+ "logical_classes": 66,
+ "sides": {
+  "P": {
+   "value": 8,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 4.152,
+   "proved_min": 8,
+   "note": "All 396 cases UNSAT at W = 7. CaDiCaL repeated the lower bound in 4.786 s and accepted the submitted witness at W = 8."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "055aea73592492b4af88ab80083f29cfe19bc8b93da38e2732aaf96679b59962",
+  "note": "Pauli event matrix with 66 logical pairings, one event at most per qubit. The SAT formula requires zero syndrome and nonzero logical label. See notes/132-33-8.md for the case split and implied parity clauses."
+ }
+}
