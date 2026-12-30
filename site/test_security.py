@@ -110,6 +110,21 @@ def test_context_helpers_reject_active_content():
     with pytest.raises(ValueError, match="unsafe URL scheme"):
         site_render.safe_url("javascript:alert(1)")
 
+    # fmt_citation() must reject active URL schemes and malformed eprints too.
+    bad_url_ref = site_refs.fmt_citation({"key": "evil", "title": "T", "url": "javascript:alert(1)"})
+    assert "javascript:" not in bad_url_ref
+    assert "href=" not in bad_url_ref
+    bad_eprint_ref = site_refs.fmt_citation(
+        {"key": "evil2", "title": "T", "eprint": '2504.08887"><img src=x onerror=alert(1)>'}
+    )
+    assert "href=" not in bad_eprint_ref
+    assert "<img" not in bad_eprint_ref
+    good_ref = site_refs.fmt_citation(
+        {"key": "good", "title": "T", "eprint": "2504.08887v2", "doi": "10.1000/xyz"}
+    )
+    assert 'href="https://arxiv.org/abs/2504.08887v2"' in good_ref
+    assert 'href="https://doi.org/10.1000/xyz"' in good_ref
+
 
 def test_code_filenames_must_be_safe_slugs(tmp_path):
     build = load_site_build()

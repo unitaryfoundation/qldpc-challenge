@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           emit() { echo "run=$1" >> "$GITHUB_OUTPUT"; echo "args=$2" >> "$GITHUB_OUTPUT"; }
-          valid() { case "$1" in *[!A-Za-z0-9._-]*|"") echo "invalid slug: $1"; exit 1;; esac; }
+          valid() { case "$1" in -*|*[!A-Za-z0-9._-]*|"") echo "invalid slug: $1"; exit 1;; esac; }
           if [ -n "$SLUGS" ]; then
             for s in $SLUGS; do valid "$s"; done
             emit true "$SLUGS"; exit 0

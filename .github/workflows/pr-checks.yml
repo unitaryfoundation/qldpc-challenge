@@ -38,7 +38,9 @@ jobs:
           path: submitted
       - name: check out trusted tree (base branch)
         working-directory: submitted
-        run: git worktree add --detach ../trusted "origin/${{ github.base_ref }}"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git worktree add --detach ../trusted "origin/$BASE_REF"
       # The PR body is untrusted input: it reaches the checker as a FILE via the
       # environment, never interpolated into a shell command.
       - name: capture PR body
@@ -49,11 +51,12 @@ jobs:
         working-directory: trusted
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
           if [ -f verify/check_prose.py ]; then
             python3 verify/check_prose.py \
               --root ../submitted \
-              --base origin/${{ github.base_ref }} \
+              --base "origin/$BASE_REF" \
               --body-file "$RUNNER_TEMP/pr_body.md" \
               --pr-author "$PR_AUTHOR"
           else
@@ -69,9 +72,11 @@ jobs:
           fi
       - name: codes format (board JSON is json.dumps(doc, indent=1) plus a newline)
         working-directory: trusted
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           if [ -f verify/check_codes_format.py ]; then
-            python3 verify/check_codes_format.py --root ../submitted --base origin/${{ github.base_ref }}
+            python3 verify/check_codes_format.py --root ../submitted --base "origin/$BASE_REF"
           else
             echo "base branch has no verify/check_codes_format.py yet; skipping"
           fi
@@ -83,7 +88,9 @@ jobs:
         run: python3 verify/check_size_budget.py --root ../submitted
       - name: "added blobs: no .dem anywhere, no file over the cap (issue #8064)"
         working-directory: trusted
-        run: python3 verify/check_added_blobs.py --root ../submitted --base "origin/${{ github.base_ref }}"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 verify/check_added_blobs.py --root ../submitted --base "origin/$BASE_REF"
       - name: does this pull request change Python or its locked dependencies
         id: python
         working-directory: submitted

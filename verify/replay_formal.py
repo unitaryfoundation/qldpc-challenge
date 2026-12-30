@@ -34,6 +34,7 @@ import glob
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -48,6 +49,8 @@ import formal_repos  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CERTS = os.path.join(ROOT, "certs")
 REQUIRED = ("repo", "commit", "build")
+ALLOWED_BUILD_CMDS = ("lake", "coqc", "make")
+_SHELL_META_RE = re.compile(r"[;&|`$><\r\n]")
 GITHUB_API = "https://api.github.com"
 MATHLIB = "leanprover-community/mathlib4"
 
@@ -87,6 +90,27 @@ def _replay_url(repo):
     return url
 
 
+def _parse_build_cmd(build):
+    """Parse a recorded build command as a safe argv list, or return (None, reason).
+
+    Certificates under certs/ are Tier 0 data, so replay must not pass their
+    `build` string to a shell or invoke arbitrary executables.
+    """
+    if not isinstance(build, str) or not build.strip():
+        return None, "replay build command is empty"
+    if _SHELL_META_RE.search(build):
+        return None, "replay build command contains shell metacharacters"
+    try:
+        argv = shlex.split(build)
+    except ValueError as exc:
+        return None, f"replay build command could not be parsed: {exc}"
+    if not argv:
+        return None, "replay build command is empty"
+    if argv[0] not in ALLOWED_BUILD_CMDS:
+        return None, f"replay build executable {argv[0]!r} is not in {ALLOWED_BUILD_CMDS}"
+    return argv, None
+
+
 def recipe_problems(v):
     """Why a formal certificate cannot be replayed from what it records."""
     r = v.get("replay") or {}
@@ -102,12 +126,15 @@ def recipe_problems(v):
         return ["replay repo is not a supported URL"]
     # Last line for the same rule check_certs.py enforces on a pull request:
     # a certificate is data under certs/, and this script runs its `build`
-    # through a shell, so the repository has to be one verify/formal_repos.py
-    # admits. A certificate that reached main without that is reported here
-    # and is not run.
+    # command, so the repository has to be one verify/formal_repos.py admits
+    # and the command itself must parse to an allowlisted executable without
+    # shell syntax.
     admitted = formal_repos.problem(r.get("repo"))
     if admitted:
         return [f"replay {admitted}"]
+    _, build_err = _parse_build_cmd(r.get("build"))
+    if build_err:
+        return [build_err]
     return []
 
 
@@ -315,13 +342,17 @@ def replay(slug, cert, *, timeout, keep=False, workdir=None, head=False):
                         log.write(f"lean-toolchain was {have!r}; writing recorded {tc!r}\n")
                         with open(os.path.join(src, "lean-toolchain"), "w", encoding="utf-8") as f:
                             f.write(tc + "\n")
-                rc, _ = _run(r["build"], src, deadline(), log)
-                if rc == "timeout":
-                    result.update(status="timeout")
-                elif rc != 0:
-                    result.update(status="build_failed", detail=f"`{r['build']}` exited {rc}")
+                build_argv, build_err = _parse_build_cmd(r["build"])
+                if build_err:
+                    result.update(status="unreplayable", detail=build_err)
                 else:
-                    result.update(status="ok")
+                    rc, _ = _run(build_argv, src, deadline(), log)
+                    if rc == "timeout":
+                        result.update(status="timeout")
+                    elif rc != 0:
+                        result.update(status="build_failed", detail=f"`{r['build']}` exited {rc}")
+                    else:
+                        result.update(status="ok")
     result["seconds"] = round(time.monotonic() - t0, 1)
     if not keep and result["status"] == "ok":
         shutil.rmtree(base, ignore_errors=True)
