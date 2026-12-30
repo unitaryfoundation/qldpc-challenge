@@ -63,7 +63,7 @@ when the two generators share a coset structure.
 
 Eleven entries had one side's lightest logical come down without moving d:
 `924-29-26` Z 31 to 30; `684-20-36-b` X 72 to 36; `684-18-72` Z 104 to 102;
-`684-16-57` X 105 to 57; `682-102-77` Z 86 to 85; `636-218-20` Z 92 to 24;
+`684-16-57` X 105 to 57; `682-102-68` Z 86 to 85; `636-218-20` Z 92 to 24;
 `630-50-63` Z 89 to 63; `544-16-48` Z 64 to 56; `276-98-14-b` Z 32 to 24;
 and the d = 1 placeholders `38-27-1` and `32-24-1` at 2. Two of them bring
 the loose side down to exactly the tight side's value (`684-20-36-b`,
