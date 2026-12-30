@@ -1,0 +1,52 @@
+{
+  "d": 13,
+  "d_exact": true,
+  "d_lower": 13,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": null,
+    "start": 12
+  },
+  "logical_classes": 16,
+  "name": "[[597,16,13]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 12,
+          "secs": 155.9,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 13 exists",
+      "proved_min": 13,
+      "secs": 155.9,
+      "status": "UNSAT",
+      "value": 13
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 12,
+          "secs": 139.5,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 13 exists",
+      "proved_min": 13,
+      "secs": 139.6,
+      "status": "UNSAT",
+      "value": 13
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 600,
+  "verification": {
+    "checks_sha256": "3d7b142d44e462be3932c670af7c22d38955d7cf7a308ecbff55e4a73bca7c18",
+    "level": "solver",
+    "note": "Full 597-qubit selector SAT query, both sectors UNSAT at weight 12. Qubits ordered by patch then parent (y, x) as detailed in notes/597-16-13.md. The checks hash binds the submitted numbering. Solver verdict without a proof log."
+  }
+}
