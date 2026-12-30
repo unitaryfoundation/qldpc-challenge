@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.5",
  "name": "[[72,4,6]] double cover of a rotated toric code, branched at 2 plaquettes",
  "code_type": "CSS",
  "n": 72,
@@ -213,6 +213,56 @@
    ],
    "date": "2026-12-20",
    "method": "integer grid, one layer; found by Primus on Transformer Lab"
+  }
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 6,
+    "confidence": "upper_bound",
+    "witness": [10800, 10801, 10816, 10828, 10841, 10854]
+   },
+   "Z": {
+    "value": 6,
+    "confidence": "upper_bound",
+    "witness": [10792, 10794, 10800, 10816, 10829, 10848]
+   }
+  },
+  "rounds": 6,
+  "stim_version": "1.16.0",
+  "notes": "Interleaved depth-4 parallel X+Z CNOT scheduling (WalkSAT/Tabu commutation-parity solver) with 1 staggered flag qubit(s) per check; 8.00 layers/round (208 total qubits), d_circ=6/6.",
+  "contributed_by": {
+   "by": [
+    "@pdaszko"
+   ],
+   "date": "2026-12-30",
+   "method": "Interleaved depth-4 parallel X+Z CNOT scheduling (WalkSAT/Tabu commutation-parity solver) with 1 staggered flag qubit(s) per check"
+  },
+  "ler": {
+   "X": [
+    {
+     "p": 0.005,
+     "shots": 10000,
+     "failures": 1824,
+     "seed": 20261230,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.036423137,
+     "ci95": [0.034629083, 0.038313135],
+     "convention": "v1"
+    }
+   ],
+   "Z": [
+    {
+     "p": 0.005,
+     "shots": 10000,
+     "failures": 1785,
+     "seed": 20261230,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.035479199,
+     "ci95": [0.033718443, 0.037334611],
+     "convention": "v1"
+    }
+   ]
   }
  }
 }
