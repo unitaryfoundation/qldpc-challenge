@@ -1,0 +1,32 @@
+{
+ "name": "[[508,16,25]] mixed CSS puncture of 510-16-26",
+ "d": 25,
+ "d_exact": true,
+ "d_lower": 25,
+ "logical_classes": 16,
+ "solver": "HiGHS 1.12.0 via SciPy 1.17.1 milp, with certified parent bound from certs/510-16-26.json",
+ "encoding": "Binary linearization of verify/sat_certify.py side_cnf plus redundant weight cap and a valid inequality on the lifted logical. Parent punctures X=18, Z=6. See notes/508-16-25.md for the proof.",
+ "sides": {
+  "X": {
+   "value": 25,
+   "exact": true,
+   "proved_min": 25,
+   "status": "UNSAT",
+   "secs": 2.875,
+   "note": "Infeasible at W=24 with the parent cut. Positive control feasible at W=25 with the filed X witness pinned. Repair from zero-based opposite row 18 at parent column 18. Syndrome rank 246, joint pairing rank 262."
+  },
+  "Z": {
+   "value": 25,
+   "exact": true,
+   "proved_min": 25,
+   "status": "UNSAT",
+   "secs": 3.027,
+   "note": "Infeasible at W=24 with the parent cut. Positive control feasible at W=25 with the filed Z witness pinned. Repair from zero-based opposite row 6 at parent column 6. Syndrome rank 246, joint pairing rank 262."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "2b502c31eb56d5dc821e9f4c6d6922dc23dc93a336a8dc081bdac461c89dbcb5",
+  "note": "Uses the existing two-sided parent certificate at d=26. Both GF(2) lift inclusions and the full pairing ranks were checked on the actual matrices. No independent repeat of the parent search. Parent checks SHA-256 0f54cadfcf35b5d67ee5ea5fe86938759a2d5bb2f02aa499f0055acae301e98a."
+ }
+}
