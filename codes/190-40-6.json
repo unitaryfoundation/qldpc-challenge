@@ -179,16 +179,17 @@
   "authors": [
    "@yanglimath"
   ],
-  "construction": "CSS code from a finite cyclic lift of a pair of pentagonal incidence graphs.",
+  "construction": "A binary CSS code obtained from a finite cyclic cover of a pentagonal cellulation.",
   "origin": "submission",
   "date": "2026-12-31",
   "model": "human",
   "notes": "Yang Li, Parity-Check Matrices for 37 Frontier-Improving Binary CSS Codes, v1.1.1, https://github.com/yanglimath/record-breaking-qLDPC/releases/tag/v1.1.1.",
   "references": [
    "https://github.com/yanglimath/record-breaking-qLDPC/releases/tag/v1.1.1",
-   "https://doi.org/10.5281/zenodo.25810126"
+   "https://doi.org/10.5281/zenodo.25810126",
+   "https://github.com/yanglimath/record-breaking-qLDPC"
   ],
-  "novelty": "known_parameters"
+  "novelty": "unknown"
  },
  "family": "other"
 }
