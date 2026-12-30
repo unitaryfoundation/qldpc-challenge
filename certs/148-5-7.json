@@ -1,0 +1,101 @@
+{
+  "d": 7,
+  "d_exact": true,
+  "d_lower": 7,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": null,
+    "start": 1
+  },
+  "logical_classes": 5,
+  "name": "[[148,5,7]] A projective plane joined to two tilted tori",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "secs": 0.0,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 7 exists",
+      "proved_min": 7,
+      "secs": 0.1,
+      "status": "UNSAT",
+      "value": 7
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "secs": 0.0,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 7 exists",
+      "proved_min": 7,
+      "secs": 0.1,
+      "status": "UNSAT",
+      "value": 7
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 180,
+  "verification": {
+    "level": "solver",
+    "note": "no proof path was run; a solver verdict with no artifact a third party can check"
+  }
+}
