@@ -323,7 +323,8 @@ def build_parser():
         "--pr-title",
         default="",
         help="the PR title (and commit message) instead of 'Add [[n,k,d]] <descriptor>'; it must contain "
-        "[[n,k,d]], which is rewritten to the parameters the run files if the search lowers d (issue #8375)",
+        "[[n,k,d]], which is rewritten to the parameters the run files if the search lowers d. A title "
+        "that is only 'Add [[n,k,d]]', with no code named, is refused (issue #8375)",
     )
     s.add_argument(
         "--base-ref",
