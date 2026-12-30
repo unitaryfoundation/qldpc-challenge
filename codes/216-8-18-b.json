@@ -507,25 +507,25 @@
  "circuit": {
   "d_circ": {
    "X": {
-    "value": 16,
+    "value": 18,
     "confidence": "upper_bound",
-    "witness": [148591, 148655, 148757, 149376, 149402, 151143, 151161, 152828, 152829, 152851, 152853, 152902, 152965, 152985, 153028, 153032]
+    "witness": [202698, 202702, 202707, 202709, 202712, 202728, 202732, 202733, 202738, 202745, 202763, 202764, 202767, 202768, 202770, 202771, 202775, 202906]
    },
    "Z": {
-    "value": 16,
+    "value": 18,
     "confidence": "upper_bound",
-    "witness": [152463, 152464, 152715, 152717, 152725, 152728, 152774, 152827, 152835, 152865, 152866, 152882, 152886, 152901, 152934, 152956]
+    "witness": [202734, 202736, 202765, 202767, 202788, 202833, 202836, 202837, 202841, 202845, 202850, 202874, 202876, 202895, 202913, 202916, 202921, 202930]
    }
   },
   "rounds": 18,
   "stim_version": "1.16.0",
-  "notes": "Local-ASC depth-7 cycle-aligned schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T). Per round: RX on X-check ancillas shares the first CX layer, M on Z-check ancillas shares the last, then one layer of MX on X-check ancillas and R on Z-check ancillas; 8 layers per round, 432 qubits. The claimed d_circ are witnessed upper bounds found by dist_m4ri; tropidist excludes lighter fault sets up to weight 14 (X) and 14 (Z).",
+  "notes": "Interleaved depth-8 parallel X+Z CNOT scheduling (WalkSAT/Tabu commutation-parity solver) with 2 staggered flag qubit(s) per check; 17.00 layers/round (864 total qubits), d_circ=18/18.",
   "contributed_by": {
    "by": [
-    "@0hsuanyin"
+    "@pdaszko"
    ],
-   "date": "2026-12-27",
-   "method": "Local-ASC depth-7 cycle-aligned schedule (no flags, one ancilla per check), solved with CP-SAT under a subgroup of Aut(T)"
+   "date": "2026-12-30",
+   "method": "Interleaved depth-8 parallel X+Z CNOT scheduling (WalkSAT/Tabu commutation-parity solver) with 2 staggered flag qubit(s) per check"
   }
  }
 }
