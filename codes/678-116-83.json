@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[678,116,113]] weight-23 non-CSS column-lifted mirror-fold pair-partition CPM stabilizer code, P = 113",
+ "name": "[[678,116,83]] weight-23 non-CSS column-lifted mirror-fold pair-partition CPM stabilizer code, P = 113",
  "code_type": "stabilizer",
  "n": 678,
  "k": 116,
@@ -2269,22 +2269,21 @@
   ]
  },
  "distance": {
-  "d": 113,
+  "d": 83,
   "P": {
-   "value": 113,
+   "value": 83,
    "confidence": "upper_bound",
    "witness": {
-    "X": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
-    "Z": []
+    "X": [3, 64, 94, 97, 105, 227, 228, 237, 247, 260, 270, 271, 280, 281, 291, 301, 311, 321, 331, 342, 352, 362, 365, 372, 373, 375, 382, 383, 384, 385, 393, 394, 404, 445, 453, 454, 461, 463, 464, 473, 474, 483, 484, 493, 494, 503, 504, 513, 523, 532, 533, 542, 543, 544, 547, 552, 553, 554, 555, 557, 563, 564, 592, 603, 614],
+    "Z": [117, 128, 147, 158, 169, 219, 233, 236, 244, 247, 335, 338, 341, 352, 362, 373, 384, 443, 532, 543, 554, 567, 575, 578, 608, 669]
    },
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@sjbevins"
     ],
-    "date": "2026-12-29",
+    "date": "2026-12-30",
     "found_at_samples": 1,
-    "tool": "all-X block word on one block column (exact algebra)",
-    "survived_samples": 2000000
+    "tool": "(1+x^g)-div Z_1-kernel + Pauli annealing descent"
    }
   }
  },
@@ -2295,7 +2294,8 @@
   "construction": "Column lift of a weight-9 reversed mirror-fold pair-partition CPM stabilizer code [[678,113]] at P = 113, with a new 5 by 6 mask and the exponent tables a and b below, by f = 1 + x^10 and the unit g = 1 + x^11 + x^30 of F2[x]/(x^113 - 1). The 5 by 6 shape at P = 113 follows the [[678,114]] code first filed in PR #18551, and the lift by a weight-2 and a weight-3 polynomial follows the (Q_2, Q_3) lift of PR #18609. Generator (j, s), j = 0..4, s = 0..112, acts as X on qubit 113c + ((a[j][c] + e + s) mod 113) for every e in F[c] and as Z on qubit 113c + ((b[j][c] - e - s) mod 113) for every e in G[c], over the set entries of the tables (a qubit hit by both is Y). Block column 5 takes F = {0, 10} and G = {0, 11, 30}; block columns 0, 1, 2, 3 and 4 take F = {0, 11, 30} and G = {0, 10}; F = G = {0} gives the base code. In every column F(x) G(x) = f(x) g(x), so every commutation polynomial of the base code is multiplied by f g and the generators commute. f is divisible by 1 + x, so f g is not a unit; the lifted generators have rank 562 (the base code has 565), so k = 116. The largest generator weight is 23. Distance (upper bound): every generator puts Z on that column only through f, so on an even number of its qubits; the Pauli that is X on all 113 qubits of block column 0 therefore commutes with every generator, and it is not a product of generators, so it is a weight-113 logical (exact algebra), the same block-word bound as in PR #18662. a = [[93, 16, -, -, 34, 78], [37, 44, -, -, 90, 72], [99, -, 37, 18, 105, 52], [73, -, 10, 32, 71, -], [-, 19, 94, 49, -, 4]], b = [[104, 40, -, 71, 110, 26], [32, 68, 75, -, 30, 98], [-, 103, 109, 20, -, 18], [-, 47, 9, 4, 93, 24], [1, 8, 51, 52, 26, -]].",
   "origin": "submission",
   "date": "2026-12-29",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revision (2026-12-30): @sjbevins (Gemini 4 Neon / Antigravity) lowered the upper bound from d = 113 to d = 83 (57 pure X, 18 pure Z, 8 Y; |X| = 65, |Z| = 26, symplectic weight 91; kd^2/n = 2184.6667 -> 1178.6490) using (1+x^g)-div Z_1-kernel + Pauli annealing descent."
  },
  "family": "pair-partition-cpm"
 }
