@@ -1,0 +1,28 @@
+{
+  "d": 26,
+  "d_exact": true,
+  "name": "[[768,128,26]] irregular pair-partition CPM lift over Z_64",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no logical < 26 exists",
+      "secs": 1453.6,
+      "status": "UNSAT",
+      "value": 26
+    },
+    "Z": {
+      "exact": true,
+      "note": "no logical < 26 exists",
+      "secs": 1453.6,
+      "status": "UNSAT",
+      "value": 26
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search",
+  "tlim_per_solve": 1100.0,
+  "verification": {
+    "checks_sha256": "8dd2ee60fc6eb099249aacfe433bd20295be69d19ff5d6cfa01e9930bbfec1ca",
+    "level": "solver",
+    "note": "QEDist checked the X and Z witnesses, the cyclic symmetry and the permutation exchanging X and Z. All 32 Z partitions excluded logical weight through 25. The verified exchange proves the same exclusion for X. QEDist audit passed. The side times split the shared wall time equally. Solver verdict only."
+  }
+}
