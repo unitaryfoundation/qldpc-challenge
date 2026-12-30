@@ -1,0 +1,34 @@
+{
+  "name": "[[210,70,8]] two-row cyclic CSS lift (weight 8)",
+  "d": 8,
+  "d_lower": 8,
+  "d_exact": true,
+  "logical_classes": 70,
+  "solver": "Kissat 4.0.4 via PySAT 1.9.dev15",
+  "encoding": "selector (verify/sat_certify.py side_cnf)",
+  "symmetry": false,
+  "sides": {
+    "X": {
+      "value": 8,
+      "proved_min": 8,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 140.91,
+      "note": "No logical of weight at most 7 exists. The code entry contains a weight-8 witness."
+    },
+    "Z": {
+      "value": 8,
+      "proved_min": 8,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 177.311,
+      "note": "No logical of weight at most 7 exists. The code entry contains a weight-8 witness."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "f7307827f11086f9b60f296b2e92a9eacb120d586e71a62a2b44d73753a8fd20",
+    "cnf_sha256": "X=fd8425a322227b3a06e24554399daf497fe8ce90d95e57a4181d096f332a589d;Z=57f1370bd759fbe31eec9dc3011ed1216092e797f867f2644ac4c773579f73ab",
+    "note": "Kissat returned UNSAT for both unmodified selector formulas at W = 7. No proof log is claimed. For each side generate L = _logicals(opp, same) in verify/sat_certify.py, check that the rank increase over opp is k, and solve side_cnf(opp, L, 7) without assumptions. A separate CaDiCaL run used the six cyclic orbits described in the note."
+  }
+}
