@@ -258,6 +258,19 @@ def _no_deep_requirement(args, draft, sides):
             "tool": wp.get("tool"),
             "seeds": list(wp.get("seeds") or []),
         }
+    if tuple(sides) == ("X", "Z"):
+        vx, vz = _draft_claimed(draft, "X"), _draft_claimed(draft, "Z")
+        if vx is not None and vz is not None and vx != vz:
+            heavier = "X" if vx > vz else "Z"
+            lighter = "Z" if heavier == "X" else "X"
+            tool = str(ladder[heavier].get("tool") or "")
+            if tool in {"gf2_fast", "gf2_fast.distance_rand_witness"}:
+                raise SystemExit(
+                    f"--no-deep: the draft's heavier side ({heavier}={max(vx, vz)} > {lighter}={min(vx, vz)}) "
+                    f"records tool={tool!r}, a two-sided pass that only reports the lightest word across both sides "
+                    f"and may not have settled {heavier} (issue #18059); drop --no-deep to run a one-sided search on "
+                    f"{heavier} before accepting the draft"
+                )
     args._ladder = ladder
     args.reuse_witnesses = True  # the witnesses are the draft's; nothing is searched for
 
