@@ -107,6 +107,28 @@ def test_no_deep_takes_the_ladder_the_draft_records_or_refuses(tmp_path):
     assert not getattr(plain, "_ladder", None)
 
 
+def test_no_deep_refuses_asymmetric_draft_whose_heavier_side_used_two_sided_pass(tmp_path):
+    """A pre-#17030 draft with X != Z whose heavier side records gf2_fast must re-search (#18059)."""
+    _, doc = _draft(tmp_path)
+    doc["distance"]["X"]["value"] = 4
+    doc["distance"]["Z"]["value"] = 2
+    doc["distance"]["X"]["witness_provenance"]["tool"] = "gf2_fast"
+    doc["distance"]["Z"]["witness_provenance"]["tool"] = "gf2_fast"
+    with pytest.raises(SystemExit, match="heavier side \\(X=4 > Z=2\\).*two-sided pass"):
+        qldpc._no_deep_requirement(_ns(no_deep=True), doc, ("X", "Z"))
+    # once the heavier side carries a one-sided search, --no-deep accepts it
+    doc["distance"]["X"]["witness_provenance"]["tool"] = "gf2_fast.dem_rand_witness"
+    args = _ns(no_deep=True)
+    qldpc._no_deep_requirement(args, doc, ("X", "Z"))
+    assert args.reuse_witnesses
+    # when both sides tie, neither side is strictly heavier than the reported word
+    doc["distance"]["X"]["value"] = 2
+    doc["distance"]["X"]["witness_provenance"]["tool"] = "gf2_fast"
+    args_tie = _ns(no_deep=True)
+    qldpc._no_deep_requirement(args_tie, doc, ("X", "Z"))
+    assert args_tie.reuse_witnesses
+
+
 def test_the_depth_line_and_the_claim_depth_say_the_ladder_carried_the_claim(monkeypatch):
     monkeypatch.setattr(qldpc.hd, "_fast", object())
     ladder = {
