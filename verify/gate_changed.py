@@ -124,7 +124,7 @@ import refutation_cache as RC
 import validate_candidate as _validator
 from build_receipt import make_receipt, write_receipt
 from circuit_verify import MAX_DEM_MECHANISMS, SIDE_FILES
-from qldpc_verify import file_size_error, generator_supports, is_stabilizer, sides
+from qldpc_verify import file_size_error, generator_supports, is_stabilizer, renamed_codes, sides
 from validate_candidate import validate_candidate
 
 try:
@@ -295,6 +295,45 @@ def base_doc_for(f: str, doc: dict, base: str, code_root: str) -> dict | None:
     if len(dels) == 1:
         return load_base_doc(base, dels[0], code_root)
     return None
+
+
+def renamed_entry_docs(base: str, code_root: str = ROOT) -> dict:
+    """Return {new slug: document} for the entries this change renames with their code unchanged.
+
+    A distance revision moves codes/<old>.json to codes/<new>.json, and
+    check_submission_scope.py refuses it unless every entry that names the
+    old slug follows to the new one. Those entries are verified from the base
+    branch's checkout, which has only the old name, so this is the map
+    qldpc_verify.verify() resolves the new one through.
+
+    It holds an entry only when the change deletes codes/<old>.json, the base
+    branch has that file, and the change adds exactly one codes/<new>.json
+    with the same n, k, code_type and checks (qldpc_verify.renamed_codes). So
+    whatever it names is a code the board already holds, and is on the board
+    under the new name once the change merges; the change's own run verifies
+    the renamed file like any other it adds. A diff or a file that cannot be
+    read contributes nothing, and a reference to it fails as a missing entry.
+    """
+    gone, added = {}, {}
+    for path, status in (changed_codes_status(base, code_root) or {}).items():
+        folder, name = os.path.split(path)
+        if folder != "codes" or status not in ("A", "D"):
+            continue
+        slug = os.path.splitext(name)[0]
+        if status == "D":
+            gone[slug] = load_base_doc(base, path, code_root)
+            continue
+        full = os.path.join(code_root, path)
+        try:
+            if not file_size_error(full):
+                with open(full, encoding="utf-8") as f:
+                    added[slug] = json.load(f)
+        except (OSError, ValueError):
+            continue
+    renames = renamed_codes(gone, added)
+    for old, new in sorted(renames.items()):
+        print(f"note: codes/{new}.json is codes/{old}.json renamed; an entry that names it is checked against it")
+    return {new: added[new] for new in renames.values()}
 
 
 def structural_ok(verdict: dict) -> bool:
@@ -1561,6 +1600,7 @@ def main(argv):
     refuted = 0
     failed = 0
     records = board_record_slugs(code_root)
+    renamed = renamed_entry_docs(base, code_root)
     for f in files:
         p = f if os.path.isabs(f) else os.path.join(code_root, f)
         if not os.path.exists(p):
@@ -1632,7 +1672,7 @@ def main(argv):
             # authoritative here even though verify_all also runs it: the
             # gate's stdout and receipt must not say ok about a file the
             # verifier rejects.
-            verdict = validate_candidate(doc, seed=seed, refute=False)
+            verdict = validate_candidate(doc, seed=seed, refute=False, renamed=renamed)
             if not structural_ok(verdict):
                 failed += 1
                 print(f"FAIL     {f}: structural checks failed (layout-only diff; see verify_all for details)")
@@ -2080,7 +2120,7 @@ def main(argv):
             # The distance search above is authoritative for this run. Reuse the
             # trusted structural/dedup/frontier checks without running refutation a
             # second time just to produce an artifact.
-            verdict = validate_candidate(doc, seed=seed, refute=False)
+            verdict = validate_candidate(doc, seed=seed, refute=False, renamed=renamed)
             verdict["gates"]["refute"] = {
                 "refuted": bool(hits),
                 # the seed of the run that actually searched, so a reused

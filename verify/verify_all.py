@@ -173,6 +173,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from circuit_verify import verify_circuit
 from gate_changed import changed_codes as changed_code_paths
+from gate_changed import renamed_entry_docs
 from ler_verify import summary_rate, verify_ler
 from qldpc_verify import _board_entry, board_reports, file_size_error, identity_keys
 
@@ -221,7 +222,10 @@ def board_entries_since(base, code_root, codes_dir, jobs):
     circuits/<slug>/ changed since ``base`` and for every entry whose bytes
     name one of those slugs (a benchmark baseline, an architecture partner,
     a declared relabeling parent: verify() reads such an entry's partner,
-    so its verdict can move when the partner does). Every other entry keeps
+    so its verdict can move when the partner does). An entry the change
+    renames with its code unchanged counts as on the board under its new name
+    for the entries that name it (renamed_entry_docs): the verifier's checkout
+    has only the old one. Every other entry keeps
     the base branch's verdict and contributes its identity keys, computed in
     ``jobs`` processes, so the duplicate scan still reads every byte of the
     tree. None when the diff cannot be computed, when the verifier stack
@@ -246,6 +250,7 @@ def board_entries_since(base, code_root, codes_dir, jobs):
             continue
         with open(path, "rb") as f:
             raw[path] = f.read()
+    renamed = renamed_entry_docs(base, code_root)
     needles = [slug.encode() for slug in sorted(changed)]
     full, light = [], []
     for path in paths:
@@ -284,7 +289,7 @@ def board_entries_since(base, code_root, codes_dir, jobs):
             "base_verdict": True,
         }
     for path in full:
-        entry = dict(_board_entry(path, raw[path]))
+        entry = dict(_board_entry(path, raw[path], renamed))
         entry["base_verdict"] = False
         entries[path] = entry
     print(

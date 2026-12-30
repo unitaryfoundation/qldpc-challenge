@@ -134,7 +134,7 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import attribution
-from qldpc_verify import is_stabilizer, sides
+from qldpc_verify import is_stabilizer, renamed_codes, sides
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HANDLE = attribution.HANDLE
@@ -967,34 +967,21 @@ CODE_JSON_PATH = re.compile(r"^codes/([^/]+)\.json$")
 def renamed_entries(base, root, changes):
     """Return {old slug: new slug} for the entries this PR moves with their code unchanged.
 
-    An entry is renamed when its path is deleted and exactly one added path
-    holds the same n, k, code_type and checks. Reading the documents rather
-    than git's similarity score is the point: a deletion next to some other
-    new code is not a rename, however alike the two files look.
+    ``changes`` is changed_codes' path-to-status map. What counts as a rename
+    is qldpc_verify.renamed_codes' to say.
     """
-
-    def code_of(doc):
-        if not isinstance(doc, dict) or not doc.get("checks"):
-            return None
-        return [doc.get(key) for key in ("n", "k", "code_type", "checks")]
-
     gone, added = {}, {}
     for path, status in changes.items():
         m = CODE_JSON_PATH.match(path)
         if m and status == "D":
-            gone[m.group(1)] = code_of(load_base_doc(base, path, root))
+            gone[m.group(1)] = load_base_doc(base, path, root)
         elif m and status == "A":
             try:
                 with open(os.path.join(root, path), encoding="utf-8") as f:
-                    added[m.group(1)] = code_of(json.load(f))
+                    added[m.group(1)] = json.load(f)
             except (OSError, ValueError):
                 continue
-    out = {}
-    for old, code in gone.items():
-        matches = [new for new, new_code in added.items() if code is not None and new_code == code]
-        if len(matches) == 1:
-            out[old] = matches[0]
-    return out
+    return renamed_codes(gone, added)
 
 
 def relabel_parent_binding(author, base_doc, new_doc, renames=None):
