@@ -277,6 +277,7 @@ def make_submission(
     k = compute_k(HX, HZ)
 
     screened = {}  # side -> (trials, tool) for a witness the screen found
+    searched = set()  # sides this call searched
     if witnesses is not None:
         wx, xwit, wz, zwit = witnesses
         wx, wz = int(wx), int(wz)
@@ -288,10 +289,12 @@ def make_submission(
             wx, xwit = known["weight"], known["support"]
         else:
             wx, xwit = lightest_logical(HX, HZ, trials=trials, seed=seed)
+            searched.add("X")
         if known is not None and known["side"] == "Z":
             wz, zwit = known["weight"], known["support"]
         else:
             wz, zwit = lightest_logical(HZ, HX, trials=trials, seed=seed + 1)
+            searched.add("Z")
         if known is not None:
             screened[known["side"]] = (known.get("trials"), known.get("tool"))
     if not xwit or not zwit:
@@ -308,23 +311,43 @@ def make_submission(
     handles = _handles(found_by if found_by is not None else authors)
 
     def _provenance(side, side_seed):
-        # The budget and the tool are this call's search unless the screen
-        # found the side's witness and said what it spent.
-        spent, tool = screened.get(side, (None, None))
-        samples = int(spent) if spent else int(trials)
-        return {
-            "found_by": handles,
-            "date": today,
-            "found_at_samples": samples,
-            "survived_samples": samples,
-            "tool": tool or "research/kit/surrogate.lightest_logical",
-            "seeds": [int(side_seed)],
-        }
+        # Record a depth only for a side this call searched, or for a witness
+        # the screen supplied with its own trial count (issue #18059).
+        if side in screened:
+            spent, tool = screened[side]
+            if not isinstance(spent, int) or isinstance(spent, bool) or spent < 1:
+                return None
+            return {
+                "found_by": handles,
+                "date": today,
+                "found_at_samples": int(spent),
+                "survived_samples": int(spent),
+                "tool": tool or "research/kit/surrogate.lightest_logical",
+                "seeds": [int(side_seed)],
+            }
+        if side in searched:
+            samples = int(trials)
+            return {
+                "found_by": handles,
+                "date": today,
+                "found_at_samples": samples,
+                "survived_samples": samples,
+                "tool": "research/kit/surrogate.lightest_logical",
+                "seeds": [int(side_seed)],
+            }
+        return None
+
+    prov_by_side = {}
+    if handles:
+        for side, side_seed in (("X", seed), ("Z", seed + 1)):
+            wp = _provenance(side, side_seed)
+            if wp is not None:
+                prov_by_side[side] = wp
 
     doc = {
         # 0.2 is the version that introduced witness_provenance; the schema
         # refuses the block under 0.1 so the version stays meaningful.
-        "schema_version": "0.2" if handles else "0.1",
+        "schema_version": "0.2" if prov_by_side else "0.1",
         "name": name,
         "code_type": "CSS",
         "n": int(n),
@@ -343,9 +366,8 @@ def make_submission(
             "notes": notes or "",
         },
     }
-    if handles:
-        doc["distance"]["X"]["witness_provenance"] = _provenance("X", seed)
-        doc["distance"]["Z"]["witness_provenance"] = _provenance("Z", seed + 1)
+    for side, wp in prov_by_side.items():
+        doc["distance"][side]["witness_provenance"] = wp
     if model is not None:
         canonical = attribution.canonical_model(model)
         if canonical:
