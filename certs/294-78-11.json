@@ -1,0 +1,47 @@
+{
+ "d": 11,
+ "d_exact": true,
+ "d_lower": 11,
+ "encoding": "css-sides",
+ "logical_classes": 78,
+ "name": "[[294,78,11]]",
+ "sides": {
+  "X": {
+   "exact": true,
+   "ladder": [
+    {
+     "W": 10,
+     "secs": 56.196,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "8331 covering cubes, 9568 MiniSat22 calls, all UNSAT at W = 10. Ordered positive prefix list SHA-256 460bc63ab678caac5eaaf33957655f40e92cf238107c03ebc4395b2e8ce4b07e.",
+   "proved_min": 11,
+   "secs": 56.196,
+   "status": "UNSAT",
+   "value": 11
+  },
+  "Z": {
+   "exact": true,
+   "ladder": [
+    {
+     "W": 10,
+     "secs": 62.906,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "8610 covering cubes, 9978 MiniSat22 calls, all UNSAT at W = 10. Ordered positive prefix list SHA-256 41229002865937fb72c231bb9f17631e5635504d80ca9181a0c3cbb8f32be611.",
+   "proved_min": 11,
+   "secs": 62.906,
+   "status": "UNSAT",
+   "value": 11
+  }
+ },
+ "solver": "MiniSat 2.2 via python-sat 1.9.dev15 (Minisat22)",
+ "symmetry": false,
+ "verification": {
+  "checks_sha256": "6535aa3035fd2b6dde8cf382252526ae7f4c7f7f97092e262bdd25b7764c49e6",
+  "level": "solver",
+  "note": "Both sides used verify/sat_certify.py side_cnf at W = 10 with full-rank logical pairings. Exhaustive assumption splitting by disjoint check groups and odd checks. Each MiniSat22 call returned UNSAT. The accompanying note contains the coverage argument and executable replay. Solver verdicts only."
+ }
+}
