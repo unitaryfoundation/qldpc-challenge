@@ -1,0 +1,32 @@
+{
+ "name": "[[448,12,25]] mixed CSS puncture of 450-12-26",
+ "d": 25,
+ "d_exact": true,
+ "d_lower": 25,
+ "logical_classes": 12,
+ "solver": "HiGHS 1.12.0 via SciPy 1.17.1 milp, with certified parent bound from certs/450-12-26.json",
+ "encoding": "Binary linearization of verify/sat_certify.py side_cnf plus redundant weight cap and a valid inequality on the lifted logical. Parent punctures X=20, Z=15. See notes/448-12-25.md for the proof.",
+ "sides": {
+  "X": {
+   "value": 25,
+   "exact": true,
+   "proved_min": 25,
+   "status": "UNSAT",
+   "secs": 2.892,
+   "note": "Infeasible at W=24 with the parent cut. Positive control feasible at W=25 with the filed X witness pinned. Repair from zero-based opposite row 120 at parent column 20. Syndrome rank 218, joint pairing rank 230."
+  },
+  "Z": {
+   "value": 25,
+   "exact": true,
+   "proved_min": 25,
+   "status": "UNSAT",
+   "secs": 3.165,
+   "note": "Infeasible at W=24 with the parent cut. Positive control feasible at W=25 with the filed Z witness pinned. Repair from zero-based opposite row 0 at parent column 15. Syndrome rank 218, joint pairing rank 230."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "e0b366d58875cab67b7699fec75d7094fb0b15e9d48b5046417086fe10cd7157",
+  "note": "Uses the existing two-sided parent certificate at d=26. Both GF(2) lift inclusions and the full pairing ranks were checked on the actual matrices. No independent repeat of the parent search. Parent checks SHA-256 03dd6d445a216b5aeeb45b58198ef3b1b150430d0479cdf777dd74820ab5ac20."
+ }
+}
