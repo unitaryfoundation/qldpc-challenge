@@ -14,6 +14,21 @@ from site_assets import GH_ICON, HERO_FLOW, MARK, MARK_SPRITE, UF_LOGO
 
 REPO_ROOT = "https://github.com/unitaryfoundation/qldpc-challenge"
 REPO = REPO_ROOT + "/blob/main"
+# The challenge's authors, in CITATION.cff's order (last name, alphabetical).
+# site/test_discovery.py checks the two agree.
+AUTHORS = (
+    "Ben Castanon",
+    "Bradley A. Chase",
+    "Matthew Coudron",
+    "Farrokh Labib",
+    "Changhao Li",
+    "Mathys Rennela",
+    "Vincent Russo",
+    "William J. Zeng",
+)
+TITLE = "QEC Challenge: a verified leaderboard for quantum LDPC codes"
+AUTHOR_LIST = ", ".join(AUTHORS[:-1]) + ", and " + AUTHORS[-1]
+CITATION_TEXT = f"{AUTHOR_LIST}. {TITLE}. Unitary Foundation. {REPO_ROOT}"
 # Public base URL of the deployed site: share links, canonical URLs, the
 # sitemap and the 404 page's base path. site.yml serves docs/ under this custom
 # domain (its CNAME); the old github.io project URL redirects here (#10613).
@@ -458,9 +473,24 @@ def challenges_block():
     return f'<nav class=challenges aria-label="Unitary Foundation challenges"><ul>{items}</ul></nav>'
 
 
+def cite_block():
+    """Return the footer's call to cite the challenge through CITATION.cff."""
+    return (
+        "<section class=footcite aria-labelledby=cite-h><div class=citebox>"
+        "<div class=citetext><h2 id=cite-h>Cite the QEC Challenge</h2>"
+        f"<p class=citeref>{html.escape(AUTHOR_LIST)}. <i>{html.escape(TITLE)}</i>. "
+        f'Unitary Foundation. <a href="{REPO_ROOT}">{REPO_ROOT.removeprefix("https://")}</a></p>'
+        "<p>Give the commit of main or the date you read the board, since it changes "
+        "with every merged pull request.</p></div>"
+        f'<div class=citeacts><a class=citebtn href="{REPO}/CITATION.cff">Cite with CITATION.cff</a>'
+        f'<a href="{REPO}/README.md#citing">How to cite a code</a></div>'
+        "</div></section>"
+    )
+
+
 def page_footer():
     return (
-        "<footer class=foot><div class=footmain>"
+        "<footer class=foot>" + cite_block() + "<div class=footmain>"
         "<div class=footbrand><div class=fb>"
         f'<svg width=34 height=34 viewBox="0 0 64 64" aria-hidden="true">{MARK}'
         "</svg><span>QEC Challenge</span></div>"
