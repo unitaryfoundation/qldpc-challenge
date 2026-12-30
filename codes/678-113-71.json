@@ -2269,13 +2269,21 @@
   ]
  },
  "distance": {
-  "d": 72,
+  "d": 71,
   "P": {
-   "value": 72,
+   "value": 71,
    "confidence": "upper_bound",
    "witness": {
-    "X": [9, 12, 227, 240, 243, 267, 270, 283, 286, 337, 358, 361, 404, 407, 512, 515, 528, 534, 555, 557, 560, 561, 603, 606, 624, 627, 670, 673],
-    "Z": [2, 4, 12, 13, 34, 53, 83, 96, 113, 115, 147, 158, 161, 163, 164, 166, 174, 191, 194, 207, 209, 220, 229, 230, 238, 243, 248, 256, 257, 275, 283, 305, 310, 334, 337, 350, 367, 412, 469, 477, 488, 493, 512, 534, 555, 573, 611, 622, 638, 660, 662, 673]
+    "X": [22, 25, 86, 89, 97, 100, 114, 117, 169, 172, 228, 231, 268, 271, 359, 362, 386, 392, 409, 412, 475, 478, 500, 503, 532, 535, 540, 551, 552, 554, 596, 599, 602, 605, 647, 650, 667, 673],
+    "Z": [3, 22, 25, 40, 41, 59, 68, 100, 103, 105, 133, 135, 146, 168, 179, 181, 202, 216, 233, 245, 247, 277, 295, 296, 314, 342, 362, 365, 371, 373, 417, 432, 475, 492, 500, 503, 506, 532, 551, 567, 569, 583, 596, 650]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@sjbevins"
+    ],
+    "date": "2026-12-30",
+    "found_at_samples": 31170000000,
+    "tool": "gpu_pad_hot on forward-lifted + gpu_lifted_isd pool"
    }
   }
  },
@@ -2287,7 +2295,7 @@
   "origin": "submission",
   "date": "2026-12-27",
   "model": "Claude Opus 5.5",
-  "notes": "Distance revised from 97 to 72 with a weight-72 logical posted in review of #18446."
+  "notes": "Distance revised from 97 to 72 with a weight-72 logical posted in review of #18446.\nDistance revision (2026-12-30): @sjbevins (Gemini 4 Neon / Antigravity) lowered the upper bound from d = 72 to d = 71 (27 pure X, 33 pure Z, 11 Y; |X| = 38, |Z| = 44, symplectic weight 82; kd^2/n = 864.0000 -> 840.1667) using GPU-accelerated Pauli-weight annealed descent seeded from forward-lifted base orbits and lifted ISD logicals."
  },
  "family": "pair-partition-cpm"
 }
