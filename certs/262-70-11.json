@@ -1,0 +1,49 @@
+{
+ "d": 11,
+ "d_exact": true,
+ "d_lower": 11,
+ "encoding": "verify/sat_certify.py side_cnf (selector, sequential counter)",
+ "logical_classes": 70,
+ "name": "[[262,70,11]] opposite CSS shortenings",
+ "sides": {
+  "X": {
+   "exact": true,
+   "ladder": [
+    {
+     "W": 10,
+     "cnf_sha256": "8b7f0a5e52abd673a0fe2a07dec502654be63c9ff21ab04ce69c254cb04d57ea",
+     "secs": 2.5747,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "All-zero assignment and 96 residual cubes UNSAT (5097886 splitting nodes). Positive control at W = 11 accepted the witnessed support.",
+   "proved_min": 11,
+   "secs": 2.5747,
+   "status": "UNSAT",
+   "value": 11
+  },
+  "Z": {
+   "exact": true,
+   "ladder": [
+    {
+     "W": 10,
+     "cnf_sha256": "5826f24d6899de973bd15a1c1ea27e318caaab0d8af946255b65907c84f4662b",
+     "secs": 2.6369,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "All-zero assignment and 96 residual cubes UNSAT (4976214 splitting nodes). Positive control at W = 11 accepted the witnessed support.",
+   "proved_min": 11,
+   "secs": 2.6369,
+   "status": "UNSAT",
+   "value": 11
+  }
+ },
+ "solver": "CaDiCaL 1.9.5 via PySAT 1.9.dev15, exhaustive XOR and cardinality cube splitting",
+ "symmetry": false,
+ "verification": {
+  "checks_sha256": "dda8c337622664429f7c96e7714294b3ec9862ade6b9ea844149721abc3b43d6",
+  "level": "solver",
+  "note": "Both original selector CNFs were UNSAT at W = 10 by exhaustive splitting and incremental SAT. The all-zero support and every residual positive cube were tested with all clauses intact. The note gives the splitting rule and a second proof by lifting to a certified parent."
+ }
+}
