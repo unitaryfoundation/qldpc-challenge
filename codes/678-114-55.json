@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[678,114,61]] weight-10 reversed mirror-fold pair-partition CPM stabilizer code",
+ "name": "[[678,114,55]] weight-10 reversed mirror-fold pair-partition CPM stabilizer code",
  "code_type": "stabilizer",
  "n": 678,
  "k": 114,
@@ -2270,21 +2270,21 @@
   ]
  },
  "distance": {
-  "d": 61,
+  "d": 55,
   "P": {
-   "value": 61,
+   "value": 55,
    "confidence": "upper_bound",
    "witness": {
-    "X": [4, 12, 69, 83, 140, 171, 237, 249, 264, 288, 305, 335, 336, 341, 351, 361, 370, 381, 427, 428, 433, 464, 471, 486, 491, 502, 527, 553, 595, 607, 612, 614, 669],
-    "Z": [4, 20, 25, 30, 40, 76, 90, 98, 102, 116, 150, 166, 181, 191, 198, 222, 235, 249, 264, 341, 357, 368, 372, 382, 424, 433, 438, 456, 461, 477, 513, 604, 607, 652, 669]
+    "X": [17, 23, 24, 40, 46, 56, 131, 258, 289, 293, 316, 320, 350, 375, 424, 432, 448, 485, 501, 507, 513, 523, 535, 547, 562, 570, 576, 623, 637],
+    "Z": [3, 23, 31, 40, 46, 84, 108, 116, 131, 163, 170, 192, 201, 208, 266, 275, 281, 282, 295, 296, 305, 378, 413, 419, 426, 469, 486, 492, 496, 507, 519, 576]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@ishaybee"
     ],
     "date": "2026-12-28",
-    "found_at_samples": 437552,
-    "tool": "2n symplectic Pauli-weight ISD + T_s orbit descent"
+    "found_at_samples": 711795550,
+    "tool": "information-set decoding and a descent from low-weight logicals"
    }
   }
  },
