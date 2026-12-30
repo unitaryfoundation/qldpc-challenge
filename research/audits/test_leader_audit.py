@@ -580,3 +580,107 @@ def test_screen_accepts_qedist_flags(monkeypatch, entry):
     )
     rc = la.main(["screen", entry, "--backend", "qedist", "--seconds", "5"])
     assert rc == la.EXIT_OK
+
+
+def _five_qubit_stab(d=3):
+    return {
+        "n": 5,
+        "k": 1,
+        "code_type": "stabilizer",
+        "name": f"[[5,1,{d}]]",
+        "checks": {
+            "S": [
+                {"X": [0, 3], "Z": [1, 2]},
+                {"X": [1, 4], "Z": [2, 3]},
+                {"X": [0, 2], "Z": [3, 4]},
+                {"X": [1, 3], "Z": [0, 4]},
+            ]
+        },
+        "distance": {"d": d, "P": {"value": d}},
+    }
+
+
+def test_doc_weight_handles_stabilizer_and_cancellation():
+    doc = _five_qubit_stab(d=3)
+    assert la._doc_weight(doc) == 4
+    # A Y factor counts as 1 qubit in Pauli check weight, and duplicate indices cancel mod 2.
+    y_doc = {
+        "n": 4,
+        "k": 1,
+        "code_type": "stabilizer",
+        "checks": {"S": [{"X": [0, 1, 1], "Z": [0, 2]}]},
+        "distance": {"d": 2, "P": {"value": 2}},
+    }
+    assert la._doc_weight(y_doc) == 2
+
+
+def test_select_peers_matches_stabilizer_only(monkeypatch, tmp_path):
+    board = tmp_path / "codes"
+    board.mkdir()
+    stab_peer = board / "stab-peer.json"
+    stab_peer.write_text(json.dumps(_five_qubit_stab(d=2)))
+    css_same_nkw = board / "css-same.json"
+    css_same_nkw.write_text(
+        json.dumps(
+            {
+                "n": 5,
+                "k": 1,
+                "checks": {"X": [[0, 1, 2, 3]], "Z": [[0, 1, 2, 3]]},
+                "distance": {"d": 2, "X": {"value": 2}, "Z": {"value": 2}},
+            }
+        )
+    )
+    cand = tmp_path / "stab-cand.json"
+    cand.write_text(json.dumps(_five_qubit_stab(d=3)))
+    monkeypatch.setattr(la, "_CODES", str(board))
+    peers = la.select_peers(str(cand))
+    assert peers == [str(stab_peer)]
+
+
+def test_pair_ris_handles_stabilizer_and_writes_credible_record(tmp_path):
+    peer = tmp_path / "stab-peer.json"
+    peer.write_text(json.dumps(_five_qubit_stab(d=3)))
+    cand = tmp_path / "stab-cand.json"
+    cand.write_text(json.dumps(_five_qubit_stab(d=3)))
+    args = _pair_args(str(cand), [str(peer)])
+    args.trials = 500
+    args.seeds = [11]
+    args.pair_depth = 8
+    args.witness_dir = str(tmp_path / "w")
+    args.json_out = str(tmp_path / "audit.json")
+    rc = la.cmd_pair(args)
+    assert rc == la.EXIT_OK
+    rec = json.load(open(args.json_out))
+    assert rec["decision"] == la.DECISION_CREDIBLE
+    assert all(r["verdict"] == la.VERDICT_HOLDS and r["weight"] == 3 for r in rec["results"])
+
+
+def test_measure_stabilizer_discards_invalid_witness(monkeypatch, tmp_path):
+    cand = tmp_path / "stab.json"
+    cand.write_text(json.dumps(_five_qubit_stab(d=3)))
+    bad = np.zeros(10, dtype=np.int8)
+    bad[0] = 1
+    monkeypatch.setattr(la.hd, "ris_min_pauli_logical", lambda *a, **k: (1, bad))
+    m = la._measure(str(cand), trials=10, seeds=[1], threads=1, pair_depth=4)
+    assert m is not None
+    assert m["verdict"] == la.VERDICT_INCONCLUSIVE
+    assert m["weight"] == 6
+
+
+def test_measure_stabilizer_rejects_noncommuting_or_wrong_k(tmp_path):
+    bad_comm = {
+        "n": 3,
+        "k": 1,
+        "code_type": "stabilizer",
+        "checks": {"S": [{"X": [0], "Z": []}, {"X": [], "Z": [0]}]},
+        "distance": {"d": 1, "P": {"value": 1}},
+    }
+    bad_comm_path = tmp_path / "bad_comm.json"
+    bad_comm_path.write_text(json.dumps(bad_comm))
+    assert la._measure(str(bad_comm_path), trials=10, seeds=[1], threads=1, pair_depth=4) is None
+
+    bad_k = _five_qubit_stab(d=3)
+    bad_k["k"] = 2
+    bad_k_path = tmp_path / "bad_k.json"
+    bad_k_path.write_text(json.dumps(bad_k))
+    assert la._measure(str(bad_k_path), trials=10, seeds=[1], threads=1, pair_depth=4) is None

@@ -79,6 +79,8 @@ EXIT_REFUTED = 2
 EXIT_INVALID = 3
 
 import peer_audit  # noqa: E402
+import gf2  # noqa: E402
+import heuristic_distance as hd  # noqa: E402
 
 try:
     import qedist_certify  # noqa: E402
@@ -401,6 +403,128 @@ def cmd_ladder(args):
     return EXIT_REFUTED if verdict == VERDICT_REFUTED else EXIT_OK
 
 
+def _is_stabilizer_doc(doc):
+    return isinstance(doc, dict) and doc.get("code_type") == "stabilizer"
+
+
+def _stabilizer_matrices(doc):
+    """Return (A, B) dense GF(2) matrices for a stabilizer entry's checks.S."""
+    n = int(doc["n"])
+    rows = (doc.get("checks") or {}).get("S")
+    if not isinstance(rows, list):
+        raise KeyError("S")
+    A = np.zeros((len(rows), n), dtype=np.int8)
+    B = np.zeros((len(rows), n), dtype=np.int8)
+    for i, row in enumerate(rows):
+        for q in row.get("X") or []:
+            A[i, int(q)] ^= 1
+        for q in row.get("Z") or []:
+            B[i, int(q)] ^= 1
+    return A, B
+
+
+def _stabilizer_weight(A, B):
+    """Max Pauli check weight of symplectic generators (A | B)."""
+    if A.shape[0] == 0:
+        return 0
+    return int((A | B).sum(axis=1).max())
+
+
+def _stabilizer_claim(doc):
+    dist = doc.get("distance") or {}
+    return int(dist["d"]) if "d" in dist else int(dist["P"]["value"])
+
+
+def _load_stabilizer_entry(path, doc=None):
+    """Return (n, k_claim, A, B, doc) for a stabilizer JSON entry."""
+    if doc is None:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    n = int(doc["n"])
+    A, B = _stabilizer_matrices(doc)
+    return n, int(doc["k"]), A, B, doc
+
+
+def _reject_unusable_stabilizer(entry, k, k_claim, comm_ok):
+    if not comm_ok:
+        print(f"ERROR: {entry}: A B^T + B A^T != 0 over GF(2); generators do not commute", file=sys.stderr, flush=True)
+        return True
+    if k != k_claim:
+        print(
+            f"ERROR: {entry}: recomputed k={k} != recorded k={k_claim}; "
+            "a verdict here would not be about the claimed code",
+            file=sys.stderr,
+            flush=True,
+        )
+        return True
+    return False
+
+
+def _measure_stabilizer(entry, doc, trials, seeds, pair_depth, witness_dir=None):
+    """Screen one stabilizer entry using Pauli-weight RIS search."""
+    try:
+        n, k_claim, A, B, doc = _load_stabilizer_entry(entry, doc)
+    except (KeyError, TypeError, ValueError, IndexError) as exc:
+        print(f"ERROR: {entry}: invalid stabilizer entry ({exc})", file=sys.stderr, flush=True)
+        return None
+    comm_ok = not bool(((A @ B.T + B @ A.T) % 2).any())
+    S = np.concatenate([A, B], axis=1)
+    k = n - gf2.rank(S) if S.shape[0] else n
+    w = _stabilizer_weight(A, B)
+    claim = _stabilizer_claim(doc)
+    print(
+        f"{os.path.basename(entry)}: n={n} k={k} (claimed {k_claim}) w={w} stabilizer comm_ok={comm_ok}"
+        f" claim d<={claim}",
+        flush=True,
+    )
+    if _reject_unusable_stabilizer(entry, k, k_claim, comm_ok):
+        return None
+    best = {"weight": n + 1, "side": None, "support": [], "seed": None, "trials": trials}
+    for seed in seeds:
+        t0 = time.time()
+        weight, witness = hd.ris_min_pauli_logical(A, B, trials=trials, seed=seed, pair_depth=pair_depth)
+        dt = time.time() - t0
+        if weight is None or witness is None:
+            print(f"  seed={seed}: d<=inf side=P [{dt:.0f}s] witness=none", flush=True)
+            continue
+        v = np.asarray(witness, dtype=np.int8) % 2
+        if v.shape != (2 * n,):
+            print(f"    DISCARDED d<={weight}: invalid witness shape {v.shape}", flush=True)
+            continue
+        ok = bool(hd.valid_pauli_logical(v, A, B))
+        why = "ok" if ok else "not a nontrivial logical operator"
+        pweight = int(hd.pauli_weight_rows(v[None, :], n)[0]) if ok else int(weight)
+        print(f"  seed={seed}: d<={pweight} side=P [{dt:.0f}s] witness={why}", flush=True)
+        if not ok:
+            print(f"    DISCARDED d<={weight}: {why}", flush=True)
+            continue
+        if pweight < best["weight"]:
+            pw = hd.pauli_witness(v, n)
+            best = {
+                "weight": pweight,
+                "side": "P",
+                "support": pw,
+                "seed": seed,
+                "trials": trials,
+            }
+            print(f"    NEW BEST d<={pweight} side=P support={pw}", flush=True)
+            if witness_dir:
+                _write_witness(
+                    os.path.join(witness_dir, f"{_witness_stem(entry)}.json"),
+                    _best_payload(entry, n, k, claim, best),
+                )
+    return {
+        "entry": entry,
+        "stem": os.path.splitext(os.path.basename(entry))[0],
+        "n": n,
+        "k": k,
+        "w": w,
+        "claim": claim,
+        "weight": best["weight"],
+        "verdict": _verdict(best["weight"], claim),
+    }
+
+
 def _measure(entry, trials, seeds, threads, pair_depth, witness_dir=None):
     """Screen one entry at one budget. Returns its row, or None if unusable.
 
@@ -408,6 +532,10 @@ def _measure(entry, trials, seeds, threads, pair_depth, witness_dir=None):
     only means something if both went through the same search, budget, depth and
     witness re-check.
     """
+    with open(entry, encoding="utf-8") as fh:
+        raw_doc = json.load(fh)
+    if _is_stabilizer_doc(raw_doc):
+        return _measure_stabilizer(entry, raw_doc, trials, seeds, pair_depth, witness_dir)
     n, k_claim, HX, HZ, doc = load_entry(entry)
     k, w, css_ok = describe(n, k_claim, HX, HZ, doc, os.path.basename(entry))
     if _reject_unusable(entry, k, k_claim, css_ok):
@@ -478,38 +606,53 @@ def _doc_weight(doc):
     then weighed by ``_dense_weight``, so a doc and a pair of matrices cannot
     disagree about their own weight.
     """
+    if _is_stabilizer_doc(doc):
+        A, B = _stabilizer_matrices(doc)
+        return _stabilizer_weight(A, B)
     n = int(doc["n"])
     return _dense_weight(_rows_to_dense(doc["checks"]["X"], n), _rows_to_dense(doc["checks"]["Z"], n))
+
+
+def _doc_claim(doc):
+    dist = doc.get("distance") or {}
+    return int(dist["d"]) if "d" in dist else int(dist["P"]["value"])
 
 
 def select_peers(candidate):
     """Board entries the candidate would beat on d and on nothing else.
 
-    A peer has the same n, the same k and the same max check weight, and a LOWER
-    claimed d: over such a pair exactly one axis is strict, and that axis is d,
-    a witness-backed upper bound and so the one most likely to be too high.
-    Re-measuring the peer beside the candidate at one budget is what turns a
-    d-only gain from a claim into a comparison. The candidate's own file is
-    skipped when it already sits on the board.
+    A peer has the same code_type, the same n, the same k and the same max check
+    weight, and a LOWER claimed d: over such a pair exactly one axis is strict,
+    and that axis is d, a witness-backed upper bound and so the one most likely
+    to be too high. Re-measuring the peer beside the candidate at one budget is
+    what turns a d-only gain from a claim into a comparison. The candidate's own
+    file is skipped when it already sits on the board.
     """
-    n, k_claim, HX, HZ, doc = load_entry(candidate)
-    w = _dense_weight(HX, HZ)
-    d_claim = int(doc["distance"]["d"])
+    with open(candidate, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    is_stab = _is_stabilizer_doc(doc)
+    n = int(doc["n"])
+    k_claim = int(doc["k"])
+    w = _doc_weight(doc)
+    d_claim = _doc_claim(doc)
     here = os.path.abspath(candidate)
     peers = []
     for path in sorted(glob.glob(os.path.join(_CODES, "*.json"))):
         if os.path.abspath(path) == here:
             continue
         try:
-            with open(path) as fh:
+            with open(path, encoding="utf-8") as fh:
                 bdoc = json.load(fh)
+            if _is_stabilizer_doc(bdoc) != is_stab:
+                continue
             if int(bdoc["n"]) != n or int(bdoc["k"]) != k_claim:
                 continue
-            if _doc_weight(bdoc) != w or int(bdoc["distance"]["d"]) >= d_claim:
+            b_d = _doc_claim(bdoc)
+            if _doc_weight(bdoc) != w or b_d >= d_claim:
                 continue
             # placeholders (d = 1) are not d-only peers: beating one on d alone
             # is not the suspect inflated-bound pattern.
-            if int(bdoc["distance"]["d"]) <= 1:
+            if b_d <= 1:
                 continue
         except (OSError, ValueError, KeyError, TypeError, IndexError):
             continue  # a broken board file never blocks a candidate
