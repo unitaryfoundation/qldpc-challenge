@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.5",
  "name": "[[60,12,6]]",
  "code_type": "CSS",
  "n": 60,
@@ -200,6 +200,52 @@
    ],
    "date": "2026-12-30",
    "method": "Interleaved depth-7 parallel X+Z CNOT scheduling (WalkSAT/Tabu commutation-parity solver) with 2 staggered flag qubit(s) per check"
+  },
+  "ler": {
+   "X": [
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 2313,
+     "seed": 20261230,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.049162934,
+     "ci95": [0.046909322, 0.05153355],
+     "convention": "v1"
+    },
+    {
+     "p": 0.001,
+     "shots": 10000,
+     "failures": 280,
+     "seed": 20261230,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.004779436,
+     "ci95": [0.004246375, 0.005379135],
+     "convention": "v1"
+    }
+   ],
+   "Z": [
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 2298,
+     "seed": 20261230,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.048744445,
+     "ci95": [0.04650637, 0.051098709],
+     "convention": "v1"
+    },
+    {
+     "p": 0.001,
+     "shots": 10000,
+     "failures": 231,
+     "seed": 20261230,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.003926276,
+     "ci95": [0.003447849, 0.004470848],
+     "convention": "v1"
+    }
+   ]
   }
  }
 }
