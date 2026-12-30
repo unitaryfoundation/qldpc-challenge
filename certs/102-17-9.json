@@ -1,0 +1,38 @@
+{
+ "name": "[[102,17,9]]",
+ "d": 9,
+ "d_lower": 9,
+ "d_exact": true,
+ "sides": {
+  "P": {
+   "value": 9,
+   "secs": 2.7,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 9 exists",
+   "witness": [
+    5,
+    7,
+    15,
+    22,
+    34,
+    40,
+    49,
+    68,
+    79
+   ],
+   "lower_bound": 9,
+   "upper_bound": 9,
+   "proved_min": 9
+  }
+ },
+ "solver": "MiniCard and CaDiCaL 1.9.5 via python-sat 1.9.dev15",
+ "encoding": "pauli-mechanisms",
+ "symmetry": true,
+ "logical_classes": 34,
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "85e84dca290f9930e8a292f09f3a362746c6bae589403eb6112c001bed76c838",
+  "note": "MiniCard UNSAT through weight 8 in 18 cases. CaDiCaL repeated the exclusion with reversed parity-row order, 306 possible first hits and 1807 retained prefixes. CaDiCaL also accepted the weight-9 witness. The note gives the case split and pruning rules."
+ }
+}
