@@ -1,0 +1,23 @@
+{
+ "name": "[[47,35,3]]",
+ "d": 3,
+ "solver": "scipy/HiGHS MILP",
+ "sides": {
+  "X": {
+   "value": 3,
+   "exact": true,
+   "note": "no logical < 3 exists"
+  },
+  "Z": {
+   "value": 3,
+   "exact": true,
+   "note": "no logical < 3 exists"
+  }
+ },
+ "d_exact": true,
+ "tlim_per_solve": 120,
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "2047a0a4a7bb4e2dea520d7c34bb7ce14c60831bf6944ae180eddab36d631a7e"
+ }
+}
