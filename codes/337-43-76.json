@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[337,43,78]]",
+ "name": "[[337,43,76]]",
  "code_type": "stabilizer",
  "n": 337,
  "k": 43,
@@ -1185,23 +1185,22 @@
   ]
  },
  "distance": {
-  "d": 78,
+  "d": 76,
   "P": {
-   "value": 78,
+   "value": 76,
    "confidence": "upper_bound",
    "witness": {
-    "X": [19, 23, 26, 44, 58, 66, 70, 80, 82, 93, 97, 110, 114, 125, 127, 130, 135, 137, 151, 158, 192, 194, 202, 204, 205, 207, 216, 218, 251, 253, 256, 259, 268, 270, 273, 276, 297, 298, 315, 316, 329],
-    "Z": [3, 10, 14, 16, 18, 19, 20, 23, 34, 35, 36, 44, 55, 71, 77, 79, 93, 105, 126, 127, 129, 144, 151, 155, 159, 161, 166, 175, 204, 206, 210, 212, 216, 220, 232, 253, 256, 260, 269, 278, 283, 284, 285, 291, 293, 322, 327]
+    "X": [7, 9, 11, 14, 24, 28, 40, 42, 47, 48, 71, 73, 75, 81, 84, 88, 90, 91, 99, 106, 110, 114, 118, 123, 127, 128, 132, 135, 141, 144, 174, 180, 185, 195, 209, 211, 213, 234, 246, 251, 252, 255, 257, 266, 268, 272, 285, 288, 307, 308, 318, 325, 335],
+    "Z": [6, 7, 9, 24, 29, 42, 43, 53, 71, 75, 90, 91, 98, 106, 110, 118, 135, 137, 139, 144, 145, 146, 162, 174, 180, 185, 195, 209, 210, 211, 215, 228, 231, 239, 244, 247, 251, 255, 262, 272, 285, 287, 288, 298, 299, 307, 308, 315, 316, 325]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@FarLab"
     ],
-    "date": "2026-12-28",
-    "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast survival",
-    "seeds": [0]
+    "date": "2026-12-29",
+    "found_at_samples": 3241595,
+    "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
+    "seeds": [1546444694]
    }
   }
  },
@@ -1213,7 +1212,8 @@
   "origin": "submission",
   "date": "2026-12-28",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2026-12-29 (witness by @FarLab): P side 78 -> 76 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 3,241,595 search steps, seed 1546444694)."
  },
  "family": "other"
 }
