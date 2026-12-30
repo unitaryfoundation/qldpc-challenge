@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[682,60,87]]",
+ "name": "[[682,60,84]]",
  "n": 682,
  "k": 60,
  "code_type": "stabilizer",
@@ -2738,21 +2738,22 @@
   ]
  },
  "distance": {
-  "d": 87,
+  "d": 84,
   "P": {
-   "value": 87,
+   "value": 84,
    "confidence": "upper_bound",
    "witness": {
-    "X": [0, 4, 11, 16, 17, 18, 24, 34, 38, 40, 42, 69, 94, 97, 117, 140, 167, 178, 210, 223, 241, 243, 244, 245, 249, 255, 261, 265, 266, 267, 268, 271, 274, 278, 285, 286, 288, 290, 297, 300, 302, 304, 308, 311, 312, 315, 325, 329, 332, 356, 369, 372, 378, 384, 391, 398, 399, 402, 412, 416, 418, 425, 430, 432, 437, 439, 442, 446, 451, 462, 483, 502, 509, 512, 522, 524, 525, 538, 546, 558, 570, 578, 609, 628, 653, 672, 679],
-    "Z": []
+    "X": [2, 6, 7, 9, 20, 21, 26, 27, 38, 40, 44, 45, 46, 47, 50, 57, 58, 64, 68, 71, 78, 83, 90, 94, 95, 100, 105, 106, 107, 108, 109, 112, 114, 119, 120, 127, 140, 152, 156, 157, 175, 176, 180, 186, 188, 189, 193, 194, 211, 212, 213, 218, 219, 223, 230, 243, 249, 250, 251, 261, 267, 268, 270, 273, 274, 275, 281, 282, 286, 292, 299, 304, 306, 310, 312, 313, 341, 345, 365, 414, 469, 483, 568, 580],
+    "Z": [365]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@FarLab"
     ],
-    "date": "2026-12-25",
-    "found_at_samples": 1848275,
-    "tool": "sisyphus-qec 0.2.1"
+    "date": "2026-12-27",
+    "found_at_samples": 569945748,
+    "tool": "verify/ris_gpu.py, sketch kernel (pair depth 0), NVIDIA L40",
+    "seeds": [1773913298]
    }
   }
  },
@@ -2766,7 +2767,7 @@
   "origin": "submission",
   "novelty": "known_parameters",
   "construction": "Derived from parent codes/682-60-87.json (CSS generalized-bicycle code, [[682,60,87]], w=13). Non-CSS generalized-bicycle stabilizer code over Z_341 (n=682, k=60, check weight 13..14). Start from stacked CSS matrix H_X=[circ(a)|circ(b)] over H_Z=[circ(b)^T|circ(a)^T] with a=[0, 152, 175, 238, 244, 258, 325] and b=[0, 37, 161, 297, 298, 329] (base CSS w=13), then apply 13 disjoint two-qubit Clifford gates from Sp(4,2) maintaining check weight <= 14 (p -> p*U mod 2 on [x1,x2,z1,z2]; G17=(XY,YZ,XX,ZZ); G20=(YY,IY,XI,XZ); G23=(ZZ,YX,IX,ZI); CZ=(XZ,ZX,ZI,IZ)). Ordered gates: (507,636,G17) (269,661,G17) (115,171,G17) (474,335,G17) (59,287,G17) (477,54,G17) (111,296,G17) (569,293,G20) (656,324,CZ) (294,317,G20) (405,153,G20) (562,365,G20) (247,343,G23).",
-  "notes": "Non-CSS stabilizer code from asymmetric generalized-bicycle over Z_341 with 13 disjoint Sp(4,2) gates (263/682 mixed X+Z rows, check weights 13..14). Witness-backed upper bound d <= 87 (1,848,275 sisyphus-qec trials + transformed parent witness orbit).",
+  "notes": "Non-CSS stabilizer code from asymmetric generalized-bicycle over Z_341 with 13 disjoint Sp(4,2) gates (263/682 mixed X+Z rows, check weights 13..14). Witness-backed upper bound d <= 87 (1,848,275 sisyphus-qec trials + transformed parent witness orbit). Distance revision 2026-12-27 (witness by @FarLab): P side 87 -> 84 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 0), 569,945,748 trials on this side on an NVIDIA L40, seed 1773913298).",
   "clifford_relabel_of": "682-60-63",
   "clifford_block_size": 2
  }
