@@ -1,0 +1,28 @@
+{
+ "name": "[[420,28,26]]",
+ "d": 26,
+ "sides": {
+  "X": {
+   "value": 26,
+   "secs": 0.0,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 26 exists by verified sector exchange from Z"
+  },
+  "Z": {
+   "value": 26,
+   "secs": 2605.4,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 26 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 0.1 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 2100.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist 0.1 (aeb7006147b7) verified the translations and the sector exchange by inversion and block swap. The exhaustive CSS search excluded weights through 25 in the Z sector across 32 shards. The checked exchange transfers the exclusion to X. The audit passed. Solver verdict only. The time limit is per shard.",
+  "checks_sha256": "70592d37dd3167923ede55143eba29ba8ebc58335ef366a0e04ed2b5805406e4"
+ }
+}
