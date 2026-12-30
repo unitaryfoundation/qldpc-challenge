@@ -1,0 +1,33 @@
+{
+ "name": "[[99,27,9]] shortened symplectic cyclic lift over Z/25Z",
+ "d": 9,
+ "d_lower": 9,
+ "d_exact": true,
+ "solver": "CaDiCaL 1.9.5 via python-sat 1.9.dev15 (Cadical195)",
+ "encoding": "Pauli mechanisms X, Z, Y. Check and logical XOR chains, site exclusions, sequential weight counter, one-hot selection from 525 tuples covering minimum logicals through weight 8. The note gives a complete CNF replay.",
+ "logical_classes": 54,
+ "symmetry": false,
+ "sides": {
+  "P": {
+   "value": 9,
+   "proved_min": 9,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.35,
+   "ladder": [
+    {
+     "W": 8,
+     "status": "UNSAT",
+     "secs": 0.35,
+     "cnf_sha256": "3827a86e5bfdaeac8c6351e15a9267e8a0e016ecce26d30093aafaa90f92343d"
+    }
+   ],
+   "note": "9866 variables and 36170 clauses. A separate rooted positive control at weight 9 was SAT and its logical passed the Pauli witness check."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "2f9e39edf625925bc690c3d1f2b23edabb7021dbbe1c67cb2b7b7bbf84e5c099",
+  "note": "All 54 independent binary logical directions are paired. Rebuild the formula from the code using the Python replay in notes/99-27-9.md. The digest identifies the instance. No proof log is claimed."
+ }
+}
