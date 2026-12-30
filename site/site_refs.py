@@ -95,6 +95,17 @@ def resolve_ref(s):
     return None
 
 
+_ARXIV_ID_RE = re.compile(r"(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z]{2})?/\d{7})(?:v\d+)?", re.IGNORECASE)
+
+
+def _safe_href(url):
+    """Return an attribute-escaped HTTP(S)/relative URL, or None if rejected."""
+    try:
+        return safe_url(url)
+    except ValueError:
+        return None
+
+
 def cite(s, rel=""):
     """Render a reference string as a link.
 
@@ -106,7 +117,7 @@ def cite(s, rel=""):
         aid = s.split(":", 1)[1].strip()
         # Link only a complete arXiv identifier.  Free-form provenance strings
         # must never be allowed to supply part of an HTML attribute.
-        if not re.fullmatch(r"(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z]{2})?/\d{7})(?:v\d+)?", aid, re.IGNORECASE):
+        if not _ARXIV_ID_RE.fullmatch(aid):
             return html.escape(s)
         href = safe_url(f"https://arxiv.org/abs/{aid}")
         return f'<a href="{href}">{html.escape(s)}</a>'
@@ -130,7 +141,9 @@ def ref_target(e):
     if doi and not is_arxiv_doi:
         return f"https://doi.org/{doi}"
     if e.get("eprint"):
-        return f"https://arxiv.org/abs/{e['eprint']}"
+        eprint = e["eprint"].strip()
+        if _ARXIV_ID_RE.fullmatch(eprint):
+            return f"https://arxiv.org/abs/{eprint}"
     if doi:
         return f"https://doi.org/{doi}"
     if e.get("url"):
@@ -170,17 +183,27 @@ def fmt_citation(e, extra=""):
         bits.append(html.escape(e["year"]))
     links = []
     if e.get("eprint"):
-        links.append(f'<a href="https://arxiv.org/abs/{e["eprint"]}">arXiv:{html.escape(e["eprint"])}</a>')
+        eprint = e["eprint"].strip()
+        if _ARXIV_ID_RE.fullmatch(eprint):
+            href = _safe_href(f"https://arxiv.org/abs/{eprint}")
+            if href:
+                links.append(f'<a href="{href}">arXiv:{html.escape(eprint)}</a>')
+        else:
+            links.append(f"arXiv:{html.escape(eprint)}")
     if e.get("doi"):
-        links.append(f'<a href="https://doi.org/{html.escape(e["doi"])}">doi</a>')
+        href = _safe_href(f"https://doi.org/{e['doi']}")
+        if href:
+            links.append(f'<a href="{href}">doi</a>')
     if e.get("url") and not e.get("eprint") and not e.get("doi"):
-        host = re.sub(r"^https?://(www\.)?|/.*$", "", e["url"]) or "link"
-        links.append(f'<a href="{html.escape(e["url"])}">{html.escape(host)}</a>')
+        href = _safe_href(e["url"])
+        if href:
+            host = re.sub(r"^https?://(www\.)?|/.*$", "", e["url"]) or "link"
+            links.append(f'<a href="{href}">{html.escape(host)}</a>')
     out = [f'<div class=ref id="{html.escape(e["key"])}">']
-    tgt = ref_target(e)
+    tgt = _safe_href(ref_target(e)) if ref_target(e) else None
     key_html = html.escape(e["key"])
     if tgt:
-        out.append(f'<a class=refkey href="{html.escape(tgt)}">{key_html}</a>')
+        out.append(f'<a class=refkey href="{tgt}">{key_html}</a>')
     else:
         out.append(f"<span class=refkey>{key_html}</span>")
     out.append("<div class=refbody>")
