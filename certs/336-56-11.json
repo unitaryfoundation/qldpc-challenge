@@ -1,0 +1,61 @@
+{
+  "name": "[[336,56,11]]",
+  "d": 11,
+  "solver": "CaDiCaL 1.9.5 via python-sat 1.9.dev15",
+  "encoding": "verify/sat_certify.py side_cnf with cyclic shift cases",
+  "symmetry": true,
+  "logical_classes": 56,
+  "sides": {
+    "X": {
+      "value": 11,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 214.36,
+      "proved_min": 11,
+      "case_seconds": [
+        73.834,
+        100.415,
+        28.875,
+        9.887,
+        1.031,
+        0.151,
+        0.032,
+        0.002,
+        0.005,
+        0.001,
+        0.001,
+        0.001
+      ],
+      "note": "All 12 cases UNSAT at W = 10. Supplied witness SAT at W = 11."
+    },
+    "Z": {
+      "value": 11,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 177.42,
+      "proved_min": 11,
+      "case_seconds": [
+        130.342,
+        33.781,
+        9.785,
+        2.583,
+        0.433,
+        0.0,
+        0.396,
+        0.021,
+        0.0,
+        0.0,
+        0.0,
+        0.001
+      ],
+      "note": "All 12 cases UNSAT at W = 10. Supplied witness SAT at W = 11."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "3e7d895f59f1c13c9f0b9dfa6294b53411be48bb5e87e6655538bf622b60a191",
+    "note": "Verified simultaneous shift by one within the 12 blocks of size 28 on both check spaces. Each side uses all 56 independent logical pairings. For each first occupied block, require its first qubit and exclude earlier blocks. A shift brings any nonzero support to one of these cases. Solver verdicts only."
+  },
+  "d_exact": true,
+  "d_lower": 11
+}
