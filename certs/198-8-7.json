@@ -1,0 +1,59 @@
+{
+  "name": "[[198,8,7]] four-sheet toric code with a twisted pair",
+  "d": 7,
+  "d_exact": true,
+  "d_lower": 7,
+  "logical_classes": 16,
+  "solver": "CryptoMiniSat via pycryptosat 5.14.7 with CaDiCaL 1.9.5 via python-sat 1.9.dev15 as a cross-check",
+  "encoding": "Pauli (x,z) maps to (x,z,x XOR z) in consecutive triples. sat_certify selector with a binary bound of 2W. The reported W is Pauli weight.",
+  "tlim_per_solve": 180,
+  "symmetry": false,
+  "sides": {
+    "P": {
+      "value": 7,
+      "exact": true,
+      "proved_min": 7,
+      "status": "UNSAT",
+      "secs": 13.8439,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT",
+          "secs": 0.0362
+        },
+        {
+          "W": 2,
+          "status": "UNSAT",
+          "secs": 0.1139
+        },
+        {
+          "W": 3,
+          "status": "UNSAT",
+          "secs": 0.3869
+        },
+        {
+          "W": 4,
+          "status": "UNSAT",
+          "secs": 1.145
+        },
+        {
+          "W": 5,
+          "status": "UNSAT",
+          "secs": 3.5227
+        },
+        {
+          "W": 6,
+          "status": "UNSAT",
+          "secs": 8.6392,
+          "note": "CaDiCaL 1.9.5 independently returned UNSAT on each of four projections at this cutoff."
+        }
+      ],
+      "note": "The full triple image tests all 16 logical directions together. Timings are for the CryptoMiniSat ladder."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "cb9d78f970478153e66ca87146ccf66bf0eda06fe97f4259edfd32a8e290d6e3",
+    "note": "SAT lower bound and matching Pauli witness. The note reproduces the full checks and independent projected CNF tests. No proof log."
+  }
+}
