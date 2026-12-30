@@ -128,3 +128,38 @@ def test_a_screen_witness_is_taken_as_its_side_and_the_other_side_is_searched(co
     assert validate(doc) == []
     # a no-logical witness is ignored and both sides are searched
     assert validate(_doc(code, witness={"side": "", "weight": None, "support": []}, trials=60)) == []
+
+
+def test_precomputed_witnesses_do_not_record_unsearched_depth(code):
+    """When witnesses= skips the search, no fake survived_samples is written (#18059)."""
+    base = _doc(code, trials=60)
+    wx = base["distance"]["X"]["value"]
+    xwit = base["distance"]["X"]["witness"]
+    wz = base["distance"]["Z"]["value"]
+    zwit = base["distance"]["Z"]["witness"]
+    doc = _doc(code, witnesses=(wx, xwit, wz, zwit), trials=2_000_000)
+    assert "witness_provenance" not in doc["distance"]["X"]
+    assert "witness_provenance" not in doc["distance"]["Z"]
+    assert doc["schema_version"] == "0.1"
+    assert validate(doc) == []
+
+
+def test_screen_witness_without_trial_count_omits_provenance(code):
+    """A screened witness with no trials recorded must not borrow the call's trials (#18059)."""
+    from surrogate import distance_rand_witness
+
+    HX, HZ = code
+    found = distance_rand_witness(HX, HZ, trials=300, seed=9)
+    assert found
+    rec = {
+        "side": found.side,
+        "weight": found.weight,
+        "support": list(found.support),
+        "tool": "custom-screen",
+    }
+    doc = _doc(code, witness=rec, trials=60)
+    assert "witness_provenance" not in doc["distance"][found.side]
+    other = "Z" if found.side == "X" else "X"
+    assert doc["distance"][other]["witness_provenance"]["survived_samples"] == 60
+    assert doc["schema_version"] == "0.2"
+    assert validate(doc) == []
