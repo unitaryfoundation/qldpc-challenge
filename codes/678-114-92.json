@@ -2269,21 +2269,21 @@
   ]
  },
  "distance": {
-  "d": 93,
+  "d": 92,
   "P": {
-   "value": 93,
+   "value": 92,
    "confidence": "upper_bound",
    "witness": {
-    "X": [0, 3, 5, 35, 79, 81, 119, 120, 155, 181, 194, 230, 246, 256, 267, 276, 313, 322, 332, 344, 349, 351, 357, 362, 370, 394, 399, 412, 427, 438, 444, 446, 457, 465, 480, 489, 496, 504, 524, 528, 554, 563, 586, 590, 592, 596, 599, 618, 638, 640, 666, 668],
-    "Z": [1, 3, 16, 31, 51, 55, 79, 86, 90, 120, 123, 127, 155, 157, 192, 232, 256, 293, 308, 355, 357, 370, 373, 383, 388, 396, 403, 412, 414, 427, 429, 442, 444, 461, 463, 478, 487, 489, 494, 502, 504, 517, 528, 537, 559, 563, 570, 577, 584, 586, 601, 616, 623, 629, 640, 644, 660, 668]
+    "X": [3, 19, 30, 42, 65, 66, 67, 68, 69, 93, 104, 105, 106, 107, 113, 132, 140, 176, 178, 179, 189, 216, 233, 266, 270, 273, 290, 293, 303, 310, 327, 330, 391, 420, 430, 450, 458, 468, 473, 497, 501, 503, 504, 540, 543, 551, 567, 571, 590, 613, 619, 638, 646, 656, 664],
+    "Z": [2, 11, 19, 21, 38, 56, 59, 85, 96, 121, 140, 149, 158, 169, 177, 179, 184, 197, 199, 208, 216, 227, 233, 266, 276, 293, 309, 313, 330, 345, 354, 382, 409, 411, 419, 421, 432, 448, 450, 477, 499, 503, 527, 542, 571, 590, 634, 645, 664, 673]
    },
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
     "date": "2026-12-30",
-    "found_at_samples": 1,
-    "tool": "exact algebraic cross-lift from 678-114-89 via shared parent"
+    "found_at_samples": 6548821881,
+    "tool": "lifted_v8_xzbias (mode=6, sm=14, zb=0.7)"
    }
   }
  },
@@ -2295,7 +2295,7 @@
   "origin": "submission",
   "date": "2026-12-29",
   "model": "Claude Opus 5.5",
-  "notes": "Distance revision (2026-12-29): @sjbevins lowered the upper bound from d = 96 to d = 95 (37 pure X, 41 pure Z, 17 Y; len(X) = 54, len(Z) = 58, Hamming weight 112; kd^2/n = 1517.478) with a verified nontrivial logical Pauli operator found by v8_xzbias_pauli_w32 (mode = 2, sm = 14, 591,115 shots, 2,813,435,042 candidates, 67.96 s).\nDistance revision (2026-12-30): @sjbevins lowered the upper bound from d = 95 to d = 93 (35 pure X, 41 pure Z, 17 Y; len(X) = 52, len(Z) = 58, Hamming weight 110; kd^2/n = 1454.257) with a verified nontrivial logical Pauli operator obtained by dividing the stored d = 89 witness of codes/678-114-89.json by its column lift factors modulo Phi_113 and re-lifting with the column lift factors of this code (both codes share the same weight-10 P = 113 parent tables a and b). Deepening against the combined 2,208-word pool with pauli_anneal_descent (2 x 120 s), lifted_v8_xzbias (unpaired sweep, 120 s), and v8_xzbias_pauli_w32 (mode = 2, sm = 16, 90 s) did not find a word below d = 93."
+  "notes": "Distance revision (2026-12-29): @sjbevins lowered the upper bound from d = 96 to d = 95 (37 pure X, 41 pure Z, 17 Y; len(X) = 54, len(Z) = 58, Hamming weight 112; kd^2/n = 1517.478) with a verified nontrivial logical Pauli operator found by v8_xzbias_pauli_w32 (mode = 2, sm = 14, 591,115 shots, 2,813,435,042 candidates, 67.96 s).\nDistance revision (2026-12-30): @sjbevins lowered the upper bound from d = 95 to d = 93 (35 pure X, 41 pure Z, 17 Y; len(X) = 52, len(Z) = 58, Hamming weight 110; kd^2/n = 1454.257) with a verified nontrivial logical Pauli operator obtained by dividing the stored d = 89 witness of codes/678-114-89.json by its column lift factors modulo Phi_113 and re-lifting with the column lift factors of this code (both codes share the same weight-10 P = 113 parent tables a and b). Deepening against the combined 2,208-word pool with pauli_anneal_descent (2 x 120 s), lifted_v8_xzbias (unpaired sweep, 120 s), and v8_xzbias_pauli_w32 (mode = 2, sm = 16, 90 s) did not find a word below d = 93.\nDistance revision (2026-12-30): @sjbevins (Gemini 4 Neon / Antigravity) lowered the upper bound from d = 93 to d = 92 (42 pure X, 37 pure Z, 13 Y; |X| = 55, |Z| = 50, symplectic weight 105; kd^2/n = 1454.2566 -> 1423.1504) using lifted_v8_xzbias (mode = 6, sm = 14, zb = 0.7, found_at_samples = 6,548,821,881)."
  },
  "family": "pair-partition-cpm"
 }
