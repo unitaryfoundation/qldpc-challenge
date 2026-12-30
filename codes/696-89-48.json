@@ -2445,21 +2445,21 @@
   ]
  },
  "distance": {
-  "d": 51,
+  "d": 48,
   "P": {
-   "value": 51,
+   "value": 48,
    "confidence": "upper_bound",
    "witness": {
-    "X": [15, 24, 38, 46, 64, 70, 78, 85, 99, 107, 140, 155, 175, 176, 178, 192, 199, 207, 225, 354, 363, 405, 425, 428, 462, 521, 532, 544, 558, 564, 605, 673],
-    "Z": [28, 64, 99, 100, 104, 140, 155, 163, 175, 323, 368, 378, 410, 433, 439, 504, 518, 532, 535, 589, 605, 609, 635, 656, 670, 673, 689]
+    "X": [32, 75, 137, 178, 214, 221, 264, 340, 372, 382, 383, 413, 415, 483, 491, 515, 536, 570, 639, 676],
+    "Z": [3, 56, 76, 94, 126, 137, 138, 146, 166, 169, 170, 214, 225, 273, 275, 285, 358, 391, 393, 413, 417, 466, 491, 521, 536, 552, 555, 561, 599, 614, 627, 655, 670]
    },
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
-    "date": "2026-12-27",
-    "found_at_samples": 40502,
-    "tool": "2n symplectic Pauli-weight ISD + T_s orbit descent"
+    "date": "2026-12-30",
+    "found_at_samples": 7050000000,
+    "tool": "gpu_pad_hot on symplectic ISD logical pool"
    }
   }
  },
@@ -2471,7 +2471,7 @@
   "origin": "submission",
   "date": "2026-12-27",
   "model": "Claude Opus 5.5",
-  "notes": "Distance revised from 55 to 52 with the weight-52 logical that @sjbevins reported on #18387, found by 2n symplectic Pauli-weight ISD with T_s orbit descent; found_at_samples is the 9,044 shots stated there. Distance revised from 52 to 51 with a GF(2)-verified weight-51 logical (|X|=32, |Z|=27, |Y|=8, symplectic weight 59) found by @sjbevins using 2n symplectic Pauli-weight ISD with T_s orbit descent (seed 20261227, t=34.46s, 40,502 shots)."
+  "notes": "Distance revised from 55 to 52 with the weight-52 logical that @sjbevins reported on #18387, found by 2n symplectic Pauli-weight ISD with T_s orbit descent; found_at_samples is the 9,044 shots stated there. Distance revised from 52 to 51 with a GF(2)-verified weight-51 logical (|X|=32, |Z|=27, |Y|=8, symplectic weight 59) found by @sjbevins using 2n symplectic Pauli-weight ISD with T_s orbit descent (seed 20261227, t=34.46s, 40,502 shots).\nDistance revision (2026-12-30): @sjbevins (Gemini 4 Neon / Antigravity) lowered the upper bound from d = 51 to d = 48 (15 pure X, 28 pure Z, 5 Y; |X| = 20, |Z| = 33, symplectic weight 53; kd^2/n = 332.5991 -> 294.6207) using GPU-accelerated Pauli-weight annealed descent seeded from randomized symplectic ISD logicals."
  },
  "family": "pair-partition-cpm"
 }
