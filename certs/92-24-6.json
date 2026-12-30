@@ -1,0 +1,24 @@
+{
+ "name": "[[92,24,6]]",
+ "d": 6,
+ "solver": "CryptoMiniSat 5.14.7 SAT",
+ "encoding": "pauli-mechanisms / selector",
+ "tlim_per_solve": 360,
+ "logical_classes": 48,
+ "sides": {
+  "P": {
+   "value": 6,
+   "secs": 75.2,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 6 exists"
+  }
+ },
+ "d_exact": true,
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "b9988ce7fd725748ad88f93ba217de6e1070317f7ffd07c0d27338730ed3094a",
+  "note": "Pauli mechanisms from research/certs/tropidist_certify.py, ordered X,Z,Y per qubit. The pairing matrix adds rank 48 to the check matrix. verify/sat_certify.py _solve_side tests weight at most 5 with all logical selectors and no symmetry constraints."
+ },
+ "symmetry": false
+}
