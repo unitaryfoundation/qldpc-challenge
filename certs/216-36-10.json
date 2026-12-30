@@ -1,0 +1,86 @@
+{
+  "d": 10,
+  "d_exact": true,
+  "encoding": "verify/sat_certify.py side_cnf with cyclic block cases and minimum-weight representative constraints",
+  "logical_classes": 36,
+  "name": "[[216,36,10]]",
+  "sides": {
+    "X": {
+      "block_order": [
+        0,
+        5,
+        8,
+        9,
+        10,
+        11,
+        1,
+        2,
+        3,
+        4,
+        6,
+        7
+      ],
+      "conflicts_by_block": [
+        249068,
+        101795,
+        42481,
+        9377,
+        3790,
+        1045,
+        67,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "exact": true,
+      "note": "All 12 cyclic cases UNSAT at weight <= 9. Witness fixed at d gives SAT.",
+      "secs": 14.673,
+      "status": "UNSAT",
+      "value": 10
+    },
+    "Z": {
+      "block_order": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        0,
+        5,
+        8,
+        9,
+        10,
+        11
+      ],
+      "conflicts_by_block": [
+        169559,
+        60340,
+        31705,
+        10747,
+        4222,
+        1303,
+        48,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "exact": true,
+      "note": "All 12 cyclic cases UNSAT at weight <= 9. Witness fixed at d gives SAT.",
+      "secs": 10.239,
+      "status": "UNSAT",
+      "value": 10
+    }
+  },
+  "solver": "Cadical195 (CaDiCaL 1.9.5 via python-sat 1.9.dev15)",
+  "symmetry": true,
+  "verification": {
+    "checks_sha256": "8762e211013d11d22baae29d078305d2ef737bb41d8014f39fe7876040069177",
+    "level": "solver",
+    "note": "Both logical pairing bases span all 36 classes. Verified simultaneous cyclic shift by one within each block of 18 preserves both row spaces. Excluded overlaps above half of a same-side check, since toggling the check reduces the weight within the same logical class. See notes/216-36-10.md for the SAT cases. No proof log."
+  }
+}
