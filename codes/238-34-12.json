@@ -508,5 +508,29 @@
    "date": "2026-12-30",
    "method": "Triangular-lattice hinge-loss simulated annealing on oversubscribed hexagonal sites"
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [125723, 125725, 125741, 125743, 125745, 125749, 125795, 125797, 125819, 125822, 125851, 125903]
+   },
+   "Z": {
+    "value": 12,
+    "confidence": "upper_bound",
+    "witness": [125811, 125812, 125838, 125839, 125911, 125912, 125925, 125967, 125976, 125977, 125984, 125993]
+   }
+  },
+  "rounds": 12,
+  "stim_version": "1.16.0",
+  "notes": "Interleaved depth-7 parallel X+Z CNOT scheduling (WalkSAT/Tabu commutation-parity solver) with 2 staggered flag qubit(s) per check; 15.00 layers/round (850 total qubits), d_circ=12/12.",
+  "contributed_by": {
+   "by": [
+    "@pdaszko"
+   ],
+   "date": "2026-12-30",
+   "method": "Interleaved depth-7 parallel X+Z CNOT scheduling (WalkSAT/Tabu commutation-parity solver) with 2 staggered flag qubit(s) per check"
+  }
  }
 }
