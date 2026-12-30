@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[84,2,18]]",
+ "name": "[[84,2,17]]",
  "code_type": "stabilizer",
  "n": 84,
  "k": 2,
@@ -337,23 +337,22 @@
   ]
  },
  "distance": {
-  "d": 18,
+  "d": 17,
   "P": {
-   "value": 18,
+   "value": 17,
    "confidence": "upper_bound",
    "witness": {
-    "X": [1, 11, 22, 27, 31, 33, 34, 39, 45, 51, 70, 78],
-    "Z": [31, 35, 51, 55, 63, 67, 70, 74, 78, 79]
+    "X": [8, 12, 16, 21, 25, 29, 30, 31, 36, 54, 72, 79, 82],
+    "Z": [8, 12, 14, 16, 25, 55, 57, 58, 72]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@FarLab"
     ],
-    "date": "2026-12-28",
-    "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast survival",
-    "seeds": [0]
+    "date": "2026-12-29",
+    "found_at_samples": 50000,
+    "tool": "verify/heuristic_distance.py orbit_fold_refute (orbit-fold search)",
+    "seeds": [1501200932]
    }
   }
  },
@@ -365,7 +364,8 @@
   "origin": "submission",
   "date": "2026-12-28",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2026-12-29 (witness by @FarLab): P side 18 -> 17 (orbit-fold search (verify/heuristic_distance.py, orbit_fold_refute: logicals constant on the orbits of a symmetry of the checks, with the symmetries read from the matrices and from the automorphism group of the Tanner graph), 50,000 trials per folded code, seed 1501200932)."
  },
  "family": "other"
 }
