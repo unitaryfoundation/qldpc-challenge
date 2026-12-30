@@ -417,5 +417,29 @@
    "date": "2026-12-29",
    "method": "Spectral Laplacian initialization on 30x6 rectangular hexagonal strip with swap simulated annealing and smooth minimax gradient refinement"
   }
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 6,
+    "confidence": "upper_bound",
+    "witness": [26969, 26970, 26984, 26985, 27028, 27132]
+   },
+   "Z": {
+    "value": 6,
+    "confidence": "upper_bound",
+    "witness": [26993, 26995, 27036, 27067, 27096, 27117]
+   }
+  },
+  "rounds": 6,
+  "stim_version": "1.16.0",
+  "notes": "Interleaved depth-4 parallel X+Z CNOT scheduling (WalkSAT/Tabu commutation-parity solver) with 1 staggered flag qubit(s) per check; 8.00 layers/round (520 total qubits), d_circ=6/6.",
+  "contributed_by": {
+   "by": [
+    "@pdaszko"
+   ],
+   "date": "2026-12-30",
+   "method": "Interleaved depth-4 parallel X+Z CNOT scheduling (WalkSAT/Tabu commutation-parity solver) with 1 staggered flag qubit(s) per check"
+  }
  }
 }
