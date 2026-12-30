@@ -1,0 +1,33 @@
+{
+ "name": "[[294,42,12]] pair-partition CPM lift over Z_21",
+ "d": 12,
+ "d_lower": 12,
+ "d_exact": true,
+ "solver": "PySAT 1.9.dev15 (MiniSat 2.2 and MiniCard)",
+ "encoding": "sat_certify.side_cnf with block translations, minimum coset representatives and MiniCard lemmas",
+ "logical_classes": 42,
+ "symmetry": true,
+ "sides": {
+  "X": {
+   "value": 12,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 12,
+   "secs": 11.141,
+   "note": "All 14 orbit cases UNSAT at W=11, using 7694 MiniCard UNSAT subqueries. All 42 logical directions checked. SAT at W=12 with the stored witness."
+  },
+  "Z": {
+   "value": 12,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 12,
+   "secs": 10.882,
+   "note": "All 14 orbit cases UNSAT at W=11, using 7691 MiniCard UNSAT subqueries. All 42 logical directions checked. SAT at W=12 with the stored witness."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "44dbcab1d5b6bf63c1ccd124e44e8c749bc9b0a38ac87b60b504638a3fc2c35b",
+  "note": "UNSAT for both sectors through weight 11. The note details the parity, coset and orbit reductions and the SAT witness controls. No proof log."
+ }
+}
