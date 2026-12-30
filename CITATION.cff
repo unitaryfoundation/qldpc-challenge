@@ -23,7 +23,7 @@ authors:
   - given-names: "William J."
     family-names: "Zeng"
 repository-code: "https://github.com/unitaryfoundation/qldpc-challenge"
-url: "https://unitaryfoundation.github.io/qldpc-challenge/"
+url: "https://qecchallenge.com/"
 license: Apache-2.0
 keywords:
   - quantum error correction
