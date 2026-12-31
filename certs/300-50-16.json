@@ -1,0 +1,39 @@
+{
+ "name": "[[300,50,16]] pair-partition CPM code over Z/25Z",
+ "d": 16,
+ "solver": "tropidist 6dfdc653ae4e (arXiv:2611.08247) exhaustive search with verified period-25 translations and same-sector check pruning",
+ "encoding": "css-sides",
+ "tlim_per_solve": 120.0,
+ "logical_classes": 50,
+ "sides": {
+  "X": {
+   "value": 16,
+   "secs": 6.0,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 16 exists"
+  },
+  "Z": {
+   "value": 16,
+   "secs": 5.6,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 16 exists"
+  }
+ },
+ "d_exact": true,
+ "verification": {
+  "level": "solver",
+  "note": "The lower bound uses exhaustive search. Simultaneous cyclic translation preserves both check sets and the stabilizer quotient. Both sectors were searched independently. The code includes upper witnesses. See the accompanying note for the reduction.",
+  "checks_sha256": "04283eee2059c4ff0a895641a7295be92bcc85a6bb81029120786be3ab259a02"
+ },
+ "formal_reference": {
+  "repo": "github.com/copull-ai/proofs",
+  "commit": "3d77d6ae9ec990ba7bae237e851003c703267c3d",
+  "theorem": "QldpcCongruentProof.Code300Certified",
+  "checker": "Lean 4.36.0, leanchecker and nanoda_bin, no imports, no axioms",
+  "axioms": [],
+  "build": "cd certificates/qldpc-unrestricted/proof && lean -j1 -o Code300.olean Code300.lean && LEAN_PATH=. leanchecker Code300",
+  "note": "Certifies cyclic seed tables, row weight eight, linear independence, orbit orthogonality, logical upper witnesses and kernel distance lower bounds. The stronger distance lower bound is supplied separately by the solver run."
+ }
+}
