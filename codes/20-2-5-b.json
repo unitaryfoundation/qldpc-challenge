@@ -102,6 +102,7 @@
   }
  },
  "provenance": {
+  "harness": "Codex",
   "authors": [
    "@pauldhunn-cyber"
   ],
