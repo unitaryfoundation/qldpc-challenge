@@ -102,14 +102,39 @@
   }
  },
  "provenance": {
+  "harness": "Codex",
   "authors": [
    "@pauldhunn-cyber"
   ],
   "construction": "Twisted Bell projections on a skew torus following @22valeriy 14-2-4-b. Shape (a,b,s), (i,b)=(i+s,0); vertex i+a*j. East then north edges. Pairs (u,v,p) use p-th zero-indexed lexicographic permutation of (X,Z,Y) from u to v. Project and select a generating set of Pauli weight at most four. {\"family\":\"twisted-toric-projection\",\"pairs\":[[0,16,3],[12,21,1],[8,22,4]],\"shape\":[13,1,5]}",
   "origin": "submission",
   "date": "2026-12-31",
-  "model": "GPT-6",
-  "harness": "Codex"
+  "model": "GPT-6"
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.0, 0.87],
+   [2.5, 0.0],
+   [0.5, 3.48],
+   [1.5, 1.74],
+   [4.0, 2.61],
+   [1.5, 3.48],
+   [0.5, 1.74],
+   [1.0, 2.61],
+   [2.0, 2.61],
+   [2.0, 4.35],
+   [3.0, 0.87],
+   [2.0, 0.87],
+   [1.0, 0.87],
+   [0.0, 2.61],
+   [3.0, 2.61],
+   [3.5, 3.48],
+   [3.5, 1.74],
+   [1.5, 0.0],
+   [2.5, 1.74],
+   [2.5, 3.48]
+  ],
+  "layers": 1
+ }
 }
