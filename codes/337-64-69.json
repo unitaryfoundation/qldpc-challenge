@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[337,64,72]]",
+ "name": "[[337,64,69]]",
  "code_type": "stabilizer",
  "n": 337,
  "k": 64,
@@ -1101,23 +1101,22 @@
   ]
  },
  "distance": {
-  "d": 72,
+  "d": 69,
   "P": {
-   "value": 72,
+   "value": 69,
    "confidence": "upper_bound",
    "witness": {
-    "X": [19, 23, 25, 29, 34, 37, 41, 52, 54, 76, 77, 78, 81, 97, 101, 117, 131, 169, 178, 190, 198, 202, 212, 213, 216, 221, 222, 227, 240, 246, 250, 266, 271, 277, 278, 295, 306, 316, 318, 319],
-    "Z": [2, 3, 9, 10, 11, 12, 21, 26, 34, 55, 59, 72, 79, 103, 109, 122, 127, 131, 133, 148, 169, 173, 181, 229, 237, 238, 244, 250, 264, 265, 273, 292, 305, 309, 323, 330]
+    "X": [3, 4, 8, 28, 36, 38, 40, 43, 45, 47, 51, 52, 54, 55, 56, 61, 65, 85, 94, 110, 117, 119, 121, 122, 123, 127, 136, 141, 154, 155, 163, 165, 183, 186, 192, 195, 198, 217, 218, 219, 224, 226, 228, 230, 232, 233, 237, 251, 252, 253, 259, 277, 294, 302, 305, 312, 324, 334],
+    "Z": [3, 4, 8, 23, 28, 36, 37, 39, 40, 45, 47, 51, 52, 54, 55, 56, 61, 62, 64, 65, 85, 86, 93, 94, 96, 97, 117, 121, 123, 155, 163, 165, 185, 192, 218, 224, 226, 228, 232, 233, 245, 251, 252, 253, 259, 312, 324, 334]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@FarLab"
     ],
-    "date": "2026-12-30",
-    "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast 20k survival",
-    "seeds": [0]
+    "date": "2026-12-31",
+    "found_at_samples": 390650,
+    "tool": "sisyphus-qec 0.2.1, exact 3n Pauli encoding, 4 workers, 240 s",
+    "seeds": [940287429]
    }
   }
  },
@@ -1129,7 +1128,8 @@
   "origin": "submission",
   "date": "2026-12-31",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2026-12-31 (witness by @FarLab): P side 72 -> 69 (Sisyphus low-weight codeword search (PyPI package sisyphus-qec 0.2.1) on the exact 3n binary encoding of the stabilizer code, u = (x, z, x xor z), whose Hamming weight is twice the Pauli weight, 240 s with 4 workers, 390,650 search steps, seed 940287429)."
  },
  "family": "other"
 }
