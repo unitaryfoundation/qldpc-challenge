@@ -1,5 +1,5 @@
 {
- "d": 47,
+ "d": 46,
  "d_exact": false,
  "d_lower": 2,
  "name": "[[257,64]] X-SYMPLECTIC-HALVE child",
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 47
+   "value": 46
   }
  },
  "solver": "linear algebra (weight-one logical check)",
