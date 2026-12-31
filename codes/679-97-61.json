@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[679,97,62]] weight-9 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 97",
+ "name": "[[679,97,61]] weight-9 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 97",
  "code_type": "stabilizer",
  "n": 679,
  "k": 97,
@@ -2337,22 +2337,13 @@
   ]
  },
  "distance": {
-  "d": 62,
+  "d": 61,
   "P": {
-   "value": 62,
+   "value": 61,
    "confidence": "upper_bound",
    "witness": {
-    "X": [2, 14, 38, 43, 45, 58, 64, 80, 92, 97, 118, 130, 136, 228, 236, 257, 266, 289, 293, 295, 318, 357, 375, 394, 406, 413, 425, 427, 435, 457, 468, 477, 484, 505, 509, 513, 534, 566, 573, 628, 642, 659],
-    "Z": [0, 16, 92, 109, 142, 199, 214, 221, 257, 276, 295, 316, 318, 344, 351, 385, 394, 399, 400, 402, 413, 435, 437, 442, 525, 566, 568, 573, 673]
-   },
-   "witness_provenance": {
-    "found_by": [
-     "@ishaybee"
-    ],
-    "date": "2026-12-31",
-    "found_at_samples": 2773265,
-    "tool": "Pauli-weight information-set search",
-    "survived_samples": 2000000
+    "X": [1, 9, 18, 21, 22, 29, 33, 34, 58, 62, 70, 77, 107, 132, 136, 150, 155, 218, 223, 227, 243, 247, 251, 263, 272, 297, 300, 309, 332, 393, 429, 432, 491, 499, 519, 528, 544, 548, 587, 627, 667],
+    "Z": [31, 34, 38, 46, 58, 79, 86, 91, 107, 143, 151, 169, 243, 247, 263, 302, 310, 314, 317, 351, 386, 393, 429, 462, 519, 524, 528, 544, 573, 595, 631]
    }
   }
  },
@@ -2360,10 +2351,11 @@
   "authors": [
    "@ishaybee"
   ],
-  "construction": "Unlifted 6 by 7 mirror-shift pair-partition CPM stabilizer code over prime circulant size P = 97. For row j in {0, ..., 5} and shift s in Z_97, check (j, s) has X on block c at (a + s) mod 97 for a in A[j][c] and Z on block c at (b - s) mod 97 for b in B[j][c] (a qubit hit by both is Y), with A = [[[], [62], [92], [], [15], [82], [57]], [[71], [], [21], [68], [], [7], [9]], [[49], [49], [], [37], [65], [], [8]], [[29], [38], [28], [], [40], [67], []], [[], [35], [31], [48], [], [76], [91]], [[37], [], [61], [66], [62], [], [49]]] and B = [[[], [88], [59], [], [86], [], [47]], [[37], [], [36], [25], [], [26], []], [[], [83], [], [89], [85], [], [30]], [[30], [], [45], [], [46], [31], []], [[], [90], [], [73], [], [81], [56]], [[30], [], [21], [], [41], [], [81]]]. The hole mask is circulant: row j has no X exponent in blocks j and j + 3 (mod 7) and no Z exponent in blocks j, j + 3 and j + 5 (mod 7), so every generator has 5 X and 4 Z terms. It has the mirror-shift form of the [[692,173]] entries first filed in PRs #19613 and #19614, with a new circulant hole mask and new exponent tables, chosen by a search over pair partitions of the mask and solutions of their commutation equations. The 582 generators commute and have rank 582, so k = 97; the largest generator weight is 9. Distance (upper bound): a weight-62 logical (33 X, 20 Z, 9 Y) found by a Pauli-weight information-set search; it commutes with every generator and is not a product of generators.",
+  "construction": "Unlifted 6 by 7 mirror-shift pair-partition CPM stabilizer code over prime circulant size P = 97. For row j in {0, ..., 5} and shift s in Z_97, check (j, s) has X on block c at (a + s) mod 97 for a in A[j][c] and Z on block c at (b - s) mod 97 for b in B[j][c] (a qubit hit by both is Y), with A = [[[], [62], [92], [], [15], [82], [57]], [[71], [], [21], [68], [], [7], [9]], [[49], [49], [], [37], [65], [], [8]], [[29], [38], [28], [], [40], [67], []], [[], [35], [31], [48], [], [76], [91]], [[37], [], [61], [66], [62], [], [49]]] and B = [[[], [88], [59], [], [86], [], [47]], [[37], [], [36], [25], [], [26], []], [[], [83], [], [89], [85], [], [30]], [[30], [], [45], [], [46], [31], []], [[], [90], [], [73], [], [81], [56]], [[30], [], [21], [], [41], [], [81]]]. The hole mask is circulant: row j has no X exponent in blocks j and j + 3 (mod 7) and no Z exponent in blocks j, j + 3 and j + 5 (mod 7), so every generator has 5 X and 4 Z terms. It has the mirror-shift form of the [[692,173]] entries first filed in PRs #19613 and #19614, with a new circulant hole mask and new exponent tables, chosen by a search over pair partitions of the mask and solutions of their commutation equations. The 582 generators commute and have rank 582, so k = 97; the largest generator weight is 9. Distance (upper bound): the witness is a weight-61 logical (30 X, 20 Z, 11 Y) posted in review of this entry; it commutes with every generator and is not a product of generators. A Pauli-weight information-set search had found weight 62.",
   "origin": "submission",
   "date": "2026-12-31",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revised from 62 to 61 with a weight-61 logical posted in review of #19660."
  },
  "family": "pair-partition-cpm"
 }
