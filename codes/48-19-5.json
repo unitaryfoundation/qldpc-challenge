@@ -153,6 +153,67 @@
   "model": "Gemini 4 Neon",
   "harness": "Antigravity",
   "construction": "Weight-12 non-CSS mirror-subset cyclic stabilizer code [[48,19,5]] over Z_48 (mean check weight 11.2759). For each shift s in S (|S| = 29), generator g_s acts as X on (a + s) mod 48 for a in A and as Z on (b - s) mod 48 for b in B (qubits hit by both carry Y). Because (a + s_1 == b - s_2) and (b - s_1 == a + s_2) both reduce to (b - a == s_1 + s_2 mod 48), all 29 generators commute identically. Parameters: A = [8, 9, 14, 26, 33, 38], B = [8, 17, 30, 37, 39, 40], S = [0, 2, 4, 5, 7, 9, 10, 12, 14, 15, 17, 19, 20, 22, 23, 25, 27, 28, 30, 32, 33, 35, 37, 38, 40, 42, 43, 45, 47].",
-  "notes": "Exact minimum Pauli distance d = 5 (witness: 2 X, 1 Z, 2 Y) verified exhaustively via meet-in-the-middle syndrome enumeration over all Pauli operators of weights 1 through 4 (zero nontrivial logicals below weight 5). Verified full stabilizer rank 29 (k = 19) and not local-Clifford equivalent to any CSS code."
+  "notes": "Exact minimum Pauli distance d = 5 (witness: 2 X, 1 Z, 2 Y) verified exhaustively via meet-in-the-middle syndrome enumeration over all Pauli operators of weights 1 through 4 (zero nontrivial logicals below weight 5). Verified full stabilizer rank 29 (k = 19) and not local-Clifford equivalent to any CSS code. Layout added 2026-12-31 by @MathysRennela: bilayer coordinates with interaction radius 4.4722 (research/local2d/layout_sweep.py, fold stage)."
+ },
+ "locality": {
+  "coordinates": [
+   [2.0, 2.0],
+   [1.0, 1.0],
+   [2.0, 0.0],
+   [1.0, 3.0],
+   [0.0, 1.0],
+   [2.0, 3.0],
+   [4.0, 3.0],
+   [1.0, 1.0],
+   [3.0, 0.0],
+   [3.0, 2.0],
+   [3.0, 1.0],
+   [4.0, 3.0],
+   [4.0, 0.0],
+   [1.0, 2.0],
+   [1.0, 2.0],
+   [4.0, 1.0],
+   [3.0, 3.0],
+   [2.0, 3.0],
+   [2.0, 1.0],
+   [4.0, 4.0],
+   [1.0, 3.0],
+   [2.0, 2.0],
+   [0.0, 3.0],
+   [1.0, 4.0],
+   [0.0, 3.0],
+   [2.0, 1.0],
+   [0.0, 2.0],
+   [1.0, 4.0],
+   [2.0, 4.0],
+   [4.0, 4.0],
+   [3.0, 2.0],
+   [3.0, 3.0],
+   [4.0, 1.0],
+   [3.0, 0.0],
+   [4.0, 0.0],
+   [4.0, 2.0],
+   [2.0, 4.0],
+   [0.0, 1.0],
+   [3.0, 1.0],
+   [0.0, 0.0],
+   [1.0, 0.0],
+   [3.0, 4.0],
+   [1.0, 0.0],
+   [0.0, 2.0],
+   [0.0, 0.0],
+   [2.0, 0.0],
+   [3.0, 4.0],
+   [4.0, 2.0]
+  ],
+  "layers": 2,
+  "interaction_radius": 4.4722,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-31",
+   "method": "fold_layout.anneal on a 5 x 5 integer grid, 2 per site, seed 5, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
  }
 }
