@@ -24,9 +24,12 @@ The listing is regenerated from the live board each run. A stale or thin cell is
 
 `submit` files the code tier by default; `--circuit` adds the circuit tier (about six minutes more per code), and circuits can be added later.
 
-Dry runs and staging only: `--fast-trials 0` skips the accelerator tightening, so its witness comes from a shallow search; do not file its output.
+By default `submit` deep-gates the claim before writing or filing: it runs the gate's pre-RIS stages (stabilizer-word check, circulant-GB pre-pass, orbit fold and, from 100 qubits, the Sisyphus search) before the accelerator pass, on every filing search path including `--reuse-witnesses` and stabilizer codes, and refuses to write or open a PR when the Sisyphus search cannot run (install it with `uv sync --extra research`).
+
+Explicit fast path for iteration and bulk screening: `--quick` is shorthand for `--no-structural` (no gate pre-RIS stages) and `--fast-trials 0` (no accelerator tightening); `--no-structural` alone skips only the pre-RIS stages and keeps the accelerator pass. A plain `--dry-run` is also an iteration fast path and skips the pre-RIS stages unless `--deep-gate` asks for the gated preview (`submit-batch --jobs` passes it for its gating pass). The PR body records that the claim was not deep-gated; do not file its output as a final claim.
 
 ```bash
+./qldpc submit code.npz --authors @yourhandle --quick --dry-run --json
 ./qldpc submit code.npz --authors @yourhandle --fast-trials 0 --dry-run --json
 ```
 
@@ -82,7 +85,7 @@ CI refutes a distance it can beat, and it searches with its own fresh seed, so t
 ./qldpc gate codes/<slug>.json          # verify/gate_changed.py as the verify job runs it; or ./qldpc preflight --gate
 ```
 
-It prints the accelerated pass time at your n first. `submit` runs the gate's pre-RIS stages (stabilizer words, circulant-GB pre-pass, orbit fold, Sisyphus search) at CI's budget and lowers the claim on a lighter logical; a search of your own is not a substitute. The Sisyphus search needs the `research` extra (`uv sync --extra research`) and refuses a CSS code of 100 or more qubits when it cannot run.
+It prints the accelerated pass time at your n first. `submit` runs the gate's pre-RIS stages (stabilizer words, circulant-GB pre-pass, orbit fold, Sisyphus search) at CI's budget and lowers the claim on a lighter logical, including under `--reuse-witnesses` and on stabilizer codes; a search of your own is not a substitute. The Sisyphus search needs the `research` extra (`uv sync --extra research`) and refuses to write or open a PR for a code of 100 or more qubits when it cannot run, unless you explicitly asked for the fast path (`--quick` or `--no-structural`); `--dry-run --deep-gate` refuses the same way, while a plain `--dry-run` skips the pre-RIS stages as an iteration fast path.
 
 ```bash
 verify/prepush_prose_check.sh <body.md>
