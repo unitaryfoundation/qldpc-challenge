@@ -272,7 +272,7 @@
   "authors": [
    "@mathysrennela"
   ],
-  "construction": "code-calculus v0.4.0 witness-guided C-ADD-CHECK/one-step campaign (C-DELETE-CHECK) of a board parent; distance is a witness upper bound, not a proof",
+  "construction": "code-calculus v0.4.0-360-g9ae2424e witness-guided C-DELETE-CHECK one-step (C-ADD-CHECK) of the CSS board entry codes/292-56-28.json; distance is a witness upper bound, not a proof",
   "origin": "submission",
   "date": "2026-12-31",
   "model": "DeepSeek V4.1 Flash",
