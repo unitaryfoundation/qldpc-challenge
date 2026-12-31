@@ -5,7 +5,7 @@
     ".github/workflows/certification-queue.yml": "a55add1273f35b8e58ee3ce4e082b309bc7be08dbd8bcf92a7b31b948e7ee5c2",
     ".github/workflows/certify-weekly.yml": "81d62cceefffd1b7f45ed783a1017019ce6c87f318eb13926046e4c94a8bd220",
     ".github/workflows/emlint-advisory.yml": "cb381b134dd1561141b771722007a5f79653bb40a96f01609f9145aa76819797",
-    ".github/workflows/erasure-weekly.yml": "3e5814c7ec893d05b3d231f969f2a8047847ccb7ed59cd61a70a9d1d6adb4efb",
+    ".github/workflows/erasure-weekly.yml": "c63574bdd171cd2f2151becb83b46a7e250ee4d2490e0fd17df27814301eaf85",
     ".github/workflows/formal-replay-job.yml": "958f64311009b0266cf1a7d64b1a009c69fceae5c17677057e44ffb62f097bde",
     ".github/workflows/formal-replay.yml": "70f16d9e024c6e942ca4e84de2a3c71e248342075b9a6e0b0c128ecc26bd2f57",
     ".github/workflows/gate-coverage-weekly.yml": "e7b98e4643e3c519dbc494cc33c42719c9a02302d84d8650bd93b6be0b968db3",

@@ -31,9 +31,15 @@ jobs:
           # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
           enable-cache: false
       - name: regenerate the erasure audit
+        env:
+          # Avoid BLAS/OpenMP thread oversubscription across worker processes on Linux runners.
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          NUMEXPR_NUM_THREADS: "1"
         run: |
           uv run --frozen --extra research python research/audits/erasure_board.py \
-            --trials 1000 --workers 8 --max-n 200 --p 0.1 --sides both \
+            --trials 1000 --workers 4 --max-n 200 --p 0.1 --sides both \
             --out research/audits/erasure.csv
       - name: hand over the audit, to be committed by the land job (site rebuilds via site.yml on the next push)
         id: land
