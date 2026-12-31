@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[218,2,50]]",
+ "name": "[[218,2,48]]",
  "code_type": "stabilizer",
  "n": 218,
  "k": 2,
@@ -873,23 +873,22 @@
   ]
  },
  "distance": {
-  "d": 50,
+  "d": 48,
   "P": {
-   "value": 50,
+   "value": 48,
    "confidence": "upper_bound",
    "witness": {
-    "X": [8, 9, 15, 18, 31, 33, 49, 55, 62, 63, 64, 72, 79, 93, 94, 117, 118, 124, 127, 140, 142, 158, 164, 171, 172, 173, 181, 188, 202, 203],
-    "Z": [5, 21, 26, 31, 50, 51, 56, 61, 64, 73, 75, 78, 114, 130, 135, 140, 159, 160, 165, 170, 173, 182, 184, 187]
+    "X": [10, 12, 20, 21, 26, 29, 31, 32, 38, 46, 47, 81, 133, 134, 141, 142, 143, 149, 160, 169, 174, 176, 185, 190, 194, 199, 208, 216],
+    "Z": [15, 20, 36, 42, 43, 56, 60, 74, 92, 102, 121, 124, 130, 139, 141, 143, 149, 163, 168, 173, 174, 176, 177, 182, 198, 208, 209]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@FarLab"
     ],
-    "date": "2026-12-30",
-    "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast 20k survival",
-    "seeds": [0]
+    "date": "2026-12-31",
+    "found_at_samples": 605831795,
+    "tool": "verify/ris_gpu.py, pair depth 16, NVIDIA L40",
+    "seeds": [995050624]
    }
   }
  },
@@ -901,7 +900,8 @@
   "origin": "submission",
   "date": "2026-12-31",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2026-12-31 (witness by @FarLab): P side 50 -> 48 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 605,831,795 trials on this side on an NVIDIA L40, seed 995050624)."
  },
  "family": "other"
 }
