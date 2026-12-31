@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[695,139,74]] weight-12 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 139",
+ "name": "[[695,139,72]] weight-12 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 139",
  "code_type": "stabilizer",
  "n": 695,
  "k": 139,
@@ -2233,22 +2233,13 @@
   ]
  },
  "distance": {
-  "d": 74,
+  "d": 72,
   "P": {
-   "value": 74,
+   "value": 72,
    "confidence": "upper_bound",
    "witness": {
-    "X": [11, 23, 27, 44, 46, 59, 75, 77, 78, 97, 110, 112, 114, 128, 129, 130, 131, 132, 149, 432, 452, 484, 487, 502, 504, 505, 572, 573, 589, 590, 591, 592, 603, 604, 605, 609, 621, 624, 627, 639, 657, 659, 660, 661, 674, 676, 692, 694],
-    "Z": [9, 44, 45, 46, 47, 59, 62, 63, 77, 97, 112, 133, 188, 279, 296, 297, 298, 314, 349, 431, 432, 434, 452, 467, 487, 504, 535, 537, 541, 553, 554, 572, 573, 587, 590, 604, 606, 624, 643, 658, 659, 674, 675, 692, 694]
-   },
-   "witness_provenance": {
-    "found_by": [
-     "@ishaybee"
-    ],
-    "date": "2026-12-31",
-    "found_at_samples": 145792,
-    "tool": "Pauli-weight information-set decoding with shift symmetry",
-    "survived_samples": 2000000
+    "X": [8, 10, 11, 26, 40, 47, 63, 78, 93, 94, 110, 116, 129, 201, 218, 233, 235, 279, 291, 306, 378, 417, 433, 451, 452, 469, 483, 484, 486, 504, 519, 570, 572, 573, 606, 623, 624, 660, 674, 691],
+    "Z": [10, 11, 26, 30, 60, 78, 80, 95, 96, 114, 116, 131, 132, 133, 147, 162, 187, 190, 214, 279, 280, 331, 365, 367, 433, 434, 451, 452, 484, 486, 501, 520, 536, 541, 554, 555, 557, 572, 588, 590, 605, 606, 607, 622, 624, 646, 660]
    }
   }
  },
@@ -2256,7 +2247,7 @@
   "authors": [
    "@ishaybee"
   ],
-  "construction": "Unlifted 4 by 5 mirror-shift pair-partition CPM stabilizer code [[695,139]] over the prime circulant size P = 139, in the form of the 3 by 4 [[692,173]] entries first filed in PRs #19613 and #19614, here with 4 rows, 5 blocks and new exponent tables A and B (below). For row j in {0, 1, 2, 3} and shift s in Z_139, generator (j, s) acts as X on qubit 139c + ((a + s) mod 139) for every a in A[j][c] and as Z on qubit 139c + ((b - s) mod 139) for every b in B[j][c], c = 0..4 (a qubit hit by both is Y). The 556 generators commute and have rank 556, so k = 139. The largest generator weight is 12. Distance (upper bound): the weight-74 witness was found by an information-set decoding search in Pauli weight that uses the shift symmetry of the code. A = [[[26], [47, 48, 81], [138], [54, 73], []], [[86, 134], [49], [], [], [1, 40]], [[108], [130], [], [96, 97], [27, 77]], [[34], [53], [28, 77, 113], [75], []]] and B = [[[74], [37, 64], [], [115], [119]], [[74, 75], [96], [117], [], [12, 44, 62]], [[], [66], [41, 45], [7, 39], [75]], [[36], [], [10, 122, 129], [64], [44]]].",
+  "construction": "Unlifted 4 by 5 mirror-shift pair-partition CPM stabilizer code [[695,139]] over the prime circulant size P = 139, in the form of the 3 by 4 [[692,173]] entries first filed in PRs #19613 and #19614, here with 4 rows, 5 blocks and new exponent tables A and B (below). For row j in {0, 1, 2, 3} and shift s in Z_139, generator (j, s) acts as X on qubit 139c + ((a + s) mod 139) for every a in A[j][c] and as Z on qubit 139c + ((b - s) mod 139) for every b in B[j][c], c = 0..4 (a qubit hit by both is Y). The 556 generators commute and have rank 556, so k = 139. The largest generator weight is 12. Distance (upper bound): the weight-72 witness is a logical posted in review. A = [[[26], [47, 48, 81], [138], [54, 73], []], [[86, 134], [49], [], [], [1, 40]], [[108], [130], [], [96, 97], [27, 77]], [[34], [53], [28, 77, 113], [75], []]] and B = [[[74], [37, 64], [], [115], [119]], [[74, 75], [96], [117], [], [12, 44, 62]], [[], [66], [41, 45], [7, 39], [75]], [[36], [], [10, 122, 129], [64], [44]]].",
   "origin": "submission",
   "date": "2026-12-31",
   "model": "Claude Opus 5.5"
