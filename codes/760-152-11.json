@@ -636,18 +636,16 @@
    }
   },
   "Z": {
-   "value": 44,
+   "value": 43,
    "confidence": "upper_bound",
-   "witness": [13, 52, 69, 94, 101, 117, 163, 172, 200, 213, 290, 301, 312, 347, 351, 396, 410, 411, 412, 427, 430, 433, 449, 450, 463, 478, 495, 498, 502, 517, 535, 550, 555, 569, 594, 604, 623, 636, 642, 673, 674, 685, 701, 744],
+   "witness": [124, 453, 454, 461, 464, 471, 474, 481, 484, 491, 494, 501, 504, 512, 515, 522, 536, 539, 546, 549, 556, 559, 567, 570, 576, 580, 592, 595, 602, 605, 609, 619, 629, 640, 650, 665, 675, 691, 702, 727, 737, 747, 757],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 5,
-    "survived_samples": 10000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-31",
+    "found_at_samples": 1,
+    "tool": "QEDist 0.1 aeb7006147b7 exact certifier"
    }
   }
  },
@@ -660,7 +658,8 @@
   "origin": "submission",
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Distance revision 2026-12-31 (witness by @MathysRennela): Z side 44 -> 43, QEDist 0.1 aeb7006147b7 exact certifier."
  },
  "family": "other"
 }
