@@ -1,0 +1,115 @@
+{
+ "schema_version": "0.4",
+ "name": "[[20,2,5]]",
+ "code_type": "stabilizer",
+ "n": 20,
+ "k": 2,
+ "checks": {
+  "S": [
+   {
+    "X": [],
+    "Z": [0, 5, 11, 12]
+   },
+   {
+    "X": [0, 1, 12, 17],
+    "Z": []
+   },
+   {
+    "X": [10],
+    "Z": [1, 6, 12]
+   },
+   {
+    "X": [0, 11],
+    "Z": [2, 13]
+   },
+   {
+    "X": [2, 3, 13, 19],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [3, 7, 13, 14]
+   },
+   {
+    "X": [3, 4, 10, 14],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [4, 8, 14, 15]
+   },
+   {
+    "X": [4, 5, 11, 15],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [5, 9, 15, 16]
+   },
+   {
+    "X": [5, 6, 12, 16],
+    "Z": []
+   },
+   {
+    "X": [7, 8, 14, 17],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [1, 8, 17, 18]
+   },
+   {
+    "X": [8, 9, 15, 18],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [2, 9, 18, 19]
+   },
+   {
+    "X": [7, 13],
+    "Z": [0, 7, 17]
+   },
+   {
+    "X": [9, 16, 19],
+    "Z": [6, 16]
+   },
+   {
+    "X": [6, 10],
+    "Z": [3, 10, 19]
+   }
+  ]
+ },
+ "distance": {
+  "d": 5,
+  "P": {
+   "value": 5,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [2, 8, 13, 14, 18],
+    "Z": []
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@pauldhunn-cyber"
+    ],
+    "date": "2026-12-31",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@pauldhunn-cyber"
+  ],
+  "construction": "Twisted Bell projections on a skew torus following @22valeriy 14-2-4-b. Shape (a,b,s), (i,b)=(i+s,0); vertex i+a*j. East then north edges. Pairs (u,v,p) use p-th zero-indexed lexicographic permutation of (X,Z,Y) from u to v. Project and select a generating set of Pauli weight at most four. {\"family\":\"twisted-toric-projection\",\"pairs\":[[0,16,3],[12,21,1],[8,22,4]],\"shape\":[13,1,5]}",
+  "origin": "submission",
+  "date": "2026-12-31",
+  "model": "GPT-6",
+  "harness": "Codex"
+ },
+ "family": "other"
+}
