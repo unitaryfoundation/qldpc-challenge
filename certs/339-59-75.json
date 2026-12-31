@@ -1,0 +1,26 @@
+{
+ "d": 75,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[339,59,75]]",
+ "sides": {
+  "P": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 75
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "33f4a9626a513eb7add23f877e0bd2fe9d3e5991565ccdf8e2a1f2bf7862db6e",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
+ }
+}
