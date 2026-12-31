@@ -11,10 +11,10 @@ The board holds about 6,000 entries; the textbook bivariate bicycles ([[72,12,6]
 ```bash
 ./qldpc targets --stale --compact        # the twelve cells, stalest first: size, nondominated count, best kd2/n, last moves
 ./qldpc targets --cell weight-8/unrestricted --n 200   # what a code at that blocklength must beat in one cell
-./qldpc targets --claim weight-8/unrestricted          # say where you are aiming, so two sessions do not build the same ladder
+./qldpc targets --claim weight-8/unrestricted          # say where you are aiming
 ```
 
-The listing is regenerated from the live board each run. A stale or thin cell is measurably open, but the listing does not say whether that is because nobody looked or because it is hard. The kit's default samplers do not reach the efficiency frontier (`research/QUICKSTART.md`, the sweep paragraph), so widen a sampler or aim at a cell before drawing thousands of candidates.
+The listing is live. A stale or thin cell is open, though it may simply be hard; the kit's default samplers do not reach the efficiency frontier (`research/QUICKSTART.md`, the sweep paragraph), so widen a sampler or aim at a cell before drawing thousands of candidates.
 
 ## Happy path
 
@@ -24,12 +24,9 @@ The listing is regenerated from the live board each run. A stale or thin cell is
 
 `submit` files the code tier by default; `--circuit` adds the circuit tier (about six minutes more per code), and circuits can be added later.
 
-By default `submit` deep-gates the claim before writing or filing: it runs the gate's pre-RIS stages (stabilizer-word check, circulant-GB pre-pass, orbit fold and, from 100 qubits, the Sisyphus search) before the accelerator pass, on every filing search path including `--reuse-witnesses` and stabilizer codes, and refuses to write or open a PR when the Sisyphus search cannot run (install it with `uv sync --extra research`).
-
-Explicit fast path for iteration and bulk screening: `--quick` is shorthand for `--no-structural` (no gate pre-RIS stages) and `--fast-trials 0` (no accelerator tightening); `--no-structural` alone skips only the pre-RIS stages and keeps the accelerator pass. A plain `--dry-run` is also an iteration fast path and skips the pre-RIS stages unless `--deep-gate` asks for the gated preview (`submit-batch --jobs` passes it for its gating pass). The PR body records that the claim was not deep-gated; do not file its output as a final claim.
+`submit` deep-gates by default, running the gate's pre-RIS stages (orbit fold, Sisyphus at `n >= 100`) before the accelerator and refusing to file if Sisyphus cannot run. `--quick` skips both; `--dry-run` skips pre-RIS stages unless `--deep-gate`.
 
 ```bash
-./qldpc submit code.npz --authors @yourhandle --quick --dry-run --json
 ./qldpc submit code.npz --authors @yourhandle --fast-trials 0 --dry-run --json
 ```
 
@@ -85,7 +82,7 @@ CI refutes a distance it can beat, and it searches with its own fresh seed, so t
 ./qldpc gate codes/<slug>.json          # verify/gate_changed.py as the verify job runs it; or ./qldpc preflight --gate
 ```
 
-It prints the accelerated pass time at your n first. `submit` runs the gate's pre-RIS stages (stabilizer words, circulant-GB pre-pass, orbit fold, Sisyphus search) at CI's budget and lowers the claim on a lighter logical, including under `--reuse-witnesses` and on stabilizer codes; a search of your own is not a substitute. The Sisyphus search needs the `research` extra (`uv sync --extra research`) and refuses to write or open a PR for a code of 100 or more qubits when it cannot run, unless you explicitly asked for the fast path (`--quick` or `--no-structural`); `--dry-run --deep-gate` refuses the same way, while a plain `--dry-run` skips the pre-RIS stages as an iteration fast path.
+It prints the accelerated pass time at your n first. `submit` runs the gate's pre-RIS stages at CI's budget and lowers the claim on a lighter logical; a search of your own is not a substitute. Sisyphus needs the `research` extra (`uv sync --extra research`) and refuses to file a code of 100+ qubits unless you chose `--quick` or `--no-structural`.
 
 ```bash
 verify/prepush_prose_check.sh <body.md>
