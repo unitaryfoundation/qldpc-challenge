@@ -1,26 +1,22 @@
 {
  "d": 5,
- "d_exact": false,
- "d_lower": 2,
+ "d_exact": true,
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 2,
  "name": "[[20,2,5]]",
  "sides": {
   "P": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
+   "exact": true,
+   "note": "no logical < 5 exists",
+   "secs": 2.0,
    "status": "UNSAT",
    "value": 5
   }
  },
- "solver": "linear algebra (weight-one logical check)",
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 300.0,
  "verification": {
-  "checks_sha256": "6abf38385271b1ea09bb63f264fbab6f479f2fc9a97b55ad11ea8fb88e63875a",
   "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
  }
 }
