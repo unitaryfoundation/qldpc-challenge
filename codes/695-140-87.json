@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[695,140,95]] weight-13 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 139",
+ "name": "[[695,140,87]] weight-13 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 139",
  "code_type": "stabilizer",
  "n": 695,
  "k": 140,
@@ -2233,22 +2233,13 @@
   ]
  },
  "distance": {
-  "d": 95,
+  "d": 87,
   "P": {
-   "value": 95,
+   "value": 87,
    "confidence": "upper_bound",
    "witness": {
-    "X": [27, 29, 89, 106, 156, 158, 165, 167, 169, 171, 179, 183, 200, 208, 227, 229, 252, 254, 264, 265, 271, 278, 286, 289, 291, 307, 311, 315, 327, 359, 361, 371, 378, 384, 402, 404, 415, 422, 431, 437, 439, 452, 458, 466, 468, 472, 480, 481, 484, 491, 502, 504, 516, 518, 526, 532, 535, 537, 549, 599, 693],
-    "Z": [65, 88, 110, 127, 160, 213, 264, 285, 289, 290, 291, 300, 302, 311, 318, 333, 340, 357, 361, 362, 376, 384, 389, 407, 409, 415, 433, 437, 447, 454, 480, 482, 483, 485, 489, 491, 526, 530, 531, 532, 535, 547, 549, 553, 588, 589, 650, 690]
-   },
-   "witness_provenance": {
-    "found_by": [
-     "@ishaybee"
-    ],
-    "date": "2026-12-31",
-    "found_at_samples": 6206,
-    "tool": "Pauli-weight descent from Cramer-rule logicals and their shifts",
-    "survived_samples": 2000000
+    "X": [18, 35, 70, 122, 123, 126, 161, 165, 217, 248, 255, 259, 263, 302, 304, 320, 321, 335, 358, 362, 393, 397, 408, 432, 438, 457, 467, 469, 473, 486, 492, 496, 517, 519, 523, 568, 574, 585, 616, 620, 672],
+    "Z": [5, 6, 12, 16, 27, 33, 79, 92, 93, 95, 97, 99, 109, 127, 131, 134, 151, 165, 168, 169, 182, 203, 217, 220, 255, 294, 302, 307, 321, 323, 337, 342, 348, 352, 354, 362, 377, 381, 408, 415, 416, 432, 438, 492, 515, 517, 519, 523, 527, 546, 558, 568, 575, 614, 617, 620, 628, 634, 645, 648, 659, 672]
    }
   }
  },
@@ -2256,10 +2247,11 @@
   "authors": [
    "@ishaybee"
   ],
-  "construction": "Unlifted 4 by 5 mirror-shift pair-partition CPM stabilizer code [[695,140]] over the prime circulant size P = 139, in the form of the 3 by 4 [[692,173]] entries first filed in PRs #19613 and #19614, here with 4 rows, 5 blocks and new exponent tables A and B (below). For row j in {0, 1, 2, 3} and shift s in Z_139, generator (j, s) acts as X on qubit 139c + ((a + s) mod 139) for every a in A[j][c] and as Z on qubit 139c + ((b - s) mod 139) for every b in B[j][c], c = 0..4 (a qubit hit by both is Y). The 556 generators commute and have rank 555, so k = 140. The largest generator weight is 13. Distance (upper bound): the weight-95 witness was found by a descent in Pauli weight started from the code's Cramer-rule logicals and their shifts. A = [[[77], [11, 81, 137], [118], [34, 53, 86], []], [[78, 116], [49], [], [], [64, 123]], [[67], [102], [], [1, 90], [36, 81]], [[39, 56], [76], [6, 8, 101], [131], []]] and B = [[[72], [5, 109], [], [8], [61]], [[74, 137], [75], [43], [], [43, 68, 92, 137]], [[], [36], [54, 98], [91, 128], [96, 134]], [[115], [], [36, 47, 123], [91], [82]]].",
+  "construction": "Unlifted 4 by 5 mirror-shift pair-partition CPM stabilizer code [[695,140]] over the prime circulant size P = 139, in the form of the 3 by 4 [[692,173]] entries first filed in PRs #19613 and #19614, here with 4 rows, 5 blocks and new exponent tables A and B (below). For row j in {0, 1, 2, 3} and shift s in Z_139, generator (j, s) acts as X on qubit 139c + ((a + s) mod 139) for every a in A[j][c] and as Z on qubit 139c + ((b - s) mod 139) for every b in B[j][c], c = 0..4 (a qubit hit by both is Y). The 556 generators commute and have rank 555, so k = 140. The largest generator weight is 13. Distance (upper bound): the witness is a weight-87 logical posted in review of this entry; a descent in Pauli weight started from the code's Cramer-rule logicals and their shifts had found weight 95. A = [[[77], [11, 81, 137], [118], [34, 53, 86], []], [[78, 116], [49], [], [], [64, 123]], [[67], [102], [], [1, 90], [36, 81]], [[39, 56], [76], [6, 8, 101], [131], []]] and B = [[[72], [5, 109], [], [8], [61]], [[74, 137], [75], [43], [], [43, 68, 92, 137]], [[], [36], [54, 98], [91, 128], [96, 134]], [[115], [], [36, 47, 123], [91], [82]]].",
   "origin": "submission",
   "date": "2026-12-31",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revised from 95 to 87 with a weight-87 logical posted in review of #19655."
  },
  "family": "pair-partition-cpm"
 }
