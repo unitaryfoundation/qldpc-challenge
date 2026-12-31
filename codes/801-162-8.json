@@ -2593,6 +2593,10 @@
   "origin": "submission",
   "date": "2026-12-31",
   "model": "Claude Opus 5.5",
+  "references": [
+   "https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/800-162-8.json",
+   "https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/769-98-18.json"
+  ],
   "notes": "Built from the CSS code codes/800-162-8.json by @yanglimath with the single-ancilla transvection method of @bargainlandz-code (codes/769-98-18.json)."
  },
  "family": "other"
