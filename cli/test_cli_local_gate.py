@@ -276,3 +276,96 @@ def test_preflight_has_an_opt_in_gate_step():
     assert p.parse_args(["preflight", "--gate"]).gate is True
     assert p.parse_args(["preflight"]).gate is False
     assert p.parse_args(["submit", "x.npz", "--authors", "@a", "--no-structural"]).no_structural is True
+    assert p.parse_args(["submit", "x.npz", "--authors", "@a", "--quick"]).quick is True
+    assert p.parse_args(["submit-batch", "x.json", "--quick"]).quick is True
+    assert p.parse_args(["submit-batch", "x.json", "--no-structural"]).no_structural is True
+
+
+def test_a_stabilizer_find_lowers_the_pauli_claim_through_the_validator(monkeypatch, capsys):
+    A = np.array([[1, 0, 0, 0], [1, 1, 0, 0], [0, 1, 1, 0]], dtype=np.uint8)
+    B = np.array([[0, 1, 0, 0], [1, 0, 1, 0], [1, 0, 0, 0]], dtype=np.uint8)
+    monkeypatch.setattr(
+        qldpc, "_structural_refuters", lambda doc, seed, **kw: [("sisyphus", 1, {"X": [], "Z": [3]}, 12)]
+    )
+    a = _args()
+    v = np.zeros(8, dtype=np.int8)
+    dP, witP, wp = qldpc._structural_tighten_pauli(a, A, B, 1, 2, v, None)
+    assert dP == 1 and int(witP[7]) == 1 and int(witP.sum()) == 1
+    assert wp["tool"] == "sisyphus" and wp["found_at_samples"] == 12
+    assert a._structural_note == "gate stages before the RIS battery: sisyphus x 12 steps"
+    assert "sisyphus tightened d_P to 1" in capsys.readouterr().out
+
+
+def test_a_stabilizer_witness_of_another_shape_is_ignored(monkeypatch):
+    A = np.array([[1, 0, 0, 0], [1, 1, 0, 0], [0, 1, 1, 0]], dtype=np.uint8)
+    B = np.array([[0, 1, 0, 0], [1, 0, 1, 0], [1, 0, 0, 0]], dtype=np.uint8)
+    monkeypatch.setattr(qldpc, "_structural_refuters", lambda doc, seed, **kw: [("orbit-fold", 1, [0], 7)])
+    a = _args()
+    v = np.zeros(8, dtype=np.int8)
+    dP, witP, wp = qldpc._structural_tighten_pauli(a, A, B, 1, 2, v, None)
+    assert dP == 2 and witP is v and wp is None
+
+
+def test_a_dry_run_does_not_require_sisyphus_but_filing_does(monkeypatch, capsys):
+    """An unavailable Sisyphus fails closed when writing/filing; a dry run reports and continues."""
+    import gate_changed as GC
+
+    monkeypatch.setattr(hd, "stabilizer_word_refute", lambda doc: (False, None, None, 0))
+    monkeypatch.setattr(GC, "_structural_refute", lambda doc, seed, trials: (False, None, None, 0))
+    monkeypatch.setattr(hd, "orbit_fold_refute", lambda doc, **kw: (False, None, None, 0))
+    monkeypatch.setattr(
+        qldpc, "_sisyphus_words", lambda doc, seed, claim: (_ for _ in ()).throw(RuntimeError("no sisyphus"))
+    )
+    doc = {"n": 120, "k": 2, "checks": {"X": [[0, 1]], "Z": [[0, 1]]}, "distance": {"d": 12}}
+    assert qldpc._structural_refuters(doc, 0, fail_closed=False) == []
+    assert "Sisyphus search unavailable" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="no sisyphus"):
+        qldpc._structural_refuters(doc, 0)
+
+
+def test_quick_reuse_can_skip_the_accelerator_and_says_so(monkeypatch):
+    monkeypatch.setattr(hd, "_fast", None)
+    a = _args(reuse_witnesses=True, fast_trials=0, quick=True)
+    qldpc._reuse_accelerator_requirement(a)  # explicit fast path opt-out
+    line = qldpc._depth_line(a)
+    assert "claim not deep-gated" in line and "--quick" in line
+    assert "claim not deep-gated" in qldpc._depth_line(_args(no_structural=True, fast_trials=0))
+    dry = qldpc._depth_line(_args(dry_run=True, fast_trials=0))
+    assert "--dry-run" in dry and "claim not deep-gated" in dry
+    assert "claim not deep-gated" not in qldpc._depth_line(_args(dry_run=True, deep_gate=True, fast_trials=0))
+
+
+def test_reuse_witnesses_still_runs_the_gate_structural_stages(monkeypatch):
+    """--reuse-witnesses keeps the draft's witnesses, not skips the gate's own stages."""
+    line = _line()
+    draft = {
+        "schema_version": "0.1",
+        "name": "[[7,1,3]]",
+        "code_type": "CSS",
+        "family": "other",
+        "n": 7,
+        "k": 1,
+        "checks": {"X": qldpc._supports(STEANE), "Z": qldpc._supports(STEANE)},
+        "distance": {
+            "d": 7,
+            "X": {"value": 7, "confidence": "upper_bound", "witness": list(range(7))},
+            "Z": {"value": 7, "confidence": "upper_bound", "witness": list(range(7))},
+        },
+        "provenance": {
+            "authors": ["@me"],
+            "construction": "steane construction",
+            "origin": "submission",
+            "date": "2026-01-02",
+        },
+    }
+    monkeypatch.setattr(qldpc, "_structural_refuters", lambda doc, seed, **kw: [("orbit-fold", 3, line, 8)])
+    monkeypatch.setattr(hd, "_fast", None)
+    a = qldpc.build_parser().parse_args(["submit", "x.json", "--authors", "@me", "--reuse-witnesses", "--no-circuit"])
+    a.fast_trials = 0
+    a._coords = None
+    a._draft = draft
+    doc = qldpc.build_submission(STEANE, STEANE, a)
+    assert doc["distance"]["d"] == 3
+    assert doc["distance"]["X"]["witness"] == line
+    assert doc["distance"]["X"]["witness_provenance"]["tool"] == "orbit-fold"
+    assert "claim not deep-gated" not in qldpc._depth_line(a)

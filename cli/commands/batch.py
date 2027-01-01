@@ -384,6 +384,8 @@ def _batch_submit_argv(args, path, slug=None):
         "force",
         "no_trivial_cert",
         "no_deep",
+        "no_structural",
+        "quick",
     ):
         if getattr(args, flag, False):
             argv.append("--" + flag.replace("_", "-"))
@@ -539,6 +541,8 @@ def _batch_gate_parallel(args, rows, jobs, board, say):
         argv = _batch_submit_argv(args, row["path"])
         if "--dry-run" not in argv:
             argv.append("--dry-run")
+        if "--deep-gate" not in argv:
+            argv.append("--deep-gate")
         argvs[row["path"]] = argv
     say(f"\n  gating {common._plural(len(rows), 'candidate')} as dry runs in {jobs} worker processes")
     out = {}
@@ -579,7 +583,8 @@ def _batch_write_argv(args, path, doc, slug=None):
         json.dump(doc, f)
     argv = _batch_submit_argv(args, path, slug=slug)
     argv[1] = draft
-    if "--no-deep" not in argv and int(getattr(cand, "fast_trials", 0) or 0) >= _batch_write_floor(cand):
+    quick = bool(getattr(cand, "quick", False))
+    if "--no-deep" not in argv and not quick and int(getattr(cand, "fast_trials", 0) or 0) >= _batch_write_floor(cand):
         argv.append("--no-deep")
     return argv, draft
 

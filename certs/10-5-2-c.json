@@ -1,0 +1,24 @@
+{
+ "name": "[[10,5,2]]",
+ "d": 2,
+ "d_lower": 2,
+ "d_exact": true,
+ "solver": "CryptoMiniSat via pycryptosat 5.14.7",
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 5,
+ "tlim_per_solve": 180,
+ "sides": {
+  "P": {
+   "value": 2,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.00359,
+   "proved_min": 2
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "1d7afe880f6bffbfa54cfe5f5e100ea7163e6346bd6d730c3d947a449c850d26",
+  "note": "The Pauli mechanism encoding excludes every nontrivial logical of weight below 2. Columns are grouped by qubit in X, Z, Y order. Solver verdict without a proof log. Independent SciPy/HiGHS MILP cross-check confirmed infeasibility."
+ }
+}

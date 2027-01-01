@@ -1,0 +1,32 @@
+{
+ "name": "[[144,24,14]] reversed symplectic lift over Z/24Z",
+ "d": 14,
+ "solver": "C99 branch and bound on physical Pauli weight with complete stabilizer reduction",
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 24,
+ "sides": {
+  "P": {
+   "value": 14,
+   "secs": 125.294,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "All nontrivial logicals of weight at most 13 were excluded."
+  }
+ },
+ "d_exact": true,
+ "verification": {
+  "level": "solver",
+  "note": "All 432 first letters were considered in a single search with no assumed binary lower bound. The direct search completed 113552375 nodes. Every remaining branch either exceeded the budget or was ruled out by a valid pruning condition. The supplied logical has physical weight 14. An independent run with tropidist 6dfdc653ae4e excluded weights up to 12.",
+  "checks_sha256": "86bb75ebfc77340380719ee57a368bea68006c82e7e20695319205b78147bd7e"
+ },
+ "d_lower": 14,
+ "formal_reference": {
+  "repo": "github.com/copull-ai/proofs",
+  "commit": "91ea409ddaf486306d98c7c034bfe899e6a852df",
+  "theorem": "QldpcCongruentProof.Code144Certified",
+  "checker": "Lean 4.36.0, leanchecker and nanoda_bin, no imports, no axioms",
+  "axioms": [],
+  "build": "cd certificates/qldpc-paired-presentations/proof && lean -j1 -o PairedPresentations.olean PairedPresentations.lean && LEAN_PATH=. leanchecker PairedPresentations",
+  "note": "Certifies pair-partition presentation tables, row weight eight, commutation, sector-exchange involutions and logical upper witnesses. Exhaustive distance lower bounds are supplied separately by the solver run."
+ }
+}

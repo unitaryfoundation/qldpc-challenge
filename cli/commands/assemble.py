@@ -171,8 +171,12 @@ def _reuse_accelerator_requirement(args):
     The reused witness was found elsewhere; the depth behind the claim is
     the accelerator pass this run makes. Skipping it (no accelerator built,
     or `--fast-trials 0`) would file a bound with nothing behind it, which is
-    what research/kit/promote.py refuses to do.
+    what research/kit/promote.py refuses to do. ``--quick`` is the explicit
+    fast path: it says the claim is not deep-gated, so the floor does not
+    apply to it.
     """
+    if getattr(args, "quick", False):
+        return
     if getattr(args, "reuse_witnesses", False):
         if hd._fast is None:
             raise SystemExit(
@@ -272,7 +276,7 @@ def _structural_witness_provenance(args, tool, samples):
     }
 
 
-def _structural_refuters(doc, seed):
+def _structural_refuters(doc, seed, *, fail_closed=True):
     """Run the gate's stages before the RIS battery (0, 1, 1b and 1c) at CI's budget for a new claim.
 
     Returns ``[(tool, d, witness, trials)]``, in the gate's order. The last
@@ -280,7 +284,10 @@ def _structural_refuters(doc, seed):
     searcher, bounded in time, and ``_sisyphus_words`` describes its rows.
     It is also the one stage whose failure stops the submission: CI fails
     closed on it, and a claim filed without it is often refuted there. The
-    others are reported and skipped.
+    others are reported and skipped. With ``fail_closed=False`` an iteration
+    caller can report an unavailable Sisyphus and continue; filing paths use
+    the default. A plain ``--dry-run`` skips these stages altogether unless
+    ``--deep-gate`` asks for the gated preview.
 
     The mechanisms are the ones CI runs before any RIS seed (issue #7688).
     The stabilizer-word check (stage 0) rebuilds the checks a deleted-qubit
@@ -326,6 +333,13 @@ def _structural_refuters(doc, seed):
     try:
         out.extend(_sisyphus_words(doc, seed, claim))
     except Exception as e:  # noqa: BLE001 - whatever stopped it, the claim was not searched as CI will search it
+        if not fail_closed:
+            print(
+                f"  Sisyphus search unavailable, so the claim d = {claim} was not deep-gated as CI checks it: "
+                f"{type(e).__name__}: {e}",
+                flush=True,
+            )
+            return out
         raise SystemExit(
             f"the Sisyphus search could not run, so the claim d = {claim} is not checked the way CI checks it, "
             "and nothing was written. If sisyphus-qec is not installed, run `uv sync --extra research` "
@@ -340,8 +354,9 @@ def _sisyphus_words(doc, seed, claim):
 
     Returns ``[("sisyphus", d, witness, steps)]``, one row per run of the
     stage: every run that found a logical below the claim it was given, and
-    then the run that found nothing (its witness is None). The list is empty
-    when the stage does not apply (a stabilizer code, a code under
+    then the run that found nothing (its witness is None). A CSS code is
+    searched per side; a stabilizer code is searched once over its 2n Pauli
+    columns. The list is empty when the stage does not apply (a code under
     ``gate_changed.SISYPHUS_CODE_MIN_N`` qubits, a claim of 1).
 
     The gate's stage stops at the first word below the claim, which is all a
@@ -379,6 +394,36 @@ def _sisyphus_words(doc, seed, claim):
     return out
 
 
+def _structural_enabled(args):
+    """Whether this run executes the gate's pre-RIS stages.
+
+    They are on for every real filing path (writing ``codes/`` or opening a
+    PR), including ``--reuse-witnesses`` and stabilizer codes. ``--no-deep``
+    carries the draft's ladder as-is, ``--no-structural`` and ``--quick`` are
+    the explicit fast path, and ``--dry-run`` is the iteration opt-out unless
+    ``--deep-gate`` asks for the gated preview (``submit-batch --jobs`` does).
+    """
+    if getattr(args, "no_deep", False) or getattr(args, "no_structural", False) or getattr(args, "quick", False):
+        return False
+    if getattr(args, "dry_run", False) and not getattr(args, "deep_gate", False):
+        return False
+    return True
+
+
+def _structural_fail_closed(args):
+    """Whether an unavailable Sisyphus stops this run.
+
+    Filing fails closed, and so does a gated dry-run preview (``--deep-gate``,
+    which submit-batch --jobs uses before it writes). A plain dry-run is an
+    iteration fast path and does not run the stages at all.
+    """
+    return bool(
+        getattr(args, "open_pr", False)
+        or not getattr(args, "dry_run", False)
+        or getattr(args, "deep_gate", False)
+    )
+
+
 def _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z):
     """Let the gate's stages before the RIS battery lower the claim, as the accelerator pass does.
 
@@ -392,7 +437,11 @@ def _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z):
         "checks": {"X": common._supports(HX), "Z": common._supports(HZ)},
         "distance": {"d": int(min(dX, dZ)), "X": {"value": int(dX)}, "Z": {"value": int(dZ)}},
     }
-    ran = _structural_refuters(doc, int(getattr(args, "seed", 0) or 0))
+    seed = int(getattr(args, "seed", 0) or 0)
+    if _structural_fail_closed(args):
+        ran = _structural_refuters(doc, seed)
+    else:
+        ran = _structural_refuters(doc, seed, fail_closed=False)
     counts = {}
     for tool, d_found, witness, trials in ran:
         # one figure per mechanism: the Sisyphus stage reports a row per run
@@ -419,6 +468,69 @@ def _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z):
     return dX, witX, dZ, witZ, wp_x, wp_z
 
 
+def _pauli_vector_from_witness(witness, n):
+    """Return the 2n Pauli vector of a stabilizer witness dict, or None for another shape."""
+    if not isinstance(witness, dict) or ("X" not in witness and "Z" not in witness):
+        return None
+    try:
+        xs = [int(q) for q in (witness.get("X") or [])]
+        zs = [int(q) for q in (witness.get("Z") or [])]
+    except (TypeError, ValueError):
+        return None
+    if not xs and not zs:
+        return None
+    if any(q < 0 or q >= n for q in xs + zs):
+        return None
+    v = np.zeros(2 * n, dtype=np.int8)
+    if xs:
+        v[xs] = 1
+    if zs:
+        v[[n + q for q in zs]] = 1
+    return v
+
+
+def _structural_tighten_pauli(args, A, B, k, dP, witP, wp_p):
+    """Let the gate's pre-RIS stages lower a stabilizer code's Pauli-weight bound.
+
+    The stages are the gate's own: on a stabilizer code the orbit fold also
+    searches the pure-Pauli sectors and the Sisyphus stage runs ``--code-side
+    P`` over the 2n columns, both returning the ``{"X", "Z"}`` witness the
+    verifier reads. A proposal counts only after ``valid_pauli_logical``
+    confirms it on the rebuilt matrices, and it must be lighter than the
+    current claim. Returns the updated ``(dP, witP, wp_p)``.
+    """
+    n = int(A.shape[1])
+    gens = [{"X": common._supports(A[i : i + 1])[0], "Z": common._supports(B[i : i + 1])[0]} for i in range(A.shape[0])]
+    doc = {
+        "n": n,
+        "k": int(k),
+        "code_type": "stabilizer",
+        "checks": {"S": gens},
+        "distance": {"d": int(dP), "P": {"value": int(dP)}},
+    }
+    seed = int(getattr(args, "seed", 0) or 0)
+    if _structural_fail_closed(args):
+        ran = _structural_refuters(doc, seed)
+    else:
+        ran = _structural_refuters(doc, seed, fail_closed=False)
+    counts = {}
+    for tool, d_found, witness, trials in ran:
+        counts[tool] = counts.get(tool, 0) + int(trials)
+        v = _pauli_vector_from_witness(witness, n)
+        if v is None:
+            continue
+        w = int(hd.pauli_weight_rows(v[None, :], n)[0])
+        if w < dP and hd.valid_pauli_logical(v, A, B):
+            dP, witP = w, v
+            wp_p = _structural_witness_provenance(args, tool, trials)
+            print(f"    {tool} tightened d_P to {w}", flush=True)
+    notes = [f"{tool} x {total:,}" + (" steps" if tool == "sisyphus" else "") for tool, total in counts.items()]
+    head = "gate stages before the RIS battery: "
+    args._structural_note = head + (", ".join(notes) if notes else "none applies")
+    print(f"  {args._structural_note}", flush=True)
+    return dP, witP, wp_p
+
+
 def _depth_line(args):
     """One line on the search depth behind the claim, for the PR body."""
     ladder = getattr(args, "_ladder", None) if getattr(args, "no_deep", False) else None
@@ -438,6 +550,12 @@ def _depth_line(args):
         parts.append("no accelerator pass (--fast-trials 0)")
     if getattr(args, "_structural_note", ""):
         parts.append(args._structural_note)
+    elif getattr(args, "quick", False):
+        parts.append("explicit fast path (--quick): claim not deep-gated")
+    elif getattr(args, "no_structural", False):
+        parts.append("gate pre-RIS stages skipped (--no-structural; claim not deep-gated)")
+    elif getattr(args, "dry_run", False) and not getattr(args, "deep_gate", False):
+        parts.append("gate pre-RIS stages skipped (--dry-run; claim not deep-gated)")
     return "; ".join(parts)
 
 
@@ -789,6 +907,13 @@ def build_stabilizer_submission(A, B, args):
             wp_reused = _search_witness_provenance(args, "verify/heuristic_distance.ris_min_pauli_logical", args.trials)
         if dP is None:
             raise SystemExit("RIS found no logical operator; cannot certify a distance")
+    # The gate's pre-RIS stages run before the accelerator, on reused
+    # witnesses too: Sisyphus and the orbit fold are cheap next to a
+    # million-trial accelerator pass and are what CI checks a stabilizer
+    # claim with. --no-deep carries the draft's ladder as-is, and
+    # --no-structural/--quick are the explicit fast path.
+    if _structural_enabled(args):
+        dP, witP, wp_reused = _structural_tighten_pauli(args, A, B, k, dP, witP, wp_reused)
     # accelerator on the symplectic doubling; runs on reused witnesses too.
     # A reused witness that the accelerator lightens is a different witness,
     # so the draft's witness_provenance no longer describes it.
@@ -909,6 +1034,12 @@ def build_submission(HX, HZ, args):
             wp_z = _search_witness_provenance(args, "verify/heuristic_distance.ris_min_logical", args.trials)
         if dX is None or dZ is None:
             raise SystemExit("RIS found no logical operator on one side; cannot certify a distance")
+    # The gate's pre-RIS stages run before the accelerator, on reused
+    # witnesses too (--reuse-witnesses means keep the draft's witnesses, not
+    # skip CI's own stages). --no-deep carries the draft's ladder as-is, and
+    # --no-structural/--quick are the explicit fast path.
+    if _structural_enabled(args):
+        dX, witX, dZ, witZ, wp_x, wp_z = _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z)
     # Let the C++ accelerator tighten the claim (runs on reused witnesses too).
     # A reused witness that the accelerator lightens is a different witness,
     # so the draft's witness_provenance no longer describes it.
@@ -917,12 +1048,6 @@ def build_submission(HX, HZ, args):
     elif hd._fast is not None and args.fast_trials > 0:
         print(f"  accelerator pass ({args.fast_trials} trials)...", flush=True)
         dX, witX, dZ, witZ, wp_x, wp_z = _accelerator_tighten(args, HX, HZ, dX, witX, dZ, witZ, wp_x, wp_z)
-    # The structural refuters belong to the search: a run that reuses a draft's
-    # witnesses (--reuse-witnesses, and submit-batch's write phase after its
-    # gating pass) keeps them as they are, since the run that produced the
-    # draft already searched.
-    if not getattr(args, "no_structural", False) and not reuse:
-        dX, witX, dZ, witZ, wp_x, wp_z = _structural_tighten(args, HX, HZ, k, dX, witX, dZ, witZ, wp_x, wp_z)
     d = min(dX, dZ)
     print(f"  distance (witnessed upper bound) d<={d}  (d_X<={dX}, d_Z<={dZ})", flush=True)
 
