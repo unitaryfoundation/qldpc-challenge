@@ -1,0 +1,26 @@
+{
+ "d": 150,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[692,173,150]] weight-32 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 173",
+ "sides": {
+  "P": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 150
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "7f1f1f8d68ed4ed29f1cdf913a0a259a39101302fddd1259fde0ef67614d2688",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
+ }
+}
