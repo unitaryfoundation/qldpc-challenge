@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[201,3,45]]",
+ "name": "[[201,3,42]]",
  "code_type": "stabilizer",
  "n": 201,
  "k": 3,
@@ -801,23 +801,23 @@
   ]
  },
  "distance": {
-  "d": 45,
+  "d": 42,
   "P": {
-   "value": 45,
+   "value": 42,
    "confidence": "upper_bound",
    "witness": {
-    "X": [1, 17, 43, 50, 57, 75, 93, 108, 111, 113, 116, 121, 127, 128, 133, 136, 151, 153, 155, 156, 197],
-    "Z": [16, 33, 35, 47, 51, 55, 61, 63, 71, 77, 80, 93, 108, 110, 130, 131, 134, 137, 146, 148, 152, 164, 167, 172, 194, 200]
+    "X": [1, 6, 27, 54, 80, 81, 84, 96, 106, 123, 134, 145, 151, 158, 171, 178, 183, 185, 186, 192, 199],
+    "Z": [25, 26, 27, 42, 54, 63, 65, 69, 81, 84, 86, 95, 99, 138, 139, 145, 147, 150, 152, 157, 158, 162, 170, 178, 180, 181, 183, 184, 190]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@FarLab",
+     "@MathysRennela"
     ],
-    "date": "2026-12-30",
-    "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast 20k survival",
-    "seeds": [0]
+    "date": "2027-01-01",
+    "found_at_samples": 690645,
+    "tool": "sisyphus-qec 0.2.1 (verify/sisyphus_propose.py)",
+    "seeds": [304]
    }
   }
  },
@@ -829,7 +829,8 @@
   "origin": "submission",
   "date": "2026-12-30",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2027-01-01: P side 45 -> 42. @FarLab lowered it to 44 (verify/ris_gpu.py, 659,511,083 samples, seed 1269640024); the weight-42 logical is from a Sisyphus search (verify/sisyphus_propose.py, sisyphus-qec 0.2.1, 2 workers), 690,645 steps, seed 304, run by @MathysRennela."
  },
  "family": "other"
 }
