@@ -113,7 +113,7 @@ Two routes account for almost all of it:
   d >= 20, 29 at d >= 24, 14 at d >= 30, 56/163 (34%) on the global frontier.
   54/163 notes (33%) carry distance-revision or lowering language, and their
   provenance often records only "Generalized bicycle", not the parent or rule.
-  They include the highest-d entries, such as `codes/544-8-64.json` and `codes/461-10-61.json`,
+  They include the highest-d entries, such as `codes/544-8-64.json` and `codes/461-10-57.json`,
   but also many currently dominated entries.
 
 Composition: at d >= 10, 176/261 (67%) are reachability + one-term; at d >= 20,
