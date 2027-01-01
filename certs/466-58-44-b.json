@@ -1,11 +1,11 @@
 {
-  "d": 50,
+  "d": 44,
   "d_exact": false,
   "d_lower": 18,
   "ladder": {
     "budget_per_side": 120.0
   },
-  "name": "[[466,58,50]]",
+  "name": "[[466,58,44]]",
   "sides": {
     "X": {
       "exact": false,
@@ -13,7 +13,7 @@
       "proved_min": 18,
       "secs": 26.4,
       "status": "TIMEOUT",
-      "value": 50
+      "value": 44
     },
     "Z": {
       "exact": false,
