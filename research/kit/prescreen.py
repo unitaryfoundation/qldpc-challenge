@@ -625,7 +625,7 @@ def verdict(doc, *, board=True, index=None, rows=None, codes_dir=None, staged=Fa
         out["novelty"] = novelty_of(doc, report=report, rows=rows)
         out["collisions"] = dict(collisions_of(doc, report=report, rows=rows, codes_dir=codes_dir), **out["board"])
         root = os.path.dirname(os.path.abspath(codes_dir or validate_candidate._CODES))
-        scored = {**cand, **frontier.geometric_fields(doc, root)}
+        scored = {**cand, "geometry": frontier.geometry_of(doc)}
         smaller = frontier.side_by_side(scored, _board_rows() if rows is None else rows, root)
         out["side_by_side"] = [frontier.describe(p) for p in smaller]
     out["frontier_submittable"] = bool(

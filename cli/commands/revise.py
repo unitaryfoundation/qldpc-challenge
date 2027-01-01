@@ -302,7 +302,7 @@ def refused_as_new(root, old_path, new, slug):
 
     from . import submit
 
-    row = frontier.candidate_row(new, slug, root)
+    row = frontier.row_of(new, slug)
     board = submit.live_board(root)
     if board is not None:
         return board.refusals(row, new), True

@@ -1191,7 +1191,7 @@ def promote(
     dominated_by = list(novelty.get("dominated_by") or [])
     # the gate's verdict carries no ``computed`` block, so the row is measured from the document
     _cand_row = prescreen.candidate_row(doc, prescreen.qldpc_verify.comparison_report(doc))
-    _cand_row.update(frontier.geometric_fields(doc, root))
+    _cand_row["geometry"] = frontier.geometry_of(doc)
     _ties = frontier.ties(_cand_row, prescreen._board_rows()) if _cand_row.get("w") is not None else []
     report["frontier"] = {
         "board_advancing": advancing,

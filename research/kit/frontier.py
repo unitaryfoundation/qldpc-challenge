@@ -22,7 +22,7 @@ n, k, d and w. There is no opt-in: filing such a code as a non-frontier record
 is a maintainer's decision, made outside these packaging paths. The one
 exception is a code that advances the circuit tier's own frontier
 (:func:`circuit_exemption`); a code that only smaller entries side by side match
-also passes as the geometric-efficiency record of its cell (:func:`side_by_side`).
+also passes when no such placement reaches its geometric efficiency (:func:`side_by_side`).
 :func:`within_batch` is the same rule over the candidates
 of one batch, for a driver that is about to open several PRs at once.
 
@@ -191,9 +191,9 @@ def side_by_side(candidate, board, root=None, d_circ=None):
     come from the files under ``root``. With ``d_circ``, only entries whose
     circuits reach it count.
 
-    A candidate that sets the geometric-efficiency record of its cell is matched
-    by nothing (TRACKS.md, same section). That needs ``g`` and ``proved`` in its
-    row (:func:`geometric_fields`); a row without them is never exempt.
+    A candidate in a local-2d class is matched only when a placement reaches its
+    geometric efficiency too (TRACKS.md, same section). That needs ``geometry``
+    in its row (:func:`geometry_of`); a row without it gets no exception.
     """
     known = {b.get("slug"): b for b in board}
     if not known or any(candidate.get(key) is None for key in ("n", "k", "d", "w", "weight_class", "locality_class")):
@@ -201,24 +201,17 @@ def side_by_side(candidate, board, root=None, d_circ=None):
     root = root or _ROOT
     entries = _SMALL.setdefault(root, check_frontier.SmallEntries(root))
     pieces = tuple(entries.placement(candidate, d_circ=d_circ, known=known) or ())
-    if pieces and d_circ is None and candidate.get("g") is not None:
-        record, _why = entries.geometric_record({"slug": "candidate", **candidate}, known=known)
-        if record:
+    if pieces and d_circ is None and candidate.get("geometry"):
+        if entries.layout_exception({"slug": "candidate", **candidate}, known=known)[0]:
             return ()
     return pieces
 
 
-def geometric_fields(doc, root=None):
-    """Return ``g`` and ``proved`` of a document, as CI reads them for a new entry.
-
-    ``g`` is the geometric efficiency of its planar layout, or None, and
-    ``proved`` the distance that ``certs/<n>-<k>-<d>.json`` under ``root`` proves.
-    """
+def geometry_of(doc):
+    """Return the (radius, layers) of a document's layout when it is in a local-2d class, or None."""
     if not doc.get("locality") or not (doc.get("distance") or {}).get("d"):
-        return {"g": None, "proved": 1}
-    slug = f"{doc['n']}-{doc['k']}-{doc['distance']['d']}"
-    row = check_frontier.candidate_row(doc, slug, root or _ROOT)
-    return {"g": row["g"], "proved": row["proved"]}
+        return None
+    return check_frontier.row_of(doc, "candidate")["geometry"]
 
 
 def blockers(dominated_by, board_advancing, ties=(), pieces=()):

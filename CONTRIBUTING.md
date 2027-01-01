@@ -957,10 +957,9 @@ circuits to that entry. A dry run reports what the real run would refuse.
 CI also refuses a new code that smaller entries of its cell match when placed side by
 side, counted at their certified distances (`TRACKS.md`, "Codes side by side"). `./qldpc
 submit`, `submit-batch` and `promote.py` refuse it as they refuse a dominated code, and
-`research/does_it_advance.py` reports it from the parameters alone. A code that sets the
-geometric-efficiency record of its cell passes this rule, if its layout is planar, d >= 3 and
-`certs/<n>-<k>-<d>.json` proves its distance; put the certificate in place before you run
-`./qldpc submit`, and commit it in the same pull request. The pre-push hook and
+`research/does_it_advance.py` reports it from the parameters alone. A code with
+a local-2d layout and d >= 3 passes this rule when no such placement reaches its geometric
+efficiency. The pre-push hook and
 `./qldpc preflight` run CI's own check on the board as it is on `main` at that moment, so a
 clone that is behind still gets CI's answer. `./qldpc submit --open-pr` and `submit-batch
 --open-pr` ask the same board themselves, hook or no hook: before the search when the input

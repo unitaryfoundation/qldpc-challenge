@@ -53,20 +53,18 @@ side, codes also have the least of their circuit distances, so the exception nee
 circuit distance that no such placement reaches.
 `verify/check_frontier.py` holds it.
 
-One more code passes this rule: the geometric-efficiency record of its cell. `n`,
-`k`, `d` and `w` do not show the interaction radius or the layers, which `g`
-prices ("Two efficiency scores" below), and codes side by side on their published
-layouts never have a higher `g` than the best of them (issue #17862). The code
-needs:
+For a code with a layout in a local-2d class, its geometric efficiency `g` ("Two
+efficiency scores" below) is a fifth number to match (issue #17862). `n`, `k`, `d`
+and `w` do not show the interaction radius or the layers, and side by side, layouts
+have the greatest radius and the most layers among them. Such a code is refused only
+when some placement is as good on all five. This needs `d >= 3` and a `g` above that
+of every matching placement by more than rounding (one part in a million). The code
+counts at its claimed distance, like every entry, and is corrected if that falls;
+the smaller entries count at their proved distances, as above.
 
-- a planar layout and `d >= 3`;
-- a `g` above that of every entry of its cell with a planar layout, tighter
-  classes included, by more than rounding (one part in a million);
-- a certificate, `certs/<slug>.json`, that proves its claimed `d`, since `g`
-  grows with `d^2`.
-
-It is an exception to this rule only. A code that one entry ties or dominates is
-refused whatever its `g`, and a layout that sets no record changes nothing.
+It need not be the best `g` of its cell. In the unrestricted class, where entries need
+no layout, `g` does not count. A code that one entry ties or dominates is refused
+whatever its `g`.
 
 Code type, from `code_type`, is a third cell dimension: CSS codes and general
 stabilizer codes are ranked on separate leaderboards. A stabilizer code is

@@ -284,7 +284,7 @@ def classify(entries, *, peer_audit_dir=None, board=()):
             e["status"] = "tie"
             e["reasons"] = frontier.blockers([], True, ties)
             continue
-        cand = {**frontier_row(e["doc"], verdict, e["path"]), **frontier.geometric_fields(e["doc"])}
+        cand = {**frontier_row(e["doc"], verdict, e["path"]), "geometry": frontier.geometry_of(e["doc"])}
         pieces = frontier.side_by_side(cand, board)
         if pieces:
             e["status"] = "dominated"
