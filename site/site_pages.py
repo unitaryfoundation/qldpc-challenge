@@ -4,6 +4,8 @@ import html
 import urllib.parse
 
 from site_render import (
+    AUTHORS,
+    CITATION_TEXT,
     INDEX_MANIFEST,
     MAIN_OPEN,
     REPO,
@@ -364,7 +366,7 @@ def dataset_jsonld(entries):
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "isAccessibleForFree": True,
         "keywords": ["quantum error correction", "qLDPC codes", "leaderboard"],
-        "creator": {"@type": "Organization", "name": "Unitary Foundation", "url": "https://unitary.foundation"},
+        "creator": [{"@type": "Person", "name": name} for name in AUTHORS],
         "publisher": {"@type": "Organization", "name": "Unitary Foundation", "url": "https://unitary.foundation"},
         "distribution": [
             {
@@ -458,7 +460,7 @@ either certified exact or a verified upper bound; each code page says which.
 
 ## Citing
 
-Cite as "QEC Challenge, Unitary Foundation. {REPO_ROOT}" (see
+Cite as "{CITATION_TEXT}" (see
 [CITATION.cff]({REPO}/CITATION.cff) and the "Citing" section of
 [README.md]({REPO}/README.md)). The board changes with every merged PR, so pin
 the commit of main or the access date; cite one code by its codes/<id>.json

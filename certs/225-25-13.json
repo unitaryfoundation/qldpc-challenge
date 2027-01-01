@@ -1,0 +1,34 @@
+{
+ "d": 13,
+ "d_exact": true,
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 25,
+ "name": "[[225,25,13]]",
+ "sides": {
+  "P": {
+   "exact": true,
+   "note": "no logical < 13 exists",
+   "secs": 1522.0,
+   "status": "UNSAT",
+   "value": 13,
+   "proved_min": 13
+  }
+ },
+ "solver": "tropidist 6dfdc653ae4e (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 9360.0,
+ "verification": {
+  "level": "solver",
+  "note": "The exhaustive tropidist search excluded lighter logicals on the Pauli mechanisms. This solver verdict has no independent proof log at the full distance.",
+  "checks_sha256": "8162e3b3a435e7d6c03dd1018373fd1213f0f1cba4a831ea2476d56f871d74b3"
+ },
+ "d_lower": 13,
+ "formal_reference": {
+  "repo": "github.com/copull-ai/proofs",
+  "commit": "3d77d6ae9ec990ba7bae237e851003c703267c3d",
+  "theorem": "QldpcCongruentProof.Q225K25D13.record",
+  "checker": "Lean 4.36.0, leanchecker and nanoda_bin, no imports, no axioms",
+  "axioms": [],
+  "build": "cd certificates/qldpc-bilayer/proof && lean -j1 -o BilayerCodeBounds.olean BilayerCodeBounds.lean && LEAN_PATH=. leanchecker BilayerCodeBounds",
+  "note": "Certifies folded two-layer Euclidean locality, symplectic commutation, quaternary dual bounds and rate arithmetic from the embedded orbit tables. The exhaustive Pauli distance lower bound is supplied separately by the solver run."
+ }
+}

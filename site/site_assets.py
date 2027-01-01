@@ -976,6 +976,19 @@ flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}}
 font-weight:600}}
 .footlinks a:hover{{color:var(--ac);text-decoration:none}}
 .footlinks svg{{width:16px;height:16px}}
+.footcite{{max-width:1080px;margin:0 auto;padding:30px 24px 0}}
+.citebox{{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;
+justify-content:space-between;padding:18px 20px;border:1px solid var(--ln);
+border-radius:12px;background:var(--bg)}}
+.citetext{{flex:1 1 420px;min-width:0}}
+.footcite h2{{margin:0 0 6px;font-size:16px;color:var(--ink)}}
+.footcite p{{margin:0;color:var(--mut)}}
+.footcite .citeref{{margin-bottom:6px;color:var(--ink);line-height:1.5}}
+.citeacts{{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}}
+.citeacts a{{font-weight:600}}
+.citebtn{{display:inline-block;padding:9px 16px;border-radius:8px;
+background:var(--ac);color:#fff}}
+.citebtn:hover{{text-decoration:none;opacity:.9}}
 .challenges{{max-width:1080px;margin:0 auto;padding:0 24px 24px}}
 .challenges ul{{list-style:none;margin:0;padding:0;display:grid;gap:12px 24px;
 grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}

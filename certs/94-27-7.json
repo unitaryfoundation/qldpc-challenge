@@ -1,0 +1,102 @@
+{
+ "d": 7,
+ "d_exact": true,
+ "d_lower": 7,
+ "encoding": "selector",
+ "ladder": {
+  "budget_per_side": null,
+  "start": 1
+ },
+ "logical_classes": 27,
+ "name": "[[94,27,7]] punctured CSS code with 6 replacement X checks",
+ "sides": {
+  "X": {
+   "exact": true,
+   "ladder": [
+    {
+     "W": 1,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 2,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 3,
+     "secs": 0.1,
+     "status": "UNSAT"
+    },
+    {
+     "W": 4,
+     "secs": 1.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 5,
+     "secs": 5.6,
+     "status": "UNSAT"
+    },
+    {
+     "W": 6,
+     "secs": 21.4,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "no logical < 7 exists",
+   "proved_min": 7,
+   "secs": 28.1,
+   "status": "UNSAT",
+   "value": 7
+  },
+  "Z": {
+   "exact": true,
+   "ladder": [
+    {
+     "W": 1,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 2,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 3,
+     "secs": 0.1,
+     "status": "UNSAT"
+    },
+    {
+     "W": 4,
+     "secs": 0.7,
+     "status": "UNSAT"
+    },
+    {
+     "W": 5,
+     "secs": 4.5,
+     "status": "UNSAT"
+    },
+    {
+     "W": 6,
+     "secs": 7.5,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "no logical < 7 exists",
+   "proved_min": 7,
+   "secs": 12.9,
+   "status": "UNSAT",
+   "value": 7
+  }
+ },
+ "solver": "CryptoMiniSat 5.14 SAT",
+ "symmetry": false,
+ "tlim_per_solve": 180,
+ "verification": {
+  "level": "solver",
+  "note": "no proof path was run; a solver verdict with no artifact a third party can check",
+  "checks_sha256": "ee3e0e1a2d560a63cc0cb18903774a1cd43c8ea3dd220c73020b4853f21f4c17"
+ }
+}

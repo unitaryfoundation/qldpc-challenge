@@ -1,0 +1,24 @@
+{
+ "name": "[[52,2,8]]",
+ "d": 8,
+ "d_lower": 8,
+ "d_exact": true,
+ "solver": "CryptoMiniSat via pycryptosat 5.14.7",
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 2,
+ "tlim_per_solve": 180,
+ "sides": {
+  "P": {
+   "value": 8,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 10.94599,
+   "proved_min": 8
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "a24d44c45e7626dcb01b7aeb55946ed03d31ce7c8a2e59c83adf4c34b992cee8",
+  "note": "The Pauli mechanism encoding excludes every nontrivial logical of weight below 8. Columns are grouped by qubit in X, Z, Y order. Solver verdict without a proof log."
+ }
+}

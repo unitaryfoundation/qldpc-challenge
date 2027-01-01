@@ -491,18 +491,16 @@
    }
   },
   "Z": {
-   "value": 65,
+   "value": 36,
    "confidence": "upper_bound",
-   "witness": [0, 25, 32, 37, 38, 39, 44, 80, 84, 87, 109, 141, 149, 156, 163, 168, 186, 187, 197, 205, 210, 220, 234, 239, 246, 248, 254, 272, 279, 292, 298, 313, 321, 326, 330, 359, 370, 374, 380, 393, 400, 405, 411, 417, 419, 420, 424, 425, 430, 437, 446, 450, 471, 472, 479, 500, 501, 510, 518, 524, 539, 541, 545, 570, 571],
+   "witness": [0, 41, 57, 58, 64, 91, 100, 134, 136, 165, 192, 194, 221, 225, 230, 290, 297, 304, 310, 326, 328, 330, 370, 386, 393, 399, 412, 415, 456, 480, 485, 502, 507, 511, 542, 545],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@ubunbun18"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 5,
-    "survived_samples": 20000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2027-01-01",
+    "found_at_samples": 1000,
+    "tool": "custom symplectic/CSS randomized information-set and pair-combination search"
    }
   }
  },
