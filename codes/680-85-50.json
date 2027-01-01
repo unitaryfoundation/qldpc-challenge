@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[680,85,55]] weight-8 non-CSS D_5 five-sheet cover mirror-fold pair-partition CPM stabilizer code, P = 17",
+ "name": "[[680,85,50]] weight-8 non-CSS D_5 five-sheet cover mirror-fold pair-partition CPM stabilizer code, P = 17",
  "code_type": "stabilizer",
  "n": 680,
  "k": 85,
@@ -2389,21 +2389,21 @@
   ]
  },
  "distance": {
-  "d": 55,
+  "d": 50,
   "P": {
-   "value": 55,
+   "value": 50,
    "confidence": "upper_bound",
    "witness": {
-    "X": [25, 78, 80, 85, 87, 88, 90, 100, 136, 141, 177, 194, 217, 268, 326, 337, 351, 356, 364, 426, 438, 472, 475, 517, 549, 613, 621, 625, 664, 666, 668],
-    "Z": [16, 46, 78, 90, 95, 141, 171, 177, 289, 293, 352, 354, 356, 383, 388, 395, 416, 435, 472, 480, 481, 530, 535, 549, 585, 620, 622, 654, 662, 670, 673]
+    "X": [1, 112, 130, 145, 165, 235, 253, 271, 275, 297, 301, 335, 364, 394, 445, 452, 475, 549, 564, 567, 569, 597, 603, 649, 662, 668],
+    "Z": [19, 54, 60, 78, 145, 201, 206, 232, 235, 271, 275, 288, 331, 335, 350, 372, 381, 424, 485, 495, 507, 513, 530, 535, 563, 592, 597, 632, 644, 677]
    },
    "witness_provenance": {
     "found_by": [
-     "@sjbevins"
+     "@ishaybee"
     ],
     "date": "2026-12-31",
-    "found_at_samples": 1560773032,
-    "tool": "2n symplectic Pauli-weight ISD (symp_pauli_walk)"
+    "found_at_samples": 329612902,
+    "tool": "2n symplectic Pauli-weight ISD + local descent"
    }
   }
  },
