@@ -1124,7 +1124,7 @@ def _frontier_check(doc, report, args, res):
     Returns an exit code; 0 means proceed. A dry run reports what the real run
     would refuse and proceeds, as the peer audit's does.
     """
-    entry = common._entry_for(doc, report)
+    entry = {**common._entry_for(doc, report), "geometry": frontier.geometry_of(doc)}
     res["entry"] = entry  # the row the rule read: n, k, d, w, and the cell (submit-batch reads it back)
     board = common._load_board_entries()
     doms = frontier.dominators(entry, board)
