@@ -339,6 +339,22 @@ with `Error` or `Traceback` in it, else the last line that is more than
 punctuation), never the closing brace of a JSON record (issue #7503; the
 2026-11-27 run filed 63 stabilizer entries that way).
 
+## The Distcert backend
+
+`distcert_certify.py` runs Distcert (arXiv:2612.45820, github.com/dhqian/distcert)
+on a CSS entry and writes the same solver-level record. It is opt-in: no sweep
+routes to it. On 18 entries at 60 s per side it proved 15 distances, against 11
+for QEDist 0.1 and 8 for tropidist, and its lead is at d >= 20; below d of about
+16 QEDist is cheaper (fieldnote `2027-01-01-distcert-evaluation.md`).
+
+    uv run python research/certs/distcert_certify.py codes/<slug>.json \
+        --distcert /path/to/venv --tlim 600 [--certificates DIR] [--json]
+
+Distcert needs numba 0.67, so it lives in an environment of its own; run
+without one, the script prints the install commands. The first use compiles its
+kernels, which can take over half an hour. `research/audits/distcert_upper.py`
+uses its upper mode to look for logicals below an entry's claimed distance.
+
 ## Sweep backend
 
 `certify_sweep.py` now accepts `--backend qedist` (and `qedist+sat`), routing
