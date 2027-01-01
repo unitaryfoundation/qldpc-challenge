@@ -1,11 +1,11 @@
 {
- "d": 61,
+ "d": 57,
  "d_exact": false,
  "d_lower": 14,
  "ladder": {
   "budget_per_side": 120.0
  },
- "name": "[[461,10,61]] Generalized bicycle",
+ "name": "[[461,10,57]] Generalized bicycle",
  "sides": {
   "X": {
    "exact": false,
@@ -21,7 +21,7 @@
    "proved_min": 14,
    "secs": 38.2,
    "status": "TIMEOUT",
-   "value": 61
+   "value": 57
   }
  },
  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search",
