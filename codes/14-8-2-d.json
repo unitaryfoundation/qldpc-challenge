@@ -61,7 +61,35 @@
   "origin": "submission",
   "date": "2026-12-28",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Layout added 2026-12-31 by @MathysRennela: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [2.0, 2.0],
+   [1.0, 0.0],
+   [2.0, 0.0],
+   [2.0, 1.0],
+   [0.0, 2.0],
+   [1.0, 2.0],
+   [3.0, 3.0],
+   [2.0, 3.0],
+   [1.0, 1.0],
+   [3.0, 1.0],
+   [0.0, 3.0],
+   [0.0, 1.0],
+   [3.0, 2.0],
+   [1.0, 3.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-31",
+   "method": "fold_layout.anneal on a 4 x 4 integer grid, 1 per site, seed 4, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }
