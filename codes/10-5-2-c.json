@@ -1,0 +1,78 @@
+{
+ "schema_version": "0.4",
+ "name": "[[10,5,2]]",
+ "code_type": "stabilizer",
+ "n": 10,
+ "k": 5,
+ "checks": {
+  "S": [
+   {
+    "X": [0, 1],
+    "Z": [2, 3]
+   },
+   {
+    "X": [2, 3],
+    "Z": [4, 5]
+   },
+   {
+    "X": [4, 5],
+    "Z": [6, 7]
+   },
+   {
+    "X": [6, 7],
+    "Z": [8, 9]
+   },
+   {
+    "X": [8, 9],
+    "Z": [0, 1]
+   }
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "P": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [8, 9],
+    "Z": []
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@hmyuuu"
+    ],
+    "date": "2027-01-01",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [217]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@hmyuuu"
+  ],
+  "construction": "Odd cycle of 5 qubit pairs (XX on each pair and ZZ on the next)",
+  "origin": "submission",
+  "date": "2027-01-01",
+  "model": "GPT-6.3 Astra",
+  "harness": "Codex CLI"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.0, 0.0],
+   [0.0, 0.0],
+   [1.0, 0.0],
+   [1.0, 0.0],
+   [2.0, 0.0],
+   [2.0, 0.0],
+   [1.0, 1.0],
+   [1.0, 1.0],
+   [0.0, 1.0],
+   [0.0, 1.0]
+  ],
+  "layers": 2
+ }
+}

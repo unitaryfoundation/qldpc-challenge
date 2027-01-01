@@ -56,6 +56,18 @@ Two exceptions, to both rules:
   triage rights can set: a maintainer's decision to record the code. It is
   read live, so re-running the job after labeling is enough.
 
+A third exception, to the side-by-side rule alone:
+
+* a code whose layout the smaller entries do not match. For a code in a local-2d
+  class at d >= 3, the geometric efficiency g = 4 k d^2 / (n rho^2 r^4)
+  (TRACKS.md, "Two efficiency scores") is a fifth number to match: it is held
+  only when some placement is as good on n, k, d and w and reaches its g as
+  well. Side by side, layouts have the greatest radius r and the most layers
+  rho. As above, the code counts at the distance it claims, to be corrected like
+  any other claim, and the pieces at the distance proved. In the unrestricted class entries need no layout, so there
+  is no g to compare and no exception. A code that one entry ties or dominates
+  is held whatever its g.
+
 A tie with an entry of a lower-numbered open PR holds this one too, because
 each passes alone and both could merge, but only once the earlier PR's latest
 `verify` job has passed. Otherwise it is a warning: a PR that is refuted or
@@ -89,6 +101,8 @@ import qldpc_verify as Q  # noqa: E402
 from validate_candidate import _LOCAL_ORDER, _WEIGHT_ORDER  # noqa: E402
 
 LABEL = "non-frontier-record"
+GEO_MIN_D = 3  # the site's headline asks the same: a d = 2 tiling scores high and encodes nothing asymptotic
+GEO_MARGIN = 1e-6  # relative; a gain in g below this is the rounding the verifier's 1e-9 tolerance lets into r^4
 _SLUG = re.compile(r"^codes/(\d+)-(\d+)-(\d+)(?:-[^/]*)?\.json$")
 
 
@@ -107,14 +121,17 @@ def row_of(doc, slug, layout=True):
     n, k, d, code_type = axes(doc)
     supports = Q.generator_supports(doc)
     w = max((len(s) for s in supports), default=0)
-    locality = "unrestricted"
+    locality, geometry = "unrestricted", None
     loc = doc.get("locality") if layout else None
     if loc is not None:
         coords = loc["coordinates"]
         dims = {len(c) for c in coords}
         if len(coords) == n and len(dims) == 1:
             radius, mult, spacing = Q.layout_measures(coords, supports)
-            locality = Q.locality_class_for(next(iter(dims)), loc.get("layers", 1), radius, max(mult.values()), spacing)
+            layers, most = loc.get("layers", 1), max(mult.values())
+            locality = Q.locality_class_for(next(iter(dims)), layers, radius, most, spacing)
+            if locality != "unrestricted":
+                geometry = (radius, layers)
     sides = ((doc.get("circuit") or {}).get("d_circ") or {}).values()
     return {
         "slug": slug,
@@ -126,6 +143,7 @@ def row_of(doc, slug, layout=True):
         "weight_class": Q.weight_class_of(w),
         "locality_class": locality,
         "d_circ": min((s["value"] for s in sides), default=None),
+        "geometry": geometry,
     }
 
 
@@ -249,8 +267,11 @@ class SmallEntries:
                 self.rows[slug] = None
         return self.rows[slug]
 
-    def placement(self, cand, distance="proved", *, d_circ=None, known=None):
+    def placement(self, cand, distance="proved", *, d_circ=None, known=None, layouts=False):
         """Return `side_by_side` over the smaller entries of the board, or None.
+
+        With `layouts`, the answer is `side_by_side_laid_out`'s: a placement
+        that reaches the candidate's geometric efficiency as well.
 
         With `d_circ`, only entries whose circuits reach it count. `known`,
         {slug: row}, limits the entries to its own and overrides what the files
@@ -268,9 +289,10 @@ class SmallEntries:
             if m and int(m[1]) < cand["n"] and int(m[3]) >= cand["d"] and (known is None or name[:-5] in known):
                 listed.append({**cand, "slug": name[:-5], "n": int(m[1]), "k": int(m[2]), "d": int(m[3])})
         listed.sort(key=lambda r: (-r["k"] / r["n"], r["n"], r["slug"]))
-        rows, unread, batch = [], [{**r, "proved": r["d"], "w": 0} for r in listed], 16
+        rows, unread, batch = [], [{**r, "proved": r["d"], "w": 0, "geometry": (1.0, 1)} for r in listed], 16
         while True:
-            pieces = side_by_side(cand, rows + unread, distance)
+            entries = rows + unread
+            pieces = side_by_side_laid_out(cand, entries) if layouts else side_by_side(cand, entries, distance)
             wanted = {p["slug"] for p in pieces or ()} & {r["slug"] for r in unread}
             if not wanted:
                 return pieces
@@ -279,6 +301,83 @@ class SmallEntries:
             read = [{**r, **(known or {}).get(r["slug"], {})} for r in map(self._row, sorted(wanted)) if r is not None]
             rows += [r for r in read if d_circ is None or (r["d_circ"] or 0) >= d_circ]
             unread = [r for r in unread if r["slug"] not in wanted]
+
+    def layout_exception(self, cand, *, known=None):
+        """Return (whether the candidate's layout gives what no placement does, why or why not).
+
+        It is asked about a code that a placement matches on n, k, d and w.
+        """
+        if cand.get("geometry") is None:
+            return False, "it has no layout in a local-2d class"
+        if cand["d"] < GEO_MIN_D:
+            return False, f"that needs d >= {GEO_MIN_D}"
+        g = geometric_efficiency([cand], "d")
+        pieces = self.placement(cand, known=known, layouts=True)
+        if pieces is not None:
+            theirs = geometric_efficiency(pieces)
+            return False, f"its g = {g:.4g} is matched too, by {describe_sum(pieces)} and g = {theirs:.4g}"
+        return True, f"no placement that matches it reaches its geometric efficiency, g = {g:.4g}"
+
+
+def geometric_efficiency(rows, distance="proved"):
+    """Return g = 4 k d^2 / (n rho^2 r^4) of planar entries side by side, or of one: site_rules.geo_score."""
+    n, k, d = sum(r["n"] for r in rows), sum(r["k"] for r in rows), min(r[distance] for r in rows)
+    radius, layers = (max(r["geometry"][i] for r in rows) for i in (0, 1))
+    return 4.0 * k * d * d / (n * layers**2 * max(radius, 1.0) ** 4)  # sites are a unit apart
+
+
+def side_by_side_laid_out(cand, rows):
+    """Return entries that, side by side, are at least as good as `cand` on n, k, d, w and g, or None.
+
+    The least distance, the most layers and the greatest radius of a placement
+    are those of some entries. For each choice of the three, the search is the
+    knapsack of `side_by_side` over the entries within them, read at every size:
+    a placement on fewer qubits can have the higher g.
+    """
+    np = Q.np
+    want = geometric_efficiency([cand], "d") * (1 - GEO_MARGIN)
+    usable = []
+    for r in sorted(rows, key=lambda r: (r["n"], -r["k"], r["slug"])):
+        in_cell = holds({**r, "n": cand["n"], "k": cand["k"], "d": cand["d"]}, cand)
+        if in_cell and r["geometry"] and r["n"] < cand["n"] and r["proved"] >= cand["d"]:
+            usable.append(r)
+    sizes = np.arange(1, cand["n"] + 1)
+    for d in sorted({r["proved"] for r in usable}):
+        for layers in sorted({r["geometry"][1] for r in usable}):
+            within = [r for r in usable if r["proved"] >= d and r["geometry"][1] <= layers]
+            for radius in sorted({r["geometry"][0] for r in within}, reverse=True):
+                within = [r for r in within if r["geometry"][0] <= radius]
+                density = max(r["k"] / r["n"] for r in within)
+                if density * cand["n"] < cand["k"] * (1 - 1e-12):
+                    break  # fewer entries will not reach its k either
+                scale = 4.0 * d * d / (layers**2 * max(radius, 1.0) ** 4)
+                if density * scale < want:
+                    continue
+                best = {}
+                for r in within:
+                    best.setdefault(r["n"], r)
+                ns, ks = np.array(list(best)), np.array([r["k"] for r in best.values()])
+                top = np.zeros(cand["n"] + 1, dtype=int)
+                for size in range(1, cand["n"] + 1):
+                    fit = ns <= size
+                    top[size] = max(top[size - 1], (top[size - ns[fit]] + ks[fit]).max(initial=0))
+                hits = sizes[(top[1:] >= max(cand["k"], 1)) & (top[1:] * scale / sizes >= want)]
+                if len(hits):
+                    return _pieces(top, best, int(hits[0]))
+    return None
+
+
+def _pieces(top, best, size):
+    """Return the entries of the placement behind `top[size]`, the most logical qubits on `size` qubits."""
+    pieces = []
+    while top[size]:
+        last = next((r for n, r in best.items() if n <= size and top[size - n] + r["k"] == top[size]), None)
+        if last is None:
+            size -= 1
+        else:
+            pieces.append(last)
+            size -= last["n"]
+    return pieces
 
 
 def side_by_side(cand, rows, distance="proved"):
@@ -440,6 +539,7 @@ def refusals(cands, board, smaller):
     holds. The circuit exception needs more there than an advance over every
     single entry: the entries side by side have the least of their d_circ, and
     a placement that reaches the candidate's gives as much on that tier too.
+    A code matched side by side passes too when no placement reaches its g.
     """
     found, messages = judge(cands, board), []
     for cand, holders, advances in found:
@@ -471,9 +571,14 @@ def refusals(cands, board, smaller):
                 print(f"{describe(cand)}: matched by {describe_sum(pieces)}, but it advances the circuit frontier")
                 continue
             pieces = rivals
+        exempt, why = smaller.layout_exception(cand)
+        if exempt:
+            print(f"{describe(cand)}: matched by {describe_sum(pieces)}, but {why}")
+            continue
         messages.append(
             f"codes/{cand['slug']}.json does no better than smaller entries of its track cell: "
             f"{describe_sum(pieces)}, with that distance proved"
+            + (f"; no layout exception: {why}" if cand.get("geometry") else "")
         )
     return messages, held
 
