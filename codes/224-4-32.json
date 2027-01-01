@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[224,4,33]]",
+ "name": "[[224,4,32]]",
  "code_type": "stabilizer",
  "n": 224,
  "k": 4,
@@ -889,23 +889,21 @@
   ]
  },
  "distance": {
-  "d": 33,
+  "d": 32,
   "P": {
-   "value": 33,
+   "value": 32,
    "confidence": "upper_bound",
    "witness": {
-    "X": [6, 24, 59, 92, 102, 110, 112, 116, 121, 145, 156, 179, 205, 220, 222],
-    "Z": [1, 6, 19, 59, 64, 82, 91, 96, 102, 105, 107, 109, 118, 123, 132, 136, 140, 145, 150, 162, 163, 194, 205]
+    "X": [13, 17, 23, 54, 58, 59, 64, 66, 72, 95, 99, 100, 107, 112, 143, 150, 155, 157, 166, 191, 198, 210],
+    "Z": [23, 36, 54, 60, 63, 64, 69, 72, 73, 75, 100, 139, 143, 155, 176, 180, 189, 210]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@MathysRennela"
     ],
-    "date": "2026-12-30",
-    "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "verify/gate_changed.py witness (sisyphus); gf2_fast 20k survival",
-    "seeds": [0]
+    "date": "2027-01-01",
+    "found_at_samples": 1065555,
+    "tool": "sisyphus-qec 0.2.1 (verify/sisyphus_propose.py, seed 101)"
    }
   }
  },
@@ -917,7 +915,8 @@
   "origin": "submission",
   "date": "2026-12-31",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2027-01-01 (witness by @MathysRennela): P side 33 -> 32, sisyphus-qec 0.2.1 (verify/sisyphus_propose.py, seed 101)."
  },
  "family": "other"
 }
