@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[682,62,69]] weight-12 cyclic generalized-bicycle CSS code over Z_341",
+ "name": "[[682,62,67]] weight-12 cyclic generalized-bicycle CSS code over Z_341",
  "code_type": "CSS",
  "n": 682,
  "k": 62,
@@ -693,33 +693,31 @@
   ]
  },
  "distance": {
-  "d": 69,
+  "d": 67,
   "X": {
-   "value": 69,
+   "value": 67,
    "confidence": "upper_bound",
-   "witness": [10, 34, 37, 52, 86, 103, 107, 109, 110, 133, 137, 145, 175, 176, 188, 193, 203, 226, 234, 241, 250, 258, 261, 262, 264, 267, 271, 315, 320, 341, 352, 362, 366, 369, 373, 374, 375, 396, 397, 403, 417, 455, 462, 463, 474, 475, 478, 482, 496, 524, 534, 544, 547, 555, 562, 572, 575, 583, 586, 594, 610, 618, 623, 637, 651, 660, 661, 665, 676],
+   "witness": [10, 20, 31, 34, 37, 52, 86, 103, 107, 110, 145, 175, 188, 193, 214, 226, 234, 241, 250, 258, 261, 262, 264, 267, 271, 292, 315, 316, 334, 352, 362, 366, 369, 373, 374, 375, 396, 397, 400, 403, 417, 441, 455, 462, 463, 475, 478, 482, 496, 534, 544, 547, 555, 562, 572, 575, 586, 594, 610, 618, 623, 624, 637, 657, 660, 661, 665],
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@ubunbun18"
     ],
-    "date": "2026-12-28",
-    "found_at_samples": 33030,
-    "tool": "information-set decoding: one-side run on the Z checks",
-    "survived_samples": 2000000
+    "date": "2027-01-02",
+    "found_at_samples": 120,
+    "tool": "hta-qsim coset local descent"
    }
   },
   "Z": {
-   "value": 69,
+   "value": 67,
    "confidence": "upper_bound",
-   "witness": [0, 6, 17, 21, 22, 31, 45, 59, 64, 72, 88, 96, 99, 107, 110, 120, 127, 135, 138, 148, 158, 186, 200, 204, 207, 208, 219, 220, 227, 265, 279, 285, 286, 307, 308, 309, 313, 316, 320, 330, 362, 367, 411, 415, 418, 420, 421, 424, 432, 441, 448, 456, 479, 489, 494, 506, 507, 537, 545, 549, 572, 573, 575, 579, 596, 630, 645, 648, 672],
+   "witness": [17, 21, 22, 25, 45, 58, 59, 64, 72, 88, 96, 107, 110, 120, 127, 135, 138, 148, 186, 200, 204, 207, 219, 220, 227, 241, 265, 279, 282, 285, 286, 307, 308, 309, 313, 316, 320, 330, 348, 366, 367, 390, 411, 415, 418, 420, 421, 424, 432, 441, 448, 456, 468, 489, 494, 507, 537, 572, 575, 579, 596, 630, 645, 648, 651, 662, 672],
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@ubunbun18"
     ],
-    "date": "2026-12-28",
-    "found_at_samples": 33030,
-    "tool": "information-set decoding: one-side run on the Z checks",
-    "survived_samples": 2000000
+    "date": "2027-01-02",
+    "found_at_samples": 120,
+    "tool": "hta-qsim coset local descent"
    }
   }
  },
@@ -730,7 +728,8 @@
   "construction": "Cyclic generalized-bicycle CSS code over Z_341 (n = 682): H_X = [circ(a) | circ(b)], H_Z = [circ(b)^T | circ(a)^T] with a = [0, 4, 201, 228, 239, 317] (weight 6) and b = [0, 19, 177, 208, 267, 308] (weight 6), so every check has weight 12. a and b are multiples of g = (x + 1) times the minimal polynomials over GF(2) of the cyclotomic cosets of 3, 7 and 19 mod 341 (degree 31, divisor_poly=0xd660d70b); gcd(a, x^341 - 1) = gcd(a, b, x^341 - 1) = g, so k = 2 deg g = 62. The three degree-10 factors of g are coprime to x^11 - 1 and x^31 - 1. The distance is an upper bound: the lightest logical found by information-set decoding. The X witness is the image of the Z witness under the code's X-Z symmetry (swap the two blocks and send i to -i mod 341).",
   "origin": "submission",
   "date": "2026-12-28",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance upper bound lowered from 69 to 67 on both X and Z sides by @ubunbun18 on 2027-01-02."
  },
  "family": "generalized-bicycle"
 }
