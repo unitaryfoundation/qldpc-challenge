@@ -229,7 +229,9 @@ that makes a code a find is the pinned gate's own verdict.
 Cite the challenge through [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this
 repository" button renders it as BibTeX or APA). Use this name and no other:
 
-> QEC Challenge, Unitary Foundation.
+> Ben Castanon, Bradley A. Chase, Matthew Coudron, Farrokh Labib, Changhao Li,
+> Mathys Rennela, Vincent Russo, and William J. Zeng. QEC Challenge: a verified
+> leaderboard for quantum LDPC codes. Unitary Foundation.
 > https://github.com/unitaryfoundation/qldpc-challenge
 
 The board changes with every merged PR, so always pin what you read:

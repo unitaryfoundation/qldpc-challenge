@@ -1,0 +1,26 @@
+{
+ "name": "[[991,202,29]] mixed-Pauli extension at period 99",
+ "d": 29,
+ "d_exact": true,
+ "d_lower": 29,
+ "solver": "QEDist-RS 1.0.0 dd6a78c85ea3 (yeon-lee/QEDist) with checked sector exchange and Pauli distance transfer",
+ "encoding": "Period-99 CSS precursor. Full X exclusion, permutation-equivalent Z, then T along X_503 Z_0 X_990.",
+ "symmetry": true,
+ "logical_classes": 202,
+ "tlim_per_solve": 5400.0,
+ "sides": {
+  "P": {
+   "value": 29,
+   "exact": true,
+   "proved_min": 29,
+   "status": "EXACT",
+   "secs": 1421.93,
+   "note": "QEDist-RS 1.0.0 dd6a78c85ea3 (yeon-lee/QEDist), w30-auto, sector X, cutoff 28, effective cutoff 28, 6 threads, 26,828,649 nodes and 1421.930 s. All 139 tasks completed, with full coverage through 28 using cyclic symmetry. A physical permutation interchanges the two CSS sectors. On applying the transvection, each data component loses at most one site, compensated by the new ancilla whenever it acts. The weight-29 Pauli witness attains the bound."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "2a4bf0d763e793c480bbdd889edefa160cc44efde189e3877514e46c194f6f8f",
+  "note": "QEDist input matrix_sha256 c0f00975529aa53510bafb4e2cc9b020e0ea1c482d8a189694cd9797eb5b4f43. CSS precursor checks SHA256 989efe5379b036918792cc20ee45e4c56a0c958146ccf526914a29bd5b481fcc. Binary ranks 394 and 394. The retained rows have the full transformed rank 789. The note provides the exponent arrays, exchange permutation, distance argument and LC obstruction."
+ }
+}

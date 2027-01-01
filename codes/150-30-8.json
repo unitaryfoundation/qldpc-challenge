@@ -1,5 +1,5 @@
 {
- "schema_version": "0.6",
+ "schema_version": "0.7",
  "name": "[[150,30,8]]",
  "code_type": "CSS",
  "n": 150,
@@ -384,6 +384,65 @@
    ],
    "date": "2026-12-12",
    "method": "fold_layout.anneal on a 9 x 9 integer grid, 2 per site, seed 9, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ },
+ "architecture": {
+  "gadgets": [
+   {
+    "kind": "lattice-surgery",
+    "operation": "joint Z Z measurement across two code blocks via ancilla bridge",
+    "blocks": 2,
+    "fault_distance": 8,
+    "resources": {
+     "data_qubits": 300,
+     "ancilla_qubits": 332,
+     "total_qubits": 632,
+     "rounds": 8,
+     "spacetime_volume": 5056
+    },
+    "logical_error_rate": 0.039124,
+    "reference": "Cohen, Kim, Bartlett, Brown, Sci. Adv. 8, eabn1717 (2022)"
+   }
+  ],
+  "magic_states": {
+   "protocol": "cultivation",
+   "state": "T",
+   "qubits_per_factory": 100,
+   "rounds_per_state": 8,
+   "input_error_rate": 0.002,
+   "output_error_rate": 0.0002,
+   "reference": "Gidney, Shutty, Jones, arXiv:2409.17595 (2024), d=3 cultivation"
+  },
+  "algorithm_estimate": {
+   "workload": "30 logical qubits and 4 T gates (20-round short-depth fault-tolerant benchmark at p=0.002)",
+   "logical_qubits": 30,
+   "non_clifford_count": 4,
+   "logical_error_rate_target": 0.35,
+   "candidate": {
+    "code_blocks": 1,
+    "physical_qubits": 575,
+    "factories": 2,
+    "runtime_rounds": 20,
+    "spacetime_volume": 11500
+   },
+   "baseline": {
+    "code_blocks": 30,
+    "physical_qubits": 2038,
+    "factories": 2,
+    "runtime_rounds": 20,
+    "spacetime_volume": 40760
+   },
+   "reference": "Gidney et al., arXiv:2409.17595 (2024); Cohen et al., Sci. Adv. 8, eabn1717 (2022)"
+  },
+  "status": "documented",
+  "date": "2026-12-30",
+  "method": "Consistent short-depth resource accounting anchored to committed p=0.002 benchmark: 1 candidate block (300q, 20-round cumulative block error 0.327 <= 0.35) + 25% surgery routing (75q) + 2 d=3 cultivation factories (100q, 8 rnds/T) vs 30 rotated d=5 surface patches (49q/patch) + 25% routing + same factories.",
+  "contributed_by": {
+   "by": [
+    "@pdaszko"
+   ],
+   "date": "2026-12-30",
+   "method": "Tier C short-depth resource accounting anchored to committed benchmark + magic state cultivation (arXiv:2409.17595) + ancilla-bridge lattice surgery"
   }
  }
 }

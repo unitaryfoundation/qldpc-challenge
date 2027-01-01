@@ -34,15 +34,30 @@ from . import assemble, common, gate
 # note pointer. Everything stated here is data the verifier just produced or
 # text the contributor supplied; the one thing the tool cannot know — which
 # board entry this beats — is left as an explicit TODO rather than invented.
-def _descriptor(args):
-    """Short human tag for the PR title, e.g. 'bivariate-bicycle code'."""
+# What `assemble` writes when the contributor gave no construction: present, and
+# says nothing about the code. It must not become a title's descriptor.
+_PLACEHOLDER_CONSTRUCTION = "contributed via qldpc submit"
+
+
+def _descriptor(args, doc=None):
+    """Short human tag for the PR title, e.g. 'bivariate-bicycle code'.
+
+    The command-line flags win. When neither is given the assembled document's
+    own construction and family are read instead, so a candidate filed from a
+    staged draft -- which carries them, and whose body and entry already show
+    them -- is named the same way in the title rather than coming out as a bare
+    ``Add [[n,k,d]]`` (issue #8375).
+    """
     con = (args.construction or "").strip()
-    if con:
+    if not con and isinstance(doc, dict):
+        con = str((doc.get("provenance") or {}).get("construction") or "").strip()
+    if con and con != _PLACEHOLDER_CONSTRUCTION:
         head = con.split("(")[0].split(";")[0].strip(" ,.")
         if 0 < len(head) <= 60:
             return head
-    if args.family:
-        return f"{args.family} code"
+    family = args.family or (doc.get("family") if isinstance(doc, dict) else None)
+    if family:
+        return f"{family} code"
     return ""
 
 
@@ -316,6 +331,36 @@ def custom_pr_title(title, n, k, d):
     other text is kept as given.
     """
     return _TITLE_PARAMS.sub(f"[[{n},{k},{d}]]", title.strip(), count=1)
+
+
+# A title that is nothing but the parameters and an optional colon: what a search
+# finds the PR by, not what a reviewer reads to learn what the code is.
+_TITLE_BARE = re.compile(r"^add\s*\[\[\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\]\]\s*:?\s*$", re.IGNORECASE)
+
+
+def title_descriptor_problem(title, doc=None):
+    """Return why a title names no descriptor, or None (issue #8375).
+
+    ``Add [[n,k,d]]`` alone is a lookup key, not a description: the reviewer
+    opening the PR learns nothing about the code. When the document can name
+    the family or the construction -- a filed entry always carries a family tag
+    -- the title should carry it too, and a bare one is the gap that let staged
+    candidates land as ``Add [[n,k,d]]`` while their body and entry named a
+    family.
+    """
+    if not _TITLE_BARE.match(str(title or "").strip()):
+        return None
+    family, con = "", ""
+    if isinstance(doc, dict):
+        family = str(doc.get("family") or "").strip()
+        con = str((doc.get("provenance") or {}).get("construction") or "").strip()
+    what = family or (con if con and con != _PLACEHOLDER_CONSTRUCTION else "")
+    if not what:
+        return None
+    return (
+        f"the title {title!r} names the code only by its parameters; "
+        f"append what it is ({what}) so a reviewer knows before opening it"
+    )
 
 
 def reconcile_note_distance(text, n, k, d):
@@ -1079,7 +1124,7 @@ def _frontier_check(doc, report, args, res):
     Returns an exit code; 0 means proceed. A dry run reports what the real run
     would refuse and proceeds, as the peer audit's does.
     """
-    entry = common._entry_for(doc, report)
+    entry = {**common._entry_for(doc, report), "geometry": frontier.geometry_of(doc)}
     res["entry"] = entry  # the row the rule read: n, k, d, w, and the cell (submit-batch reads it back)
     board = common._load_board_entries()
     doms = frontier.dominators(entry, board)
@@ -1440,6 +1485,32 @@ def cmd_submit(args):
     title_error = pr_title_problem(args.pr_title) if getattr(args, "pr_title", "") else None
     if title_error:
         raise SystemExit(title_error)
+    if getattr(args, "quick", False):
+        # The explicit fast path: no gate pre-RIS stages and no accelerator
+        # pass. The depth line in the PR body records that the claim was not
+        # deep-gated; --no-deep is the other explicit reuse mode.
+        args.no_structural = True
+        args.fast_trials = 0
+        print(
+            "  --quick: explicit fast path; skipping the gate's deep pre-RIS stages and the accelerator "
+            "pass (the claim is not deep-gated)",
+            flush=True,
+        )
+    elif getattr(args, "no_structural", False):
+        print(
+            "  --no-structural: explicit fast path; skipping the gate's pre-RIS stages (the claim is not deep-gated)",
+            flush=True,
+        )
+    elif (
+        getattr(args, "dry_run", False)
+        and not getattr(args, "deep_gate", False)
+        and not getattr(args, "no_deep", False)
+    ):
+        print(
+            "  --dry-run: skipping the gate's pre-RIS stages for iteration (pass --deep-gate for the gated "
+            "preview); the claim is not deep-gated",
+            flush=True,
+        )
     res = common._result(args)
     res["stage"] = "build"
     args.authors = resolve_authors(args.authors, args.anonymous)
@@ -1588,6 +1659,24 @@ def cmd_submit(args):
         score=round(k * d * d / n, 3),
         earned_distance=report.get("earned_distance"),
     )
+    # The PR title (and the commit message): named here, before anything is
+    # written, so a bare one is refused while the fix is a flag rather than a
+    # rewrite. The descriptor is the command-line construction/family when
+    # given, else the document's own, so a staged draft cannot file as
+    # ``Add [[n,k,d]]`` while its body and entry name a family (issue #8375).
+    given_title = getattr(args, "pr_title", "") or ""
+    title = custom_pr_title(given_title, n, k, d) if given_title else pr_title(n, k, d, _descriptor(args, doc))
+    res["title"] = title
+    descriptor_problem = title_descriptor_problem(title, doc)
+    if descriptor_problem:
+        print(f"\n{descriptor_problem}")
+        hint = (
+            "drop --pr-title to let submit name it from the family or the construction"
+            if given_title
+            else "pass --construction or --family so the title can name the code"
+        )
+        res["error"] = {"stage": "pr-title", "message": descriptor_problem, "hint": hint}
+        return 1
     rc = _revision_check(doc, report, args, res, slug=slug)
     if rc:
         return rc
@@ -1777,8 +1866,6 @@ def cmd_submit(args):
     # carries this code, and the file this run just added is not an answer to it.
     if getattr(args, "_dedup", None) is None:
         args._dedup = audit_wl_match(doc, board_dedup(report, exclude=_self_entry_name(args.out, out)))
-    given = getattr(args, "pr_title", "") or ""
-    title = custom_pr_title(given, n, k, d) if given else pr_title(n, k, d, _descriptor(args))
     body_file = write_pr_body(slug, pr_body(doc, report, args, out, note_out))
     branch = f"submit-{slug}"
     pr_author = next((a.lstrip("@") for a in args.authors if isinstance(a, str) and a.startswith("@")), None)

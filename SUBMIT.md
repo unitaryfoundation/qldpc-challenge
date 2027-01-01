@@ -11,10 +11,10 @@ The board holds about 6,000 entries; the textbook bivariate bicycles ([[72,12,6]
 ```bash
 ./qldpc targets --stale --compact        # the twelve cells, stalest first: size, nondominated count, best kd2/n, last moves
 ./qldpc targets --cell weight-8/unrestricted --n 200   # what a code at that blocklength must beat in one cell
-./qldpc targets --claim weight-8/unrestricted          # say where you are aiming, so two sessions do not build the same ladder
+./qldpc targets --claim weight-8/unrestricted          # say where you are aiming
 ```
 
-The listing is regenerated from the live board each run. A stale or thin cell is measurably open, but the listing does not say whether that is because nobody looked or because it is hard. The kit's default samplers do not reach the efficiency frontier (`research/QUICKSTART.md`, the sweep paragraph), so widen a sampler or aim at a cell before drawing thousands of candidates.
+The listing is live. A stale or thin cell is open, though it may simply be hard; the kit's default samplers do not reach the efficiency frontier (`research/QUICKSTART.md`, the sweep paragraph), so widen a sampler or aim at a cell before drawing thousands of candidates.
 
 ## Happy path
 
@@ -24,7 +24,7 @@ The listing is regenerated from the live board each run. A stale or thin cell is
 
 `submit` files the code tier by default; `--circuit` adds the circuit tier (about six minutes more per code), and circuits can be added later.
 
-Dry runs and staging only: `--fast-trials 0` skips the accelerator tightening, so its witness comes from a shallow search; do not file its output.
+`submit` deep-gates by default, running the gate's pre-RIS stages (orbit fold, Sisyphus at `n >= 100`) before the accelerator and refusing to file if Sisyphus cannot run. `--quick` skips both; `--dry-run` skips pre-RIS stages unless `--deep-gate`.
 
 ```bash
 ./qldpc submit code.npz --authors @yourhandle --fast-trials 0 --dry-run --json
@@ -54,6 +54,7 @@ Machine mode: pass `--json`. Exit code 0 = success. On failure, `res.error` name
 
 - `--family bivariate-bicycle` — construction family tag.
 - `--construction "..."` — how it was built.
+- `--pr-title "Add [[50,34,3]]: C-DELETE-CHECK of 51-34-4"` — the PR title and commit message, when the default `Add [[n,k,d]] <descriptor>` hides the rule and parents a reviewer reads first. The default descriptor is `--construction`, else `--family`, else the draft's own, so a staged candidate filed with `--no-deep` still names its construction; a title that names only `[[n,k,d]]` is refused.
 - `--coords coords.npz --layers 2` — 2D layout (layers required with coords).
 - `--note-file note.md` — note staged as `notes/<slug>.md` (10 KiB cap); always pass one (else the CLI warns and ships none).
 - `--circuit` — also build and verify the circuit tier (`--no-circuit` is the default). Gate claims: CONTRIBUTING.md.
@@ -81,7 +82,7 @@ CI refutes a distance it can beat, and it searches with its own fresh seed, so t
 ./qldpc gate codes/<slug>.json          # verify/gate_changed.py as the verify job runs it; or ./qldpc preflight --gate
 ```
 
-It prints the accelerated pass time at your n first. `submit` runs the gate's pre-RIS stages (stabilizer words, circulant-GB pre-pass, orbit fold, Sisyphus search) at CI's budget and lowers the claim on a lighter logical; a search of your own is not a substitute. The Sisyphus search needs the `research` extra (`uv sync --extra research`) and refuses a CSS code of 100 or more qubits when it cannot run.
+It prints the accelerated pass time at your n first. `submit` runs the gate's pre-RIS stages at CI's budget and lowers the claim on a lighter logical; a search of your own is not a substitute. Sisyphus needs the `research` extra (`uv sync --extra research`) and refuses to file a code of 100+ qubits unless you chose `--quick` or `--no-structural`.
 
 ```bash
 verify/prepush_prose_check.sh <body.md>
@@ -98,10 +99,11 @@ Both must exit 0. In a fork, add `upstream` first: `git remote add upstream http
 ## Common failure modes
 
 - **Paths in notes/PR body must resolve in the PR tree.** Never cite the gitignored staging directory, home-directory paths or uncommitted files; commit the script or describe the method.
-- **Refused outright:** a dominated code (no opt-in); a code that smaller entries of its cell match side by side at certified distances (no opt-in; `TRACKS.md`, "Codes side by side"); an implausible distance past Singleton, Hamming or 1.5x Gilbert-Varshamov (`--allow-implausible-distance` overrides all but Singleton — re-measure first); and a d-only gain over an entry (same n,k,w) without `--peer-audit <file>` from `research/audits/leader_audit.py pair`.
+- **Refused outright:** a dominated code (no opt-in); a code that smaller entries of its cell match side by side at certified distances (unless its `g` is higher; `TRACKS.md`, "Codes side by side"); an implausible distance past Singleton, Hamming or 1.5x Gilbert-Varshamov (`--allow-implausible-distance` overrides all but Singleton — re-measure first); and a d-only gain over an entry (same n,k,w) without `--peer-audit <file>` from `research/audits/leader_audit.py pair`.
 - **The distance claim.** CI refutes a distance its search can beat; the fix is a lower claim with the lighter witness, not a refile (run `./qldpc gate` first, at more than one `--seed`). A distance is `upper_bound` until a certificate says otherwise, so the body must match the file: never call a witnessed bound certified.
 - **Revisions and renames.** A revision (changing an existing slug's d) must fold the old note forward (>=70% of body lines) or reclassify into `fieldnotes/`; a deleted or renamed code leaves `research/provenance/derived.json` stale, so run `uv run python research/derive_provenance.py --top-up` and commit it in the same PR. Repoint any entry whose `provenance.clifford_relabel_of` names the old slug, changing nothing else in it.
 - **Family tag** must match `provenance.construction`; `verify/test_family_tag_consistency.py` fails a mismatch.
+- **The PR title.** `Add [[n,k,d]]` alone names no code. The default title appends the construction, else the family, read from `--construction`/`--family` or the draft's own; a title that is only `Add [[n,k,d]]` while the entry carries a family is refused. `--pr-title` overrides the default.
 - **One new code per PR.** No stray files under `research/` or directories under `repro/`.
 - **The `codes/` artifact.** One file `codes/<slug>.json`, never a directory; no `.dem` files or oversized entries (`verify/check_added_blobs.py`); a hand-written JSON (indent 2, a misnamed file) fails `pr-checks`; `preflight` runs `verify/check_codes_format.py`, whose `--fix` rewrites it.
 - **Notes.** A note named `<n>-<k>-<d>.md` states its own `[[n,k,d]]` first and follows the sections of `notes/TEMPLATE.md`; a fieldnote you add credits your own GitHub handle in its frontmatter `author:` line (CI passes `--pr-author` to the prose check).

@@ -96,3 +96,21 @@ def test_both_boards_link_the_three_challenges(tmp_path):
             "https://unitaryfoundation.github.io/decoder-challenge/",
             "https://unitaryfoundation.github.io/synthesis-challenge/",
         ], page
+
+
+def test_both_boards_ask_to_cite_through_citation_cff_in_their_footer(tmp_path):
+    build = _build(tmp_path)
+    for page in (_read(build, "index.html"), _read(build, "stabilizer.html")):
+        footer = page[page.index("<footer") :]
+        assert "Cite the QEC Challenge" in footer
+        assert f'href="{site_render.REPO}/CITATION.cff"' in footer
+        assert site_render.AUTHORS[0] in footer and site_render.AUTHORS[-1] in footer
+
+
+def test_the_site_names_the_authors_citation_cff_names_in_its_order():
+    with open(os.path.join(ROOT, "CITATION.cff"), encoding="utf-8") as f:
+        text = f.read()
+    pairs = re.findall(r'- given-names: "([^"]+)"\n\s+family-names: "([^"]+)"', text)
+    assert tuple(f"{given} {family}" for given, family in pairs) == site_render.AUTHORS
+    families = [family for _, family in pairs]
+    assert families == sorted(families)

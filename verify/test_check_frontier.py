@@ -483,6 +483,164 @@ def test_the_circuit_exception_is_lost_to_a_placement_that_reaches_its_d_circ(tm
     assert ("advances the circuit frontier" in capsys.readouterr().out) != held
 
 
+SQUARE = {"layers": 1, "coordinates": [[0, 0], [1, 0], [1, 1], [0, 1]]}
+
+
+def _laid_out(doc, loc, d=3):
+    return {**_with_sides(doc, d), "locality": loc}
+
+
+def test_g_is_the_sites_and_needs_an_honest_planar_layout_within_a_cap():
+    sys.path.insert(0, os.path.join(ROOT, "site"))
+    from site_rules import geo_score
+
+    for loc in (SQUARE, {**SQUARE, "layers": 2}, {**SQUARE, "coordinates": [[0, 0], [3, 0], [3, 1], [0, 1]]}):
+        doc = _laid_out(_doc(A), loc)
+        assert F.geometric_efficiency([F.row_of(doc, "x")], "d") == pytest.approx(geo_score(doc, 4, 1, 3, None)[0])
+    close = [[0, 0], [0.1, 0], [0.1, 0.1], [0, 0.1]]  # a denser scale would buy any score
+    stacked = [[0, 0], [0, 0], [1, 1], [0, 1]]  # two qubits on a site of a single layer
+    deep = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]]  # scored by another formula
+    far = [[0, 0], [99, 0], [99, 1], [0, 1]]  # in the unrestricted class
+    for coords in (close, stacked, deep, far):
+        assert F.row_of(_laid_out(_doc(A), {**SQUARE, "coordinates": coords}), "x")["geometry"] is None
+    assert F.row_of(_doc(A), "x")["geometry"] is None
+
+
+def laid(n, k, d, r, layers=1, proved=None, **kw):
+    return {**small(n, k, d, proved=proved, lc="local-2d-bilayer", **kw), "geometry": (r, layers)}
+
+
+def _entries(tmp_path, rows):
+    (tmp_path / "codes").mkdir(exist_ok=True)
+    entries = F.SmallEntries(str(tmp_path), {f"codes/{r['slug']}.json": "" for r in rows})
+    entries.rows = {r["slug"]: r for r in rows}
+    return entries
+
+
+PLANAR = {**CAND, "locality_class": "local-2d-bilayer", "geometry": (2.0, 1)}
+
+
+@pytest.mark.parametrize(
+    "change, pieces, exempt",
+    [
+        ({}, [laid(36, 6, 6, 4.0)], True),  # the pieces give n, k, d and w on a wider radius
+        ({}, [laid(36, 6, 6, 2.0)], False),  # a tie on all five is a match
+        ({}, [laid(36, 6, 6, 2.0 * (1 + 1e-8))], False),  # and so is rounding
+        ({}, [laid(36, 6, 6, 2.0, layers=2)], True),  # one layer more
+        ({}, [laid(36, 6, 6, 4.0), laid(36, 6, 6, 1.5, code_type="stabilizer")], True),
+        ({}, [laid(36, 6, 6, 4.0), laid(18, 3, 6, 1.5, proved=5)], True),  # only claimed: holds nobody
+        ({}, [laid(36, 6, 6, 4.0), laid(18, 3, 6, 1.5)], False),  # the closer pieces hold it, not the first found
+        ({}, [laid(36, 9, 6, 2.1)], False),  # a little wider, and more logical qubits for it
+        ({}, [laid(36, 6, 12, 2.5)], False),  # or a higher distance
+        ({}, [laid(36, 6, 6, 4.0), laid(40, 30, 6, 1.0), laid(200, 90, 6, 1.0)], False),
+        ({}, [laid(36, 6, 6, 4.0), laid(200, 90, 6, 1.0)], True),  # too large to be a piece: no cell record needed
+        ({"geometry": None}, [laid(36, 6, 6, 4.0)], False),
+        ({"d": 2}, [laid(36, 6, 2, 4.0)], False),
+    ],
+)
+def test_a_layout_passes_when_no_placement_reaches_its_g(tmp_path, capsys, change, pieces, exempt):
+    pieces = [{**p, "slug": f"{p['slug']}-{i}"} for i, p in enumerate(pieces)]
+    messages, held = F.refusals([{**PLANAR, **change}], [], _entries(tmp_path, pieces))
+    assert bool(messages) != exempt and held == {"cand"}
+    assert ("no placement that matches it reaches" in capsys.readouterr().out) == exempt
+    assert ("no layout exception" in "".join(messages)) == (not exempt and "geometry" not in change)
+
+
+def test_an_unproved_claim_of_the_new_code_counts_as_any_claim_does(tmp_path):
+    assert not F.refusals([{**PLANAR, "proved": 1}], [], _entries(tmp_path, [laid(36, 6, 6, 4.0)]))[0]
+
+
+def test_a_layout_does_not_excuse_a_tie_or_a_dominated_code(tmp_path):
+    for n in (72, 70):
+        holder = laid(n, 12, 6, 5.0)
+        assert F.refusals([PLANAR], [holder], _entries(tmp_path, [holder]))[0]
+
+
+def _placements(rows, n):
+    """Yield every multiset of `rows` on at most n qubits."""
+    if rows:
+        for count in range(n // rows[0]["n"] + 1):
+            for rest in _placements(rows[1:], n - count * rows[0]["n"]):
+                yield [rows[0]] * count + rest
+    else:
+        yield []
+
+
+def test_the_search_for_a_placement_with_its_g_is_exact():
+    rng = random.Random(9)
+    seen = set()
+    for _ in range(400):
+        rows = [
+            laid(
+                rng.randint(4, 12),
+                rng.randint(1, 4),
+                rng.randint(5, 9),
+                rng.choice((1.0, 1.5, 2.0, 3.0)),
+                rng.choice((1, 2)),
+            )
+            for _ in range(rng.randint(1, 4))
+        ]
+        cand = {**PLANAR, "n": rng.randint(13, 26), "k": rng.randint(2, 7), "geometry": (rng.uniform(1, 3), 1)}
+        g = F.geometric_efficiency([cand], "d")
+        good = [
+            p
+            for p in _placements([r for r in rows if r["proved"] >= 6], cand["n"])
+            if p and sum(r["k"] for r in p) >= cand["k"] and F.geometric_efficiency(p) >= g * (1 - 1e-6)
+        ]
+        pieces = F.side_by_side_laid_out(cand, rows)
+        assert (pieces is not None) == bool(good)
+        if pieces is not None:
+            assert sum(p["n"] for p in pieces) <= cand["n"] and sum(p["k"] for p in pieces) >= cand["k"]
+            assert min(p["proved"] for p in pieces) >= 6 and F.geometric_efficiency(pieces) >= g * (1 - 1e-6)
+        seen.add(bool(good))
+    assert seen == {True, False}
+
+
+def test_reading_only_what_the_layout_search_needs_changes_no_answer(tmp_path, monkeypatch):
+    rng = random.Random(10)
+    unread, seen = 0, set()
+    for _ in range(100):
+        true = {}
+        for i in range(rng.randint(1, 50)):
+            d = rng.randint(6, 8)
+            r = laid(
+                rng.randint(3, 20),
+                rng.randint(1, 6),
+                d,
+                rng.uniform(1, 4),
+                rng.choice((1, 2)),
+                proved=rng.randint(5, d),
+            )
+            true[f"{r['slug']}-s{i}"] = {**r, "slug": f"{r['slug']}-s{i}"}
+        entries = F.SmallEntries(str(tmp_path), {f"codes/{slug}.json": "" for slug in true})
+        (tmp_path / "codes").mkdir(exist_ok=True)
+        asked = []
+        monkeypatch.setattr(entries, "_row", lambda slug, true=true, asked=asked: asked.append(slug) or true[slug])
+        cand = {**PLANAR, "n": rng.randint(21, 60), "k": rng.randint(4, 20), "geometry": (rng.uniform(1, 3), 1)}
+        want = F.side_by_side_laid_out(cand, list(true.values())) is not None
+        assert (entries.placement(cand, layouts=True) is not None) == want
+        unread += len(true) - len(asked)
+        seen.add(want)
+    assert unread > 0 and seen == {True, False}
+
+
+def test_a_closer_layout_passes_ci_and_a_matched_one_does_not(repo, tmp_path, capsys):
+    root = tmp_path / "r"
+    wide = {**SQUARE, "coordinates": [[0, 0], [2, 0], [2, 2], [0, 2]]}
+    piece = _laid_out(_doc(A), wide)
+    _piece_on_main(root, "4-1-3", piece, _certificate(piece, 3))
+
+    def cand(step):
+        coords = [[x * step + 9 * i, y * step] for i in range(2) for x, y in SQUARE["coordinates"]]
+        return _laid_out(_doc(([[0, 1, 2, 3]], [[4, 5, 6, 7]]), n=8, k=2), {"layers": 1, "coordinates": coords})
+
+    assert repo({"8-2-3": cand(2)}, "--enforce") == 1
+    out = capsys.readouterr().out
+    assert "2 x 4-1-3.json" in out and "is matched too" in out
+    assert repo({"8-2-3": cand(1)}, "--enforce") == 0  # no certificate: the claim counts as any does
+    assert "no placement that matches it reaches" in capsys.readouterr().out
+
+
 def test_a_later_board_of_the_same_commit_keeps_what_was_read(repo, tmp_path):
     root = str(tmp_path / "r")
     first = F.BaseBoard(root, "main")

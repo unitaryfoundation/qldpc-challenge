@@ -1,0 +1,39 @@
+{
+ "name": "[[378,54,21]] pair-partition CPM code over Z/27Z",
+ "d": 21,
+ "d_exact": true,
+ "d_lower": 21,
+ "solver": "C99 branch and bound with checked translations and X/Z exchange",
+ "encoding": "css-sides",
+ "logical_classes": 54,
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "d36cea4e0bfe6b1aafc9197d69db67142cd4b08677fc71c5e7ce28683d827493",
+  "note": "All 14 starting blocks exhausted through weight 20 with 666193627 search nodes. An involution maps the X and Z row sets onto each other. Each side has a verified logical of weight 21. A separate search with tropidist 6dfdc653ae4e excluded all weights through 19."
+ },
+ "sides": {
+  "X": {
+   "value": 21,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 508.815,
+   "note": "No logical of weight below 21 by exhaustion."
+  },
+  "Z": {
+   "value": 21,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0,
+   "note": "No logical of weight below 21 by the checked permutation exchanging the sectors."
+  }
+ },
+ "formal_reference": {
+  "repo": "github.com/copull-ai/proofs",
+  "commit": "91ea409ddaf486306d98c7c034bfe899e6a852df",
+  "theorem": "QldpcCongruentProof.Code378Certified",
+  "checker": "Lean 4.36.0, leanchecker and nanoda_bin, no imports, no axioms",
+  "axioms": [],
+  "build": "cd certificates/qldpc-paired-presentations/proof && lean -j1 -o PairedPresentations.olean PairedPresentations.lean && LEAN_PATH=. leanchecker PairedPresentations",
+  "note": "Certifies pair-partition presentation tables, row weight eight, commutation, sector-exchange involutions and logical upper witnesses. Exhaustive distance lower bounds are supplied separately by the solver run."
+ }
+}

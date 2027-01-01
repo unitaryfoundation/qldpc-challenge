@@ -1,0 +1,39 @@
+{
+ "name": "[[624,104,26]] pair-partition CPM code over Z/52Z",
+ "d": 26,
+ "d_exact": false,
+ "logical_classes": 104,
+ "solver": "Cyclic binary-support enumeration in ISO C99, revision 1",
+ "encoding": "css-sides",
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "1f1d345786fd0748777ed29283d2b21e936193bf9c9fbe47f0f4bb3192c43780",
+  "note": "Exhaustive binary-support search through weight 22 on X with all 12 groups covered and a verified shift of period 52 (467,863,328 nodes). The all-ones vector belongs to both check spaces, excluding odd weight. An independently verified involution exchanges the full X and Z check spaces. Both upper witnesses were tested on the original rows. This is solver-level evidence."
+ },
+ "sides": {
+  "X": {
+   "value": 26,
+   "exact": false,
+   "status": "BOUNDS",
+   "note": "No nontrivial X word of weight below 24.",
+   "proved_min": 24
+  },
+  "Z": {
+   "value": 26,
+   "exact": false,
+   "status": "BOUNDS",
+   "note": "Exchange preserves support size, kernel and row-space membership.",
+   "proved_min": 24
+  }
+ },
+ "d_lower": 24,
+ "formal_reference": {
+  "repo": "github.com/copull-ai/proofs",
+  "commit": "91ea409ddaf486306d98c7c034bfe899e6a852df",
+  "theorem": "QldpcCongruentProof.Code624Certified",
+  "checker": "Lean 4.36.0, leanchecker and nanoda_bin, no imports, no axioms",
+  "axioms": [],
+  "build": "cd certificates/qldpc-paired-presentations/proof && lean -j1 -o PairedPresentations.olean PairedPresentations.lean && LEAN_PATH=. leanchecker PairedPresentations",
+  "note": "Certifies pair-partition presentation tables, row weight eight, commutation, sector-exchange involutions and logical upper witnesses. Exhaustive distance lower bounds are supplied separately by the solver run."
+ }
+}

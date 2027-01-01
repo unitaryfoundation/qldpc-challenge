@@ -1,0 +1,30 @@
+{
+  "d": 7,
+  "d_exact": true,
+  "name": "Stabilizer CZ relabel of [[84,30,7]] (0,30)",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 7,
+      "secs": 3.3,
+      "status": "UNSAT",
+      "upper_bound": 7,
+      "value": 7,
+      "witness": [
+        4,
+        7,
+        30,
+        37,
+        68,
+        70,
+        76
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 58.5,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

@@ -1,0 +1,33 @@
+{
+ "name": "[[272,2,19]] two strips in the square torus",
+ "d": 19,
+ "d_exact": true,
+ "d_lower": 19,
+ "solver": "Site-color cycle enumeration v1.0, complete finite search",
+ "encoding": "The 270 independent check bits are incidences of a graph with one vertex omitted. Each site contributes an X edge and a Z edge, sharing a single cost when both occur. Four binary logical labels vanish on stabilizers and increase the rank of the check map by four. Any undetected nontrivial word decomposes into edge-disjoint simple cycles. Some cycle has nonzero label and no more sites. Enumerate such cycles from their first nonzero-label edge, with length at most 36 and at most 18 distinct sites.",
+ "symmetry": false,
+ "logical_classes": 2,
+ "sides": {
+  "P": {
+   "value": 19,
+   "status": "UNSAT",
+   "proved_min": 19,
+   "exact": true,
+   "note": "No lower-weight cycle in 75 root cases and 2623052768 search nodes. Two upper-bound words have been checked for weight, zero syndrome and nonzero logical label."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "3fd64a5e531e58aa6f70ad3a72a19bb3a18b39c706acd44bb0642bb23757cfee",
+  "note": "Finite enumeration. The public entry carries an independently testable upper-bound witness. No formal proof log is claimed."
+ },
+ "formal_reference": {
+  "repo": "github.com/copull-ai/proofs",
+  "commit": "91ea409ddaf486306d98c7c034bfe899e6a852df",
+  "theorem": "QldpcCongruentProof.Tilted.winding_threshold",
+  "checker": "Lean 4.36.0, leanchecker and nanoda_bin, no imports, no axioms",
+  "axioms": [],
+  "build": "cd certificates/qldpc-tilted-torus/proof && lean -j1 -o Tilted.olean Tilted.lean && LEAN_PATH=. leanchecker Tilted",
+  "note": "Certifies conditional winding thresholds and single-layer toric word invariants. Independent ISO C99 structure and cycle enumeration programs verify the submitted instance separately."
+ }
+}

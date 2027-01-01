@@ -80,10 +80,10 @@ def _gate_advances(slug):
     e = _PASS["reports"][slug]
     doc, real = e["doc"], (qldpc_verify.verify, V._board_entries)
 
-    def verify(d, refute=False, seed=None, cert=None):
-        if d is doc and not refute and cert is None and e["report"] is not None:
+    def verify(d, refute=False, seed=None, cert=None, renamed=None):
+        if d is doc and not refute and cert is None and not renamed and e["report"] is not None:
             return copy.deepcopy(e["report"])
-        return real[0](d, refute=refute, seed=seed, cert=cert)
+        return real[0](d, refute=refute, seed=seed, cert=cert, renamed=renamed)
 
     qldpc_verify.verify = verify
     V._board_entries = lambda: [b for b in _PASS["board"] if b["name"] != slug + ".json"]

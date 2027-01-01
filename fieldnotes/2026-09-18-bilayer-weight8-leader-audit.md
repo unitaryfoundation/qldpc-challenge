@@ -323,7 +323,7 @@ so the same caveat applies before believing a hold here.
 
 The 640-16 entry carried `distance.d = 88` in a file still named for 104,
 now `codes/640-16-40.json`,
-and `codes/390-82-38.json` says `[[380,82,38]]` while its own `n` is 390. Both
+and `codes/390-82-35.json` (then 390-82-38) says `[[380,82,38]]` while its own `n` is 390. Both
 are metadata only and neither touches a witness. A `git mv` with byte-identical
 content is rejected for anyone but the entry's authors by the authorship gate,
 which misdiagnoses a rename as a change to the entry's circuit artifacts, so both

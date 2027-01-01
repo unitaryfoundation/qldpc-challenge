@@ -216,11 +216,18 @@ def build_parser():
     s.add_argument(
         "--no-structural",
         action="store_true",
-        help="skip the gate's stages before the RIS battery (the stabilizer-word check, the circulant-GB pre-pass, "
-        "the orbit fold and, from 100 qubits, the Sisyphus search) that submit runs at CI's budget after its own "
-        "witness search; the first three are deterministic and cheap, the last takes up to four minutes on a "
-        "claim it cannot lower, and a find lowers the "
-        "claim. A run that reuses a draft's witnesses does not run them",
+        help="explicit fast path: skip the gate's stages before the RIS battery (the stabilizer-word check, "
+        "the circulant-GB pre-pass, the orbit fold and, from 100 qubits, the Sisyphus search) that submit runs "
+        "at CI's budget on every filing path, including --reuse-witnesses and stabilizer codes; the first three "
+        "are deterministic and cheap, the last takes up to four minutes on a claim it cannot lower, and a find "
+        "lowers the claim. The PR body records that the claim was not deep-gated",
+    )
+    s.add_argument(
+        "--quick",
+        action="store_true",
+        help="explicit fast path for iteration and bulk screening: shorthand for --no-structural and "
+        "--fast-trials 0 (no gate pre-RIS stages, no accelerator pass); the PR body records that the claim "
+        "was not deep-gated. Do not file a claim you have not deep-gated",
     )
     s.add_argument(
         "--reuse-witnesses",
@@ -307,7 +314,19 @@ def build_parser():
         action="store_true",
         help="do not mint certs/<slug>.json with the linear-algebra lower bound d >= 2 (issue #7632)",
     )
-    s.add_argument("--dry-run", action="store_true", help="build and verify but do not write the file")
+    s.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="build and verify but do not write the file (an iteration fast path: skips the gate's pre-RIS "
+        "stages unless --deep-gate is also given; the claim is not deep-gated)",
+    )
+    s.add_argument(
+        "--deep-gate",
+        action="store_true",
+        help="with --dry-run, run the gate's pre-RIS stages as a filing preview and fail closed when Sisyphus "
+        "cannot run (submit-batch --jobs does this for its gating pass); without it a dry run skips them as an "
+        "iteration fast path",
+    )
     s.add_argument(
         "--json",
         action="store_true",
@@ -323,7 +342,8 @@ def build_parser():
         "--pr-title",
         default="",
         help="the PR title (and commit message) instead of 'Add [[n,k,d]] <descriptor>'; it must contain "
-        "[[n,k,d]], which is rewritten to the parameters the run files if the search lowers d (issue #8375)",
+        "[[n,k,d]], which is rewritten to the parameters the run files if the search lowers d. A title "
+        "that is only 'Add [[n,k,d]]', with no code named, is refused (issue #8375)",
     )
     s.add_argument(
         "--base-ref",
@@ -334,8 +354,11 @@ def build_parser():
         "checkout produce independent one-code PRs",
     )
     s.epilog = (
-        "Fast path (code tier only, no circuits, no accelerator tightening):\n"
-        "  ./qldpc submit code.npz --authors @handle --no-circuit --fast-trials 0 --json\n"
+        "The default run deep-gates the claim: it runs the gate's pre-RIS stages (stabilizer words, "
+        "circulant-GB, orbit fold, Sisyphus) and the accelerator pass, and refuses to file when the "
+        "Sisyphus search cannot run. Explicit fast path for iteration (code tier only, no circuits, "
+        "no deep stages):\n"
+        "  ./qldpc submit code.npz --authors @handle --no-circuit --quick --json\n"
         "Machine mode: pass --json for one record on stdout (errors carry a 'hint')."
     )
     s.set_defaults(func=submit.cmd_submit)
@@ -456,6 +479,10 @@ def build_parser():
         help="as for submit: every candidate carries its witness ladder and nothing is searched for "
         "(a candidate whose ladder is missing or below --min-fast-trials is refused at its own row)",
     )
+    sb.add_argument("--no-structural", action="store_true", help="as for submit: explicit fast path without the "
+                    "gate's pre-RIS stages (the PR body records that the claim was not deep-gated)")
+    sb.add_argument("--quick", action="store_true", help="as for submit: explicit fast path (--no-structural and "
+                    "--fast-trials 0) for bulk screening")
     sb.add_argument(
         "--min-fast-trials", type=int, default=None, help="as for submit; the floor --no-deep holds each ladder to"
     )

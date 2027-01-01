@@ -1,38 +1,27 @@
 {
- "d": 13,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[164,14,13]]",
- "sides": {
-  "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "d": 13,
+  "d_exact": true,
+  "name": "[[164,14,13]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no logical < 13 exists",
+      "secs": 2.4,
+      "status": "UNSAT",
+      "value": 13
+    },
+    "Z": {
+      "exact": true,
+      "note": "no logical < 13 exists",
+      "secs": 2.4,
+      "status": "UNSAT",
+      "value": 13
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 13
   },
-  "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 17
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search",
+  "tlim_per_solve": 298.5,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. No symmetry generators supplied."
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "103a0cd398a2b42c6a1c0918d9654881f736b5bdcf2a75120f7125410106d93c",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
- }
 }

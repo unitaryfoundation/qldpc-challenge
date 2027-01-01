@@ -81,3 +81,6 @@
 # check_submission_scope.py and not pinned; an owner is only asked to review.
 /research/audits/emlint_advisory.py       @FarLab @vprusso @MathysRennela
 /research/audits/emlint-requirements.txt  @FarLab @vprusso @MathysRennela
+
+# Bibliography rendered directly into docs/references.html by site.yml.
+/refs.bib                                 @FarLab @vprusso @MathysRennela
