@@ -37,8 +37,8 @@ campaign.
   when the portfolio was written and holds 16 now, two of them from
   campaign 5's own SAT run (`codes/36-12-4.json`, `codes/49-13-4.json`).
 - "`[[684,14,72]]` at kd^2/n 106.11 is the bar." It was overstated: the Z
-  side carries a weight-54 logical, the entry is `codes/684-14-54.json`, and
-  at d = 54 it is dominated by `codes/672-14-56.json`. The portfolio had
+  side carries a weight-54 logical, the entry is `codes/684-14-49.json` (then 684-14-54), and
+  at d = 54 it is dominated by `codes/672-14-44.json` (then 672-14-56). The portfolio had
   already suspected it ("any search aimed at beating 106.11 may be aimed at
   a fiction").
 
