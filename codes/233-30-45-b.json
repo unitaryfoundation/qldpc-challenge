@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[233,30,48]]",
+ "name": "[[233,30,45]]",
  "code_type": "stabilizer",
  "n": 233,
  "k": 30,
@@ -821,23 +821,22 @@
   ]
  },
  "distance": {
-  "d": 48,
+  "d": 45,
   "P": {
-   "value": 48,
+   "value": 45,
    "confidence": "upper_bound",
    "witness": {
-    "X": [7, 11, 26, 27, 41, 63, 70, 84, 92, 99, 112, 121, 143, 145, 146, 150, 157, 167, 197, 202, 204, 214, 216, 226],
-    "Z": [4, 8, 10, 25, 33, 39, 46, 49, 52, 60, 78, 80, 89, 107, 111, 114, 116, 133, 156, 169, 207, 210, 215, 222, 226]
+    "X": [15, 23, 30, 46, 51, 57, 70, 71, 74, 90, 104, 121, 122, 126, 133, 135, 138, 162, 165, 184, 186, 193, 201, 203],
+    "Z": [3, 11, 15, 19, 23, 30, 34, 37, 41, 46, 47, 51, 59, 66, 89, 95, 120, 129, 151, 152, 165, 171, 201, 210, 222, 224, 225, 230]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@FarLab"
     ],
-    "date": "2026-12-28",
+    "date": "2027-01-01",
     "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast survival",
-    "seeds": [0]
+    "tool": "verify/gate_changed.py in CI (sisyphus-qec 0.2.1); step count not recorded",
+    "seeds": [776915186]
    }
   }
  },
@@ -849,7 +848,8 @@
   "origin": "submission",
   "date": "2026-12-28",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2027-01-01: P side 48 -> 45. @FarLab lowered it to 47 (sisyphus-qec 0.2.1, 2,359,635 samples, seed 1728282552); the weight-45 logical is from a Sisyphus search by CI's gate on #19474 (verify/gate_changed.py, seed 776915186)."
  },
  "family": "other"
 }
