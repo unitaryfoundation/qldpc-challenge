@@ -122,7 +122,45 @@
   "references": [
    "https://codetables.de"
   ],
-  "notes": "Grassl's table lists [[25,5,7]], a larger distance, with checks up to weight 12. The lightest table code I found that is at least as good as [[25,5,6]] has weight 9. The gain here is check weight 7, not the parameters. No logical operator of weight below 6 (exhaustive, three programs)."
+  "notes": "Grassl's table lists [[25,5,7]], a larger distance, with checks up to weight 12. The lightest table code I found that is at least as good as [[25,5,6]] has weight 9. The gain here is check weight 7, not the parameters. No logical operator of weight below 6 (exhaustive, three programs). Layout added 2026-12-31 by @MathysRennela: bilayer coordinates with interaction radius 3.0 (research/local2d/layout_sweep.py, fold stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.0, 3.0],
+   [0.0, 1.0],
+   [2.0, 0.0],
+   [3.0, 2.0],
+   [1.0, 3.0],
+   [2.0, 1.0],
+   [2.0, 2.0],
+   [2.0, 2.0],
+   [1.0, 2.0],
+   [1.0, 1.0],
+   [0.0, 3.0],
+   [0.0, 1.0],
+   [1.0, 0.0],
+   [3.0, 2.0],
+   [2.0, 3.0],
+   [3.0, 1.0],
+   [2.0, 1.0],
+   [1.0, 3.0],
+   [1.0, 2.0],
+   [1.0, 1.0],
+   [0.0, 2.0],
+   [1.0, 0.0],
+   [3.0, 1.0],
+   [3.0, 3.0],
+   [2.0, 3.0]
+  ],
+  "layers": 2,
+  "interaction_radius": 3.0,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-31",
+   "method": "fold_layout.anneal on a 4 x 4 integer grid, 2 per site, seed 4, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
 }

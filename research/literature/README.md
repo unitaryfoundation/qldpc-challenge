@@ -381,6 +381,27 @@ A published claim that cannot be reconstructed can still be recorded as a
 reference bar in [`../../TRACKS.md`](../../TRACKS.md), which is where the
 literature-derived bars already live.
 
+## External survey crosswalk
+
+[High-rate quantum LDPC codes, 2025–2026](https://kasai.ict.eng.isct.ac.jp/qldpc-timeline-en.html)
+is an independent chronological survey by Kenta Kasai of high-rate qLDPC
+distance milestones ($k/n \ge 1/5$, $w \le 12$). It is a useful lead index and
+a list of references, not a board source: its `Exact` label is the source's
+claim, and several rows describe different matrices with the same $(n, k)$.
+
+`research/audits/timeline_crosswalk.py` extracts the survey's embedded data
+tables and compares them with `refs.bib`, this ledger, and the board summary.
+It can be run offline against a saved page:
+
+```
+uv run --frozen python research/audits/timeline_crosswalk.py --html /tmp/qldpc-timeline.html
+```
+
+The output lists missing bibliography entries and ledger leads, board rows with
+no matching `(n, k)`, rows whose check weight differs, and rows still carrying
+an open interval or only an upper bound. Treat every list as a to-check queue;
+nothing in the script writes to the board or certifies a distance.
+
 ## State of the ledger
 
 First real poll on 2026-09-27 with `--days 30`: 105 papers, 54 screened in (15

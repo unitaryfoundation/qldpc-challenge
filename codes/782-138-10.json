@@ -657,18 +657,16 @@
  "distance": {
   "d": 10,
   "X": {
-   "value": 24,
+   "value": 11,
    "confidence": "upper_bound",
-   "witness": [16, 42, 48, 63, 96, 97, 102, 138, 144, 196, 230, 263, 310, 317, 399, 455, 498, 517, 567, 636, 650, 715, 717, 771],
+   "witness": [92, 204, 253, 275, 283, 307, 347, 660, 707, 743, 767],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 5,
-    "survived_samples": 10000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-31",
+    "found_at_samples": 1,
+    "tool": "tropidist b03ec2d4077f exact certifier"
    }
   },
   "Z": {
@@ -696,7 +694,8 @@
   "origin": "submission",
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Distance revision 2026-12-31 (witness by @MathysRennela): X side 24 -> 11, tropidist b03ec2d4077f exact certifier."
  },
  "family": "pair-partition-cpm"
 }
