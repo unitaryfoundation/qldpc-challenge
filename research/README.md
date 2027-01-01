@@ -40,6 +40,8 @@ nothing; **audit** re-prices or triages what already exists.
 | `apm_kasai.py` | canonical | Kasai affine-permutation CSS family (arXiv:2504.17790) at board-admissible blocklengths |
 | `kasai_affine_sweep.py` | canonical | sweep of `sample_kasai_affine` over the n = 630-682 band only that sampler reaches, staged with the refine pass a coarse reading needs |
 | `quadcycle4d.py` | canonical | quadcycle codes, the 4D multi-cyclic family of arXiv:2610.10731 |
+| `uq_finite_instances.py` | rebuild | the three headline cyclic quadcycle rows of arXiv:2612.37575, checked for n, k, and check weight 12; distance is not searched |
+| `tile_gb_components.py` | rebuild | the two explicit twisted-torus generalized-bicycle components of arXiv:2612.40289, checked for n and k |
 | `quadricycle.py` | canonical | quadricycle codes, rank-4 periodic generalized bicycles |
 | `spc_product.py` | canonical | single-parity-check D-fold product codes, including the [[512,174,8]] instance |
 | `hyperbolic_psl.py` | canonical | self-dual PSL(2,q) hyperbolic surface codes of arXiv:2610.10948, rebuilt from the construction |
