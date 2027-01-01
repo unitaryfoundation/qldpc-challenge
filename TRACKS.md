@@ -53,6 +53,21 @@ side, codes also have the least of their circuit distances, so the exception nee
 circuit distance that no such placement reaches.
 `verify/check_frontier.py` holds it.
 
+One more code passes this rule: the geometric-efficiency record of its cell. `n`,
+`k`, `d` and `w` do not show the interaction radius or the layers, which `g`
+prices ("Two efficiency scores" below), and codes side by side on their published
+layouts never have a higher `g` than the best of them (issue #17862). The code
+needs:
+
+- a planar layout and `d >= 3`;
+- a `g` above that of every entry of its cell with a planar layout, tighter
+  classes included, by more than rounding (one part in a million);
+- a certificate, `certs/<slug>.json`, that proves its claimed `d`, since `g`
+  grows with `d^2`.
+
+It is an exception to this rule only. A code that one entry ties or dominates is
+refused whatever its `g`, and a layout that sets no record changes nothing.
+
 Code type, from `code_type`, is a third cell dimension: CSS codes and general
 stabilizer codes are ranked on separate leaderboards. A stabilizer code is
 compared only with other stabilizer codes, so neither board's entries can

@@ -56,6 +56,16 @@ Two exceptions, to both rules:
   triage rights can set: a maintainer's decision to record the code. It is
   read live, so re-running the job after labeling is enough.
 
+A third exception, to the side-by-side rule alone:
+
+* a code that sets the geometric-efficiency record of its track cell
+  (TRACKS.md, "Two efficiency scores"): a planar layout whose
+  g = 4 k d^2 / (n rho^2 r^4) is above that of every entry of the cell with a
+  planar layout, at d >= 3, with a certificate proving its own d. Entries side
+  by side on their published layouts never exceed the best g among them, so no
+  placement gives as much. The rivals count at their claimed distances, as on
+  the site. A code that one entry ties or dominates is held all the same.
+
 A tie with an entry of a lower-numbered open PR holds this one too, because
 each passes alone and both could merge, but only once the earlier PR's latest
 `verify` job has passed. Otherwise it is a warning: a PR that is refuted or
@@ -89,6 +99,8 @@ import qldpc_verify as Q  # noqa: E402
 from validate_candidate import _LOCAL_ORDER, _WEIGHT_ORDER  # noqa: E402
 
 LABEL = "non-frontier-record"
+GEO_MIN_D = 3  # the site's headline asks the same: a d = 2 tiling scores high and encodes nothing asymptotic
+GEO_MARGIN = 1e-6  # relative; above the rounding that the verifier's 1e-9 spacing tolerance lets into r^4
 _SLUG = re.compile(r"^codes/(\d+)-(\d+)-(\d+)(?:-[^/]*)?\.json$")
 
 
@@ -107,14 +119,17 @@ def row_of(doc, slug, layout=True):
     n, k, d, code_type = axes(doc)
     supports = Q.generator_supports(doc)
     w = max((len(s) for s in supports), default=0)
-    locality = "unrestricted"
+    locality, g = "unrestricted", None
     loc = doc.get("locality") if layout else None
     if loc is not None:
         coords = loc["coordinates"]
         dims = {len(c) for c in coords}
         if len(coords) == n and len(dims) == 1:
             radius, mult, spacing = Q.layout_measures(coords, supports)
-            locality = Q.locality_class_for(next(iter(dims)), loc.get("layers", 1), radius, max(mult.values()), spacing)
+            layers, most = loc.get("layers", 1), max(mult.values())
+            locality = Q.locality_class_for(next(iter(dims)), layers, radius, most, spacing)
+            if dims == {2} and radius > 0 and most <= layers and spacing >= 1.0 - 1e-9:
+                g = 4.0 * k * d * d / (n * layers**2 * radius**4)  # site_rules.geo_score, for an honest planar layout
     sides = ((doc.get("circuit") or {}).get("d_circ") or {}).values()
     return {
         "slug": slug,
@@ -126,6 +141,7 @@ def row_of(doc, slug, layout=True):
         "weight_class": Q.weight_class_of(w),
         "locality_class": locality,
         "d_circ": min((s["value"] for s in sides), default=None),
+        "g": g,
     }
 
 
@@ -157,6 +173,16 @@ def proved_distance(doc, cert):
     claims = {side: doc["distance"][side] for side in ("X", "Z", "P") if side in doc["distance"]}
     sector = Q.apply_certificate(Q.sector_distances(doc, claims), doc, cert)
     return sector["d"]["lower"] or 1
+
+
+def candidate_row(doc, slug, root):
+    """Return a new entry's row with `proved`, the distance that certs/<slug>.json under `root` proves."""
+    try:
+        cert = _read(root, f"certs/{slug}.json", {})
+        return {**row_of(doc, slug), "proved": proved_distance(doc, cert)}
+    except (AttributeError, KeyError, TypeError, ValueError) as e:  # check_certs reports the file's own defects
+        print(f"note: certs/{slug}.json proves nothing here ({type(e).__name__}: {e})")
+        return {**row_of(doc, slug), "proved": 1}
 
 
 def moved_on_base(root, base):
@@ -240,6 +266,8 @@ class SmallEntries:
                 doc = _read(self.root, path, self.moved)
                 row = {**row_of(doc, slug), "proved": 1}
                 if self.lowered.get(path, row["d"]) < row["d"]:
+                    if row["g"] is not None:
+                        row["g"] *= (self.lowered[path] / row["d"]) ** 2
                     row["d"] = self.lowered[path]
                 else:
                     row["proved"] = proved_distance(doc, _read(self.root, f"certs/{slug}.json", self.moved))
@@ -279,6 +307,54 @@ class SmallEntries:
             read = [{**r, **(known or {}).get(r["slug"], {})} for r in map(self._row, sorted(wanted)) if r is not None]
             rows += [r for r in read if d_circ is None or (r["d_circ"] or 0) >= d_circ]
             unread = [r for r in unread if r["slug"] not in wanted]
+
+    def geometric_record(self, cand, *, known=None, siblings=()):
+        """Return (whether `cand` sets the geometric-efficiency record of its cell, why or why not).
+
+        The rivals are the board's entries in the candidate's weight and
+        locality classes or tighter ones, of any size, and `siblings`, the
+        other new entries of the PR. `known` limits the entries to the slugs it
+        holds. A cell where no entry has a g has no record to beat.
+        """
+        g = cand.get("g")
+        if g is None:
+            return False, "it has no planar layout to score"
+        if cand["d"] < GEO_MIN_D:
+            return False, f"a geometric-efficiency record needs d >= {GEO_MIN_D}"
+
+        def rival(r):
+            return (
+                r.get("g") is not None
+                and r["d"] >= GEO_MIN_D
+                and r["code_type"] == cand["code_type"]
+                and _WEIGHT_ORDER[r["weight_class"]] <= _WEIGHT_ORDER[cand["weight_class"]]
+                and _LOCAL_ORDER[r["locality_class"]] <= _LOCAL_ORDER[cand["locality_class"]]
+            )
+
+        listed = []
+        for name in _names(self.root, self.moved):
+            m = _SLUG.match(f"codes/{name}")
+            if m and int(m[3]) >= GEO_MIN_D and (known is None or name[:-5] in known):
+                # sites are a unit apart, so r >= 1 and g <= 4kd^2/n
+                listed.append((4.0 * int(m[2]) * int(m[3]) ** 2 / int(m[1]), name[:-5]))
+        others = [r for r in siblings if r["slug"] != cand["slug"] and rival(r)]
+        best = max(others, key=lambda r: r["g"], default=None)
+        for cap, slug in sorted(listed, key=lambda x: (-x[0], x[1])):
+            if best is not None and max(g, cap) * (1 - GEO_MARGIN) <= best["g"]:
+                break  # already beaten, or nothing left can score higher
+            r = self._row(slug)
+            if r is not None and rival(r) and (best is None or r["g"] > best["g"]):
+                best = r
+        if best is None:
+            return False, "no entry of its track cell has a geometric efficiency to beat"
+        if g * (1 - GEO_MARGIN) <= best["g"]:
+            return False, f"its g = {g:.6g} is not above the {best['g']:.6g} of {describe(best)}"
+        if cand.get("proved", 1) < cand["d"]:
+            return False, (
+                f"its g = {g:.6g} would be the record of its track cell, which counts once "
+                f"certs/{cand['slug']}.json proves d >= {cand['d']}"
+            )
+        return True, f"its g = {g:.6g} is the record of its track cell, above the {best['g']:.6g} of {describe(best)}"
 
 
 def side_by_side(cand, rows, distance="proved"):
@@ -440,6 +516,7 @@ def refusals(cands, board, smaller):
     holds. The circuit exception needs more there than an advance over every
     single entry: the entries side by side have the least of their d_circ, and
     a placement that reaches the candidate's gives as much on that tier too.
+    A code matched side by side also passes as a geometric-efficiency record.
     """
     found, messages = judge(cands, board), []
     for cand, holders, advances in found:
@@ -471,9 +548,14 @@ def refusals(cands, board, smaller):
                 print(f"{describe(cand)}: matched by {describe_sum(pieces)}, but it advances the circuit frontier")
                 continue
             pieces = rivals
+        record, why = smaller.geometric_record(cand, siblings=cands)
+        if record:
+            print(f"{describe(cand)}: matched by {describe_sum(pieces)}, but {why}")
+            continue
         messages.append(
             f"codes/{cand['slug']}.json does no better than smaller entries of its track cell: "
             f"{describe_sum(pieces)}, with that distance proved"
+            + (f"; no geometric exception: {why}" if cand.get("g") is not None else "")
         )
     return messages, held
 
@@ -603,7 +685,7 @@ def check(root, base, repo=None, pr_number=None):
     def rows(docs, paths):
         return [row_of(docs[p], os.path.basename(p)[:-5]) for p in paths]
 
-    cands = rows(new, added)
+    cands = [candidate_row(new[p], os.path.basename(p)[:-5], root) for p in added]
     moved = moved_on_base(root, base)
     board = board_rows(root, set(touched), cands, moved) + rows(new, revised) + rows(old, replaced)
     # the pieces and their proofs are the base's, so that editing a piece's files does not switch the rule off

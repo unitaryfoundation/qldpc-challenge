@@ -1124,7 +1124,7 @@ def _frontier_check(doc, report, args, res):
     Returns an exit code; 0 means proceed. A dry run reports what the real run
     would refuse and proceeds, as the peer audit's does.
     """
-    entry = common._entry_for(doc, report)
+    entry = {**common._entry_for(doc, report), **frontier.geometric_fields(doc, common._ROOT)}
     res["entry"] = entry  # the row the rule read: n, k, d, w, and the cell (submit-batch reads it back)
     board = common._load_board_entries()
     doms = frontier.dominators(entry, board)
@@ -1208,7 +1208,8 @@ def _declared_frontier_check(coords, draft, args, res):
     if not (draft.get("distance") or {}).get("d") or (coords is not None and "locality" not in draft):
         return 0
     try:
-        row = check_frontier.row_of(draft, f"{draft['n']}-{draft['k']}-{draft['distance']['d']}")
+        slug = f"{draft['n']}-{draft['k']}-{draft['distance']['d']}"
+        row = check_frontier.candidate_row(draft, slug, common._ROOT)
         problems = live_problems(row, live_board(), doc=draft, may_have_circuits=not args.no_circuit)
     except (KeyError, TypeError, ValueError, IndexError):
         return 0  # a draft that cannot be read here is judged once it is built
@@ -2037,7 +2038,7 @@ def open_pr(
     board = None if (res.get("revision") or {}).get("same_code") else live_board(root)
     if board is not None:
         with open(out, encoding="utf-8") as fh:
-            problems = live_problems(check_frontier.row_of(json.load(fh), slug), board)
+            problems = live_problems(check_frontier.candidate_row(json.load(fh), slug, root), board)
         if problems:
             print("\nno pull request opened; CI would refuse it:")
             for p in problems:

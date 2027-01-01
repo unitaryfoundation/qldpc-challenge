@@ -483,6 +483,154 @@ def test_the_circuit_exception_is_lost_to_a_placement_that_reaches_its_d_circ(tm
     assert ("advances the circuit frontier" in capsys.readouterr().out) != held
 
 
+SQUARE = {"layers": 1, "coordinates": [[0, 0], [1, 0], [1, 1], [0, 1]]}
+
+
+def _laid_out(doc, loc, d=3):
+    return {**_with_sides(doc, d), "locality": loc}
+
+
+def test_g_is_the_sites_and_needs_an_honest_planar_layout():
+    sys.path.insert(0, os.path.join(ROOT, "site"))
+    from site_rules import geo_score
+
+    for loc in (SQUARE, {**SQUARE, "layers": 2}, {**SQUARE, "coordinates": [[0, 0], [3, 0], [3, 1], [0, 1]]}):
+        doc = _laid_out(_doc(A), loc)
+        assert F.row_of(doc, "x")["g"] == pytest.approx(geo_score(doc, 4, 1, 3, None)[0])
+    close = [[0, 0], [0.1, 0], [0.1, 0.1], [0, 0.1]]  # a denser scale would buy any score
+    stacked = [[0, 0], [0, 0], [1, 1], [0, 1]]  # two qubits on a site of a single layer
+    deep = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]]  # scored by another formula
+    for coords in (close, stacked, deep):
+        assert F.row_of(_laid_out(_doc(A), {**SQUARE, "coordinates": coords}), "x")["g"] is None
+    assert F.row_of(_doc(A), "x")["g"] is None
+
+
+def _entries(tmp_path, rows):
+    (tmp_path / "codes").mkdir(exist_ok=True)
+    entries = F.SmallEntries(str(tmp_path), {f"codes/{r['slug']}.json": "" for r in rows})
+    entries.rows = {r["slug"]: r for r in rows}
+    return entries
+
+
+PLANAR = {"lc": "local-2d-bilayer"}
+
+
+@pytest.mark.parametrize(
+    "change, rival, exempt, why",
+    [
+        ({}, {}, True, "is the record"),
+        ({"g": None}, {}, False, None),
+        ({"g": 1.0}, {}, False, "not above"),  # a tie is no record
+        ({"g": 1.0 + 1e-7}, {}, False, "not above"),  # nor is rounding
+        ({"proved": 5}, {}, False, "proves d >= 6"),
+        ({}, {"g": 3.0}, False, "not above"),
+        ({}, {"g": 3.0, "proved": 1}, False, "not above"),  # rivals count as the site ranks them
+        ({}, {"g": 3.0, "locality_class": "local-2d-single"}, False, "not above"),  # a tighter class competes
+        ({}, {"g": 3.0, "weight_class": "weight-4"}, False, "not above"),
+        ({}, {"g": 3.0, "locality_class": "unrestricted"}, True, None),  # a looser one does not
+        ({}, {"g": 3.0, "code_type": "stabilizer"}, True, None),
+        ({}, {"g": 3.0, "d": 2}, True, None),  # a d = 2 tiling sets no record
+    ],
+)
+def test_a_geometric_record_passes_the_side_by_side_rule(tmp_path, capsys, change, rival, exempt, why):
+    """Two [[36,6,6]] match the candidate; a far larger entry of its cell may hold the record of g."""
+    cand = {**CAND, "locality_class": "local-2d-bilayer", "g": 2.0, "proved": 6, **change}
+    piece = {**small(36, 6, 6, **PLANAR), "g": 1.0}
+    other = {**small(200, 90, 6, **PLANAR), "g": 0.5, **rival}
+    messages, held = F.refusals([cand], [piece, other], _entries(tmp_path, [piece, other]))
+    assert bool(messages) != exempt and held == {"cand"}
+    assert "2 x 36-6-6.json" in (messages or [capsys.readouterr().out])[0]
+    if why and messages:
+        assert why in messages[0]
+    if change == {"g": None}:
+        assert "geometric" not in messages[0]
+
+
+def test_a_cell_without_a_score_has_no_record_to_beat_and_d_2_sets_none(tmp_path):
+    cand = {**CAND, "locality_class": "local-2d-bilayer", "g": 2.0, "proved": 6}
+    record = lambda c, *rows: _entries(tmp_path, rows).geometric_record(c)  # noqa: E731
+    assert not record(cand, {**small(36, 6, 6, **PLANAR), "g": None})[0]
+    assert not record({**cand, "d": 2}, {**small(36, 6, 6, **PLANAR), "g": 1.0})[0]
+    sibling = {**cand, "slug": "b", "g": 3.0}
+    entries = _entries(tmp_path, [{**small(36, 6, 6, **PLANAR), "g": 1.0}])
+    assert not entries.geometric_record(cand, siblings=[cand, sibling])[0]
+    assert entries.geometric_record(sibling, siblings=[cand, sibling])[0]
+
+
+def test_a_geometric_record_does_not_excuse_a_tie_or_a_dominated_code(tmp_path):
+    cand = {**CAND, "locality_class": "local-2d-bilayer", "g": 2.0, "proved": 6}
+    for n in (72, 70):
+        holder = {**small(n, 12, 6, **PLANAR), "g": 0.1}
+        assert F.refusals([cand], [holder], _entries(tmp_path, [holder]))[0]
+
+
+def test_skipping_entries_that_cannot_score_higher_changes_no_record(tmp_path):
+    rng = random.Random(7)
+    seen, unread = set(), 0
+    for _ in range(300):
+        rows = {}
+        for i in range(rng.randint(1, 12)):
+            n, k, d = rng.randint(10, 60), rng.randint(1, 9), rng.randint(2, 6)
+            r = {**row(n, k, d, 6, f"{n}-{k}-{d}-s{i}", **PLANAR), "proved": d}
+            r["g"] = rng.choice((None, 4 * k * d * d / n / rng.choice((1, 4, 16))))
+            rows[r["slug"]] = r
+        entries = _entries(tmp_path, rows.values())
+        asked = []
+        entries._row = lambda slug, rows=rows, asked=asked: asked.append(slug) or rows[slug]
+        cand = {**CAND, "locality_class": "local-2d-bilayer", "proved": 6, "g": rng.uniform(0, 12)}
+        scores = [r["g"] for r in rows.values() if r["g"] is not None and r["d"] >= 3]
+        want = bool(scores) and cand["g"] > max(scores)
+        assert entries.geometric_record(cand)[0] == want
+        seen.add(want)
+        unread += len(rows) - len(asked)
+    assert seen == {True, False} and unread > 0
+
+
+def test_no_placement_has_a_higher_g_than_its_best_piece():
+    """The reason the exception is sound: k and n add, d is the least, r and the layers are the greatest."""
+    rng = random.Random(8)
+
+    def g(n, k, d, r, rho):
+        return 4 * k * d * d / (n * rho**2 * r**4)
+
+    for _ in range(500):
+        parts = [
+            (rng.randint(4, 99), rng.randint(1, 9), rng.randint(2, 9), rng.uniform(1, 7), rng.choice((1, 2)))
+            for _ in range(rng.randint(1, 5))
+        ]
+        n, k, d, r, rho = zip(*parts)
+        assert g(sum(n), sum(k), min(d), max(r), max(rho)) <= max(g(*p) for p in parts) * (1 + 1e-12)
+
+
+@pytest.mark.parametrize("proof", ["bound", "none", "other checks", "unreadable"])
+def test_a_new_record_is_proved_by_the_certificate_its_pr_brings(repo, tmp_path, capsys, proof):
+    root = tmp_path / "r"
+    wide = {**SQUARE, "coordinates": [[0, 0], [2, 0], [2, 2], [0, 2]]}
+    piece = _laid_out(_doc(A), wide)
+    _piece_on_main(root, "4-1-3", piece, _certificate(piece, 3))
+    coords = [[x + 2 * i, y] for i in range(2) for x, y in SQUARE["coordinates"]]
+    loc = {"layers": 1, "coordinates": coords}
+    cand = _laid_out(_doc(([[0, 1, 2, 3]], [[4, 5, 6, 7]]), n=8, k=2), loc)
+    cert = _certificate(cand, 3)
+    if proof == "other checks":
+        cert["verification"]["checks_sha256"] = "0" * 64
+    if proof != "none":
+        (root / "certs" / "8-2-3.json").write_text("{" if proof == "unreadable" else json.dumps(cert))
+    assert repo({"8-2-3": cand}, "--enforce") == (0 if proof == "bound" else 1)
+    out = capsys.readouterr().out
+    assert "2 x 4-1-3.json" in out
+    assert ("is the record of its track cell" if proof == "bound" else "certs/8-2-3.json proves d >= 3") in out
+
+
+def test_a_corrected_rival_scores_at_its_new_distance(tmp_path):
+    (tmp_path / "codes").mkdir()
+    doc = _laid_out(_doc(A), SQUARE, d=6)
+    (tmp_path / "codes" / "4-1-6.json").write_text(json.dumps(doc))
+    row6 = F.SmallEntries(str(tmp_path))._row("4-1-6")
+    row3 = F.SmallEntries(str(tmp_path), lowered={"codes/4-1-6.json": 3})._row("4-1-6")
+    assert row3["g"] == pytest.approx(row6["g"] / 4)
+
+
 def test_a_later_board_of_the_same_commit_keeps_what_was_read(repo, tmp_path):
     root = str(tmp_path / "r")
     first = F.BaseBoard(root, "main")

@@ -21,7 +21,9 @@ a candidate is refused when any entry of its cell is at least as good on all of
 n, k, d and w. There is no opt-in: filing such a code as a non-frontier record
 is a maintainer's decision, made outside these packaging paths. The one
 exception is a code that advances the circuit tier's own frontier
-(:func:`circuit_exemption`). :func:`within_batch` is the same rule over the candidates
+(:func:`circuit_exemption`); a code that only smaller entries side by side match
+also passes as the geometric-efficiency record of its cell (:func:`side_by_side`).
+:func:`within_batch` is the same rule over the candidates
 of one batch, for a driver that is about to open several PRs at once.
 
 Rows are shaped like ``site/build.load_entries`` and ``cli/qldpc._entry_for``:
@@ -188,13 +190,35 @@ def side_by_side(candidate, board, root=None, d_circ=None):
     dominators are read from, so one board answers all three; only the proofs
     come from the files under ``root``. With ``d_circ``, only entries whose
     circuits reach it count.
+
+    A candidate that sets the geometric-efficiency record of its cell is matched
+    by nothing (TRACKS.md, same section). That needs ``g`` and ``proved`` in its
+    row (:func:`geometric_fields`); a row without them is never exempt.
     """
     known = {b.get("slug"): b for b in board}
     if not known or any(candidate.get(key) is None for key in ("n", "k", "d", "w", "weight_class", "locality_class")):
         return ()
     root = root or _ROOT
     entries = _SMALL.setdefault(root, check_frontier.SmallEntries(root))
-    return tuple(entries.placement(candidate, d_circ=d_circ, known=known) or ())
+    pieces = tuple(entries.placement(candidate, d_circ=d_circ, known=known) or ())
+    if pieces and d_circ is None and candidate.get("g") is not None:
+        record, _why = entries.geometric_record({"slug": "candidate", **candidate}, known=known)
+        if record:
+            return ()
+    return pieces
+
+
+def geometric_fields(doc, root=None):
+    """Return ``g`` and ``proved`` of a document, as CI reads them for a new entry.
+
+    ``g`` is the geometric efficiency of its planar layout, or None, and
+    ``proved`` the distance that ``certs/<n>-<k>-<d>.json`` under ``root`` proves.
+    """
+    if not doc.get("locality") or not (doc.get("distance") or {}).get("d"):
+        return {"g": None, "proved": 1}
+    slug = f"{doc['n']}-{doc['k']}-{doc['distance']['d']}"
+    row = check_frontier.candidate_row(doc, slug, root or _ROOT)
+    return {"g": row["g"], "proved": row["proved"]}
 
 
 def blockers(dominated_by, board_advancing, ties=(), pieces=()):
