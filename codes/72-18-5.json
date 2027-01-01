@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.8",
  "name": "[[72,18,5]]",
  "code_type": "CSS",
  "n": 72,
@@ -192,6 +192,29 @@
    ],
    "date": "2027-01-01",
    "method": "3D unit-cubic lattice hinge-loss simulated annealing (min_spacing >= 1.0)"
+  }
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 3,
+    "confidence": "upper_bound",
+    "witness": [4150, 4189, 4959]
+   },
+   "Z": {
+    "value": 3,
+    "confidence": "upper_bound",
+    "witness": [202, 203, 3536]
+   }
+  },
+  "rounds": 5,
+  "stim_version": "1.16.0",
+  "notes": "Interleaved X/Z syndrome extraction schedule synthesized via CP-SAT (9 gate layers/round, 126 total qubits).",
+  "contributed_by": {
+   "by": [
+    "@ubunbun18"
+   ],
+   "date": "2027-01-01"
   }
  }
 }
