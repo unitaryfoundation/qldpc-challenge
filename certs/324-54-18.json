@@ -1,0 +1,39 @@
+{
+ "name": "[[324,54,18]] pair-partition CPM code over Z/27Z",
+ "d": 18,
+ "solver": "tropidist 6dfdc653ae4e (arXiv:2611.08247) exhaustive search with checked period-27 translations, row dominance, even kernels and explicit sector exchange",
+ "encoding": "css-sides",
+ "tlim_per_solve": 4000.0,
+ "logical_classes": 54,
+ "sides": {
+  "X": {
+   "value": 18,
+   "secs": 105.5,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 18 exists"
+  },
+  "Z": {
+   "value": 18,
+   "secs": 0.0,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 18 exists (via the checked sector exchange)"
+  }
+ },
+ "d_exact": true,
+ "verification": {
+  "level": "solver",
+  "note": "The lower bound uses exhaustive search. Simultaneous cyclic translation preserves both check sets and the stabilizer quotient. A checked permutation exchanges X and Z. The all-ones vector belongs to both row spaces, so each kernel has even weight. The code includes upper witnesses. See the accompanying note for the reduction.",
+  "checks_sha256": "41d770e09e8d8589c4f6c6b08bbcd6739d699b23e9b977f3994560fdd28963c0"
+ },
+ "formal_reference": {
+  "repo": "github.com/copull-ai/proofs",
+  "commit": "91ea409ddaf486306d98c7c034bfe899e6a852df",
+  "theorem": "QldpcCongruentProof.Code324Certified",
+  "checker": "Lean 4.36.0, leanchecker and nanoda_bin, no imports, no axioms",
+  "axioms": [],
+  "build": "cd certificates/qldpc-unrestricted/proof && lean -j1 -o Code324.olean Code324.lean && LEAN_PATH=. leanchecker Code324",
+  "note": "Certifies cyclic seed tables, row weight eight, linear independence, orbit orthogonality, logical upper witnesses and kernel distance lower bounds. The exhaustive distance lower bound is supplied separately by the solver run."
+ }
+}
