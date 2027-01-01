@@ -1,0 +1,1086 @@
+{
+ "schema_version": "0.8",
+ "name": "[[82,2,9]]",
+ "code_type": "CSS",
+ "n": 82,
+ "k": 2,
+ "checks": {
+  "X": [
+   [
+    0,
+    1,
+    73,
+    74
+   ],
+   [
+    2,
+    3,
+    75,
+    76
+   ],
+   [
+    4,
+    5,
+    77,
+    78
+   ],
+   [
+    6,
+    7,
+    79,
+    80
+   ],
+   [
+    0,
+    8,
+    9,
+    81
+   ],
+   [
+    1,
+    2,
+    10,
+    11
+   ],
+   [
+    3,
+    4,
+    12,
+    13
+   ],
+   [
+    5,
+    6,
+    14,
+    15
+   ],
+   [
+    7,
+    8,
+    16,
+    17
+   ],
+   [
+    9,
+    10,
+    18,
+    19
+   ],
+   [
+    11,
+    12,
+    20,
+    21
+   ],
+   [
+    13,
+    14,
+    22,
+    23
+   ],
+   [
+    15,
+    16,
+    24,
+    25
+   ],
+   [
+    17,
+    18,
+    26,
+    27
+   ],
+   [
+    19,
+    20,
+    28,
+    29
+   ],
+   [
+    21,
+    22,
+    30,
+    31
+   ],
+   [
+    23,
+    24,
+    32,
+    33
+   ],
+   [
+    25,
+    26,
+    34,
+    35
+   ],
+   [
+    27,
+    28,
+    36,
+    37
+   ],
+   [
+    29,
+    30,
+    38,
+    39
+   ],
+   [
+    31,
+    32,
+    40,
+    41
+   ],
+   [
+    33,
+    34,
+    42,
+    43
+   ],
+   [
+    35,
+    36,
+    44,
+    45
+   ],
+   [
+    37,
+    38,
+    46,
+    47
+   ],
+   [
+    39,
+    40,
+    48,
+    49
+   ],
+   [
+    41,
+    42,
+    50,
+    51
+   ],
+   [
+    43,
+    44,
+    52,
+    53
+   ],
+   [
+    45,
+    46,
+    54,
+    55
+   ],
+   [
+    47,
+    48,
+    56,
+    57
+   ],
+   [
+    49,
+    50,
+    58,
+    59
+   ],
+   [
+    51,
+    52,
+    60,
+    61
+   ],
+   [
+    53,
+    54,
+    62,
+    63
+   ],
+   [
+    55,
+    56,
+    64,
+    65
+   ],
+   [
+    57,
+    58,
+    66,
+    67
+   ],
+   [
+    59,
+    60,
+    68,
+    69
+   ],
+   [
+    61,
+    62,
+    70,
+    71
+   ],
+   [
+    63,
+    64,
+    72,
+    73
+   ],
+   [
+    65,
+    66,
+    74,
+    75
+   ],
+   [
+    67,
+    68,
+    76,
+    77
+   ],
+   [
+    69,
+    70,
+    78,
+    79
+   ],
+   [
+    71,
+    72,
+    80,
+    81
+   ]
+  ],
+  "Z": [
+   [
+    1,
+    2,
+    74,
+    75
+   ],
+   [
+    3,
+    4,
+    76,
+    77
+   ],
+   [
+    5,
+    6,
+    78,
+    79
+   ],
+   [
+    7,
+    8,
+    80,
+    81
+   ],
+   [
+    0,
+    1,
+    9,
+    10
+   ],
+   [
+    2,
+    3,
+    11,
+    12
+   ],
+   [
+    4,
+    5,
+    13,
+    14
+   ],
+   [
+    6,
+    7,
+    15,
+    16
+   ],
+   [
+    8,
+    9,
+    17,
+    18
+   ],
+   [
+    10,
+    11,
+    19,
+    20
+   ],
+   [
+    12,
+    13,
+    21,
+    22
+   ],
+   [
+    14,
+    15,
+    23,
+    24
+   ],
+   [
+    16,
+    17,
+    25,
+    26
+   ],
+   [
+    18,
+    19,
+    27,
+    28
+   ],
+   [
+    20,
+    21,
+    29,
+    30
+   ],
+   [
+    22,
+    23,
+    31,
+    32
+   ],
+   [
+    24,
+    25,
+    33,
+    34
+   ],
+   [
+    26,
+    27,
+    35,
+    36
+   ],
+   [
+    28,
+    29,
+    37,
+    38
+   ],
+   [
+    30,
+    31,
+    39,
+    40
+   ],
+   [
+    32,
+    33,
+    41,
+    42
+   ],
+   [
+    34,
+    35,
+    43,
+    44
+   ],
+   [
+    36,
+    37,
+    45,
+    46
+   ],
+   [
+    38,
+    39,
+    47,
+    48
+   ],
+   [
+    40,
+    41,
+    49,
+    50
+   ],
+   [
+    42,
+    43,
+    51,
+    52
+   ],
+   [
+    44,
+    45,
+    53,
+    54
+   ],
+   [
+    46,
+    47,
+    55,
+    56
+   ],
+   [
+    48,
+    49,
+    57,
+    58
+   ],
+   [
+    50,
+    51,
+    59,
+    60
+   ],
+   [
+    52,
+    53,
+    61,
+    62
+   ],
+   [
+    54,
+    55,
+    63,
+    64
+   ],
+   [
+    56,
+    57,
+    65,
+    66
+   ],
+   [
+    58,
+    59,
+    67,
+    68
+   ],
+   [
+    60,
+    61,
+    69,
+    70
+   ],
+   [
+    62,
+    63,
+    71,
+    72
+   ],
+   [
+    64,
+    65,
+    73,
+    74
+   ],
+   [
+    66,
+    67,
+    75,
+    76
+   ],
+   [
+    68,
+    69,
+    77,
+    78
+   ],
+   [
+    70,
+    71,
+    79,
+    80
+   ],
+   [
+    0,
+    72,
+    73,
+    81
+   ]
+  ]
+ },
+ "distance": {
+  "d": 9,
+  "X": {
+   "value": 9,
+   "confidence": "upper_bound",
+   "witness": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "Z": {
+   "value": 9,
+   "confidence": "upper_bound",
+   "witness": [
+    1,
+    10,
+    19,
+    28,
+    37,
+    46,
+    55,
+    64,
+    73
+   ]
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@CYBELYSIA"
+  ],
+  "construction": "Checkerboard squares on a torus with periods (9,1) and (-1,9). Fold both axes in even-then-odd order and move alternating sites by (1,-1). The contribution is a one-layer integer layout for a tilted toric code. See also 82-2-9 for a two-layer presentation at these parameters.",
+  "date": "2026-12-31",
+  "model": "GPT-6",
+  "novelty": "known_parameters"
+ },
+ "family": "topological",
+ "locality": {
+  "coordinates": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    2.0,
+    1.0
+   ],
+   [
+    4.0,
+    1.0
+   ],
+   [
+    6.0,
+    1.0
+   ],
+   [
+    8.0,
+    1.0
+   ],
+   [
+    8.0,
+    0.0
+   ],
+   [
+    6.0,
+    0.0
+   ],
+   [
+    4.0,
+    0.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    3.0,
+    1.0
+   ],
+   [
+    5.0,
+    1.0
+   ],
+   [
+    7.0,
+    1.0
+   ],
+   [
+    9.0,
+    1.0
+   ],
+   [
+    7.0,
+    2.0
+   ],
+   [
+    5.0,
+    2.0
+   ],
+   [
+    3.0,
+    2.0
+   ],
+   [
+    1.0,
+    2.0
+   ],
+   [
+    1.0,
+    3.0
+   ],
+   [
+    3.0,
+    3.0
+   ],
+   [
+    5.0,
+    3.0
+   ],
+   [
+    7.0,
+    3.0
+   ],
+   [
+    9.0,
+    3.0
+   ],
+   [
+    7.0,
+    4.0
+   ],
+   [
+    5.0,
+    4.0
+   ],
+   [
+    3.0,
+    4.0
+   ],
+   [
+    1.0,
+    4.0
+   ],
+   [
+    1.0,
+    5.0
+   ],
+   [
+    3.0,
+    5.0
+   ],
+   [
+    5.0,
+    5.0
+   ],
+   [
+    7.0,
+    5.0
+   ],
+   [
+    9.0,
+    5.0
+   ],
+   [
+    7.0,
+    6.0
+   ],
+   [
+    5.0,
+    6.0
+   ],
+   [
+    3.0,
+    6.0
+   ],
+   [
+    1.0,
+    6.0
+   ],
+   [
+    1.0,
+    7.0
+   ],
+   [
+    3.0,
+    7.0
+   ],
+   [
+    5.0,
+    7.0
+   ],
+   [
+    7.0,
+    7.0
+   ],
+   [
+    9.0,
+    7.0
+   ],
+   [
+    7.0,
+    8.0
+   ],
+   [
+    5.0,
+    8.0
+   ],
+   [
+    3.0,
+    8.0
+   ],
+   [
+    1.0,
+    8.0
+   ],
+   [
+    0.0,
+    9.0
+   ],
+   [
+    2.0,
+    9.0
+   ],
+   [
+    4.0,
+    9.0
+   ],
+   [
+    6.0,
+    9.0
+   ],
+   [
+    8.0,
+    9.0
+   ],
+   [
+    8.0,
+    8.0
+   ],
+   [
+    6.0,
+    8.0
+   ],
+   [
+    4.0,
+    8.0
+   ],
+   [
+    2.0,
+    8.0
+   ],
+   [
+    0.0,
+    7.0
+   ],
+   [
+    2.0,
+    7.0
+   ],
+   [
+    4.0,
+    7.0
+   ],
+   [
+    6.0,
+    7.0
+   ],
+   [
+    8.0,
+    7.0
+   ],
+   [
+    8.0,
+    6.0
+   ],
+   [
+    6.0,
+    6.0
+   ],
+   [
+    4.0,
+    6.0
+   ],
+   [
+    2.0,
+    6.0
+   ],
+   [
+    0.0,
+    5.0
+   ],
+   [
+    2.0,
+    5.0
+   ],
+   [
+    4.0,
+    5.0
+   ],
+   [
+    6.0,
+    5.0
+   ],
+   [
+    8.0,
+    5.0
+   ],
+   [
+    8.0,
+    4.0
+   ],
+   [
+    6.0,
+    4.0
+   ],
+   [
+    4.0,
+    4.0
+   ],
+   [
+    2.0,
+    4.0
+   ],
+   [
+    0.0,
+    3.0
+   ],
+   [
+    2.0,
+    3.0
+   ],
+   [
+    4.0,
+    3.0
+   ],
+   [
+    6.0,
+    3.0
+   ],
+   [
+    8.0,
+    3.0
+   ],
+   [
+    8.0,
+    2.0
+   ],
+   [
+    6.0,
+    2.0
+   ],
+   [
+    4.0,
+    2.0
+   ],
+   [
+    2.0,
+    2.0
+   ]
+  ],
+  "layers": 1
+ },
+ "benchmark": {
+  "status": "documented",
+  "hardware_track": "long-range",
+  "noise_model": {
+   "kind": "code-capacity",
+   "p": 1e-06
+  },
+  "surface_baseline": {
+   "patches": {
+    "d": 11
+   }
+  },
+  "decoder": {
+   "name": "Minimum Pauli weight with ideal syndrome recovery",
+   "parameters": "Ties arbitrary. An epoch fails only if at least ceil(distance/2) data sites fail."
+  },
+  "resources": {
+   "candidate": {
+    "data_qubits": 82,
+    "ancilla_qubits": 82,
+    "total_qubits": 164,
+    "rounds": 9,
+    "spacetime_volume": 1476
+   },
+   "baseline": {
+    "data_qubits": 242,
+    "ancilla_qubits": 240,
+    "total_qubits": 482,
+    "rounds": 9,
+    "spacetime_volume": 4338
+   }
+  },
+  "logical_error_rate": {
+   "target": 1e-12,
+   "candidate": 2.7285336e-23,
+   "baseline": 7.686646968e-27,
+   "per": "round"
+  },
+  "method": "Conditional upper bounds for independent site faults with ideal syndrome extraction. Assume the listed distances for this projection, including any still at witness level. A failed correction requires a faulty t-subset, giving U(n,d) = binomial(n,t) p^t by the union bound with t = ceil(d/2). Sum over the k rotated patches. Use one ancilla per listed check and the same number of storage rounds on both sides. Choose the smallest odd patch distance at least three matching the block bound, the routed endpoint bound and the aggregate memory bound for this workload. Rates are decimal upper bounds by integer ceiling at 12 significant digits. Budgets use the exact fractions. This model excludes extraction faults."
+ },
+ "architecture": {
+  "status": "documented",
+  "gadgets": [
+   {
+    "kind": "lattice-surgery",
+    "operation": "Joint logical Pauli measurement by merge and split",
+    "blocks": 2,
+    "fault_distance": 9,
+    "resources": {
+     "data_qubits": 164,
+     "ancilla_qubits": 246,
+     "total_qubits": 410,
+     "rounds": 27,
+     "spacetime_volume": 11070
+    },
+    "notes": "A width-n bus addresses one endpoint at a time. Allocate d rounds for each contact and d rounds for separation. In the ideal recovery model, a logical Pauli on one endpoint before contact can change the encoded state silently. Its listed weight caps the distance. The bus and parity meter are ideal."
+   }
+  ],
+  "magic_states": {
+   "protocol": "distillation",
+   "state": "T",
+   "input_error_rate": 1e-06,
+   "output_error_rate": 4.56e-16,
+   "qubits_per_factory": 1804,
+   "rounds_per_state": 1728,
+   "notes": "One 15-to-1 stream uses 21 logical slots rounded up to whole blocks. Each of four trials takes 16 surgery slots. A weight-one or weight-two input flip has a nonzero check. Independent raw flips give an accepted error at most 455 p^3/(1-15p). Add (15p)^4 for four rejections. The private bus is charged separately."
+  },
+  "algorithm_estimate": {
+   "workload": "nmr-difluoroheptane-1t-10q-mirrored-exchange",
+   "logical_qubits": 10,
+   "non_clifford_count": 1162,
+   "logical_error_rate_target": 0.01,
+   "baseline_patch_distance": 11,
+   "candidate": {
+    "code_blocks": 5,
+    "physical_qubits": 2788,
+    "factories": 1,
+    "runtime_rounds": 2422494,
+    "spacetime_volume": 6753913272
+   },
+   "baseline": {
+    "code_blocks": 10,
+    "physical_qubits": 7713,
+    "factories": 1,
+    "runtime_rounds": 2960826,
+    "spacetime_volume": 22836850938
+   },
+   "reference": "@CYBELYSIA synthesis circuit SHA-256 d667859d9bf9dcc3cd7bd06895dd6a595ed9e26ccb39d3f659bf34f98e1c108b",
+   "notes": "1162 T, 1 use(s), plus 0 setup T in the supply budget. T depth 351 per use. Gate units 3548 include setup. The physical budget includes 164 bus qubits. The failure target covers hardware events only. Compilation and approximation errors are separate."
+  },
+  "method": "Conditional capacity estimate with ideal logical surgery and feed-forward. A block uses n data sites plus one ancilla per check. Each of F streams and the central router gets one width-n bus. Use the same rule with patch area in place of n. For G gate units and T supplied states reserve S=4G+T serial surgery slots and 64 ceil(T/F) parallel production slots. Each slot takes three code distances in rounds. Every resident block incurs one memory epoch per round. Each contact adds one fresh data epoch per endpoint per contact round after recovery. Bound the combined endpoint count by 2d(S+64F ceil(T/F)). Multiply both event counts by U for one block and add T times the factory bound. Recovery epochs can time-share buses as temporary flag workspaces. This is a conditional resource estimate. Wall time and noisy surgery remain open."
+ },
+ "transversal_gates": {
+  "logicals": {
+   "X": [
+    [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    [
+     0,
+     1,
+     2,
+     12,
+     22,
+     32,
+     42,
+     52,
+     62,
+     72
+    ]
+   ],
+   "Z": [
+    [
+     1,
+     2,
+     3,
+     13,
+     23,
+     33,
+     43,
+     53,
+     63,
+     73
+    ],
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   ]
+  },
+  "gates": [
+   {
+    "gate": "CX",
+    "logical_action": {
+     "X0": [
+      "X0",
+      "X0'"
+     ],
+     "Z0'": [
+      "Z0",
+      "Z0'"
+     ],
+     "X1": [
+      "X1",
+      "X1'"
+     ],
+     "Z1'": [
+      "Z1",
+      "Z1'"
+     ]
+    }
+   }
+  ]
+ },
+ "circuit": {
+  "rounds": 9,
+  "stim_version": "1.16.0",
+  "d_circ": {
+   "X": {
+    "value": 9,
+    "confidence": "upper_bound",
+    "witness": [
+     3322,
+     3323,
+     3340,
+     3349,
+     3358,
+     3367,
+     3376,
+     3385,
+     3394
+    ]
+   },
+   "Z": {
+    "value": 9,
+    "confidence": "upper_bound",
+    "witness": [
+     3321,
+     3322,
+     3325,
+     3326,
+     3329,
+     3330,
+     3333,
+     3334,
+     3337
+    ]
+   }
+  }
+ }
+}

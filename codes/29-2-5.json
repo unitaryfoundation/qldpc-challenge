@@ -150,6 +150,48 @@
   "references": [
    "https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/28-2-5.json"
   ],
-  "notes": "Discovered by turbo_code_swarm on RTX 5080 + WSL2 gf2_fast; validated with validate_candidate(seed=11, refute=True)."
+  "notes": "Discovered by turbo_code_swarm on RTX 5080 + WSL2 gf2_fast; validated with validate_candidate(seed=11, refute=True). Layout added 2026-12-31 by @MathysRennela: single-layer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage)."
+ },
+ "locality": {
+  "coordinates": [
+   [4.0, 1.0],
+   [3.0, 1.0],
+   [2.0, 1.0],
+   [2.0, 4.0],
+   [5.0, 1.0],
+   [4.0, 5.0],
+   [3.0, 3.0],
+   [4.0, 4.0],
+   [1.0, 5.0],
+   [1.0, 4.0],
+   [3.0, 4.0],
+   [2.0, 0.0],
+   [5.0, 3.0],
+   [5.0, 0.0],
+   [2.0, 2.0],
+   [3.0, 0.0],
+   [3.0, 2.0],
+   [1.0, 2.0],
+   [5.0, 4.0],
+   [4.0, 3.0],
+   [3.0, 5.0],
+   [5.0, 5.0],
+   [2.0, 3.0],
+   [2.0, 5.0],
+   [5.0, 2.0],
+   [1.0, 3.0],
+   [4.0, 0.0],
+   [4.0, 2.0],
+   [1.0, 1.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-31",
+   "method": "fold_layout.anneal on a 6 x 6 integer grid, 1 per site, seed 6, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
  }
 }

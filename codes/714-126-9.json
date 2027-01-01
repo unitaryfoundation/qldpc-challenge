@@ -616,18 +616,16 @@
    }
   },
   "Z": {
-   "value": 12,
+   "value": 10,
    "confidence": "upper_bound",
-   "witness": [27, 63, 77, 91, 138, 179, 335, 408, 437, 454, 486, 636],
+   "witness": [0, 118, 155, 196, 249, 452, 500, 573, 622, 663],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 5,
-    "survived_samples": 15000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-31",
+    "found_at_samples": 1,
+    "tool": "tropidist b03ec2d4077f exact certifier"
    }
   }
  },
@@ -640,7 +638,8 @@
   "origin": "submission",
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Distance revision 2026-12-31 (witness by @MathysRennela): Z side 12 -> 10, tropidist b03ec2d4077f exact certifier."
  },
  "family": "pair-partition-cpm"
 }

@@ -1,38 +1,29 @@
 {
- "d": 8,
- "d_exact": false,
- "d_lower": 2,
- "name": "[[71,8,8]]",
- "sides": {
-  "X": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
+  "d": 8,
+  "d_exact": true,
+  "encoding": "css-sides",
+  "logical_classes": 8,
+  "name": "[[71,8,8]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no logical < 8 exists",
+      "secs": 0.2,
+      "status": "UNSAT",
+      "value": 8
+    },
+    "Z": {
+      "exact": true,
+      "note": "no logical < 9 exists",
+      "secs": 0.2,
+      "status": "UNSAT",
+      "value": 9
     }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 8
   },
-  "Z": {
-   "exact": false,
-   "ladder": [
-    {
-     "W": 1,
-     "status": "UNSAT"
-    }
-   ],
-   "proved_min": 2,
-   "status": "UNSAT",
-   "value": 9
+  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+  "tlim_per_solve": 27.311,
+  "verification": {
+    "level": "solver",
+    "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
   }
- },
- "solver": "linear algebra (weight-one logical check)",
- "verification": {
-  "checks_sha256": "09203d20673a128454a19fdb4739975f0bd89d37cdb0e6941c1e2732610ff183",
-  "level": "solver",
-  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
- }
 }
