@@ -1,0 +1,82 @@
+{
+ "d": 5,
+ "d_exact": true,
+ "d_lower": 5,
+ "encoding": "selector",
+ "ladder": {
+  "budget_per_side": null,
+  "start": 1
+ },
+ "logical_classes": 4,
+ "name": "[[32,4,5]] Paired check splits on one layer",
+ "sides": {
+  "X": {
+   "exact": true,
+   "ladder": [
+    {
+     "W": 1,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 2,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 3,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 4,
+     "secs": 0.0,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "no logical < 5 exists",
+   "proved_min": 5,
+   "secs": 0.0,
+   "status": "UNSAT",
+   "value": 5
+  },
+  "Z": {
+   "exact": true,
+   "ladder": [
+    {
+     "W": 1,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 2,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 3,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 4,
+     "secs": 0.0,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "no logical < 5 exists",
+   "proved_min": 5,
+   "secs": 0.0,
+   "status": "UNSAT",
+   "value": 5
+  }
+ },
+ "solver": "CryptoMiniSat 5.14 SAT",
+ "symmetry": false,
+ "tlim_per_solve": 180,
+ "verification": {
+  "level": "solver",
+  "note": "no proof path was run; a solver verdict with no artifact a third party can check",
+  "checks_sha256": "0cd464256e6f57ef3551de2898e0831eb74ce020815693acf502fa14e7da75e8"
+ }
+}

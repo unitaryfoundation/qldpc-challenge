@@ -1,0 +1,1445 @@
+{
+ "schema_version": "0.8",
+ "name": "[[92,2,11]]",
+ "code_type": "stabilizer",
+ "n": 92,
+ "k": 2,
+ "checks": {
+  "S": [
+   {
+    "X": [
+     51,
+     52,
+     62,
+     68
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     53,
+     74
+    ],
+    "Z": [
+     52,
+     68
+    ]
+   },
+   {
+    "X": [
+     54,
+     80
+    ],
+    "Z": [
+     53,
+     74
+    ]
+   },
+   {
+    "X": [
+     55,
+     86
+    ],
+    "Z": [
+     54,
+     80
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     0,
+     55,
+     56,
+     86
+    ]
+   },
+   {
+    "X": [
+     1,
+     11,
+     12,
+     87
+    ],
+    "Z": []
+   },
+   {
+    "X": [
+     10,
+     81
+    ],
+    "Z": [
+     11,
+     87
+    ]
+   },
+   {
+    "X": [
+     9,
+     75
+    ],
+    "Z": [
+     10,
+     81
+    ]
+   },
+   {
+    "X": [
+     8,
+     69
+    ],
+    "Z": [
+     9,
+     75
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     7,
+     8,
+     63,
+     69
+    ]
+   },
+   {
+    "X": [
+     1,
+     2,
+     88
+    ],
+    "Z": [
+     1,
+     87
+    ]
+   },
+   {
+    "X": [
+     3,
+     89
+    ],
+    "Z": [
+     2,
+     88
+    ]
+   },
+   {
+    "X": [
+     4,
+     90
+    ],
+    "Z": [
+     3,
+     89
+    ]
+   },
+   {
+    "X": [
+     5,
+     91
+    ],
+    "Z": [
+     4,
+     90
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     0,
+     5,
+     6,
+     91
+    ]
+   },
+   {
+    "X": [
+     82,
+     87
+    ],
+    "Z": [
+     81,
+     88
+    ]
+   },
+   {
+    "X": [
+     83,
+     88
+    ],
+    "Z": [
+     82,
+     89
+    ]
+   },
+   {
+    "X": [
+     84,
+     89
+    ],
+    "Z": [
+     83,
+     90
+    ]
+   },
+   {
+    "X": [
+     85,
+     90
+    ],
+    "Z": [
+     84,
+     91
+    ]
+   },
+   {
+    "X": [
+     0,
+     86,
+     91
+    ],
+    "Z": [
+     85
+    ]
+   },
+   {
+    "X": [
+     76,
+     81
+    ],
+    "Z": [
+     75,
+     82
+    ]
+   },
+   {
+    "X": [
+     77,
+     82
+    ],
+    "Z": [
+     76,
+     83
+    ]
+   },
+   {
+    "X": [
+     78,
+     83
+    ],
+    "Z": [
+     77,
+     84
+    ]
+   },
+   {
+    "X": [
+     79,
+     84
+    ],
+    "Z": [
+     78,
+     85
+    ]
+   },
+   {
+    "X": [
+     80,
+     85
+    ],
+    "Z": [
+     79,
+     86
+    ]
+   },
+   {
+    "X": [
+     70,
+     75
+    ],
+    "Z": [
+     69,
+     76
+    ]
+   },
+   {
+    "X": [
+     71,
+     76
+    ],
+    "Z": [
+     70,
+     77
+    ]
+   },
+   {
+    "X": [
+     72,
+     77
+    ],
+    "Z": [
+     71,
+     78
+    ]
+   },
+   {
+    "X": [
+     73,
+     78
+    ],
+    "Z": [
+     72,
+     79
+    ]
+   },
+   {
+    "X": [
+     74,
+     79
+    ],
+    "Z": [
+     73,
+     80
+    ]
+   },
+   {
+    "X": [
+     63,
+     64,
+     69
+    ],
+    "Z": [
+     70
+    ]
+   },
+   {
+    "X": [
+     65,
+     70
+    ],
+    "Z": [
+     64,
+     71
+    ]
+   },
+   {
+    "X": [
+     66,
+     71
+    ],
+    "Z": [
+     65,
+     72
+    ]
+   },
+   {
+    "X": [
+     67,
+     72
+    ],
+    "Z": [
+     66,
+     73
+    ]
+   },
+   {
+    "X": [
+     68,
+     73
+    ],
+    "Z": [
+     67,
+     74
+    ]
+   },
+   {
+    "X": [
+     58
+    ],
+    "Z": [
+     57,
+     63,
+     64
+    ]
+   },
+   {
+    "X": [
+     59,
+     64
+    ],
+    "Z": [
+     58,
+     65
+    ]
+   },
+   {
+    "X": [
+     60,
+     65
+    ],
+    "Z": [
+     59,
+     66
+    ]
+   },
+   {
+    "X": [
+     61,
+     66
+    ],
+    "Z": [
+     60,
+     67
+    ]
+   },
+   {
+    "X": [
+     62,
+     67
+    ],
+    "Z": [
+     61,
+     62,
+     68
+    ]
+   },
+   {
+    "X": [
+     40,
+     41
+    ],
+    "Z": [
+     51,
+     52
+    ]
+   },
+   {
+    "X": [
+     42,
+     52
+    ],
+    "Z": [
+     41,
+     53
+    ]
+   },
+   {
+    "X": [
+     43,
+     53
+    ],
+    "Z": [
+     42,
+     54
+    ]
+   },
+   {
+    "X": [
+     44,
+     54
+    ],
+    "Z": [
+     43,
+     55
+    ]
+   },
+   {
+    "X": [
+     45,
+     55,
+     56
+    ],
+    "Z": [
+     44
+    ]
+   },
+   {
+    "X": [
+     46
+    ],
+    "Z": [
+     45,
+     56,
+     57
+    ]
+   },
+   {
+    "X": [
+     47,
+     57
+    ],
+    "Z": [
+     46,
+     58
+    ]
+   },
+   {
+    "X": [
+     48,
+     58
+    ],
+    "Z": [
+     47,
+     59
+    ]
+   },
+   {
+    "X": [
+     49,
+     59
+    ],
+    "Z": [
+     48,
+     60
+    ]
+   },
+   {
+    "X": [
+     50,
+     60
+    ],
+    "Z": [
+     49,
+     61
+    ]
+   },
+   {
+    "X": [
+     61
+    ],
+    "Z": [
+     50,
+     51,
+     62
+    ]
+   },
+   {
+    "X": [
+     29,
+     30
+    ],
+    "Z": [
+     40,
+     41
+    ]
+   },
+   {
+    "X": [
+     31,
+     41
+    ],
+    "Z": [
+     30,
+     42
+    ]
+   },
+   {
+    "X": [
+     32,
+     42
+    ],
+    "Z": [
+     31,
+     43
+    ]
+   },
+   {
+    "X": [
+     33,
+     43
+    ],
+    "Z": [
+     32,
+     44
+    ]
+   },
+   {
+    "X": [
+     34,
+     44
+    ],
+    "Z": [
+     33,
+     45
+    ]
+   },
+   {
+    "X": [
+     35,
+     45
+    ],
+    "Z": [
+     34,
+     46
+    ]
+   },
+   {
+    "X": [
+     36,
+     46
+    ],
+    "Z": [
+     35,
+     47
+    ]
+   },
+   {
+    "X": [
+     37,
+     47
+    ],
+    "Z": [
+     36,
+     48
+    ]
+   },
+   {
+    "X": [
+     38,
+     48
+    ],
+    "Z": [
+     37,
+     49
+    ]
+   },
+   {
+    "X": [
+     39,
+     49
+    ],
+    "Z": [
+     38,
+     50
+    ]
+   },
+   {
+    "X": [
+     50,
+     51
+    ],
+    "Z": [
+     39,
+     40
+    ]
+   },
+   {
+    "X": [
+     18,
+     19
+    ],
+    "Z": [
+     29,
+     30
+    ]
+   },
+   {
+    "X": [
+     20,
+     30
+    ],
+    "Z": [
+     19,
+     31
+    ]
+   },
+   {
+    "X": [
+     21,
+     31
+    ],
+    "Z": [
+     20,
+     32
+    ]
+   },
+   {
+    "X": [
+     22,
+     32
+    ],
+    "Z": [
+     21,
+     33
+    ]
+   },
+   {
+    "X": [
+     23,
+     33
+    ],
+    "Z": [
+     22,
+     34
+    ]
+   },
+   {
+    "X": [
+     24,
+     34
+    ],
+    "Z": [
+     23,
+     35
+    ]
+   },
+   {
+    "X": [
+     25,
+     35
+    ],
+    "Z": [
+     24,
+     36
+    ]
+   },
+   {
+    "X": [
+     26,
+     36
+    ],
+    "Z": [
+     25,
+     37
+    ]
+   },
+   {
+    "X": [
+     27,
+     37
+    ],
+    "Z": [
+     26,
+     38
+    ]
+   },
+   {
+    "X": [
+     28,
+     38
+    ],
+    "Z": [
+     27,
+     39
+    ]
+   },
+   {
+    "X": [
+     39,
+     40
+    ],
+    "Z": [
+     28,
+     29
+    ]
+   },
+   {
+    "X": [
+     7,
+     8
+    ],
+    "Z": [
+     18,
+     19
+    ]
+   },
+   {
+    "X": [
+     9,
+     19
+    ],
+    "Z": [
+     8,
+     20
+    ]
+   },
+   {
+    "X": [
+     10,
+     20
+    ],
+    "Z": [
+     9,
+     21
+    ]
+   },
+   {
+    "X": [
+     11,
+     21
+    ],
+    "Z": [
+     10,
+     22
+    ]
+   },
+   {
+    "X": [
+     22
+    ],
+    "Z": [
+     11,
+     12,
+     23
+    ]
+   },
+   {
+    "X": [
+     12,
+     13,
+     23
+    ],
+    "Z": [
+     24
+    ]
+   },
+   {
+    "X": [
+     14,
+     24
+    ],
+    "Z": [
+     13,
+     25
+    ]
+   },
+   {
+    "X": [
+     15,
+     25
+    ],
+    "Z": [
+     14,
+     26
+    ]
+   },
+   {
+    "X": [
+     16,
+     26
+    ],
+    "Z": [
+     15,
+     27
+    ]
+   },
+   {
+    "X": [
+     17,
+     27
+    ],
+    "Z": [
+     16,
+     28
+    ]
+   },
+   {
+    "X": [
+     28,
+     29
+    ],
+    "Z": [
+     17,
+     18
+    ]
+   },
+   {
+    "X": [],
+    "Z": [
+     1,
+     2,
+     12,
+     13
+    ]
+   },
+   {
+    "X": [
+     2,
+     13
+    ],
+    "Z": [
+     3,
+     14
+    ]
+   },
+   {
+    "X": [
+     3,
+     14
+    ],
+    "Z": [
+     4,
+     15
+    ]
+   },
+   {
+    "X": [
+     4,
+     15
+    ],
+    "Z": [
+     5,
+     16
+    ]
+   },
+   {
+    "X": [
+     5,
+     6,
+     16
+    ],
+    "Z": [
+     17
+    ]
+   },
+   {
+    "X": [
+     17,
+     18
+    ],
+    "Z": [
+     6,
+     7
+    ]
+   }
+  ]
+ },
+ "distance": {
+  "d": 11,
+  "P": {
+   "value": 11,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [
+     0,
+     3,
+     5,
+     31,
+     43,
+     55,
+     87
+    ],
+    "Z": [
+     2,
+     4,
+     10,
+     20
+    ]
+   }
+  }
+ },
+ "family": "topological",
+ "provenance": {
+  "authors": [
+   "@CYBELYSIA"
+  ],
+  "model": "GPT-6",
+  "construction": "A square grid with periods (11,1) and (-1,11). Replace the interior of a 6 by 7 rectangle with two chains of 5 square faces and one unmeasured hexagon. Alternate X,Z at degree four and cycle X,Z,Y at the two twists. Single-plane point packing. Inspired by the twisted torus in 20-2-5-b and the cover idea in 28-4-4.",
+  "date": "2026-12-31"
+ },
+ "locality": {
+  "coordinates": [
+   [
+    4.017,
+    4.362
+   ],
+   [
+    11.177,
+    5.557
+   ],
+   [
+    10.42,
+    6.298
+   ],
+   [
+    9.643,
+    7.916
+   ],
+   [
+    7.612,
+    8.185
+   ],
+   [
+    5.42,
+    7.988
+   ],
+   [
+    4.734,
+    6.158
+   ],
+   [
+    6.17,
+    3.64
+   ],
+   [
+    6.851,
+    2.871
+   ],
+   [
+    7.895,
+    2.114
+   ],
+   [
+    8.649,
+    1.413
+   ],
+   [
+    10.459,
+    3.244
+   ],
+   [
+    10.23,
+    5.153
+   ],
+   [
+    10.5,
+    7.324
+   ],
+   [
+    8.898,
+    8.625
+   ],
+   [
+    7.458,
+    10.083
+   ],
+   [
+    6.355,
+    8.41
+   ],
+   [
+    4.827,
+    7.162
+   ],
+   [
+    3.117,
+    3.87
+   ],
+   [
+    4.981,
+    2.108
+   ],
+   [
+    6.673,
+    0.842
+   ],
+   [
+    7.666,
+    1.111
+   ],
+   [
+    9.201,
+    2.281
+   ],
+   [
+    9.977,
+    4.155
+   ],
+   [
+    9.567,
+    6.89
+   ],
+   [
+    8.115,
+    9.292
+   ],
+   [
+    6.435,
+    10.196
+   ],
+   [
+    4.927,
+    8.957
+   ],
+   [
+    2.798,
+    6.894
+   ],
+   [
+    2.272,
+    4.478
+   ],
+   [
+    3.953,
+    2.119
+   ],
+   [
+    5.167,
+    0.473
+   ],
+   [
+    6.083,
+    0.0
+   ],
+   [
+    6.903,
+    1.844
+   ],
+   [
+    8.533,
+    4.007
+   ],
+   [
+    8.579,
+    6.603
+   ],
+   [
+    7.101,
+    9.118
+   ],
+   [
+    5.08,
+    9.975
+   ],
+   [
+    2.99,
+    9.653
+   ],
+   [
+    1.981,
+    7.518
+   ],
+   [
+    1.336,
+    4.051
+   ],
+   [
+    2.106,
+    2.429
+   ],
+   [
+    3.464,
+    0.957
+   ],
+   [
+    4.459,
+    1.221
+   ],
+   [
+    5.76,
+    1.315
+   ],
+   [
+    7.604,
+    3.57
+   ],
+   [
+    7.653,
+    6.155
+   ],
+   [
+    5.887,
+    9.325
+   ],
+   [
+    3.948,
+    9.276
+   ],
+   [
+    2.118,
+    8.538
+   ],
+   [
+    1.05,
+    7.079
+   ],
+   [
+    0.82,
+    4.941
+   ],
+   [
+    1.239,
+    3.026
+   ],
+   [
+    2.034,
+    1.402
+   ],
+   [
+    2.959,
+    1.854
+   ],
+   [
+    5.988,
+    2.316
+   ],
+   [
+    5.306,
+    3.085
+   ],
+   [
+    5.66,
+    6.579
+   ],
+   [
+    4.4,
+    8.075
+   ],
+   [
+    3.143,
+    8.635
+   ],
+   [
+    1.166,
+    8.145
+   ],
+   [
+    0.147,
+    6.584
+   ],
+   [
+    0.0,
+    5.564
+   ],
+   [
+    5.026,
+    4.214
+   ],
+   [
+    3.895,
+    6.742
+   ],
+   [
+    3.471,
+    7.661
+   ],
+   [
+    1.868,
+    6.454
+   ],
+   [
+    0.965,
+    5.96
+   ],
+   [
+    0.307,
+    4.049
+   ],
+   [
+    6.923,
+    4.339
+   ],
+   [
+    5.946,
+    4.642
+   ],
+   [
+    3.808,
+    5.735
+   ],
+   [
+    2.754,
+    5.872
+   ],
+   [
+    1.835,
+    5.409
+   ],
+   [
+    2.175,
+    3.454
+   ],
+   [
+    8.447,
+    2.982
+   ],
+   [
+    7.578,
+    5.128
+   ],
+   [
+    6.596,
+    5.434
+   ],
+   [
+    4.652,
+    5.154
+   ],
+   [
+    3.186,
+    4.946
+   ],
+   [
+    3.226,
+    2.848
+   ],
+   [
+    9.431,
+    3.284
+   ],
+   [
+    9.181,
+    4.807
+   ],
+   [
+    8.5,
+    5.576
+   ],
+   [
+    6.247,
+    7.389
+   ],
+   [
+    5.579,
+    5.577
+   ],
+   [
+    4.324,
+    3.384
+   ],
+   [
+    10.967,
+    4.435
+   ],
+   [
+    9.487,
+    5.864
+   ],
+   [
+    8.631,
+    7.63
+   ],
+   [
+    7.42,
+    7.166
+   ],
+   [
+    6.675,
+    6.456
+   ]
+  ],
+  "layers": 1
+ },
+ "benchmark": {
+  "status": "documented",
+  "hardware_track": "long-range",
+  "noise_model": {
+   "kind": "code-capacity",
+   "p": 1e-06
+  },
+  "surface_baseline": {
+   "patches": {
+    "d": 13
+   }
+  },
+  "decoder": {
+   "name": "Minimum Pauli weight with ideal syndrome recovery",
+   "parameters": "Ties arbitrary. An epoch fails only if at least ceil(distance/2) data sites fail."
+  },
+  "resources": {
+   "candidate": {
+    "data_qubits": 92,
+    "ancilla_qubits": 90,
+    "total_qubits": 182,
+    "rounds": 11,
+    "spacetime_volume": 2002
+   },
+   "baseline": {
+    "data_qubits": 338,
+    "ancilla_qubits": 336,
+    "total_qubits": 674,
+    "rounds": 11,
+    "spacetime_volume": 7414
+   }
+  },
+  "logical_error_rate": {
+   "target": 1e-12,
+   "candidate": 7.13068356e-28,
+   "baseline": 1.37763891294e-30,
+   "per": "round"
+  },
+  "method": "Conditional upper bounds for independent site faults with ideal syndrome extraction. Assume the listed distances for this projection, including any still at witness level. A failed correction requires a faulty t-subset, giving U(n,d) = binomial(n,t) p^t by the union bound with t = ceil(d/2). Sum over the k rotated patches. Use one ancilla per listed check and the same number of storage rounds on both sides. Choose the smallest odd patch distance at least three matching the block bound, the routed endpoint bound and the aggregate memory bound for this workload. Rates are decimal upper bounds by integer ceiling at 12 significant digits. Budgets use the exact fractions. This model excludes extraction faults."
+ },
+ "architecture": {
+  "status": "documented",
+  "gadgets": [
+   {
+    "kind": "lattice-surgery",
+    "operation": "Joint logical Pauli measurement by merge and split",
+    "blocks": 2,
+    "fault_distance": 11,
+    "resources": {
+     "data_qubits": 184,
+     "ancilla_qubits": 272,
+     "total_qubits": 456,
+     "rounds": 33,
+     "spacetime_volume": 15048
+    },
+    "notes": "A width-n bus addresses one endpoint at a time. Allocate d rounds for each contact and d rounds for separation. In the ideal recovery model, a logical Pauli on one endpoint before contact can change the encoded state silently. Its listed weight caps the distance. The bus and parity meter are ideal."
+   }
+  ],
+  "magic_states": {
+   "protocol": "distillation",
+   "state": "T",
+   "input_error_rate": 1e-06,
+   "output_error_rate": 4.56e-16,
+   "qubits_per_factory": 2002,
+   "rounds_per_state": 2112,
+   "notes": "One 15-to-1 stream uses 21 logical slots rounded up to whole blocks. Each of four trials takes 16 surgery slots. A weight-one or weight-two input flip has a nonzero check. Independent raw flips give an accepted error at most 455 p^3/(1-15p). Add (15p)^4 for four rejections. The private bus is charged separately."
+  },
+  "algorithm_estimate": {
+   "workload": "nmr-difluoroheptane-1t-10q-mirrored-exchange",
+   "logical_qubits": 10,
+   "non_clifford_count": 1162,
+   "logical_error_rate_target": 0.01,
+   "baseline_patch_distance": 13,
+   "candidate": {
+    "code_blocks": 5,
+    "physical_qubits": 3096,
+    "factories": 1,
+    "runtime_rounds": 2960826,
+    "spacetime_volume": 9166717296
+   },
+   "baseline": {
+    "code_blocks": 10,
+    "physical_qubits": 10785,
+    "factories": 1,
+    "runtime_rounds": 3499158,
+    "spacetime_volume": 37738419030
+   },
+   "reference": "@CYBELYSIA synthesis circuit SHA-256 d667859d9bf9dcc3cd7bd06895dd6a595ed9e26ccb39d3f659bf34f98e1c108b",
+   "notes": "1162 T, 1 use(s), plus 0 setup T in the supply budget. T depth 351 per use. Gate units 3548 include setup. The physical budget includes 184 bus qubits. The failure target covers hardware events only. Compilation and approximation errors are separate."
+  },
+  "method": "Conditional capacity estimate with ideal logical surgery and feed-forward. A block uses n data sites plus one ancilla per check. Each of F streams and the central router gets one width-n bus. Use the same rule with patch area in place of n. For G gate units and T supplied states reserve S=4G+T serial surgery slots and 64 ceil(T/F) parallel production slots. Each slot takes three code distances in rounds. Every resident block incurs one memory epoch per round. Each contact adds one fresh data epoch per endpoint per contact round after recovery. Bound the combined endpoint count by 2d(S+64F ceil(T/F)). Multiply both event counts by U for one block and add T times the factory bound. Recovery epochs can time-share buses as temporary flag workspaces. This is a conditional resource estimate. Wall time and noisy surgery remain open."
+ },
+ "circuit": {
+  "rounds": 11,
+  "stim_version": "1.16.0",
+  "d_circ": {
+   "X": {
+    "value": 11,
+    "witness": [
+     50801,
+     50803,
+     51320,
+     51324,
+     51449,
+     51477,
+     51499,
+     51503,
+     51520,
+     51526,
+     51579
+    ],
+    "confidence": "upper_bound"
+   },
+   "Z": {
+    "value": 11,
+    "witness": [
+     50824,
+     50826,
+     50862,
+     50864,
+     50912,
+     50915,
+     51707,
+     51744,
+     51786,
+     51790,
+     51832
+    ],
+    "confidence": "upper_bound"
+   }
+  }
+ }
+}

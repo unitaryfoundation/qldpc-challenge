@@ -806,3 +806,156 @@ def test_mixed_or_higher_dimensions_rejected():
     r = rep(d)
     assert r["ok"] and r["computed"]["flags"]["modular"]
     assert r["computed"]["modules"]["count"] == 2
+
+
+# -- a revision that renames the parent of a Clifford relabeling (#18985) -------
+# On a pull request the verifier runs from the base branch's checkout and the
+# submission is a second tree, so these tests build both. The base holds a
+# parent whose distance is over-stated and a child that declares it.
+OLD_PARENT, NEW_PARENT, CHILD = "7-1-4", "7-1-3", "7-1-3-b"
+
+
+def _steane(d=3, swap=(0, 0), parent=None):
+    """Return the Steane code with two qubits exchanged, claiming ``d`` and, if given, a Clifford parent."""
+    import validation_gate
+
+    a, b = swap
+    doc = validation_gate.steane()
+
+    def move(support):
+        return sorted({a: b, b: a}.get(q, q) for q in support)
+
+    doc["checks"] = {side: [move(row) for row in rows] for side, rows in doc["checks"].items()}
+    doc["distance"]["d"] = d
+    for side in ("X", "Z"):
+        block = doc["distance"][side]
+        block.update(value=d, confidence="upper_bound", witness=move(block["witness"]))
+    doc["name"] = f"[[7,1,{d}]] test code, qubits {a} and {b} exchanged"
+    if parent is not None:
+        doc["provenance"]["clifford_relabel_of"] = parent
+    return doc
+
+
+def _child(parent):
+    return _steane(swap=(0, 6), parent=parent)
+
+
+def _pull_request(tmp_path, monkeypatch, files, removed=()):
+    """Return the submitted tree of a pull request that writes ``files`` and deletes ``removed`` under codes/.
+
+    The verifier is pointed at the other tree, a checkout of the base branch.
+    """
+    import subprocess
+
+    submitted, trusted = tmp_path / "submitted", tmp_path / "trusted"
+    codes = submitted / "codes"
+    codes.mkdir(parents=True)
+
+    def git(*args):
+        cmd = ["git", "-c", "user.email=t@t", "-c", "user.name=t", *args]
+        subprocess.run(cmd, cwd=submitted, check=True, capture_output=True)
+
+    def write(docs):
+        for slug, doc in docs.items():
+            (codes / f"{slug}.json").write_text(json.dumps(doc, indent=1))
+
+    git("init", "-q", "-b", "main")
+    write({OLD_PARENT: _steane(d=4), CHILD: _child(OLD_PARENT)})
+    git("add", "-A")
+    git("commit", "-q", "-m", "base")
+    git("worktree", "add", "-q", "--detach", str(trusted), "main")
+    git("checkout", "-q", "-b", "pr")
+    for slug in removed:
+        (codes / f"{slug}.json").unlink()
+    write(files)
+    git("add", "-A")
+    git("commit", "-q", "-m", "pr")
+    monkeypatch.setattr(qldpc_verify, "_checkout_codes_dir", lambda: str(trusted / "codes"))
+    return str(submitted)
+
+
+def _sweep(submitted, monkeypatch, capsys):
+    """Run verify_all.py as a data-only pull request does; return (exit status, {entry: failed checks})."""
+    import verify_all
+
+    monkeypatch.setattr(verify_all, "circuit_stack_changed", lambda base: False)
+    status = verify_all.main(["--root", submitted, "--board-base", "main"])
+    failed = {}
+    for line in capsys.readouterr().out.splitlines():
+        if line.startswith("FAIL  codes/"):
+            path, checks = line[len("FAIL  codes/") :].split("  -> ")
+            failed[path.removesuffix(".json")] = checks.split(", ")
+    return status, failed
+
+
+def _gate(submitted, monkeypatch, entry):
+    """Run gate_changed.py on one entry of the submitted tree, with an empty board to compare it with."""
+    import gate_changed
+    import validate_candidate
+
+    monkeypatch.setattr(validate_candidate, "_board_entries", lambda: [])
+    monkeypatch.setattr(validate_candidate, "BOARD_JOBS", validate_candidate.BOARD_JOBS)  # main() sets it
+    return gate_changed.main(["--code-root", submitted, "main", f"codes/{entry}.json"])
+
+
+def test_a_child_that_follows_its_renamed_parent_passes(tmp_path, monkeypatch, capsys):
+    files = {NEW_PARENT: _steane(), CHILD: _child(NEW_PARENT)}
+    submitted = _pull_request(tmp_path, monkeypatch, files, removed=[OLD_PARENT])
+    assert not verify(files[CHILD])["ok"], "the base branch alone does not have the new name"
+    assert _sweep(submitted, monkeypatch, capsys) == (0, {})
+    assert _gate(submitted, monkeypatch, CHILD) == 0
+    assert f"codes/{NEW_PARENT}.json is codes/{OLD_PARENT}.json renamed" in capsys.readouterr().out
+    # merged, the board has the new name and the child needs no rename to pass
+    monkeypatch.setattr(qldpc_verify, "_checkout_codes_dir", lambda: os.path.join(submitted, "codes"))
+    assert verify(files[CHILD])["ok"]
+
+
+def _with(doc, **fields):
+    return {**doc, **fields}
+
+
+@pytest.mark.parametrize(
+    "files, removed",
+    [
+        ({CHILD: _child("7-1-2")}, []),
+        ({CHILD: _child(NEW_PARENT)}, [OLD_PARENT]),
+        ({NEW_PARENT: _steane(), CHILD: _child(NEW_PARENT)}, []),
+        ({NEW_PARENT: _steane(swap=(1, 6)), CHILD: _child(NEW_PARENT)}, [OLD_PARENT]),
+        ({NEW_PARENT: _with(_steane(), n=8), CHILD: _child(NEW_PARENT)}, [OLD_PARENT]),
+        ({NEW_PARENT: _with(_steane(), k=2), CHILD: _child(NEW_PARENT)}, [OLD_PARENT]),
+        ({NEW_PARENT: _steane(), "7-1-3-c": _steane(), CHILD: _child(NEW_PARENT)}, [OLD_PARENT]),
+    ],
+    ids=[
+        "no-such-entry",
+        "parent-deleted",
+        "new-entry-not-a-rename",
+        "other-checks-under-the-new-name",
+        "renamed-with-another-n",
+        "renamed-with-another-k",
+        "two-entries-take-the-code",
+    ],
+)
+def test_a_parent_the_change_does_not_rename_is_still_missing(tmp_path, monkeypatch, capsys, files, removed):
+    submitted = _pull_request(tmp_path, monkeypatch, files, removed)
+    status, failed = _sweep(submitted, monkeypatch, capsys)
+    assert status == 1 and failed[CHILD] == ["clifford_relabel_parent_on_board"]
+    assert _gate(submitted, monkeypatch, CHILD) == 1
+
+
+def test_a_renamed_parent_is_held_to_the_childs_n_and_k(tmp_path, monkeypatch, capsys):
+    import validation_gate
+
+    small = validation_gate.four_two_two()
+    small["provenance"]["clifford_relabel_of"] = NEW_PARENT
+    files = {NEW_PARENT: _steane(), CHILD: _child(NEW_PARENT), "4-2-2": small}
+    submitted = _pull_request(tmp_path, monkeypatch, files, removed=[OLD_PARENT])
+    assert _sweep(submitted, monkeypatch, capsys) == (1, {"4-2-2": ["clifford_relabel_same_n_k"]})
+
+
+def test_a_diff_that_cannot_be_computed_renames_nothing(tmp_path, monkeypatch):
+    import gate_changed
+
+    files = {NEW_PARENT: _steane(), CHILD: _child(NEW_PARENT)}
+    submitted = _pull_request(tmp_path, monkeypatch, files, removed=[OLD_PARENT])
+    assert set(gate_changed.renamed_entry_docs("main", submitted)) == {NEW_PARENT}
+    assert gate_changed.renamed_entry_docs("no-such-ref", submitted) == {}

@@ -181,6 +181,20 @@ def test_a_partner_code_must_be_on_the_board():
     assert "architecture_partner_on_board" not in {c["check"] for c in rep["checks"]}
 
 
+def test_a_partner_and_a_baseline_may_be_entries_the_change_renames(tmp_path, monkeypatch):
+    """check_submission_scope.py makes these fields follow a rename too, so they resolve as a Clifford parent does."""
+    monkeypatch.setattr(V, "_checkout_codes_dir", lambda: str(tmp_path))  # a board without the new name
+    doc = _doc(
+        benchmark=_benchmark_block(surface_baseline={"slug": "25-1-4"}),
+        gadgets=[_gadget(partner="25-1-4")],
+    )
+    missing = _failed(V.verify(doc))
+    assert {"benchmark_baseline_on_board", "architecture_partner_on_board"} <= set(missing)
+    rep = V.verify(doc, renamed={"25-1-4": {"n": 25, "k": 1}})
+    assert rep["ok"], _failed(rep)
+    assert rep["computed"]["architecture"]["algorithm_estimate"]["baseline_block"] == {"n": 25, "k": 1}
+
+
 def test_distillation_must_lower_the_error_rate():
     ms = {"protocol": "distillation", "state": "T", "input_error_rate": 0.01, "output_error_rate": 0.01}
     assert "architecture_magic_state_gain" in _failed(V.verify(_doc(magic_states=ms), refute=False))

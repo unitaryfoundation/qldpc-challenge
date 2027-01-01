@@ -21,7 +21,9 @@ a candidate is refused when any entry of its cell is at least as good on all of
 n, k, d and w. There is no opt-in: filing such a code as a non-frontier record
 is a maintainer's decision, made outside these packaging paths. The one
 exception is a code that advances the circuit tier's own frontier
-(:func:`circuit_exemption`). :func:`within_batch` is the same rule over the candidates
+(:func:`circuit_exemption`); a code that only smaller entries side by side match
+also passes when no such placement reaches its geometric efficiency (:func:`side_by_side`).
+:func:`within_batch` is the same rule over the candidates
 of one batch, for a driver that is about to open several PRs at once.
 
 Rows are shaped like ``site/build.load_entries`` and ``cli/qldpc._entry_for``:
@@ -188,13 +190,28 @@ def side_by_side(candidate, board, root=None, d_circ=None):
     dominators are read from, so one board answers all three; only the proofs
     come from the files under ``root``. With ``d_circ``, only entries whose
     circuits reach it count.
+
+    A candidate in a local-2d class is matched only when a placement reaches its
+    geometric efficiency too (TRACKS.md, same section). That needs ``geometry``
+    in its row (:func:`geometry_of`); a row without it gets no exception.
     """
     known = {b.get("slug"): b for b in board}
     if not known or any(candidate.get(key) is None for key in ("n", "k", "d", "w", "weight_class", "locality_class")):
         return ()
     root = root or _ROOT
     entries = _SMALL.setdefault(root, check_frontier.SmallEntries(root))
-    return tuple(entries.placement(candidate, d_circ=d_circ, known=known) or ())
+    pieces = tuple(entries.placement(candidate, d_circ=d_circ, known=known) or ())
+    if pieces and d_circ is None and candidate.get("geometry"):
+        if entries.layout_exception({"slug": "candidate", **candidate}, known=known)[0]:
+            return ()
+    return pieces
+
+
+def geometry_of(doc):
+    """Return the (radius, layers) of a document's layout when it is in a local-2d class, or None."""
+    if not doc.get("locality") or not (doc.get("distance") or {}).get("d"):
+        return None
+    return check_frontier.row_of(doc, "candidate")["geometry"]
 
 
 def blockers(dominated_by, board_advancing, ties=(), pieces=()):

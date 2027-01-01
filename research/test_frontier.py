@@ -238,6 +238,25 @@ def test_side_by_side_reads_the_callers_board_and_the_circuit_exception_asks_eve
     assert not F.circuit_exemption(cand, [circuits], 1, pieces=(circuits, circuits))[0]  # as good side by side
 
 
+def test_the_packaging_tools_make_cis_layout_exception(monkeypatch):
+    piece = {
+        **row(36, 6, 6, 6),
+        "locality_class": "local-2d-bilayer",
+        "proved": 6,
+        "geometry": (4.0, 1),
+        "d_circ": None,
+    }
+    entries = F.check_frontier.SmallEntries("nowhere", {f"codes/{piece['slug']}.json": ""})
+    entries.rows = {piece["slug"]: piece}
+    monkeypatch.setattr(F.check_frontier, "_names", lambda root, moved: [f"{piece['slug']}.json"])
+    monkeypatch.setitem(F._SMALL, "nowhere", entries)
+    for geometry, exempt in ((None, False), ((2.0, 1), True), ((4.0, 1), False)):
+        cand = {**CAND, "locality_class": "local-2d-bilayer", "geometry": geometry}
+        assert (F.side_by_side(cand, [piece], "nowhere") == ()) == exempt
+        ci = F.check_frontier.refusals([{"slug": "c", "d_circ": None, **cand}], [piece], entries)[0]
+        assert bool(ci) != exempt
+
+
 @pytest.mark.fullboard
 def test_ci_and_the_packaging_tools_name_the_same_pieces():
     board = does_it_advance.load_board()

@@ -628,18 +628,16 @@
    }
   },
   "Z": {
-   "value": 62,
+   "value": 12,
    "confidence": "upper_bound",
-   "witness": [29, 48, 60, 73, 76, 102, 113, 125, 129, 143, 154, 159, 176, 188, 196, 215, 217, 224, 241, 247, 249, 268, 272, 279, 308, 309, 316, 333, 351, 364, 392, 393, 413, 414, 429, 463, 466, 483, 496, 499, 516, 518, 520, 541, 546, 549, 570, 592, 597, 624, 631, 643, 655, 681, 719, 729, 755, 778, 779, 783, 795, 797],
+   "witness": [0, 110, 154, 283, 359, 438, 480, 512, 570, 584, 623, 651],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@MathysRennela"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 5,
-    "survived_samples": 10000,
-    "tool": "verify/heuristic_distance.ris_min_logical",
-    "seeds": [0]
+    "date": "2026-12-31",
+    "found_at_samples": 1,
+    "tool": "tropidist b03ec2d4077f exact certifier"
    }
   }
  },
@@ -652,7 +650,8 @@
   "origin": "submission",
   "date": "2026-12-23",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Distance revision 2026-12-31 (witness by @MathysRennela): Z side 62 -> 12, tropidist b03ec2d4077f exact certifier."
  },
  "family": "other"
 }

@@ -6,10 +6,24 @@ message: >-
 title: "QEC Challenge: a verified leaderboard for quantum LDPC codes"
 type: dataset
 authors:
-  - name: "Unitary Foundation"
-    website: "https://unitary.foundation"
+  - given-names: "Ben"
+    family-names: "Castanon"
+  - given-names: "Bradley A."
+    family-names: "Chase"
+  - given-names: "Matthew"
+    family-names: "Coudron"
+  - given-names: "Farrokh"
+    family-names: "Labib"
+  - given-names: "Changhao"
+    family-names: "Li"
+  - given-names: "Mathys"
+    family-names: "Rennela"
+  - given-names: "Vincent"
+    family-names: "Russo"
+  - given-names: "William J."
+    family-names: "Zeng"
 repository-code: "https://github.com/unitaryfoundation/qldpc-challenge"
-url: "https://unitaryfoundation.github.io/qldpc-challenge/"
+url: "https://qecchallenge.com/"
 license: Apache-2.0
 keywords:
   - quantum error correction

@@ -619,18 +619,16 @@
    }
   },
   "Z": {
-   "value": 26,
+   "value": 24,
    "confidence": "upper_bound",
-   "witness": [12, 24, 67, 81, 94, 162, 195, 205, 243, 254, 274, 300, 331, 389, 399, 424, 442, 443, 447, 467, 537, 568, 583, 593, 645, 665],
+   "witness": [2, 31, 66, 136, 193, 222, 229, 260, 265, 267, 303, 310, 412, 445, 529, 536, 571, 627, 651, 655, 658, 665, 682, 711],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@ubunbun18"
     ],
-    "date": "2026-12-23",
-    "found_at_samples": 20000,
-    "survived_samples": 20000,
-    "tool": "gf2_fast",
-    "seeds": [0]
+    "date": "2027-01-01",
+    "found_at_samples": 1000,
+    "tool": "custom symplectic/CSS randomized information-set and pair-combination search"
    }
   }
  },

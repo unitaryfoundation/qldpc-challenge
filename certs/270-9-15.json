@@ -1,0 +1,31 @@
+{
+ "d": 15,
+ "d_exact": true,
+ "d_lower": 15,
+ "encoding": "css-sides",
+ "logical_classes": 9,
+ "name": "[[270,9,15]] trimmed triangular tile code",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 15 exists",
+   "secs": 53.0,
+   "status": "UNSAT",
+   "value": 15
+  },
+  "Z": {
+   "exact": true,
+   "note": "no logical < 15 exists",
+   "secs": 27.5,
+   "status": "UNSAT",
+   "value": 15
+  }
+ },
+ "solver": "tropidist 6dfdc653 (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 900.0,
+ "verification": {
+  "checks_sha256": "8b0959ab70def1fcc868ede767125c550c9a018bc44be72ef5a81dc6e76559ad",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}

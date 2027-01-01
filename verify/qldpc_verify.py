@@ -857,12 +857,51 @@ def _checkout_codes_dir():
     return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "codes")
 
 
-def _board_code(slug):
-    """Return codes/<slug>.json from this checkout, or None if absent."""
+def renamed_codes(gone, added):
+    """Return {old slug: new slug} for the removed entries whose code comes back under one new name.
+
+    ``gone`` and ``added`` map the slugs a change removes and adds to their
+    documents (None for one that could not be read). An entry is renamed when
+    exactly one added entry has its n, k, code_type and checks. Reading the
+    documents rather than git's similarity score is the point: a deletion next
+    to some other new code is not a rename, however alike the two files look.
+
+    check_authorship.py (who may repoint a reference) and gate_changed.py
+    (what the reference may resolve to) both ask this function, so a repoint
+    the first accepts is one the second can follow.
+    """
+
+    def code_of(doc):
+        if not isinstance(doc, dict) or not doc.get("checks"):
+            return None
+        return [doc.get(key) for key in ("n", "k", "code_type", "checks")]
+
+    new_codes = {slug: code_of(doc) for slug, doc in added.items()}
+    out = {}
+    for old, doc in gone.items():
+        code = code_of(doc)
+        matches = [new for new, new_code in new_codes.items() if code is not None and new_code == code]
+        if len(matches) == 1:
+            out[old] = matches[0]
+    return out
+
+
+def _board_code(slug, renamed=None):
+    """Return the board entry a document names as ``slug``, or None if there is none.
+
+    That is codes/<slug>.json in this checkout. When the file is absent it is
+    the document ``renamed`` holds under the slug: an entry this checkout has
+    under an older name, which the change being verified moves to this one
+    with its code unchanged (gate_changed.renamed_entry_docs builds the map). A
+    pull request's submission is verified from the base branch's checkout,
+    which does not have the new name until the merge.
+    """
     path = os.path.join(_checkout_codes_dir(), f"{slug}.json")
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
+    except FileNotFoundError:
+        return (renamed or {}).get(slug)
     except (OSError, ValueError):
         return None
 
@@ -872,7 +911,7 @@ def _resource_total(block):
     return block.get("total_qubits", block["data_qubits"] + block["ancilla_qubits"])
 
 
-def benchmark_checks(doc, record):
+def benchmark_checks(doc, record, renamed=None):
     """Check the optional ``benchmark`` block against the entry and the board.
 
     Issues #4601 and #4603. Records the cross-field checks through ``record``
@@ -907,7 +946,7 @@ def benchmark_checks(doc, record):
     sb = b["surface_baseline"]
     bn = None
     if "slug" in sb:
-        bdoc = _board_code(sb["slug"])
+        bdoc = _board_code(sb["slug"], renamed)
         on_board = isinstance(bdoc, dict) and all(isinstance(bdoc.get(f), int) for f in ("n", "k"))
         record(
             "benchmark_baseline_on_board",
@@ -950,7 +989,7 @@ def benchmark_checks(doc, record):
     }
 
 
-def _baseline_block(doc):
+def _baseline_block(doc, renamed=None):
     """Return (n, k) of one block of the benchmark baseline.
 
     The entry's own n and k for a slug, (d^2, 1) for rotated patches, and
@@ -959,7 +998,7 @@ def _baseline_block(doc):
     """
     sb = doc["benchmark"]["surface_baseline"]
     if "slug" in sb:
-        bdoc = _board_code(sb["slug"])
+        bdoc = _board_code(sb["slug"], renamed)
         if isinstance(bdoc, dict) and all(isinstance(bdoc.get(f), int) for f in ("n", "k")):
             return bdoc["n"], bdoc["k"]
         return None
@@ -967,7 +1006,7 @@ def _baseline_block(doc):
     return d * d, 1
 
 
-def architecture_checks(doc, record):
+def architecture_checks(doc, record, renamed=None):
     """Check the optional ``architecture`` block against the entry and the board.
 
     Issues #4601 and #4674. The block is non-scoring, so nothing here moves a
@@ -1013,7 +1052,7 @@ def architecture_checks(doc, record):
         )
         partners = sorted({g["partner"] for g in gadgets if "partner" in g})
         if partners:
-            missing = [s for s in partners if not isinstance(_board_code(s), dict)]
+            missing = [s for s in partners if not isinstance(_board_code(s, renamed), dict)]
             record(
                 "architecture_partner_on_board",
                 not missing,
@@ -1045,7 +1084,7 @@ def architecture_checks(doc, record):
         }
     est = a.get("algorithm_estimate")
     if est is not None:
-        base_nk = _baseline_block(doc)
+        base_nk = _baseline_block(doc, renamed)
         if "baseline_patch_distance" in est:
             pd = est["baseline_patch_distance"]
             base_nk = (pd * pd, 1)
@@ -1867,7 +1906,7 @@ def apply_certificate(sector, doc, cert):
     return out
 
 
-def verify(doc, refute=False, seed=None, cert=None):
+def verify(doc, refute=False, seed=None, cert=None, renamed=None):
     """Verify a submission. If ``refute`` is set, run the distance refutation with
     ``seed`` -- when ``seed is None`` a fresh RANDOM seed is drawn, so the gate is
     non-deterministic by design (an over-claim cannot reliably evade one fixed
@@ -1876,6 +1915,9 @@ def verify(doc, refute=False, seed=None, cert=None):
     to reproduce a run or for a deterministic test. ``cert`` is the entry's
     certificate (certs/<slug>.json) when the caller has one; it fills the lower
     bounds of ``computed.sector_distances`` and changes no check (issue #6812).
+    ``renamed`` maps slugs to the documents of the entries the change being
+    verified renames; a reference to another entry may resolve to one of them
+    (_board_code). Only gate_changed.renamed_entry_docs builds it.
     """
     report = {
         "name": doc.get("name") if isinstance(doc, dict) else None,
@@ -1907,13 +1949,13 @@ def verify(doc, refute=False, seed=None, cert=None):
     if not in_range:
         return report
     try:
-        return _verify_semantic(doc, report, record, refute, seed, cert)
+        return _verify_semantic(doc, report, record, refute, seed, cert, renamed)
     except Exception as e:  # never crash on a hostile submission
         record("verifier_ran", False, f"{type(e).__name__}: {e}")
         return report
 
 
-def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
+def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None, renamed=None):
 
     n = doc["n"]
     stab = is_stabilizer(doc)
@@ -2123,7 +2165,7 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
     # also claim new parameters it shares with its parent.
     parent = (doc.get("provenance") or {}).get("clifford_relabel_of")
     if parent is not None:
-        pdoc = _board_code(parent)
+        pdoc = _board_code(parent, renamed)
         record(
             "clifford_relabel_parent_on_board",
             pdoc is not None,
@@ -2673,13 +2715,13 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None):
     #     comparison says. Entries without the field are untouched, so no
     #     committed verdict moves.
     if "benchmark" in doc:
-        report["computed"]["benchmark"] = benchmark_checks(doc, record)
+        report["computed"]["benchmark"] = benchmark_checks(doc, record, renamed)
     # 13. Tier C architecture metadata (issues #4601, #4674), carried only
     #     together with a benchmark block (schema rule). Same contract:
     #     optional, non-scoring, checked against the entry and the board,
     #     recorded under computed.architecture.
     if "architecture" in doc:
-        report["computed"]["architecture"] = architecture_checks(doc, record)
+        report["computed"]["architecture"] = architecture_checks(doc, record, renamed)
     # Layer-1 locality class (computed) + Layer-3 flags (verifier-proven only;
     # the exact-d flag is added at site-build time from certs/, since exactness
     # is certified separately, not by this trustless check). `css` is the
@@ -2755,8 +2797,13 @@ def identity_keys(doc):
     return {"fingerprint": fp, "signature": sig, "css_equivalent": ceq}
 
 
-def _board_entry(path, data):
-    """Verify one board file from the bytes already read (None = oversize)."""
+def _board_entry(path, data, renamed=None):
+    """Verify one board file from the bytes already read (None = oversize).
+
+    ``renamed`` is verify()'s. A report made with it is not one the memo may
+    hold, since its key (_memo_path) does not cover those documents;
+    board_reports, the memo's only writer, never passes it.
+    """
     entry = {
         "path": path,
         "slug": os.path.splitext(os.path.basename(path))[0],
@@ -2768,7 +2815,9 @@ def _board_entry(path, data):
     if entry["size_error"] is None and data is not None:
         try:
             entry["doc"] = json.loads(data)
-            entry["report"] = verify(entry["doc"])
+            # the keyword only when asked, so a caller's stand-in for verify()
+            # that takes the document alone keeps working
+            entry["report"] = verify(entry["doc"], renamed=renamed) if renamed else verify(entry["doc"])
         except Exception as e:  # noqa: BLE001 -- recorded, caller decides
             entry["load_error"] = f"{type(e).__name__}: {e}"
     return entry
