@@ -1,0 +1,36 @@
+{
+ "name": "[[576,100,24]] pair-partition CPM code over Z/48Z",
+ "d": 24,
+ "d_exact": true,
+ "logical_classes": 100,
+ "solver": "Cyclic binary-support enumeration in ISO C99, revision 1",
+ "encoding": "css-sides",
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "2f15840e084149aec260dea8da536a2a5a290de4d7ecdeafae04096d0f9a7940",
+  "note": "Exhaustive binary-support search through weight 22 on X with all 12 groups covered and a verified shift of period 48 (721,089,184 nodes). The all-ones vector belongs to both check spaces, excluding odd weight. An independently verified involution exchanges the full X and Z check spaces. Both upper witnesses were tested on the original rows. This is solver-level evidence."
+ },
+ "sides": {
+  "X": {
+   "value": 24,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "No nontrivial X word of weight below 24."
+  },
+  "Z": {
+   "value": 24,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "Exchange preserves support size, kernel and row-space membership."
+  }
+ },
+ "formal_reference": {
+  "repo": "github.com/copull-ai/proofs",
+  "commit": "91ea409ddaf486306d98c7c034bfe899e6a852df",
+  "theorem": "QldpcCongruentProof.Code576Certified",
+  "checker": "Lean 4.36.0, leanchecker and nanoda_bin, no imports, no axioms",
+  "axioms": [],
+  "build": "cd certificates/qldpc-unrestricted/proof && lean -j1 -o Code576.olean Code576.lean && LEAN_PATH=. leanchecker Code576",
+  "note": "Certifies cyclic seed tables, row weight eight, linear independence, orbit orthogonality, logical upper witnesses and kernel distance lower bounds. The exhaustive distance lower bound is supplied separately by the solver run."
+ }
+}

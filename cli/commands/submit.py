@@ -1485,6 +1485,32 @@ def cmd_submit(args):
     title_error = pr_title_problem(args.pr_title) if getattr(args, "pr_title", "") else None
     if title_error:
         raise SystemExit(title_error)
+    if getattr(args, "quick", False):
+        # The explicit fast path: no gate pre-RIS stages and no accelerator
+        # pass. The depth line in the PR body records that the claim was not
+        # deep-gated; --no-deep is the other explicit reuse mode.
+        args.no_structural = True
+        args.fast_trials = 0
+        print(
+            "  --quick: explicit fast path; skipping the gate's deep pre-RIS stages and the accelerator "
+            "pass (the claim is not deep-gated)",
+            flush=True,
+        )
+    elif getattr(args, "no_structural", False):
+        print(
+            "  --no-structural: explicit fast path; skipping the gate's pre-RIS stages (the claim is not deep-gated)",
+            flush=True,
+        )
+    elif (
+        getattr(args, "dry_run", False)
+        and not getattr(args, "deep_gate", False)
+        and not getattr(args, "no_deep", False)
+    ):
+        print(
+            "  --dry-run: skipping the gate's pre-RIS stages for iteration (pass --deep-gate for the gated "
+            "preview); the claim is not deep-gated",
+            flush=True,
+        )
     res = common._result(args)
     res["stage"] = "build"
     args.authors = resolve_authors(args.authors, args.anonymous)

@@ -1,0 +1,25 @@
+{
+ "name": "[[981,202,27]]",
+ "d": 27,
+ "d_lower": 27,
+ "d_exact": true,
+ "solver": "QEDist-RS 1.0.0 (yeon-lee/QEDist dd6a78c85ea3) with CSS-to-Pauli transfer",
+ "encoding": "Full physical CSS precursor with verified sector exchange and cyclic translation, followed by the support bound proved in the accompanying note.",
+ "logical_classes": 202,
+ "symmetry": true,
+ "sides": {
+  "P": {
+   "value": 27,
+   "proved_min": 27,
+   "exact": true,
+   "status": "EXACT",
+   "secs": 111.25,
+   "note": "Full Z exclusion through 26 covering both sectors, 3465504 nodes. An independent X run without sector exchange also excluded through 26 (3355987 nodes, 259.1 s). Pauli weight cannot fall below this distance by the transvection bound. The submitted Pauli witness attains it."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "cf5452738bda5e0e79cfa9aca0332d6e04cf22b9225c447312ce29a0f2e1726a",
+  "note": "QEDist matrix SHA256 26948fae56ff8504c13192df89268bf19a097e36575b63e9856ee39fd4224ee8. See notes/981-202-27.md for shifts, symmetry maps, rank-preserving deletions and the transfer proof. Direct Pauli timeout contributes no lower bound."
+ }
+}

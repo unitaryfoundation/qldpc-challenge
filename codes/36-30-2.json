@@ -58,7 +58,56 @@
   "date": "2026-12-21",
   "model": "Mistral 5 Flash",
   "harness": "opencode",
-  "notes": "Submitted witnesses were found at 8,000 NumPy RIS trials per side. Both sides subsequently survived the staged gf2_fast ladder at 2,000, 20,000, 200,000, and 2,000,000 trials per side (base seed 0) without a lighter logical."
+  "notes": "Submitted witnesses were found at 8,000 NumPy RIS trials per side. Both sides subsequently survived the staged gf2_fast ladder at 2,000, 20,000, 200,000, and 2,000,000 trials per side (base seed 0) without a lighter logical. Layout added 2026-12-31 by @MathysRennela: bilayer coordinates with interaction radius 5.3852 (research/local2d/layout_sweep.py, screen stage)."
  },
- "family": "other"
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [0.0, 2.0],
+   [0.0, 3.0],
+   [0.0, 4.0],
+   [0.0, 5.0],
+   [1.0, 0.0],
+   [1.0, 1.0],
+   [1.0, 2.0],
+   [1.0, 3.0],
+   [1.0, 4.0],
+   [1.0, 5.0],
+   [2.0, 0.0],
+   [2.0, 1.0],
+   [2.0, 2.0],
+   [2.0, 3.0],
+   [2.0, 4.0],
+   [2.0, 5.0],
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [0.0, 2.0],
+   [0.0, 3.0],
+   [0.0, 4.0],
+   [0.0, 5.0],
+   [1.0, 0.0],
+   [1.0, 1.0],
+   [1.0, 2.0],
+   [1.0, 3.0],
+   [1.0, 4.0],
+   [1.0, 5.0],
+   [2.0, 0.0],
+   [2.0, 1.0],
+   [2.0, 2.0],
+   [2.0, 3.0],
+   [2.0, 4.0],
+   [2.0, 5.0]
+  ],
+  "layers": 2,
+  "interaction_radius": 5.3852,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-31",
+   "method": "torus_grid.py: the two-block index convention read off as a Z_3 x Z_6 grid, one qubit of each block per site, no search; radius measured with the verifier's rule (research/local2d/layout_sweep.py)"
+  }
+ }
 }

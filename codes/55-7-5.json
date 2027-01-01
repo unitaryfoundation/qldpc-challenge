@@ -1,5 +1,5 @@
 {
- "schema_version": "0.2",
+ "schema_version": "0.5",
  "name": "[[55,7,5]]",
  "code_type": "CSS",
  "n": 55,
@@ -179,6 +179,52 @@
   },
   "rounds": 5,
   "stim_version": "1.16.0",
-  "notes": "Both memories use 7 CNOT slots per round. Witnesses flip data readouts in the last tick."
+  "notes": "Both memories use 7 CNOT slots per round. Witnesses flip data readouts in the last tick.",
+  "ler": {
+   "X": [
+    {
+     "p": 0.005,
+     "shots": 10000,
+     "failures": 3305,
+     "seed": 20261230,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.097273745,
+     "ci95": [0.093015357, 0.101784943],
+     "convention": "v1"
+    },
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 212,
+     "seed": 20261230,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.004313796,
+     "ci95": [0.003767362, 0.004939149],
+     "convention": "v1"
+    }
+   ],
+   "Z": [
+    {
+     "p": 0.005,
+     "shots": 10000,
+     "failures": 3158,
+     "seed": 20261230,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.090518836,
+     "ci95": [0.086576961, 0.094684116],
+     "convention": "v1"
+    },
+    {
+     "p": 0.002,
+     "shots": 10000,
+     "failures": 226,
+     "seed": 20261230,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.004604011,
+     "ci95": [0.004037714, 0.005249375],
+     "convention": "v1"
+    }
+   ]
+  }
  }
 }
