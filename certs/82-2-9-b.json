@@ -1,0 +1,86 @@
+{
+ "d": 9,
+ "d_exact": true,
+ "encoding": "selector",
+ "formal_reference": {
+  "repo": "github.com/copull-ai/proofs",
+  "commit": "91ea409ddaf486306d98c7c034bfe899e6a852df",
+  "theorem": "QldpcCongruentProof.Tilted.tilt_82_2_9",
+  "checker": "Lean 4.36.0, leanchecker and nanoda_bin, no imports, no axioms",
+  "axioms": [],
+  "build": "cd certificates/qldpc-tilted-torus/proof && lean -j1 -o Tilted.olean Tilted.lean && LEAN_PATH=. leanchecker Tilted",
+  "note": "The specified checks, points and probes satisfy the exact distance, locality, rank and score conclusions conditional on finite arithmetic, translation and span tests. The tests run separately. This theorem does not verify the solver run."
+ },
+ "logical_classes": 2,
+ "name": "[[82,2,9]]",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 9 exists",
+   "proof": {
+    "check_secs": 1.3,
+    "cnf": {
+     "bytes": 22480,
+     "clauses": 1667,
+     "sha256": "7b1f38dbbd921f2d24559441a85c4b98c5aad2e314d17cede558915b734007e8",
+     "vars": 680
+    },
+    "proof": {
+     "bytes": 453918
+    },
+    "proved": true,
+    "solve_secs": 1.1,
+    "status": "UNSAT",
+    "trimmed": {
+     "bytes": 429216
+    },
+    "verified": true,
+    "xor_chunk": 5
+   },
+   "secs": 3.2,
+   "status": "UNSAT",
+   "value": 9
+  },
+  "Z": {
+   "exact": true,
+   "note": "no logical < 9 exists",
+   "proof": {
+    "check_secs": 0.4,
+    "cnf": {
+     "bytes": 22464,
+     "clauses": 1667,
+     "sha256": "7dcd5f1a0e4e8185d97f7bb5778ee8f34ad5b0c34ad6322a9c9dd69fbeebbb62",
+     "vars": 680
+    },
+    "proof": {
+     "bytes": 498022
+    },
+    "proved": true,
+    "solve_secs": 1.0,
+    "status": "UNSAT",
+    "trimmed": {
+     "bytes": 456636
+    },
+    "verified": true,
+    "xor_chunk": 5
+   },
+   "secs": 2.0,
+   "status": "UNSAT",
+   "value": 9
+  }
+ },
+ "solver": "CryptoMiniSat 5.14 SAT",
+ "symmetry": false,
+ "tlim_per_solve": 2400,
+ "verification": {
+  "checker": "drat-trim sha256:0d32715fb61a05b6",
+  "cnf_sha256": "X=7b1f38dbbd921f2d24559441a85c4b98c5aad2e314d17cede558915b734007e8;Z=7dcd5f1a0e4e8185d97f7bb5778ee8f34ad5b0c34ad6322a9c9dd69fbeebbb62",
+  "level": "proof_log",
+  "note": "Pure CNF regenerated from the entry and refuted by kissat 4.0.5. The proof was checked with drat-trim on both sides. The XOR path agrees. The encoding is a separate obligation.",
+  "replay": {
+   "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+   "emit": "python verify/replay_proofs.py 82-2-9-b",
+   "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
+  }
+ }
+}
