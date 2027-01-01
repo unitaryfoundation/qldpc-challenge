@@ -1,10 +1,10 @@
 {
- "d": 88,
+ "d": 86,
  "d_exact": false,
  "d_lower": 14,
  "encoding": "css-sides",
  "logical_classes": 86,
- "name": "[[674,86,88]]",
+ "name": "[[674,86,86]]",
  "sides": {
   "X": {
    "exact": false,
@@ -13,7 +13,7 @@
    "proved_min": 14,
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 90
+   "value": 86
   },
   "Z": {
    "exact": false,
