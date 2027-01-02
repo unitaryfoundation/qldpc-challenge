@@ -126,9 +126,19 @@ def applies(doc):
     )
 
 
-def job_seed(doc_bytes, job):
-    """Return the seed of job `job` on an entry: from its bytes, so a re-run draws the same search."""
-    h = hashlib.sha256(doc_bytes + b"\0deep-sisyphus\0" + str(int(job)).encode()).digest()
+def job_seed(doc, job):
+    """Return the seed of job `job` on an entry: from what the search reads, its checks and claim.
+
+    A re-run draws the same search, and so does an edit that leaves the code
+    and its claimed d as they were (a note, the provenance), so a refuted
+    claim cannot draw new seeds by changing a character elsewhere.
+    """
+    what = json.dumps(
+        [doc.get("code_type"), doc.get("n"), doc.get("checks"), (doc.get("distance") or {}).get("d")],
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    h = hashlib.sha256(what + b"\0deep-sisyphus\0" + str(int(job)).encode()).digest()
     return int.from_bytes(h[:4], "big") % (2**31)
 
 
@@ -224,7 +234,7 @@ def revise_line(rel, rec):
     """Return the `./qldpc revise` command that files a refutation record's witness."""
     wit = json.dumps(rec["witness"], separators=(",", ":"))
     return (
-        f"./qldpc revise {rel} --witness '{wit}' --side {rec['side']} --handle <you> "
+        f"./qldpc revise {rel} --witness '{wit}' --side {rec['side']} --handle YOUR_HANDLE "
         f"--tool 'sisyphus-qec {rec.get('version') or ''} (deep stage, seed {rec['seed']})'"
     )
 
@@ -267,8 +277,7 @@ def run_job(entries, job, jobs, out=print, refute=None):
     refute = deep_refute if refute is None else refute
     rep = {"job": int(job), "jobs": int(jobs), "entries": [], "refuted": [], "failed": []}
     for rel, p, doc, cls in entries:
-        with open(p, "rb") as fh:
-            seed = job_seed(fh.read(), job)
+        seed = job_seed(doc, job)
         t = time.monotonic()
         try:
             rec = refute(doc, p, seed)
@@ -287,20 +296,29 @@ def run_job(entries, job, jobs, out=print, refute=None):
         if rec["lightest"] is not None:
             rep["refuted"].append(rel)
             first = rec["hits"][0]
+            # the first two lines are the gate's refutation layout, which cli/diagnose_pr_failure.py reads
             out(
                 f"REFUTED  {rel} [deep-sisyphus {job}/{jobs}, seed {seed}]: weight-{rec['lightest']} logical "
-                f"< claimed distance {rec['claimed']} (first below the claim after {first['seconds']:.0f} s; "
-                f"lightest confirmed in {rec['seconds_per_side']:.0f} s per side)\n"
-                f"         side {rec['side']}, witness = {rec['witness']}\n"
+                f"< claimed distance {rec['claimed']}\n"
+                f"         witness (side {rec['side']}) = {rec['witness']}\n"
+                f"         first below the claim after {first['seconds']:.0f} s; {_spent(rec)}\n"
                 f"         file it: {revise_line(rel, rec)}"
             )
         else:
             seen = "" if rec["seen"] is None else f"; lightest seen {rec['seen']}"
             out(
                 f"ok       {rel} [deep-sisyphus {job}/{jobs}, seed {seed}]: no logical lighter than "
-                f"{rec['claimed']} in {rec['seconds_per_side']:.0f} s per side{seen}"
+                f"{rec['claimed']}; {_spent(rec)}{seen}"
             )
     return rep
+
+
+def _spent(rec):
+    """Say what the search spent: its limit per side, the steps, and any proposal the stack refused."""
+    text = f"up to {rec['seconds_per_side']:.0f} s per side, {int(rec.get('steps') or 0):,} steps in all"
+    if rec.get("rejected"):
+        text += f"; {rec['rejected']} proposal(s) under the bound refused by the check, which ended that side early"
+    return text
 
 
 def summarize(report_globs, expect=None, out=print):
@@ -321,9 +339,9 @@ def summarize(report_globs, expect=None, out=print):
         if slug in best:
             rec = best[slug]
             lines.append(
-                f"REFUTED  {slug}: lightest confirmed logical weight {rec['lightest']} < claimed {rec['claimed']} "
-                f"(job {rec['job']}, seed {rec['seed']}, side {rec['side']})\n"
-                f"         witness = {rec['witness']}\n"
+                f"REFUTED  {slug} [deep-sisyphus, lightest of the jobs: job {rec['job']}, seed {rec['seed']}]: "
+                f"weight-{rec['lightest']} logical < claimed distance {rec['claimed']}\n"
+                f"         witness (side {rec['side']}) = {rec['witness']}\n"
                 f"         file it: {revise_line(slug, rec)}"
             )
         else:

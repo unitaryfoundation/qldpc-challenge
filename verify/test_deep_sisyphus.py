@@ -128,10 +128,15 @@ def test_a_stabilizer_code_has_one_side_for_its_own_time():
     assert [(s, b, t) for s, b, t, _ in calls] == [("P", 10, 90.0), ("P", L, 80.0)]
 
 
-def test_seeds_come_from_the_bytes_and_the_job():
-    a, b = b'{"n": 1}', b'{"n": 2}'
-    assert D.job_seed(a, 0) == D.job_seed(a, 0)
+def test_seeds_come_from_the_code_the_claim_and_the_job():
+    a = {"n": 4, "code_type": "CSS", "checks": {"X": [[0, 1]], "Z": [[2, 3]]}, "distance": {"d": 2}}
+    b = {**a, "distance": {"d": 3}}
+    assert D.job_seed(a, 0) == D.job_seed(
+        dict(a, provenance={"notes": "edited"}), 0
+    )  # an edit elsewhere draws no new seeds
     assert len({D.job_seed(a, j) for j in range(D.DEEP_JOBS)} | {D.job_seed(b, 0)}) == D.DEEP_JOBS + 1
+    c = dict(a, checks={"X": [[0, 2]], "Z": [[1, 3]]})
+    assert D.job_seed(c, 0) != D.job_seed(a, 0)
 
 
 def _rec(slug, lightest, side="X", wit=(1, 2)):
@@ -184,10 +189,48 @@ def test_summarize_takes_the_lightest_over_the_jobs(tmp_path):
     write(2, [_rec("codes/a.json", 45, side="Z", wit=(3,))])
     out = []
     assert D.summarize([pattern], expect=4, out=out.append) == 1
-    assert "weight 45 < claimed 50 (job 2" in out[-1] and "--witness '[3]' --side Z" in out[-1]
+    assert "weight-45 logical < claimed distance 50" in out[-1] and "--witness '[3]' --side Z" in out[-1]
+    assert "YOUR_HANDLE" in out[-1] and "<you>" not in out[-1]
     write(1, [], failed=[["codes/a.json", "RuntimeError: x"]])
     write(2, [_rec("codes/a.json", None)])
     assert D.summarize([pattern], expect=4, out=lambda s: None) == 1
+
+
+def test_the_diagnosis_bot_reads_the_stage_and_keeps_the_lightest(tmp_path):
+    sys.path.insert(0, os.path.join(_ROOT, "cli"))
+    import diagnose_pr_failure as bot
+
+    p = tmp_path / "600-10-50.json"
+    p.write_text("{}")
+    entries = [("codes/600-10-50.json", str(p), {}, "new")]
+    log = []
+    for job, w in ((0, 47), (1, 44), (2, 46)):
+        D.run_job(entries, job, 4, out=log.append, refute=lambda doc, path, seed, w=w: dict(_rec("x", w), seed=seed))
+    found = bot.parse_gate_log("\n".join(log))
+    assert [(f["category"], f["path"], f["details"]["found_d"]) for f in found] == [
+        ("code_distance_refuted", "codes/600-10-50.json", 44)
+    ]
+    assert found[0]["details"]["witness"] and found[0]["details"]["claimed_d"] == 50
+    rep = {
+        "job": 1,
+        "jobs": 4,
+        "entries": [dict(_rec("codes/600-10-50.json", 44), steps=123)],
+        "refuted": [],
+        "failed": [],
+    }
+    (tmp_path / "deep-sisyphus-1.json").write_text(json.dumps(rep))
+    out = []
+    D.summarize([str(tmp_path / "deep-sisyphus-*.json")], out=out.append)
+    summary = bot.parse_gate_log(out[-1])
+    assert [(f["path"], f["details"]["found_d"]) for f in summary] == [("codes/600-10-50.json", 44)]
+
+
+def test_the_log_says_what_was_spent_and_when_a_proposal_was_refused():
+    rec = dict(_rec("x", None), steps=1234567, rejected=1)
+    out = []
+    p = "codes/600-10-50.json"
+    D.run_job([(p, p, {}, "new")], 0, 4, out=out.append, refute=lambda doc, path, seed: dict(rec, seed=seed))
+    assert "1,234,567 steps" in out[0] and "refused by the check" in out[0]
 
 
 def test_only_a_raised_or_new_claim_is_searched(tmp_path, monkeypatch):

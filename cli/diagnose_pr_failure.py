@@ -194,6 +194,15 @@ def parse_gate_log(text: str) -> list[dict[str, Any]]:
             )
             if wit:
                 summary += f" Witness: `{wit}`."
+            # several searches (the deep stage's jobs) can refute one entry: keep the lightest logical only
+            earlier = [
+                f for f in findings if f["category"] == "code_distance_refuted" and f["path"] == _clean_path(path)
+            ]
+            if earlier and earlier[0]["details"]["found_d"] <= found:
+                i += 1
+                continue
+            for f in earlier:
+                findings.remove(f)
             _add_finding(
                 findings,
                 category="code_distance_refuted",
