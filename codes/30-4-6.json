@@ -448,13 +448,13 @@
   },
   "rounds": 6,
   "stim_version": "1.16.0",
-  "notes": "Local-ASC depth-8 cycle-aligned schedule (no flags, one ancilla per check), found with Local-ASC (CP-SAT under a subgroup of Aut(T) of order 15) plus counterexample-guided cuts on undetected logical fault sets (177 iterations), d_circ checked exactly (dist_m4ri). Per round: RX on X-check ancillas shares the first CX layer, M on Z-check ancillas shares the last, then one layer of MX on X-check ancillas and R on Z-check ancillas; 9 layers per round, 60 qubits. Exact d_circ by dist_m4ri (connected-cluster lower bound = random-window upper bound) on both memories.",
+  "notes": "Local-ASC (automorphism-reduced CP-SAT scheduling) with counterexample-guided cuts on undetected logical fault sets; depth 8, one ancilla per check, no flags. Per round: RX on X-check ancillas shares the first CX layer, M on Z-check ancillas shares the last, then one layer of MX on X-check ancillas and R on Z-check ancillas; 9 layers per round, 60 qubits. Exact d_circ by dist_m4ri (connected-cluster lower bound = random-window upper bound) on both memories.",
   "contributed_by": {
    "by": [
     "@0hsuanyin"
    ],
    "date": "2027-01-02",
-   "method": "Local-ASC depth-8 cycle-aligned schedule (no flags, one ancilla per check), found with Local-ASC (CP-SAT under a subgroup of Aut(T) of order 15) plus counterexample-guided cuts on undetected logical fault sets (177 iterations), d_circ checked exactly (dist_m4ri)"
+   "method": "Local-ASC (automorphism-reduced CP-SAT scheduling) with counterexample-guided cuts on undetected logical fault sets; depth 8, one ancilla per check, no flags"
   }
  }
 }
