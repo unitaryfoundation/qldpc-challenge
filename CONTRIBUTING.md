@@ -951,7 +951,7 @@ The receipt is non-authoritative. Producing one never changes whether an entry p
 
 Reproducing is not proving, and the receipt keeps the distinction visible. A re-derived detector error model is bit-exact under a pinned `stim`. An LER re-measurement on an independent seed agrees when it lands inside the entry's own `ci95`, which is what a Monte Carlo claim can offer and is recorded as `arithmetic_exact_remeasurement_within_ci95` rather than as a match.
 
-An optional manifest at `repro/<slug>.json` (schema: `schema/reproduction.schema.json`) declares seeds, budgets and, above all, whether a constructor recipe was committed. Without one, `reproduce` derives the applicable stages from the entry and treats the construction as not reproducible. `repro/25-1-5.json` is a worked example.
+An optional manifest at `repro/<slug>.json` (schema: `schema/reproduction.schema.json`) declares seeds, budgets and, above all, whether a constructor recipe was committed. Without one, `reproduce` derives the applicable stages from the entry and treats the construction as not reproducible. `repro/25-1-5.json` is a worked example. A candidate the kit staged with a recipe (`research/kit/submit.save_submission(..., spec=...)`, which keeps it in a `<stem>.recipe.json` sidecar) gets its manifest written by `./qldpc submit`, `submit-batch` and `research/kit/promote.py` alike, with the same writer and the same checks: the recipe must resolve under `research/kit`, name no uncommitted or gitignored file, and rebuild the code. `submit` stages the manifest with `--open-pr`; a recipe that fails those checks writes none, and the JSON record's `repro.problems` says why.
 
 ## What makes a submission interesting
 

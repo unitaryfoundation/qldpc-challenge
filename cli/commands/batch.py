@@ -4,6 +4,7 @@ import argparse
 import glob
 import json
 import os
+import shutil
 import sys
 import tempfile
 import time
@@ -46,6 +47,8 @@ _BATCH_SUBMIT_KEYS = (
     "slug_reconciled",
     "note_stub",
     "circuits_dir",
+    "repro_path",
+    "repro",
     "body_file",
     "title",
     "branch",
@@ -445,10 +448,8 @@ def _batch_weight(record):
 
 def _batch_discard(record):
     """Remove what a submit run wrote for a candidate the batch then dropped."""
-    import shutil
-
     removed = []
-    for key in ("code_path", "note_path", "cert_path"):
+    for key in ("code_path", "note_path", "cert_path", "repro_path"):
         path = record.get(key)
         if path and os.path.isfile(path):
             os.remove(path)
@@ -574,11 +575,30 @@ def _batch_write_floor(args):
     return assemble.REUSE_MIN_FAST_TRIALS if floor is None else int(floor)
 
 
+def _batch_recipe_path(path, exists=True):
+    """Return the ``<stem>.recipe.json`` sidecar of the candidate at ``path`` (with ``exists``, only if it is there)."""
+    import submit as kit_submit  # research/kit/submit.py, the module that writes the sidecar
+
+    side = kit_submit.recipe_path(path)
+    return side if not exists or os.path.isfile(side) else None
+
+
+def _batch_remove_draft(draft):
+    """Remove a temporary write draft and the recipe sidecar copied beside it."""
+    import contextlib
+
+    for p in (draft, _batch_recipe_path(draft, exists=False)):
+        with contextlib.suppress(OSError):
+            os.remove(p)
+
+
 def _batch_write_argv(args, path, doc, slug=None):
     """Return (the `submit` argv that writes one gated candidate from `doc`, its temporary draft).
 
     The document goes to a temporary draft the caller removes once the write
-    is done. When the gating pass's accelerator depth meets the floor the write
+    is done, with :func:`_batch_remove_draft`; the candidate's recipe sidecar,
+    when it has one, is copied beside the draft so the write emits the same
+    ``repro/<slug>.json`` a serial batch does. When the gating pass's accelerator depth meets the floor the write
     reuses the gated witness ladder with --no-deep, so it runs no accelerator
     pass of its own; otherwise it is a full run, which repeats the seeded
     search and so lands on the same witnesses. The note lookup (--note-dir) and
@@ -588,6 +608,9 @@ def _batch_write_argv(args, path, doc, slug=None):
     fd, draft = tempfile.mkstemp(prefix="submit-batch-", suffix=".json")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(doc, f)
+    recipe = _batch_recipe_path(path)
+    if recipe:  # the write reads the candidate's recipe beside its draft, so repro/<slug>.json is written as serially
+        shutil.copyfile(recipe, _batch_recipe_path(draft, exists=False))
     argv = _batch_submit_argv(args, path, slug=slug)
     argv[1] = draft
     quick = bool(getattr(cand, "quick", False))
@@ -626,7 +649,6 @@ def _batch_write_parallel(args, live, recs, jobs, board, say):
     parallel write never races for a name and the names match a serial batch's.
     Each worker gets the parent's board, as the gating pool does.
     """
-    import contextlib
     import multiprocessing
     from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -660,8 +682,7 @@ def _batch_write_parallel(args, live, recs, jobs, board, say):
                 say(f"  wrote {path}: exit {out[path][0]}")
     finally:
         for draft in drafts:
-            with contextlib.suppress(OSError):
-                os.remove(draft)
+            _batch_remove_draft(draft)
     return out
 
 
@@ -1018,7 +1039,7 @@ def cmd_submit_batch(args):
             continue
         rec = recs[row["path"]]
         if stopped:
-            written = (rec.get("code_path"), rec.get("note_path"), rec.get("circuits_dir"))
+            written = (rec.get("code_path"), rec.get("note_path"), rec.get("circuits_dir"), rec.get("repro_path"))
             row["status"] = "unfiled"
             row["unfiled_files"] = [path for path in written if path]
             continue
@@ -1042,6 +1063,7 @@ def cmd_submit_batch(args):
                 base_ref=rec.get("base_ref"),
                 res=rec,
                 cert_path=rec.get("cert_path"),
+                repro_path=rec.get("repro_path"),
             )
         if rc != 0 and (rec.get("error") or {}).get("stage") == "frontier":
             # main took the point while the batch ran: nothing is wrong with the checkout, so the rest go on
@@ -1051,7 +1073,13 @@ def cmd_submit_batch(args):
         if rc != 0:
             row["status"] = "error"
             row["error"] = rec.get("error") or {"stage": "open-pr", "message": f"exit {rc}"}
-            written = (rec.get("code_path"), rec.get("note_path"), rec.get("circuits_dir"), rec.get("cert_path"))
+            written = (
+                rec.get("code_path"),
+                rec.get("note_path"),
+                rec.get("circuits_dir"),
+                rec.get("cert_path"),
+                rec.get("repro_path"),
+            )
             row["unfiled_files"] = [path for path in written if path]
             stopped = True
             continue
