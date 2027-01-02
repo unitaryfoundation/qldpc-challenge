@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[215,28,36]]",
+ "name": "[[215,28,33]]",
  "code_type": "stabilizer",
  "n": 215,
  "k": 28,
@@ -757,23 +757,21 @@
   ]
  },
  "distance": {
-  "d": 36,
+  "d": 33,
   "P": {
-   "value": 36,
+   "value": 33,
    "confidence": "upper_bound",
    "witness": {
-    "X": [16, 34, 66, 72, 91, 92, 112, 119, 124, 131, 134, 138, 149],
-    "Z": [9, 15, 16, 19, 51, 56, 59, 60, 67, 74, 79, 81, 95, 101, 106, 107, 110, 114, 116, 122, 131, 135, 161, 185, 206]
+    "X": [31, 38, 42, 51, 52, 56, 66, 82, 88, 99, 116, 118, 125, 131, 145, 152, 170, 180, 203, 209],
+    "Z": [8, 9, 13, 19, 28, 34, 42, 59, 82, 85, 89, 99, 118, 136, 146, 168, 179, 180, 203, 209]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@sjbevins"
     ],
-    "date": "2026-12-28",
-    "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast survival",
-    "seeds": [0]
+    "date": "2027-01-02",
+    "tool": "sisyphus_qec",
+    "found_at_samples": 1
    }
   }
  },
@@ -785,7 +783,8 @@
   "origin": "submission",
   "date": "2026-12-28",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2027-01-02 (witness by @sjbevins): P side 36 -> 33 (sisyphus_qec); headline kd^2/n falls from 168.78 to 141.82."
  },
  "family": "other"
 }
