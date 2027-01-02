@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[692,174,115]] weight-19 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 173",
+ "name": "[[692,174,109]] weight-19 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 173",
  "code_type": "stabilizer",
  "n": 692,
  "k": 174,
@@ -2085,21 +2085,21 @@
   ]
  },
  "distance": {
-  "d": 115,
+  "d": 109,
   "P": {
-   "value": 115,
+   "value": 109,
    "confidence": "upper_bound",
    "witness": {
-    "X": [20, 45, 74, 85, 96, 103, 131, 150, 157, 171, 192, 203, 204, 217, 240, 250, 258, 272, 293, 341, 345, 346, 355, 356, 358, 363, 370, 379, 383, 389, 391, 401, 406, 409, 411, 416, 424, 425, 429, 431, 435, 438, 441, 443, 445, 453, 455, 456, 457, 459, 464, 474, 478, 486, 499, 507, 526, 537, 538, 551, 574, 584, 592, 606, 627, 675, 679],
-    "Z": [6, 40, 55, 69, 72, 90, 94, 101, 112, 133, 152, 167, 173, 174, 185, 205, 209, 257, 278, 292, 300, 310, 333, 356, 360, 374, 375, 387, 392, 394, 395, 406, 407, 429, 441, 447, 453, 460, 472, 475, 480, 482, 490, 492, 507, 524, 538, 546, 556, 579, 592, 593, 604, 624, 628, 676]
+    "X": [3, 14, 21, 35, 57, 82, 90, 100, 111, 122, 133, 140, 144, 168, 205, 209, 240, 241, 254, 277, 287, 295, 309, 330, 350, 363, 371, 383, 392, 393, 400, 407, 416, 420, 426, 428, 438, 443, 446, 448, 453, 461, 462, 466, 468, 472, 475, 478, 480, 482, 490, 492, 493, 494, 496, 501, 511, 515, 539, 543, 574, 575, 588, 611, 621, 629, 643, 664],
+    "Z": [3, 18, 32, 42, 43, 53, 57, 64, 96, 115, 140, 162, 220, 241, 255, 263, 273, 296, 309, 310, 341, 345, 350, 355, 357, 358, 369, 370, 392, 404, 410, 414, 416, 423, 435, 438, 443, 445, 453, 455, 468, 470, 492, 496, 510, 511, 519, 542, 555, 556, 587, 591, 639, 660, 674, 682]
    },
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@sjbevins"
     ],
     "date": "2027-01-02",
-    "found_at_samples": 5000000,
-    "tool": "PairingBlitz+Cramer+coset_hammer+pool_hammer+OF+RIS",
+    "found_at_samples": 1,
+    "tool": "PR #20071 review witness (twisted-shift + 1-opt polish)",
     "survived_samples": 5000000
    }
   }
@@ -2109,7 +2109,7 @@
   "authors": [
    "@enk100"
   ],
-  "construction": "Unlifted 3 by 4 mirror-shift pair-partition CPM stabilizer code [[692,174]] over prime circulant size P = 173. For row j in {0..2} and shift s in Z_173, generator (j, s) places X on qubit 173*c + ((a + s) mod 173) for each a in A[j][c] and Z on qubit 173*c + ((b - s) mod 173) for each b in B[j][c] over blocks c = 0..3 (a qubit hit by both carries Y), with A = [[[23],[9,107,129,142,146],[38,48,70],[46]],[[11],[58],[76,90,166],[2,24,37,90,131]],[[43,53,97,129],[9],[2],[170]]] and B = [[[1],[0,2,67,68,163],[55,90],[55]],[[2],[160],[48,153],[36,55,108,129,163]],[[4,14,16,36,82,89,90,122],[22],[115,169],[95]]]. All 519 generators commute pairwise and have GF(2) symplectic rank 518, so k = 174. Maximum check Pauli weight is 19. Distance (upper bound): weight-115 nontrivial Pauli logical witness (|X|=67, |Z|=56, |Y|=8).",
+  "construction": "Unlifted 3 by 4 mirror-shift pair-partition CPM stabilizer code [[692,174]] over prime circulant size P = 173. For row j in {0..2} and shift s in Z_173, generator (j, s) places X on qubit 173*c + ((a + s) mod 173) for each a in A[j][c] and Z on qubit 173*c + ((b - s) mod 173) for each b in B[j][c] over blocks c = 0..3 (a qubit hit by both carries Y), with A = [[[23],[9,107,129,142,146],[38,48,70],[46]],[[11],[58],[76,90,166],[2,24,37,90,131]],[[43,53,97,129],[9],[2],[170]]] and B = [[[1],[0,2,67,68,163],[55,90],[55]],[[2],[160],[48,153],[36,55,108,129,163]],[[4,14,16,36,82,89,90,122],[22],[115,169],[95]]]. All 519 generators commute pairwise and have GF(2) symplectic rank 518, so k = 174. Maximum check Pauli weight is 19. Distance (upper bound): weight-109 nontrivial Pauli logical witness (|X|=68, |Z|=56, |Y|=15).",
   "origin": "submission",
   "date": "2027-01-02",
   "model": "Gemini 3.1 Pro",
