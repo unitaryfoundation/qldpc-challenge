@@ -830,8 +830,10 @@ def cmd_submit_batch(args):
                 continue
         if args.open_pr and not args.dry_run:
             # the note as submit would receive it: the candidate's own file from --note-dir, or none
-            merged.note_file = _batch_note(merged, path)
-            note_error = submit.note_problem(merged)
+            # a copy: without a manifest entry, merged is the batch's own args, shared by every candidate
+            probe = argparse.Namespace(**vars(merged))
+            probe.note_file = _batch_note(merged, path)
+            note_error = submit.note_problem(probe)
             if note_error:
                 row.update(status="refused", error={"stage": "note", "message": note_error})
                 continue

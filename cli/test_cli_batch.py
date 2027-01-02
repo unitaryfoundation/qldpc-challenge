@@ -213,6 +213,27 @@ def test_a_candidate_without_a_note_is_refused_before_its_gate(tmp_path, capsys,
     assert row["status"] == "refused" and row["error"]["stage"] == "note"
 
 
+def test_one_candidates_note_does_not_stand_for_the_next(tmp_path, capsys, monkeypatch):
+    filed = []
+
+    def fake_open_pr(slug, out, *args, res=None, **kw):
+        filed.append(slug)
+        res["pr_url"] = "https://github.com/o/r/pull/1"
+        return 0
+
+    monkeypatch.setattr(qldpc, "open_pr", fake_open_pr)
+    a, b = _npz(tmp_path, "12-4-2"), _npz(tmp_path, "7-1-3")
+    notes = tmp_path / "written"
+    notes.mkdir()
+    (notes / "12-4-2.md").write_text("A written note.\n", encoding="utf-8")  # only the first has one
+    out = str(tmp_path / "codes")
+    argv = ["submit-batch", "--model", "Beam 1.0", a, b, "--authors", "@me", "--out", out, "--json", *FAST]
+    qldpc.main([*argv, "--note-dir", str(notes), "--open-pr"])
+    rows = _by_path(_record(capsys)[0])
+    assert rows["7-1-3.npz"]["status"] == "refused" and rows["7-1-3.npz"]["error"]["stage"] == "note"
+    assert rows["12-4-2.npz"]["status"] != "refused" and "7-1-3" not in filed
+
+
 def test_open_pr_files_each_code_from_the_base_ref_and_stops_on_a_failure(tmp_path, capsys, monkeypatch):
     calls = []
 
