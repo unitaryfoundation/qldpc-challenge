@@ -107,6 +107,28 @@ def test_no_deep_takes_the_ladder_the_draft_records_or_refuses(tmp_path):
     assert not getattr(plain, "_ladder", None)
 
 
+def test_no_deep_refuses_asymmetric_draft_whose_heavier_side_used_two_sided_pass(tmp_path):
+    """A pre-#17030 draft with X != Z whose heavier side records gf2_fast must re-search (#18059)."""
+    _, doc = _draft(tmp_path)
+    doc["distance"]["X"]["value"] = 4
+    doc["distance"]["Z"]["value"] = 2
+    doc["distance"]["X"]["witness_provenance"]["tool"] = "gf2_fast"
+    doc["distance"]["Z"]["witness_provenance"]["tool"] = "gf2_fast"
+    with pytest.raises(SystemExit, match="heavier side \\(X=4 > Z=2\\).*two-sided pass"):
+        qldpc._no_deep_requirement(_ns(no_deep=True), doc, ("X", "Z"))
+    # once the heavier side carries a one-sided search, --no-deep accepts it
+    doc["distance"]["X"]["witness_provenance"]["tool"] = "gf2_fast.dem_rand_witness"
+    args = _ns(no_deep=True)
+    qldpc._no_deep_requirement(args, doc, ("X", "Z"))
+    assert args.reuse_witnesses
+    # when both sides tie, neither side is strictly heavier than the reported word
+    doc["distance"]["X"]["value"] = 2
+    doc["distance"]["X"]["witness_provenance"]["tool"] = "gf2_fast"
+    args_tie = _ns(no_deep=True)
+    qldpc._no_deep_requirement(args_tie, doc, ("X", "Z"))
+    assert args_tie.reuse_witnesses
+
+
 def test_the_depth_line_and_the_claim_depth_say_the_ladder_carried_the_claim(monkeypatch):
     monkeypatch.setattr(qldpc.hd, "_fast", object())
     ladder = {
@@ -463,3 +485,154 @@ def test_the_built_accelerator_finds_both_sides_of_an_asymmetric_code(monkeypatc
     dX, dZ, wp_x, wp_z = _tighten(monkeypatch, qldpc.hd._fast, HX, HZ, ones(x, HX), ones(z, HZ))
     assert (dX, dZ) == (l2, l1)
     assert wp_x["survived_samples"] == wp_z["survived_samples"] == 1000
+
+
+# a depth the heavier side never survived is neither accepted nor carried over (issue #18059)
+
+
+def _submit_args(draft=None, **over):
+    args = qldpc.build_parser().parse_args(["submit", "x.json", "--authors", "@me", "--quick"])
+    over = {"trials": 50, "fast_trials": 1000, "_draft": draft, "_coords": None, **over}
+    vars(args).update(over)
+    return args
+
+
+def _pre_17030(doc, heavier, found=20_000, survived=2_000_000):
+    """Give a document the blocks the two-sided pass used to leave: the seed's tool, the pass's depth on both sides."""
+    for side in ("X", "Z"):
+        doc["distance"][side]["witness_provenance"] = {
+            "found_by": ["@me"],
+            "date": "2026-12-20",
+            "found_at_samples": found,
+            "survived_samples": survived,
+            "tool": "verify/heuristic_distance.ris_min_logical",
+            "seeds": [0],
+        }
+    lighter = "Z" if heavier == "X" else "X"
+    assert doc["distance"][heavier]["value"] > doc["distance"][lighter]["value"]
+    return doc
+
+
+@pytest.mark.parametrize("heavier", ["X", "Z"])
+def test_no_deep_refuses_a_seed_witness_raised_by_the_two_sided_pass(tmp_path, heavier):
+    _, doc = _draft(tmp_path)
+    doc["distance"][heavier]["value"] = 4
+    _pre_17030(doc, heavier)
+    with pytest.raises(SystemExit, match=f"heavier side \\({heavier}=4 > .*two-sided pass"):
+        qldpc._no_deep_requirement(_ns(no_deep=True), doc, ("X", "Z"))
+    # a search that recorded its own budget claims no more than it ran
+    wp = doc["distance"][heavier]["witness_provenance"]
+    wp["found_at_samples"] = wp["survived_samples"]
+    qldpc._no_deep_requirement(_ns(no_deep=True), doc, ("X", "Z"))
+    # so does a side whose block names the search that settled it
+    wp["found_at_samples"] = 7
+    wp["tool"] += "; settled by my search"
+    qldpc._no_deep_requirement(_ns(no_deep=True), doc, ("X", "Z"))
+
+
+@pytest.mark.skipif(qldpc.hd._fast is None, reason="the accelerator is not built")
+@pytest.mark.parametrize("l1,l2,heavier", [(3, 7, "X"), (7, 3, "Z")])
+def test_a_fresh_one_sided_search_makes_the_draft_acceptable_again(monkeypatch, l1, l2, heavier):
+    HX, HZ = _surface(l1, l2)
+    draft = _pre_17030(assemble.build_submission(HX, HZ, _submit_args()), heavier)
+    # without an accelerator pass the draft's depth is dropped, not carried
+    thin = assemble.build_submission(HX, HZ, _submit_args(draft, reuse_witnesses=True, fast_trials=0))
+    assert thin["distance"][heavier]["witness_provenance"]["survived_samples"] == 20_000
+    # with one, the depth is what the pass ran, and the next --no-deep accepts it
+    doc = assemble.build_submission(HX, HZ, _submit_args(draft, reuse_witnesses=True, fast_trials=30_000))
+    wp = doc["distance"][heavier]["witness_provenance"]
+    assert (wp["found_at_samples"], wp["survived_samples"]) == (20_000, 30_000)
+    assert wp["tool"].endswith("; settled by gf2_fast.dem_rand_witness") and len(wp["tool"]) <= 80
+    args = _ns(no_deep=True, min_fast_trials=20_000)
+    qldpc._no_deep_requirement(args, doc, ("X", "Z"))
+    assert args.reuse_witnesses
+
+
+# a non-CSS claim is searched by Pauli weight: a Y is one qubit, not two (issue #18059)
+
+# how a letter relabelling acts on (x, z): the image of X and the image of Z
+_LETTERS = {"X": (1, 0), "Y": (1, 1), "Z": (0, 1)}
+
+
+def _relabelled_surface(x_to, z_to):
+    """Return (A, B, Pauli map) of the 3 x 5 surface code with its X and Z relabelled; d = 3 in letter ``z_to``."""
+    (a, b), (c, d) = _LETTERS[x_to], _LETTERS[z_to]
+    HX, HZ = _surface(3, 5)
+    n = HX.shape[1]
+
+    def relabel(M):
+        x, z = M[:, :n], M[:, n:]
+        return np.hstack([(a * x + c * z) % 2, (b * x + d * z) % 2]).astype(np.int8)
+
+    S = relabel(np.vstack([np.hstack([HX, 0 * HX]), np.hstack([0 * HZ, HZ])]))
+    return S[:, :n], S[:, n:], relabel
+
+
+def _pauli_draft(A, B, v, depth=5):
+    wp = {"found_by": ["@me"], "date": "2026-12-24", "found_at_samples": 5, "survived_samples": depth, "tool": "seed"}
+    w = int(qldpc.hd.pauli_weight_rows(v[None, :], A.shape[1])[0])
+    side = {"value": w, "witness": qldpc.hd.pauli_witness(v, A.shape[1]), "witness_provenance": wp}
+    return {"code_type": "stabilizer", "checks": {}, "distance": {"d": w, "P": side}}
+
+
+def _weight_five_x_draft(A, B, relabel):
+    HX, HZ = _surface(3, 5)
+    x = _light_and_heavy(HX, HZ)[1]
+    return _pauli_draft(A, B, relabel(np.hstack([x, 0 * x])[None, :])[0])
+
+
+@pytest.mark.skipif(qldpc.hd._fast is None, reason="the accelerator is not built")
+def test_a_lighter_pure_y_logical_is_not_hidden_by_a_heavier_x_one(monkeypatch):
+    # XXXXX is 5 bits of (x | z) and YYY is 6, so a search by bits reports d = 5
+    A, B, relabel = _relabelled_surface("X", "Y")
+    draft = _weight_five_x_draft(A, B, relabel)
+    assert draft["distance"]["d"] == 5
+    # the relabelled surface code is CSS up to a local Clifford, which submit refuses; the search is what is tested
+    monkeypatch.setattr(assemble, "is_css_up_to_local_clifford", lambda A, B: None)
+    doc = assemble.build_stabilizer_submission(A, B, _submit_args(draft, reuse_witnesses=True))
+    side = doc["distance"]["P"]
+    assert doc["distance"]["d"] == side["value"] == 3
+    assert side["witness"]["X"] == side["witness"]["Z"] and len(side["witness"]["X"]) == 3  # YYY
+    assert side["witness_provenance"]["survived_samples"] == 1000
+
+
+@pytest.mark.skipif(qldpc.hd._fast is None, reason="the accelerator is not built")
+@pytest.mark.parametrize("x_to,z_to", [(a, b) for a in "XYZ" for b in "XYZ" if a != b])
+def test_the_pauli_search_finds_the_distance_in_every_letter(monkeypatch, x_to, z_to):
+    A, B, _ = _relabelled_surface(x_to, z_to)
+    n = A.shape[1]
+    fast, words = qldpc.hd._fast, []
+
+    def one_frame(*a, **kw):
+        # let one frame at a time answer, so that each frame's map back to (x | z) is checked
+        words.append(None)
+        return fast.fold_rand_witness(*a, **kw) if (len(words) - 1) % 3 == frame else (None, [])
+
+    monkeypatch.setattr(qldpc.hd, "_fast", argparse.Namespace(fold_rand_witness=one_frame))
+    for frame in range(3):
+        w, v = assemble._pauli_search(A, B, 1000, 0)
+        assert w == 3 == int(qldpc.hd.pauli_weight_rows(v[None, :], n)[0])
+        assert qldpc.hd.valid_pauli_logical(v, A, B)
+    assert len(words) == 9
+
+
+def test_a_pauli_claim_earns_a_depth_only_from_a_null_result_by_pauli_weight(monkeypatch):
+    A, B, relabel = _relabelled_surface("X", "Y")
+    n = A.shape[1]
+    P = _weight_five_x_draft(A, B, relabel)["distance"]["P"]
+    v = np.zeros(2 * n, dtype=np.int8)
+    v[P["witness"]["X"] + [n + q for q in P["witness"]["Z"]]] = 1
+
+    def run(fast):
+        monkeypatch.setattr(qldpc.hd, "_fast", fast)
+        dP, _, wp = assemble._accelerator_tighten_pauli(_submit_args(), A, B, 5, v, dict(P["witness_provenance"]))
+        return dP, wp["survived_samples"]
+
+    def answers(w, sup):
+        return argparse.Namespace(fold_rand_witness=lambda *a, **kw: (w, sup))
+
+    assert run(answers(None, [])) == (5, 1000)  # nothing seen
+    assert run(answers(7, [0])) == (5, 1000)  # nothing lighter seen
+    assert run(answers(1, [0])) == (5, 5)  # lighter, but no logical: dropped, and not a null result
+    # an accelerator that can only count bits settles nothing
+    assert run(argparse.Namespace(distance_rand_witness=lambda *a: (5, "X", [0]))) == (5, 5)

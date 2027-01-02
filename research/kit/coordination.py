@@ -1357,7 +1357,14 @@ def _restage_provenance(dist, side, other, other_val, old_d, wit, reading):
     earlier = [int(r["trials"]) for r in rungs if r.get("weight") is None or int(r["weight"]) >= old_d]
     if other_val == old_d and earlier and isinstance(other_prov, dict):
         other_prov = dict(other_prov)
-        other_prov["survived_samples"] = max(int(other_prov.get("survived_samples") or 0), *earlier)
+        before = int(other_prov.get("survived_samples") or 0)
+        other_prov["survived_samples"] = max(before, *earlier)
+        if other_prov["survived_samples"] > before:
+            if _HERE not in sys.path:
+                sys.path.insert(0, _HERE)
+            import side_depth
+
+            side_depth.mark_settled(other_prov, "the kit's deep ladder")
         dist[other]["witness_provenance"] = other_prov
 
 

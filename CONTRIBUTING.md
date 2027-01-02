@@ -196,7 +196,10 @@ Useful flags:
   `witness_provenance` records, so every side must carry `survived_samples`
   at or above 1,000,000 (the floor `research/kit/promote.py` reuses a witness
   at; `--min-fast-trials` lowers it knowingly). A draft that records no
-  survival depth is refused rather than filed thin. The verifier's own
+  survival depth is refused rather than filed thin, and so is one whose
+  heavier side may hold the depth of a two-sided pass, which reports only the
+  lighter side (issue #18059): `--reuse-witnesses` searches that side on its
+  own and records the depth. The verifier's own
   refutation still runs, unless `research/kit/coordination.py gate` left a
   verdict beside the draft for the same content under the same verifier pin
   (issue #9071; `promote.py` reuses it the same way, and CI always runs the
