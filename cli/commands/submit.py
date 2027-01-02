@@ -9,6 +9,7 @@ import tempfile
 
 import attribution
 import bounds
+import check_derived
 import check_frontier
 import coordination
 import equivalence
@@ -1279,6 +1280,42 @@ def _refuse_frontier(problems, args, res):
     return 1
 
 
+def _board_doc(slug):
+    """Return this checkout's codes/<slug>.json, or None when it has none."""
+    path = os.path.join(_board_codes_dir(), f"{slug}.json")
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def _derived_check(doc, slug, res):
+    """Refuse an entry the verify job would refuse for its parent (issue #19522); 0 to proceed.
+
+    ``verify/check_derived.py`` runs the same ``findings`` on every new entry in
+    CI. Called before the distance search with ``n`` and ``k`` unknown, it asks
+    only whether a parent is declared and on the board; after the build, it
+    also asks whether n and k fit the operation. A revision is not judged.
+    """
+    if res.get("is_revision"):
+        return 0
+    problems = check_derived.findings(f"codes/{slug}.json", doc, _board_doc)
+    if not problems:
+        return 0
+    print("\nsubmission refused; nothing written to the board:")
+    for what, fix in problems:
+        print(f"  {what}\n    {fix}")
+    res["error"] = {
+        "stage": "derived-from",
+        "message": "; ".join(what for what, _ in problems),
+        "hint": problems[0][1] + " (pass --derived-from codes/<parent>.json:<operation>)",
+    }
+    return 1
+
+
 def _fmt_hours(h):
     """Format a number of hours for the note: 2 significant figures, no trailing zeros."""
     return f"{float(h):.2g}" if float(h) < 10 else f"{float(h):.0f}"
@@ -1622,6 +1659,13 @@ def cmd_submit(args):
     rc = _declared_frontier_check(coords, _draft, args, res)
     if rc:
         return rc
+    probe = {"construction": assemble._effective_construction(args, _draft)}
+    declared = assemble.derived_from_from_args(args, _draft)
+    if declared:
+        probe["derived_from"] = declared
+    rc = _derived_check({"provenance": probe}, getattr(args, "slug", "") or "", res)
+    if rc:
+        return rc
 
     stabilizer = (_draft or {}).get("code_type") == "stabilizer"
     if stabilizer:
@@ -1705,6 +1749,9 @@ def cmd_submit(args):
     if rc:
         return rc
     rc = _peer_audit_check(doc, report, args, res, slug)
+    if rc:
+        return rc
+    rc = _derived_check(doc, slug, res)
     if rc:
         return rc
     rc = _frontier_check(doc, report, args, res)

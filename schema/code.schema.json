@@ -855,6 +855,36 @@
           "minimum": 2,
           "description": "optional, with clifford_relabel_of: the block size m of the block-local Clifford that produced this entry from its parent."
         },
+        "derived_from": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entry",
+            "operation"
+          ],
+          "description": "optional (issue #19522): the board entry this code was built from and the operation that built it. A new entry whose provenance.construction names a board entry (codes/<slug>.json, other than its own) must carry it, unless it carries clifford_relabel_of. verify/check_derived.py checks, on new entries only, that the parent is on the board and that the entry's n and k fit the operation: halve n = parent n / 2 and k = parent k / 2; double n = 2 parent n and k = 2 parent k; lift n = m parent n with m >= 2; shorten and puncture n < parent n; check_deletion n = parent n and k >= parent k; check_addition n = parent n and k <= parent k; template and other check only the parent. It names the parent as it was when this entry was filed; a later rename of the parent does not change it.",
+          "properties": {
+            "entry": {
+              "type": "string",
+              "pattern": "^codes/[0-9]+-[0-9]+-[0-9]+[a-z0-9-]*\\.json$",
+              "description": "the parent's path, codes/<slug>.json"
+            },
+            "operation": {
+              "enum": [
+                "halve",
+                "double",
+                "lift",
+                "shorten",
+                "puncture",
+                "check_deletion",
+                "check_addition",
+                "template",
+                "other"
+              ],
+              "description": "halve: a symplectic halving or mirror fold (X-SYMPLECTIC-HALVE). double: a symplectic doubling (X-SYMPLECTIC-DOUBLE). lift: a cover or lift of the parent code itself by a group (A-COVER). shorten, puncture: qubits removed, with or without checks added to repair. check_deletion, check_addition: checks removed or added, qubits kept. template: the parent's base matrix, template, pairing or support pattern reused at new parameters (a new lift period, new shifts, a new fold). other: an operation not listed (copies glued, a concatenation, a check split, a deformation)."
+            }
+          }
+        },
         "search_budget": {
           "type": "object",
           "description": "optional, self-reported (schema 0.3): what the search that produced this code cost. The verifier checks none of it (there is nothing trustless to check); it is recorded so the cost of a frontier-advancing code can be compared across entries and over time. Distinct from distance.X/Z.witness_provenance, which budgets the witness search for one operator, not the code search. All fields optional; report what you measured and leave the rest out.",

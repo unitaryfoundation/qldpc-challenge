@@ -296,6 +296,31 @@ By hand, the entry is `code_type: "stabilizer"`, `schema_version: "0.4"`,
 `checks.S` as a list of `{"X": [...], "Z": [...]}` generators, and
 `distance.d` with `distance.P`; see `schema/SCHEMA.md`.
 
+## A code built from a board entry names it
+
+A code made from an entry already on the board (halved, doubled, lifted,
+shortened, punctured, a check added or removed, a template reused at a new
+period) declares its parent and the operation (issue #19522):
+
+```json
+"provenance": {"derived_from": {"entry": "codes/204-22-17.json", "operation": "halve"}}
+```
+
+`./qldpc submit --derived-from codes/204-22-17.json:halve` writes it (a
+`submit-batch` manifest entry takes the same value under `derived_from`), and
+`research/kit/promote.py` takes it as `evidence.derived_from` or from the
+candidate. The verify job's `verify/check_derived.py` refuses a new entry
+whose `provenance.construction` names a board entry but declares no parent, a
+parent that is not on the board, and an `n` and `k` that do not fit the
+operation. The operations and what each checks are listed in
+`schema/SCHEMA.md` under `derived_from`; `template` and `other` check only the
+parent, for a construction that reuses a pattern rather than transforming the
+code, or that no listed operation describes. A Clifford image declares
+`clifford_relabel_of` instead. If the construction names an entry only to
+compare with it or credit it, move that path into the note or
+`provenance.references`. Entries already on the board, edits and distance
+corrections are not judged, and a parent renamed later is not followed.
+
 ## Share the search, not just the code
 
 A submission ships with a public **research note** —
@@ -1079,7 +1104,7 @@ Moved here from SUBMIT.md, which keeps the one command and a summary (issue #769
 - `--jobs N` gates N candidates at once (`0`: one per CPU; default 1). Every candidate is first gated as a dry run in worker processes, the batch's frontier rules run on the gated parameters, and the survivors are then written in worker processes from their gated documents, with the file slugs pinned in the order given before the writes start so the names come out exactly as a serial batch's. When `--fast-trials` is at or above the reuse floor (`submit`'s `--min-fast-trials`, 1,000,000 by default) the write reuses the gating pass's witness ladder with `--no-deep`, so the accelerator runs once per candidate, not twice; below the floor the write is a full seeded run, as before. A write that lands on other parameters than its gating run is discarded as `write-mismatch`.
 - `--note-dir DIR` passes `DIR/<candidate stem>.md` as the note when it exists. A candidate with no note is refused before gating when `--open-pr` is given, since CI would refuse the generated one (issue #19522). A candidate whose (n, k, d) a different code holds files under the next free suffix (`submit --auto-slug`, issue #7698); `--no-auto-slug` restores `submit`'s own refusal.
 - A directory or glob may hold the kit's sidecar files (`*.verdict.json`, `*.recipe.json`, `*.preflight.json`, `*.peer-audit.json`, ...); they are skipped and listed under `skipped` in the record (issue #7557).
-- `--manifest FILE` reads the candidates from a JSON file instead of argv (issue #7571): a list of paths, or `{"defaults": {...}, "candidates": [...]}` whose entries are a path or `{"path": ..., ...}` with any of `note_file`, `slug`, `name`, `notes`, `construction`, `family`, `model`, `harness`, `peer_audit`. An entry's keys override the shared flags for that candidate, relative paths are taken against the manifest's directory, and every entry is validated before any search runs:
+- `--manifest FILE` reads the candidates from a JSON file instead of argv (issue #7571): a list of paths, or `{"defaults": {...}, "candidates": [...]}` whose entries are a path or `{"path": ..., ...}` with any of `note_file`, `slug`, `name`, `notes`, `construction`, `derived_from` (as `codes/<parent>.json:<operation>`), `family`, `model`, `harness`, `peer_audit`. An entry's keys override the shared flags for that candidate, relative paths are taken against the manifest's directory, and every entry is validated before any search runs:
 
   ```json
   {"defaults": {"construction": "BB search, l=6 m=6"},

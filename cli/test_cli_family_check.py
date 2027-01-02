@@ -189,6 +189,8 @@ def test_derived_construction_keeps_other_without_contradiction(tmp_path, monkey
                 "--out",
                 str(tmp_path / "codes"),
             ]
+            # a construction that names a board entry declares it (verify/check_derived.py, issue #19522)
+            + (["--derived-from", "codes/72-12-6.json:other"] if "codes/" in con else [])
         )
         assert rc == 0, con
         assert res["doc"]["family"] == "other"
