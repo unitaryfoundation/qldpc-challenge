@@ -425,36 +425,36 @@
     "value": 6,
     "confidence": "upper_bound",
     "witness": [
-     7710,
-     7713,
-     7719,
-     7737,
-     7738,
-     7739
+     487,
+     529,
+     539,
+     587,
+     593,
+     671
     ]
    },
    "Z": {
     "value": 6,
     "confidence": "upper_bound",
     "witness": [
-     7717,
-     7719,
-     7720,
-     7723,
-     7736,
-     7739
+     3292,
+     3293,
+     4411,
+     4412,
+     4477,
+     4540
     ]
    }
   },
   "rounds": 6,
   "stim_version": "1.16.0",
-  "notes": "Shared SAT-scheduled 2bga-seq1f-in(P=10) extraction circuit identical in memory_x.stim and memory_z.stim (10.67 layers/round, 66 total layers over 6 rounds, 90 qubits; replaces 18 layers/round, 90 qubits at d_circ=6/6); full X and Z stabilizer difference detectors and all flag detectors.",
+  "notes": "Local-ASC depth-8 cycle-aligned schedule (no flags, one ancilla per check), found with Local-ASC (CP-SAT under a subgroup of Aut(T) of order 15) plus counterexample-guided cuts on undetected logical fault sets (177 iterations), d_circ checked exactly (dist_m4ri). Per round: RX on X-check ancillas shares the first CX layer, M on Z-check ancillas shares the last, then one layer of MX on X-check ancillas and R on Z-check ancillas; 9 layers per round, 60 qubits. Exact d_circ by dist_m4ri (connected-cluster lower bound = random-window upper bound) on both memories.",
   "contributed_by": {
    "by": [
-    "@FarLab"
+    "@0hsuanyin"
    ],
-   "date": "2026-12-08",
-   "method": "Shared interleaved SAT / pipelined / Bell-rung flag-ladder / adaptive bounded-degree tree shallower schedule search, verified by verify/circuit_verify.py"
+   "date": "2027-01-02",
+   "method": "Local-ASC depth-8 cycle-aligned schedule (no flags, one ancilla per check), found with Local-ASC (CP-SAT under a subgroup of Aut(T) of order 15) plus counterexample-guided cuts on undetected logical fault sets (177 iterations), d_circ checked exactly (dist_m4ri)"
   }
  }
 }
