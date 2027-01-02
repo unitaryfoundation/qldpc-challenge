@@ -1,8 +1,8 @@
 {
- "d": 77,
+ "d": 36,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[682,92,77]]",
+ "name": "[[636,106,36]] weight-10 CSS doubling of a 5x6 reversed pair-partition CPM code (P=53)",
  "sides": {
   "X": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 77
+   "value": 36
   },
   "Z": {
    "exact": false,
@@ -26,12 +26,12 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 77
+   "value": 36
   }
  },
  "solver": "linear algebra (weight-one logical check)",
  "verification": {
-  "checks_sha256": "b504112c61cfa6d72960ac41302a74d71f94183e8b8a5a0e070058b107b4e190",
+  "checks_sha256": "d89ab39b735c98417fde8da3de8118a8f7c2c8e73cfbe973aad4849699b008af",
   "level": "solver",
   "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
  }
