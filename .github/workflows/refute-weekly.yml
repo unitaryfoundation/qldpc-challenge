@@ -54,6 +54,9 @@ on:
 
 env:
   SHARDS: 12
+  # The deep Sisyphus sweep (job `deep-sweep`): its own parts, so the
+  # refute-board matrix and SHARDS above keep their meaning.
+  DEEP_SHARDS: 4
 
 jobs:
   refute-board:
@@ -92,8 +95,49 @@ jobs:
             refute-shard-${{ matrix.shard }}.jsonl
           if-no-files-found: warn
 
+  # The deep Sisyphus stage of the pull-request gate (verify/deep_sisyphus.py
+  # --sweep), on a fresh seed, over this week's slice of the cell records whose
+  # claim the stage takes (CSS, d >= 40): one slice of
+  # deep_sisyphus.SWEEP_WEEKS, chosen by a hash of the slug, so each such
+  # record gets one search of 240 s per side every SWEEP_WEEKS weeks, beside
+  # the weekly stage 1c search refute-board gives it. The comment above
+  # SWEEP_WEEKS has the cost: about 10.5 runner-hours a week, DEEP_SHARDS parts
+  # of about 160 minutes. Its reports have refute_board.py's shape, so the
+  # summary and the tracking issue read them as they read a shard's; a part
+  # that stops at its budget fails the run, as a shard does, and calls for a
+  # part more here.
+  deep-sweep:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
+          enable-cache: false
+      - name: deep Sisyphus search of this part of the week's slice (random seed, stops cleanly at 300 min)
+        run: >
+          uv run --frozen --extra research python verify/deep_sisyphus.py --sweep
+          --scope ${{ github.event.inputs.scope || 'records' }}
+          --shard ${{ matrix.part }}/${{ env.DEEP_SHARDS }} --max-minutes 300
+          --report refute-deep-${{ matrix.part }}.json
+      - name: upload the part report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: refute-deep-${{ matrix.part }}
+          path: refute-deep-${{ matrix.part }}.json
+          if-no-files-found: warn
+
   summary:
-    needs: refute-board
+    needs: [refute-board, deep-sweep]
     if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always())
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -146,11 +190,22 @@ jobs:
             echo "push raced; pulling again ($attempt)"
           done
           echo "failed to publish the table after 5 attempts"; exit 1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true   # no part may have left one; the count below fails then
+        with:
+          pattern: refute-deep-*
+          merge-multiple: true
+          path: reports
       - name: coverage across shards (fails unless every shard completed clean)
         if: ${{ !cancelled() }}   # also when the table was not published
         run: >
           uv run --frozen --extra research python verify/refute_board.py
           --summarize "reports/refute-shard-*.json" --expect ${{ env.SHARDS }}
+      - name: coverage of the deep Sisyphus sweep (fails unless every part completed clean)
+        if: ${{ !cancelled() }}
+        run: >
+          uv run --frozen --extra research python verify/refute_board.py
+          --summarize "reports/refute-deep-*.json" --expect ${{ env.DEEP_SHARDS }}
 
   # Reads the board and no shard report, so it waits for no shard. Part of it
   # compares every entry with every other one: 11,755 entries take about 10
@@ -178,7 +233,7 @@ jobs:
     # After `summary` and `frontier-audit` only to know whether the run had another
     # problem; it runs whatever the other jobs did. It checks out main as it is now, not
     # the commit the sweep read, so an entry corrected meanwhile is not listed.
-    needs: [refute-board, summary, frontier-audit]
+    needs: [refute-board, deep-sweep, summary, frontier-audit]
     if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -204,6 +259,13 @@ jobs:
           pattern: refute-shard-*
           merge-multiple: true
           path: reports
+      - name: download the deep sweep's part reports
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: refute-deep-*
+          merge-multiple: true
+          path: reports
       - name: keep the tracking issue of refuted entries current
         env:
           GH_TOKEN: ${{ github.token }}
@@ -211,5 +273,5 @@ jobs:
         run: |
           args=()
           if [ "$OTHER_JOBS_OK" = true ]; then args+=(--other-jobs-ok); fi
-          uv run --frozen python verify/refute_tracking_issue.py "reports/refute-shard-*.json" \
-            --repo "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --expect "$SHARDS" "${args[@]}"
+          uv run --frozen python verify/refute_tracking_issue.py "reports/refute-shard-*.json" "reports/refute-deep-*.json" \
+            --repo "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --expect "$((SHARDS + DEEP_SHARDS))" "${args[@]}"

@@ -35,6 +35,10 @@ the entry's matrices. It runs last and only on an entry nothing else refuted,
 so it never changes a refutation or a recapture record. A search that cannot
 run fails the entry closed, like a refuter error.
 
+Claims of d >= 40 also get the deep stage of the pull-request gate, one
+slice of the records a week, from ``verify/deep_sisyphus.py --sweep`` in
+refute-weekly.yml's own `deep-sweep` job; its reports have this file's shape.
+
 FAILS CLOSED: a code whose refuter ERRORS is reported as a failure (manual review
 needed), never silently skipped -- a broken check must not read as "all clear".
 A run that does not reach every entry it was given is a failure too (issue

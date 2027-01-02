@@ -1185,6 +1185,9 @@ def _structural_refute(doc, seed, trials):
 # Above a claimed d of about 40 the search reaches the claimed weight itself
 # on fewer than one side in five (49 of 273 sides at 40 to 59, 10 of 229 from
 # 60), so surviving it proves nothing there.
+# From a claimed d of 40 (deep_sisyphus.DEEP_MIN_D) a pull request also gets
+# the deep stage of verify/deep_sisyphus.py, in CI jobs of its own beside
+# this one: several more seeds of this search, each for longer.
 #
 # Below SISYPHUS_CODE_MIN_N qubits the stage does not run. Every one of the
 # 324 corrected entries has 250 qubits or more, and the sweep found no logical

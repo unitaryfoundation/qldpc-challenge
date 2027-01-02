@@ -770,6 +770,58 @@ can only lower the count.
 The sample holds over-claims somebody has found since. It says nothing about
 those nobody has found, and one seed says little about any single code.
 
+## The deep Sisyphus stage for claims of d >= 40
+
+`sisyphus_deep_stage-2027-01-02.json` is what `verify/deep_sisyphus.py` rests
+on. The stage gives a CSS claim of d >= 40 four more Sisyphus searches in CI,
+one per job, 240 s per side each, searching on below every logical it
+confirms (see the comment above `DEEP_MIN_D` there). The record's parts:
+
+- `population`: the entries added to main from 2026-12-03 to 2027-01-02 whose
+  slug claims d >= 40, not counting a file a revision refiled (an added file
+  whose commit also deletes an entry with the same n and k). 29 of the 48 CSS
+  ones and 105 of the 234 stabilizer ones had been lowered by 2027-01-02.
+- `first_corrections`: for each of the 29 lowered CSS entries, the commit that
+  first lowered it and what its note says found the logical. 12 name one run
+  of the stage's own search, Sisyphus 0.2.1 for 240 s on the side with 4
+  workers, with the corrector's seed; those runs took 0.47 to 5.25 million
+  search steps per side. 4 more were first lowered by Sisyphus run otherwise
+  (900 s chunks, 600 s with the periodic sector below, the gate's stage 1c),
+  6 by RIS or ISD, 4 of them on a GPU, and 7 notes name no search.
+- `runs`: job 0 of the stage as built (seed `deep_sisyphus.job_seed`) on each
+  document as the commit that added it holds it. The CSS documents are a random
+  draw of the lowered ones (the record says how), with three revisions that the
+  first draw held kept apart as `css_revision`, since the stage does not search
+  a tightening; the stabilizer documents are a random draw of the lowered
+  ones, at 900 s; `css_kept` is a CSS entry never lowered. No search confirmed
+  a logical under its claim. The machine was shared with other work (load 12
+  to 16 on 4 cores) and each side got 0.48 to 1.04 million steps in 240 s,
+  against about 5 million in the correcting runs that used their whole 240 s.
+  So these runs bound the stage's catch rate from below and say little more;
+  the job reports keep steps and times, so the stage measures itself on the
+  runners it runs on.
+- stabilizer codes (the `stab_lowered` runs, and `lift`): 900 s of `propose_pauli` found nothing under 154 on a claim of
+  97 that the board lowered to 74, and 106 on a claim of 101 lowered to 99.
+  The stage leaves stabilizer codes out (`DEEP_STABILIZER`). Some corrections
+  of stabilizer entries ran Sisyphus on the exact 3n lift (x, z, x xor z),
+  whose Hamming weight is twice the Pauli weight; `lift` is 240 s of that on
+  the 97 claim, which found nothing under 156 either.
+- `periodic_sector`: Michel de Messieres' variant, in which the row space is
+  extended by the logicals constant on the orbits of a symmetry when the
+  claimed witness is among them. It applies to 682-50-66 (10 representatives
+  under the order-11 shift, the claimed witness among them), which it lowered
+  to 54, and to none of the 8 sampled CSS documents: 3 have no structural
+  symmetry, and in the other 5 no invariant sector holds the claimed witness.
+
+Cost: four jobs of about 8 minutes of search per entry, plus set-up, beside
+the `verify` job and shorter than it, so the wall time of a pull request
+barely moves; at the 48 such CSS entries a month, about 40 runner-hours a
+month with re-runs. The weekly sweep searches half the CSS records of d >= 40
+each week, about 10.5 runner-hours.
+
+What it does not show: how often the stage catches an over-claim on a
+runner, and anything about over-claims nobody has found.
+
 ## What a code-level Sisyphus stage would catch and cost: `sisyphus_code_sweep.py`
 
 The gate searches a changed CSS entry for a logical lighter than its claimed
