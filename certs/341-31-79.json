@@ -1,0 +1,26 @@
+{
+ "d": 79,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[341,31]] X-SYMPLECTIC-HALVE child",
+ "sides": {
+  "P": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 79
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "6413376a51aede213493ef3bd4a0cf3485d95b9a2c6d52d4d59e31d1394ef215",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
+ }
+}
