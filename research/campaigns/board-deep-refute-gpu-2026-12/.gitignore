@@ -1,4 +1,0 @@
-# Run output: unit results, journals, logs and calibration. Local working files, never committed.
-work/
-__pycache__/
-slurm-*.out
