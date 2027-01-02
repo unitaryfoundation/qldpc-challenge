@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[695,140,107]] weight-13 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 139",
+ "name": "[[695,140,101]] weight-13 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 139",
  "code_type": "stabilizer",
  "n": 695,
  "k": 140,
@@ -2233,22 +2233,13 @@
   ]
  },
  "distance": {
-  "d": 107,
+  "d": 101,
   "P": {
-   "value": 107,
+   "value": 101,
    "confidence": "upper_bound",
    "witness": {
-    "X": [4, 18, 25, 32, 36, 53, 61, 64, 68, 75, 96, 107, 132, 155, 162, 244, 276, 284, 298, 327, 333, 352, 355, 377, 380, 391, 398, 405, 415, 423, 438, 454, 466, 470, 480, 484, 495, 523, 534, 541, 557, 558, 561, 580, 598, 601, 612, 632, 633, 639, 640, 644, 661, 668, 680, 683, 687],
-    "Z": [4, 7, 29, 32, 68, 75, 78, 89, 93, 96, 103, 114, 121, 125, 128, 132, 135, 146, 148, 162, 258, 284, 304, 319, 323, 333, 334, 340, 343, 344, 355, 359, 377, 380, 384, 393, 398, 405, 415, 416, 427, 451, 461, 463, 465, 466, 472, 473, 480, 484, 486, 494, 498, 523, 527, 533, 534, 544, 552, 562, 565, 569, 573, 590, 594, 597, 601, 612, 623, 658, 662, 687, 690]
-   },
-   "witness_provenance": {
-    "found_by": [
-     "@ishaybee"
-    ],
-    "date": "2027-01-02",
-    "found_at_samples": 1662273371,
-    "tool": "randomized Pauli information-set decoding with twisted-shift images",
-    "survived_samples": 2000000
+    "X": [1, 8, 14, 43, 47, 58, 78, 93, 94, 281, 284, 302, 309, 322, 323, 339, 343, 356, 365, 376, 391, 398, 412, 413, 417, 431, 441, 445, 459, 463, 474, 477, 487, 503, 521, 559, 567, 569, 573, 583, 604, 607, 608, 616, 643, 659, 668, 686, 689],
+    "Z": [0, 1, 40, 71, 75, 92, 97, 100, 131, 144, 165, 169, 180, 185, 192, 199, 215, 218, 222, 228, 236, 242, 254, 265, 269, 287, 318, 322, 329, 331, 347, 355, 365, 391, 396, 403, 420, 433, 441, 445, 454, 459, 476, 497, 504, 519, 530, 533, 536, 540, 548, 564, 577, 597, 608, 616, 637, 650, 653, 673, 676, 686, 689]
    }
   }
  },
@@ -2256,7 +2247,7 @@
   "authors": [
    "@ishaybee"
   ],
-  "construction": "Unlifted 4 by 5 mirror-shift pair-partition CPM stabilizer code [[695, 140]] over prime circulant size P = 139, with the support mask of the weight-13 [[685,138]] code filed in PR #20053 (the same numbers of X and Z exponents in each block) and new exponent sets. For row j in {0,1,2,3} and shift s in Z_139, check (j, s) places X on block c at (a + s) mod 139 for a in A[j][c] and Z on block c at (b - s) mod 139 for b in B[j][c] (a qubit hit by both is Y), with A = [[[53,113,130], [], [86], [33], [15]], [[], [], [2,6,36], [39], [13]], [[67], [96], [], [83,112], [1,44,77]], [[32], [10,37], [102], [131], [52]]] and B = [[[23,51,86], [64], [93], [96], [96]], [[82], [125], [30,51,115], [2,137], [102]], [[], [13,73,100], [], [1], [28,67]], [[18], [65,105,111], [12], [52], [80]]]. The generators commute and have rank 555: rows 0 and 3 agree at x = 1, so the sum of their 278 checks is the identity and k = 140. The largest generator weight is 13. Distance (upper bound): the witness is a weight-107 logical (|X| = 57, |Z| = 73, |Y| = 23) found by a randomized Pauli information-set decoding search with twisted-shift images.",
+  "construction": "Unlifted 4 by 5 mirror-shift pair-partition CPM stabilizer code [[695, 140]] over prime circulant size P = 139, with the support mask of the weight-13 [[685,138]] code filed in PR #20053 (the same numbers of X and Z exponents in each block) and new exponent sets. For row j in {0,1,2,3} and shift s in Z_139, check (j, s) places X on block c at (a + s) mod 139 for a in A[j][c] and Z on block c at (b - s) mod 139 for b in B[j][c] (a qubit hit by both is Y), with A = [[[53,113,130], [], [86], [33], [15]], [[], [], [2,6,36], [39], [13]], [[67], [96], [], [83,112], [1,44,77]], [[32], [10,37], [102], [131], [52]]] and B = [[[23,51,86], [64], [93], [96], [96]], [[82], [125], [30,51,115], [2,137], [102]], [[], [13,73,100], [], [1], [28,67]], [[18], [65,105,111], [12], [52], [80]]]. The generators commute and have rank 555: rows 0 and 3 agree at x = 1, so the sum of their 278 checks is the identity and k = 140. The largest generator weight is 13. Distance (upper bound): the witness is a weight-101 logical (|X| = 49, |Z| = 63, |Y| = 11) posted in review of this entry.",
   "origin": "submission",
   "date": "2027-01-02",
   "model": "Claude Opus 5.5"
