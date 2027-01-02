@@ -2765,7 +2765,7 @@
   "date": "2026-12-25",
   "origin": "submission",
   "novelty": "known_parameters",
-  "clifford_relabel_of": "682-102-68",
+  "clifford_relabel_of": "682-102-64",
   "clifford_block_size": 2,
   "construction": "Derived from parent codes/682-102-77.json (CSS generalized-bicycle code, n=682, k=102, d<=77, max_w=16). Starting from its stacked CSS stabilizer matrix (X rows over Z rows), apply the following ordered sequence of 6 disjoint two-qubit Clifford gates from Sp(4,2) selected to strictly maintain check weight <= 17 and avoid lowering the transformed parent witness orbit. Each gate acts on symplectic row slice p=[x1,x2,z1,z2] on qubits (q1,q2) by p -> p*U mod 2, where the rows of U are (X1',X2',Z1',Z2'): CX=(XX,IX,ZI,ZZ); CZ=(XZ,ZX,ZI,IZ); G17=(XY,YZ,XX,ZZ); G20=(YY,IY,XI,XZ); G23=(ZZ,YX,IX,ZI). Ordered gates (q1,q2,gate): (87,254,G17) (150,16,G23) (108,213,CZ) (284,429,G17) (523,17,G17) (418,41,G23).",
   "notes": "Disjoint two-qubit Clifford relabelling of codes/682-102-77.json (check weights 16..17, 135/682 mixed X+Z rows). Witness-backed upper bound d <= 78 (2n symplectic Pauli-weight ISD (46,642 bases, 886.6M candidates, 233,210 twist-and-descends, lightest found 94; zero witnesses below 78))."
