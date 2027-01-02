@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[692,173,125]] weight-24 unlifted mirror-shift pair-partition CPM stabilizer code, P = 173",
+ "name": "[[692,173,122]] weight-24 unlifted mirror-shift pair-partition CPM stabilizer code, P = 173",
  "code_type": "stabilizer",
  "n": 692,
  "k": 173,
@@ -2085,22 +2085,21 @@
   ]
  },
  "distance": {
-  "d": 125,
+  "d": 122,
   "P": {
-   "value": 125,
+   "value": 122,
    "confidence": "upper_bound",
    "witness": {
-    "X": [6, 11, 14, 21, 29, 48, 64, 67, 72, 80, 85, 91, 96, 104, 109, 119, 141, 147, 149, 154, 173, 176, 190, 195, 206, 214, 216, 219, 222, 227, 246, 253, 259, 262, 267, 269, 280, 283, 285, 286, 299, 302, 304, 307, 309, 323, 331, 338, 339, 341, 344, 347, 353, 355, 361, 369, 374, 390, 397, 400, 409, 416, 417, 424, 425, 430, 433, 438, 445, 448, 451, 454, 459, 467, 475, 477, 494, 499, 509, 515],
-    "Z": [0, 11, 14, 16, 21, 22, 24, 27, 32, 62, 72, 80, 83, 88, 91, 93, 96, 125, 131, 136, 144, 147, 149, 157, 163, 182, 190, 205, 206, 213, 219, 227, 229, 230, 232, 237, 245, 246, 262, 267, 269, 283, 299, 301, 307, 312, 317, 328, 336, 338, 339, 341, 344, 347, 350, 352, 353, 355, 371, 374, 377, 395, 397, 398, 408, 417, 424, 425, 430, 433, 435, 440, 453, 454, 459, 462, 465, 469, 485, 494, 499, 501, 510, 515]
+    "X": [0, 3, 4, 6, 7, 17, 25, 28, 36, 40, 58, 65, 80, 88, 91, 95, 118, 124, 128, 140, 147, 151, 154, 157, 158, 168, 172, 175, 179, 183, 190, 193, 197, 198, 220, 227, 230, 234, 238, 245, 252, 257, 264, 267, 279, 286, 301, 311, 312, 322, 327, 341, 526, 527, 534, 535, 537, 541, 542, 546, 548, 549, 559, 560, 586, 593, 596, 600, 622, 627, 637, 638, 640, 644, 648, 649, 651, 655, 656, 666, 670, 677, 688, 689],
+    "Z": [6, 7, 15, 17, 28, 29, 37, 39, 43, 47, 51, 58, 59, 69, 91, 103, 118, 120, 121, 128, 129, 157, 165, 168, 172, 179, 182, 183, 198, 208, 209, 230, 245, 252, 253, 257, 264, 268, 275, 279, 286, 293, 322, 323, 519, 526, 530, 534, 535, 538, 546, 549, 563, 567, 568, 578, 579, 589, 596, 601, 605, 622, 626, 627, 637, 640, 666, 674, 678, 682, 685, 688]
    },
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@sjbevins"
     ],
-    "date": "2026-12-31",
-    "found_at_samples": 4215516,
-    "tool": "Pauli-weight information-set decoding with X/Z-biased pairing",
-    "survived_samples": 2000000
+    "date": "2027-01-02",
+    "found_at_samples": 40700000000,
+    "tool": "dual-arc 3-block GPU Pauli-weight ISD (gpu_pauli_isd_deep_p192)"
    }
   }
  },
@@ -2111,7 +2110,8 @@
   "construction": "Unlifted 3 by 4 mirror-shift pair-partition CPM stabilizer code [[692, 173]] over prime circulant size P = 173, in the construction of the weight-16 [[692,173]] code first filed as [[692,173,94]] in PR #19613, with the cell sizes of the weight-24 [[692,173]] code in PR #19623 and new exponent sets. For row j in {0,1,2} and shift s in Z_173, check (j, s) places X on block c at (a + s) mod 173 for a in A[j][c] and Z on block c at (b - s) mod 173 for b in B[j][c] (a qubit hit by both is Y), with A = [[[31,132], [159], [61], [3,10,37,49,108,120,121,162]], [[20,26,99,106,119,122,171], [7,60,128], [33], [33]], [[134,145], [144], [21,26,42,78,89,123,125,143], [76]]] and B = [[[4], [10,143], [77], [10,11,26,31,39,104,108,111]], [[34,70,125], [1,30,38,44,69,80,122], [101], [160]], [[82], [30,140], [3,13,16,24,63,89,100,169], [164]]]. The generators commute and have rank 519, so k = 173. The largest generator weight is 24. Distance (upper bound): the witness is a weight-125 logical found by a Pauli-weight information-set decoding search.",
   "origin": "submission",
   "date": "2026-12-31",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revision (2027-01-02): @sjbevins lowered the upper bound from d = 125 to d = 122 (|X| = 84, |Z| = 72, |Y| = 34, 50 pure X, 38 pure Z; kd^2/n = 3721.00) with a verified nontrivial logical Pauli operator found by dual-arc 3-block GPU Pauli-weight ISD (zero support on block 2; 40.7B candidates)."
  },
  "family": "pair-partition-cpm"
 }
