@@ -592,21 +592,33 @@ def refusals(cands, board, smaller):
 
 
 def report_corrected(path, row, before, board, smaller):
-    """Warn when an entry corrected from d = `before` to row's d is one the rules would refuse as a new entry.
+    """Warn when the correction from d = `before` to row's d costs an entry the point it held.
 
-    It holds nothing, and a fault here must not either: the correction is right
-    whatever this finds, and the entries a PR adds are judged apart from it.
+    The warning is an annotation on the entry, so that whoever merges sees it in
+    the diff. A finding that was already true at `before` needs no decision here
+    and is only logged. Nothing is held, and a fault here must not hold anything
+    either: the correction is right whatever this finds, and the entries a PR
+    adds are judged apart from it.
     """
     try:
         messages, _ = refusals([row], board, smaller)
+        already = bool(messages and refusals([{**row, "d": before}], board, smaller)[0])
     except Exception as e:
-        print(f"::warning::{path} could not be compared at its lower distance ({type(e).__name__}: {e})")
+        _warn_correction(path, f"could not be compared at its lower distance ({type(e).__name__}: {e})")
         return
     for m in messages:
-        print(
-            f"::warning::at its corrected distance (d = {before} -> {row['d']}), {m}. The correction stands; "
+        if already:
+            print(f"{path}: at d = {row['d']}, {m}. It was already so at d = {before}, before this correction")
+            continue
+        text = (
+            f"at its corrected distance (d = {before} -> {row['d']}), {m}. The correction stands; "
             "whether the entry stays on the board is a maintainer's decision (issue #19937)"
         )
+        _warn_correction(path, text)
+
+
+def _warn_correction(path, text):
+    print(f"::warning file={path},title=Entry corrected to a lower distance::{text}")
 
 
 class BaseBoard:
@@ -736,17 +748,25 @@ def check(root, base, repo=None, pr_number=None):
     def rows(docs, paths):
         return [row_of(docs[p], os.path.basename(p)[:-5]) for p in paths]
 
-    cands, fixed = rows(new, added), rows(new, corrected)
-    moved = moved_on_base(root, base)
-    base_rows = board_rows(root, set(touched), cands + fixed, moved)
-    # the pieces and their proofs are the base's, so that editing a piece's files does not switch the rule off
-    small = SmallEntries(root, local_changes(root, base), {revisions[path]: d_of[path][0] for path in corrected})
-    for path, row in zip(corrected, fixed):
-        others = rows(new, [p for p in revised if p != path])
-        report_corrected(path, row, d_of[path][1], base_rows + others, small)
+    cands = rows(new, added)
+    now = dict(zip(revised, rows(new, revised)))
+    try:
+        moved = moved_on_base(root, base)
+        base_rows = board_rows(root, set(touched), cands + [now[path] for path in corrected], moved)
+        # the pieces and their proofs are the base's, so that editing a piece's files does not switch the rule off
+        small = SmallEntries(root, local_changes(root, base), {revisions[path]: d_of[path][0] for path in corrected})
+    except Exception as e:
+        if added:
+            raise
+        for path in corrected:  # a correction is never held, not by a board that cannot be read either
+            _warn_correction(path, f"could not be compared at its lower distance ({type(e).__name__}: {e})")
+        return []
+    for path in corrected:
+        others = [row for p, row in now.items() if p != path]
+        report_corrected(path, now[path], d_of[path][1], base_rows + others, small)
     if not added:
         return []
-    board = base_rows + rows(new, revised) + rows(old, replaced)
+    board = base_rows + list(now.values()) + rows(old, replaced)
     messages, held = refusals(cands, board, small)
     if repo and pr_number:
         free = [c for c in cands if c["slug"] not in held]
