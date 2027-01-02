@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[682,132,64]]",
+ "name": "[[682,132,54]]",
  "code_type": "CSS",
  "n": 682,
  "k": 132,
@@ -693,19 +693,19 @@
   ]
  },
  "distance": {
-  "d": 64,
+  "d": 54,
   "X": {
-   "value": 66,
+   "value": 54,
    "confidence": "upper_bound",
-   "witness": [14, 19, 45, 50, 76, 81, 107, 112, 138, 143, 169, 174, 200, 205, 231, 236, 262, 267, 293, 298, 324, 329, 342, 347, 349, 352, 373, 378, 380, 383, 404, 409, 411, 414, 435, 440, 442, 445, 466, 471, 473, 476, 497, 502, 504, 507, 528, 533, 535, 538, 559, 564, 566, 569, 590, 595, 597, 600, 621, 626, 628, 631, 652, 657, 659, 662],
+   "witness": [46, 65, 66, 101, 117, 118, 132, 148, 151, 180, 183, 189, 205, 213, 214, 221, 236, 261, 263, 287, 318, 323, 348, 352, 357, 368, 379, 381, 397, 403, 412, 425, 434, 452, 456, 458, 462, 472, 489, 495, 507, 546, 577, 583, 596, 617, 634, 638, 645, 650, 665, 667, 676, 678],
    "witness_provenance": {
     "found_by": [
-     "@Ronaldoengenhariadacomputacao"
+     "@FarLab"
     ],
-    "date": "2027-01-01",
-    "found_at_samples": 8,
-    "survived_samples": 2000000,
-    "tool": "orbit-fold"
+    "date": "2027-01-02",
+    "found_at_samples": 2000000,
+    "tool": "verify/heuristic_distance.py orbit_fold_refute (orbit-fold search)",
+    "seeds": [1025925616]
    }
   },
   "Z": {
@@ -731,7 +731,8 @@
   "origin": "submission",
   "date": "2027-01-01",
   "model": "Claude Sonnet 5.5",
-  "harness": "Claude Code"
+  "harness": "Claude Code",
+  "notes": "Distance revision 2027-01-02 (witness by @FarLab): X side 66 -> 54 (orbit-fold search (verify/heuristic_distance.py, orbit_fold_refute: logicals constant on the orbits of a symmetry of the checks, with the symmetries read from the matrices and from the automorphism group of the Tanner graph), 2,000,000 trials per folded code, seed 1025925616)."
  },
  "family": "generalized-bicycle"
 }
