@@ -25,7 +25,6 @@ from build import LOCALITY_LABEL, WEIGHT_LABEL, cells
 
 from . import assemble, common, gate
 
-
 # the pull request
 # `gh pr create --fill` copies the commit message, so a one-line commit gives a
 # PR with an empty body and the reviewer learns nothing about the code (#404).
@@ -429,7 +428,7 @@ def reconcile_slug(slug, n, k, d):
     return new_slug, {"old": slug, "new": new_slug}
 
 
-def pr_body(doc, report, args, out, note_out=None):
+def pr_body(doc, report, args, out, note_out=None, repro=None):
     n, k, d = doc["n"], doc["k"], doc["distance"]["d"]
     comp = report.get("computed", {})
     wmax = comp.get("max_check_weight")
@@ -523,6 +522,13 @@ def pr_body(doc, report, args, out, note_out=None):
         lines += [f"Research note: `{_repo_path(note_out)}`", ""]
     else:
         lines += ["(Optionally add a research note; see notes/TEMPLATE.md.)", ""]
+    if repro and repro.get("written"):
+        rel = _repo_path(repro["path"])
+        lines.append(f"Reproduction manifest: `{rel}`, written from the recipe the candidate was staged with.")
+        if repro.get("construction") == "applicable":
+            slug = os.path.splitext(os.path.basename(rel))[0]
+            lines.append(f"`./qldpc reproduce {slug} --construction` rebuilds the code from it.")
+        lines.append("")
     # No draft footer: 'edit before requesting review' is itself a scaffolding
     # marker the prose check rejects. The reminder lives in the CLI output.
     return "\n".join(ln for ln in lines if ln is not None)
@@ -1284,7 +1290,7 @@ def _fmt_hours(h):
     return f"{float(h):.2g}" if float(h) < 10 else f"{float(h):.0f}"
 
 
-def note_stub(doc, report, args, slug, *, placeholders=True):
+def note_stub(doc, report, args, slug, *, placeholders=True, repro_manifest=None):
     """Return the Markdown of the note stub ``qldpc submit`` stages without --note-file.
 
     Every section of notes/TEMPLATE.md is present, seeded from what the run
@@ -1297,6 +1303,11 @@ def note_stub(doc, report, args, slug, *, placeholders=True):
     survived, the tool and seeds) in "Evidence trail". What the run cannot
     know stays a TODO line, so the author edits measured numbers instead of
     writing them from scratch, and a TODO left in is visible at review.
+
+    ``repro_manifest`` is the record of the ``repro/<slug>.json`` this run
+    wrote from the candidate's recipe (``res["repro"]``); when its
+    construction stage replays the recipe, "Reproduction" names it in place
+    of the line that says nothing rebuilds the code.
 
     With ``placeholders=False`` (``--stub-note``) each of those lines says
     instead that the run did not record it, so the note is honest, carries no
@@ -1413,10 +1424,19 @@ def note_stub(doc, report, args, slug, *, placeholders=True):
         )
     repro = (
         f"Construction: {construction}.\n" if construction and construction != "contributed via qldpc submit" else ""
-    ) + todo(
-        "exact parameters or a committed script path to rebuild H_X and H_Z.",
-        "No committed script rebuilds H_X and H_Z beyond the construction text and the matrices in the entry.",
     )
+    if repro_manifest and repro_manifest.get("construction") == "applicable":
+        # the manifest submit wrote from the candidate's kit recipe: its construction stage replays the recipe
+        repro += (
+            f"`repro/{slug}.json` records the recipe the code was built from; "
+            f"`./qldpc reproduce {slug} --construction` rebuilds H_X and H_Z from it with research/kit/rebuild.py "
+            "and compares fingerprints.\n"
+        )
+    else:
+        repro += todo(
+            "exact parameters or a committed script path to rebuild H_X and H_Z.",
+            "No committed script rebuilds H_X and H_Z beyond the construction text and the matrices in the entry.",
+        )
 
     return (
         f"# [[{n},{k},{d}]] \u2014 {headline}\n\n"
@@ -1469,6 +1489,65 @@ def _mint_trivial_cert(doc, slug, certs_dir=None):
         return None
     trivial_bound.write_certificate(cert, path)
     print(f"  wrote {path} (d >= 2 by exact linear algebra, issue #7632)")
+    return path
+
+
+def _recipe_manifest(doc, slug, args, out, res, *, write=True):
+    """Write ``repro/<slug>.json`` from the candidate's kit recipe, as research/kit/promote.py does; return its path.
+
+    A candidate staged by ``research/kit/submit.save_submission(..., spec=...)``
+    carries its spec in the ``<stem>.recipe.json`` sidecar. With one, the
+    manifest is written by the kit's own ``write_repro_manifest`` into the
+    ``repro/`` beside the ``--out`` directory (the repository's ``repro/`` for
+    its ``codes/``), bound to the entry just written by ``artifact_sha256``;
+    its construction stage replays the recipe with research/kit/rebuild.py,
+    which is what ``./qldpc reproduce --construction`` runs. The recipe is
+    first held to promote.py's ``recipe_blockers`` (the constructor resolves,
+    no parameter names gitignored or uncommitted files, the recipe rebuilds
+    this code) and the written manifest to ``schema/reproduction.schema.json``.
+    A recipe either refuses writes no manifest: the entry is filed as one with
+    no recipe is, and ``res["repro"]`` says why. With no sidecar nothing
+    happens and None is returned. ``write=False`` (--dry-run) makes the same
+    checks and returns the path it would write.
+    """
+    code = str(getattr(args, "code", "") or "")
+    if not code.endswith(".json"):
+        return None
+    import promote  # research/kit; loaded only for a candidate that may carry a recipe
+    import submit as kit_submit  # research/kit/submit.py, the module that writes the sidecar
+
+    spec = promote.read_recipe(code)
+    if spec is None:
+        return None
+    path = os.path.join(os.path.dirname(os.path.abspath(args.out)), "repro", f"{slug}.json")
+    info = {
+        "path": path,
+        "recipe": kit_submit.recipe_path(code),
+        "construction": promote.construction_stage(spec)["status"],
+        "written": False,
+    }
+    res["repro"] = info
+    problems = promote.recipe_blockers(spec, doc, root=common._ROOT)
+    if problems:
+        info["problems"] = problems
+        print(f"  note: no {_repo_path(path)} written; the candidate's recipe cannot be committed as one:")
+        for problem in problems:
+            print(f"    - {problem}")
+        return None
+    if not write:
+        print(f"  --dry-run: would write {path} from the candidate's recipe ({info['construction']})")
+        return path
+    promote.write_repro_manifest(doc, slug, spec, repro_dir=os.path.dirname(path), artifact_path=out)
+    problems = promote.validate_repro_manifest(path)
+    if problems:
+        os.remove(path)
+        info["problems"] = problems
+        print(f"  note: {_repo_path(path)} did not validate against schema/reproduction.schema.json; not written:")
+        for problem in problems:
+            print(f"    - {problem}")
+        return None
+    info["written"] = True
+    print(f"  wrote {path} from the candidate's recipe (construction stage {info['construction']})")
     return path
 
 
@@ -1789,6 +1868,7 @@ def cmd_submit(args):
             dry_run=True,
             would_write=out,
             would_write_circuits=circuits_dir if circuit_files else None,
+            would_write_repro=_recipe_manifest(doc, slug, args, out, res, write=False),
             doc=doc,
         )
         if not args.json:
@@ -1814,6 +1894,8 @@ def cmd_submit(args):
     else:
         circuits_dir = None
     res["circuits_dir"] = circuits_dir
+    repro_out = _recipe_manifest(doc, slug, args, out, res)
+    res["repro_path"] = repro_out
 
     # the public research note (notes/<slug>.md): how the code was found —
     # search narrative, sweep sizes, confirmation ladder, dead ends. Required
@@ -1853,7 +1935,8 @@ def cmd_submit(args):
         note_out = os.path.join(common._ROOT, "notes", f"{slug}.md")
         os.makedirs(os.path.dirname(note_out), exist_ok=True)
         generated = bool(getattr(args, "stub_note", False))
-        stub = note_stub(doc, report, args, slug, placeholders=not generated)
+        written = res.get("repro") if repro_out else None
+        stub = note_stub(doc, report, args, slug, placeholders=not generated, repro_manifest=written)
         with open(note_out, "w", encoding="utf-8", newline="\n") as f:
             f.write(stub)
         if generated:
@@ -1886,7 +1969,7 @@ def cmd_submit(args):
     # carries this code, and the file this run just added is not an answer to it.
     if getattr(args, "_dedup", None) is None:
         args._dedup = audit_wl_match(doc, board_dedup(report, exclude=_self_entry_name(args.out, out)))
-    body_file = write_pr_body(slug, pr_body(doc, report, args, out, note_out))
+    body_file = write_pr_body(slug, pr_body(doc, report, args, out, note_out, repro=res.get("repro")))
     branch = f"submit-{slug}"
     pr_author = next((a.lstrip("@") for a in args.authors if isinstance(a, str) and a.startswith("@")), None)
     res.update(
@@ -1897,7 +1980,7 @@ def cmd_submit(args):
         dedup=args._dedup,
         base_ref=args.base_ref or None,
     )
-    files = [out] + ([note_out] if note_out else []) + ([circuits_dir] if circuits_dir else [])
+    files = [out] + [p for p in (note_out, circuits_dir, repro_out) if p]
     steps = [
         f"git checkout -b {branch}" + (f" {args.base_ref}" if args.base_ref else ""),
         "git add " + " ".join(files),
@@ -1921,6 +2004,7 @@ def cmd_submit(args):
             base_ref=args.base_ref or None,
             res=res,
             cert_path=res.get("cert_path"),
+            repro_path=repro_out,
         )
     print("\nnext: open a PR with " + ("these files" if note_out or circuits_dir else "this file"))
     for step in steps:
@@ -2037,8 +2121,12 @@ def open_pr(
     base_ref=None,
     res=None,
     cert_path=None,
+    repro_path=None,
 ):
     """Branch, commit, push, and open the PR; the result goes into `res`.
+
+    `repro_path` is the ``repro/<slug>.json`` manifest written from the
+    candidate's recipe, staged with the entry when there is one.
 
     `pr_author` feeds the prose pre-flight the same handle CI passes, so a
     green pre-flight means what a green CI run means. `base_ref` starts the
@@ -2094,6 +2182,7 @@ def open_pr(
         + ([note_out] if note_out else [])
         + ([circuits_dir] if circuits_dir else [])
         + ([cert_path] if cert_path else [])
+        + ([repro_path] if repro_path else [])
     )
     # --title/--body-file rather than --fill: the body is the filled-in
     # pull request template, which the commit message does not carry (#404).
