@@ -215,7 +215,10 @@ def test_the_report_waits_for_every_job_of_the_weekly_run():
     replays = {"proof-replay", "formal-replay"}  # their own workflows run them weekly
     for job in replays:
         assert "&& github.event_name == 'pull_request' &&" in _job(job)
-    never = {"board-tests", "compat-sweep", "compat-summary"} | replays
+    deep = {"deep-sisyphus", "deep-sisyphus-summary"}  # pull requests only; refute-weekly.yml sweeps weekly
+    for job in deep:
+        assert "github.event_name == 'pull_request'" in _job(job)
+    never = {"board-tests", "compat-sweep", "compat-summary"} | replays | deep
     assert jobs - {"weekly-report"} == needs | behind | never
     assert "(always() && github.event_name == 'schedule')\n" in report
 
