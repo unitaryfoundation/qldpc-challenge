@@ -1,8 +1,8 @@
 {
- "d": 49,
+ "d": 48,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[257,48]] X-SYMPLECTIC-HALVE child",
+ "name": "[[257,48,48]]",
  "sides": {
   "P": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 49
+   "value": 48
   }
  },
  "solver": "linear algebra (weight-one logical check)",
