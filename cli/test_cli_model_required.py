@@ -38,6 +38,8 @@ def _submit_argv(npz, out, *extra):
         "--out",
         out,
         "--no-circuit",
+        "--budget-tool",  # what the generated note states as the search, which --open-pr asks for
+        "a test",
         "--fast-trials",
         "0",
         "--trials",
@@ -211,3 +213,12 @@ def test_placeholder_model_words_are_refused(tmp_path, capsys):
     rc = qldpc.main(_submit_argv(npz, out, "--dry-run", "--model", "none"))
     record, _ = _record(capsys)
     assert rc == 2 and "not a model claim" in record["error"]["message"]
+
+
+def test_open_pr_without_a_note_or_a_search_to_state_is_refused_before_the_search(tmp_path, monkeypatch, capsys):
+    npz, out = _npz(tmp_path), str(tmp_path / "codes")
+    monkeypatch.setattr(qldpc, "build_submission", lambda *_: pytest.fail("a search was spent"))
+    argv = ["submit", npz, "--authors", "@me", "--out", out, "--no-circuit", "--json", "--model", "human"]
+    rc = qldpc.main([*argv, "--open-pr", "--stub-note"])
+    record, _ = _record(capsys)
+    assert rc == 2 and "a new entry needs a note" in record["error"]["message"]

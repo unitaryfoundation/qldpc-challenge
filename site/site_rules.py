@@ -826,7 +826,15 @@ def cell_frontier_ranked(entries, idxs):
 
 
 # Short chip text per transversal-gate kind (computed.transversal_gates "gate").
-GATE_CHIP = {"H": "H", "S": "S", "CX": "CX", "permutation": "perm", "match": "diag", "signed_s": "sXS"}
+GATE_CHIP = {
+    "H": "H",
+    "S": "S",
+    "CX": "CX",
+    "permutation": "perm",
+    "match": "diag",
+    "signed_s": "sXS",
+    "diagonal": "phase layer",
+}
 GATE_LABEL = {
     "H": "Hadamard",
     "S": "phase",
@@ -834,6 +842,7 @@ GATE_LABEL = {
     "permutation": "qubit permutation",
     "match": "diagonal layer",
     "signed_s": "signed-sublattice XS",
+    "diagonal": "diagonal phase layer",
 }
 GATE_SEARCH = {
     "H": "hadamard",
@@ -842,6 +851,7 @@ GATE_SEARCH = {
     "permutation": "permutation perm",
     "match": "diagonal cz",
     "signed_s": "signed xs sublattice",
+    "diagonal": "diagonal phase layer",
 }
 
 
@@ -916,6 +926,8 @@ def verified_gate_search_terms(e):
     terms = ["with-gates"] + [f"gate-{k.lower()}" for k in kinds]
     for k in kinds:
         terms.append(GATE_SEARCH.get(k, ""))
+    if any(g.get("verified") and g.get("level") == 3 for g in e.get("gates") or []):
+        terms.append("non-clifford")
     return " ".join(t for t in terms if t)
 
 

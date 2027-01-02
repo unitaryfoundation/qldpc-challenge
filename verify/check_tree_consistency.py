@@ -34,11 +34,10 @@ So this is the missing sweep: for each artifact, does its entry exist?
 
 What it deliberately does NOT check, and why:
 
-  An entry without a note is not a violation. `notes/README.md` says notes are
-  "requested for all new submissions" and literature baselines are exempt;
-  roughly 170 entries have no note and that is allowed by design. Checking
-  that direction would fail the board on a documented policy choice and
-  pressure contributors to file filler. The pairing holds one way only: if a
+  An entry without a note is not a violation here. A new entry needs one since
+  issue #19522, and check_prose.py refuses it when it is added; the entries
+  filed without one before that stay as they are, and checking that direction
+  over the whole board would fail every pull request on them. The pairing holds one way only: if a
   note exists, the entry it names must exist, because a note with no entry is
   unreadable by construction. The same one-way rule covers every other
   location below: this sweep never asks an entry to justify its artifacts, it

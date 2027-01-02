@@ -390,8 +390,8 @@ def _batch_submit_argv(args, path, slug=None):
         if getattr(args, flag, False):
             argv.append("--" + flag.replace("_", "-"))
     # A batch is the machine path: a distinct code at a taken (n, k, d) takes the
-    # next suffix, and a candidate with no written note ships a generated one
-    # rather than stopping the batch (issue #7698). --no-auto-slug and
+    # next suffix (issue #7698), and a candidate with no written note ships a
+    # generated one, if the search budget gives it something to say (issue #19522). --no-auto-slug and
     # --no-stub-note restore submit's own behavior.
     if not getattr(args, "no_auto_slug", False) and not getattr(args, "slug", ""):
         argv.append("--auto-slug")
@@ -407,14 +407,21 @@ def _batch_submit_argv(args, path, slug=None):
             value = ", ".join(str(v) for v in value)
         if value:
             argv += ["--" + flag.replace("_", "-"), str(value)]
-    if getattr(args, "note_file", ""):
-        argv += ["--note-file", args.note_file]
-    elif args.note_dir:
-        stem = os.path.splitext(os.path.basename(path))[0]
-        note = os.path.join(args.note_dir, stem + ".md")
-        if os.path.exists(note):
-            argv += ["--note-file", note]
+    note = _batch_note(args, path)
+    if note:
+        argv += ["--note-file", note]
     return argv
+
+
+def _batch_note(args, path):
+    """Return the note a candidate ships: its manifest's, the one --note-dir holds for it, or ""."""
+    if getattr(args, "note_file", ""):
+        return args.note_file
+    if getattr(args, "note_dir", ""):
+        note = os.path.join(args.note_dir, os.path.splitext(os.path.basename(path))[0] + ".md")
+        if os.path.exists(note):
+            return note
+    return ""
 
 
 def _batch_weight(record):
@@ -820,6 +827,13 @@ def cmd_submit_batch(args):
             )
             if fam_err:
                 row.update(status="refused", error=fam_err)
+                continue
+        if args.open_pr and not args.dry_run:
+            # the note as submit would receive it: the candidate's own file from --note-dir, or none
+            merged.note_file = _batch_note(merged, path)
+            note_error = submit.note_problem(merged)
+            if note_error:
+                row.update(status="refused", error={"stage": "note", "message": note_error})
                 continue
         loaded.append((row, ident, claim, (HX, HZ)))
     say(

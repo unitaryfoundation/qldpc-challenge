@@ -68,6 +68,14 @@ A third exception, to the side-by-side rule alone:
   is no g to compare and no exception. A code that one entry ties or dominates
   is held whatever its g.
 
+A correction that lowers a distance is judged as well, and never held (issue
+#19937). At its lower d an entry can be one the rules above would refuse, and
+nothing else says so. Each entry a PR corrects to a lower d is compared, by the
+same rules and exceptions, with the board as it is now, and a finding is printed
+as a warning even with --enforce: refusing would keep the wrong, higher distance
+on the board. What becomes of the entry is a maintainer's decision. Corrections
+merged before this rule are not looked at.
+
 A tie with an entry of a lower-numbered open PR holds this one too, because
 each passes alone and both could merge, but only once the earlier PR's latest
 `verify` job has passed. Otherwise it is a warning: a PR that is refuted or
@@ -583,6 +591,36 @@ def refusals(cands, board, smaller):
     return messages, held
 
 
+def report_corrected(path, row, before, board, smaller):
+    """Warn when the correction from d = `before` to row's d costs an entry the point it held.
+
+    The warning is an annotation on the entry, so that whoever merges sees it in
+    the diff. A finding that was already true at `before` needs no decision here
+    and is only logged. Nothing is held, and a fault here must not hold anything
+    either: the correction is right whatever this finds, and the entries a PR
+    adds are judged apart from it.
+    """
+    try:
+        messages, _ = refusals([row], board, smaller)
+        already = bool(messages and refusals([{**row, "d": before}], board, smaller)[0])
+    except Exception as e:
+        _warn_correction(path, f"could not be compared at its lower distance ({type(e).__name__}: {e})")
+        return
+    for m in messages:
+        if already:
+            print(f"{path}: at d = {row['d']}, {m}. It was already so at d = {before}, before this correction")
+            continue
+        text = (
+            f"at its corrected distance (d = {before} -> {row['d']}), {m}. The correction stands; "
+            "whether the entry stays on the board is a maintainer's decision (issue #19937)"
+        )
+        _warn_correction(path, text)
+
+
+def _warn_correction(path, text):
+    print(f"::warning file={path},title=Entry corrected to a lower distance::{text}")
+
+
 class BaseBoard:
     """The board as it is on `base`, whatever the working tree holds, to judge a code before it is filed."""
 
@@ -701,20 +739,35 @@ def check(root, base, repo=None, pr_number=None):
     replaced = sorted(set(old) - set(revisions.values()))
     for path in revised:
         print(f"{path}: an edit or a correction of an existing entry, not a new one")
-    if not added:
-        print("no new board entry; nothing to compare")
+    d_of = {path: (new[path]["distance"]["d"], old[was]["distance"]["d"]) for path, was in revisions.items()}
+    corrected = [path for path in revised if d_of[path][0] < d_of[path][1]]
+    if not added and not corrected:
+        print("no new board entry and no lowered distance; nothing to compare")
         return []
 
     def rows(docs, paths):
         return [row_of(docs[p], os.path.basename(p)[:-5]) for p in paths]
 
     cands = rows(new, added)
-    moved = moved_on_base(root, base)
-    board = board_rows(root, set(touched), cands, moved) + rows(new, revised) + rows(old, replaced)
-    # the pieces and their proofs are the base's, so that editing a piece's files does not switch the rule off
-    d_of = {path: (new[path]["distance"]["d"], old[was]["distance"]["d"]) for path, was in revisions.items()}
-    lowered = {revisions[path]: d for path, (d, before) in d_of.items() if d < before}
-    messages, held = refusals(cands, board, SmallEntries(root, local_changes(root, base), lowered))
+    now = dict(zip(revised, rows(new, revised)))
+    try:
+        moved = moved_on_base(root, base)
+        base_rows = board_rows(root, set(touched), cands + [now[path] for path in corrected], moved)
+        # the pieces and their proofs are the base's, so that editing a piece's files does not switch the rule off
+        small = SmallEntries(root, local_changes(root, base), {revisions[path]: d_of[path][0] for path in corrected})
+    except Exception as e:
+        if added:
+            raise
+        for path in corrected:  # a correction is never held, not by a board that cannot be read either
+            _warn_correction(path, f"could not be compared at its lower distance ({type(e).__name__}: {e})")
+        return []
+    for path in corrected:
+        others = [row for p, row in now.items() if p != path]
+        report_corrected(path, now[path], d_of[path][1], base_rows + others, small)
+    if not added:
+        return []
+    board = base_rows + list(now.values()) + rows(old, replaced)
+    messages, held = refusals(cands, board, small)
     if repo and pr_number:
         free = [c for c in cands if c["slug"] not in held]
         try:
