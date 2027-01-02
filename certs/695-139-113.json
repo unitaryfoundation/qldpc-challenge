@@ -1,8 +1,8 @@
 {
- "d": 114,
+ "d": 113,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[695,139,114]] weight-16 non-CSS mirror-shift pair-partition CPM stabilizer code",
+ "name": "[[695,139,113]] weight-16 non-CSS mirror-shift pair-partition CPM stabilizer code",
  "sides": {
   "P": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 114
+   "value": 113
   }
  },
  "solver": "linear algebra (weight-one logical check)",
