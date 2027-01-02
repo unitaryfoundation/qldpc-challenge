@@ -1,0 +1,30 @@
+{
+  "name": "[[900,154,30]] pair-partition CPM code over Z/75Z",
+  "d": 30,
+  "d_exact": false,
+  "logical_classes": 154,
+  "solver": "Cyclic binary-support enumeration with integral row prices in ISO C99",
+  "encoding": "css-sides",
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "a3657b4234bc3e796ec98f13a397c23b4947c9e9c064cfe488ca892c7b6ec422",
+    "note": "All 12 X search roots were exhausted through weight 26 (40,986,670 nodes after merging shared prefixes). Translation and an involution exchanging X and Z were checked on the actual rows. Each check space contains the all-ones vector, so pure X and pure Z logicals have even weight. Both weight-30 witnesses are independent of their respective stabilizer rows."
+  },
+  "sides": {
+    "X": {
+      "value": 30,
+      "exact": false,
+      "status": "BOUNDS",
+      "note": "No nontrivial X word of weight less than 28.",
+      "proved_min": 28
+    },
+    "Z": {
+      "value": 30,
+      "exact": false,
+      "status": "BOUNDS",
+      "note": "The explicit coordinate involution preserves support, the syndrome kernel and membership in the stabilizer row space.",
+      "proved_min": 28
+    }
+  },
+  "d_lower": 28
+}
