@@ -339,6 +339,37 @@ with `Error` or `Traceback` in it, else the last line that is more than
 punctuation), never the closing brace of a JSON record (issue #7503; the
 2026-11-27 run filed 63 stabilizer entries that way).
 
+## The Distcert backend
+
+`distcert_certify.py` runs Distcert (arXiv:2612.45820, github.com/dhqian/distcert)
+on a CSS entry and writes the same solver-level record. It is opt-in: no sweep
+routes to it. On 18 entries at 60 s per side it proved 15 distances, against 11
+for QEDist 0.1 and 8 for tropidist, and its lead is at d >= 20; below d of about
+16 QEDist is cheaper (fieldnote `2027-01-01-distcert-evaluation.md`).
+
+    uv run python research/certs/distcert_certify.py codes/<slug>.json \
+        --distcert /path/to/venv --tlim 600 [--certificates DIR] [--json]
+
+Distcert needs numba 0.67, so it lives in an environment of its own; run
+without one, the script prints the install commands. Compiling a mode's kernels
+can take over half an hour, so the adapter compiles each mode it is about to use
+first, once per process and outside the run's deadline: a cold cache is never
+recorded as a timeout, and a failed compile is an error. A build other than the
+evaluated commit (`distcert.PIN`) is refused unless `--allow-unpinned` is given.
+
+`--certificates DIR` keeps each entry's streams in `DIR/<slug>/` (a side run on
+its own in `X/` or `Z/` below it). When the tool proved sector X alone under a
+verified X-Z duality, `duality.json` beside the streams holds the permutation
+that `distcert.verify_certificates` needs to replay them. **Streams can be
+large**: Distcert's own README reports gigabytes on hard codes after 100 s of
+search, and a whole-code run here searches for twice `--tlim`. Point `DIR`, and
+`TMPDIR` for runs without it, at a disk with room.
+
+`research/audits/distcert_upper.py` uses its upper mode to look for logicals
+below an entry's claimed distance. A find is compared with its own side's
+claim. `--out` is resumed when it exists, so a rerun never erases a find, and
+`--shard I/N` splits a list between machines.
+
 ## Sweep backend
 
 `certify_sweep.py` now accepts `--backend qedist` (and `qedist+sat`), routing
