@@ -165,6 +165,7 @@ def apply_halve(css, doc, pairs, record, trials, seed):
         date="2026-12-21",
         authors=AUTHORS,
     )
+    child_doc["provenance"]["derived_from"] = {"entry": "codes/%s.json" % doc.get("_slug"), "operation": "halve"}
     child_doc = tighten_pauli(child_doc, trials, seed)
     return child_doc, check_weight(child_doc)
 
