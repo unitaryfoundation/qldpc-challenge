@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[670,134,57]] weight-12 CSS doubling of multi-term reversed pair-partition CPM code, P=67",
+ "name": "[[670,134,45]] weight-12 CSS doubling of multi-term reversed pair-partition CPM code, P=67",
  "code_type": "CSS",
  "family": "pair-partition-cpm",
  "n": 670,
@@ -548,31 +548,31 @@
   ]
  },
  "distance": {
-  "d": 57,
+  "d": 45,
   "X": {
-   "value": 57,
+   "value": 45,
    "confidence": "upper_bound",
-   "witness": [5, 22, 78, 94, 126, 147, 154, 155, 159, 164, 177, 182, 208, 213, 219, 268, 280, 282, 289, 297, 303, 307, 335, 337, 384, 396, 417, 427, 442, 444, 471, 485, 488, 490, 504, 509, 515, 517, 536, 539, 550, 551, 564, 578, 591, 594, 606, 613, 629, 630, 634, 641, 643, 645, 646, 663, 667],
+   "witness": [19, 25, 32, 62, 111, 122, 129, 139, 146, 155, 205, 222, 236, 265, 288, 292, 293, 302, 315, 321, 340, 346, 361, 371, 401, 406, 419, 443, 450, 466, 479, 480, 482, 489, 500, 503, 505, 547, 558, 570, 577, 595, 597, 627, 654],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@ishaybee"
     ],
     "date": "2027-01-02",
-    "tool": "verify/gate_changed.py sisyphus + half-swap dual",
+    "tool": "PR #20069 review witness (weight 45 + half-swap dual)",
     "found_at_samples": 1,
     "survived_samples": 25290
    }
   },
   "Z": {
-   "value": 57,
+   "value": 45,
    "confidence": "upper_bound",
-   "witness": [0, 2, 49, 61, 82, 92, 107, 109, 136, 150, 153, 155, 169, 174, 180, 182, 201, 204, 215, 216, 229, 243, 256, 259, 271, 278, 294, 295, 299, 306, 308, 310, 311, 328, 332, 340, 357, 413, 429, 461, 482, 489, 490, 494, 499, 512, 517, 543, 548, 554, 603, 615, 617, 624, 632, 638, 642],
+   "witness": [5, 11, 26, 36, 66, 71, 84, 108, 115, 131, 144, 145, 147, 154, 165, 168, 170, 212, 223, 235, 242, 260, 262, 292, 319, 354, 360, 367, 397, 446, 457, 464, 474, 481, 490, 540, 557, 571, 600, 623, 627, 628, 637, 650, 656],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@ishaybee"
     ],
     "date": "2027-01-02",
-    "tool": "verify/gate_changed.py sisyphus + half-swap dual",
+    "tool": "PR #20069 review witness (weight 45 + half-swap dual)",
     "found_at_samples": 1,
     "survived_samples": 1490
    }
