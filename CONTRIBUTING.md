@@ -569,6 +569,10 @@ too. A tie with an earlier open PR holds the later one if the earlier PR's `veri
 has passed, and is a warning if it has not. A maintainer who decides
 to record such a code anyway sets the `non-frontier-record` label and re-runs the job.
 
+A correction that lowers a distance is never refused. CI compares the entry with the
+current board at its new distance by the same rules, and puts a warning on the entry when
+the correction costs it the point it held; whether it stays is a maintainer's decision (issue #19937).
+
 CI prints a warning, and refuses nothing, when a new claim is more than 1.25 times the
 Gilbert-Varshamov distance at n >= 100 and no certificate proves it
 (`verify/check_claimed_distance.py`, issue #18508). A search that stopped too early looks
