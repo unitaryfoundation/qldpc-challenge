@@ -79,6 +79,19 @@ def test_steane_h_and_s_generate_the_single_qubit_clifford_group():
     assert cx["pattern"] == "identity" and cx["claim_matches"]
 
 
+def test_a_diagonal_layer_is_listed_apart_from_the_group():
+    """A `diagonal` layer may be non-Clifford, so it has no symplectic matrix (issue #19939)."""
+    doc = _load("7-1-3")
+    block, source = MOD.gate_block(doc)
+    before = MOD.analyse(doc, "7-1-3")
+    layer = [{"gate": "SDG", "qubits": [q]} for q in range(7)]
+    claim = {"gate": "diagonal", "layer": layer, "level": 2, "width": 1}
+    doc[source] = {**block, "gates": [*block["gates"], claim]}
+    after = MOD.analyse(doc, "7-1-3")
+    assert [g["gate"] for g in after["not_included"]] == ["diagonal"] and before["not_included"] == []
+    assert after["generators"] == before["generators"] and after["group"] == before["group"]
+
+
 def test_422_group_matches_brute_force_closure_and_addresses_no_single_logical():
     doc = _load("4-2-2")
     row = MOD.analyse(doc, "4-2-2")

@@ -137,7 +137,8 @@ Two principles drive the format:
       target; identity pairing when omitted), `"match"` (issue #2894: a
       W <= 2 diagonal layer, `clifford` S on `support` with CZ on the
       matching `pairs`, or its SHS / CZ# mirror, then an optional
-      `pauli_correction`; no permutation), or
+      `pauli_correction`; no permutation), `"diagonal"` (issue #19939,
+      described below), or
       `"signed_s"` (issue #11702: XS on every qubit of `support_a` and
       XS^dagger on every qubit of `support_b`, two disjoint lists of
       distinct qubits, not both empty, identity elsewhere; no permutation).
@@ -182,6 +183,37 @@ Two principles drive the format:
       action, because actions are modulo Paulis. A layer may be claimed once
       per block, so a second `match` claim that differs from an earlier one
       only by its correction is refused.
+    - `diagonal` (issue #19939): `{gate: "diagonal", layer, level, width,
+      name?, notes?}`, a layer of diagonal gates that may be non-Clifford.
+      `layer` lists `{gate, qubits}` objects with gates `T`, `TDG`, `S`,
+      `SDG`, `Z` (one qubit), `CS`, `CSDG`, `CZ` (two) and `CCZ` (three); a
+      qubit may be in several gates, each gate is listed once per qubit set,
+      and the gates on one set may not cancel. For example, the T layer of
+      the [[8,3,2]] cube code, whose logical action is a CCZ:
+      `{"gate": "diagonal", "level": 3, "width": 1, "layer": [{"gate": "T",
+      "qubits": [0]}, {"gate": "TDG", "qubits": [1]}, ...]}`.
+      - The layer multiplies the basis state `v` by `exp(2 pi i f(v) / 8)`.
+        The verifier expands `f` over a basis of `ker(H_Z)` (independent X
+        checks, then k logical X operators) and requires every coefficient
+        mod 8 that involves an X check to be 0, which holds exactly when the
+        layer preserves the code space. This is an exact check with phases.
+      - `level` is the level of the logical action in the Clifford
+        hierarchy: 3 when it is not Clifford, 2 when it is Clifford and not a
+        Pauli. It must be the computed one. A layer that acts as a logical
+        Pauli or the identity is refused.
+      - `width` is the size of the largest block of qubits connected through
+        shared gates, and must be the computed one. The layer is one step of
+        depth 1 only if a gate on that many qubits is native. The report also
+        says whether the listed gates are on disjoint qubits. The width is
+        recorded, not limited, and no fault tolerance is claimed.
+      - The logical action is recomputed, not stored, so `logical_action` and
+        `permutation` are refused. The report gives the number of logical T,
+        S, Z, CS, CZ and CCZ type coefficients, which depend on the logical
+        basis (`logicals` when declared, otherwise one the verifier picks).
+      - Limits: 4,000 gates per layer, 4 diagonal claims per entry, and at
+        most 512 generators of `ker(H_Z)` (rank of `H_X` plus k). Two
+        diagonal claims whose layers differ only by `Z` gates are refused as
+        one gate claimed twice.
     - Basis-free claims: `logical_action` may be omitted. The claim then
       states only that the gate is a logical gate of the code, which is what
       the board shows and filters on. Preservation and the phase conditions

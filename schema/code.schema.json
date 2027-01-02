@@ -1454,7 +1454,7 @@
     },
     "transversalGate": {
       "type": "object",
-      "description": "one claimed transversal logical gate. `gate` is `permutation` (a bare qubit permutation, which must then be given), `H` or `S` (that Clifford on every qubit, composed with the optional permutation), `CX` (a CX from qubit i of one block, the control, to qubit permutation[i] of a second block, the target; identity pairing when omitted), or `match` (issue #2894: a W<=2 diagonal layer, `clifford` S on the qubits of `support` with CZ on the disjoint matching `pairs`, or SHS on the support with CZ# = (H x H) CZ (H x H) on the matching, then an optional `pauli_correction`; no permutation), or `signed_s` (issue #11702: XS on every qubit of `support_a` and XS^dagger on every qubit of `support_b`, two disjoint sets, identity elsewhere; no permutation; every X check must satisfy |check & support_b| - |check & support_a| = 0 mod 4 and every Z check must overlap support_a | support_b evenly). `logical_action` maps each logical generator label to the list of generator labels whose product it is sent to, checked up to stabilizers only (a logical factor the gate introduces belongs in this list); a generator not listed is claimed fixed. Labels are X0..X{k-1}, Z0..Z{k-1} for the (control) block and X0'..Z{k-1}' for the target block of a CX. `logical_action` may be omitted for a basis-free claim: the verifier then checks stabilizer preservation and that the gate moves some logical operator modulo stabilizers, with no logical basis needed and no action recorded. An explicit action requires the block's `logicals`.",
+      "description": "one claimed transversal logical gate. `gate` is `permutation` (a bare qubit permutation, which must then be given), `H` or `S` (that Clifford on every qubit, composed with the optional permutation), `CX` (a CX from qubit i of one block, the control, to qubit permutation[i] of a second block, the target; identity pairing when omitted), or `match` (issue #2894: a W<=2 diagonal layer, `clifford` S on the qubits of `support` with CZ on the disjoint matching `pairs`, or SHS on the support with CZ# = (H x H) CZ (H x H) on the matching, then an optional `pauli_correction`; no permutation), or `signed_s` (issue #11702: XS on every qubit of `support_a` and XS^dagger on every qubit of `support_b`, two disjoint sets, identity elsewhere; no permutation; every X check must satisfy |check & support_b| - |check & support_a| = 0 mod 4 and every Z check must overlap support_a | support_b evenly), or `diagonal` (issue #19939: the product of the T, S, Z, CS, CZ and CCZ gates listed in `layer`, daggers included, on one block, with the `level` of its logical action and its `width`; no permutation and no `logical_action`, because the verifier recomputes the action). `logical_action` maps each logical generator label to the list of generator labels whose product it is sent to, checked up to stabilizers only (a logical factor the gate introduces belongs in this list); a generator not listed is claimed fixed. Labels are X0..X{k-1}, Z0..Z{k-1} for the (control) block and X0'..Z{k-1}' for the target block of a CX. `logical_action` may be omitted for a basis-free claim: the verifier then checks stabilizer preservation and that the gate moves some logical operator modulo stabilizers, with no logical basis needed and no action recorded. An explicit action requires the block's `logicals`.",
       "required": [
         "gate"
       ],
@@ -1467,7 +1467,8 @@
             "S",
             "CX",
             "match",
-            "signed_s"
+            "signed_s",
+            "diagonal"
           ]
         },
         "permutation": {
@@ -1571,6 +1572,58 @@
             "type": "integer",
             "minimum": 0
           }
+        },
+        "layer": {
+          "type": "array",
+          "description": "diagonal only: the gates of the layer, in any order (they commute). A qubit may be in several gates; a gate is listed once per qubit set, and the gates on one set may not cancel. The qubits of a gate are distinct and below n.",
+          "minItems": 1,
+          "maxItems": 4000,
+          "items": {
+            "type": "object",
+            "required": [
+              "gate",
+              "qubits"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "gate": {
+                "enum": [
+                  "T",
+                  "TDG",
+                  "S",
+                  "SDG",
+                  "Z",
+                  "CS",
+                  "CSDG",
+                  "CZ",
+                  "CCZ"
+                ]
+              },
+              "qubits": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "level": {
+          "enum": [
+            2,
+            3
+          ],
+          "description": "diagonal only: the level of the Clifford hierarchy of the logical action, 3 (non-Clifford) or 2 (Clifford and not a Pauli). The verifier computes it and the claim must match."
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "diagonal only: the size of the largest block of qubits connected through shared gates of the layer (1 when every gate acts on one qubit). The verifier computes it and the claim must match."
         },
         "logical_action": {
           "type": "object",
@@ -1690,6 +1743,57 @@
                 {
                   "required": [
                     "support_b"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "gate": {
+                "const": "diagonal"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "layer",
+              "level",
+              "width"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "permutation"
+                  ]
+                },
+                {
+                  "required": [
+                    "logical_action"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "layer"
+                  ]
+                },
+                {
+                  "required": [
+                    "level"
+                  ]
+                },
+                {
+                  "required": [
+                    "width"
                   ]
                 }
               ]
