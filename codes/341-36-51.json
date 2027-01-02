@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[341,36,58]]",
+ "name": "[[341,36,51]]",
  "code_type": "stabilizer",
  "n": 341,
  "k": 36,
@@ -1229,23 +1229,21 @@
   ]
  },
  "distance": {
-  "d": 58,
+  "d": 51,
   "P": {
-   "value": 58,
+   "value": 51,
    "confidence": "upper_bound",
    "witness": {
-    "X": [1, 28, 44, 50, 51, 71, 75, 76, 77, 78, 87, 89, 94, 99, 105, 106, 119, 121, 150, 175, 187, 194, 205, 243, 249, 253, 263, 276, 292, 296, 297, 331, 340],
-    "Z": [0, 10, 12, 31, 65, 75, 85, 88, 93, 98, 107, 151, 153, 165, 183, 188, 194, 195, 218, 220, 227, 230, 274, 275, 296, 308, 327, 328]
+    "X": [1, 2, 5, 15, 37, 49, 67, 83, 112, 138, 169, 176, 181, 190, 220, 245, 252, 266, 268, 276, 291, 297],
+    "Z": [18, 59, 68, 70, 73, 78, 89, 90, 91, 94, 124, 135, 145, 148, 169, 180, 223, 224, 234, 235, 245, 248, 258, 268, 277, 278, 289, 291, 304, 311, 313, 322, 340]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@sjbevins"
     ],
-    "date": "2026-12-30",
-    "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast 20k survival",
-    "seeds": [0]
+    "date": "2027-01-02",
+    "tool": "sisyphus_qec",
+    "found_at_samples": 1
    }
   }
  },
@@ -1257,7 +1255,8 @@
   "origin": "submission",
   "date": "2026-12-31",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2027-01-02 (witness by @sjbevins): P side 58 -> 51 (sisyphus_qec); headline kd^2/n falls from 355.14 to 274.59."
  },
  "family": "other"
 }
