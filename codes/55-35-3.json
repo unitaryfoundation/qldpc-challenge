@@ -1,0 +1,80 @@
+{
+ "schema_version": "0.2",
+ "name": "[[55,35,3]]",
+ "code_type": "CSS",
+ "n": 55,
+ "k": 35,
+ "checks": {
+  "X": [
+   [0, 5, 14, 21, 24, 27, 39, 40, 45, 47],
+   [1, 6, 11, 15, 25, 28, 40, 41, 46, 48],
+   [2, 7, 12, 16, 26, 29, 41, 42, 47, 49],
+   [3, 8, 13, 17, 27, 30, 42, 43, 48, 50],
+   [4, 9, 14, 18, 28, 31, 33, 43, 49, 51],
+   [5, 10, 15, 19, 29, 32, 33, 34, 50, 52],
+   [0, 6, 16, 20, 22, 30, 34, 35, 51, 53],
+   [1, 7, 17, 21, 23, 31, 35, 36, 52, 54],
+   [2, 8, 11, 18, 24, 32, 36, 37, 44, 53],
+   [3, 9, 12, 19, 22, 25, 37, 38, 45, 54],
+   [4, 10, 13, 20, 23, 26, 38, 39, 44, 46]
+  ],
+  "Z": [
+   [5, 9, 12, 14, 23, 28, 34, 35, 46, 49],
+   [6, 10, 13, 15, 24, 29, 35, 36, 47, 50],
+   [0, 7, 14, 16, 25, 30, 36, 37, 48, 51],
+   [1, 8, 15, 17, 26, 31, 37, 38, 49, 52],
+   [2, 9, 16, 18, 27, 32, 38, 39, 50, 53],
+   [3, 10, 17, 19, 22, 28, 39, 40, 51, 54],
+   [0, 4, 18, 20, 23, 29, 40, 41, 44, 52],
+   [1, 5, 19, 21, 24, 30, 41, 42, 45, 53],
+   [2, 6, 11, 20, 25, 31, 42, 43, 46, 54],
+   [3, 7, 12, 21, 26, 32, 33, 43, 44, 47],
+   [4, 8, 11, 13, 22, 27, 33, 34, 45, 48]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [18, 32, 44],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [15, 29, 41],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Multi-block group-algebra binary CSS code [[55,35,3]] with max check weight w=10 (H_X=[M(a_1)|...|M(a_t)], H_Z=[M(b_1)|...|M(b_t)] with sum a_i b_i^-1 = 0 in F_2[G]).",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}

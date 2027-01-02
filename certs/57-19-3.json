@@ -1,0 +1,28 @@
+{
+ "name": "[[57,19,3]]",
+ "d": 3,
+ "sides": {
+  "X": {
+   "value": 3,
+   "secs": 0.2,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 3 exists"
+  },
+  "Z": {
+   "value": 3,
+   "secs": 0.2,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 3 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 1 Tanner-graph symmetry generators supplied and verified by the tool.",
+  "checks_sha256": "0ca4de5f018ee55d0bd27d863a48db6022415e986492d9bfe9d9c4d3c54f31b1"
+ }
+}

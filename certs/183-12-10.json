@@ -1,0 +1,22 @@
+{
+ "name": "[[183,12,10]]",
+ "d": 10,
+ "solver": "scipy/HiGHS MILP",
+ "sides": {
+  "X": {
+   "value": 10,
+   "exact": true,
+   "note": "no logical < 10 exists"
+  },
+  "Z": {
+   "value": 11,
+   "exact": true,
+   "note": "no logical < 11 exists"
+  }
+ },
+ "d_exact": true,
+ "verification": {
+  "level": "solver",
+  "note": "backfilled: a solver verdict with no proof object, which is what every certificate carried before #2511"
+ }
+}

@@ -1,0 +1,279 @@
+{
+ "schema_version": "0.2",
+ "name": "[[22,10,3]] mixed CSS puncture with local-2d-single layout",
+ "code_type": "CSS",
+ "family": "other",
+ "n": 22,
+ "k": 10,
+ "checks": {
+  "X": [
+   [
+    0,
+    5,
+    8,
+    10,
+    11,
+    17,
+    20,
+    21
+   ],
+   [
+    0,
+    4,
+    5,
+    7,
+    12,
+    15,
+    16,
+    18
+   ],
+   [
+    0,
+    2,
+    4,
+    8,
+    12,
+    13,
+    14,
+    20
+   ],
+   [
+    1,
+    6,
+    12,
+    14,
+    16,
+    18,
+    19,
+    20
+   ],
+   [
+    3,
+    6,
+    13,
+    15,
+    17,
+    21
+   ],
+   [
+    9,
+    11,
+    12,
+    15,
+    18,
+    19,
+    21
+   ]
+  ],
+  "Z": [
+   [
+    1,
+    3,
+    4,
+    7,
+    12,
+    15
+   ],
+   [
+    0,
+    2,
+    6,
+    8,
+    9,
+    10,
+    12,
+    17
+   ],
+   [
+    2,
+    4,
+    6,
+    9,
+    13,
+    14,
+    16,
+    19
+   ],
+   [
+    1,
+    5,
+    7,
+    9,
+    11,
+    16,
+    18,
+    19
+   ],
+   [
+    0,
+    3,
+    6,
+    10,
+    11,
+    13,
+    16,
+    21
+   ],
+   [
+    3,
+    5,
+    6,
+    7,
+    8,
+    10,
+    20
+   ]
+  ]
+ },
+ "locality": {
+  "layers": 1,
+  "coordinates": [
+   [
+    1,
+    3
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    3,
+    0
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    4
+   ]
+  ],
+  "interaction_radius": 4.0
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [
+    0,
+    2,
+    13
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@daanish-ashraf"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 1,
+    "tool": "exact weight-3 kernel search",
+    "seeds": [
+     20261224
+    ]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [
+    0,
+    2,
+    5
+   ],
+   "witness_provenance": {
+    "found_by": [
+     "@daanish-ashraf"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 1,
+    "tool": "exact weight-3 kernel search",
+    "seeds": [
+     20261224
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "Daanish Ashraf",
+   "@daanish-ashraf"
+  ],
+  "date": "2026-12-24",
+  "model": "Gemini 3.1 Pro",
+  "origin": "submission",
+  "construction": "Mixed one-sided CSS punctures of codes/28-10-3.json: X projections at qubits [5, 9, 13] and Z projections at qubits [17, 23, 27] (zero-based), shortening each opposite check space. Six checks of weight at most 8 on each side generate the resulting spaces, with a planar single-layer layout (layers = 1, r = 4.0).",
+  "novelty": "new_parameters",
+  "references": [
+   "https://github.com/unitaryfoundation/qldpc-challenge/blob/main/codes/28-10-3.json"
+  ]
+ }
+}

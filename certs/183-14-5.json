@@ -1,0 +1,29 @@
+{
+  "d": 5,
+  "d_exact": true,
+  "name": "[[183,14,5]] weight-4 non-CSS stabilizer code",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 5,
+      "secs": 0.3,
+      "status": "UNSAT",
+      "upper_bound": 5,
+      "value": 5,
+      "witness": [
+        0,
+        154,
+        161,
+        168,
+        175
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "5ea031b82aee1f1d6dea2469d90daeb87a4f026c2f1e53646566696aa436c456",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

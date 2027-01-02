@@ -1,0 +1,42 @@
+{
+  "artifact_sha256": "c16f428485faec9979d61b9879c5c326d376a6fd66282002ffa07651e8ed6ea3",
+  "environment": {
+    "extras": [
+      "research"
+    ]
+  },
+  "manifest_version": "1",
+  "notes": "Emitted by research/kit/submit.write_repro_manifest from the screening spec; the construction stage replays the recipe with research/kit/rebuild.py and compares fingerprints.",
+  "slug": "312-130-16",
+  "spec_context": {
+    "family": "bivariate-bicycle"
+  },
+  "stages": {
+    "certify": {
+      "reason": "above the certifier's demonstrated range",
+      "status": "not_applicable"
+    },
+    "circuits": {
+      "reason": "the entry has no circuit block",
+      "status": "not_applicable"
+    },
+    "construction": {
+      "args": [
+        "--constructor",
+        "punctured_bb.build_punctured_bb",
+        "--params",
+        "{\"A_terms\":[[0,9],[2,9],[10,2],[8,2],[3,7],[7,9],[3,8],[2,1],[7,3],[1,1],[10,4]],\"B_terms\":[[10,1],[9,6],[9,3],[1,4],[0,10],[5,7],[2,12],[0,9],[0,7],[8,5],[5,4]],\"kept_rows\":[0,1,2,3,4,5,6],\"l\":12,\"m\":13}"
+      ],
+      "budget_seconds": 300,
+      "script": "research/kit/rebuild.py",
+      "status": "applicable"
+    },
+    "ler": {
+      "reason": "the entry has no measured rate",
+      "status": "not_applicable"
+    },
+    "verify": {
+      "status": "applicable"
+    }
+  }
+}

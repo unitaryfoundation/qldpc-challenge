@@ -1,0 +1,30 @@
+{
+  "d": 3,
+  "d_exact": true,
+  "name": "[[126,42,3]] 2BGA",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no logical < 3 exists",
+      "value": 3
+    },
+    "Z": {
+      "exact": true,
+      "note": "no logical < 3 exists",
+      "value": 3
+    }
+  },
+  "solver": "scipy/HiGHS MILP",
+  "tlim_per_solve": 120,
+  "verification": {
+    "checker": "drat-trim sha256:f58f63b0f76945d4",
+    "cnf_sha256": "X=91cce29fc35277c0493e1897484828ce9f7cf868b8e772fbfdb7e2b2139e1256;Z=2cabe923542bdb520c23eeae6a2c26e1ce5ea4c5d2ce3be4faa122d128bb9fe1",
+    "level": "proof_log",
+    "note": "pure-CNF re-encoding refuted by kissat and checked by drat-trim; the XOR path agrees. The formula is regenerated from this entry and re-checked by CI rather than stored: a refutation nobody opens is not evidence, and the trimmed cores run to 95.8 MB as text. Confirms the formula is unsatisfiable, not that it asks the distance question",
+    "replay": {
+      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+      "emit": "python verify/replay_proofs.py 126-42-3",
+      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
+    }
+  }
+}

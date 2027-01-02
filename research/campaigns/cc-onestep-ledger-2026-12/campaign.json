@@ -1,0 +1,95 @@
+{
+  "campaign": {
+    "schema_version": 1,
+    "id": "cc-onestep-ledger-2026-12",
+    "name": "Board-wide one-step child ledger: delete, peel, puncture, 2026-12",
+    "status": "draft",
+    "objective": {
+      "metric": "frontier_entries",
+      "direction": "maximize"
+    },
+    "constraints": {
+      "locality": "unrestricted",
+      "max_check_weight": 8,
+      "n": [
+        8,
+        700
+      ],
+      "min_distance": 3
+    },
+    "methods": {
+      "families": [
+        "generalized-bicycle",
+        "bivariate-bicycle",
+        "multivariate-bicycle",
+        "2bga-coset",
+        "2bga-nonabelian",
+        "pair-partition-cpm",
+        "lifted-product",
+        "balanced-product",
+        "hypergraph-product",
+        "quantum-tanner",
+        "tile",
+        "topological",
+        "other"
+      ],
+      "screening": {
+        "trials_per_candidate": 2000,
+        "seeds": [
+          0,
+          1
+        ]
+      }
+    },
+    "budget": {
+      "cpu_hours": 48
+    },
+    "stopping": [
+      {
+        "type": "planned_complete",
+        "experiments": 6
+      },
+      {
+        "type": "budget_exhausted"
+      }
+    ],
+    "required_outputs": [
+      "experiment_ledger",
+      "surviving_candidates",
+      "negative_results",
+      "campaign_summary",
+      "research_note"
+    ],
+    "direction": {
+      "hypothesis": "Every one-step child of a CSS board entry (essential-row deletion, peel, puncture, witness-check addition, one-qubit graft), on its canonical presentation, can be listed once, pruned without search by the calculus's proved ceilings, deduplicated by orbit and verified one by one, and some survivor advances a cell.",
+      "cell": "unrestricted~weight-8",
+      "family": "other",
+      "bar": {
+        "slug": "248-6-26",
+        "axes": [
+          "n",
+          "k",
+          "w"
+        ],
+        "note": "Representative only. A one-step child moves n by -1, k up, or w down, so each child is judged against its own cell's frontier with research/kit/frontier.py::novelty, never against this one entry."
+      },
+      "budget": {
+        "cpu_hours": 48,
+        "trials_per_candidate": 2000
+      },
+      "feasibility": "census2.py (16 min, one core) lists the five lanes over the 3,897 CSS parents with n <= 700 at board 48dea49d: at least 233,639 refinement classes stay live at a proved ceiling >= 3 within check weight 8. Parents come from research/kit/parent_pool.py, distances from witness search, finds from verify/validate_candidate.py.",
+      "novelty": {
+        "claim": "First exhaustive, re-usable record of the one-step neighbourhood of the whole CSS board, kept up to date as the board moves, instead of a sampled sweep per campaign.",
+        "against": "cc-stabilizer-parents-2026-11-05 (single moves on stabilizer parents, n <= 40) and cc-v033-neighbourhood-2026-12 (one-term replacements around two-block leaders)."
+      },
+      "expected_value": "A positive result is a gate-passing code one auditable move from a board entry. A negative result is stronger than a sampled sweep's: no one-step child of any CSS board entry at this commit advances its cell at the stated screen depth, which closes these three moves as a route.",
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "trials_cap": 200000,
+        "note": "Per candidate. A witness lighter than the child's d* prunes it for good; the witness is stored, since it stays valid however the board moves."
+      },
+      "what_a_negative_would_teach": "That single deletions, peels and punctures of today's board entries never advance a cell at the recorded depth, so further one-step search should stop and the budget should move to two-step sequences, binary moves (product, glue) or presentation moves. The ledger itself stays, so a later board change reopens only the rows it affects."
+    },
+    "notes": "Design, record format, census and hindcast: DESIGN.md. Scripts: census.py (v1), census2.py (all five lanes: exact k, refinement-class deduplication bounds), funnel_pilot.py (first-rung cost and survival on 127 sampled children), hindcast.py (ordering policies on 94 board entries that are one-step children of earlier entries). Pinned inputs: board 48dea49d0bf97601a4d02993f014474e6a463ce2 and code-calculus v0.3.3 or later (version recorded per row). Lane P0 only: moves on the canonical presentation (the full group-invariant display for group-algebra parents, the stored display otherwise); moves that only a reduced stored display reaches (lane P1) are left to a later campaign. Six planned experiments: (1) build the ledger and time the first screen rung on 1,000 sampled rows; then one per lane: (2) deletion, (3) peel, (4) puncture, (5) witness-check addition, (6) one-qubit graft with m >= 2. The 48 CPU-hours run in two phases (DESIGN.md \u00a711): A, the first screen rung on every live class (pilot estimate about 20 CPU-hours, range 1 to 55); B, deeper rungs and the gate for rung-1 survivors ordered by margin over d*, with a budget set from A's measurements. Lanes are cut to the budget by n band; a lane that stops early is reported for the n band it covered, never as exhaustive. Queue order: parents by best slack then n; within a parent, first-rung screen readings (the hindcast found no static order of siblings better than random). Census figures are lower bounds after deduplication, with locality taken from the parent. run.py is not written yet, so this campaign stays draft and carries no run_contract. Search control only: a ceiling or witness is an upper bound, never a lower bound; only the gate makes a find. The ledger database is a local, gitignored artifact; summary.json and the negative results are committed."
+  }
+}

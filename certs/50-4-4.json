@@ -1,0 +1,28 @@
+{
+ "name": "[[50,4,4]] CSS puncture of 51-4-4",
+ "d": 4,
+ "sides": {
+  "X": {
+   "value": 4,
+   "secs": 0.1,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  },
+  "Z": {
+   "value": 4,
+   "secs": 0.1,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. No symmetry generators supplied.",
+  "checks_sha256": "c586d2fe4e15718a8e38a184e8e94793c5f9865dbcf31fcaac7e1ede0a8ba892"
+ }
+}

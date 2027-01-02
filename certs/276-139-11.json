@@ -1,0 +1,26 @@
+{
+ "d": 11,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[276,139,11]] symplectic group-algebra stabilizer code (G=Z_46, w=12)",
+ "sides": {
+  "P": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 11
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "37ec39d03cc510e946da0f591f42197f23d44cbb857a8402e48a8096748bb8b9",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no single-qubit Pauli operator is a logical."
+ }
+}

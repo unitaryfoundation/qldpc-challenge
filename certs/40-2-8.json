@@ -1,0 +1,29 @@
+{
+  "d": 8,
+  "d_exact": true,
+  "name": "[[40,2,8]], 2D-local bilayer layout",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no logical < 8 exists",
+      "value": 8
+    },
+    "Z": {
+      "exact": true,
+      "note": "no logical < 8 exists",
+      "value": 8
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "verification": {
+    "checker": "drat-trim sha256:f58f63b0f76945d4",
+    "cnf_sha256": "X=edec4e92900f62beaf582e124b2d77fd9e33e2f09bb325f5a70dcfc6529674fe;Z=b6ac1dbf0232d85847dc29861651785a844ddb85b49cb7f8ea458cf02dbcda32",
+    "level": "proof_log",
+    "note": "pure-CNF re-encoding refuted by kissat and checked by drat-trim; the XOR path agrees. The formula is regenerated from this entry and re-checked by CI rather than stored: a refutation nobody opens is not evidence, and the trimmed cores run to 95.8 MB as text. Confirms the formula is unsatisfiable, not that it asks the distance question",
+    "replay": {
+      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+      "emit": "python verify/replay_proofs.py 40-2-8",
+      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
+    }
+  }
+}

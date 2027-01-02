@@ -1,0 +1,29 @@
+{
+  "d": 5,
+  "d_exact": true,
+  "name": "[[66,9,5]] MidN transvection of 65-9-5",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 5,
+      "secs": 0.1,
+      "status": "UNSAT",
+      "upper_bound": 5,
+      "value": 5,
+      "witness": [
+        0,
+        2,
+        3,
+        4,
+        65
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "582961e4adfaddf4e8c2e57924e1867fa6ab1dd90310d4c446f73b117c7962d5",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

@@ -1,0 +1,30 @@
+{
+ "d": 12,
+ "d_exact": true,
+ "d_lower": 12,
+ "name": "[[250,50,12]]",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 12 exists (zero-float C99 Z_25-orbit-reduced B&B UNSAT, NC1/NC2 passed)",
+   "proved_min": 12,
+   "secs": 2.507,
+   "status": "UNSAT",
+   "value": 12
+  },
+  "Z": {
+   "exact": true,
+   "note": "no logical < 12 exists (zero-float C99 Z_25-orbit-reduced B&B UNSAT, NC1/NC2 passed)",
+   "proved_min": 12,
+   "secs": 2.507,
+   "status": "UNSAT",
+   "value": 12
+  }
+ },
+ "solver": "zero-float C99 Z_25-orbit-reduced branch-and-bound exhaustive search (uncapped)",
+ "verification": {
+  "checks_sha256": "127ab6291813994976cbee0b759d9585f858d09bab4baf279ab5bbf8fbc97cca",
+  "level": "solver",
+  "note": "Uncapped zero-float C99 Z_25-orbit-reduced branch-and-bound (9318192 nodes, 5.014 s) proved UNSAT for all weights < 12 on both X and Z sides with verified Z_25 cyclic automorphism (10 block orbits) and NC1/NC2 negative controls."
+ }
+}

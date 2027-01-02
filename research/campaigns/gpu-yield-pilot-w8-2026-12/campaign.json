@@ -1,0 +1,87 @@
+{
+  "campaign": {
+    "budget": {
+      "cpu_hours": 20000,
+      "gpu_hours": 20000,
+      "walltime_hours": 60000
+    },
+    "constraints": {
+      "max_check_weight": 8,
+      "n": [
+        400,
+        1000
+      ]
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "note": "per candidate: dropped when two fresh-seed GPU rungs agree below the bar. Per arm: closed after its pilot slice with zero board-advancing survivors, or later when its smoothed yield falls below a third of the best arm's",
+        "trials_cap": 100000000
+      },
+      "bar": {
+        "axes": [
+          "n",
+          "k",
+          "d",
+          "kd2_over_n"
+        ],
+        "note": "the cell leader by kd^2/n on 2026-12-16; any board-advancing code in the cell counts (AGENTS.md, The motto), not only one that beats the leader",
+        "slug": "996-166-38"
+      },
+      "budget": {
+        "cpu_hours": 20000,
+        "gpu_hours": 20000,
+        "trials_per_candidate": 100000000,
+        "walltime_hours": 60000
+      },
+      "cell": "unrestricted~weight-8",
+      "expected_value": "Board-advancing codes in a cell where GPU depth is the binding constraint, and a per-family yield table that replaces guesses about which families are worth GPU time.",
+      "family": "generalized-bicycle",
+      "feasibility": "Every arm is an existing sampler in research/kit/search.py (bb, cyclic-gb, dihedral, metacyclic, kasai-affine) widened to n 400-1000; the CPU screen costs seconds per candidate, and verify/ris_gpu.py confirms at 1e8 trials per side, the depth CPU cannot reach at this n (research/cost/cost_table.md).",
+      "hypothesis": "At n = 400 to 1000 and check weight <= 8, where CPU screens cannot confirm distances, a short equal-budget GPU pilot over the five kit samplers that reach the cell separates the families that yield board-advancing codes per GPU-hour from those that do not, so the bulk of the GPU budget can follow measured yield rather than past CPU-era yield.",
+      "novelty": {
+        "against": "the 195 entries of the cell on 2026-12-16 (generalized-bicycle 52, pair-partition-cpm 45, lifted-product 27, bivariate-bicycle 9, 2bga 9)",
+        "claim": "a measured yield per GPU-hour for each kit family at n 400-1000, w <= 8, and the board-advancing codes the committed arms find"
+      },
+      "what_a_negative_would_teach": "Which kit families do not advance this cell at GPU depth, with a per-GPU-hour upper bound on their yield (zero in the 400 GPU-hour pilot bounds the rate below 3/400 per GPU-hour at 95%), so later GPU budget skips them until a construction change reopens them."
+    },
+    "id": "gpu-yield-pilot-w8-2026-12",
+    "methods": {
+      "families": [
+        "bivariate-bicycle",
+        "generalized-bicycle",
+        "2bga-nonabelian"
+      ],
+      "generators": [
+        "research/kit/search.py::sample_bb",
+        "research/kit/search.py::sample_cyclic_gb",
+        "research/kit/search.py::sample_dihedral",
+        "research/kit/search.py::sample_metacyclic",
+        "research/kit/search.py::sample_kasai_affine"
+      ],
+      "screening": {
+        "trials_per_candidate": 100000000
+      }
+    },
+    "name": "GPU yield pilot, then commit: kit families at n 400-1000, w <= 8",
+    "notes": "Two phases. Pilot: five arms, one per kit sampler that reaches the cell, each with the same slice (400 GPU-hours, 2,000 CPU-hours): CPU-screen candidates at 400 trials, send to the GPU only those whose screened (n, k, d, w) would be board-advancing in the cell (research/kit/frontier.py), confirm at 1e8 trials per side with verify/ris_gpu.py (pair depth 32), then run the gate. Per arm record: candidates screened, sent, GPU-confirmed, gate-passed, board-advancing, and GPU-hours. Commit: an arm with zero board-advancing survivors is closed with a negative result (assumptions and revisit_if); the rest of the budget is split across the surviving arms in proportion to smoothed yield (advances + 1) / GPU-hours, re-split every 2,000 GPU-hours, and an arm whose smoothed yield falls below a third of the best is closed the same way. Every submission carries provenance.search_budget with the arm's amortized GPU-hours per advance, so cost per discovery is measured. Out of the pilot: sample_bbga (its default groups top out at n = 240), and pair-partition-cpm and lifted-product, which have no kit sampler at this n. walltime_hours counts executor hours summed over parallel workers.",
+    "objective": {
+      "direction": "maximize",
+      "metric": "kd2_over_n"
+    },
+    "required_outputs": [
+      "experiment_ledger",
+      "surviving_candidates",
+      "negative_results",
+      "campaign_summary",
+      "research_note"
+    ],
+    "schema_version": 1,
+    "status": "draft",
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      }
+    ]
+  }
+}

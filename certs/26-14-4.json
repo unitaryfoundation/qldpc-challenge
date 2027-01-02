@@ -1,0 +1,23 @@
+{
+ "name": "[[26,14,4]]",
+ "d": 4,
+ "solver": "scipy/HiGHS MILP",
+ "sides": {
+  "X": {
+   "value": 4,
+   "exact": true,
+   "note": "no logical < 4 exists"
+  },
+  "Z": {
+   "value": 4,
+   "exact": true,
+   "note": "no logical < 4 exists"
+  }
+ },
+ "d_exact": true,
+ "tlim_per_solve": 120,
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "aa45d0c34efabe9472a4cb58f37b97603ea558ef43c25e05fb1fa989d93d3b3f"
+ }
+}

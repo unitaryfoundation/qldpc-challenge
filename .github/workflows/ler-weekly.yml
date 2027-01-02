@@ -1,0 +1,142 @@
+name: ler-weekly
+
+# Post-merge replication of every measured-rate point (issue #1278). The PR
+# gate in verify.yml replicates a claim's highest-rate point inside 120 s per
+# basis and defers the rest; this run gives every point a long budget and
+# several seeds and commits the outcome as receipts under receipts/ler/, which
+# the site reads to label each point verified, failed, unverifiable, or
+# pending. It runs after verify.yml's Monday 08:00 board-wide pass.
+
+permissions:
+  contents: read
+  issues: write     # the tracking issue of failed and unverifiable points (#2820)
+
+on:
+  schedule:
+    - cron: "0 10 * * 1"
+  workflow_dispatch:
+    inputs:
+      slugs:
+        description: "space-separated slugs to replicate (default: stalest first, all)"
+        required: false
+        default: ""
+
+concurrency:
+  group: ler-weekly
+  cancel-in-progress: false
+
+jobs:
+  replicate:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs:
+      changed: ${{ steps.land.outputs.changed }}
+      message: ${{ steps.land.outputs.message }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
+          enable-cache: false
+      - name: build optional refutation accelerator
+        continue-on-error: true
+        run: make fast
+      - name: replicate every point, stalest entries first
+        # 30 minutes per point across three seeds is the cap, not the cost: a
+        # point where failures are common replicates in seconds. The job
+        # budget stops opening new entries at five hours, so a board longer
+        # than one run is covered across weeks rather than timing out. An entry
+        # opened before that can still need two hours or more, so the step is
+        # stopped at 5.5 hours: the receipts of the finished entries are on disk
+        # and are committed below, and the entry it stopped in has one marked
+        # as stopped, which puts it last in the queue. At the job's own limit
+        # they would all be lost.
+        env:
+          SLUGS: ${{ github.event.inputs.slugs }}
+        run: |
+          if [ -n "$SLUGS" ]; then
+            for s in $SLUGS; do
+              case "$s" in *[!A-Za-z0-9._-]*) echo "invalid slug: $s"; exit 1;; esac
+            done
+          fi
+          rc=0
+          timeout --kill-after=60 19800 \
+            uv run --frozen --extra research python verify/ler_replicate.py \
+            --budget 1800 --seeds 3 --job-seconds 18000 \
+            --head-sha "${{ github.sha }}" \
+            ${SLUGS:+--slugs $SLUGS} || rc=$?
+          # 137 is also what an out-of-memory kill gives, and that is an error
+          if { [ "$rc" = 124 ] || [ "$rc" = 137 ]; } && [ "$SECONDS" -ge 19800 ]; then
+            echo "::warning::stopped at 5.5 hours inside an entry; its receipt is marked as stopped"
+          elif [ "$rc" != 0 ]; then
+            exit "$rc"
+          fi
+      - name: hand over the receipts, to be committed by the land job
+        id: land
+        run: |
+          git add receipts/ler
+          if git diff --cached --quiet; then
+            echo "no receipt changed"; exit 0
+          fi
+          mkdir "$RUNNER_TEMP/for-main"
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/for-main/change.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "message=Weekly LER replication receipts" >> "$GITHUB_OUTPUT"
+          # The receipts change what the site shows. The site is not
+          # committed (issue #8063): site.yml rebuilds and deploys it when
+          # this workflow completes, the land job included (its workflow_run
+          # trigger), since the push to main is marked [skip ci].
+      - name: keep the change for the job that lands it
+        if: steps.land.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: for-main
+          path: ${{ runner.temp }}/for-main/change.patch
+          if-no-files-found: error
+      - name: keep the tracking issue of failed and unverifiable points current (issue #2820)
+        # Reads the receipts this run committed and keeps one issue listing
+        # every failed or unverifiable point: opened when the list is first
+        # non-empty, edited in place while it stays so, closed when it empties.
+        # The issue is found by its exact title among open issues, so renaming
+        # it starts a new one. The script reports and changes nothing.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TITLE: "LER replication: failed and unverifiable points"
+        run: |
+          summary=$(uv run --frozen python verify/ler_tracking_issue.py --out tracking-body.md)
+          echo "$summary"
+          points=${summary#points=}; points=${points%% *}
+          number=$(gh issue list --repo "$REPO" --state open --limit 50 \
+            --search "\"failed and unverifiable points\" in:title" --json number,title \
+            --jq 'first(.[] | select(.title == env.TITLE)) | .number // empty')
+          if [ "$points" != "0" ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --repo "$REPO" --body-file tracking-body.md
+              echo "updated #$number"
+            else
+              gh issue create --repo "$REPO" --title "$TITLE" --body-file tracking-body.md
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --repo "$REPO" \
+              --comment "Every point replicated in the run of $(date -u +%Y-%m-%d) (run ${{ github.run_id }}); closing until a receipt reports a failed or unverifiable point again."
+            echo "closed #$number"
+          else
+            echo "nothing to report and no open tracking issue"
+          fi
+
+  land:
+    needs: replicate
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && !cancelled() && needs.replicate.outputs.changed == 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/land-on-main.yml
+    with:
+      path: receipts/ler
+      message: ${{ needs.replicate.outputs.message }}

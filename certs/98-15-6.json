@@ -1,0 +1,30 @@
+{
+  "d": 6,
+  "d_exact": true,
+  "name": "[[98,15,6]] check-deletion of 98-14-9",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 6,
+      "secs": 0.3,
+      "status": "UNSAT",
+      "upper_bound": 6,
+      "value": 6,
+      "witness": [
+        10,
+        65,
+        69,
+        72,
+        86,
+        96
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "ee87d20cd7c8a215c433d09ba7a3a99d1396d0ddbd6793a06bc78d3c6e8631d6",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

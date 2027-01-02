@@ -1,0 +1,35 @@
+{
+  "d": 11,
+  "d_exact": true,
+  "name": "[[85,4,11]] MidN transvection of 84-4-11",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 11,
+      "secs": 2.9,
+      "status": "UNSAT",
+      "upper_bound": 11,
+      "value": 11,
+      "witness": [
+        7,
+        12,
+        18,
+        20,
+        22,
+        41,
+        48,
+        51,
+        56,
+        68,
+        79
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "d33d3d8ba2a22ad28005e81b0346ea2dfec945da80a53e12b5f3365b3653c54f",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

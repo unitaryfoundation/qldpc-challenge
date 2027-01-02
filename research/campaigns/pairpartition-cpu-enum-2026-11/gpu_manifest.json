@@ -1,0 +1,11 @@
+{
+ "defaults": {
+  "mode": "recover",
+  "trials": 300000000,
+  "seed": 51,
+  "pair_depth": 24,
+  "batch": 50000
+ },
+ "output_dir": "receipts",
+ "codes": []
+}

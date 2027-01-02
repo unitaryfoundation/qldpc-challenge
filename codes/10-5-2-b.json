@@ -1,0 +1,87 @@
+{
+ "schema_version": "0.4",
+ "name": "[[10,5,2]]",
+ "code_type": "stabilizer",
+ "n": 10,
+ "k": 5,
+ "checks": {
+  "S": [
+   {
+    "X": [2, 7, 8, 9],
+    "Z": [0, 1, 6, 8]
+   },
+   {
+    "X": [0, 1, 4, 9],
+    "Z": [4, 6, 8, 9]
+   },
+   {
+    "X": [1, 2, 3, 6],
+    "Z": [2, 4, 6, 7]
+   },
+   {
+    "X": [3, 4, 5, 8],
+    "Z": [0, 2, 4, 5]
+   },
+   {
+    "X": [0, 5, 6, 7],
+    "Z": [0, 2, 3, 8]
+   }
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "P": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [6, 8],
+    "Z": [6]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-28",
+    "found_at_samples": 1,
+    "survived_samples": 20000,
+    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast survival",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE of the CSS board entry codes/20-10-3-b.json. The halving data came from machine.halving_data.mirror_pairings (supplier: mirror). The parent's ledger is transported by SymplecticLedger.halve and validated with cross_sort_witness.validate_emitted_witness; the child's own checks are tightened with machine.pauli_search pure-type and information-set searches; the child is screened by machine.lc_to_css.screen_lc_css and the distance is the lightest witness the ledger holds, an upper bound, not a proof. Parent: codes/20-10-3-b.json at board a133f757db24; halving data mirror_pairings.",
+  "origin": "submission",
+  "date": "2026-12-28",
+  "model": "DeepSeek V4.1 Flash",
+  "harness": "OpenCode",
+  "notes": "Layout added 2026-12-31 by @MathysRennela: single-layer coordinates with interaction radius 3.0 (research/local2d/layout_sweep.py, fold stage)."
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [3.0, 0.0],
+   [3.0, 2.0],
+   [1.0, 1.0],
+   [2.0, 1.0],
+   [1.0, 0.0],
+   [0.0, 0.0],
+   [2.0, 0.0],
+   [1.0, 2.0],
+   [2.0, 2.0],
+   [3.0, 1.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.0,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-31",
+   "method": "fold_layout.anneal on a 4 x 4 integer grid, 1 per site, seed 4, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
+}

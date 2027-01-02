@@ -1,0 +1,75 @@
+{
+ "name": "[[168,28,9]] bilayer pair-partition lift",
+ "d": 9,
+ "solver": "CaDiCaL 1.9.5 SAT (python-sat 1.9.dev15)",
+ "encoding": "verify/sat_certify.py side_cnf, first occupied cyclic block cases",
+ "logical_classes": 28,
+ "symmetry": true,
+ "sides": {
+  "X": {
+   "value": 9,
+   "proved_min": 9,
+   "status": "UNSAT",
+   "exact": true,
+   "secs": 8.8771,
+   "note": "All 12 first-block cases UNSAT through weight 8. Weight-9 witness SAT.",
+   "ladder": [
+    {
+     "W": 8,
+     "status": "UNSAT",
+     "secs": 8.8456
+    }
+   ],
+   "case_seconds": [
+    5.0566,
+    2.6327,
+    0.8191,
+    0.268,
+    0.0549,
+    0.0055,
+    0.0053,
+    0.0006,
+    0.0029,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "Z": {
+   "value": 9,
+   "proved_min": 9,
+   "status": "UNSAT",
+   "exact": true,
+   "secs": 4.3762,
+   "note": "All 12 first-block cases UNSAT through weight 8. Weight-9 witness SAT.",
+   "ladder": [
+    {
+     "W": 8,
+     "status": "UNSAT",
+     "secs": 4.2925
+    }
+   ],
+   "case_seconds": [
+    3.4665,
+    0.5509,
+    0.1569,
+    0.0741,
+    0.039,
+    0.0,
+    0.0047,
+    0.0003,
+    0.0,
+    0.0001,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "0782485bd2a890efc60508d9739a6d96ddc43b31f592e0f7b913e10047a6d8f9",
+  "note": "Period 14. Verified simultaneous rotation preserves both check spaces. The first occupied block can have its first qubit selected by this rotation. Each case uses the repository selector CNF with redundant even-parity clauses."
+ },
+ "d_exact": true,
+ "d_lower": 9
+}

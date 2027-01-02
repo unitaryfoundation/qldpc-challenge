@@ -1,0 +1,134 @@
+name: formal-replay
+
+permissions:
+  contents: read
+
+# Re-runs the build recipe recorded in every `formal` certificate
+# (verify/replay_formal.py), weekly and on dispatch. The replay itself is
+# formal-replay-job.yml, which verify.yml also calls on a pull request that
+# adds or edits a formal certificate or changes the replayer (issue #17383).
+# It is a file of its own because the report job below holds issues: write:
+# GitHub refuses a call to a workflow in which any job asks for more than the
+# caller grants, and no pull request run may hold that permission.
+# Scheduled runs post one line per certificate to #2996,
+# with the dates of the recorded toolchain and mathlib (#2955, m13v). The
+# replay inherits the certificate's pinned toolchain, so a build can stay
+# green on an old Lean forever; each toolchain cell therefore also says how
+# many Lean releases it is behind the current one, and two or more is marked
+# stale. Re-pinning is a maintainer decision.
+#
+# Only the commit a certificate records is ever built. This workflow used to
+# add an advisory replay at each admitted repository's current default
+# branch, which ran code nobody here had reviewed on the default branch every
+# week, where a job can write cache entries that other workflows on main
+# restore. That step is gone; verify/replay_formal.py --head still exists
+# for a maintainer to run locally.
+#
+# The report job turns the replay results into a comment on #2996. A
+# certificate's repository, commit, theorem, toolchain and mathlib are in
+# that table, and a certificate is data under certs/ whose strings nothing
+# constrains, so each of those fields is printed in a code span, where none
+# of it can render as markup, a mention or a link.
+on:
+  schedule:
+    - cron: "0 11 * * 1"
+  workflow_dispatch:
+    inputs:
+      slugs:
+        description: "space-separated certificate slugs (default: every formal certificate)"
+        required: false
+        default: ""
+
+concurrency:
+  group: formal-replay-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TRACKING_ISSUE: "2996"
+
+jobs:
+  replay:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/formal-replay-job.yml
+
+  report:
+    # The issue comment needs issues: write; the replay job above holds only
+    # contents: read and never sees that token. This job runs main's workflow
+    # on non-PR runs only and reads untrusted replay data as data, never runs
+    # code from it.
+    needs: replay
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && always() && github.event_name != 'pull_request' && needs.replay.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: download replay results
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: formal-replay-results
+          path: .
+      - name: report to the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f formal-replay.json ]; then
+            echo "no replay results to report"
+            exit 0
+          fi
+          {
+            echo "Replay of ${{ github.event_name == 'schedule' && 'the weekly schedule' || 'a manual dispatch' }}, run [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) at $(date -u +%Y-%m-%dT%H:%MZ), main at ${{ github.sha }}."
+            echo
+            echo '| certificate | pinned replay | seconds | repository @ commit | theorem | toolchain (released) | mathlib (committed) |'
+            echo '|---|---|---|---|---|---|---|'
+            python3 - <<'EOF'
+          import json, os, re
+          STALE_RELEASES = 2   # this many Lean releases behind the current one is stale
+          def cell(v):
+              # A certificate's slug, repository, commit, theorem, toolchain and
+              # mathlib are data under certs/, and this table is posted to an
+              # issue. Each is printed in a code span, where GitHub renders
+              # nothing as markup, a mention or a link; a backtick would end the
+              # span and a pipe would end the cell.
+              s = re.sub(r"[\x00-\x1f\x7f`|]", "", str(v if v is not None else ""))
+              return "`" + (s.strip() or "?") + "`"
+          def status(r):
+              s = r["status"] + (f" ({cell(r['detail'])})" if r.get("detail") else "")
+              return "ok" if r["status"] == "ok" else "**" + s + "**"
+          def dated(name, date, age):
+              return "?" if not name else cell(name) + (f" ({date}, {age} d old)" if date else "")
+          def release(tag):
+              # leanprover/lean4:v4.30.0-rc2 -> (4, 30); a release candidate counts as the release it precedes
+              m = re.search(r"v(\d+)\.(\d+)", tag or "")
+              return (int(m.group(1)), int(m.group(2))) if m else None
+          def currency(toolchain, latest):
+              have, cur = release(toolchain), release(latest)
+              if not have or not cur or have[0] != cur[0]:
+                  return "currency unknown", False
+              behind = cur[1] - have[1]
+              if behind <= 0:
+                  return "current", False
+              word = f"{behind} release{'s' if behind != 1 else ''} behind {cell(latest)}"
+              return (word + ", stale", True) if behind >= STALE_RELEASES else (word, False)
+          rows = json.load(open("formal-replay.json"))
+          stale_pinned = 0
+          for r in rows:
+              latest = r.get("latest_toolchain")
+              cur, stale = currency(r.get("toolchain"), latest)
+              stale_pinned += stale
+              tc = dated(r.get('toolchain'), r.get('toolchain_date'), r.get('toolchain_age_days')) + f"; {cur}"
+              print(f"| {cell(r['slug'])} | {status(r)} | {r['seconds']} | {cell(r.get('repo'))} @ {cell(str(r.get('commit'))[:12])} | {cell(r.get('theorem'))} | {tc} | {dated(r.get('mathlib'), r.get('mathlib_date'), r.get('mathlib_age_days'))} |")
+          print()
+          if stale_pinned:
+              print(f"Stale toolchains: {stale_pinned} of {len(rows)} recorded recipe(s) are {STALE_RELEASES} or more Lean releases behind the current release. Green there means the proof builds on a frozen snapshot, not on current Lean; moving the toolchain is upstream's upkeep, and this line is where the lag shows.")
+          else:
+              print(f"No stale toolchains: every recorded recipe is within {STALE_RELEASES - 1} release(s) of the current Lean release.")
+          EOF
+            echo
+            echo "A status other than ok in the pinned column means the recorded recipe did not reach the theorem under the run's cap. The certificate is unchanged; re-pinning is a maintainer decision. Each toolchain cell says how many Lean releases that toolchain is behind the current release, since the replay builds on a pinned toolchain and would stay green on an old one; two or more is marked stale."
+          } > comment.md
+          gh issue comment "$TRACKING_ISSUE" --body-file comment.md

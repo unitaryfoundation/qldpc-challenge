@@ -1,0 +1,62 @@
+{
+  "d": 2,
+  "d_exact": true,
+  "d_lower": 2,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": 300.0,
+    "start": 1
+  },
+  "logical_classes": 25,
+  "name": "[[38,25,2]] greedy 39-25-2 step2",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "cnf_sha256": "7994c10c10a86495504ce69ec79468b58568aed8e0c954218a0586bc66269621",
+          "proof": "verified",
+          "secs": 0.1,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 2 exists",
+      "proved_min": 2,
+      "secs": 0.1,
+      "status": "UNSAT",
+      "value": 2
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "cnf_sha256": "262466bf96e2a28dd5b676482dbe62689111d900c4bac80d972963a33de9d842",
+          "proof": "verified",
+          "secs": 0.0,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 2 exists",
+      "proved_min": 2,
+      "secs": 0.1,
+      "status": "UNSAT",
+      "value": 2
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 600,
+  "verification": {
+    "checker": "drat-trim sha256:92f0aa9575ed519d",
+    "cnf_sha256": "X=7994c10c10a86495504ce69ec79468b58568aed8e0c954218a0586bc66269621;Z=262466bf96e2a28dd5b676482dbe62689111d900c4bac80d972963a33de9d842",
+    "level": "proof_log",
+    "note": "pure-CNF re-encoding refuted by kissat 4.0.4 and checked by drat-trim; the XOR path agrees. Confirms the CNF is unsatisfiable, not that it asks the distance question",
+    "replay": {
+      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+      "emit": "python verify/replay_proofs.py 38-25-2-b",
+      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
+    }
+  }
+}

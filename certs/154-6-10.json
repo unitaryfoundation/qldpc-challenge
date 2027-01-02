@@ -1,0 +1,34 @@
+{
+  "d": 10,
+  "d_exact": true,
+  "name": "[[154,6,10]] MidN transvection of 153-6-10",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 10,
+      "secs": 1.2,
+      "status": "UNSAT",
+      "upper_bound": 10,
+      "value": 10,
+      "witness": [
+        7,
+        11,
+        27,
+        40,
+        44,
+        48,
+        52,
+        56,
+        64,
+        72
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "3f0e75cd42fd033ffa97c2021c62fe14ef68cd839f5421a945f0ea241b2029f1",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

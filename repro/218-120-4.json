@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "f3c7393970dd0ba50adf5760cdc8565615d31d637b12c91deb3f90ec9db24a55",
+  "environment": {
+    "extras": [
+      "research"
+    ]
+  },
+  "manifest_version": "1",
+  "notes": "Emitted by research/kit/submit.write_repro_manifest from the screening spec; the construction stage replays the recipe with research/kit/rebuild.py and compares fingerprints.",
+  "slug": "218-120-4",
+  "spec_context": {
+    "description": "connected 10-tile induced sub-patch of the committed 32-tile triangular-lattice affine-patch construction of 686-384-4, with cut edges re-closed as boundary sides; no kit constructor replays this sub-patch and the shipped check matrix is pinned directly in codes/218-120-4.json"
+  },
+  "stages": {
+    "certify": {
+      "reason": "above the certifier's demonstrated range",
+      "status": "not_applicable"
+    },
+    "circuits": {
+      "reason": "the entry has no circuit block",
+      "status": "not_applicable"
+    },
+    "construction": {
+      "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+      "status": "not_reproducible"
+    },
+    "ler": {
+      "reason": "the entry has no measured rate",
+      "status": "not_applicable"
+    },
+    "verify": {
+      "status": "applicable"
+    }
+  }
+}

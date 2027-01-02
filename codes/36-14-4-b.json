@@ -1,0 +1,103 @@
+{
+ "schema_version": "0.7",
+ "name": "V32 transverse hexagon CSS construction on K6,6",
+ "code_type": "CSS",
+ "n": 36,
+ "k": 14,
+ "family": "other",
+ "checks": {
+  "X": [
+   [1, 7, 13, 19, 25, 31],
+   [6, 7, 8, 9, 10, 11],
+   [5, 11, 17, 23, 29, 35],
+   [0, 1, 2, 3, 4, 5],
+   [3, 9, 15, 21, 27, 33],
+   [24, 25, 26, 27, 28, 29],
+   [2, 8, 14, 20, 26, 32],
+   [30, 31, 32, 33, 34, 35],
+   [4, 10, 16, 22, 28, 34],
+   [0, 6, 12, 18, 24, 30],
+   [12, 13, 14, 15, 16, 17]
+  ],
+  "Z": [
+   [1, 3, 9, 11, 25, 29],
+   [7, 8, 14, 15, 31, 33],
+   [6, 9, 15, 17, 30, 35],
+   [1, 2, 19, 21, 32, 33],
+   [14, 16, 20, 23, 28, 29],
+   [3, 4, 8, 10, 26, 27],
+   [12, 17, 21, 23, 24, 27],
+   [4, 5, 20, 22, 32, 35],
+   [0, 2, 26, 28, 30, 34],
+   [6, 10, 13, 16, 18, 19],
+   [18, 22, 24, 25, 31, 34]
+  ]
+ },
+ "locality": {
+  "layers": 1,
+  "coordinates": [
+   [1.3355356034, 0.8814850259],
+   [1.0059016701, -1.243301704],
+   [2.1215278875, 0.2632487172],
+   [-0.1691715719, -2.6463565838],
+   [2.9584785122, -1.3650988461],
+   [1.1588757972, -2.2315319001],
+   [-2.3167364726, 2.4280677149],
+   [0.8665529048, 1.7646923812],
+   [-0.6768233906, -1.0676377977],
+   [-1.6477958485, -1.3068291225],
+   [0.0287061845, 1.2187868241],
+   [-2.3443418785, -0.5690489694],
+   [-2.6124029276, 1.2937657025],
+   [-1.6805295027, 1.65654928],
+   [-1.3694553832, -0.3463466451],
+   [-2.8133245772, 0.3141583859],
+   [0.219909386, -0.6250653953],
+   [-2.6226823439, -1.5295314468],
+   [0.7621165565, 3.2749687393],
+   [1.4824176694, 2.565294109],
+   [2.0362159383, -1.7516628753],
+   [-1.8384380818, 0.5368607102],
+   [3.1252325569, 0.0895853886],
+   [-1.8774264299, -2.4146843044],
+   [-0.4737556853, 0.0983128372],
+   [1.2836811672, -0.2826568399],
+   [2.1625729558, -0.7596780427],
+   [-0.9551638559, -2.028120275],
+   [0.1091688935, -1.6858741064],
+   [-1.0914341458, -3.0329206131],
+   [-0.7270416052, 1.9579805878],
+   [0.1455048961, 2.4877012602],
+   [1.9705216982, 1.6540085941],
+   [-0.9427383839, 0.9815201924],
+   [2.8886529238, 1.0837795481],
+   [0.4976888831, 0.3355794689]
+  ],
+  "interaction_radius": 3.9694072607505158
+ },
+ "provenance": {
+  "authors": [
+   "@22valeriy"
+  ],
+  "origin": "submission",
+  "novelty": "known_parameters",
+  "date": "2026-12-04",
+  "harness": "ChatGPT",
+  "construction": "CSS construction on the 36 edges of K6,6: vertex stars of the complete bipartite graph provide X checks, and two transverse decompositions into six-cycles provide Z checks; one redundant check is omitted on each side. The archived V32 construction was generated independently of the later board entry.",
+  "model": "GPT-6.2 Sol",
+  "notes": "The published codes/36-14-4.json has the same parameters and a matching WL signature, but the stabilizer-group weight enumerators differ: 1127 versus 1124 at weight 14. This rules out equivalence under qubit permutations and single-qubit Cliffords. Our archived construction is dated 2026-12-04. No claim of literature priority."
+ },
+ "distance": {
+  "d": 4,
+  "X": {
+   "value": 4,
+   "witness": [0, 1, 2, 11],
+   "confidence": "upper_bound"
+  },
+  "Z": {
+   "value": 4,
+   "witness": [0, 1, 6, 7],
+   "confidence": "upper_bound"
+  }
+ }
+}

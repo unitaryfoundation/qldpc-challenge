@@ -1,0 +1,82 @@
+{
+ "schema_version": "0.2",
+ "name": "[[54,30,3]]",
+ "code_type": "CSS",
+ "n": 54,
+ "k": 30,
+ "checks": {
+  "X": [
+   [10, 12, 21, 24, 29, 37, 44, 46, 48],
+   [11, 13, 22, 25, 27, 38, 42, 47, 49],
+   [9, 14, 23, 26, 28, 36, 43, 45, 50],
+   [1, 13, 15, 24, 32, 40, 47, 49, 51],
+   [2, 14, 16, 25, 30, 41, 45, 50, 52],
+   [0, 12, 17, 26, 31, 39, 46, 48, 53],
+   [1, 4, 16, 18, 28, 35, 43, 50, 52],
+   [2, 5, 17, 19, 29, 33, 44, 48, 53],
+   [0, 3, 15, 20, 27, 34, 42, 49, 51],
+   [4, 7, 19, 21, 29, 31, 38, 46, 53],
+   [5, 8, 20, 22, 27, 32, 36, 47, 51],
+   [3, 6, 18, 23, 28, 30, 37, 45, 52]
+  ],
+  "Z": [
+   [1, 8, 10, 12, 19, 32, 35, 44, 46],
+   [2, 6, 11, 13, 20, 30, 33, 42, 47],
+   [0, 7, 9, 14, 18, 31, 34, 43, 45],
+   [4, 11, 13, 15, 22, 35, 38, 47, 49],
+   [5, 9, 14, 16, 23, 33, 36, 45, 50],
+   [3, 10, 12, 17, 21, 34, 37, 46, 48],
+   [7, 14, 16, 18, 25, 38, 41, 50, 52],
+   [8, 12, 17, 19, 26, 36, 39, 48, 53],
+   [6, 13, 15, 20, 24, 37, 40, 49, 51],
+   [2, 10, 17, 19, 21, 29, 41, 44, 53],
+   [0, 11, 15, 20, 22, 27, 39, 42, 51],
+   [1, 9, 16, 18, 23, 28, 40, 43, 52]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [14, 25, 45],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [31, 33, 53],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Group-algebra linear-ansatz (GALA) binary CSS code [[54,30,3]] with max check weight w=9 (palindromic/self-dual or asymmetric involution construction).",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}

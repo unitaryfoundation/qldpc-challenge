@@ -1,0 +1,30 @@
+{
+ "name": "[[28,8,6]] symplectic group-algebra stabilizer code (G=Z_7, w=8)",
+ "d": 6,
+ "sides": {
+  "P": {
+   "value": 6,
+   "secs": 4.3,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    7,
+    14,
+    15,
+    17,
+    18,
+    20
+   ],
+   "lower_bound": 6,
+   "upper_bound": 6
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "3cd57c61fdf52eeb50ca5e5ea8d8f60d4ffd58f93f2de0dcd0e5d8ba1ca1860f"
+ }
+}

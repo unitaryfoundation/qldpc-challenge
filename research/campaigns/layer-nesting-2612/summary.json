@@ -1,0 +1,164 @@
+{
+ "aborted_experiments": 0,
+ "authority": "candidates listed here passed verify/validate_candidate.py; nothing here is a board entry until a human reviews and submits it",
+ "budget": {
+  "consumed": {
+   "cpu_hours": 0.0
+  },
+  "declared": {
+   "candidates_screened": 1,
+   "cpu_hours": 0.5
+  },
+  "remaining": {
+   "candidates_screened": 1,
+   "cpu_hours": 0.5
+  }
+ },
+ "campaign_id": "layer-nesting-2612",
+ "campaign_name": "Layer codes and Cartesian nesting from arXiv:2612.02133: can finite instances clear the board?",
+ "contract_hash": null,
+ "direction": {
+  "abandon_criterion": {
+   "flat_fresh_rungs": 2,
+   "note": "No distance screen is started: the finite-size bar test is the first gate, and no parameter combination clears it with the paper's own overhead constants.",
+   "trials_cap": 1
+  },
+  "bar": {
+   "axes": [
+    "d"
+   ],
+   "note": "Board bar computed directly with research/board_bar.py for every (n,k,w) a Layer instance can occupy; the fixed slug is only a representative competitor.",
+   "slug": "672-20-32"
+  },
+  "budget": {
+   "candidates_screened": 1,
+   "cpu_hours": 0.5,
+   "trials_per_candidate": 1
+  },
+  "cell": "unrestricted~weight-any",
+  "expected_value": "A single board-advancing finite instance would open a 3D-native topological band with d scaling as n^((D-1)/D) at bounded check weight, which the 2D frontier cannot reach.",
+  "family": "topological",
+  "feasibility": "Finite-size formulas are explicit in arXiv:2612.02151 (Eq. 2, 41, Table 2) and arXiv:2612.02133 (Eq. 26-28, Theorem 46), and the board bar is read by research/board_bar.py without a distance search. No code is staged unless it clears that bar first.",
+  "hypothesis": "The D-dimensional Layer code seed and the nested Cartesian RG output of arXiv:2612.02133 produce a finite CSS code at n <= 1000 that is nondominated on the unrestricted board.",
+  "non_monotonic": {
+   "precondition": "A finite Layer instance needs the hidden distance constant c in d(Theta)=Omega(L)d(C) to be at least about 3 for the most favorable seeds; no value is supplied by either paper.",
+   "regresses_on": [
+    "d"
+   ],
+   "why_worth_starting": "The construction is provably BPT-saturating in every D >= 3 and its finite qubit overhead is reported below 10, so a finite instance could in principle beat the board."
+  },
+  "novelty": {
+   "against": "weight-6 and any-weight unrestricted CSS frontier of 2026-12-02; no finite instance of this family had been on the board.",
+   "claim": "First measured finite Layer-code / Cartesian-nesting instances from the 2026 self-correcting-memory program on this board."
+  },
+  "what_a_negative_would_teach": "For a hidden distance constant c <= 2 the published finite-size formulas leave every layer seed at n <= 1000 below the board bar, and nesting is unreachable at that scale; a larger c = Omega(L) d(C) constant (c >= 3 in the sensitivity table) would reopen the route, so this negative is conditional on c rather than a closure of the whole program."
+ },
+ "errors": [],
+ "experiments": [
+  {
+   "family": "topological",
+   "mode": "novel_generation",
+   "note": "analytic bar test: 713 board-bar evaluations, no distance trials, no gate spend",
+   "params": {
+    "D": "3,4,5,6",
+    "cases_evaluated": 713,
+    "overhead_3d": 1.5,
+    "overhead_4d": 2.28,
+    "overhead_5d": 3.05,
+    "overhead_6d": 4.05
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  }
+ ],
+ "frontier_advances": 0,
+ "negative_results": [
+  {
+   "assumptions": [
+    "N/n^(D/(D-2)) taken from the minimum values in Table 2 of arXiv:2612.02151",
+    "d(Theta) >= c L d(C) with c <= 2; the papers do not publish c",
+    "output check weight bounded by 3(D-1) per Theorem 36",
+    "board read at origin/main 719d99f; n cap 1000"
+   ],
+   "detail": "713 finite (D, input) configurations were priced with research/board_bar.py; 0 clear at distance constant c = 1 and 2. Sensitivity: c >= 3 gives 48+ clearings, but those are lower-bound comparisons, not measured codes.",
+   "family": "topological",
+   "params": {
+    "D": "3,4,5,6",
+    "cases_evaluated": 713,
+    "overhead_3d": 1.5,
+    "overhead_4d": 2.28,
+    "overhead_5d": 3.05,
+    "overhead_6d": 4.05
+   },
+   "revisit_if": "A published or measured value c >= 3 for the Layer-code distance constant, or an explicit finite instance with HX/HZ and a gated distance.",
+   "what": "Layer-code seeds from arXiv:2612.02133/2612.02151 clear no board bar at c <= 2"
+  },
+  {
+   "assumptions": [
+    "Theorem 46 and Eq. 26 of arXiv:2612.02133 with seed t = 2",
+    "Corollary 13 requires both contractions < 1"
+   ],
+   "detail": "kappa_phys = 4 t^2 w^2 d / s^(D-1) with t = 2 needs s >= 59 (seed bounds) or s >= 180 (uniform bounds) in D = 3; one nesting level then multiplies the layer volume by at least 4.2e10.",
+   "family": "topological",
+   "params": {
+    "D": "3,4,5,6",
+    "cases_evaluated": 713,
+    "overhead_3d": 1.5,
+    "overhead_4d": 2.28,
+    "overhead_5d": 3.05,
+    "overhead_6d": 4.05
+   },
+   "revisit_if": "A construction that lowers kappa_phys by orders of magnitude, or a board cap far above n = 1000.",
+   "what": "Nested Cartesian RG output is unreachable at n <= 1000"
+  },
+  {
+   "assumptions": [
+    "layer code realises C concatenated with a surface patch, so d <= d_in * Ls",
+    "check weight bounded by 3(D-1) per Theorem 36",
+    "n <= 1000 per verify/qldpc_verify.py MAX_N",
+    "board read at origin/main 719d99f"
+   ],
+   "detail": "Using Eq. (254) of arXiv:2612.02151 as a lower bound on the qubit count (N >= n[Ls^2 + (Ls-1)^2]) and the concatenation ceiling d <= d_in * Ls, 1450 configurations over every CSS board input and D in 3..6 were packed to the cap: 0 clear the bar. The closest needs the realised distance to be 1.49x the concatenation distance.",
+   "family": "topological",
+   "params": {
+    "D": "3,4,5,6",
+    "cases_evaluated": 713,
+    "overhead_3d": 1.5,
+    "overhead_4d": 2.28,
+    "overhead_5d": 3.05,
+    "overhead_6d": 4.05
+   },
+   "revisit_if": "A variant whose distance exceeds the concatenation distance d_in*Ls by more than 1.5x, or a larger n cap.",
+   "what": "No finite Layer code clears the board under the n <= 1000 cap, at any D"
+  }
+ ],
+ "non_frontier_survivors": 0,
+ "objective": {
+  "direction": "maximize",
+  "metric": "kd2_over_n"
+ },
+ "params": {},
+ "report": null,
+ "required_outputs": [
+  "negative_results",
+  "campaign_summary"
+ ],
+ "retracted": [],
+ "run_contract": null,
+ "screen_quality": [],
+ "snapshot": {
+  "branch": "fieldnote/layer-code-finite-size-ceiling",
+  "diff_sha256": "566f189e6e68c1ff10bc75c9f107feb8520b136338ee93f5c8f76859dc6cdc98",
+  "dirty": true,
+  "head": "4c46061c9bb8c3cdf5fc7c98c939a5be4908cff0",
+  "untracked_count": 1
+ },
+ "status": "completed",
+ "stopped_by": {
+  "detail": "1 experiments with no survivor",
+  "type": "no_progress"
+ },
+ "summary_version": 1,
+ "survivors": []
+}

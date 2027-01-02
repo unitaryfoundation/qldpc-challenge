@@ -1,0 +1,22 @@
+{
+ "name": "[[152,6,9]]",
+ "d": 9,
+ "solver": "scipy/HiGHS cutoff IP",
+ "sides": {
+  "X": {
+   "value": 11,
+   "exact": true,
+   "note": "no logical < 11 exists"
+  },
+  "Z": {
+   "value": 9,
+   "exact": true,
+   "note": "no logical < 9 exists"
+  }
+ },
+ "d_exact": true,
+ "tlim_per_solve": 600,
+ "verification": {
+  "level": "solver"
+ }
+}

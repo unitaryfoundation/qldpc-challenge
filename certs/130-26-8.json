@@ -1,0 +1,112 @@
+{
+ "d": 8,
+ "d_exact": true,
+ "d_lower": 8,
+ "encoding": "selector",
+ "ladder": {
+  "budget_per_side": null,
+  "start": 1
+ },
+ "logical_classes": 26,
+ "name": "[[130,26,8]] cyclic pair-partition CPM code",
+ "sides": {
+  "X": {
+   "exact": true,
+   "ladder": [
+    {
+     "W": 1,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 2,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 3,
+     "secs": 0.1,
+     "status": "UNSAT"
+    },
+    {
+     "W": 4,
+     "secs": 0.3,
+     "status": "UNSAT"
+    },
+    {
+     "W": 5,
+     "secs": 2.2,
+     "status": "UNSAT"
+    },
+    {
+     "W": 6,
+     "secs": 4.5,
+     "status": "UNSAT"
+    },
+    {
+     "W": 7,
+     "secs": 15.1,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "no logical < 8 exists",
+   "proved_min": 8,
+   "secs": 22.1,
+   "status": "UNSAT",
+   "value": 8
+  },
+  "Z": {
+   "exact": true,
+   "ladder": [
+    {
+     "W": 1,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 2,
+     "secs": 0.0,
+     "status": "UNSAT"
+    },
+    {
+     "W": 3,
+     "secs": 0.2,
+     "status": "UNSAT"
+    },
+    {
+     "W": 4,
+     "secs": 0.5,
+     "status": "UNSAT"
+    },
+    {
+     "W": 5,
+     "secs": 1.3,
+     "status": "UNSAT"
+    },
+    {
+     "W": 6,
+     "secs": 7.1,
+     "status": "UNSAT"
+    },
+    {
+     "W": 7,
+     "secs": 21.4,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "no logical < 8 exists",
+   "proved_min": 8,
+   "secs": 30.5,
+   "status": "UNSAT",
+   "value": 8
+  }
+ },
+ "solver": "CryptoMiniSat 5.14 SAT",
+ "symmetry": false,
+ "tlim_per_solve": 180,
+ "verification": {
+  "checks_sha256": "de2fd233775b4068e9e5513c33488b120de42e0e87f91b688f16f6244e0c0d3c",
+  "level": "solver",
+  "note": "no proof path was run; a solver verdict with no artifact a third party can check"
+ }
+}

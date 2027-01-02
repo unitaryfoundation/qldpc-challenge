@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "b894526b6e9608d1e85425919976f7b6178501db2e52661564b359e389110a89",
+  "environment": {
+    "extras": [
+      "research"
+    ]
+  },
+  "manifest_version": "1",
+  "notes": "Emitted by research/kit/submit.write_repro_manifest from the screening spec; the construction stage replays the recipe with research/kit/rebuild.py and compares fingerprints.",
+  "slug": "138-46-3",
+  "spec_context": {
+    "description": "[[138,46,3]] odd-L cyclic generalized-bicycle (2,4) weight-6 code over Z_69 odd-L cyclic generalized-bicycle construction as recorded in provenance.construction; no kit constructor replays this rule and the shipped check matrix is pinned directly in codes/138-46-3.json"
+  },
+  "stages": {
+    "certify": {
+      "status": "applicable",
+      "tlim_seconds": 600
+    },
+    "circuits": {
+      "reason": "the entry has no circuit block",
+      "status": "not_applicable"
+    },
+    "construction": {
+      "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+      "status": "not_reproducible"
+    },
+    "ler": {
+      "reason": "the entry has no measured rate",
+      "status": "not_applicable"
+    },
+    "verify": {
+      "status": "applicable"
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+ "allocation": {
+  "close_ratio": 0.3333,
+  "pilot_cpu_hours": 2000,
+  "pilot_gpu_hours": 400,
+  "tranche_gpu_hours": 2000
+ },
+ "arms": {
+  "bb": {
+   "family": "bivariate-bicycle",
+   "index": 1,
+   "kwargs": {
+    "l_range": [10, 25],
+    "m_range": [10, 25],
+    "max_weight": 8,
+    "n_range": [400, 1000],
+    "weight": 3
+   },
+   "sampler": "sample_bb"
+  },
+  "cyclic-gb": {
+   "family": "generalized-bicycle",
+   "index": 2,
+   "kwargs": {
+    "k_band": [8, 80],
+    "m_range": [200, 500],
+    "weight": [4, 4]
+   },
+   "sampler": "sample_cyclic_gb"
+  },
+  "dihedral": {
+   "family": "2bga-nonabelian",
+   "index": 3,
+   "kwargs": {
+    "m_range": [100, 250],
+    "weight": 4
+   },
+   "sampler": "sample_dihedral"
+  },
+  "kasai-affine": {
+   "family": "2bga-nonabelian",
+   "index": 5,
+   "kwargs": {
+    "q_range": [16, 23],
+    "weight": 4
+   },
+   "sampler": "sample_kasai_affine"
+  },
+  "metacyclic": {
+   "family": "2bga-nonabelian",
+   "index": 4,
+   "kwargs": {
+    "order_range": [200, 500],
+    "weight": 4
+   },
+   "sampler": "sample_metacyclic"
+  }
+ },
+ "cell": {
+  "max_weight": 8,
+  "n": [400, 1000],
+  "name": "unrestricted~weight-8"
+ },
+ "confirm": {
+  "proc_timeout_hours": 8,
+  "rungs": [
+   {"pair_depth": 32, "trials": 50000000},
+   {"pair_depth": 32, "trials": 50000000}
+  ]
+ },
+ "gate": {
+  "timeout_hours": 6,
+  "trials": null
+ },
+ "screen": {
+  "backend": "auto",
+  "batch_draws": 64,
+  "max_backlog": 40,
+  "min_k": 2,
+  "trials": 400
+ }
+}

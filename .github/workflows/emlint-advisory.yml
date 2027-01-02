@@ -1,0 +1,82 @@
+name: emlint-advisory
+
+# Stage 1 of issue #17713: run emlint on the circuits a pull request changes
+# and show what it says. Advisory. No verdict reads this job, emlint is not a
+# dependency of the verifier, and `verify` still judges every entry.
+#
+# It must never hold up a merge. cli/merge_eligible_prs.py refuses a head on
+# which any workflow failed or is unfinished, so findings exit 0, each step
+# that can fail is continue-on-error with its own time limit, and the limits
+# add up to less than the job's. A broken install or a crashed script is
+# reported by the last step instead of a red run.
+#
+# The circuits are untrusted: contents: read only, no secrets, no cache, no
+# credentials left in the checkout, and nothing from the pull request is
+# interpolated into a shell command. SARIF upload would need
+# security-events: write, which a fork's pull request never gets, so findings
+# go to the job summary and to ::warning annotations.
+# A circuit gets 180 s: the largest on the board (250-56-16) needs about 40.
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - "circuits/**"
+      - "research/audits/emlint_advisory.py"
+      - "research/audits/emlint-requirements.txt"
+      - ".github/workflows/emlint-advisory.yml"
+
+concurrency:
+  group: emlint-advisory-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  emlint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      # The merge commit and its parents, without file contents: HEAD^1 is the
+      # base branch, and the script fetches only the blobs it reads.
+      - name: check out the merge commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 4
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: .github/workflows
+          persist-credentials: false
+      # The base branch's copy of the script and the pins, so a pull request
+      # does not choose the tool that reads it. Only the pull request that adds
+      # them (or one against a branch without them) runs its own.
+      - name: install emlint at its pinned hashes
+        id: install
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          tool="$RUNNER_TEMP/emlint"
+          mkdir "$tool"
+          ref=HEAD^1
+          git cat-file -e "$ref:research/audits/emlint_advisory.py" 2>/dev/null || ref=HEAD
+          echo "script and pins from $ref"
+          git show "$ref:research/audits/emlint_advisory.py" > "$tool/emlint_advisory.py"
+          git show "$ref:research/audits/emlint-requirements.txt" > "$tool/requirements.txt"
+          python3 -m venv "$tool/venv"
+          "$tool/venv/bin/python" -I -m pip install --quiet --disable-pip-version-check --no-cache-dir \
+            --require-hashes --only-binary :all: -r "$tool/requirements.txt"
+      - name: run emlint on the changed circuits
+        id: run
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 14
+        run: |
+          "$RUNNER_TEMP/emlint/venv/bin/python" -I "$RUNNER_TEMP/emlint/emlint_advisory.py" \
+            --emlint "$RUNNER_TEMP/emlint/venv/bin/emlint" --timeout 180 --budget 600
+      - name: say so when emlint did not run
+        if: always() && steps.run.outcome != 'success'
+        timeout-minutes: 1
+        run: |
+          echo "**The emlint job itself failed (see its log): no circuit was reported on.** Advisory; nothing is blocked." >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning title=emlint did not run::The advisory emlint job failed before it could report. This does not block the pull request."

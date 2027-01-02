@@ -1,0 +1,28 @@
+{
+  "d": 6,
+  "d_exact": true,
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "min over 2 Z-logical cosets = 6, all proven",
+      "value": 6
+    },
+    "Z": {
+      "exact": true,
+      "note": "min over 2 X-logical cosets = 6, all proven",
+      "value": 6
+    }
+  },
+  "solver": "scipy/HiGHS MILP",
+  "verification": {
+    "checker": "drat-trim sha256:f58f63b0f76945d4",
+    "cnf_sha256": "X=800c0883b5f009bfd4b4db5a6b3307ae310046039d9570ae09eac899dd71fac2;Z=3171ba5e870b15c3ae615ada603d6575e9618d08256f1ef475d8170c2afe6873",
+    "level": "proof_log",
+    "note": "pure-CNF re-encoding refuted by kissat and checked by drat-trim; the XOR path agrees. The formula is regenerated from this entry and re-checked by CI rather than stored: a refutation nobody opens is not evidence, and the trimmed cores run to 95.8 MB as text. Confirms the formula is unsatisfiable, not that it asks the distance question",
+    "replay": {
+      "check": "kissat --no-binary <side>.cnf <side>.proof; drat-trim <side>.cnf <side>.proof",
+      "emit": "python verify/replay_proofs.py 36-2-6",
+      "emitter": "verify/sat_certify.py side_cnf, XOR chunk arity 5, no symmetry prefix"
+    }
+  }
+}

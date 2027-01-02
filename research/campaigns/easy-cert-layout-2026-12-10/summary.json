@@ -1,0 +1,193 @@
+{
+ "aborted_experiments": 0,
+ "authority": "candidates listed here passed verify/validate_candidate.py; nothing here is a board entry until a human reviews and submits it",
+ "budget": {
+  "consumed": {
+   "candidates_screened": 35,
+   "cpu_hours": 2.519,
+   "walltime_hours": 0.992
+  },
+  "declared": {
+   "candidates_screened": 400,
+   "cpu_hours": 6,
+   "walltime_hours": 8
+  },
+  "remaining": {
+   "candidates_screened": 365,
+   "cpu_hours": 3.481,
+   "walltime_hours": 7.008
+  }
+ },
+ "campaign_id": "easy-cert-layout-2026-12-10",
+ "campaign_name": "Laptop pass: certify and lay out the easy entries that have neither",
+ "contract_hash": "c5ee74cf4b392482",
+ "direction": {
+  "abandon_criterion": {
+   "flat_fresh_rungs": 2,
+   "note": "no RIS ladder here: a rung is one entry's cert+layout attempt; drop the band when two fresh attempts at the per-solve cap neither certify nor place",
+   "trials_cap": 1
+  },
+  "bar": {
+   "axes": [
+    "d",
+    "geometric_efficiency"
+   ],
+   "note": "every entry carrying neither a certificate nor a layout; the bar is closure of the band, not a new frontier point",
+   "slug": "630-126-20"
+  },
+  "budget": {
+   "candidates_screened": 400,
+   "cpu_hours": 6,
+   "walltime_hours": 8
+  },
+  "cell": "unrestricted~weight-any",
+  "expected_value": "A band of board entries where every distance becomes exact and every entry gains a staged 2D-local layout, shrinking the certification queue and the layoutless set at their cheapest end; layouts staged for human review open the 2D-local tracks to entries currently unrestricted.",
+  "family": "other",
+  "feasibility": "verify/sat_certify.py with the local kissat (~/kissat/build) and drat-trim (~/drat-trim) builds, tropidist at ~/tropidist for the cheap first pass, scipy MILP (verify/certify.py) as the d= tier; layouts from research/local2d/layout_sweep.py cheap stages (torus scan, fold, hinge). Six CPU cores bound the parallelism.",
+  "hypothesis": "The entries that carry neither an honored certificate nor a layout include a small-n, low-d CSS band the SAT/tropidist certifier closes in seconds each and the layout sweep's cheap stages place, so one laptop pass can clear that band completely.",
+  "novelty": {
+   "against": "committed codes/ entries and research/certs/todo.json",
+   "claim": "honored certificates and staged 2D layouts for entries that have neither, picked by certifier cost rather than by frontier value"
+  },
+  "what_a_negative_would_teach": "That the cheap band is already closed (the 2026-11 board-wide runs took everything a 600 s/entry budget reaches), so remaining certificates and layouts are time-bottlenecked, not method-bottlenecked, and need larger budgets rather than a different selection."
+ },
+ "errors": [],
+ "experiments": [
+  {
+   "family": "other",
+   "mode": "novel_generation",
+   "note": "certification of the 21-entry band (queue band A records, layoutless, no certificate), tropidist+sat; backend tropidist+sat (journal records the composed backend; the schema's enum is the sat tier)",
+   "params": {
+    "backend": "tropidist+sat",
+    "entry_seconds": 120,
+    "ladder": null,
+    "processes": 3,
+    "slugs": [
+     "80-44-5-b",
+     "90-40-6",
+     "107-33-7",
+     "252-84-12",
+     "270-90-10",
+     "276-92-10",
+     "252-84-10",
+     "176-92-7",
+     "220-92-8",
+     "224-112-7",
+     "112-18-10",
+     "120-20-10",
+     "170-72-8",
+     "144-36-12",
+     "208-52-10",
+     "204-68-10",
+     "154-44-10",
+     "204-72-6",
+     "218-84-6",
+     "248-98-6",
+     "221-68-6"
+    ],
+    "tlim": 120
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 14
+   },
+   "seed": null,
+   "survivors": 0
+  },
+  {
+   "family": "other",
+   "mode": "novel_generation",
+   "note": "2D layout sweep over the 21-entry band (research/local2d/layout_sweep.py, cheap stages first)",
+   "params": {
+    "entry_seconds": 120,
+    "processes": 2,
+    "slugs": [
+     "80-44-5-b",
+     "90-40-6",
+     "107-33-7",
+     "252-84-12",
+     "270-90-10",
+     "276-92-10",
+     "252-84-10",
+     "176-92-7",
+     "220-92-8",
+     "224-112-7",
+     "112-18-10",
+     "120-20-10",
+     "170-72-8",
+     "144-36-12",
+     "208-52-10",
+     "204-68-10",
+     "154-44-10",
+     "204-72-6",
+     "218-84-6",
+     "248-98-6",
+     "221-68-6"
+    ],
+    "stages": "scan fold hinge tri",
+    "tlim": 120
+   },
+   "screened": {
+    "backend": "structural",
+    "d": null,
+    "trials": 21
+   },
+   "seed": null,
+   "survivors": 0
+  }
+ ],
+ "frontier_advances": 0,
+ "negative_results": [
+  {
+   "assumptions": [
+    "band: queue band A records, layoutless, no certificate, n <= 300, d <= 12",
+    "120 s per entry, stages scan/fold/hinge/tri",
+    "2 CPU workers on a 6-core laptop"
+   ],
+   "detail": "the cheap stages (torus scan, fold) placed 3 (80-44-5-b, 90-40-6, 112-18-10, local-2d-bilayer); the fold stage's wall clock ran out on the rest, which are the band's larger entries",
+   "revisit_if": "a 600 s per entry budget (the 2026-11 board-wide sweep accepted at that depth) or the hinge/tri stages seeded from the fold's best embedding",
+   "what": "18 of 21 band entries not placed at 120 s per entry"
+  },
+  {
+   "assumptions": [
+    "tlim 120 s per solve, tropidist+sat backend, 3 CPU workers",
+    "queue band A records only"
+   ],
+   "detail": "14 entries closed exact (5 proof_log, 9 tropidist solver level) and are filed as PR #9924; 107-33-7 and 221-68-6 were refused by the sweep itself (side values differ from the claimed d, so a certificate at d would not be honored); 252-84-10, 112-18-10, 120-20-10, 170-72-8, 144-36-12 were cut at the user's request while their large solves ran",
+   "revisit_if": "a larger tlim (the 2026-11 board-wide run closed band A at 1200 s per solve), or a run that completes the five cut entries",
+   "what": "certification covered 16 of 21: 14 exact, 2 refused, 5 cut early"
+  }
+ ],
+ "non_frontier_survivors": 0,
+ "objective": {
+  "direction": "maximize",
+  "metric": "kd2_over_n"
+ },
+ "params": {},
+ "report": "research/campaigns/easy-cert-layout-2026-12-10/report.md",
+ "required_outputs": [],
+ "retracted": [],
+ "run_contract": {
+  "parameters": {
+   "entry_seconds": 120,
+   "tlim": 120
+  },
+  "template": "certify_sweep.py run --slugs <selected band, smallest n first> --tlim {tlim} --backend tropidist+sat ; layout_sweep.py run --slugs <same band> --entry-seconds {entry_seconds} --credit @MathysRennela"
+ },
+ "screen_quality": [],
+ "snapshot": {
+  "branch": "main",
+  "diff_sha256": "98db99241f458460bd06028b1ac410b6e6c7e546e33152711a563b366890808e",
+  "dirty": true,
+  "head": "458863004cf5d80141a2b46d0893ccc38e2cc28c",
+  "untracked_count": 154
+ },
+ "status": "completed",
+ "stopped_by": {
+  "detail": "all 2 planned experiments ran; candidates_screened 365 unspent, cpu_hours 3.48129 unspent, walltime_hours 7.00782 unspent",
+  "type": "planned_complete"
+ },
+ "summary_version": 1,
+ "survivors": []
+}

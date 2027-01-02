@@ -1,0 +1,40 @@
+{
+ "name": "[[998,236,3]]",
+ "d": 3,
+ "d_exact": true,
+ "d_lower": 3,
+ "solver": "Exact GF(2) syndrome-column enumeration, Python 3.12.16; independently closed by verify/certify.py (SciPy/HiGHS MILP)",
+ "sides": {
+  "X": {
+   "value": 3,
+   "exact": true,
+   "proved_min": 3,
+   "status": "UNSAT",
+   "ladder": [
+    {
+     "W": 2,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "Every syndrome column is nonzero; all 20 equal-syndrome pairs are opposite-side stabilizer generators."
+  },
+  "Z": {
+   "value": 3,
+   "exact": true,
+   "proved_min": 3,
+   "status": "UNSAT",
+   "ladder": [
+    {
+     "W": 2,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "Every syndrome column is nonzero; all 20 equal-syndrome pairs are opposite-side stabilizer generators."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "a979f22a3bc88f86848e578a14fe94dc00c15ffc87fe68ae38afc10ffe322261",
+  "note": "Enumerated all weight-one and weight-two supports in both sectors; all undetected pairs are stabilizers. The explicit weight-three witnesses are in the code. The unchanged official MILP certifier independently returned d_exact true on these same matrices."
+ }
+}

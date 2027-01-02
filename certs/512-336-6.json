@@ -1,0 +1,91 @@
+{
+  "d": 6,
+  "d_exact": true,
+  "d_lower": 6,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": 710.0,
+    "start": 1
+  },
+  "logical_classes": 336,
+  "name": "[[512,336,6]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "secs": 0.5,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "secs": 6.3,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "secs": 33.3,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "secs": 171.5,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 6 exists",
+      "proved_min": 6,
+      "secs": 213.0,
+      "status": "UNSAT",
+      "value": 6
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "secs": 0.6,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "secs": 6.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "secs": 43.9,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "secs": 174.8,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 6 exists",
+      "proved_min": 6,
+      "secs": 226.9,
+      "status": "UNSAT",
+      "value": 6
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 350,
+  "verification": {
+    "level": "solver",
+    "note": "no proof path was run; a solver verdict with no artifact a third party can check"
+  }
+}

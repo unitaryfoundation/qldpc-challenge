@@ -1,0 +1,22 @@
+{
+ "name": "[[160,18,6]] planar hyperbolic {4,5} code",
+ "d": 6,
+ "solver": "scipy/HiGHS MILP",
+ "sides": {
+  "X": {
+   "value": 8,
+   "exact": true,
+   "note": "no logical < 8 exists"
+  },
+  "Z": {
+   "value": 6,
+   "exact": true,
+   "note": "no logical < 6 exists"
+  }
+ },
+ "d_exact": true,
+ "verification": {
+  "level": "solver",
+  "note": "backfilled: a solver verdict with no proof object, which is what every certificate carried before #2511"
+ }
+}

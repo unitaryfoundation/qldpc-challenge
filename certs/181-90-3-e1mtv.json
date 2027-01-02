@@ -1,0 +1,26 @@
+{
+  "d": 3,
+  "d_exact": true,
+  "name": "[[181,90,3]] MidN transvection of 180-90-3",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 3,
+      "secs": 0.7,
+      "status": "UNSAT",
+      "upper_bound": 3,
+      "value": 3,
+      "witness": [
+        69,
+        130,
+        134
+      ]
+    }
+  },
+  "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 10.0,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

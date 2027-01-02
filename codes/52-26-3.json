@@ -1,0 +1,84 @@
+{
+ "schema_version": "0.2",
+ "name": "[[52,26,3]]",
+ "code_type": "CSS",
+ "n": 52,
+ "k": 26,
+ "checks": {
+  "X": [
+   [0, 7, 20, 25, 26, 28, 43],
+   [1, 8, 13, 21, 27, 29, 44],
+   [2, 9, 14, 22, 28, 30, 45],
+   [3, 10, 15, 23, 29, 31, 46],
+   [4, 11, 16, 24, 30, 32, 47],
+   [5, 12, 17, 25, 31, 33, 48],
+   [0, 6, 13, 18, 32, 34, 49],
+   [1, 7, 14, 19, 33, 35, 50],
+   [2, 8, 15, 20, 34, 36, 51],
+   [3, 9, 16, 21, 35, 37, 39],
+   [4, 10, 17, 22, 36, 38, 40],
+   [5, 11, 18, 23, 26, 37, 41],
+   [6, 12, 19, 24, 27, 38, 42]
+  ],
+  "Z": [
+   [1, 6, 13, 19, 35, 39, 50],
+   [2, 7, 14, 20, 36, 40, 51],
+   [3, 8, 15, 21, 37, 39, 41],
+   [4, 9, 16, 22, 38, 40, 42],
+   [5, 10, 17, 23, 26, 41, 43],
+   [6, 11, 18, 24, 27, 42, 44],
+   [7, 12, 19, 25, 28, 43, 45],
+   [0, 8, 13, 20, 29, 44, 46],
+   [1, 9, 14, 21, 30, 45, 47],
+   [2, 10, 15, 22, 31, 46, 48],
+   [3, 11, 16, 23, 32, 47, 49],
+   [4, 12, 17, 24, 33, 48, 50],
+   [0, 5, 18, 25, 34, 49, 51]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [3, 32, 37],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [8, 15, 29],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Multi-pair left-right group-algebra binary CSS code [[52,26,3]] with max check weight w=7 (commuting L(a_j)/R(b_j) block-pair construction).",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}

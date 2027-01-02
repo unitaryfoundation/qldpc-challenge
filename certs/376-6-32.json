@@ -1,0 +1,33 @@
+{
+  "d": 32,
+  "d_exact": false,
+  "d_lower": 21,
+  "encoding": "css-sides",
+  "logical_classes": 6,
+  "name": "[[376,6,32]] non-abelian 2BGA on dih(94)",
+  "sides": {
+    "X": {
+      "exact": false,
+      "note": "lower bound 21 after 3600.0 s",
+      "proved_min": 21,
+      "secs": 3600.3,
+      "status": "TIMEOUT",
+      "value": 32
+    },
+    "Z": {
+      "exact": false,
+      "note": "lower bound 21 after 3600.0 s",
+      "proved_min": 21,
+      "secs": 3600.2,
+      "status": "TIMEOUT",
+      "value": 32
+    }
+  },
+  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+  "tlim_per_solve": 3600.0,
+  "verification": {
+    "checks_sha256": "d4119fb8813dbd9fdce597e5ac82f851355f926b950875c6b829ec81d28017a0",
+    "level": "solver",
+    "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+  }
+}

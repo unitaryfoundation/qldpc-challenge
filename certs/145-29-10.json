@@ -1,0 +1,24 @@
+{
+ "name": "[[145,29,10]] cyclic symplectic lift over Z/29",
+ "d": 10,
+ "d_exact": true,
+ "solver": "MiniSat 2.2 via python-sat 1.9.dev15, cross-checked with CaDiCaL 1.9.5",
+ "encoding": "pauli-mechanisms",
+ "symmetry": true,
+ "logical_classes": 58,
+ "sides": {
+  "P": {
+   "value": 10,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 9.454,
+   "proved_min": 10,
+   "note": "All 15 cases UNSAT at W = 9. CaDiCaL repeated the lower bound in 8.89 s and accepted the submitted witness at W = 10."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "a611b6a2006b98138aac845854a047c05076c1a51e3e8bde51e5bf0261620198",
+  "note": "Pauli event matrix with 58 logical pairings, one event at most per qubit. The SAT formula requires zero syndrome and nonzero logical label. See notes/145-29-10.md for the case split and implied parity clauses."
+ }
+}

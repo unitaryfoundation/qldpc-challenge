@@ -1,0 +1,177 @@
+{
+ "aborted_experiments": 0,
+ "authority": "candidates listed here passed verify/validate_candidate.py; nothing here is a board entry until a human reviews and submits it",
+ "budget": {
+  "consumed": {
+   "candidates_screened": 3
+  },
+  "declared": {
+   "candidates_screened": 2000,
+   "cpu_hours": 40
+  },
+  "remaining": {
+   "candidates_screened": 1997,
+   "cpu_hours": 40
+  }
+ },
+ "campaign_id": "beat-surface-k10-w4-2d",
+ "campaign_name": "Beat the surface code at k=10, weight-4, 2D single-layer",
+ "contract_hash": "66904b62878388f0",
+ "direction": {
+  "abandon_criterion": {
+   "flat_fresh_rungs": 2,
+   "note": "Drop the ladder if two consecutive rungs agree below the bar.",
+   "trials_cap": 2000000
+  },
+  "bar": {
+   "axes": [
+    "kd2_over_n",
+    "n"
+   ],
+   "note": "Cell frontier entry (exact); 2D single-layer weight-4 entries currently reach 1.2-1.4.",
+   "slug": "368-8-8"
+  },
+  "budget": {
+   "candidates_screened": 2000,
+   "cpu_hours": 40,
+   "trials_per_candidate": 200000
+  },
+  "cell": "local-2d-single~weight-4",
+  "expected_value": "A weight-4 2D-local code on the cell frontier at kd^2/n > 1.4 would be a constant-factor improvement in a cell currently at 1.2-1.4; a 2D single-layer code has kd^2 = O(n) (Bravyi, Poulin, Terhal).",
+  "family": "other",
+  "feasibility": "Weight-4 2D-local cell already populated; board_bar.py can price candidates before distance search; upside is a constant factor only.",
+  "hypothesis": "A weight-4 2D-local code can beat the cell frontier entry 368-8-8 (k=8, d=8, n=368, kd^2/n=1.39) on kd^2/n; target kd^2/n > 1.39 (e.g. k>=8, d>=8, n<368), in a cell whose entries sit at 1.2-1.4 where Bravyi-Poulin-Terhal gives only a constant factor.",
+  "novelty": {
+   "against": "Existing local-2d-single weight-4 entries, including 368-8-8.",
+   "claim": "Push the weight-4 2D-local frontier beyond (k=8,d=8,n=368); not the first multi-logical result in this cell (15 entries already exist)."
+  },
+  "what_a_negative_would_teach": "Whether weight-4 2D-local constructions can reach k~10 at all, or whether the cell is structurally capped below that."
+ },
+ "errors": [],
+ "experiments": [
+  {
+   "family": "topological",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "L": 7,
+    "k": 7,
+    "limit": 5,
+    "seed": [
+     51,
+     52,
+     53
+    ],
+    "trials": 200000
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 2,
+    "kd2_over_n": 0.2857142857142857,
+    "trials": 200
+   },
+   "seed": 51,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "topological",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "L": 8,
+    "k": 8,
+    "limit": 5,
+    "seed": [
+     51,
+     52,
+     53
+    ],
+    "trials": 200000
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 2,
+    "kd2_over_n": 0.25,
+    "trials": 200
+   },
+   "seed": 51,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "topological",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "L": 9,
+    "k": 9,
+    "limit": 5,
+    "seed": [
+     51,
+     52,
+     53
+    ],
+    "trials": 200000
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 2,
+    "kd2_over_n": 0.2222222222222222,
+    "trials": 200
+   },
+   "seed": 51,
+   "survivors": 0,
+   "verdict": "not_run"
+  }
+ ],
+ "frontier_advances": 0,
+ "negative_results": [
+  {
+   "detail": "3 weight-4 planar candidates (L=6..9), 200 RIS trials each (0 further draws had k = 0): best screened kd^2/n was 0.286 at [[98,7,2]] (L=7) against the cell bar (slug 368-8-8); Whether weight-4 2D-local constructions can reach k~10 at all, or whether the cell is structurally capped below that.",
+   "what": "smoke run"
+  }
+ ],
+ "non_frontier_survivors": 0,
+ "objective": {
+  "direction": "maximize",
+  "metric": "kd2_over_n"
+ },
+ "params": {},
+ "report": "research/campaigns/beat-surface-k10-w4-2d/REPORT.md",
+ "required_outputs": [
+  "experiment_ledger",
+  "surviving_candidates",
+  "research_note",
+  "negative_results",
+  "campaign_summary"
+ ],
+ "retracted": [],
+ "run_contract": {
+  "parameters": {
+   "limit": 5,
+   "seed": [
+    51,
+    52,
+    53
+   ],
+   "trials": 200000
+  },
+  "template": "python research/campaigns/beat-surface-k10-w4-2d/run.py --limit {limit} --trials {trials} --seed {seed}"
+ },
+ "screen_quality": [],
+ "snapshot": {
+  "branch": "2d-runnable-campaigns",
+  "diff_sha256": "ad068e2929758bc86dff82bf3ee33570ecd192b02eeee52df0b615c00129612e",
+  "dirty": true,
+  "head": "27a05f6ec9c3e63d809b4bb238ea87cea79f7273",
+  "untracked_count": 2
+ },
+ "status": "paused",
+ "stopped_by": {
+  "detail": "still running",
+  "type": null
+ },
+ "summary_version": 1,
+ "survivors": []
+}

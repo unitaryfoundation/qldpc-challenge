@@ -1,0 +1,157 @@
+{
+ "schema_version": "0.4",
+ "name": "[[36,20,2]]",
+ "code_type": "stabilizer",
+ "n": 36,
+ "k": 20,
+ "checks": {
+  "S": [
+   {
+    "X": [0, 4, 11, 31],
+    "Z": [0, 1, 12, 29]
+   },
+   {
+    "X": [2, 6, 13, 33],
+    "Z": [10, 27, 34, 35]
+   },
+   {
+    "X": [4, 8, 15, 35],
+    "Z": [8, 25, 32, 33]
+   },
+   {
+    "X": [1, 6, 10, 17],
+    "Z": [6, 23, 30, 31]
+   },
+   {
+    "X": [3, 8, 12, 19],
+    "Z": [4, 21, 28, 29]
+   },
+   {
+    "X": [5, 10, 14, 21],
+    "Z": [2, 19, 26, 27]
+   },
+   {
+    "X": [7, 12, 16, 23],
+    "Z": [0, 17, 24, 25]
+   },
+   {
+    "X": [9, 14, 18, 25],
+    "Z": [15, 22, 23, 34]
+   },
+   {
+    "X": [11, 16, 20, 27],
+    "Z": [13, 20, 21, 32]
+   },
+   {
+    "X": [13, 18, 22, 29],
+    "Z": [11, 18, 19, 30]
+   },
+   {
+    "X": [15, 20, 24, 31],
+    "Z": [9, 16, 17, 28]
+   },
+   {
+    "X": [17, 22, 26, 33],
+    "Z": [7, 14, 15, 26]
+   },
+   {
+    "X": [19, 24, 28, 35],
+    "Z": [5, 12, 13, 24]
+   },
+   {
+    "X": [1, 21, 26, 30],
+    "Z": [3, 10, 11, 22]
+   },
+   {
+    "X": [3, 23, 28, 32],
+    "Z": [1, 8, 9, 20]
+   },
+   {
+    "X": [5, 25, 30, 34],
+    "Z": [6, 7, 18, 35]
+   }
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "P": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [17, 24],
+    "Z": [24]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2026-12-28",
+    "found_at_samples": 1,
+    "survived_samples": 20000,
+    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast survival",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE of the CSS board entry codes/72-40-3.json. The halving data came from machine.halving_data.mirror_pairings (supplier: mirror). The parent's ledger is transported by SymplecticLedger.halve and validated with cross_sort_witness.validate_emitted_witness; the child's own checks are tightened with machine.pauli_search pure-type and information-set searches; the child is screened by machine.lc_to_css.screen_lc_css and the distance is the lightest witness the ledger holds, an upper bound, not a proof. Parent: codes/72-40-3.json at board a133f757db24; halving data mirror_pairings.",
+  "origin": "submission",
+  "date": "2026-12-28",
+  "model": "DeepSeek V4.1 Flash",
+  "harness": "OpenCode",
+  "notes": "Layout added 2026-12-31 by @MathysRennela: bilayer coordinates with interaction radius 3.1623 (research/local2d/layout_sweep.py, fold stage)."
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [2.0, 0.0],
+   [1.0, 1.0],
+   [1.0, 4.0],
+   [3.0, 1.0],
+   [1.0, 0.0],
+   [2.0, 2.0],
+   [2.0, 4.0],
+   [3.0, 3.0],
+   [0.0, 1.0],
+   [1.0, 3.0],
+   [2.0, 4.0],
+   [2.0, 1.0],
+   [3.0, 0.0],
+   [1.0, 2.0],
+   [3.0, 4.0],
+   [1.0, 3.0],
+   [1.0, 1.0],
+   [1.0, 2.0],
+   [4.0, 2.0],
+   [2.0, 2.0],
+   [0.0, 2.0],
+   [3.0, 2.0],
+   [3.0, 3.0],
+   [2.0, 1.0],
+   [2.0, 0.0],
+   [2.0, 3.0],
+   [2.0, 3.0],
+   [0.0, 3.0],
+   [1.0, 0.0],
+   [3.0, 0.0],
+   [4.0, 2.0],
+   [3.0, 1.0],
+   [0.0, 1.0],
+   [0.0, 3.0],
+   [3.0, 4.0],
+   [3.0, 2.0]
+  ],
+  "layers": 2,
+  "interaction_radius": 3.1623,
+  "contributed_by": {
+   "by": [
+    "@MathysRennela"
+   ],
+   "date": "2026-12-31",
+   "method": "fold_layout.anneal on a 5 x 5 integer grid, 2 per site, seed 5, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "f91981107e54a92517f71188bcdb6e4e2b376181c99cd4b4469c9c38912e8bc5",
+  "environment": {
+    "extras": [
+      "research"
+    ]
+  },
+  "manifest_version": "1",
+  "notes": "Emitted by research/kit/submit.write_repro_manifest from the screening spec; the construction stage replays the recipe with research/kit/rebuild.py and compares fingerprints.",
+  "slug": "444-140-4",
+  "spec_context": {
+    "description": "[[444,140,4]] generalized affine-block square-tile patch (5x7) generalized affine-block square-tile (r=4, q=2) 5x7 patch construction; no kit constructor replays this rule and the shipped check matrix is pinned directly in codes/444-140-4.json"
+  },
+  "stages": {
+    "certify": {
+      "reason": "above the certifier's demonstrated range",
+      "status": "not_applicable"
+    },
+    "circuits": {
+      "reason": "the entry has no circuit block",
+      "status": "not_applicable"
+    },
+    "construction": {
+      "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+      "status": "not_reproducible"
+    },
+    "ler": {
+      "reason": "the entry has no measured rate",
+      "status": "not_applicable"
+    },
+    "verify": {
+      "status": "applicable"
+    }
+  }
+}

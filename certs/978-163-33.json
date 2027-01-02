@@ -1,0 +1,26 @@
+{
+ "d": 33,
+ "d_exact": false,
+ "d_lower": 12,
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 163,
+ "name": "[[978,163,33]] w=8 non-CSS C5+iso mirror-fold stabilizer over Z_163",
+ "sides": {
+  "P": {
+   "exact": false,
+   "lower_bound": 12,
+   "note": "lower bound 12 after 90.0 s",
+   "proved_min": 12,
+   "secs": 90.0,
+   "status": "TIMEOUT",
+   "value": 33
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 90.0,
+ "verification": {
+  "checks_sha256": "9b74f6a170c29bfcc33563c045b38bd7bd45bfb0a3df3b66122dc79be298eb2e",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}

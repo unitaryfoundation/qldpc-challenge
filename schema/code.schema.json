@@ -1,0 +1,2170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/unitaryfoundation/qldpc-challenge/schema/code.schema.json",
+  "title": "qLDPC code submission",
+  "description": "A single qLDPC code submission: a CSS code given by its X and Z parity checks, or (schema 0.4) a general stabilizer code given by one list of Pauli generators. Parity checks are given as sparse supports (lists of qubit indices). Distance claims must carry a self-certifying witness operator for the upper-bound tier.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "name",
+    "code_type",
+    "n",
+    "k",
+    "checks",
+    "distance",
+    "provenance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "0.4",
+        "0.5",
+        "0.6",
+        "0.7",
+        "0.8"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "code_type": {
+      "enum": [
+        "CSS",
+        "stabilizer"
+      ],
+      "description": "CSS: checks.X and checks.Z, per-side distance witnesses. stabilizer (schema 0.4): checks.S, one list of Pauli generators, and a single Pauli-weight distance witness distance.P. A code whose every generator is pure X or pure Z, or becomes so under single-qubit Cliffords on some qubits, is a CSS code and must be typed CSS (as that image); the verifier rejects it otherwise. The two types are ranked on separate leaderboards."
+    },
+    "n": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "number of physical (data) qubits; capped by the verification-budget rule: 700 for any code, 1000 when max check weight <= 8 and claimed d <= 40 (enforced by the verifier, see qldpc_verify.admissible)"
+    },
+    "k": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "claimed number of logical qubits; verifier recomputes exactly"
+    },
+    "checks": {
+      "type": "object",
+      "description": "CSS: X and Z (required, S forbidden). stabilizer: S (required, X and Z forbidden). The if/then rules below enforce the split by code_type.",
+      "additionalProperties": false,
+      "properties": {
+        "X": {
+          "$ref": "#/$defs/supportList"
+        },
+        "Z": {
+          "$ref": "#/$defs/supportList"
+        },
+        "S": {
+          "$ref": "#/$defs/generatorList"
+        }
+      }
+    },
+    "distance": {
+      "type": "object",
+      "required": [
+        "d"
+      ],
+      "additionalProperties": false,
+      "description": "CSS: a claimed d needs witnesses for both sides (X and Z) to certify the upper bound, and d = min(dX, dZ). stabilizer: one Pauli-weight side P, and d = P.value.",
+      "properties": {
+        "d": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "claimed code distance: min(dX, dZ) for a CSS code, P.value for a stabilizer code"
+        },
+        "X": {
+          "$ref": "#/$defs/sideDistance"
+        },
+        "Z": {
+          "$ref": "#/$defs/sideDistance"
+        },
+        "P": {
+          "$ref": "#/$defs/pauliSideDistance"
+        }
+      }
+    },
+    "circuit": {
+      "type": "object",
+      "description": "optional circuit tier (RFC 0001, issue #505): the entry ships syndrome-extraction memory circuits under circuits/<slug>/ (memory_x.stim, memory_z.stim; the .dem files are derived from the .stim and no longer committed), and claims a witness-backed circuit-level distance per basis. Penalty-only: the recorded d_circ is clamped to <= d and can only discount a score, never inflate it. On a general stabilizer entry the memories are gadget experiments: syndrome ancillas measure a stabilizer basis each round, logical observables are read by repeated flagged ancilla gadgets with a trailing syndrome round, and each basis is clamped at the Pauli distance d.",
+      "required": [
+        "d_circ",
+        "rounds",
+        "stim_version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "d_circ": {
+          "type": "object",
+          "required": [
+            "X",
+            "Z"
+          ],
+          "additionalProperties": false,
+          "description": "per-basis circuit-level distance of the memory experiments. Basis S is the S-basis memory circuit (circuits/<slug>/memory_<s>.stim): its witness is an undetected fault set flipping a logical-S observable. The effective d_circ = min(X.value, Z.value).",
+          "properties": {
+            "X": {
+              "$ref": "#/$defs/circuitSideDistance"
+            },
+            "Z": {
+              "$ref": "#/$defs/circuitSideDistance"
+            }
+          }
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "noisy extraction rounds in each memory circuit; the verifier requires rounds >= the claimed code distance d"
+        },
+        "stim_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "description": "stim version that derived the memory circuits; the verifier requires it to equal the version pinned in uv.lock and re-derives the DEM from the committed .stim mechanism-for-mechanism (probabilities only to float tolerance: their last ulps are architecture-sensitive and the distance tier never reads them)"
+        },
+        "ancilla_coordinates": {
+          "type": "array",
+          "description": "one [x, y] per non-data qubit in circuit index order (qubits n..total-1); required only for the geometric circuit tier (Phase B)",
+          "maxItems": 10000,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "notes": {
+          "type": "string",
+          "description": "schedule provenance, optional"
+        },
+        "contributed_by": {
+          "$ref": "#/$defs/contributedBy",
+          "description": "who contributed these circuits, and when. Schedule credit lives here, on the artifact contributed, not in provenance.authors, so contributing a circuit tier to an existing entry never changes its author list (issue #611). Required when the contributor is not a listed author of the code: verify/check_authorship.py binds such a PR through this field."
+        },
+        "ler": {
+          "type": "object",
+          "description": "optional measured logical-error-rate tier: the same committed memory circuits, sampled under the canonical noise recipe at one or more physical rates and decoded with a decoder from the registry (verify/ler_tools.py DECODERS). Distance is a floor; this is the measured rate a device-like simulation actually sees, prefactors included. Since 0.5 each basis is a list of points (a curve), compared across entries only at equal p and equal decoder; the reference decoder bposd-cs-10 gives the board's headline rate and frontier, every other decoder is a separately labeled curve (issue #5804).",
+          "required": [
+            "X",
+            "Z"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "X": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "description": "one measured point: the committed memory circuit, its canonical noise recipe re-applied at physical rate p, sampled and decoded with the named registry decoder. Self-reported measurement; CI re-measures with an independent seed (verify/ler_verify.py): per decoder, the highest-rate point at PR time, the rest weekly post-merge with receipts under receipts/ler/. (p, decoder) pairs are distinct within a basis, at most one point per rate and decoder.",
+                    "required": [
+                      "p",
+                      "shots",
+                      "failures",
+                      "seed",
+                      "decoder",
+                      "ler_per_round",
+                      "ci95"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "p": {
+                        "enum": [
+                          0.01,
+                          0.005,
+                          0.002,
+                          0.001
+                        ],
+                        "description": "physical rate of the canonical noise recipe, on the board's grid so points are comparable across entries at equal p; a point whose per-shot failure fraction exceeds 1/2 is saturated and rejected"
+                      },
+                      "shots": {
+                        "type": "integer",
+                        "minimum": 10000,
+                        "description": "sampled shots; the floor keeps a claim statistically meaningful"
+                      },
+                      "failures": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "description": "shots where the decoder's predicted observable flips disagreed with the sampled ones; at least 100, so the claim carries ~10% statistical error and prefactor comparisons between schedules are resolvable (raise shots until the count is reached)"
+                      },
+                      "seed": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "stim sampler seed; with shots and the pinned stim version this determines the sample"
+                      },
+                      "decoder": {
+                        "enum": [
+                          "bposd-cs-10",
+                          "bplsd-cs-10",
+                          "bp-ms-30",
+                          "mwpm"
+                        ],
+                        "description": "the registry decoder the point was measured with, one of verify/ler_tools.py DECODERS: bposd-cs-10 (the reference: BP+OSD, minimum-sum, scaling 0.625, osd_cs order 10, 30 iterations, DEM-prob channel prior), bplsd-cs-10 (BP+LSD, same BP, lsd_cs order 10), bp-ms-30 (minimum-sum BP alone, 30 iterations), mwpm (pymatching on stim's decomposed model, admitted only when every mechanism decomposes). Rates under different decoders are never compared with each other"
+                      },
+                      "ler_per_round": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.5,
+                        "description": "per-round logical error rate via the parity-aware conversion from failures/shots and circuit.rounds"
+                      },
+                      "ci95": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.5
+                        },
+                        "description": "Wilson 95% interval on ler_per_round, from the same conversion"
+                      },
+                      "convention": {
+                        "enum": [
+                          "v1"
+                        ],
+                        "description": "the failure event and the per-round conversion the point was measured under, verify/ler_tools.py CONVENTION (issue #7904): under \"v1\" a shot fails when the decoder's predicted observable flips disagree with the sampled ones on any of the memory circuit's logical observables, a block failure per shot, and the per-round rate inverts p_shot = (1 - (1 - 2 p_round)^rounds)/2, clamped at p_shot = 1/2. A point without the field was measured before the field existed, under the same v1, and is read as such; the verifier refuses any other value, since rates under different conventions are not comparable"
+                      }
+                    }
+                  },
+                  "description": "schema 0.5 (issue #1278): a list of points, one per physical rate, highest rate first by convention. Distinct rates; the verifier replicates the highest rate at PR time and defers the rest to the weekly post-merge replication."
+                },
+                {
+                  "type": "object",
+                  "description": "pre-0.5 form: one point at the canonical rate 0.001. Accepted on entries that declare schema 0.4 or earlier; a 0.5 entry carries the list form (verify/ler_verify.py checks the pairing).",
+                  "required": [
+                    "p",
+                    "shots",
+                    "failures",
+                    "seed",
+                    "decoder",
+                    "ler_per_round",
+                    "ci95"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "p": {
+                      "const": 0.001,
+                      "description": "physical rate of the canonical noise recipe; fixed so rates are comparable across entries"
+                    },
+                    "shots": {
+                      "type": "integer",
+                      "minimum": 10000,
+                      "description": "sampled shots; the floor keeps a claim statistically meaningful"
+                    },
+                    "failures": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "description": "shots where the decoder's predicted observable flips disagreed with the sampled ones; at least 100, so the claim carries ~10% statistical error and prefactor comparisons between schedules are resolvable (raise shots until the count is reached)"
+                    },
+                    "seed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "stim sampler seed; with shots and the pinned stim version this determines the sample"
+                    },
+                    "decoder": {
+                      "enum": [
+                        "bposd-cs-10"
+                      ],
+                      "description": "the pinned decoder (BP+OSD, minimum-sum, scaling 0.625, osd_cs order 10, 30 iterations, DEM-prob channel prior)"
+                    },
+                    "ler_per_round": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.5,
+                      "description": "per-round logical error rate via the parity-aware conversion from failures/shots and circuit.rounds"
+                    },
+                    "ci95": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.5
+                      },
+                      "description": "Wilson 95% interval on ler_per_round, from the same conversion"
+                    },
+                    "convention": {
+                      "enum": [
+                        "v1"
+                      ],
+                      "description": "the failure event and the per-round conversion the point was measured under, verify/ler_tools.py CONVENTION (issue #7904): under \"v1\" a shot fails when the decoder's predicted observable flips disagree with the sampled ones on any of the memory circuit's logical observables, a block failure per shot, and the per-round rate inverts p_shot = (1 - (1 - 2 p_round)^rounds)/2, clamped at p_shot = 1/2. A point without the field was measured before the field existed, under the same v1, and is read as such; the verifier refuses any other value, since rates under different conventions are not comparable"
+                    }
+                  }
+                }
+              ]
+            },
+            "Z": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "description": "one measured point: the committed memory circuit, its canonical noise recipe re-applied at physical rate p, sampled and decoded with the named registry decoder. Self-reported measurement; CI re-measures with an independent seed (verify/ler_verify.py): per decoder, the highest-rate point at PR time, the rest weekly post-merge with receipts under receipts/ler/. (p, decoder) pairs are distinct within a basis, at most one point per rate and decoder.",
+                    "required": [
+                      "p",
+                      "shots",
+                      "failures",
+                      "seed",
+                      "decoder",
+                      "ler_per_round",
+                      "ci95"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "p": {
+                        "enum": [
+                          0.01,
+                          0.005,
+                          0.002,
+                          0.001
+                        ],
+                        "description": "physical rate of the canonical noise recipe, on the board's grid so points are comparable across entries at equal p; a point whose per-shot failure fraction exceeds 1/2 is saturated and rejected"
+                      },
+                      "shots": {
+                        "type": "integer",
+                        "minimum": 10000,
+                        "description": "sampled shots; the floor keeps a claim statistically meaningful"
+                      },
+                      "failures": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "description": "shots where the decoder's predicted observable flips disagreed with the sampled ones; at least 100, so the claim carries ~10% statistical error and prefactor comparisons between schedules are resolvable (raise shots until the count is reached)"
+                      },
+                      "seed": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "stim sampler seed; with shots and the pinned stim version this determines the sample"
+                      },
+                      "decoder": {
+                        "enum": [
+                          "bposd-cs-10",
+                          "bplsd-cs-10",
+                          "bp-ms-30",
+                          "mwpm"
+                        ],
+                        "description": "the registry decoder the point was measured with, one of verify/ler_tools.py DECODERS: bposd-cs-10 (the reference: BP+OSD, minimum-sum, scaling 0.625, osd_cs order 10, 30 iterations, DEM-prob channel prior), bplsd-cs-10 (BP+LSD, same BP, lsd_cs order 10), bp-ms-30 (minimum-sum BP alone, 30 iterations), mwpm (pymatching on stim's decomposed model, admitted only when every mechanism decomposes). Rates under different decoders are never compared with each other"
+                      },
+                      "ler_per_round": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.5,
+                        "description": "per-round logical error rate via the parity-aware conversion from failures/shots and circuit.rounds"
+                      },
+                      "ci95": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.5
+                        },
+                        "description": "Wilson 95% interval on ler_per_round, from the same conversion"
+                      },
+                      "convention": {
+                        "enum": [
+                          "v1"
+                        ],
+                        "description": "the failure event and the per-round conversion the point was measured under, verify/ler_tools.py CONVENTION (issue #7904): under \"v1\" a shot fails when the decoder's predicted observable flips disagree with the sampled ones on any of the memory circuit's logical observables, a block failure per shot, and the per-round rate inverts p_shot = (1 - (1 - 2 p_round)^rounds)/2, clamped at p_shot = 1/2. A point without the field was measured before the field existed, under the same v1, and is read as such; the verifier refuses any other value, since rates under different conventions are not comparable"
+                      }
+                    }
+                  },
+                  "description": "schema 0.5 (issue #1278): a list of points, one per physical rate, highest rate first by convention. Distinct rates; the verifier replicates the highest rate at PR time and defers the rest to the weekly post-merge replication."
+                },
+                {
+                  "type": "object",
+                  "description": "pre-0.5 form: one point at the canonical rate 0.001. Accepted on entries that declare schema 0.4 or earlier; a 0.5 entry carries the list form (verify/ler_verify.py checks the pairing).",
+                  "required": [
+                    "p",
+                    "shots",
+                    "failures",
+                    "seed",
+                    "decoder",
+                    "ler_per_round",
+                    "ci95"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "p": {
+                      "const": 0.001,
+                      "description": "physical rate of the canonical noise recipe; fixed so rates are comparable across entries"
+                    },
+                    "shots": {
+                      "type": "integer",
+                      "minimum": 10000,
+                      "description": "sampled shots; the floor keeps a claim statistically meaningful"
+                    },
+                    "failures": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "description": "shots where the decoder's predicted observable flips disagreed with the sampled ones; at least 100, so the claim carries ~10% statistical error and prefactor comparisons between schedules are resolvable (raise shots until the count is reached)"
+                    },
+                    "seed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "stim sampler seed; with shots and the pinned stim version this determines the sample"
+                    },
+                    "decoder": {
+                      "enum": [
+                        "bposd-cs-10"
+                      ],
+                      "description": "the pinned decoder (BP+OSD, minimum-sum, scaling 0.625, osd_cs order 10, 30 iterations, DEM-prob channel prior)"
+                    },
+                    "ler_per_round": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.5,
+                      "description": "per-round logical error rate via the parity-aware conversion from failures/shots and circuit.rounds"
+                    },
+                    "ci95": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.5
+                      },
+                      "description": "Wilson 95% interval on ler_per_round, from the same conversion"
+                    },
+                    "convention": {
+                      "enum": [
+                        "v1"
+                      ],
+                      "description": "the failure event and the per-round conversion the point was measured under, verify/ler_tools.py CONVENTION (issue #7904): under \"v1\" a shot fails when the decoder's predicted observable flips disagree with the sampled ones on any of the memory circuit's logical observables, a block failure per shot, and the per-round rate inverts p_shot = (1 - (1 - 2 p_round)^rounds)/2, clamped at p_shot = 1/2. A point without the field was measured before the field existed, under the same v1, and is read as such; the verifier refuses any other value, since rates under different conventions are not comparable"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "logicals": {
+          "$ref": "#/$defs/transversalLogicals"
+        },
+        "gates": {
+          "$ref": "#/$defs/transversalGateClaims"
+        }
+      }
+    },
+    "transversal_gates": {
+      "$ref": "#/$defs/transversalGateBlock",
+      "description": "optional top-level verified transversal-gate claims (issue #1850; requires schema_version 0.8): the same `logicals` and `gates` facts as the legacy in-circuit `circuit.logicals` / `circuit.gates` fields, independent of the circuit tier so a CSS entry without committed memory circuits can still declare them. An entry uses this block or the in-circuit fields, not both."
+    },
+    "locality": {
+      "type": "object",
+      "description": "optional; required for the 2d-local tracks and for a geometric-efficiency score. Planar or 3D coordinates.",
+      "required": [
+        "coordinates",
+        "layers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "coordinates": {
+          "type": "array",
+          "description": "one [x, y] (D = 2) or [x, y, z] (D = 3) per qubit, indexed 0..n-1; every point in a layout has the same dimension (the verifier rejects a mix). The declared dimension is the one the layout is checked and priced in: the 2D-local classes need planar coordinates, and a 3D layout is scored by the D = 3 geometric efficiency (TRACKS.md).",
+          "maxItems": 5000,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 3
+          }
+        },
+        "layers": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "physical layers (1 for a single layer, 2 for flip-chip bilayer); required whenever a layout is given"
+        },
+        "modules": {
+          "type": "array",
+          "description": "optional (schema 0.3): one module id per qubit, indexed 0..n-1, for a layout split across hardware modules (multi-chip assemblies, interconnected flip-chip modules, photonically linked or shuttling zones). A non-negative integer per qubit; ids need not be contiguous. Membership is independent of the coordinates, so it applies to a layout of any dimension. The verifier requires an id for every qubit and reports the checks that span more than one module, the ports (distinct neighboring modules) per module, and the qubits per module; it earns the Layer-3 flag `modular` and changes no track or score.",
+          "maxItems": 5000,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "interaction_radius": {
+          "type": "number",
+          "minimum": 0,
+          "description": "claimed max check diameter in the layout; verifier recomputes"
+        },
+        "contributed_by": {
+          "$ref": "#/$defs/contributedBy",
+          "description": "who contributed this layout, and when. Layout credit lives here, on the artifact contributed, not in provenance.authors, so contributing a layout never widens edit rights over the code (issue #611)."
+        }
+      }
+    },
+    "benchmark": {
+      "type": "object",
+      "description": "optional Tier B metadata for the Beat the Surface Code campaign (issues #4601 and #4603): one documented comparison of this entry against a surface-code baseline at matched logical count, under a stated hardware track, noise model, and decoder, with syndrome ancillas counted. Non-scoring: no track or ranking reads it. The schema holds the vocabulary and ranges; the verifier checks the block against the entry and the board (the candidate's data qubits equal n, every total is its data plus ancillas, the baseline exists on the board with at least this entry's k or is k rotated patches of the stated distance) and records the reading in computed.benchmark. Requires schema_version 0.6.",
+      "required": [
+        "hardware_track",
+        "noise_model",
+        "surface_baseline",
+        "decoder",
+        "resources",
+        "logical_error_rate",
+        "status",
+        "method"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hardware_track": {
+          "enum": [
+            "2d-nearest-neighbor",
+            "bounded-degree",
+            "long-range",
+            "biased-noise",
+            "bosonic-hybrid"
+          ],
+          "description": "the hardware track of issue #4601 whose surface-code baseline this comparison uses"
+        },
+        "noise_model": {
+          "type": "object",
+          "required": [
+            "kind",
+            "p"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "circuit-level-depolarizing",
+                "phenomenological",
+                "code-capacity",
+                "biased-circuit-level",
+                "other"
+              ],
+              "description": "circuit-level depolarizing is the campaign's common benchmark; a phenomenological or code-capacity comparison is recorded as such and does not support an operational claim (issue #4601)"
+            },
+            "p": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5,
+              "description": "physical error rate the comparison is made at"
+            },
+            "bias": {
+              "type": "number",
+              "minimum": 1,
+              "description": "dephasing bias eta = p_Z / p_X of a biased model; 1 when unbiased"
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 400,
+              "description": "the recipe in one line when kind alone does not pin it: which operations carry noise, idling, measurement, and reset errors"
+            }
+          }
+        },
+        "surface_baseline": {
+          "type": "object",
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "slug"
+              ]
+            },
+            {
+              "required": [
+                "patches"
+              ]
+            }
+          ],
+          "properties": {
+            "slug": {
+              "type": "string",
+              "pattern": "^[0-9]+-[0-9]+-[0-9]+(-[a-z0-9]+)?$",
+              "description": "a committed surface-code entry, codes/<slug>.json, encoding at least this entry's k; the verifier checks that it exists (benchmark_baseline_on_board, benchmark_baseline_k) and reads its n and k"
+            },
+            "patches": {
+              "type": "object",
+              "required": [
+                "d"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "d": {
+                  "type": "integer",
+                  "minimum": 3
+                }
+              },
+              "description": "k independent rotated surface-code patches of distance d, one per logical qubit of this entry, k d^2 data qubits in all: the baseline for a k with no single-code entry"
+            }
+          }
+        },
+        "decoder": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "implementation": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "package and version, or repository @ commit"
+            },
+            "parameters": {
+              "type": "string",
+              "maxLength": 400
+            }
+          }
+        },
+        "resources": {
+          "type": "object",
+          "required": [
+            "candidate",
+            "baseline"
+          ],
+          "additionalProperties": false,
+          "description": "physical resources of the two memory experiments; the verifier requires candidate.data_qubits = n (benchmark_candidate_data_qubits) and baseline.data_qubits equal to the baseline entry's n or to k d^2 (benchmark_baseline_data_qubits)",
+          "properties": {
+            "candidate": {
+              "$ref": "#/$defs/resourceCount"
+            },
+            "baseline": {
+              "$ref": "#/$defs/resourceCount"
+            }
+          }
+        },
+        "logical_error_rate": {
+          "type": "object",
+          "required": [
+            "target",
+            "candidate",
+            "per"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "target": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5,
+              "description": "pL_target of the comparison: the rate both experiments are sized to reach"
+            },
+            "candidate": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5
+            },
+            "baseline": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5
+            },
+            "per": {
+              "enum": [
+                "round",
+                "shot"
+              ],
+              "description": "whether the rates are per syndrome round or per memory experiment"
+            },
+            "shots": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "status": {
+          "enum": [
+            "documented"
+          ],
+          "description": "documented: reported by the submitter from their own simulation, produced as method states. A verified status, reproduced by the repository's own tooling, is reserved until that tooling exists (issue #4601, Level 2)."
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "how the numbers were produced: simulator, schedule source, where the baseline's numbers come from, and where the write-up lives"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "contributed_by": {
+          "$ref": "#/$defs/contributedBy",
+          "description": "who contributed this comparison, and when. Required when the contributor is not a listed author of the code: verify/check_authorship.py binds such a PR through this field, as it does for a layout or a circuit tier, so a donated comparison never widens edit rights over the code (issue #611)."
+        }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "description": "optional Tier C metadata for the Beat the Surface Code campaign (issues #4601 and #4674): what fault-tolerant computation on this code costs beyond the transversal gates of transversal_gates.gates (or legacy circuit.gates). Up to three parts, at least one present: gadgets (surgery, switching, teleportation, or gauge-fixing protocols acting on blocks of this code, each with its fault distance and resources), magic_states (the factory or injection protocol that supplies non-Clifford states), and algorithm_estimate (the physical qubits, factories, and runtime of one workload on this code and on the surface-code baseline at the same logical count). The block builds on the benchmark block of the same entry, whose hardware track, noise model, decoder, and surface-code baseline it inherits, so an entry carries architecture only together with benchmark. Non-scoring: no track or ranking reads it. The schema holds the vocabulary and ranges; the verifier checks the block against the entry and the board (no gadget claims a fault distance above d, a gadget on b blocks counts at least b n data qubits, a partner code is on the board, the blocks of each side of the estimate encode the logical qubits they hold, the physical counts cover the data qubits of those blocks, the factories fit in the candidate's qubits, and a distillation protocol lowers the error rate) and records the reading in computed.architecture. Requires schema_version 0.7.",
+      "required": [
+        "status",
+        "method"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "gadgets"
+          ]
+        },
+        {
+          "required": [
+            "magic_states"
+          ]
+        },
+        {
+          "required": [
+            "algorithm_estimate"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "gadgets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/architectureGadget"
+          },
+          "description": "fault-tolerant operations on blocks of this code beyond its transversal gates"
+        },
+        "magic_states": {
+          "$ref": "#/$defs/magicStateSupply"
+        },
+        "algorithm_estimate": {
+          "$ref": "#/$defs/algorithmEstimate"
+        },
+        "status": {
+          "enum": [
+            "documented"
+          ],
+          "description": "documented: reported by the submitter from their own analysis or simulation, produced as method states. A verified status, reproduced by the repository's own tooling, is reserved until that tooling exists (issue #4601, Level 3)."
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "how the numbers were produced: the gadget constructions and their sources, the simulator or analytic model behind each error rate, how the baseline was costed, and where the write-up lives"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "contributed_by": {
+          "$ref": "#/$defs/contributedBy",
+          "description": "who contributed this block, and when. Required when the contributor is not a listed author of the code: verify/check_authorship.py binds such a PR through this field, as for a layout, a circuit tier, or a benchmark block, so a donated block never widens edit rights over the code (issue #611)."
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "authors",
+        "construction"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "the human account(s) responsible for the code: GitHub @handles (the PR opener must be listed) and/or plain human names. Never a model, harness, or tool name; that goes in provenance.model / provenance.harness."
+        },
+        "origin": {
+          "enum": [
+            "baseline",
+            "submission"
+          ],
+          "description": "baseline: a published code seeded for comparison. submission: a code contributed through the challenge. Defaults to submission when omitted."
+        },
+        "novelty": {
+          "enum": [
+            "unknown",
+            "known_parameters",
+            "new_parameters"
+          ],
+          "description": "optional literature-novelty status for submitted codes. known_parameters means the [[n,k,d]] parameter set exists in the literature even if this entry improves weight, layout, or construction details. new_parameters is a submitter/reviewer claim, not a verifier-proved fact."
+        },
+        "construction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "how the code was built (family, polynomials, search, reference)"
+        },
+        "model": {
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 80
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          ],
+          "description": "self-reported: the exact AI model and version that produced the code/search (e.g. 'Claude Opus 4.8', not a bare 'Claude'), or 'human' only when a person produced the code. Required when a new entry is filed (the merge gate refuses an empty value); preserve a staged candidate's recorded model rather than retyping the promoter's model. Recognised spellings are canonicalized by verify/attribution.py so the board and by-model chart do not fragment. May also be a list when a code was produced by an ensemble of models; the site joins them for display. Claimed, not verified -- there is no way to certify which model generated a result, but if one is named the verifier requires a version so the claim is reproducible."
+        },
+        "harness": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "optional, self-reported: the agent harness or tooling that ran the model (e.g. 'OpenCode agent harness'). Independent of provenance.model so a code's model attribution stays clean while still crediting the harness; claimed, not verified. Omit when no harness was involved; known model suffixes such as '(Claude Code)' are moved here automatically."
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}(-[0-9]{2}-[0-9]{2})?$",
+          "description": "publication date for a literature baseline (a year is enough) or submission date (YYYY-MM-DD) for a contribution"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "clifford_relabel_of": {
+          "type": "string",
+          "pattern": "^[0-9]+-[0-9]+-[0-9]+(-[a-z0-9]+)?$",
+          "description": "optional (issue #2802): the slug of a board entry this code is a Clifford image of, under a Clifford acting on blocks of qubits. Such an image has the same n, k and code space as its parent, so its distance was bought with check weight and its kd^2/n is not a construction result; the verifier checks that the named entry exists with the same n and k, refuses novelty new_parameters alongside it, and the site marks the entry. Declaring it is the submitter's duty: multi-qubit Clifford equivalence is not tested, only the single-qubit case is (is_css_up_to_local_clifford)."
+        },
+        "clifford_block_size": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "optional, with clifford_relabel_of: the block size m of the block-local Clifford that produced this entry from its parent."
+        },
+        "search_budget": {
+          "type": "object",
+          "description": "optional, self-reported (schema 0.3): what the search that produced this code cost. The verifier checks none of it (there is nothing trustless to check); it is recorded so the cost of a frontier-advancing code can be compared across entries and over time. Distinct from distance.X/Z.witness_provenance, which budgets the witness search for one operator, not the code search. All fields optional; report what you measured and leave the rest out.",
+          "additionalProperties": false,
+          "properties": {
+            "candidates_screened": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "codes built and screened (k, CSS, weight, cheap distance surrogate) before this one was chosen"
+            },
+            "ris_trials_per_side": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "deepest RIS budget spent per side on this code's distance during the search, in trials"
+            },
+            "cpu_hours": {
+              "type": "number",
+              "minimum": 0,
+              "description": "CPU core-hours over the whole search"
+            },
+            "gpu_hours": {
+              "type": "number",
+              "minimum": 0,
+              "description": "GPU-hours over the whole search (0 when none were used)"
+            },
+            "llm_tokens": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "propertyNames": {
+                "maxLength": 80
+              },
+              "description": "tokens consumed per model, keyed by the model name as in provenance.model (e.g. {\"Claude Opus 4.8\": 1800000}); input and output combined"
+            },
+            "wall_clock_hours": {
+              "type": "number",
+              "minimum": 0,
+              "description": "elapsed time from the start of the search to this code"
+            },
+            "tool": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "the search harness (e.g. 'research/kit/search.py + gf2_fast')"
+            },
+            "notes": {
+              "type": "string",
+              "maxLength": 1000,
+              "description": "what the numbers cover and what they leave out"
+            }
+          }
+        }
+      }
+    },
+    "family": {
+      "type": "string",
+      "description": "construction family (Layer 2). Self-declared, since it cannot be recovered from H, and used only as a filterable tag, never for ranking. Topological covers surface/toric/color (say which in provenance.construction). A derived code (a check deletion, a puncture, a peel, a reduction) carries the family of the construction it came from; a product, amplification, or quotient of another family's code is 'other' with the base named in provenance.construction. A locality class is a track and a search method is provenance, never a family. See TRACKS.md. The listed examples are the established vocabulary and should be reused where they fit, since the site filters on them. A construction that genuinely does not fit may use a new lowercase-hyphenated tag rather than being flattened into 'other'; please open an issue so the vocabulary and the site's labels can follow.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "examples": [
+        "bivariate-bicycle",
+        "generalized-bicycle",
+        "multivariate-bicycle",
+        "2bga-coset",
+        "2bga-nonabelian",
+        "cyclic-stabilizer",
+        "hypergraph-product",
+        "lifted-product",
+        "balanced-product",
+        "quantum-tanner",
+        "tile",
+        "pair-partition-cpm",
+        "topological",
+        "other"
+      ]
+    },
+    "tracks": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "string"
+      },
+      "description": "deprecated and ignored for ranking. Track membership (the locality and weight classes) is computed by the verifier from H and the layout; this self-declared field is retained only for backward compatibility. See TRACKS.md."
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "a document using witness_provenance (a 0.2 feature) must declare schema_version 0.2 or later, so the version field stays meaningful rather than decorative",
+      "if": {
+        "properties": {
+          "distance": {
+            "anyOf": [
+              {
+                "properties": {
+                  "X": {
+                    "required": [
+                      "witness_provenance"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "Z": {
+                    "required": [
+                      "witness_provenance"
+                    ]
+                  }
+                }
+              },
+              {
+                "required": [
+                  "P"
+                ],
+                "properties": {
+                  "P": {
+                    "required": [
+                      "witness_provenance"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "distance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schema_version": {
+            "enum": [
+              "0.2",
+              "0.3",
+              "0.4",
+              "0.5",
+              "0.6",
+              "0.7",
+              "0.8"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "locality.contributed_by (a 0.2 feature) likewise requires schema_version 0.2 or later",
+      "if": {
+        "properties": {
+          "locality": {
+            "required": [
+              "contributed_by"
+            ]
+          }
+        },
+        "required": [
+          "locality"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schema_version": {
+            "enum": [
+              "0.2",
+              "0.3",
+              "0.4",
+              "0.5",
+              "0.6",
+              "0.7",
+              "0.8"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "the circuit tier is likewise a 0.2 feature",
+      "if": {
+        "required": [
+          "circuit"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schema_version": {
+            "enum": [
+              "0.2",
+              "0.3",
+              "0.4",
+              "0.5",
+              "0.6",
+              "0.7",
+              "0.8"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "locality.modules (a 0.3 feature) requires schema_version 0.3 or later",
+      "if": {
+        "properties": {
+          "locality": {
+            "required": [
+              "modules"
+            ]
+          }
+        },
+        "required": [
+          "locality"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schema_version": {
+            "enum": [
+              "0.3",
+              "0.4",
+              "0.5",
+              "0.6",
+              "0.7",
+              "0.8"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "provenance.search_budget (a 0.3 feature) requires schema_version 0.3 or later",
+      "if": {
+        "properties": {
+          "provenance": {
+            "required": [
+              "search_budget"
+            ]
+          }
+        },
+        "required": [
+          "provenance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schema_version": {
+            "enum": [
+              "0.3",
+              "0.4",
+              "0.5",
+              "0.6",
+              "0.7",
+              "0.8"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "a CSS entry carries checks.X/checks.Z and distance.X/distance.Z, never checks.S or distance.P",
+      "if": {
+        "properties": {
+          "code_type": {
+            "const": "CSS"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "required": [
+              "X",
+              "Z"
+            ],
+            "not": {
+              "required": [
+                "S"
+              ]
+            }
+          },
+          "distance": {
+            "required": [
+              "X",
+              "Z"
+            ],
+            "not": {
+              "required": [
+                "P"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "a stabilizer entry (a 0.4 feature) carries checks.S and distance.P, never checks.X/Z or distance.X/Z, and declares schema_version 0.4; its optional circuit block uses gadget memories (see the circuit description)",
+      "if": {
+        "properties": {
+          "code_type": {
+            "const": "stabilizer"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "schema_version": {
+            "enum": [
+              "0.4",
+              "0.5",
+              "0.6",
+              "0.7",
+              "0.8"
+            ]
+          },
+          "checks": {
+            "required": [
+              "S"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "X"
+                  ]
+                },
+                {
+                  "required": [
+                    "Z"
+                  ]
+                }
+              ]
+            }
+          },
+          "distance": {
+            "required": [
+              "P"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "X"
+                  ]
+                },
+                {
+                  "required": [
+                    "Z"
+                  ]
+                }
+              ]
+            }
+          },
+          "circuit": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "gates"
+                  ]
+                },
+                {
+                  "required": [
+                    "logicals"
+                  ]
+                }
+              ]
+            }
+          },
+          "transversal_gates": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "logicals"
+                  ]
+                },
+                {
+                  "required": [
+                    "gates"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "the benchmark block (a 0.6 feature, issue #4603) requires schema_version 0.6 or later",
+      "if": {
+        "required": [
+          "benchmark"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schema_version": {
+            "enum": [
+              "0.6",
+              "0.7",
+              "0.8"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "the architecture block (a 0.7 feature, issue #4674) builds on the benchmark block of the same entry, whose track, noise model, decoder, and baseline it inherits, and requires schema_version 0.7 or later",
+      "if": {
+        "required": [
+          "architecture"
+        ]
+      },
+      "then": {
+        "required": [
+          "benchmark"
+        ],
+        "properties": {
+          "schema_version": {
+            "enum": [
+              "0.7",
+              "0.8"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "the top-level transversal_gates block (a 0.8 feature, issue #1850) carries verified gate claims without requiring a circuit tier; it is CSS-only and requires schema_version 0.8",
+      "if": {
+        "required": [
+          "transversal_gates"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schema_version": {
+            "enum": [
+              "0.8"
+            ]
+          },
+          "code_type": {
+            "const": "CSS"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "an entry carries gate claims in one place: top-level transversal_gates (schema 0.8) or the legacy in-circuit circuit.logicals / circuit.gates fields, not both",
+      "if": {
+        "required": [
+          "transversal_gates",
+          "circuit"
+        ]
+      },
+      "then": {
+        "properties": {
+          "circuit": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "gates"
+                  ]
+                },
+                {
+                  "required": [
+                    "logicals"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "contributedBy": {
+      "type": "object",
+      "description": "credit for one contributed artifact (a layout, a circuit tier). It sits on the artifact rather than in provenance.authors -- the same separation witness_provenance uses for refutation credit -- so a contribution never widens the contributor's edit rights over the code (issue #611).",
+      "required": [
+        "by",
+        "date"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^@[A-Za-z0-9-]+$"
+          },
+          "minItems": 1,
+          "description": "@handles of the people who contributed this artifact"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "method": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "optionally, how the artifact was found (tool, model, search method)"
+        }
+      }
+    },
+    "circuitSideDistance": {
+      "type": "object",
+      "required": [
+        "value",
+        "confidence",
+        "witness"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "claimed circuit-level distance for this basis; must equal |witness| and be <= the code distance d"
+        },
+        "confidence": {
+          "enum": [
+            "upper_bound"
+          ],
+          "description": "the circuit tier currently has no exact certification path (MILP over H_dem is deferred future work), so every claim is a witness-backed upper bound"
+        },
+        "witness": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "description": "sorted 0-based indices of error(...) instructions in this basis's DEM derived from the committed .stim, counted in file order. The XOR of their detector sets must vanish (undetected) and the XOR of their observable sets must not (flips a logical): the circuit-tier analogue of the low-weight logical the code tier stores."
+        }
+      }
+    },
+    "supportList": {
+      "type": "array",
+      "description": "one entry per parity check; each entry is the sorted list of distinct qubit indices in that check's support",
+      "maxItems": 10000,
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minItems": 1,
+        "maxItems": 32
+      }
+    },
+    "sideDistance": {
+      "type": "object",
+      "required": [
+        "value",
+        "confidence",
+        "witness"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "confidence": {
+          "enum": [
+            "upper_bound",
+            "exact"
+          ],
+          "description": "upper_bound: self-certified by the witness. exact: also requires server certification; treated as upper_bound until confirmed."
+        },
+        "witness": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "description": "support of a nontrivial logical operator of this Pauli type achieving `value`. X-witness lives in ker(H_Z) and outside rowspace(H_X); Z-witness mirrors."
+        },
+        "witness_provenance": {
+          "$ref": "#/$defs/witnessProvenance"
+        }
+      }
+    },
+    "operatorList": {
+      "type": "array",
+      "description": "a list of Pauli operators of one type, each the sorted list of distinct qubit indices in its support (no per-operator weight cap: logical representatives can be heavier than a check)",
+      "maxItems": 1000,
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minItems": 1
+      }
+    },
+    "transversalGate": {
+      "type": "object",
+      "description": "one claimed transversal logical gate. `gate` is `permutation` (a bare qubit permutation, which must then be given), `H` or `S` (that Clifford on every qubit, composed with the optional permutation), `CX` (a CX from qubit i of one block, the control, to qubit permutation[i] of a second block, the target; identity pairing when omitted), or `match` (issue #2894: a W<=2 diagonal layer, `clifford` S on the qubits of `support` with CZ on the disjoint matching `pairs`, or SHS on the support with CZ# = (H x H) CZ (H x H) on the matching, then an optional `pauli_correction`; no permutation), or `signed_s` (issue #11702: XS on every qubit of `support_a` and XS^dagger on every qubit of `support_b`, two disjoint sets, identity elsewhere; no permutation; every X check must satisfy |check & support_b| - |check & support_a| = 0 mod 4 and every Z check must overlap support_a | support_b evenly). `logical_action` maps each logical generator label to the list of generator labels whose product it is sent to, checked up to stabilizers only (a logical factor the gate introduces belongs in this list); a generator not listed is claimed fixed. Labels are X0..X{k-1}, Z0..Z{k-1} for the (control) block and X0'..Z{k-1}' for the target block of a CX. `logical_action` may be omitted for a basis-free claim: the verifier then checks stabilizer preservation and that the gate moves some logical operator modulo stabilizers, with no logical basis needed and no action recorded. An explicit action requires the block's `logicals`.",
+      "required": [
+        "gate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "gate": {
+          "enum": [
+            "permutation",
+            "H",
+            "S",
+            "CX",
+            "match",
+            "signed_s"
+          ]
+        },
+        "permutation": {
+          "type": "array",
+          "description": "image of each qubit: qubit i is sent to permutation[i]; must be a permutation of 0..n-1",
+          "maxItems": 1000,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "clifford": {
+          "enum": [
+            "S",
+            "SHS"
+          ],
+          "description": "match only: the single-qubit gate applied on `support`, which fixes the entangler on `pairs` (S with CZ, both Z-diagonal; SHS with CZ#, both X-diagonal)"
+        },
+        "support": {
+          "type": "array",
+          "description": "match only: the qubits the single-qubit gate acts on (distinct, below n; may be empty when `pairs` is not)",
+          "maxItems": 1000,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "pairs": {
+          "type": "array",
+          "description": "match only: the entangler's qubit pairs, a matching (no qubit in two pairs, endpoints distinct and below n); a qubit may be in both `support` and a pair",
+          "maxItems": 500,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "pauli_correction": {
+          "type": "object",
+          "description": "match only, optional (issue #17705): a fixed Pauli layer applied after the match layer, X on the qubits of `X` and Z on the qubits of `Z`; a qubit in both lists gets Y (up to a global phase). Both keys are required, each a list of distinct qubits below n; one list may be empty, not both (omit the field instead). It flips the sign of a check once per anticommutation with the check's image under the layer, and every check must end with phase +1. It changes no recorded logical action (actions are modulo Paulis), and a block may claim one layer only once, whatever the correction.",
+          "required": [
+            "X",
+            "Z"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "X": {
+              "type": "array",
+              "maxItems": 1000,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "Z": {
+              "type": "array",
+              "maxItems": 1000,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "properties": {
+                "X": {
+                  "minItems": 1
+                }
+              }
+            },
+            {
+              "properties": {
+                "Z": {
+                  "minItems": 1
+                }
+              }
+            }
+          ]
+        },
+        "support_a": {
+          "type": "array",
+          "description": "signed_s only: the qubits that carry XS (distinct, below n, disjoint from support_b; may be empty when support_b is not)",
+          "maxItems": 1000,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "support_b": {
+          "type": "array",
+          "description": "signed_s only: the qubits that carry XS^dagger (distinct, below n, disjoint from support_a; may be empty when support_a is not)",
+          "maxItems": 1000,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "logical_action": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[XZ][0-9]+'?$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4000,
+            "items": {
+              "type": "string",
+              "pattern": "^[XZ][0-9]+'?$"
+            }
+          }
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "optional display label, e.g. 'logical Hadamard' or 'SWAP of logical qubits 0 and 1'"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "gate": {
+                "const": "permutation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "permutation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "gate": {
+                "const": "match"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "clifford",
+              "support",
+              "pairs"
+            ],
+            "not": {
+              "required": [
+                "permutation"
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "clifford"
+                  ]
+                },
+                {
+                  "required": [
+                    "support"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairs"
+                  ]
+                },
+                {
+                  "required": [
+                    "pauli_correction"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "gate": {
+                "const": "signed_s"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "support_a",
+              "support_b"
+            ],
+            "not": {
+              "required": [
+                "permutation"
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "support_a"
+                  ]
+                },
+                {
+                  "required": [
+                    "support_b"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "witnessProvenance": {
+      "type": "object",
+      "description": "who found this witness, when, and at what search budget (issue #611). Refutation credit lives here, on the operator contributed, not in provenance.authors; the budget a bound has survived is what tells the next refuter what they need to beat.",
+      "required": [
+        "found_by",
+        "date",
+        "found_at_samples"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "found_by": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^@[A-Za-z0-9-]+$"
+          },
+          "minItems": 1,
+          "description": "@handles of the people who found (or, for a surviving bound, deep-tested) this witness"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "found_at_samples": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "the search budget this witness was found at. Says nothing about whether something lighter exists."
+        },
+        "survived_samples": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "the largest budget a deep search has spent on this side WITHOUT finding anything lighter than this witness. Only a null result may write this; it is the number that actually constrains the distance, and it is what a later refuter needs to beat."
+        },
+        "tool": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "optional: the search tool used (e.g. 'ris_gpu')"
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 16,
+          "description": "optional: RNG seeds, for reproducibility"
+        }
+      }
+    },
+    "generatorList": {
+      "type": "array",
+      "description": "one entry per stabilizer generator of a general stabilizer code: the generator X^{X} Z^{Z}, given by the sorted list of distinct qubit indices carrying an X factor and the sorted list carrying a Z factor. A qubit in both lists carries Y. Row i of the binary symplectic matrix S = (A | B) is (indicator of X | indicator of Z). At least one list is nonempty; the check weight is the size of the union of the two lists.",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "required": [
+          "X",
+          "Z"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "X": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxItems": 32
+          },
+          "Z": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxItems": 32
+          }
+        },
+        "anyOf": [
+          {
+            "properties": {
+              "X": {
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "properties": {
+              "Z": {
+                "minItems": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    "pauliSideDistance": {
+      "type": "object",
+      "description": "the single distance side of a general stabilizer code. There are no X and Z sides: d is the minimum Pauli weight over the nontrivial logical operators, and the witness is one Pauli operator of that weight.",
+      "required": [
+        "value",
+        "confidence",
+        "witness"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "claimed minimum Pauli weight of a nontrivial logical operator"
+        },
+        "confidence": {
+          "enum": [
+            "upper_bound",
+            "exact"
+          ],
+          "description": "upper_bound: self-certified by the witness. exact: accepted as upper_bound; the Pauli-weight certifier is not yet available."
+        },
+        "witness": {
+          "type": "object",
+          "description": "a nontrivial logical Pauli operator X^{X} Z^{Z} of Pauli weight `value` (a qubit in both lists is Y and counts once). It must commute with every generator and lie outside the row space of S.",
+          "required": [
+            "X",
+            "Z"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "X": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "Z": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "properties": {
+                "X": {
+                  "minItems": 1
+                }
+              }
+            },
+            {
+              "properties": {
+                "Z": {
+                  "minItems": 1
+                }
+              }
+            }
+          ]
+        },
+        "witness_provenance": {
+          "$ref": "#/$defs/witnessProvenance"
+        }
+      }
+    },
+    "resourceCount": {
+      "type": "object",
+      "description": "physical resources of one memory experiment at the stated noise and target",
+      "required": [
+        "data_qubits",
+        "ancilla_qubits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "data_qubits": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ancilla_qubits": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "syndrome and flag qubits; 0 only for a comparison that counts data qubits alone, which method must say"
+        },
+        "total_qubits": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "data_qubits + ancilla_qubits; checked when present (benchmark_qubit_totals)"
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "syndrome rounds in the memory experiment"
+        },
+        "spacetime_volume": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "total_qubits x rounds unless method says otherwise"
+        },
+        "decoder_latency_us": {
+          "type": "number",
+          "minimum": 0,
+          "description": "mean decoding time per round in microseconds, on the hardware method names"
+        }
+      }
+    },
+    "architectureGadget": {
+      "type": "object",
+      "description": "one fault-tolerant operation on blocks of this code that is not a transversal gate: a lattice-surgery merge or joint measurement, a switch to another code, a teleportation between blocks, or a gauge-fixing step. Its cost is a resourceCount of the data qubits it acts on (at least blocks x n, the blocks of this code, plus any routing region or partner code counted as data), the ancillas it adds, and the syndrome rounds it holds.",
+      "required": [
+        "kind",
+        "operation",
+        "blocks",
+        "fault_distance",
+        "resources"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "lattice-surgery",
+            "code-switching",
+            "teleportation",
+            "gauge-fixing",
+            "other"
+          ]
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "the logical operation implemented, e.g. 'joint Z Z measurement of logical qubits 0 and 1 across two blocks' or 'switch to the partner code and back'"
+        },
+        "blocks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "blocks of this code the gadget acts on; 1 for an in-block operation"
+        },
+        "partner": {
+          "type": "string",
+          "pattern": "^[0-9]+-[0-9]+-[0-9]+(-[a-z0-9]+)?$",
+          "description": "for a switch or a surgery with a different code, the board entry it switches to or merges with, codes/<slug>.json; the verifier checks that it exists (architecture_partner_on_board)"
+        },
+        "fault_distance": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "the claimed fault distance of the gadget: the fewest faults that corrupt its logical action undetected, under the benchmark's noise model. At most the entry's d (architecture_gadget_fault_distance), and an upper bound unless method says how it was established"
+        },
+        "resources": {
+          "$ref": "#/$defs/resourceCount",
+          "description": "data qubits (at least blocks x n: architecture_gadget_data_qubits), ancilla qubits, an optional total (architecture_qubit_totals), the rounds the gadget holds, and its spacetime volume"
+        },
+        "logical_error_rate": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.5,
+          "description": "the gadget's logical failure probability at the benchmark's noise model and physical rate"
+        },
+        "reference": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "the protocol's source: a paper, or a repository @ commit"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        }
+      }
+    },
+    "magicStateSupply": {
+      "type": "object",
+      "description": "the protocol that supplies non-Clifford resource states to this architecture, described per factory; algorithm_estimate.candidate.factories says how many run in parallel",
+      "required": [
+        "protocol",
+        "state",
+        "output_error_rate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "protocol": {
+          "enum": [
+            "injection",
+            "distillation",
+            "cultivation",
+            "code-switching",
+            "other"
+          ]
+        },
+        "state": {
+          "enum": [
+            "T",
+            "CCZ",
+            "Y",
+            "other"
+          ]
+        },
+        "qubits_per_factory": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "physical qubits of one factory, data and ancilla; with algorithm_estimate.candidate.factories the footprint must fit in candidate.physical_qubits (architecture_factory_footprint)"
+        },
+        "rounds_per_state": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "syndrome rounds one factory takes per delivered state, on average"
+        },
+        "input_error_rate": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "error rate of the raw states the protocol consumes"
+        },
+        "output_error_rate": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "error rate of the states delivered; below input_error_rate for distillation and cultivation, which exist to lower it (architecture_magic_state_gain)"
+        },
+        "reference": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "the protocol's source: a paper, or a repository @ commit"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        }
+      }
+    },
+    "architectureCost": {
+      "type": "object",
+      "description": "the physical cost of one side of an algorithm estimate",
+      "required": [
+        "code_blocks",
+        "physical_qubits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code_blocks": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "code blocks holding the logical qubits"
+        },
+        "logical_qubits": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "logical qubits the code blocks hold; the workload's count when omitted, lower in a hybrid architecture where method says where the rest live"
+        },
+        "physical_qubits": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "every physical qubit of this side: data, ancilla, routing, and factories"
+        },
+        "factories": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "magic-state factories running in parallel"
+        },
+        "runtime_rounds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "wall-clock of the computation in syndrome rounds"
+        },
+        "spacetime_volume": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "physical_qubits x runtime_rounds unless method says otherwise"
+        }
+      }
+    },
+    "algorithmEstimate": {
+      "type": "object",
+      "description": "the physical cost of one workload on this code and on the surface-code baseline of the benchmark block, at the same logical count: the architectural comparison of issue #4601, fewer physical qubits or less spacetime volume for the same computation at the same failure budget",
+      "required": [
+        "workload",
+        "logical_qubits",
+        "logical_error_rate_target",
+        "candidate",
+        "baseline"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "workload": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "the computation costed: an algorithm and instance, or a synthetic workload such as '100 logical qubits and 10^8 T gates'"
+        },
+        "logical_qubits": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "logical qubits of the workload, the count both sides are sized for"
+        },
+        "non_clifford_count": {
+          "type": "number",
+          "minimum": 0,
+          "description": "non-Clifford gates of the workload: T gates, with CCZ gates counted as method says"
+        },
+        "logical_error_rate_target": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "the failure probability budget of the whole computation that both sides are sized to"
+        },
+        "baseline_patch_distance": {
+          "type": "integer",
+          "minimum": 3,
+          "description": "the rotated-patch distance the baseline side uses when it differs from benchmark.surface_baseline (a computation needs a lower per-round rate than a memory experiment, so a larger patch); the baseline then holds one logical qubit per patch of this distance"
+        },
+        "candidate": {
+          "$ref": "#/$defs/architectureCost",
+          "description": "this code: code_blocks blocks of this entry, so code_blocks x k covers the logical qubits held (architecture_blocks_cover_logical_qubits) and physical_qubits is at least code_blocks x n (architecture_physical_qubits_cover_blocks)"
+        },
+        "baseline": {
+          "$ref": "#/$defs/architectureCost",
+          "description": "the surface code: code_blocks copies of the benchmark baseline entry, or that many rotated patches of distance baseline_patch_distance or benchmark.surface_baseline.patches.d, checked the same way with the baseline's n and k"
+        },
+        "reference": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "where the estimate is worked out: a paper, or a repository @ commit"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        }
+      }
+    },
+    "transversalLogicals": {
+      "type": "object",
+      "description": "a symplectic logical basis for the transversal-gate claims in `gates` (issue #1850): k X-type and k Z-type logical representatives, given as sparse supports, with X_i and Z_j anticommuting exactly when i = j. The gate claims name these operators as X0..X{k-1} and Z0..Z{k-1}. Verified: each X_i lies in ker(H_Z), each Z_i in ker(H_X), and the pairing matrix is the identity over GF(2), which also makes the basis independent modulo the stabilizers.",
+      "required": [
+        "X",
+        "Z"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "X": {
+          "$ref": "#/$defs/operatorList"
+        },
+        "Z": {
+          "$ref": "#/$defs/operatorList"
+        }
+      }
+    },
+    "transversalGateClaims": {
+      "type": "array",
+      "description": "claimed transversal logical gates (issue #1850, stage 1). Each is a qubit permutation, optionally with one single-qubit Clifford applied uniformly to every qubit (H or S), or a block-to-block CX between two copies of the code, together with the claimed action on the logical operators of `logicals`. The verifier checks over GF(2) that the gate maps every stabilizer generator into the stabilizer group (for S also that every X-check has weight 0 mod 4, the phase condition the GF(2) image cannot see) and that the induced action on each logical generator equals the claim up to stabilizers. Witness-backed and penalty-only: a verified gate is listed on the code page and never ranks; a wrong claim fails verification.",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/transversalGate"
+      }
+    },
+    "transversalGateBlock": {
+      "type": "object",
+      "description": "verified transversal logical gates (issue #1850; schema 0.8 top-level form): a symplectic logical basis in `logicals` and the claimed transversal gates in `gates`, with the same fields and GF(2) verification as the in-circuit `circuit.logicals` / `circuit.gates` form. This top-level block lets an entry carry verified gate facts without a committed memory circuit tier. `logicals` may be omitted when every claim is basis-free (no `logical_action`). CSS-only; witness-backed and penalty-only: a verified gate is listed on the code page and never ranks, and a wrong claim fails verification.",
+      "required": [
+        "gates"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "logicals": {
+          "$ref": "#/$defs/transversalLogicals"
+        },
+        "gates": {
+          "$ref": "#/$defs/transversalGateClaims"
+        }
+      }
+    }
+  }
+}

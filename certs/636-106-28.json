@@ -1,0 +1,35 @@
+{
+ "d": 28,
+ "d_exact": false,
+ "d_lower": 17,
+ "encoding": "css-sides",
+ "logical_classes": 106,
+ "name": "[[636,106,28]] irregular pair-partition CPM CSS code, lift P=53",
+ "sides": {
+  "X": {
+   "exact": false,
+   "lower_bound": 17,
+   "note": "lower bound 17 after 90.0 s",
+   "proved_min": 17,
+   "secs": 90.0,
+   "status": "TIMEOUT",
+   "value": 28
+  },
+  "Z": {
+   "exact": false,
+   "lower_bound": 17,
+   "note": "lower bound 17 after 90.0 s",
+   "proved_min": 17,
+   "secs": 90.0,
+   "status": "TIMEOUT",
+   "value": 28
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 90.0,
+ "verification": {
+  "checks_sha256": "e879c33585ac31dec5e0d85b699efa4704fc0b6cd7c495468c5a4e13750f5e1d",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "d": 15,
+ "d_exact": true,
+ "d_lower": 15,
+ "encoding": "Pauli restrictions on five disjoint fifteen-qubit blocks",
+ "name": "QBTC [[75,3,17]]",
+ "sides": {
+  "P": {
+   "exact": true,
+   "proved_min": 15,
+   "status": "UNSAT",
+   "value": 15
+  }
+ },
+ "solver": "prove_distance.py v1 (exact binary support-rank elimination)",
+ "verification": {
+  "checks_sha256": "620408c69a61514a287a0bd9b6c94a95c147c2c73d7a07b32ac8f2e9fb09438e",
+  "level": "solver",
+  "note": "Every nonempty commuting block has weight >=5 by the rank test on every four-qubit support. Every two-block centralizer equals its supported stabilizer. The supplied weight-15 logical attains the bound. Replay with research/certs/qbtc75/prove_distance.py codes/75-3-15.json."
+ }
+}

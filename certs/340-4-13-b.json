@@ -1,0 +1,161 @@
+{
+  "d": 13,
+  "d_exact": true,
+  "d_lower": 13,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": null,
+    "start": 1
+  },
+  "logical_classes": 4,
+  "name": "[[340,4,13]] Tilted toric double cover with a length-5 cut",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 7,
+          "secs": 0.3,
+          "status": "UNSAT"
+        },
+        {
+          "W": 8,
+          "secs": 1.5,
+          "status": "UNSAT"
+        },
+        {
+          "W": 9,
+          "secs": 2.9,
+          "status": "UNSAT"
+        },
+        {
+          "W": 10,
+          "secs": 5.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 11,
+          "secs": 17.5,
+          "status": "UNSAT"
+        },
+        {
+          "W": 12,
+          "secs": 22.5,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 13 exists",
+      "proved_min": 13,
+      "secs": 50.0,
+      "status": "UNSAT",
+      "value": 13
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 6,
+          "secs": 0.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 7,
+          "secs": 0.6,
+          "status": "UNSAT"
+        },
+        {
+          "W": 8,
+          "secs": 2.8,
+          "status": "UNSAT"
+        },
+        {
+          "W": 9,
+          "secs": 5.2,
+          "status": "UNSAT"
+        },
+        {
+          "W": 10,
+          "secs": 7.5,
+          "status": "UNSAT"
+        },
+        {
+          "W": 11,
+          "secs": 8.3,
+          "status": "UNSAT"
+        },
+        {
+          "W": 12,
+          "secs": 19.6,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 13 exists",
+      "proved_min": 13,
+      "secs": 44.4,
+      "status": "UNSAT",
+      "value": 13
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 180,
+  "verification": {
+    "level": "solver",
+    "note": "no proof path was run; a solver verdict with no artifact a third party can check"
+  }
+}

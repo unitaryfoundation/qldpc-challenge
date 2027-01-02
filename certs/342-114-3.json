@@ -1,0 +1,28 @@
+{
+ "name": "[[342,114,3]] odd-L cyclic generalized-bicycle (2,4) weight-6 code over Z_171",
+ "d": 3,
+ "sides": {
+  "X": {
+   "value": 3,
+   "secs": 0.9,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 3 exists"
+  },
+  "Z": {
+   "value": 3,
+   "secs": 0.9,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 3 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 2 Tanner-graph symmetry generators supplied and verified by the tool.",
+  "checks_sha256": "a362042f8ba143c172e3afb47a2227a533fed31b1f1ac83938e6f45124c81875"
+ }
+}

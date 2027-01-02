@@ -1,0 +1,195 @@
+{
+ "schema_version": "0.4",
+ "name": "[[36,9,3]] connected triple cover of the [[12,3,3]] code 12-3-3-s",
+ "code_type": "stabilizer",
+ "n": 36,
+ "k": 9,
+ "checks": {
+  "S": [
+   {
+    "X": [0, 6, 12],
+    "Z": [0, 3]
+   },
+   {
+    "X": [1, 7, 13],
+    "Z": [1, 4]
+   },
+   {
+    "X": [2, 8, 14],
+    "Z": [2, 5]
+   },
+   {
+    "X": [0, 24, 27, 33],
+    "Z": [0, 27]
+   },
+   {
+    "X": [1, 25, 28, 34],
+    "Z": [1, 28]
+   },
+   {
+    "X": [2, 26, 29, 35],
+    "Z": [2, 29]
+   },
+   {
+    "X": [3, 21],
+    "Z": [12, 18]
+   },
+   {
+    "X": [4, 22],
+    "Z": [13, 19]
+   },
+   {
+    "X": [5, 23],
+    "Z": [14, 20]
+   },
+   {
+    "X": [0, 3, 21, 33],
+    "Z": [3, 21, 33]
+   },
+   {
+    "X": [1, 4, 22, 34],
+    "Z": [4, 22, 34]
+   },
+   {
+    "X": [2, 5, 23, 35],
+    "Z": [5, 23, 35]
+   },
+   {
+    "X": [9, 28],
+    "Z": [6, 9, 12, 28]
+   },
+   {
+    "X": [10, 29],
+    "Z": [7, 10, 13, 29]
+   },
+   {
+    "X": [11, 27],
+    "Z": [8, 11, 14, 27]
+   },
+   {
+    "X": [18, 21],
+    "Z": [15, 21, 30]
+   },
+   {
+    "X": [19, 22],
+    "Z": [16, 22, 31]
+   },
+   {
+    "X": [20, 23],
+    "Z": [17, 23, 32]
+   },
+   {
+    "X": [12, 15, 18],
+    "Z": [9, 18]
+   },
+   {
+    "X": [13, 16, 19],
+    "Z": [10, 19]
+   },
+   {
+    "X": [14, 17, 20],
+    "Z": [11, 20]
+   },
+   {
+    "X": [15, 30, 34],
+    "Z": [25, 30, 34]
+   },
+   {
+    "X": [16, 31, 35],
+    "Z": [26, 31, 35]
+   },
+   {
+    "X": [17, 32, 33],
+    "Z": [24, 32, 33]
+   },
+   {
+    "X": [9, 25, 28],
+    "Z": [15, 25]
+   },
+   {
+    "X": [10, 26, 29],
+    "Z": [16, 26]
+   },
+   {
+    "X": [11, 24, 27],
+    "Z": [17, 24]
+   }
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "P": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [15, 25],
+    "Z": [15, 18]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@MicheldeMessieres"
+  ],
+  "construction": "Connected 3-sheeted cover of the weight-4 stabilizer code [[12,3,3]] in codes/12-3-3-s.json (@MicheldeMessieres, our own earlier entry, found with a SAT search). Qubit 3i + s is qubit i of the base on sheet s.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Primus 1.0",
+  "harness": "Primus on Transformer Lab",
+  "references": [],
+  "notes": "Three separate copies of that [[12,3,3]] code side by side have the same n, k and d. This entry is a single connected code, as the board requires, and is not an improvement on those numbers. The base code codes/12-3-3-s.json is by @MicheldeMessieres, our own earlier entry, found with a SAT search. What this entry adds is the cover, its layout and the distance checks. No novelty is claimed for this construction or its parameters.",
+  "novelty": "unknown"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [7.0, 3.0],
+   [6.0, 7.0],
+   [3.0, 5.0],
+   [8.0, 5.0],
+   [5.0, 8.0],
+   [3.0, 4.0],
+   [9.0, 4.0],
+   [5.0, 9.0],
+   [4.0, 5.0],
+   [9.0, 6.0],
+   [3.0, 8.0],
+   [6.0, 5.0],
+   [7.0, 6.0],
+   [5.0, 6.0],
+   [5.0, 3.0],
+   [8.0, 7.0],
+   [4.0, 8.0],
+   [5.0, 5.0],
+   [9.0, 7.0],
+   [5.0, 7.0],
+   [4.0, 4.0],
+   [7.0, 5.0],
+   [6.0, 8.0],
+   [3.0, 3.0],
+   [5.0, 4.0],
+   [6.0, 6.0],
+   [4.0, 6.0],
+   [4.0, 3.0],
+   [8.0, 6.0],
+   [3.0, 7.0],
+   [7.0, 8.0],
+   [4.0, 7.0],
+   [5.0, 2.0],
+   [6.0, 3.0],
+   [8.0, 8.0],
+   [3.0, 6.0]
+  ],
+  "layers": 1
+ }
+}

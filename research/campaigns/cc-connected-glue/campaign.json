@@ -1,0 +1,61 @@
+{
+  "campaign": {
+    "budget": {
+      "cpu_hours": 6
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "trials_cap": 200000
+      },
+      "bar": {
+        "axes": [
+          "kd2_over_n"
+        ],
+        "note": "the classic E-GLUE child cell",
+        "slug": "10-2-3-b"
+      },
+      "budget": {
+        "cpu_hours": 6,
+        "trials_per_candidate": 20000
+      },
+      "cell": "unrestricted~weight-6",
+      "expected_value": "a connected-seam sweep that either advances the weight-6 cell or closes the connected E-GLUE region with a reusable negative.",
+      "family": "other",
+      "feasibility": "iter_seam_checks(require_connected=True) and connected_seam_report are lazy enumerators over existing parents; the filter is a relabel-and-rebuild of the right factor, so a seam is judged without a distance search. The residuals campaign already found the E-GLUE region worth entering.",
+      "hypothesis": "The connected-seam filter (require_connected) matches the board's connectivity rule exactly and is cheaper than the hand-rolled filter the residuals pilot wrote, so the connected E-GLUE seam system can be swept in full.",
+      "novelty": {
+        "against": "cc-residuals-2026-12-16 and cc-glue-css-2026-11-11",
+        "claim": "the connected subset of the E-GLUE seam system has not been enumerated through the calculus API; cc-residuals hand-rolled its own connectivity check"
+      },
+      "what_a_negative_would_teach": "if the connected-seam set agrees with the hand-rolled one and yields no advance, the E-GLUE region is closed at this depth and the next session should not re-enumerate it."
+    },
+    "id": "cc-connected-glue",
+    "methods": {
+      "families": [
+        "other"
+      ],
+      "generators": [
+        "research/campaigns/cc-connected-glue/run.py::first_experiment"
+      ]
+    },
+    "name": "Connectivity-aware E-GLUE seam system",
+    "objective": {
+      "direction": "maximize",
+      "metric": "kd2_over_n"
+    },
+    "required_outputs": [
+      "experiment_ledger",
+      "surviving_candidates",
+      "negative_results",
+      "campaign_summary"
+    ],
+    "schema_version": 1,
+    "status": "draft",
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      }
+    ]
+  }
+}

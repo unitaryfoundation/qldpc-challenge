@@ -1,0 +1,30 @@
+{
+ "name": "[[174,53,5]]",
+ "d": 5,
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "encoding": "css-sides",
+ "tlim_per_solve": 10.0,
+ "logical_classes": 53,
+ "sides": {
+  "X": {
+   "value": 6,
+   "secs": 0.5,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 6 exists"
+  },
+  "Z": {
+   "value": 5,
+   "secs": 0.3,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 5 exists"
+  }
+ },
+ "d_exact": true,
+ "verification": {
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py",
+  "checks_sha256": "9a7edbb1a090109444ac12b3dcd5d2a415a2c0dd36d8cb2b6bd39b41884ee9f0"
+ }
+}

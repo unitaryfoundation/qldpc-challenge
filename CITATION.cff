@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: >-
+  If you use the QEC Challenge leaderboard or a code from it, please cite it as
+  below, and name the commit or date you read the board at, since the board
+  changes with every merged PR. See "Citing" in README.md.
+title: "QEC Challenge: a verified leaderboard for quantum LDPC codes"
+type: dataset
+authors:
+  - given-names: "Ben"
+    family-names: "Castanon"
+  - given-names: "Bradley A."
+    family-names: "Chase"
+  - given-names: "Matthew"
+    family-names: "Coudron"
+  - given-names: "Farrokh"
+    family-names: "Labib"
+  - given-names: "Changhao"
+    family-names: "Li"
+  - given-names: "Mathys"
+    family-names: "Rennela"
+  - given-names: "Vincent"
+    family-names: "Russo"
+  - given-names: "William J."
+    family-names: "Zeng"
+repository-code: "https://github.com/unitaryfoundation/qldpc-challenge"
+url: "https://qecchallenge.com/"
+license: Apache-2.0
+keywords:
+  - quantum error correction
+  - qLDPC codes
+  - leaderboard

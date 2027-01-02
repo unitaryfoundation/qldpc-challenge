@@ -1,0 +1,28 @@
+{
+ "name": "[[102,8,4]] CSS puncture of 103-8-4",
+ "d": 4,
+ "sides": {
+  "X": {
+   "value": 4,
+   "secs": 0.1,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  },
+  "Z": {
+   "value": 4,
+   "secs": 0.1,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. No symmetry generators supplied.",
+  "checks_sha256": "abae49014c2476893543fdb4be7cfaee1e7e362973964bd990e3adab28cbf09e"
+ }
+}

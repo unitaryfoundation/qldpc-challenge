@@ -1,0 +1,27 @@
+{
+  "d": 3,
+  "d_exact": true,
+  "name": "[[169,84,3]] MidN transvection of 168-84-3",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 3,
+      "secs": 0.4,
+      "status": "UNSAT",
+      "upper_bound": 3,
+      "value": 3,
+      "witness": [
+        113,
+        118,
+        138
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "7b201bdb0a174bb360fcee352f504f5986c1cdb2229253d44c733b63e7cf86f9",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

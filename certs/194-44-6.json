@@ -1,0 +1,30 @@
+{
+ "name": "[[194,44,6]] E-PUNCTURE of 195-39-13",
+ "d": 6,
+ "sides": {
+  "P": {
+   "value": 6,
+   "secs": 10.7,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    17,
+    18,
+    50,
+    77,
+    184,
+    185
+   ],
+   "lower_bound": 6,
+   "upper_bound": 6
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "2ff1d76fcb5653d7b9bdcefebc1ffcb18515bfdf17de03e5fa644c7f92af4ac6"
+ }
+}

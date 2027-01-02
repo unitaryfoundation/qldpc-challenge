@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "555507d58488d91cc23af7f927e92ae1a0506ec23f64e954e9aaddac37487ce2",
+  "environment": {
+    "extras": [
+      "research"
+    ]
+  },
+  "manifest_version": "1",
+  "notes": "Emitted by research/kit/submit.write_repro_manifest from the screening spec; the construction stage replays the recipe with research/kit/rebuild.py and compares fingerprints.",
+  "slug": "350-204-4",
+  "spec_context": {
+    "description": "[[350,204,4]] r=3 matched-permutation QC CSS s=7 over C_25 r=3 matched-permutation QC construction as recorded in provenance.construction; no kit constructor replays this rule and the shipped check matrix is pinned directly in codes/350-204-4.json"
+  },
+  "stages": {
+    "certify": {
+      "reason": "above the certifier's demonstrated range",
+      "status": "not_applicable"
+    },
+    "circuits": {
+      "reason": "the entry has no circuit block",
+      "status": "not_applicable"
+    },
+    "construction": {
+      "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+      "status": "not_reproducible"
+    },
+    "ler": {
+      "reason": "the entry has no measured rate",
+      "status": "not_applicable"
+    },
+    "verify": {
+      "status": "applicable"
+    }
+  }
+}

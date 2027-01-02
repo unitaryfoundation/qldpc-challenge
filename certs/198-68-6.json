@@ -1,0 +1,28 @@
+{
+ "name": "[[198,68,6]]",
+ "d": 6,
+ "sides": {
+  "X": {
+   "value": 6,
+   "secs": 4.6,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 6 exists"
+  },
+  "Z": {
+   "value": 6,
+   "secs": 4.6,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 6 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 2 Tanner-graph symmetry generators supplied and verified by the tool.",
+  "checks_sha256": "6b734f19ed2fad16101623ec355ca7ccb9482e3c8424ee09013b41965626f315"
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "name": "[[49,8,6]] ancilla transvection of 48-8-6-b",
+ "d": 6,
+ "sides": {
+  "P": {
+   "value": 6,
+   "secs": 0.3,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    4,
+    5,
+    29,
+    38,
+    40,
+    47
+   ],
+   "lower_bound": 6,
+   "upper_bound": 6
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "5ff7d96e4a9b5fa223c389c330a5354737b8fbad34ad87ef9ba239bcaf52d211"
+ }
+}

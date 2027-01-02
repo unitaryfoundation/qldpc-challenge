@@ -1,0 +1,86 @@
+# Code owners for the trust boundary. With "Require review from Code Owners"
+# enabled on the main branch protection rule, a PR touching any path below
+# cannot merge until one of its owners approves. Keep at least two owners per
+# line: an author's own approval never counts, so a single-owner path would
+# deadlock on that owner's own PRs.
+#
+# The paths cover verify/check_submission_scope.py's critical set (everything
+# that defines what the board accepts) plus the directories whose scripts run
+# under write tokens in scheduled/site workflows. Last matching line wins.
+
+# CI definitions: on pull_request events GitHub runs the PR's own copy of the
+# workflow, so the only real defense on workflow edits is merge-time review.
+/.github/                       @FarLab @vprusso @MathysRennela
+
+# Local git hooks (git config core.hooksPath .githooks): executed on every
+# contributor's machine at commit and push time, so a change to them is
+# reviewed like a workflow change. Pinned in validator_manifest.json.
+/.githooks/                     @FarLab @vprusso @MathysRennela
+
+# Executable scripts under .agents/skills/ run by agents and contributors.
+/.agents/skills/audit-pipeline/scripts/ @FarLab @vprusso @MathysRennela
+/.agents/skills/campaign-review/campaign_review.py @FarLab @vprusso @MathysRennela
+
+# Shell helpers contributors and agents run (bulk_submit.sh among them).
+/scripts/                       @FarLab @vprusso @MathysRennela
+
+# Executed by every pytest run before it collects anything.
+/conftest.py                    @FarLab @vprusso @MathysRennela
+
+# The submission launcher script.
+/qldpc                          @FarLab @vprusso @MathysRennela
+
+# The verifier stack, the schema, and the site builder that renders verdicts.
+/verify/                        @FarLab @vprusso @MathysRennela
+/decode/                        @FarLab @vprusso @MathysRennela
+/schema/                        @FarLab @vprusso @MathysRennela
+/site/build.py                  @FarLab @vprusso @MathysRennela
+/site/site_assets.py            @FarLab @vprusso @MathysRennela
+/site/site_board.py             @FarLab @vprusso @MathysRennela
+/site/site_charts.py            @FarLab @vprusso @MathysRennela
+/site/site_detail.py            @FarLab @vprusso @MathysRennela
+/site/site_fonts.py             @FarLab @vprusso @MathysRennela
+/site/site_og_image.py          @FarLab @vprusso @MathysRennela
+/site/site_pages.py             @FarLab @vprusso @MathysRennela
+/site/site_refs.py              @FarLab @vprusso @MathysRennela
+/site/site_render.py            @FarLab @vprusso @MathysRennela
+/site/site_rules.py             @FarLab @vprusso @MathysRennela
+
+# Dependency and build inputs the verifier runs under.
+/Makefile                       @FarLab @vprusso @MathysRennela
+/pyproject.toml                 @FarLab @vprusso @MathysRennela
+/uv.lock                        @FarLab @vprusso @MathysRennela
+/run_tests.py                   @FarLab @vprusso @MathysRennela
+
+# The pinned hashes of the trusted validation stack. A re-pin is the loud,
+# reviewable signal that verifier semantics changed; owner review is what
+# gives that canary teeth.
+/verify/validator_manifest.json @FarLab @vprusso @MathysRennela
+
+# Executed by the pr-diagnosis workflow with a write token on untrusted
+# receipts and logs (issue #9011); critical in
+# verify/check_submission_scope.py's CRITICAL_FILES, not a verifier-semantics pin.
+/cli/diagnose_pr_failure.py     @FarLab @vprusso @MathysRennela
+
+# Scripts and in-tree modules executed by scheduled/site workflows holding
+# write tokens or repository secrets, and the two research/kit modules they
+# import. Critical in check_submission_scope.py and pinned in
+# validator_manifest.json.
+/research/arxiv_watch.py              @FarLab @vprusso @MathysRennela
+/research/literature/watch_report.py  @FarLab @vprusso @MathysRennela
+/research/certs/                      @FarLab @vprusso @MathysRennela
+/research/audits/erasure_board.py     @FarLab @vprusso @MathysRennela
+/research/audits/recapture.py         @FarLab @vprusso @MathysRennela
+/research/local2d/                    @FarLab @vprusso @MathysRennela
+/research/derive_provenance.py        @FarLab @vprusso @MathysRennela
+/research/kit/erasure.py              @FarLab @vprusso @MathysRennela
+/research/kit/qedist.py               @FarLab @vprusso @MathysRennela
+
+# What the advisory emlint job installs and runs on every circuit pull request.
+# It holds no write token and no secret, so these two are not critical in
+# check_submission_scope.py and not pinned; an owner is only asked to review.
+/research/audits/emlint_advisory.py       @FarLab @vprusso @MathysRennela
+/research/audits/emlint-requirements.txt  @FarLab @vprusso @MathysRennela
+
+# Bibliography rendered directly into docs/references.html by site.yml.
+/refs.bib                                 @FarLab @vprusso @MathysRennela

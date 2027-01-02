@@ -1,0 +1,28 @@
+{
+ "name": "[[71,28,4]] E-PUNCTURE of 72-24-8",
+ "d": 4,
+ "sides": {
+  "P": {
+   "value": 4,
+   "secs": 0.4,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    14,
+    28,
+    43,
+    44
+   ],
+   "lower_bound": 4,
+   "upper_bound": 4
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "d2a69e67628b24abf408e485488ce98d096a27259791194e6d15faa48087e30f"
+ }
+}

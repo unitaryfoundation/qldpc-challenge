@@ -1,0 +1,27 @@
+{
+ "d": 19,
+ "d_exact": true,
+ "name": "[[196,12,19]] two-block code over C14 x C7",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 19 exists",
+   "secs": 13.2,
+   "status": "UNSAT",
+   "value": 19
+  },
+  "Z": {
+   "exact": true,
+   "note": "no logical < 19 exists",
+   "secs": 13.2,
+   "status": "UNSAT",
+   "value": 19
+  }
+ },
+ "solver": "qedist-cli 1.0.0 dd6a78c85ea3 (yeon-lee/QEDist) exhaustive search (rust)",
+ "tlim_per_solve": 30.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 3 Tanner-graph symmetry generators supplied and verified by the tool. (QEDist-RS, per-sector runs)."
+ }
+}

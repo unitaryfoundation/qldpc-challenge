@@ -1,0 +1,268 @@
+{
+ "schema_version": "0.5",
+ "name": "[[72,4,6]] double cover of a rotated toric code, branched at 2 plaquettes",
+ "code_type": "CSS",
+ "n": 72,
+ "k": 4,
+ "checks": {
+  "X": [
+   [4, 6, 17, 19],
+   [5, 7, 16, 18],
+   [8, 10, 20, 22],
+   [9, 11, 21, 23],
+   [14, 16, 26, 28],
+   [15, 17, 27, 29],
+   [18, 20, 30, 32],
+   [19, 21, 31, 33],
+   [12, 22, 24, 34],
+   [13, 23, 25, 35],
+   [24, 26, 36, 38],
+   [25, 27, 37, 39],
+   [28, 30, 40, 42],
+   [29, 31, 41, 43],
+   [32, 34, 44, 46],
+   [33, 35, 45, 47],
+   [38, 40, 50, 52],
+   [39, 41, 51, 53],
+   [42, 44, 54, 56],
+   [43, 45, 55, 57],
+   [36, 46, 48, 58],
+   [37, 47, 49, 59],
+   [48, 50, 60, 62],
+   [49, 51, 61, 63],
+   [52, 54, 64, 66],
+   [53, 55, 65, 67],
+   [56, 58, 68, 70],
+   [57, 59, 69, 71],
+   [2, 4, 62, 64],
+   [3, 5, 63, 65],
+   [6, 8, 66, 68],
+   [7, 9, 67, 69],
+   [0, 10, 60, 70],
+   [1, 11, 61, 71]
+  ],
+  "Z": [
+   [2, 4, 15, 17],
+   [3, 5, 14, 16],
+   [0, 10, 12, 22],
+   [1, 11, 13, 23],
+   [12, 14, 24, 26],
+   [13, 15, 25, 27],
+   [16, 18, 28, 30],
+   [17, 19, 29, 31],
+   [20, 22, 32, 34],
+   [21, 23, 33, 35],
+   [26, 28, 38, 40],
+   [27, 29, 39, 41],
+   [30, 32, 42, 44],
+   [31, 33, 43, 45],
+   [24, 34, 36, 46],
+   [25, 35, 37, 47],
+   [36, 38, 48, 50],
+   [37, 39, 49, 51],
+   [40, 42, 52, 54],
+   [41, 43, 53, 55],
+   [44, 46, 56, 58],
+   [45, 47, 57, 59],
+   [50, 52, 62, 64],
+   [51, 53, 63, 65],
+   [54, 56, 66, 68],
+   [55, 57, 67, 69],
+   [48, 58, 60, 70],
+   [49, 59, 61, 71],
+   [0, 2, 60, 62],
+   [1, 3, 61, 63],
+   [4, 6, 64, 66],
+   [5, 7, 65, 67],
+   [8, 10, 68, 70],
+   [9, 11, 69, 71]
+  ]
+ },
+ "distance": {
+  "d": 6,
+  "X": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": [0, 12, 26, 38, 48, 60],
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 6,
+   "confidence": "upper_bound",
+   "witness": [0, 14, 26, 38, 50, 60],
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@MicheldeMessieres"
+  ],
+  "construction": "Surface code on a genus-2 surface: 2-sheeted cover of the 6x6 rotated toric code, branched at one X and one Z plaquette. The 2 lifted branch plaquettes have weight 8 and are left out, so every check has weight 4.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Primus 1.0",
+  "harness": "Primus on Transformer Lab",
+  "references": [
+   "arXiv:quant-ph/0703272",
+   "arXiv:2505.10403",
+   "arXiv:2406.09951",
+   "arXiv:2307.04418"
+  ],
+  "notes": "Two separate [[36,2,6]] toric codes side by side have the same n, k and d. This entry is a single connected code, as the board requires, and is not an improvement on those numbers. The [[36,2,6]] base is the rotated toric code in `codes/36-2-6.json` (Kitaev). No novelty is claimed.",
+  "novelty": "unknown"
+ },
+ "family": "topological",
+ "locality": {
+  "coordinates": [
+   [1.0, 2.0],
+   [2.0, 8.0],
+   [1.0, 6.0],
+   [5.0, 8.0],
+   [2.0, 7.0],
+   [7.0, 8.0],
+   [2.0, 6.0],
+   [6.0, 9.0],
+   [5.0, 5.0],
+   [3.0, 9.0],
+   [3.0, 2.0],
+   [4.0, 9.0],
+   [4.0, 4.0],
+   [2.0, 11.0],
+   [5.0, 6.0],
+   [1.0, 10.0],
+   [6.0, 7.0],
+   [1.0, 9.0],
+   [6.0, 5.0],
+   [2.0, 10.0],
+   [5.0, 4.0],
+   [2.0, 9.0],
+   [5.0, 2.0],
+   [1.0, 11.0],
+   [5.0, 3.0],
+   [2.0, 12.0],
+   [4.0, 6.0],
+   [3.0, 10.0],
+   [6.0, 4.0],
+   [3.0, 12.0],
+   [6.0, 3.0],
+   [4.0, 11.0],
+   [6.0, 2.0],
+   [1.0, 12.0],
+   [3.0, 1.0],
+   [2.0, 13.0],
+   [3.0, 4.0],
+   [4.0, 10.0],
+   [3.0, 6.0],
+   [5.0, 13.0],
+   [3.0, 5.0],
+   [5.0, 11.0],
+   [3.0, 3.0],
+   [4.0, 12.0],
+   [4.0, 2.0],
+   [3.0, 13.0],
+   [4.0, 1.0],
+   [4.0, 14.0],
+   [1.0, 3.0],
+   [6.0, 12.0],
+   [1.0, 5.0],
+   [5.0, 9.0],
+   [0.0, 5.0],
+   [7.0, 11.0],
+   [4.0, 5.0],
+   [7.0, 13.0],
+   [2.0, 4.0],
+   [6.0, 11.0],
+   [2.0, 1.0],
+   [4.0, 13.0],
+   [0.0, 3.0],
+   [5.0, 10.0],
+   [1.0, 4.0],
+   [6.0, 8.0],
+   [1.0, 7.0],
+   [8.0, 10.0],
+   [3.0, 7.0],
+   [6.0, 10.0],
+   [2.0, 5.0],
+   [5.0, 12.0],
+   [4.0, 3.0],
+   [3.0, 11.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 4.0,
+  "contributed_by": {
+   "by": [
+    "@MicheldeMessieres"
+   ],
+   "date": "2026-12-20",
+   "method": "integer grid, one layer; found by Primus on Transformer Lab"
+  }
+ },
+ "circuit": {
+  "d_circ": {
+   "X": {
+    "value": 6,
+    "confidence": "upper_bound",
+    "witness": [10800, 10801, 10816, 10828, 10841, 10854]
+   },
+   "Z": {
+    "value": 6,
+    "confidence": "upper_bound",
+    "witness": [10792, 10794, 10800, 10816, 10829, 10848]
+   }
+  },
+  "rounds": 6,
+  "stim_version": "1.16.0",
+  "notes": "Interleaved depth-4 parallel X+Z CNOT scheduling (WalkSAT/Tabu commutation-parity solver) with 1 staggered flag qubit(s) per check; 8.00 layers/round (208 total qubits), d_circ=6/6.",
+  "contributed_by": {
+   "by": [
+    "@pdaszko"
+   ],
+   "date": "2026-12-30",
+   "method": "Interleaved depth-4 parallel X+Z CNOT scheduling (WalkSAT/Tabu commutation-parity solver) with 1 staggered flag qubit(s) per check"
+  },
+  "ler": {
+   "X": [
+    {
+     "p": 0.005,
+     "shots": 10000,
+     "failures": 1824,
+     "seed": 20261230,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.036423137,
+     "ci95": [0.034629083, 0.038313135],
+     "convention": "v1"
+    }
+   ],
+   "Z": [
+    {
+     "p": 0.005,
+     "shots": 10000,
+     "failures": 1785,
+     "seed": 20261230,
+     "decoder": "bposd-cs-10",
+     "ler_per_round": 0.035479199,
+     "ci95": [0.033718443, 0.037334611],
+     "convention": "v1"
+    }
+   ]
+  }
+ }
+}

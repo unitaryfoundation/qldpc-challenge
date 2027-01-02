@@ -1,0 +1,24 @@
+{
+ "name": "[[955,108,20]]",
+ "d": 20,
+ "d_exact": true,
+ "d_lower": 20,
+ "solver": "dist-m4ri 012e294fbf4496065e61bfdf1c48de18da28088a, method 2, with CSS-to-Pauli distance transfer",
+ "encoding": "Full parent CSS quotient in each sector and an ancilla transvection bound on physical Pauli support",
+ "symmetry": true,
+ "logical_classes": 108,
+ "sides": {
+  "P": {
+   "value": 20,
+   "exact": true,
+   "proved_min": 20,
+   "status": "EXACT",
+   "note": "Both parent CSS sectors returned [20,20]. The ancilla transvection bound transfers the lower bound. The submitted pure-X logical attains it."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "b10b62e9228262919cab80be9eadc4d53dfc2c4390cc1ab38fda9d717ceb68b7",
+  "note": "Connected-cluster exhaustion on the two parent matrices with one anchor per translation orbit. The construction and Pauli lower-bound argument are in notes/955-108-20.md."
+ }
+}

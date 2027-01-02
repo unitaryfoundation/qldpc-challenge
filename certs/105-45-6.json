@@ -1,0 +1,29 @@
+{
+  "name": "[[105,45,6]] mirror halving of codes/210-90-7.json",
+  "d": 6,
+  "sides": {
+    "P": {
+      "value": 6,
+      "secs": 0.6,
+      "exact": true,
+      "status": "UNSAT",
+      "witness": [
+        7,
+        10,
+        25,
+        53,
+        76,
+        91
+      ],
+      "lower_bound": 6,
+      "upper_bound": 6
+    }
+  },
+  "d_exact": true,
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 60.0,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

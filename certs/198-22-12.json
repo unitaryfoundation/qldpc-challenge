@@ -1,0 +1,147 @@
+{
+  "name": "[[198,22,12]] cyclic pair-partition lift",
+  "d": 12,
+  "logical_classes": 22,
+  "solver": "CaDiCaL 1.9.5 via python-sat 1.9.dev15",
+  "symmetry": false,
+  "encoding": "sat_certify.side_cnf with redundant disjoint-check occupancy bound and local parity implications",
+  "sides": {
+    "X": {
+      "value": 12,
+      "exact": true,
+      "status": "UNSAT",
+      "proved_min": 12,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT",
+          "secs": 0.0099
+        },
+        {
+          "W": 2,
+          "status": "UNSAT",
+          "secs": 0.0125
+        },
+        {
+          "W": 3,
+          "status": "UNSAT",
+          "secs": 0.0141
+        },
+        {
+          "W": 4,
+          "status": "UNSAT",
+          "secs": 0.0184
+        },
+        {
+          "W": 5,
+          "status": "UNSAT",
+          "secs": 0.0176
+        },
+        {
+          "W": 6,
+          "status": "UNSAT",
+          "secs": 0.0511
+        },
+        {
+          "W": 7,
+          "status": "UNSAT",
+          "secs": 0.0567
+        },
+        {
+          "W": 8,
+          "status": "UNSAT",
+          "secs": 0.3018
+        },
+        {
+          "W": 9,
+          "status": "UNSAT",
+          "secs": 0.3347
+        },
+        {
+          "W": 10,
+          "status": "UNSAT",
+          "secs": 1.3247
+        },
+        {
+          "W": 11,
+          "status": "UNSAT",
+          "secs": 1.4389
+        }
+      ],
+      "secs": 3.5804,
+      "note": "No nontrivial logical through weight 11. Positive control at weight 12 returned SAT."
+    },
+    "Z": {
+      "value": 12,
+      "exact": true,
+      "status": "UNSAT",
+      "proved_min": 12,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT",
+          "secs": 0.0161
+        },
+        {
+          "W": 2,
+          "status": "UNSAT",
+          "secs": 0.0117
+        },
+        {
+          "W": 3,
+          "status": "UNSAT",
+          "secs": 0.0189
+        },
+        {
+          "W": 4,
+          "status": "UNSAT",
+          "secs": 0.0232
+        },
+        {
+          "W": 5,
+          "status": "UNSAT",
+          "secs": 0.018
+        },
+        {
+          "W": 6,
+          "status": "UNSAT",
+          "secs": 0.0536
+        },
+        {
+          "W": 7,
+          "status": "UNSAT",
+          "secs": 0.0523
+        },
+        {
+          "W": 8,
+          "status": "UNSAT",
+          "secs": 0.283
+        },
+        {
+          "W": 9,
+          "status": "UNSAT",
+          "secs": 0.2944
+        },
+        {
+          "W": 10,
+          "status": "UNSAT",
+          "secs": 2.0788
+        },
+        {
+          "W": 11,
+          "status": "UNSAT",
+          "secs": 1.5247
+        }
+      ],
+      "secs": 4.3747,
+      "note": "No nontrivial logical through weight 11. Positive control at weight 12 returned SAT."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "ba0e0540b68177d08d4b59df3652990a101a1a2c328ebc9c96bbe16d01333e1e",
+    "note": "Independent SAT queries through weight 11 on both CSS sides. The construction note specifies the redundant clauses. No proof log."
+  },
+  "d_lower": 12,
+  "d_exact": true
+}

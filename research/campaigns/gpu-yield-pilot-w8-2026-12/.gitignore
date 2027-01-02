@@ -1,0 +1,6 @@
+# Run output: the queue, allocation, journals and logs. Local working files, never committed.
+work/
+__pycache__/
+slurm-*.out
+summary.json
+yield.json

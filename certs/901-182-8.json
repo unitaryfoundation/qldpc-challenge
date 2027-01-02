@@ -1,0 +1,32 @@
+{
+  "d": 8,
+  "d_exact": true,
+  "name": "[[901,182,8]] weight-5 ancilla transvection of [[900,182,8]] planar hyperbolic {5,5}",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 8,
+      "secs": 9.0,
+      "status": "UNSAT",
+      "upper_bound": 8,
+      "value": 8,
+      "witness": [
+        297,
+        510,
+        709,
+        759,
+        769,
+        802,
+        803,
+        822
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "56623827c6b53a3bb1863a94a67f99047681521004f2acf82aa2f7765bc93b9c",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

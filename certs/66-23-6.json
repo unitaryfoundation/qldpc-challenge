@@ -1,0 +1,31 @@
+{
+ "name": "[[66,23,6]]",
+ "d": 6,
+ "sides": {
+  "P": {
+   "value": 6,
+   "secs": 8.0237,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    1,
+    7,
+    10,
+    25,
+    32,
+    56
+   ],
+   "lower_bound": 6,
+   "upper_bound": 6
+  }
+ },
+ "d_exact": true,
+ "solver": "CryptoMiniSat SAT via pycryptosat 5.14.7",
+ "encoding": "Pauli triple (x,z,x XOR z), cyclic orbit representatives, sequential counter",
+ "tlim_per_solve": 180,
+ "verification": {
+  "level": "solver",
+  "note": "UNSAT against the first 44 checks for a nonzero commuting Pauli of weight at most 5 touching a block origin. Cyclic shifts of period 22 cover every nonempty support. Upper witness checked separately.",
+  "checks_sha256": "3bf970e6ddfbc31175adef2c958fd87147435e09e7b29862cdcb4ea9bdb094dc"
+ }
+}

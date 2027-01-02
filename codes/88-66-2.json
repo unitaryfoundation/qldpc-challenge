@@ -1,0 +1,80 @@
+{
+ "schema_version": "0.2",
+ "name": "[[88,66,2]]",
+ "code_type": "CSS",
+ "n": 88,
+ "k": 66,
+ "checks": {
+  "X": [
+   [0, 11, 22, 33, 44, 55, 66, 77],
+   [1, 12, 23, 34, 45, 56, 67, 78],
+   [2, 13, 24, 35, 46, 57, 68, 79],
+   [3, 14, 25, 36, 47, 58, 69, 80],
+   [4, 15, 26, 37, 48, 59, 70, 81],
+   [5, 16, 27, 38, 49, 60, 71, 82],
+   [6, 17, 28, 39, 50, 61, 72, 83],
+   [7, 18, 29, 40, 51, 62, 73, 84],
+   [8, 19, 30, 41, 52, 63, 74, 85],
+   [9, 20, 31, 42, 53, 64, 75, 86],
+   [10, 21, 32, 43, 54, 65, 76, 87]
+  ],
+  "Z": [
+   [0, 11, 23, 34, 46, 57, 69, 80],
+   [1, 12, 24, 35, 47, 58, 70, 81],
+   [2, 13, 25, 36, 48, 59, 71, 82],
+   [3, 14, 26, 37, 49, 60, 72, 83],
+   [4, 15, 27, 38, 50, 61, 73, 84],
+   [5, 16, 28, 39, 51, 62, 74, 85],
+   [6, 17, 29, 40, 52, 63, 75, 86],
+   [7, 18, 30, 41, 53, 64, 76, 87],
+   [8, 19, 31, 42, 54, 65, 66, 77],
+   [9, 20, 32, 43, 44, 55, 67, 78],
+   [10, 21, 22, 33, 45, 56, 68, 79]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [33, 79],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [56, 78],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-23",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Connected 1x8 pair-partition CPM binary CSS code [[88,66,2]] (M=11, Z-shifts=[0, 0, 1, 1, 2, 2, 3, 3], exact max d>=2 rate R=0.7500=1-2/8, exact d=(2,2), w=8, FoM=3.00).",
+  "origin": "submission",
+  "date": "2026-12-23",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "pair-partition-cpm"
+}

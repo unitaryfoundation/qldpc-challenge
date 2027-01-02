@@ -1,0 +1,125 @@
+{
+ "name": "[[216,58,10]]",
+ "d": 10,
+ "d_lower": 10,
+ "logical_classes": 58,
+ "sides": {
+  "X": {
+   "value": 10,
+   "proved_min": 10,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 2.4088,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT",
+     "secs": 0.0669
+    },
+    {
+     "W": 2,
+     "status": "UNSAT",
+     "secs": 0.0855
+    },
+    {
+     "W": 3,
+     "status": "UNSAT",
+     "secs": 0.0818
+    },
+    {
+     "W": 4,
+     "status": "UNSAT",
+     "secs": 0.0742
+    },
+    {
+     "W": 5,
+     "status": "UNSAT",
+     "secs": 0.0765
+    },
+    {
+     "W": 6,
+     "status": "UNSAT",
+     "secs": 0.1717
+    },
+    {
+     "W": 7,
+     "status": "UNSAT",
+     "secs": 0.1743
+    },
+    {
+     "W": 8,
+     "status": "UNSAT",
+     "secs": 0.7103
+    },
+    {
+     "W": 9,
+     "status": "UNSAT",
+     "secs": 0.9676
+    }
+   ]
+  },
+  "Z": {
+   "value": 10,
+   "proved_min": 10,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 2.435,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT",
+     "secs": 0.0636
+    },
+    {
+     "W": 2,
+     "status": "UNSAT",
+     "secs": 0.066
+    },
+    {
+     "W": 3,
+     "status": "UNSAT",
+     "secs": 0.0636
+    },
+    {
+     "W": 4,
+     "status": "UNSAT",
+     "secs": 0.0833
+    },
+    {
+     "W": 5,
+     "status": "UNSAT",
+     "secs": 0.0912
+    },
+    {
+     "W": 6,
+     "status": "UNSAT",
+     "secs": 0.1768
+    },
+    {
+     "W": 7,
+     "status": "UNSAT",
+     "secs": 0.2082
+    },
+    {
+     "W": 8,
+     "status": "UNSAT",
+     "secs": 0.6644
+    },
+    {
+     "W": 9,
+     "status": "UNSAT",
+     "secs": 1.0179
+    }
+   ]
+  }
+ },
+ "solver": "MiniSat 2.2 via python-sat 1.9.dev15",
+ "encoding": "sat_certify.side_cnf with active-row cardinality cuts",
+ "symmetry": false,
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "e214f087412469b6490e590279433bcb2dd118c97caca90c81a1a6d581700be6",
+  "note": "Global UNSAT on each side at W = 9 with no symmetry restrictions. Each of the three row groups partitions the qubits, so at most four rows per group can intersect a zero-syndrome support of weight at most nine. SAT at W = 10 with each supplied witness."
+ },
+ "d_exact": true
+}

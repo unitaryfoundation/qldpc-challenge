@@ -1,0 +1,33 @@
+{
+ "name": "[[196,10,21]] weight-8 generalized-bicycle CSS code over C_98",
+ "d": 21,
+ "d_exact": true,
+ "d_lower": 21,
+ "solver": "exhaustive connected-cluster branch-and-bound (certify_w6_cluster.c, sha256 783153c64a0a..., github.com/omar7550/low-weight-qldpc-frontier @ d1b3e48c0d110f8650ec371128688cb2c16b0ad6, src/certify_w6_cluster.c; certificate data/certificates/w8_exact_distances.json)",
+ "encoding": "iterative-deepening connected-cluster branch-and-bound through unsatisfied checks of the constraining matrix (H_X for Z-logicals, H_Z for X-logicals), run completely through weights 1..20 on both sectors using 2 machine-verified group-translation orbits (sym_mode 1)",
+ "symmetry": true,
+ "logical_classes": 10,
+ "sides": {
+  "X": {
+   "value": 21,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 749.234,
+   "proved_min": 21,
+   "note": "no nontrivial X-logical of weight <= 20: certify_w6_cluster sym_mode 1 236714969717 total / 236493458379 exhausted nodes (749.234 s, 32 threads)"
+  },
+  "Z": {
+   "value": 21,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 751.587,
+   "proved_min": 21,
+   "note": "no nontrivial Z-logical of weight <= 20: certify_w6_cluster sym_mode 1 235605506332 total / 226549657054 exhausted nodes (751.587 s, 32 threads)"
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "c0d3e4f673d5a9fc708c8b9361a3d88661ba841a78c6793c072316c333c8a8f6",
+  "note": "certify_w6_cluster.c (sym_mode 1 (2 machine-verified group-translation orbits)) finds no nontrivial logical of weight <= 20 on either side (d_X = d_Z = 21). Source, certificate, and verify.py: github.com/omar7550/low-weight-qldpc-frontier @ d1b3e48c0d110f8650ec371128688cb2c16b0ad6 (code_id new_196_10_21; GAP SmallGroup(98,2) order relabeled block-wise to this entry's Z_98 cyclic order). No replayable proof object."
+ }
+}

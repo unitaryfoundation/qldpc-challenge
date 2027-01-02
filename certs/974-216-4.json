@@ -1,0 +1,27 @@
+{
+  "d": 4,
+  "d_exact": true,
+  "name": "[[974,216,4]] rounded-hexagon 4x2 unit-triangle bilayer stabilizer code",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 4,
+      "secs": 48.5,
+      "status": "UNSAT",
+      "upper_bound": 4,
+      "value": 4,
+      "witness": [
+        0,
+        1,
+        22,
+        23
+      ]
+    }
+  },
+  "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 10.0,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

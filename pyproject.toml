@@ -1,0 +1,106 @@
+[project]
+name = "qldpc-challenge"
+version = "0.1.0"
+description = "Community challenge and verified leaderboard for quantum LDPC codes"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = [
+    "numpy>=2.0",
+    "jsonschema>=4.0",
+    # Exact pin, not a floor: circuit-tier verification (RFC 0001, issue #505)
+    # compares a submission's committed .dem mechanism-for-mechanism against a
+    # re-derivation, so the stim version is part of the spec. Bumps must
+    # re-check the committed .dem artifacts.
+    "stim==1.16.0",
+]
+
+[project.optional-dependencies]
+# server-side exact distance certification (verify/certify*.py) and the
+# pure-CNF emitter behind the proof_log tier (verify/sat_certify.py)
+certify = ["scipy>=1.11", "python-sat>=1.8"]
+# research/ distance confirmation: exact_distance needs scipy (MILP), and
+# decoder_distance needs ldpc (BP+OSD). The constructors/surrogate/search and
+# submission packaging in research/ are numpy-only and need none of this.
+#
+# sisyphus-qec is the second searcher of the circuit-tier refutation gate
+# (verify/sisyphus_propose.py, run by gate_changed._circuit_refute). It lives
+# in this extra because every CI step that runs the gate already installs it.
+# Exact pin: the gate runs whatever this resolves to on every changed circuit
+# claim, and uv.lock records the artifact hashes. It proposes fault sets and
+# nothing more; circuit_tools.witness_errors decides whether one counts.
+research = [
+    "scipy>=1.11",
+    "ldpc>=2.0",
+    "pycryptosat>=5.11",
+    "python-sat>=1.8",
+    "pynauty>=2.8",
+    "sisyphus-qec==0.2.1",
+]
+
+[tool.uv]
+# scripts-only repo: manage the environment, do not try to build/install it
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.16,<0.17",
+]
+
+# Lint and format: ruff, with vprusso/toqito's configuration as the baseline
+# (issue #658). The one-time mechanical `ruff format` + `ruff check --fix`
+# pass landed on 2026-11-20 as its own PR (the whole tree reformatted, the
+# safe fixes applied, the integrity manifest re-pinned). CI blocks on new
+# Python files and reports the remaining whole-tree debt; edits to existing
+# files stay advisory until the findings the fixer cannot touch (about 700,
+# mostly D205 and D401 docstring shape, then E741, E501, PLW2901, PLW1510,
+# E731, F841) are worked off by rule in their own passes, after which the
+# whole tree can turn blocking. Docstring-content rules (D1xx, D417) come last.
+[tool.ruff]
+line-length = 120
+target-version = "py312"    # site/build.py uses 3.12-only f-string
+                            # syntax, so the declared 3.10 floor in
+                            # requires-python is already fictional;
+                            # raising that floor is its own decision
+force-exclude = true
+extend-exclude = [
+    "learn",                # PI's personal study notes, exempt from tooling
+    "build",                # compiled artifacts
+    "docs",                 # generated site output
+    "*.md",                 # ruff 0.16 formats fenced code in Markdown; notes
+                            # and fieldnotes are prose with their own checks
+                            # and a size cap, so the formatter stays out
+]
+
+[tool.ruff.lint]
+select = ["I", "E", "W", "D", "PL", "F"]
+ignore = [
+    # Deferred to the docstring pass (issue #658 step 4): writing missing
+    # docstrings is authoring work, not mechanical cleanup.
+    "D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107", "D417",
+    # Deliberate repo idioms, permanent:
+    "PLC0415",  # deferred imports keep the verifier fast path cheap and let
+                # optional deps (ldpc, stim, gf2_fast) stay optional
+    "E402",     # sys.path setup must precede imports: the repo is
+                # deliberately not installable, so scripts bootstrap their
+                # import path first (see conftest.py's docstring)
+    "PLR2004",  # the verifier compares against many honest numeric literals;
+                # naming each would obscure, not clarify
+    "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917",
+                # complexity caps: verifier checks are long, linear, and
+                # deliberately single-function so they read top to bottom
+    # Formatter/convention conflicts, same picks as toqito:
+    "D203",     # incompatible with D211 (blank line before class docstring)
+    "D213",     # incompatible with D212 (summary on first line)
+    "E203",     # whitespace before ':', conflicts with the formatter
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"       # plain-prose docstrings, no section headers
+
+[tool.ruff.lint.per-file-ignores]
+# Test files assert against literal expected values by design.
+"**/test_*.py" = ["PLR2004"]
+# The site's inline CSS and JavaScript ship byte for byte inside Python strings.
+"site/site_assets.py" = ["E501"]

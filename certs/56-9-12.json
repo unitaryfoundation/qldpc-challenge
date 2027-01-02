@@ -1,0 +1,26 @@
+{
+  "d": 12,
+  "d_exact": false,
+  "d_lower": 10,
+  "encoding": "pauli-mechanisms",
+  "logical_classes": 9,
+  "name": "[[56,9,12]]",
+  "raised_from": 9,
+  "sides": {
+    "P": {
+      "exact": false,
+      "note": "lower bound 10 after 1200.0 s",
+      "proved_min": 10,
+      "secs": 1200.1,
+      "status": "TIMEOUT",
+      "value": 12
+    }
+  },
+  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+  "tlim_per_solve": 1200.0,
+  "verification": {
+    "checks_sha256": "f5416f3f385f565f14fa7900dd2c39899779187033c85ccd5c825f31e4e4736d",
+    "level": "solver",
+    "note": "raised by a later run of the tool that started at the filed bound; solver verdicts on both runs"
+  }
+}

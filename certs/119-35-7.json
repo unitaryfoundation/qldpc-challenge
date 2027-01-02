@@ -1,0 +1,31 @@
+{
+ "name": "[[119,35,7]] E-PUNCTURE of 120-32-9",
+ "d": 7,
+ "sides": {
+  "P": {
+   "value": 7,
+   "secs": 3.3,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    17,
+    29,
+    33,
+    45,
+    82,
+    87,
+    116
+   ],
+   "lower_bound": 7,
+   "upper_bound": 7
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "aa2f23d4901d2fc939371e90e878e6bfdeba704fc879bda15d7e7dc20a5ebe9c"
+ }
+}

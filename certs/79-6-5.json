@@ -1,0 +1,29 @@
+{
+ "name": "[[79,6,5]] MidN transvection of 78-6-5",
+ "d": 5,
+ "sides": {
+  "P": {
+   "value": 5,
+   "secs": 0.3,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    37,
+    40,
+    49,
+    58,
+    61
+   ],
+   "lower_bound": 5,
+   "upper_bound": 5
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "89dd84df232096874154a4603679a606ead9cbd22f3e5510916edefed7ee9d9f"
+ }
+}

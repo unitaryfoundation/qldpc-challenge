@@ -1,0 +1,237 @@
+{
+ "schema_version": "0.4",
+ "name": "[[42,6,4]] connected triple cover of the [[14,2,4]] code 14-2-4-b",
+ "code_type": "stabilizer",
+ "n": 42,
+ "k": 6,
+ "checks": {
+  "S": [
+   {
+    "X": [24, 33, 36, 39],
+    "Z": []
+   },
+   {
+    "X": [25, 34, 37, 40],
+    "Z": []
+   },
+   {
+    "X": [26, 35, 38, 41],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [3, 6, 12, 21]
+   },
+   {
+    "X": [],
+    "Z": [4, 7, 13, 22]
+   },
+   {
+    "X": [],
+    "Z": [5, 8, 14, 23]
+   },
+   {
+    "X": [],
+    "Z": [9, 12, 18, 27]
+   },
+   {
+    "X": [],
+    "Z": [10, 13, 19, 28]
+   },
+   {
+    "X": [],
+    "Z": [11, 14, 20, 29]
+   },
+   {
+    "X": [6, 15, 21, 24],
+    "Z": []
+   },
+   {
+    "X": [7, 16, 22, 25],
+    "Z": []
+   },
+   {
+    "X": [8, 17, 23, 26],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [15, 18, 24, 33]
+   },
+   {
+    "X": [],
+    "Z": [16, 19, 25, 34]
+   },
+   {
+    "X": [],
+    "Z": [17, 20, 26, 35]
+   },
+   {
+    "X": [],
+    "Z": [21, 24, 30, 36]
+   },
+   {
+    "X": [],
+    "Z": [22, 25, 31, 37]
+   },
+   {
+    "X": [],
+    "Z": [23, 26, 32, 38]
+   },
+   {
+    "X": [0, 9, 15, 18],
+    "Z": []
+   },
+   {
+    "X": [1, 10, 16, 19],
+    "Z": []
+   },
+   {
+    "X": [2, 11, 17, 20],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [0, 9, 37, 40]
+   },
+   {
+    "X": [],
+    "Z": [1, 10, 38, 41]
+   },
+   {
+    "X": [],
+    "Z": [2, 11, 36, 39]
+   },
+   {
+    "X": [12, 21, 27, 30],
+    "Z": []
+   },
+   {
+    "X": [13, 22, 28, 31],
+    "Z": []
+   },
+   {
+    "X": [14, 23, 29, 32],
+    "Z": []
+   },
+   {
+    "X": [3, 9, 12, 40],
+    "Z": []
+   },
+   {
+    "X": [4, 10, 13, 41],
+    "Z": []
+   },
+   {
+    "X": [5, 11, 14, 39],
+    "Z": []
+   },
+   {
+    "X": [0, 31, 37],
+    "Z": [28, 31]
+   },
+   {
+    "X": [1, 32, 38],
+    "Z": [29, 32]
+   },
+   {
+    "X": [2, 30, 36],
+    "Z": [27, 30]
+   },
+   {
+    "X": [3, 6],
+    "Z": [3, 34, 40]
+   },
+   {
+    "X": [4, 7],
+    "Z": [4, 35, 41]
+   },
+   {
+    "X": [5, 8],
+    "Z": [5, 33, 39]
+   }
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "P": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [12, 18, 21, 24],
+    "Z": []
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@MicheldeMessieres"
+  ],
+  "construction": "Connected 3-sheeted cover of the weight-4 stabilizer code [[14,2,4]] in codes/14-2-4-b.json (@22valeriy, a twisted Pauli contraction of a tilted square torus). Qubit 3i + s is qubit i of the base on sheet s.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Primus 1.0",
+  "harness": "Primus on Transformer Lab",
+  "references": [],
+  "notes": "Three separate copies of that [[14,2,4]] code side by side have the same n, k and d. This entry is a single connected code, as the board requires, and is not an improvement on those numbers. The base code codes/14-2-4-b.json is the work of @22valeriy, a twisted Pauli contraction of a tilted square torus. What this entry adds is the cover, its layout and the distance checks. No novelty is claimed for this construction or its parameters.",
+  "novelty": "unknown"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [5.0, 1.0],
+   [2.0, 4.0],
+   [4.0, 5.0],
+   [7.0, 1.0],
+   [1.0, 2.0],
+   [6.0, 8.0],
+   [8.0, 3.0],
+   [3.0, 3.0],
+   [5.0, 7.0],
+   [5.0, 3.0],
+   [2.0, 2.0],
+   [4.0, 7.0],
+   [7.0, 2.0],
+   [3.0, 2.0],
+   [4.0, 8.0],
+   [6.0, 2.0],
+   [4.0, 3.0],
+   [3.0, 7.0],
+   [7.0, 3.0],
+   [4.0, 2.0],
+   [5.0, 6.0],
+   [7.0, 4.0],
+   [3.0, 1.0],
+   [4.0, 6.0],
+   [6.0, 4.0],
+   [5.0, 2.0],
+   [3.0, 5.0],
+   [5.0, 4.0],
+   [4.0, 0.0],
+   [2.0, 6.0],
+   [7.0, 5.0],
+   [3.0, 0.0],
+   [2.0, 7.0],
+   [6.0, 5.0],
+   [6.0, 3.0],
+   [3.0, 4.0],
+   [5.0, 5.0],
+   [4.0, 1.0],
+   [2.0, 5.0],
+   [6.0, 7.0],
+   [6.0, 1.0],
+   [1.0, 4.0]
+  ],
+  "layers": 1
+ }
+}

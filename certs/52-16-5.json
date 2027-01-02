@@ -1,0 +1,24 @@
+{
+ "name": "[[52,16,5]]",
+ "d": 5,
+ "d_exact": true,
+ "solver": "CryptoMiniSat via pycryptosat 5.14.7",
+ "encoding": "Pauli triples (x,z,x+z), binary Hamming cutoff 8, sequential counter and XOR constraints",
+ "symmetry": false,
+ "tlim_per_solve": 120,
+ "logical_classes": 32,
+ "sides": {
+  "P": {
+   "value": 5,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.6495,
+   "note": "No nontrivial logical of Pauli weight at most 4. The code supplies a weight-5 witness."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "ad0a2fd06d19c08900301ca0df003e91acf842573c4c037c9a4d77b2684308d3",
+  "note": "verify/sat_certify.py on the triple encoding described in the note. Each nonidentity Pauli has binary weight two. The full dual quotient supplies the pairing tests."
+ }
+}

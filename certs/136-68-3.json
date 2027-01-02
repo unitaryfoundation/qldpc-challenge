@@ -1,0 +1,27 @@
+{
+ "name": "[[136,68,3]]",
+ "d": 3,
+ "sides": {
+  "P": {
+   "value": 3,
+   "secs": 0.6,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    32,
+    68,
+    70
+   ],
+   "lower_bound": 3,
+   "upper_bound": 3
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "52faeb73243b3d42536d6d76661078e7c4615f69c23d3435418e83be537242af"
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "name": "[[510,16,24]]",
+ "d": 24,
+ "d_exact": true,
+ "d_lower": 24,
+ "solver": "Unsatisfied-check exhaustive search with translation anchors, plus independent replay in the public Keller vsearch_orb implementation at 2be467a7bd36",
+ "encoding": "CSS X and Z sides independently enumerated; prune by a disjoint family of unsatisfied-check candidate supports, reject stabilizers by GF(2) elimination, forbid earlier siblings, stop at zero syndrome. All column weights three exclude weight 23. A half swap and coordinate inversion give equal sector distances.",
+ "symmetry": true,
+ "logical_classes": 16,
+ "sides": {
+  "X": {
+   "value": 24,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 551.664,
+   "proved_min": 24,
+   "note": "Full two-anchor exclusion through weight 22; 1,591,863,591 cumulative nodes. Every logical has even weight; a verified weight-24 witness attains the bound."
+  },
+  "Z": {
+   "value": 24,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 562.496,
+   "proved_min": 24,
+   "note": "Full two-anchor exclusion through weight 22; 1,626,236,051 cumulative nodes. Every logical has even weight; a verified weight-24 witness attains the bound."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "4e4f07f43e00fecf92842002e0a23ff2e6cb93cda3abc22f88fdff0ea9c5298c",
+  "note": "This is a solver verdict, with no independent proof log. The research note reproduces the Z lower-bound run with public code; it terminates at W=22 with 31 jobs, 10115730 nodes, found=0 and stop=0. The closed search, parity argument and explicit logicals yield the distance for this matrix pair."
+ }
+}

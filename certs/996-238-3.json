@@ -1,0 +1,40 @@
+{
+ "name": "[[996,238,3]]",
+ "d": 3,
+ "solver": "scipy/HiGHS MILP",
+ "sides": {
+  "X": {
+   "value": 3,
+   "exact": true,
+   "note": "no logical < 3 exists",
+   "proved_min": 3,
+   "status": "UNSAT",
+   "ladder": [
+    {
+     "W": 2,
+     "status": "UNSAT"
+    }
+   ]
+  },
+  "Z": {
+   "value": 3,
+   "exact": true,
+   "note": "no logical < 3 exists",
+   "proved_min": 3,
+   "status": "UNSAT",
+   "ladder": [
+    {
+     "W": 2,
+     "status": "UNSAT"
+    }
+   ]
+  }
+ },
+ "d_exact": true,
+ "d_lower": 3,
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "c83b4c69e98f8cd0d9ea5ca322ed4a24c5ceae0db4a79aa9f1256af944567212",
+  "note": "The repository MILP certifier returned exact distance 3 on both sides. Independent syndrome enumeration excluded all lighter logical operators. Each of the 22 zero-syndrome pairs on each side is a displayed stabilizer."
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "d": 6,
+  "d_exact": true,
+  "name": "[[91,28,6]] E-PUNCTURE of 92-25-8",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 6,
+      "secs": 0.4,
+      "status": "UNSAT",
+      "upper_bound": 6,
+      "value": 6,
+      "witness": [
+        0,
+        6,
+        16,
+        24,
+        61,
+        68
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "54f9634b23a248c726caee8116e5f76a691acdd14a3562b27c00a736591a28c7",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

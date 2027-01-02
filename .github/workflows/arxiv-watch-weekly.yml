@@ -1,0 +1,135 @@
+name: arxiv-watch-weekly
+
+# The literature watch, on a schedule (issue #7917). research/arxiv_watch.py
+# polls arXiv for papers whose abstracts carry a hard signal of a board-
+# relevant code and keeps research/literature/arxiv-ledger.jsonl as the dedup
+# state and review record. Nothing in it reasons about a paper: a screened-in
+# row is a paper for a reader, and a reader's verdict goes back into the ledger
+# with --review and --tried. This job runs the poll once a week, commits the
+# ledger it wrote (through land-on-main.yml), and keeps one tracking issue
+# current with what the poll left for a reader: screened-in papers with no
+# verdict, verdicts a new version made stale, and relevant papers whose
+# mechanism nobody has tried here. The issue is the hand-off to the ingestion
+# loop in .agents/skills/literature-ingest.
+#
+# The poll goes through curl with a pause between requests and a backoff on
+# arXiv's 406 (research/literature/README.md, "Rate limits, and the 406"); on
+# a bad day that is minutes, not seconds, so the job gets half an hour. The
+# window is derived from the ledger, so a week the job missed widens the next
+# poll instead of leaving a hole.
+
+permissions:
+  contents: read
+  issues: write
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"      # every Monday 05:00 UTC, before the Monday sweeps
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "window in days; empty derives it from the ledger"
+        required: false
+        default: ""
+      pages:
+        description: "page cap per poll (100 entries a page)"
+        required: false
+        default: "10"
+
+concurrency:
+  group: arxiv-watch-weekly
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    if: github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.land.outputs.changed }}
+      message: ${{ steps.land.outputs.message }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - name: poll arXiv
+        id: poll
+        env:
+          DAYS: ${{ inputs.days }}
+          PAGES: ${{ inputs.pages }}
+        run: |
+          set -uo pipefail
+          args=(--json --pages "${PAGES:-10}")
+          if [ -n "${DAYS:-}" ]; then args+=(--days "$DAYS"); fi
+          python3 research/arxiv_watch.py "${args[@]}" > "$RUNNER_TEMP/poll.json" 2> "$RUNNER_TEMP/poll.err"
+          rc=$?
+          { echo "## arXiv watch"; echo; echo '```'; cat "$RUNNER_TEMP/poll.err"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit $rc
+      - name: write the tracking-issue body
+        id: report
+        if: always() && steps.poll.outputs.rc != ''
+        run: |
+          python3 research/literature/watch_report.py \
+            --poll "$RUNNER_TEMP/poll.json" --out "$RUNNER_TEMP/body.md" \
+            --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: hand over the ledger, to be committed by the land job
+        id: land
+        if: always() && steps.poll.outputs.rc == '0'
+        run: |
+          set -euo pipefail
+          git add research/literature/arxiv-ledger.jsonl
+          if git diff --cached --quiet; then
+            echo "the poll changed nothing in the ledger"; exit 0
+          fi
+          added=$(git diff --cached --numstat | awk '{print $1}')
+          mkdir "$RUNNER_TEMP/for-main"
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/for-main/change.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "message=Weekly arXiv watch: $added ledger rows written" >> "$GITHUB_OUTPUT"
+      - name: keep the change for the job that lands it
+        if: always() && steps.land.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: for-main
+          path: ${{ runner.temp }}/for-main/change.patch
+          if-no-files-found: error
+      - name: keep the tracking issue current
+        if: always() && steps.report.outputs.clean != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TITLE: "Literature watch: papers awaiting triage and mechanisms untried (weekly)"
+          CLEAN: ${{ steps.report.outputs.clean }}
+          BACKLOG: ${{ steps.report.outputs.backlog }}
+        run: |
+          number=$(gh issue list --repo "$REPO" --state open --limit 50 \
+            --search "\"Literature watch\" in:title" --json number,title \
+            --jq 'first(.[] | select(.title == env.TITLE)) | .number // empty')
+          if [ "$CLEAN" != "true" ] && [ -s "$RUNNER_TEMP/body.md" ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --repo "$REPO" --body-file "$RUNNER_TEMP/body.md"
+              echo "updated #$number ($BACKLOG items)"
+            else
+              gh issue create --repo "$REPO" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+            fi
+          elif [ "$CLEAN" = "true" ] && [ -n "$number" ]; then
+            gh issue close "$number" --repo "$REPO" \
+              --comment "Nothing awaits a reader after the poll of $(date -u +%Y-%m-%d) (run ${{ github.run_id }}); closing until a poll leaves something."
+            echo "closed #$number"
+          else
+            echo "nothing to change"
+          fi
+
+  land:
+    needs: poll
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && always() && needs.poll.outputs.changed == 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/land-on-main.yml
+    with:
+      path: research/literature/arxiv-ledger.jsonl
+      message: ${{ needs.poll.outputs.message }}

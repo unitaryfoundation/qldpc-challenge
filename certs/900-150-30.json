@@ -1,0 +1,38 @@
+{
+  "d": 30,
+  "d_exact": false,
+  "d_lower": 2,
+  "name": "[[900,150,30]] irregular pair-partition CPM code, lift P=75",
+  "sides": {
+    "X": {
+      "exact": false,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 2,
+      "status": "UNSAT",
+      "value": 30
+    },
+    "Z": {
+      "exact": false,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT"
+        }
+      ],
+      "proved_min": 2,
+      "status": "UNSAT",
+      "value": 30
+    }
+  },
+  "solver": "linear algebra (weight-one logical check)",
+  "verification": {
+    "checks_sha256": "585c2ed4cf898858b9b6164ea377fcc0e8ca2083d7766808d4171ed8f0c1ae9a",
+    "level": "solver",
+    "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+  }
+}

@@ -1,0 +1,1716 @@
+{
+ "aborted_experiments": 0,
+ "authority": "candidates listed here passed verify/validate_candidate.py; nothing here is a board entry until a human reviews and submits it",
+ "budget": {
+  "consumed": {
+   "candidates_screened": 216,
+   "cpu_hours": 4.775
+  },
+  "declared": {
+   "cpu_hours": 6
+  },
+  "remaining": {
+   "cpu_hours": 1.225
+  }
+ },
+ "campaign_id": "cc-v033-neighbourhood-2026-12",
+ "campaign_name": "v0.3.3 board-seeded neighbourhood sweep, 2026-12-07",
+ "contract_hash": "9f75c68096d87e6e",
+ "direction": {
+  "abandon_criterion": {
+   "flat_fresh_rungs": 2,
+   "note": "A candidate whose gate ladder lightens below its claim is refuted; two fresh-seed rounds agreeing below the bar close the route, but staged witnesses are kept.",
+   "trials_cap": 2000000
+  },
+  "bar": {
+   "axes": [
+    "k",
+    "d"
+   ],
+   "note": "Frontier of weight-8/unrestricted on 2026-12-06: a neighbour that raises k at d >= 26, or d at k >= 6, advances it.",
+   "slug": "248-6-26"
+  },
+  "budget": {
+   "cpu_hours": 6,
+   "trials_per_candidate": 8000
+  },
+  "cell": "unrestricted~weight-8",
+  "expected_value": "A gate-passing k-for-d or d-for-k trade at n around 250 to 500 extends the weight-8/unrestricted frontier; a clean negative records that one-term replacement around today's leaders is exhausted at this board snapshot.",
+  "family": "bivariate-bicycle",
+  "feasibility": "v0.3.3 ships neighbourhood_source.py with a sound reachability prune and parent lineage in provenance; the board has 4,429 entries and a compiled GF(2) accelerator; qldpc-challenge's own gate decides every survivor.",
+  "hypothesis": "The board-seeded one-term neighbourhood source shipped in code-calculus v0.3.3, applied to current frontier two-block leaders with sound reachability pruning, yields a gate-passing board-advancing code in an unrestricted cell within a 6-hour budget.",
+  "novelty": {
+   "against": "The 2026-12-05 campaign's hand-run BB and D-fam neighbourhoods (which produced [[252,10,23]], [[252,4,26]]) and its compositional sweep.",
+   "claim": "First campaign to run the released v0.3.3 board-seeded neighbourhood source (issue 873) against the current board, with every promising candidate taken through the challenge gate and staged."
+  },
+  "what_a_negative_would_teach": "One-term replacement around current two-block leaders no longer advances the board; the next budget should move to two-term replacements, lifted-product and 2BGA parents, or presentation/weight moves."
+ },
+ "errors": [],
+ "experiments": [
+  {
+   "family": "generalized-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [3], \"added\": [11]}",
+    "parent": "codes/210-12-26.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 28,
+    "kd2_over_n": 14.933333333333334,
+    "trials": 822
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0, 0], \"added\": [0, 2]}",
+    "parent": "codes/252-18-22.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 27,
+    "kd2_over_n": 5.785714285714286,
+    "trials": 1081
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 5.785714285714286
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [7]}",
+    "parent": "codes/252-22-24.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 30,
+    "kd2_over_n": 21.428571428571427,
+    "trials": 1081
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 21.428571428571427
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [23]}",
+    "parent": "codes/254-44-21.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 34,
+    "kd2_over_n": 9.10236220472441,
+    "trials": 1093
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 9.10236220472441
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [3], \"added\": [14]}",
+    "parent": "codes/210-12-26.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 28,
+    "kd2_over_n": 14.933333333333334,
+    "trials": 822
+   },
+   "seed": 1,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 14.933333333333334
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0, 0], \"added\": [0, 2]}",
+    "parent": "codes/252-18-22.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 27,
+    "kd2_over_n": 5.785714285714286,
+    "trials": 1081
+   },
+   "seed": 1,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 5.785714285714286
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [28]}",
+    "parent": "codes/252-22-24.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 28,
+    "kd2_over_n": 18.666666666666668,
+    "trials": 1081
+   },
+   "seed": 1,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 18.666666666666668
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [3]}",
+    "parent": "codes/252-22-24.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 30,
+    "kd2_over_n": 14.285714285714286,
+    "trials": 1081
+   },
+   "seed": 1,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 14.285714285714286
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [25]}",
+    "parent": "codes/254-44-21.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 33,
+    "kd2_over_n": 8.5748031496063,
+    "trials": 1093
+   },
+   "seed": 1,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 8.5748031496063
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [3], \"added\": [11]}",
+    "parent": "codes/210-12-26.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 28,
+    "kd2_over_n": 14.933333333333334,
+    "trials": 822
+   },
+   "seed": 2,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 14.933333333333334
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0, 0], \"added\": [0, 2]}",
+    "parent": "codes/252-18-22.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 27,
+    "kd2_over_n": 5.785714285714286,
+    "trials": 1081
+   },
+   "seed": 2,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 5.785714285714286
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [7]}",
+    "parent": "codes/252-22-24.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 30,
+    "kd2_over_n": 21.428571428571427,
+    "trials": 1081
+   },
+   "seed": 2,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 21.428571428571427
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "novel_generation",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [12]}",
+    "parent": "codes/254-44-21.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus-v0.3.3"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 34,
+    "kd2_over_n": 9.10236220472441,
+    "trials": 1093
+   },
+   "seed": 2,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 9.10236220472441
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "enumeration",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": 26, \"added\": 14}",
+    "parent": "codes/320-2-32.json",
+    "per_round": 6,
+    "reach_d_star": 31,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 32,
+    "kd2_over_n": 12.8,
+    "trials": 1775
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 12.8
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "enumeration",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [177], \"added\": [8]}",
+    "parent": "codes/368-2-35.json",
+    "per_round": 6,
+    "reach_d_star": 33,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 35,
+    "kd2_over_n": 13.315217391304348,
+    "trials": 2330
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 13.315217391304348
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "enumeration",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0, 0], \"added\": [0, 1]}",
+    "parent": "codes/392-8-33.json",
+    "per_round": 6,
+    "reach_d_star": 33,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 36,
+    "kd2_over_n": 33.06122448979592,
+    "trials": 2562
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 33.06122448979592
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "enumeration",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": 26, \"added\": 14}",
+    "parent": "codes/320-2-32.json",
+    "per_round": 6,
+    "reach_d_star": 31,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 32,
+    "kd2_over_n": 12.8,
+    "trials": 1775
+   },
+   "seed": 1,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 12.8
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "enumeration",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [177], \"added\": [8]}",
+    "parent": "codes/368-2-35.json",
+    "per_round": 6,
+    "reach_d_star": 33,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 35,
+    "kd2_over_n": 13.315217391304348,
+    "trials": 2330
+   },
+   "seed": 1,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 13.315217391304348
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "enumeration",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": 26, \"added\": 14}",
+    "parent": "codes/320-2-32.json",
+    "per_round": 6,
+    "reach_d_star": 31,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 32,
+    "kd2_over_n": 12.8,
+    "trials": 1775
+   },
+   "seed": 2,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 12.8
+  },
+  {
+   "family": "generalized-bicycle",
+   "mode": "enumeration",
+   "note": "",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [177], \"added\": [0]}",
+    "parent": "codes/368-2-35.json",
+    "per_round": 6,
+    "reach_d_star": 33,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "screened": {
+    "backend": "numpy",
+    "d": 33,
+    "kd2_over_n": 11.83695652173913,
+    "trials": 2330
+   },
+   "seed": 2,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 11.83695652173913
+  }
+ ],
+ "frontier_advances": 3,
+ "negative_results": [
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "refuted (over-claimed distance): found weight-26 logical < claimed 28 (seed 101); witness=[0, 3, 4, 16, 20, 39, 45, 74, 77, 81, 82, 87, 92, 97, 98, 99, 100, 102, 105, 110, 129, 143, 179, 189, 193, 194] advances the weight-9plus x unrestricted board literature novelty UNVERIFIED",
+   "family": "generalized-bicycle",
+   "params": {
+    "move": {
+     "added": [
+      11
+     ],
+     "move": "one-term replacement",
+     "removed": [
+      3
+     ],
+     "side": "a"
+    },
+    "parent": "codes/210-12-26.json"
+   },
+   "what": "gated"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[252,6,30]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [7]}",
+    "parent": "codes/252-22-24.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[254,2,34]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [23]}",
+    "parent": "codes/254-44-21.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[210,4,28]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [3], \"added\": [14]}",
+    "parent": "codes/210-12-26.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[252,4,30]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [3]}",
+    "parent": "codes/252-22-24.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[254,2,33]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [25]}",
+    "parent": "codes/254-44-21.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[210,4,28]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [3], \"added\": [11]}",
+    "parent": "codes/210-12-26.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[252,6,30]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [7]}",
+    "parent": "codes/252-22-24.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[254,2,34]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [0], \"added\": [12]}",
+    "parent": "codes/254-44-21.json",
+    "per_round": 6,
+    "reach_d_star": 27,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[320,4,32]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": 26, \"added\": 14}",
+    "parent": "codes/320-2-32.json",
+    "per_round": 6,
+    "reach_d_star": 31,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[368,4,35]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [177], \"added\": [8]}",
+    "parent": "codes/368-2-35.json",
+    "per_round": 6,
+    "reach_d_star": 33,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[320,4,32]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": 26, \"added\": 14}",
+    "parent": "codes/320-2-32.json",
+    "per_round": 6,
+    "reach_d_star": 31,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[368,4,35]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [177], \"added\": [8]}",
+    "parent": "codes/368-2-35.json",
+    "per_round": 6,
+    "reach_d_star": 33,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "witness upper bounds, not proven distances",
+    "the trusted gate and its staged trial ladder decide every claim"
+   ],
+   "detail": "the deep ladder lightened [[368,4,33]] below its claim; witness kept",
+   "family": "generalized-bicycle",
+   "params": {
+    "chunk": 32,
+    "mode": [
+     "frontier",
+     "same-d"
+    ],
+    "move": "{\"move\": \"one-term replacement\", \"side\": \"a\", \"removed\": [177], \"added\": [0]}",
+    "parent": "codes/368-2-35.json",
+    "per_round": 6,
+    "reach_d_star": 33,
+    "root": "/tmp/opencode/code-calculus-v033",
+    "rounds": 6,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "witness_backend": "code-calculus v0.3.3 information-set witness search"
+   },
+   "what": "gate ladder refuted a staged candidate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "two-block frontier parents only",
+    "GAP tables disabled"
+   ],
+   "detail": "Of 3928 one-term neighbours enumerated, 1417 had k=0, 8 were disconnected, 0 were off-target, and 2443 were cut by a validated reachability witness; 36 were kept and searched. A reachability survivor is still only a prediction, not a lower bound.",
+   "family": "other",
+   "params": {
+    "chunk": 32,
+    "gap_tables": false,
+    "mode": "frontier",
+    "seed": 0
+   },
+   "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are rebuilt, or the board snapshot changes",
+   "what": "frontier-0: neighbours removed before the gate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "two-block frontier parents only",
+    "GAP tables disabled"
+   ],
+   "detail": "Of 3928 one-term neighbours enumerated, 1417 had k=0, 8 were disconnected, 0 were off-target, and 2447 were cut by a validated reachability witness; 36 were kept and searched. A reachability survivor is still only a prediction, not a lower bound.",
+   "family": "other",
+   "params": {
+    "chunk": 32,
+    "gap_tables": false,
+    "mode": "frontier",
+    "seed": 1
+   },
+   "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are rebuilt, or the board snapshot changes",
+   "what": "frontier-1: neighbours removed before the gate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "two-block frontier parents only",
+    "GAP tables disabled"
+   ],
+   "detail": "Of 3928 one-term neighbours enumerated, 1417 had k=0, 8 were disconnected, 0 were off-target, and 2445 were cut by a validated reachability witness; 36 were kept and searched. A reachability survivor is still only a prediction, not a lower bound.",
+   "family": "other",
+   "params": {
+    "chunk": 32,
+    "gap_tables": false,
+    "mode": "frontier",
+    "seed": 2
+   },
+   "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are rebuilt, or the board snapshot changes",
+   "what": "frontier-2: neighbours removed before the gate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "two-block frontier parents only",
+    "GAP tables disabled"
+   ],
+   "detail": "Of 9471 one-term neighbours enumerated, 3036 had k=0, 50 were disconnected, 6193 were off-target, and 156 were cut by a validated reachability witness; 36 were kept and searched. A reachability survivor is still only a prediction, not a lower bound.",
+   "family": "other",
+   "params": {
+    "chunk": 32,
+    "gap_tables": false,
+    "mode": "same-d",
+    "seed": 0
+   },
+   "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are rebuilt, or the board snapshot changes",
+   "what": "same-d-0: neighbours removed before the gate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "two-block frontier parents only",
+    "GAP tables disabled"
+   ],
+   "detail": "Of 9471 one-term neighbours enumerated, 3036 had k=0, 50 were disconnected, 6193 were off-target, and 156 were cut by a validated reachability witness; 36 were kept and searched. A reachability survivor is still only a prediction, not a lower bound.",
+   "family": "other",
+   "params": {
+    "chunk": 32,
+    "gap_tables": false,
+    "mode": "same-d",
+    "seed": 1
+   },
+   "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are rebuilt, or the board snapshot changes",
+   "what": "same-d-1: neighbours removed before the gate"
+  },
+  {
+   "assumptions": [
+    "board snapshot d8263365b",
+    "code-calculus v0.3.3 released tag",
+    "two-block frontier parents only",
+    "GAP tables disabled"
+   ],
+   "detail": "Of 9471 one-term neighbours enumerated, 3036 had k=0, 50 were disconnected, 6193 were off-target, and 156 were cut by a validated reachability witness; 36 were kept and searched. A reachability survivor is still only a prediction, not a lower bound.",
+   "family": "other",
+   "params": {
+    "chunk": 32,
+    "gap_tables": false,
+    "mode": "same-d",
+    "seed": 2
+   },
+   "revisit_if": "two-term replacements are enabled, GAP-backed small-group parents are rebuilt, or the board snapshot changes",
+   "what": "same-d-2: neighbours removed before the gate"
+  },
+  {
+   "assumptions": [
+    "the deep ladder is stochastic in its sampling seed",
+    "a validated lighter logical bounds d from above"
+   ],
+   "detail": "`[[320,4,32]]` (6ea638f06c) was submittable under one gate seed and cut to d=30 under another. The lighter witness is authoritative; the code must be re-staged at the corrected distance before any filing.",
+   "family": "other",
+   "params": {
+    "checks_sha256": "6ea638f06c0200067c8181234b1225415763640b22490abe0fe679e436339618",
+    "code": "[[320,4,32]]"
+   },
+   "revisit_if": "the code is re-staged at the corrected distance and a matched-depth run finds no lighter logical",
+   "what": "a ladder hold did not survive a second ladder seed"
+  }
+ ],
+ "non_frontier_survivors": 0,
+ "objective": {
+  "direction": "maximize",
+  "metric": "frontier_entries"
+ },
+ "params": {},
+ "report": "research/campaigns/cc-v033-neighbourhood-2026-12/REPORT.md",
+ "required_outputs": [
+  "experiment_ledger",
+  "surviving_candidates",
+  "negative_results",
+  "campaign_summary",
+  "research_note"
+ ],
+ "retracted": [
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "d": 26,
+   "dominated_by": [],
+   "fingerprint": "60634218477221c0",
+   "k": 4,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 210,
+   "reason": "the deep ladder found a logical of weight 26, below the claimed d=28",
+   "recorded": {
+    "checks_sha256": "902f1a490809a8dad8dcba48f8e66df2406faab29c3c84b45c27748dfba156e6",
+    "witness_path": "research/candidates/cc-v033-frontier-0/210-4-28.json"
+   },
+   "verdict_fingerprint": "139530711f9932fa",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "d": 26,
+   "dominated_by": [],
+   "fingerprint": "e569f3c204dbf5d3",
+   "k": 4,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 210,
+   "reason": "the deep ladder found a logical of weight 26, below the claimed d=28",
+   "recorded": {
+    "checks_sha256": "902f1a490809a8dad8dcba48f8e66df2406faab29c3c84b45c27748dfba156e6",
+    "witness_path": "research/candidates/cc-v033-frontier-0/210-4-28.json"
+   },
+   "verdict_fingerprint": "3ac5fe82a3ef1191",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "d": 28,
+   "dominated_by": [],
+   "fingerprint": "b8202346f521034b",
+   "k": 6,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 252,
+   "reason": "the deep ladder found a logical of weight 28, below the claimed d=30",
+   "recorded": {
+    "checks_sha256": "885a4cd0a38f9bc5f52a3588fa9e0ded2570b5d553f522fe207a2d3d4f5a486a",
+    "witness_path": "research/candidates/cc-v033-frontier-0/252-6-30.json"
+   },
+   "verdict_fingerprint": "de9ecca49e85b6aa",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "d": 28,
+   "dominated_by": [],
+   "fingerprint": "b8202346f521034b",
+   "k": 6,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 252,
+   "reason": "the deep ladder found a logical of weight 28, below the claimed d=30",
+   "recorded": {
+    "checks_sha256": "885a4cd0a38f9bc5f52a3588fa9e0ded2570b5d553f522fe207a2d3d4f5a486a",
+    "witness_path": "research/candidates/cc-v033-frontier-0/252-6-30.json"
+   },
+   "verdict_fingerprint": "98ef3f3e7e58282e",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "d": 33,
+   "dominated_by": [],
+   "fingerprint": "75193ce104eed010",
+   "k": 2,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 254,
+   "reason": "the deep ladder found a logical of weight 33, below the claimed d=34",
+   "recorded": {
+    "checks_sha256": "0d8b44a0f3a4dbddefb291bb46faeec7efa7a4006e39a8d63a729484dc638efe",
+    "witness_path": "research/candidates/cc-v033-frontier-0/254-2-34.json"
+   },
+   "verdict_fingerprint": "db829c4e89fa2e16",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "d": 33,
+   "dominated_by": [],
+   "fingerprint": "bca039a9eae8596d",
+   "k": 2,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 254,
+   "reason": "the deep ladder found a logical of weight 33, below the claimed d=34",
+   "recorded": {
+    "checks_sha256": "0d8b44a0f3a4dbddefb291bb46faeec7efa7a4006e39a8d63a729484dc638efe",
+    "witness_path": "research/candidates/cc-v033-frontier-0/254-2-34.json"
+   },
+   "verdict_fingerprint": "d7f89621f3bb93f0",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "d": 28,
+   "dominated_by": [],
+   "fingerprint": "598b41086069ca37",
+   "k": 4,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 252,
+   "reason": "the deep ladder found a logical of weight 28, below the claimed d=30",
+   "recorded": {
+    "checks_sha256": "361dcaf672fe594076bd118d3fdc61a5b6aa92de9508602b8f001145fb6071ef",
+    "witness_path": "research/candidates/cc-v033-frontier-1/252-4-30.json"
+   },
+   "verdict_fingerprint": "1ceeb3064cec0e72",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "d": 32,
+   "dominated_by": [],
+   "fingerprint": "d416e90586521760",
+   "k": 2,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 254,
+   "reason": "the deep ladder found a logical of weight 32, below the claimed d=33",
+   "recorded": {
+    "checks_sha256": "8a86745d68daf666e3f8c6aa2ff7de189b93b035011a71bed9230cd3b4a41026",
+    "witness_path": "research/candidates/cc-v033-frontier-1/254-2-33.json"
+   },
+   "verdict_fingerprint": "26e876f0587f7ae0",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "unrestricted"
+   ],
+   "d": 30,
+   "dominated_by": [],
+   "fingerprint": "0bb47b3013a2e300",
+   "k": 4,
+   "labels": [
+    "advances the weight-8 x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 320,
+   "reason": "the deep ladder found a logical of weight 30, below the claimed d=32",
+   "recorded": {
+    "checks_sha256": "6ea638f06c0200067c8181234b1225415763640b22490abe0fe679e436339618",
+    "witness_path": "research/candidates/cc-v033-same-d-0/320-4-32.json"
+   },
+   "verdict_fingerprint": "312f8ecbb2b33344",
+   "weight_class": "weight-8"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "unrestricted"
+   ],
+   "d": 30,
+   "dominated_by": [],
+   "fingerprint": "0bb47b3013a2e300",
+   "k": 4,
+   "labels": [
+    "advances the weight-8 x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 320,
+   "reason": "the deep ladder found a logical of weight 30, below the claimed d=32",
+   "recorded": {
+    "checks_sha256": "6ea638f06c0200067c8181234b1225415763640b22490abe0fe679e436339618",
+    "witness_path": "research/candidates/cc-v033-same-d-0/320-4-32.json"
+   },
+   "verdict_fingerprint": "f4db88d669ca0cdd",
+   "weight_class": "weight-8"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "unrestricted"
+   ],
+   "d": 30,
+   "dominated_by": [],
+   "fingerprint": "0bb47b3013a2e300",
+   "k": 4,
+   "labels": [
+    "advances the weight-8 x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 320,
+   "reason": "the deep ladder found a logical of weight 30, below the claimed d=32",
+   "recorded": {
+    "checks_sha256": "6ea638f06c0200067c8181234b1225415763640b22490abe0fe679e436339618",
+    "witness_path": "research/candidates/cc-v033-same-d-0/320-4-32.json"
+   },
+   "verdict_fingerprint": "559d35d6b24e1ea6",
+   "weight_class": "weight-8"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "unrestricted"
+   ],
+   "d": 31,
+   "dominated_by": [],
+   "fingerprint": "0b7f07e96b3fa6a2",
+   "k": 4,
+   "labels": [
+    "advances the weight-8 x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 368,
+   "reason": "the deep ladder found a logical of weight 31, below the claimed d=35",
+   "recorded": {
+    "checks_sha256": "39dac917de3a7479248c07952ba313fa2362611f937b85edfee0d6f81c4e6365",
+    "witness_path": "research/candidates/cc-v033-same-d-0/368-4-35.json"
+   },
+   "verdict_fingerprint": "12d8e0f816263c71",
+   "weight_class": "weight-8"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "unrestricted"
+   ],
+   "d": 31,
+   "dominated_by": [],
+   "fingerprint": "0b7f07e96b3fa6a2",
+   "k": 4,
+   "labels": [
+    "advances the weight-8 x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 368,
+   "reason": "the deep ladder found a logical of weight 31, below the claimed d=35",
+   "recorded": {
+    "checks_sha256": "39dac917de3a7479248c07952ba313fa2362611f937b85edfee0d6f81c4e6365",
+    "witness_path": "research/candidates/cc-v033-same-d-0/368-4-35.json"
+   },
+   "verdict_fingerprint": "676012fe5dfa5cbf",
+   "weight_class": "weight-8"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "unrestricted"
+   ],
+   "d": 31,
+   "dominated_by": [],
+   "fingerprint": "556193c9622767a8",
+   "k": 4,
+   "labels": [
+    "advances the weight-8 x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 368,
+   "reason": "the deep ladder found a logical of weight 31, below the claimed d=33",
+   "recorded": {
+    "checks_sha256": "b86eb8dacab009230b3f1a2d95f5438f562940ebd9e6cb88120b8ea7ff9b5bfc",
+    "witness_path": "research/candidates/cc-v033-same-d-2/368-4-33.json"
+   },
+   "verdict_fingerprint": "68f2ab8cabebe31a",
+   "weight_class": "weight-8"
+  }
+ ],
+ "run_contract": {
+  "parameters": {
+   "chunk": 32,
+   "mode": [
+    "frontier",
+    "same-d"
+   ],
+   "per_round": 6,
+   "root": "/tmp/opencode/code-calculus-v033",
+   "rounds": 6,
+   "seed": [
+    0,
+    1,
+    2
+   ]
+  },
+  "template": "CODE_CALCULUS_PATH={root} QLDPC_RUN_ID=cc-v033-{mode}-{seed} .venv/bin/python research/campaigns/cc-v033-neighbourhood-2026-12/run.py --seed {seed} --mode {mode} --rounds {rounds} --per-round {per_round} --chunk {chunk}"
+ },
+ "screen_quality": [
+  {
+   "family": "bivariate-bicycle",
+   "note": "undefined: the rows carry no spread in the screen or in the verdict",
+   "pairs": 4,
+   "spearman": null
+  },
+  {
+   "family": "generalized-bicycle",
+   "pairs": 16,
+   "spearman": 0.3413798653158906
+  }
+ ],
+ "snapshot": {
+  "branch": "HEAD",
+  "diff_sha256": null,
+  "dirty": false,
+  "head": "d8263365b17d07c92c7a9749d159e9faf6ef4cb6",
+  "untracked_count": 52
+ },
+ "status": "completed",
+ "stopped_by": {
+  "detail": "all six planned lanes (frontier and same-d, seeds 0-2) finished; the budget was not exhausted",
+  "type": "planned_lanes_complete"
+ },
+ "summary_version": 1,
+ "survivors": [
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "unrestricted"
+   ],
+   "d": 27,
+   "dominated_by": [],
+   "fingerprint": "3cf066894fdc8945",
+   "k": 2,
+   "labels": [
+    "advances the weight-8 x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 252,
+   "verdict_fingerprint": "f14cc373f34a37e3",
+   "weight_class": "weight-8"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "d": 28,
+   "dominated_by": [],
+   "fingerprint": "74d34626210b38cf",
+   "k": 6,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 252,
+   "verdict_fingerprint": "9fc4348329b0384c",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-8",
+    "unrestricted"
+   ],
+   "d": 36,
+   "dominated_by": [],
+   "fingerprint": "b67ee7dfd1bb5db5",
+   "k": 10,
+   "labels": [
+    "advances the weight-8 x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 392,
+   "verdict_fingerprint": "b88f191cc1e7af0f",
+   "weight_class": "weight-8"
+  }
+ ]
+}

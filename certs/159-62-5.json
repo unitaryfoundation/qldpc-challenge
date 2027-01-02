@@ -1,0 +1,85 @@
+{
+  "d": 5,
+  "d_exact": true,
+  "d_lower": 5,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": null,
+    "start": 1
+  },
+  "logical_classes": 62,
+  "name": "[[159,62,5]] Punctured CSS code with three added X checks",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "secs": 0.7,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "secs": 3.5,
+          "status": "UNSAT"
+        },
+        {
+          "W": 5,
+          "secs": 11.4,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 6 exists",
+      "secs": 15.6,
+      "status": "UNSAT",
+      "value": 6
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 1,
+          "secs": 0.0,
+          "status": "UNSAT"
+        },
+        {
+          "W": 2,
+          "secs": 0.1,
+          "status": "UNSAT"
+        },
+        {
+          "W": 3,
+          "secs": 0.5,
+          "status": "UNSAT"
+        },
+        {
+          "W": 4,
+          "secs": 2.6,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 5 exists",
+      "proved_min": 5,
+      "secs": 3.3,
+      "status": "UNSAT",
+      "value": 5
+    }
+  },
+  "solver": "CryptoMiniSat 5.14 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 180,
+  "verification": {
+    "level": "solver",
+    "note": "Solver verdicts from verify/sat_certify.py. The d = 5 ladder closes both sectors through weight 4. The X record comes from running certify on the same matrices with the search target raised to 6, excluding weight 5 in X as well. No proof log was generated."
+  }
+}

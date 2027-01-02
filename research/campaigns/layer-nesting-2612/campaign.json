@@ -1,0 +1,82 @@
+{
+ "campaign": {
+  "schema_version": 1,
+  "id": "layer-nesting-2612",
+  "name": "Layer codes and Cartesian nesting from arXiv:2612.02133: can finite instances clear the board?",
+  "status": "draft",
+  "direction": {
+   "hypothesis": "The D-dimensional Layer code seed and the nested Cartesian RG output of arXiv:2612.02133 produce a finite CSS code at n <= 1000 that is nondominated on the unrestricted board.",
+   "cell": "unrestricted~weight-any",
+   "family": "topological",
+   "bar": {
+    "slug": "672-20-32",
+    "axes": [
+     "d"
+    ],
+    "note": "Board bar computed directly with research/board_bar.py for every (n,k,w) a Layer instance can occupy; the fixed slug is only a representative competitor."
+   },
+   "budget": {
+    "candidates_screened": 1,
+    "cpu_hours": 0.5,
+    "trials_per_candidate": 1
+   },
+   "feasibility": "Finite-size formulas are explicit in arXiv:2612.02151 (Eq. 2, 41, Table 2) and arXiv:2612.02133 (Eq. 26-28, Theorem 46), and the board bar is read by research/board_bar.py without a distance search. No code is staged unless it clears that bar first.",
+   "novelty": {
+    "claim": "First measured finite Layer-code / Cartesian-nesting instances from the 2026 self-correcting-memory program on this board.",
+    "against": "weight-6 and any-weight unrestricted CSS frontier of 2026-12-02; no finite instance of this family had been on the board."
+   },
+   "expected_value": "A single board-advancing finite instance would open a 3D-native topological band with d scaling as n^((D-1)/D) at bounded check weight, which the 2D frontier cannot reach.",
+   "abandon_criterion": {
+    "flat_fresh_rungs": 2,
+    "note": "No distance screen is started: the finite-size bar test is the first gate, and no parameter combination clears it with the paper's own overhead constants.",
+    "trials_cap": 1
+   },
+   "what_a_negative_would_teach": "For a hidden distance constant c <= 2 the published finite-size formulas leave every layer seed at n <= 1000 below the board bar, and nesting is unreachable at that scale; a larger c = Omega(L) d(C) constant (c >= 3 in the sensitivity table) would reopen the route, so this negative is conditional on c rather than a closure of the whole program.",
+   "non_monotonic": {
+    "why_worth_starting": "The construction is provably BPT-saturating in every D >= 3 and its finite qubit overhead is reported below 10, so a finite instance could in principle beat the board.",
+    "regresses_on": [
+     "d"
+    ],
+    "precondition": "A finite Layer instance needs the hidden distance constant c in d(Theta)=Omega(L)d(C) to be at least about 3 for the most favorable seeds; no value is supplied by either paper."
+   }
+  },
+  "objective": {
+   "metric": "kd2_over_n",
+   "direction": "maximize"
+  },
+  "constraints": {
+   "n": [
+    1,
+    1000
+   ]
+  },
+  "methods": {
+   "families": [
+    "topological"
+   ],
+   "generators": [],
+   "screening": {
+    "trials_per_candidate": 1,
+    "seeds": []
+   }
+  },
+  "budget": {
+   "candidates_screened": 1,
+   "cpu_hours": 0.5
+  },
+  "stopping": [
+   {
+    "type": "budget_exhausted"
+   },
+   {
+    "type": "no_progress",
+    "experiments": 1
+   }
+  ],
+  "required_outputs": [
+   "negative_results",
+   "campaign_summary"
+  ],
+  "notes": "Read-only analysis campaign: no candidate reaches the distance screen, so no witness is staged and the gate is deliberately not spent."
+ }
+}

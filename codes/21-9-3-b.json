@@ -1,0 +1,117 @@
+{
+ "schema_version": "0.2",
+ "name": "[[21,9,3]]",
+ "code_type": "CSS",
+ "n": 21,
+ "k": 9,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 4, 5],
+   [0, 6, 7, 8, 9, 10],
+   [1, 6, 11, 12, 13, 14],
+   [2, 7, 11, 15, 16, 17],
+   [3, 8, 12, 15, 18, 19],
+   [4, 9, 13, 16, 18, 20],
+   [5, 10, 14, 17, 19, 20]
+  ],
+  "Z": [
+   [7, 9, 11, 14, 18, 19],
+   [2, 4, 12, 14, 15, 20],
+   [2, 5, 8, 10, 16, 18],
+   [0, 1, 8, 13, 19, 20],
+   [4, 5, 6, 7, 13, 17],
+   [0, 3, 10, 11, 12, 17],
+   [1, 3, 6, 9, 15, 16]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [9, 14, 15],
+   "witness_provenance": {
+    "found_by": [
+     "@ahrazzle"
+    ],
+    "date": "2026-12-29",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [1, 5, 14],
+   "witness_provenance": {
+    "found_by": [
+     "@ahrazzle"
+    ],
+    "date": "2026-12-29",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@ahrazzle"
+  ],
+  "construction": "Vertex stars of the complete graph K7 and cyclic translates of the six-edge walk 1,3,2,6,4,5,1 modulo seven.",
+  "origin": "submission",
+  "date": "2026-12-29",
+  "model": "GPT-6",
+  "harness": "Codex",
+  "notes": "The parameters occur in codes/21-9-3.json on the general stabilizer board. See the related embedding construction in https://arxiv.org/abs/quant-ph/0602063. This CSS incidence complex has singular vertex links.",
+  "novelty": "known_parameters"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [-2.5, 0.8660254037844386],
+   [-2.0, 0.0],
+   [-1.5, 0.8660254037844386],
+   [-2.5, -0.8660254037844386],
+   [-1.0, 1.7320508075688772],
+   [-1.5, -0.8660254037844386],
+   [-1.0, 0.0],
+   [1.0, 1.7320508075688772],
+   [-0.5, 0.8660254037844386],
+   [0.0, 1.7320508075688772],
+   [-1.0, -1.7320508075688772],
+   [-0.5, -0.8660254037844386],
+   [0.0, 0.0],
+   [1.5, 0.8660254037844386],
+   [2.0, 0.0],
+   [1.0, -1.7320508075688772],
+   [1.5, -0.8660254037844386],
+   [0.5, 0.8660254037844386],
+   [0.0, -1.7320508075688772],
+   [0.5, -0.8660254037844386],
+   [1.0, 0.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 4.0
+ },
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 3,
+    "confidence": "upper_bound",
+    "witness": [944, 953, 1247]
+   },
+   "X": {
+    "value": 3,
+    "confidence": "upper_bound",
+    "witness": [215, 233, 311]
+   }
+  },
+  "rounds": 3,
+  "stim_version": "1.16.0",
+  "notes": "Shared schedule with 6 CNOT slots per syndrome cycle. The research note gives the wiring and schedule."
+ }
+}

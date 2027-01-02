@@ -1,0 +1,33 @@
+{
+  "d": 26,
+  "d_exact": false,
+  "d_lower": 14,
+  "encoding": "css-sides",
+  "logical_classes": 162,
+  "name": "[[646,162,26]] Cyclic GB on Z_323",
+  "sides": {
+    "X": {
+      "exact": false,
+      "note": "lower bound 14 after 1200.0 s",
+      "proved_min": 14,
+      "secs": 1200.1,
+      "status": "TIMEOUT",
+      "value": 26
+    },
+    "Z": {
+      "exact": false,
+      "note": "lower bound 14 after 1200.0 s",
+      "proved_min": 14,
+      "secs": 1200.1,
+      "status": "TIMEOUT",
+      "value": 26
+    }
+  },
+  "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+  "tlim_per_solve": 1200.0,
+  "verification": {
+    "checks_sha256": "ed567813c593e66687744c932f7c87bbd75b128ea3c58aae5f68cc375884f0cc",
+    "level": "solver",
+    "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+  }
+}

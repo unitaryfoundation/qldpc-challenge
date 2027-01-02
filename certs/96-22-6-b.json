@@ -1,0 +1,58 @@
+{
+ "name": "[[96,22,6]]",
+ "d": 6,
+ "d_exact": true,
+ "d_lower": 6,
+ "solver": "Exhaustive odd-check branching and independent equal-syndrome enumeration",
+ "encoding": "CSS support and stabilizer membership over GF(2), separately for X and Z.",
+ "symmetry": false,
+ "sides": {
+  "X": {
+   "value": 6,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 6,
+   "witness": [
+    51,
+    52,
+    61,
+    64,
+    76,
+    78
+   ],
+   "ladder": [
+    {
+     "W": 5,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "No nontrivial logical of weight one through five. Odd-check branching excluded through weight five. Equal-syndrome half-support enumeration excluded through weight five. Original weight-six witness checked."
+  },
+  "Z": {
+   "value": 6,
+   "exact": true,
+   "status": "UNSAT",
+   "proved_min": 6,
+   "witness": [
+    69,
+    73,
+    74,
+    81,
+    85,
+    92
+   ],
+   "ladder": [
+    {
+     "W": 5,
+     "status": "UNSAT"
+    }
+   ],
+   "note": "No nontrivial logical of weight one through five. Odd-check branching excluded through weight five. Equal-syndrome half-support enumeration excluded through weight five. Original weight-six witness checked."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "b55f7b07314a04e0350b30ead637cb16f320b448b71da7feaab3a545f1eb0a1f",
+  "note": "Odd-check branching excluded through weight five on X and weight five on Z. Equal-syndrome half-support enumeration excluded through weight five on X and weight five on Z. The original X weight-six and Z weight-six logical witnesses attain the side bounds."
+ }
+}

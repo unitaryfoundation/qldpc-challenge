@@ -1,0 +1,202 @@
+{
+ "schema_version": "0.8",
+ "name": "[[14,12,2]]",
+ "code_type": "CSS",
+ "n": 14,
+ "k": 12,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+  ],
+  "Z": [
+   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [1, 8]
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [1, 8]
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "code-calculus L-NESTED-CSS on C1 = C2 = even-weight code: one weight-n check per sector (quantum iceberg).",
+  "origin": "submission",
+  "date": "2026-12-02",
+  "model": "DeepSeek V4.1 Flash 1017",
+  "harness": "opencode",
+  "notes": "Layout added 2026-12-12 by @vprusso: single-layer coordinates with interaction radius 3.6056 (research/local2d/layout_sweep.py, fold stage). Verified transversal gate claims (H) added by @MathysRennela: transversal-gate claims computed from the code's check matrices with an explicit symplectic logical basis and verified by verify/transversal_gates.py. Verified transversal gate claims (permutation, match, signed_s) added by @MathysRennela: transversal-gate claims computed from the code's check matrices (no logical basis is stored; the verifier derives each action from the checks) and verified by verify/transversal_gates.py."
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [2.0, 0.0],
+   [3.0, 3.0],
+   [0.0, 3.0],
+   [3.0, 2.0],
+   [2.0, 1.0],
+   [1.0, 3.0],
+   [2.0, 2.0],
+   [0.0, 2.0],
+   [2.0, 3.0],
+   [3.0, 1.0],
+   [1.0, 1.0],
+   [1.0, 0.0],
+   [0.0, 1.0],
+   [1.0, 2.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.6056,
+  "contributed_by": {
+   "by": [
+    "@vprusso"
+   ],
+   "date": "2026-12-12",
+   "method": "fold_layout.anneal on a 4 x 4 integer grid, 1 per site, seed 4, 100000 iterations (research/local2d/layout_sweep.py)"
+  }
+ },
+ "transversal_gates": {
+  "logicals": {
+   "X": [
+    [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    [0, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    [0, 3, 5, 6, 7, 8, 9, 10, 11, 12],
+    [0, 6, 7, 8, 9, 10, 11, 12],
+    [0, 5, 7, 8, 9, 10, 11, 12],
+    [0, 8, 9, 10, 11, 12],
+    [0, 7, 9, 10, 11, 12],
+    [0, 10, 11, 12],
+    [0, 9, 11, 12],
+    [0, 12],
+    [0, 11]
+   ],
+   "Z": [
+    [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    [0, 3, 5, 6, 7, 8, 9, 10, 11, 12],
+    [0, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    [0, 5, 7, 8, 9, 10, 11, 12],
+    [0, 6, 7, 8, 9, 10, 11, 12],
+    [0, 7, 9, 10, 11, 12],
+    [0, 8, 9, 10, 11, 12],
+    [0, 9, 11, 12],
+    [0, 10, 11, 12],
+    [0, 11],
+    [0, 12]
+   ]
+  },
+  "gates": [
+   {
+    "gate": "H",
+    "name": "logical Hadamard",
+    "logical_action": {
+     "X0": [
+      "Z1"
+     ],
+     "Z0": [
+      "X1"
+     ],
+     "X1": [
+      "Z0"
+     ],
+     "Z1": [
+      "X0"
+     ],
+     "X2": [
+      "Z3"
+     ],
+     "Z2": [
+      "X3"
+     ],
+     "X3": [
+      "Z2"
+     ],
+     "Z3": [
+      "X2"
+     ],
+     "X4": [
+      "Z5"
+     ],
+     "Z4": [
+      "X5"
+     ],
+     "X5": [
+      "Z4"
+     ],
+     "Z5": [
+      "X4"
+     ],
+     "X6": [
+      "Z7"
+     ],
+     "Z6": [
+      "X7"
+     ],
+     "X7": [
+      "Z6"
+     ],
+     "Z7": [
+      "X6"
+     ],
+     "X8": [
+      "Z9"
+     ],
+     "Z8": [
+      "X9"
+     ],
+     "X9": [
+      "Z8"
+     ],
+     "Z9": [
+      "X8"
+     ],
+     "X10": [
+      "Z11"
+     ],
+     "Z10": [
+      "X11"
+     ],
+     "X11": [
+      "Z10"
+     ],
+     "Z11": [
+      "X10"
+     ]
+    }
+   },
+   {
+    "gate": "permutation",
+    "permutation": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0]
+   },
+   {
+    "gate": "match",
+    "clifford": "S",
+    "support": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+    "pairs": [
+     [0, 1],
+     [2, 3],
+     [4, 5],
+     [6, 7],
+     [8, 9],
+     [10, 11],
+     [12, 13]
+    ]
+   },
+   {
+    "gate": "signed_s",
+    "support_a": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "support_b": [13]
+   }
+  ]
+ }
+}

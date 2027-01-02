@@ -1,0 +1,22 @@
+{
+ "name": "[[240,10,7]] two-block code over C3 x (C5 : C8)",
+ "d": 7,
+ "solver": "scipy/HiGHS cutoff IP",
+ "sides": {
+  "X": {
+   "value": 8,
+   "exact": true,
+   "note": "no logical < 8 exists"
+  },
+  "Z": {
+   "value": 7,
+   "exact": true,
+   "note": "no logical < 7 exists"
+  }
+ },
+ "d_exact": true,
+ "tlim_per_solve": 600,
+ "verification": {
+  "level": "solver"
+ }
+}

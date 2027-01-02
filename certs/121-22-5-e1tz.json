@@ -1,0 +1,28 @@
+{
+  "d": 5,
+  "d_exact": true,
+  "name": "[[121,22,5]] Z2xZ5 cover transvection of syn_g2_v5_e12_f5_0",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 5,
+      "secs": 0.7,
+      "status": "UNSAT",
+      "upper_bound": 5,
+      "value": 5,
+      "witness": [
+        0,
+        24,
+        41,
+        54,
+        91
+      ]
+    }
+  },
+  "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 10.0,
+  "verification": {
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

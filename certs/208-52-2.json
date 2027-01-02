@@ -1,0 +1,23 @@
+{
+ "name": "[[208,52,2]] periodic bivariate-bicycle on Z_4 x Z_26",
+ "d": 2,
+ "solver": "scipy/HiGHS cutoff IP",
+ "sides": {
+  "X": {
+   "value": 2,
+   "exact": true,
+   "note": "no logical < 2 exists"
+  },
+  "Z": {
+   "value": 2,
+   "exact": true,
+   "note": "no logical < 2 exists"
+  }
+ },
+ "d_exact": true,
+ "tlim_per_solve": 120,
+ "verification": {
+  "level": "solver",
+  "note": "backfilled: a solver verdict with no proof object, which is what every certificate carried before #2511"
+ }
+}

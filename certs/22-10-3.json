@@ -1,0 +1,40 @@
+{
+  "name": "[[22,10,3]] mixed CSS puncture with local-2d-single layout",
+  "d": 3,
+  "d_exact": true,
+  "d_lower": 3,
+  "solver": "scipy/HiGHS MILP (verify/certify.py)",
+  "sides": {
+    "X": {
+      "value": 3,
+      "exact": true,
+      "proved_min": 3,
+      "status": "UNSAT",
+      "ladder": [
+        {
+          "W": 2,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "No logical X operator of weight < 3 exists."
+    },
+    "Z": {
+      "value": 3,
+      "exact": true,
+      "proved_min": 3,
+      "status": "UNSAT",
+      "ladder": [
+        {
+          "W": 2,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "No logical Z operator of weight < 3 exists."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "ac34ef67cfbb116338cbc789df5c3230f36769459fe08b6b66b3ad4dcfaee5c6",
+    "note": "Exact d = 3 proved on both X and Z sides by verify/certify.py (SciPy/HiGHS MILP); explicit weight-3 witnesses are stored in codes/22-10-3.json."
+  }
+}

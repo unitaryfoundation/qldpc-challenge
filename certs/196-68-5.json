@@ -1,0 +1,28 @@
+{
+ "name": "[[196,68,5]]",
+ "d": 5,
+ "sides": {
+  "X": {
+   "value": 5,
+   "secs": 0.7,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 5 exists"
+  },
+  "Z": {
+   "value": 5,
+   "secs": 0.7,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 5 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. No symmetry generators supplied.",
+  "checks_sha256": "c3dfc3ca49e2fa1461757e9a04255b188c3f8f60a97c53564072cd3523395139"
+ }
+}

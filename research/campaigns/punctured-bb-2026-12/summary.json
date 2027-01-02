@@ -1,0 +1,4895 @@
+{
+ "aborted_experiments": 0,
+ "authority": "candidates listed here passed verify/validate_candidate.py; nothing here is a board entry until a human reviews and submits it",
+ "budget": {
+  "consumed": {
+   "candidates_screened": 10040,
+   "walltime_hours": 3.003
+  },
+  "declared": {
+   "cpu_hours": 8,
+   "walltime_hours": 8
+  },
+  "remaining": {
+   "cpu_hours": 0,
+   "walltime_hours": 0
+  }
+ },
+ "campaign_id": "punctured-bb-2026-12",
+ "campaign_name": "Punctured BB (arXiv:2612.11514): rate > 3/7 at d = w, and more board-advancing cells below",
+ "contract_hash": "a757edd219af404f",
+ "direction": {
+  "abandon_criterion": {
+   "flat_fresh_rungs": 2,
+   "note": "a candidate whose 2,000-trial screen reads below its bar is not deepened; one that reads at or above it goes to the gate, and its ladder is dropped once two fresh-seed rungs agree at a bound below the bar or the 2M-trial cap is hit",
+   "trials_cap": 2000000
+  },
+  "bar": {
+   "axes": [
+    "n",
+    "k",
+    "d",
+    "w"
+   ],
+   "note": "lane A: the rate-3/7 cap-saturated leaders 476-204-16 (w=16) and 532-228-18 (w=18), plus the w=14 [[574,252,18]] the board holds; lane B: 368-138-12 (w=12, d=12, rate 0.375), 270-90-10 (w=10, d=10, rate 1/3), 408-136-16 (w=16, d=16, rate 1/3), 300-100-18 / 342-114-18 (w=18, d>=17). Board-advancing means undominated on (n, k, d, w) in the CSS unrestricted cell.",
+   "slug": "476-204-16"
+  },
+  "budget": {
+   "candidates_screened": 4000,
+   "trials_per_candidate": 2000,
+   "walltime_hours": 8
+  },
+  "cell": "unrestricted~weight-any",
+  "expected_value": "A w = 16 code with d = 16 at n in (476, 574), k > 204 would be the first entry between 476-204-16 and 574-252-18 in that cell; any undominated point in the w = 12 or w = 14 d = w band at rate 0.33-0.43 extends cells whose leaders are single paper catalogue picks, so even lane-B finds are likely.",
+  "family": "bivariate-bicycle",
+  "feasibility": "punctured_bb.py rebuilds any catalogue code in milliseconds and was calibrated byte-for-byte against 476-204-16 and 90-40-6; the 2,000-trial fast-RIS screen reads a candidate at n ~ 500 in seconds on 6 cores (cost table: the deep rung at this shape is the expensive step, ~5-15 min per survivor side), so the screen can cover thousands of draws while the gate and ladder are spent only on survivors.",
+  "hypothesis": "Within the punctured bivariate-bicycle family of arXiv:2612.11514 (kept-row subsets of a weight-10..18 BB code on Z_l x Z_m), a systematic search finds (a) codes saturating d = w at rate above 3/7, which the paper could not reach within its compute budget, and (b) additional undominated (n, k, d = w) points below rate 3/7 that the paper's single-code-per-cell catalogue left open.",
+  "novelty": {
+   "against": "Pecorari-Pupillo Table 3 (21 of its 23 codes already on the board, all currently undominated), and the board entries those must not be re-derivations of",
+   "claim": "new undominated points from a published construction whose catalogue was mined once; the open region is the rate > 3/7 regime the paper declares unsaturated at its own budget, and weights the paper skipped entirely (w = 14)"
+  },
+  "what_a_negative_would_teach": "If neither lane stages a survivor after ~4000 screened draws at 2,000 fast-RIS trials, the record says the punctured-BB family at these (l, m, J, w) windows holds nothing undominated at this depth, and the next session should move to lifting the family (larger m at fixed w) or a different constructor rather than re-drawing the same windows deeper."
+ },
+ "errors": [],
+ "experiments": [
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "lane B, check weight 10, min_d=10 (structural cap)",
+   "params": {
+    "draws": 4000,
+    "lane": "B",
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 10
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 10,
+    "trials": 300
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "held"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "lane B, check weight 12, min_d=12 (structural cap)",
+   "params": {
+    "draws": 4000,
+    "lane": "B",
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 12
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 0,
+    "trials": 300
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "lane B, check weight 14, min_d=14 (structural cap)",
+   "params": {
+    "draws": 4000,
+    "lane": "B",
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 14
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 33,
+    "trials": 300
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "held"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "lane B, check weight 16, min_d=16 (structural cap)",
+   "params": {
+    "draws": 4000,
+    "lane": "B",
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 16
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 42,
+    "trials": 300
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "held"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "lane B, check weight 18, min_d=18 (structural cap)",
+   "params": {
+    "draws": 4000,
+    "lane": "B",
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 38,
+    "trials": 300
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "held"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[340,136,16]] w=16",
+   "params": {
+    "A_terms": [
+     [
+      6,
+      5
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      7,
+      13
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      2,
+      10
+     ]
+    ],
+    "B_terms": [
+     [
+      8,
+      8
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      8,
+      12
+     ],
+     [
+      0,
+      11
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      7,
+      14
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "B",
+    "m": 17,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 16
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 22,
+    "kd2_over_n": 193.6,
+    "trials": 300
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "re-staged at corrected d=15 with the ladder's witness",
+   "params": {
+    "A_terms": [
+     [
+      6,
+      5
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      7,
+      13
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      2,
+      10
+     ]
+    ],
+    "B_terms": [
+     [
+      8,
+      8
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      8,
+      12
+     ],
+     [
+      0,
+      11
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      7,
+      14
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "B",
+    "m": 17,
+    "restage": true,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 16
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 15,
+    "kd2_over_n": 90.0,
+    "trials": 300
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 90.0
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[340,136,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      8,
+      5
+     ],
+     [
+      1,
+      12
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      9,
+      8
+     ]
+    ],
+    "B_terms": [
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      14
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      9,
+      12
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      7,
+      12
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "B",
+    "m": 17,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 26,
+    "kd2_over_n": 270.4,
+    "trials": 300
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "re-staged at corrected d=16 with the ladder's witness",
+   "params": {
+    "A_terms": [
+     [
+      8,
+      5
+     ],
+     [
+      1,
+      12
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      9,
+      8
+     ]
+    ],
+    "B_terms": [
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      14
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      9,
+      12
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      7,
+      12
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "B",
+    "m": 17,
+    "restage": true,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 16,
+    "kd2_over_n": 102.4,
+    "trials": 300
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 102.4
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "lane B, check weight 10, min_d=10 (structural cap)",
+   "params": {
+    "draws": 4000,
+    "lane": "B",
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 10
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 10,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "held"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "lane B, check weight 12, min_d=12 (structural cap)",
+   "params": {
+    "draws": 4000,
+    "lane": "B",
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 12
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 12,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "held"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "lane B, check weight 14, min_d=14 (structural cap)",
+   "params": {
+    "draws": 4000,
+    "lane": "B",
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 14
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 57,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "held"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "lane B, check weight 16, min_d=16 (structural cap)",
+   "params": {
+    "draws": 4000,
+    "lane": "B",
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 16
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 58,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "held"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "lane B, check weight 18, min_d=18 (structural cap)",
+   "params": {
+    "draws": 4000,
+    "lane": "B",
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 53,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "held"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[234,78,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      8,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      7,
+      11
+     ],
+     [
+      2,
+      9
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      9
+     ],
+     [
+      8,
+      10
+     ]
+    ],
+    "B_terms": [
+     [
+      7,
+      10
+     ],
+     [
+      3,
+      8
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      2,
+      11
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      7,
+      11
+     ],
+     [
+      3,
+      6
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 13,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 18,
+    "kd2_over_n": 108.0,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "re-staged at corrected d=16 with the ladder's witness",
+   "params": {
+    "A_terms": [
+     [
+      8,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      7,
+      11
+     ],
+     [
+      2,
+      9
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      9
+     ],
+     [
+      8,
+      10
+     ]
+    ],
+    "B_terms": [
+     [
+      7,
+      10
+     ],
+     [
+      3,
+      8
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      2,
+      11
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      7,
+      11
+     ],
+     [
+      3,
+      6
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 13,
+    "restage": true,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 16,
+    "kd2_over_n": 85.33333333333333,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 85.33333333333333
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[252,84,10]] w=10",
+   "params": {
+    "A_terms": [
+     [
+      5,
+      4
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      7,
+      6
+     ]
+    ],
+    "B_terms": [
+     [
+      7,
+      1
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      0,
+      4
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 10
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 10,
+    "kd2_over_n": 33.333333333333336,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 33.333333333333336
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[252,84,10]] w=10",
+   "params": {
+    "A_terms": [
+     [
+      4,
+      7
+     ],
+     [
+      5,
+      11
+     ],
+     [
+      5,
+      19
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      10
+     ]
+    ],
+    "B_terms": [
+     [
+      0,
+      7
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      15
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 6,
+    "lane": "B",
+    "m": 21,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 10
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 10,
+    "kd2_over_n": 33.333333333333336,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 33.333333333333336
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[252,84,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      8
+     ],
+     [
+      7,
+      11
+     ],
+     [
+      3,
+      6
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      2,
+      8
+     ]
+    ],
+    "B_terms": [
+     [
+      4,
+      7
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      1,
+      12
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      7,
+      12
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      4,
+      8
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 21,
+    "kd2_over_n": 147.0,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[252,84,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      8,
+      8
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      8,
+      13
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      3
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "B_terms": [
+     [
+      8,
+      8
+     ],
+     [
+      0,
+      10
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      7,
+      12
+     ],
+     [
+      1,
+      11
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      4,
+      10
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 20,
+    "kd2_over_n": 133.33333333333334,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[252,84,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      1,
+      1
+     ],
+     [
+      3,
+      8
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      6,
+      11
+     ]
+    ],
+    "B_terms": [
+     [
+      3,
+      12
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      8,
+      3
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      0,
+      11
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 20,
+    "kd2_over_n": 133.33333333333334,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "re-staged at corrected d=17 with the ladder's witness",
+   "params": {
+    "A_terms": [
+     [
+      1,
+      1
+     ],
+     [
+      3,
+      8
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      6,
+      11
+     ]
+    ],
+    "B_terms": [
+     [
+      3,
+      12
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      8,
+      3
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      0,
+      11
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "restage": true,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 17,
+    "kd2_over_n": 96.33333333333333,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 96.33333333333333
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[252,84,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      7,
+      9
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      0,
+      9
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      2,
+      12
+     ],
+     [
+      8,
+      5
+     ]
+    ],
+    "B_terms": [
+     [
+      3,
+      6
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      2,
+      9
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 20,
+    "kd2_over_n": 133.33333333333334,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "re-staged at corrected d=17 with the ladder's witness",
+   "params": {
+    "A_terms": [
+     [
+      7,
+      9
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      0,
+      9
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      2,
+      12
+     ],
+     [
+      8,
+      5
+     ]
+    ],
+    "B_terms": [
+     [
+      3,
+      6
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      2,
+      9
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "restage": true,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 17,
+    "kd2_over_n": 96.33333333333333,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 96.33333333333333
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[252,84,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      8,
+      6
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      3,
+      10
+     ],
+     [
+      0,
+      12
+     ],
+     [
+      5,
+      8
+     ],
+     [
+      6,
+      6
+     ]
+    ],
+    "B_terms": [
+     [
+      0,
+      6
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      1,
+      12
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      8,
+      1
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 20,
+    "kd2_over_n": 133.33333333333334,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[252,84,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      6,
+      4
+     ],
+     [
+      1,
+      11
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      4,
+      6
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      4,
+      11
+     ]
+    ],
+    "B_terms": [
+     [
+      8,
+      1
+     ],
+     [
+      0,
+      7
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      6,
+      11
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 19,
+    "kd2_over_n": 120.33333333333333,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[252,84,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      2,
+      12
+     ],
+     [
+      2,
+      9
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      0,
+      8
+     ],
+     [
+      3,
+      11
+     ],
+     [
+      0,
+      13
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      8,
+      6
+     ]
+    ],
+    "B_terms": [
+     [
+      5,
+      9
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      7,
+      7
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 19,
+    "kd2_over_n": 120.33333333333333,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "re-staged at corrected d=16 with the ladder's witness",
+   "params": {
+    "A_terms": [
+     [
+      2,
+      12
+     ],
+     [
+      2,
+      9
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      0,
+      8
+     ],
+     [
+      3,
+      11
+     ],
+     [
+      0,
+      13
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      8,
+      6
+     ]
+    ],
+    "B_terms": [
+     [
+      5,
+      9
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      7,
+      7
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "restage": true,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 16,
+    "kd2_over_n": 85.33333333333333,
+    "trials": 2000
+   },
+   "seed": 0,
+   "survivors": 1,
+   "verdict": "passed",
+   "verified_kd2_over_n": 85.33333333333333
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "lane A, check weight 16, min_d=16 (structural cap)",
+   "params": {
+    "draws": 4000,
+    "lane": "A",
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 16
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 28,
+    "trials": 2000
+   },
+   "seed": 1,
+   "survivors": 0,
+   "verdict": "held"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "lane A, check weight 18, min_d=18 (structural cap)",
+   "params": {
+    "draws": 4000,
+    "lane": "A",
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 40,
+    "trials": 2000
+   },
+   "seed": 1,
+   "survivors": 0,
+   "verdict": "held"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[432,216,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      1,
+      4
+     ],
+     [
+      11,
+      15
+     ],
+     [
+      4,
+      14
+     ],
+     [
+      9,
+      9
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      4,
+      12
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      7,
+      7
+     ]
+    ],
+    "B_terms": [
+     [
+      11,
+      2
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      11,
+      15
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      3,
+      3
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 12,
+    "lane": "A",
+    "m": 18,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 18,
+    "kd2_over_n": 162.0,
+    "trials": 2000
+   },
+   "seed": 1,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[440,220,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      3,
+      12
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      3,
+      15
+     ],
+     [
+      8,
+      21
+     ],
+     [
+      5,
+      11
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      5,
+      19
+     ],
+     [
+      6,
+      12
+     ]
+    ],
+    "B_terms": [
+     [
+      4,
+      7
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      2,
+      12
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      8,
+      17
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      5,
+      18
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      7
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "A",
+    "m": 22,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 20,
+    "kd2_over_n": 200.0,
+    "trials": 2000
+   },
+   "seed": 1,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[440,220,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      5,
+      9
+     ],
+     [
+      0,
+      18
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      14
+     ],
+     [
+      8,
+      6
+     ],
+     [
+      2,
+      12
+     ],
+     [
+      1,
+      12
+     ],
+     [
+      2,
+      10
+     ]
+    ],
+    "B_terms": [
+     [
+      7,
+      7
+     ],
+     [
+      4,
+      11
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      3,
+      8
+     ],
+     [
+      8,
+      6
+     ],
+     [
+      2,
+      11
+     ],
+     [
+      4,
+      20
+     ],
+     [
+      8,
+      18
+     ],
+     [
+      0,
+      16
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "A",
+    "m": 22,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 20,
+    "kd2_over_n": 200.0,
+    "trials": 2000
+   },
+   "seed": 1,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[440,220,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      8,
+      18
+     ],
+     [
+      1,
+      18
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      0,
+      21
+     ],
+     [
+      1,
+      14
+     ],
+     [
+      2,
+      15
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      5,
+      17
+     ]
+    ],
+    "B_terms": [
+     [
+      6,
+      6
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      0,
+      8
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      9,
+      13
+     ],
+     [
+      1,
+      20
+     ],
+     [
+      0,
+      14
+     ],
+     [
+      6,
+      15
+     ],
+     [
+      8,
+      14
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "A",
+    "m": 22,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 20,
+    "kd2_over_n": 200.0,
+    "trials": 2000
+   },
+   "seed": 1,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[440,220,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      5,
+      11
+     ],
+     [
+      7,
+      18
+     ],
+     [
+      1,
+      11
+     ],
+     [
+      9,
+      13
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      2,
+      15
+     ],
+     [
+      2,
+      19
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      9,
+      19
+     ]
+    ],
+    "B_terms": [
+     [
+      3,
+      19
+     ],
+     [
+      6,
+      10
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      8,
+      16
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      0,
+      11
+     ],
+     [
+      7,
+      12
+     ],
+     [
+      5,
+      17
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "A",
+    "m": 22,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 19,
+    "kd2_over_n": 180.5,
+    "trials": 2000
+   },
+   "seed": 1,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[448,224,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      12,
+      14
+     ],
+     [
+      9,
+      14
+     ],
+     [
+      3,
+      15
+     ],
+     [
+      6,
+      13
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      13,
+      10
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      13,
+      13
+     ]
+    ],
+    "B_terms": [
+     [
+      11,
+      4
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      0,
+      7
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      7,
+      6
+     ],
+     [
+      1,
+      13
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      12,
+      6
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 14,
+    "lane": "A",
+    "m": 16,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 20,
+    "kd2_over_n": 200.0,
+    "trials": 2000
+   },
+   "seed": 1,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[448,224,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      5,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      12,
+      1
+     ],
+     [
+      8,
+      8
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      9,
+      5
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      10,
+      7
+     ]
+    ],
+    "B_terms": [
+     [
+      8,
+      5
+     ],
+     [
+      15,
+      0
+     ],
+     [
+      12,
+      2
+     ],
+     [
+      10,
+      9
+     ],
+     [
+      5,
+      10
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      0,
+      8
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 16,
+    "lane": "A",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 18,
+    "kd2_over_n": 162.0,
+    "trials": 2000
+   },
+   "seed": 1,
+   "survivors": 0,
+   "verdict": "refuted"
+  },
+  {
+   "family": "bivariate-bicycle",
+   "mode": "novel_generation",
+   "note": "gate run for survivor [[448,224,18]] w=18",
+   "params": {
+    "A_terms": [
+     [
+      3,
+      10
+     ],
+     [
+      11,
+      9
+     ],
+     [
+      12,
+      8
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      13,
+      3
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      11,
+      7
+     ],
+     [
+      3,
+      8
+     ]
+    ],
+    "B_terms": [
+     [
+      5,
+      13
+     ],
+     [
+      3,
+      9
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      9,
+      8
+     ],
+     [
+      12,
+      7
+     ],
+     [
+      14,
+      6
+     ],
+     [
+      7,
+      8
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 16,
+    "lane": "A",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "screened": {
+    "backend": "fast",
+    "d": 18,
+    "kd2_over_n": 162.0,
+    "trials": 2000
+   },
+   "seed": 1,
+   "survivors": 0,
+   "verdict": "refuted"
+  }
+ ],
+ "frontier_advances": 8,
+ "negative_results": [
+  {
+   "detail": "[[340,136,16]] w=16: a weight-15 X-logical corrects the claim to d<=15; re-staged with the witness embedded",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      6,
+      5
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      7,
+      13
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      2,
+      10
+     ]
+    ],
+    "B_terms": [
+     [
+      8,
+      8
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      8,
+      12
+     ],
+     [
+      0,
+      11
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      7,
+      14
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "B",
+    "m": 17,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 16
+   },
+   "what": "ladder tightened the distance claim"
+  },
+  {
+   "detail": "[[340,136,18]] w=18: a weight-16 Z-logical corrects the claim to d<=16; re-staged with the witness embedded",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      8,
+      5
+     ],
+     [
+      1,
+      12
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      9,
+      8
+     ]
+    ],
+    "B_terms": [
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      14
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      9,
+      12
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      7,
+      12
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "B",
+    "m": 17,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "ladder tightened the distance claim"
+  },
+  {
+   "detail": "[[234,78,18]] w=18: a weight-16 X-logical corrects the claim to d<=16; re-staged with the witness embedded",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      8,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      7,
+      11
+     ],
+     [
+      2,
+      9
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      9
+     ],
+     [
+      8,
+      10
+     ]
+    ],
+    "B_terms": [
+     [
+      7,
+      10
+     ],
+     [
+      3,
+      8
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      2,
+      11
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      7,
+      11
+     ],
+     [
+      3,
+      6
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 13,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "ladder tightened the distance claim"
+  },
+  {
+   "detail": "refuted (over-claimed distance): found weight-14 logical < claimed 18 (seed 126607142); witness=[14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]; advances the weight-9plus x unrestricted board; literature novelty UNVERIFIED",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      8
+     ],
+     [
+      7,
+      11
+     ],
+     [
+      3,
+      6
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      2,
+      8
+     ]
+    ],
+    "B_terms": [
+     [
+      4,
+      7
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      1,
+      12
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      7,
+      12
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      4,
+      8
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "gate rejected"
+  },
+  {
+   "detail": "refuted (over-claimed distance): found weight-14 logical < claimed 18 (seed 424294328); witness=[2, 9, 28, 35, 86, 93, 172, 179, 182, 187, 189, 194, 202, 209]; advances the weight-9plus x unrestricted board; literature novelty UNVERIFIED",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      8,
+      8
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      8,
+      13
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      3
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "B_terms": [
+     [
+      8,
+      8
+     ],
+     [
+      0,
+      10
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      7,
+      12
+     ],
+     [
+      1,
+      11
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      4,
+      10
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "gate rejected"
+  },
+  {
+   "detail": "[[252,84,18]] w=18: a weight-17 X-logical corrects the claim to d<=17; re-staged with the witness embedded",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      1,
+      1
+     ],
+     [
+      3,
+      8
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      6,
+      11
+     ]
+    ],
+    "B_terms": [
+     [
+      3,
+      12
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      8,
+      3
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      0,
+      11
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "ladder tightened the distance claim"
+  },
+  {
+   "detail": "[[252,84,18]] w=18: a weight-17 Z-logical corrects the claim to d<=17; re-staged with the witness embedded",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      7,
+      9
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      0,
+      9
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      2,
+      12
+     ],
+     [
+      8,
+      5
+     ]
+    ],
+    "B_terms": [
+     [
+      3,
+      6
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      2,
+      9
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "ladder tightened the distance claim"
+  },
+  {
+   "detail": "refuted (over-claimed distance): found weight-16 logical < claimed 18 (seed 133543748); witness=[87, 94, 132, 139, 144, 151, 170, 177, 185, 192, 197, 204, 224, 231, 238, 245]; advances the weight-9plus x unrestricted board; literature novelty UNVERIFIED",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      8,
+      6
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      3,
+      10
+     ],
+     [
+      0,
+      12
+     ],
+     [
+      5,
+      8
+     ],
+     [
+      6,
+      6
+     ]
+    ],
+    "B_terms": [
+     [
+      0,
+      6
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      1,
+      12
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      8,
+      1
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "gate rejected"
+  },
+  {
+   "detail": "refuted (over-claimed distance): found weight-16 logical < claimed 18 (seed 252594315); witness=[19, 26, 44, 51, 56, 63, 155, 158, 159, 160, 162, 165, 166, 167, 228, 235]; advances the weight-9plus x unrestricted board; literature novelty UNVERIFIED",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      6,
+      4
+     ],
+     [
+      1,
+      11
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      4,
+      6
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      4,
+      11
+     ]
+    ],
+    "B_terms": [
+     [
+      8,
+      1
+     ],
+     [
+      0,
+      7
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      6,
+      11
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "gate rejected"
+  },
+  {
+   "detail": "[[252,84,18]] w=18: a weight-16 X-logical corrects the claim to d<=16; re-staged with the witness embedded",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      2,
+      12
+     ],
+     [
+      2,
+      9
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      0,
+      8
+     ],
+     [
+      3,
+      11
+     ],
+     [
+      0,
+      13
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      8,
+      6
+     ]
+    ],
+    "B_terms": [
+     [
+      5,
+      9
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      7,
+      7
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 9,
+    "lane": "B",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "ladder tightened the distance claim"
+  },
+  {
+   "detail": "refuted (over-claimed distance): found weight-16 logical < claimed 18 (seed 923900800); witness=[1, 10, 56, 65, 79, 88, 185, 194, 291, 296, 300, 305, 326, 335, 348, 357]; advances the weight-9plus x unrestricted board; literature novelty UNVERIFIED",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      1,
+      4
+     ],
+     [
+      11,
+      15
+     ],
+     [
+      4,
+      14
+     ],
+     [
+      9,
+      9
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      4,
+      12
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      7,
+      7
+     ]
+    ],
+    "B_terms": [
+     [
+      11,
+      2
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      11,
+      15
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      3,
+      3
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 12,
+    "lane": "A",
+    "m": 18,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "gate rejected"
+  },
+  {
+   "detail": "refuted (over-claimed distance): found weight-14 logical < claimed 18 (seed 717643445); witness=[28, 39, 227, 238, 243, 254, 293, 296, 304, 307, 316, 327, 338, 349]; advances the weight-9plus x unrestricted board; literature novelty UNVERIFIED",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      3,
+      12
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      3,
+      15
+     ],
+     [
+      8,
+      21
+     ],
+     [
+      5,
+      11
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      5,
+      19
+     ],
+     [
+      6,
+      12
+     ]
+    ],
+    "B_terms": [
+     [
+      4,
+      7
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      2,
+      12
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      8,
+      17
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      5,
+      18
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      0,
+      7
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "A",
+    "m": 22,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "gate rejected"
+  },
+  {
+   "detail": "refuted (over-claimed distance): found weight-11 logical < claimed 18 (seed 375159729); witness=[374, 376, 378, 380, 382, 384, 386, 388, 390, 392, 394]; advances the weight-9plus x unrestricted board; literature novelty UNVERIFIED",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      5,
+      9
+     ],
+     [
+      0,
+      18
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      14
+     ],
+     [
+      8,
+      6
+     ],
+     [
+      2,
+      12
+     ],
+     [
+      1,
+      12
+     ],
+     [
+      2,
+      10
+     ]
+    ],
+    "B_terms": [
+     [
+      7,
+      7
+     ],
+     [
+      4,
+      11
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      3,
+      8
+     ],
+     [
+      8,
+      6
+     ],
+     [
+      2,
+      11
+     ],
+     [
+      4,
+      20
+     ],
+     [
+      8,
+      18
+     ],
+     [
+      0,
+      16
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "A",
+    "m": 22,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "gate rejected"
+  },
+  {
+   "detail": "refuted (over-claimed distance): found weight-16 logical < claimed 18 (seed 2072718119); witness=[4, 15, 142, 153, 206, 217, 224, 235, 291, 302, 331, 342, 357, 368, 398, 409]; advances the weight-9plus x unrestricted board; literature novelty UNVERIFIED",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      8,
+      18
+     ],
+     [
+      1,
+      18
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      0,
+      21
+     ],
+     [
+      1,
+      14
+     ],
+     [
+      2,
+      15
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      5,
+      17
+     ]
+    ],
+    "B_terms": [
+     [
+      6,
+      6
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      0,
+      8
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      9,
+      13
+     ],
+     [
+      1,
+      20
+     ],
+     [
+      0,
+      14
+     ],
+     [
+      6,
+      15
+     ],
+     [
+      8,
+      14
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "A",
+    "m": 22,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "gate rejected"
+  },
+  {
+   "detail": "refuted (over-claimed distance): found weight-16 logical < claimed 18 (seed 792498971); witness=[8, 19, 54, 65, 71, 82, 136, 147, 185, 196, 294, 305, 401, 412, 420, 431]; advances the weight-9plus x unrestricted board; literature novelty UNVERIFIED",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      5,
+      11
+     ],
+     [
+      7,
+      18
+     ],
+     [
+      1,
+      11
+     ],
+     [
+      9,
+      13
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      2,
+      15
+     ],
+     [
+      2,
+      19
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      9,
+      19
+     ]
+    ],
+    "B_terms": [
+     [
+      3,
+      19
+     ],
+     [
+      6,
+      10
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      8,
+      16
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      0,
+      11
+     ],
+     [
+      7,
+      12
+     ],
+     [
+      5,
+      17
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 10,
+    "lane": "A",
+    "m": 22,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "gate rejected"
+  },
+  {
+   "detail": "refuted (over-claimed distance): found weight-14 logical < claimed 18 (seed 1493636268); witness=[65, 73, 288, 296, 321, 326, 329, 334, 386, 394, 416, 419, 424, 427]; advances the weight-9plus x unrestricted board; literature novelty UNVERIFIED",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      12,
+      14
+     ],
+     [
+      9,
+      14
+     ],
+     [
+      3,
+      15
+     ],
+     [
+      6,
+      13
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      13,
+      10
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      13,
+      13
+     ]
+    ],
+    "B_terms": [
+     [
+      11,
+      4
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      0,
+      7
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      7,
+      6
+     ],
+     [
+      1,
+      13
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      12,
+      6
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 14,
+    "lane": "A",
+    "m": 16,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "gate rejected"
+  },
+  {
+   "detail": "refuted (over-claimed distance): found weight-10 logical < claimed 18 (seed 1880611930); witness=[158, 165, 171, 178, 186, 193, 230, 237, 267, 274]; advances the weight-9plus x unrestricted board; literature novelty UNVERIFIED",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      5,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      12,
+      1
+     ],
+     [
+      8,
+      8
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      9,
+      5
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      10,
+      7
+     ]
+    ],
+    "B_terms": [
+     [
+      8,
+      5
+     ],
+     [
+      15,
+      0
+     ],
+     [
+      12,
+      2
+     ],
+     [
+      10,
+      9
+     ],
+     [
+      5,
+      10
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      0,
+      8
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 16,
+    "lane": "A",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "gate rejected"
+  },
+  {
+   "detail": "refuted (over-claimed distance): found weight-16 logical < claimed 18 (seed 816819531); witness=[34, 41, 84, 91, 143, 150, 198, 205, 228, 235, 284, 291, 341, 348, 393, 400]; advances the weight-9plus x unrestricted board; literature novelty UNVERIFIED",
+   "family": "bivariate-bicycle",
+   "params": {
+    "A_terms": [
+     [
+      3,
+      10
+     ],
+     [
+      11,
+      9
+     ],
+     [
+      12,
+      8
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      13,
+      3
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      11,
+      7
+     ],
+     [
+      3,
+      8
+     ]
+    ],
+    "B_terms": [
+     [
+      5,
+      13
+     ],
+     [
+      3,
+      9
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      9,
+      8
+     ],
+     [
+      12,
+      7
+     ],
+     [
+      14,
+      6
+     ],
+     [
+      7,
+      8
+     ]
+    ],
+    "draws": 4000,
+    "gated": true,
+    "l": 16,
+    "lane": "A",
+    "m": 14,
+    "seed": [
+     0,
+     1,
+     2
+    ],
+    "trials": 2000,
+    "w": 18
+   },
+   "what": "gate rejected"
+  }
+ ],
+ "non_frontier_survivors": 0,
+ "objective": {
+  "direction": "maximize",
+  "metric": "kd2_over_n"
+ },
+ "params": {},
+ "report": null,
+ "required_outputs": [],
+ "retracted": [],
+ "run_contract": {
+  "parameters": {
+   "draws": 4000,
+   "lane": [
+    "A",
+    "B"
+   ],
+   "seed": [
+    0,
+    1,
+    2
+   ],
+   "trials": 2000
+  },
+  "template": "python research/campaigns/punctured-bb-2026-12/run.py --lane {lane} --draws {draws} --trials {trials} --seed {seed}"
+ },
+ "screen_quality": [
+  {
+   "family": "bivariate-bicycle",
+   "pairs": 19,
+   "spearman": -0.39218463940688403
+  }
+ ],
+ "snapshot": {
+  "branch": "main",
+  "diff_sha256": null,
+  "dirty": true,
+  "head": "377a8f6d827f51a0498a6445ff39821c0f5224fa",
+  "note": "lane B ran at 6747bd53a3e3, lane A at 377a8f6d827f5; both trees carried the untracked punctured_bb constructor",
+  "untracked_count": null
+ },
+ "status": "paused",
+ "stopped_by": {
+  "detail": "both lanes ran to their planned end (screening exhaust + gate cap); the budget_exhausted condition never fired because walltime was recorded per experiment only",
+  "type": "planned_complete"
+ },
+ "summary_version": 1,
+ "survivors": [
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "checks_sha256": "d1cf42bf3cde401c4e07a3f1a02a640291e7c0e17081226a9baa1d652b9438f1",
+   "d": 15,
+   "dominated_by": [],
+   "fingerprint": "5cc3a398d7aecba4",
+   "k": 136,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 340,
+   "verdict_fingerprint": "321affbe5a4cb7c8",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "checks_sha256": "091db29300ac4b61bb0d5c838db66c97b35468e387b842730e0f501f690ef031",
+   "d": 16,
+   "dominated_by": [],
+   "fingerprint": "85e7e4843853980e",
+   "k": 136,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 340,
+   "verdict_fingerprint": "7604d0abea3ef61a",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "checks_sha256": "43a704bca6fca98c7bbbd60e896a1bb9f90c441c08207bf54dcc92498ce62fde",
+   "d": 16,
+   "dominated_by": [],
+   "fingerprint": "b2be149fc40b9cae",
+   "k": 78,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 234,
+   "verdict_fingerprint": "b599dce0871ed3bb",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "checks_sha256": "6a80eb3b3c97be9e1770da69d62512b363fcc9440ee5186016491dc1e6738ea9",
+   "d": 10,
+   "dominated_by": [],
+   "fingerprint": "1958c7bc4dbbb94d",
+   "k": 84,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 252,
+   "verdict_fingerprint": "c8cdc38a871d70e7",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "checks_sha256": "adfd1deb3d20b4d3211ce17d8cb5652e1d9952de33b252d00c74e7abb031c7bf",
+   "d": 10,
+   "dominated_by": [],
+   "fingerprint": "803831649f71b025",
+   "k": 84,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 252,
+   "verdict_fingerprint": "918677c8d3ab6e6f",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "checks_sha256": "5335d4d78469f54b5de4c5552162e73693aed3c6f25e9c741d524d2005293980",
+   "d": 17,
+   "dominated_by": [],
+   "fingerprint": "69f88728b5e2c8b2",
+   "k": 84,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 252,
+   "verdict_fingerprint": "c9d76e30ece02b75",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "checks_sha256": "55f8abd76f2d86b006525a3fd1f43faf4555a0b54c51ce7910970619f51701ef",
+   "d": 17,
+   "dominated_by": [],
+   "fingerprint": "83b99705b3a61b7e",
+   "k": 84,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 252,
+   "verdict_fingerprint": "7bf2a69f528c6497",
+   "weight_class": "weight-9plus"
+  },
+  {
+   "advanced_frontier": true,
+   "board_advancing": true,
+   "cell": [
+    "weight-9plus",
+    "unrestricted"
+   ],
+   "checks_sha256": "bf2658336025213cb29eedbcbd4ee0311497fce8f04012dd715ffc4546cc8e6e",
+   "d": 16,
+   "dominated_by": [],
+   "fingerprint": "2f1d4b2fd6799647",
+   "k": 84,
+   "labels": [
+    "advances the weight-9plus x unrestricted board",
+    "literature novelty UNVERIFIED"
+   ],
+   "n": 252,
+   "verdict_fingerprint": "577e1d908482ec3f",
+   "weight_class": "weight-9plus"
+  }
+ ]
+}

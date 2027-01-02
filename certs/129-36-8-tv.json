@@ -1,0 +1,32 @@
+{
+  "d": 8,
+  "d_exact": true,
+  "name": "129-36-8-tv",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 8,
+      "secs": 1.2,
+      "status": "UNSAT",
+      "upper_bound": 8,
+      "value": 8,
+      "witness": [
+        6,
+        7,
+        10,
+        11,
+        38,
+        39,
+        42,
+        43
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "47f579b483abf528a69df96e74b0410f5e45c694975ebdf21eda02a7c7663578",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

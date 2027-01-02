@@ -1,0 +1,7316 @@
+{
+ "aborted_experiments": 0,
+ "authority": "candidates listed here passed verify/validate_candidate.py; nothing here is a board entry until a human reviews and submits it",
+ "budget": {
+  "consumed": {
+   "candidates_screened": 359,
+   "cpu_hours": 4.172
+  },
+  "declared": {
+   "candidates_screened": 1000,
+   "cpu_hours": 4
+  },
+  "remaining": {
+   "candidates_screened": 641,
+   "cpu_hours": -0.172
+  }
+ },
+ "campaign_id": "d3-club-tetrahedral-2026-11",
+ "campaign_name": "The D=3 geometric-efficiency club at d >= 3: unit-tetrahedral clusters and lattice patches",
+ "contract_hash": null,
+ "direction": {
+  "abandon_criterion": {
+   "flat_fresh_rungs": 2,
+   "note": "an exhaustion, not a search; stop when the instance sizes exceed the solver's reach",
+   "trials_cap": 1
+  },
+  "bar": {
+   "axes": [
+    "d"
+   ],
+   "note": "g = 2 sqrt(2) k d / (n rho r^3) >= 1, i.e. kd/n >= r^3 / (2 sqrt 2) at one layer",
+   "slug": "7-1-3"
+  },
+  "budget": {
+   "cpu_hours": 4,
+   "trials_per_candidate": 1
+  },
+  "cell": "unrestricted~weight-4",
+  "expected_value": "Either a filed 3D-local code with g >= 1, or an exact statement of the regions where none exists at d >= 3.",
+  "family": "other",
+  "feasibility": "Exact SAT (CryptoMiniSat, XOR clauses) over every face-glued cluster of up to 8 unit tetrahedra and over FCC and cubic lattice patches; seconds to minutes per instance.",
+  "hypothesis": "A CSS code with d >= 3 whose checks are unit cliques of a 3D point set (r = 1) or diameter-sqrt(2) sets of a lattice patch reaches the D=3 geometric-efficiency bar g >= 1.",
+  "novelty": {
+   "against": "the three committed 3D layouts, all at g < 0.1",
+   "claim": "the first d >= 3 member of the D=3 club, or the closed regions that say where it cannot be"
+  },
+  "what_a_negative_would_teach": "That the D=3 bar as written sits above every weight-4 code of the sizes exhausted, and that the club at d >= 3 needs either a constant recalibration or a family with a different geometry."
+ },
+ "errors": [],
+ "experiments": [
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 4-point cluster of 1 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 1,
+    "n": 4,
+    "r": 1,
+    "shapes": 11,
+    "tetrahedra_glued": 1
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 5-point cluster of 2 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 1,
+    "n": 5,
+    "r": 1,
+    "shapes": 18,
+    "tetrahedra_glued": 2
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 6-point cluster of 3 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 1,
+    "n": 6,
+    "r": 1,
+    "shapes": 25,
+    "tetrahedra_glued": 3
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 7-point cluster of 4 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 1,
+    "n": 7,
+    "r": 1,
+    "shapes": 32,
+    "tetrahedra_glued": 4
+   },
+   "screened": {
+    "backend": "sat",
+    "d": 3,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 7-point cluster of 4 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 1,
+    "n": 7,
+    "r": 1,
+    "shapes": 32,
+    "tetrahedra_glued": 4
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 7-point cluster of 4 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 1,
+    "n": 7,
+    "r": 1,
+    "shapes": 32,
+    "tetrahedra_glued": 4
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 8-point cluster of 5 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 1,
+    "n": 8,
+    "r": 1,
+    "shapes": 39,
+    "tetrahedra_glued": 5
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 8-point cluster of 5 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 1,
+    "n": 8,
+    "r": 1,
+    "shapes": 39,
+    "tetrahedra_glued": 5
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 8-point cluster of 5 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 1,
+    "n": 8,
+    "r": 1,
+    "shapes": 39,
+    "tetrahedra_glued": 5
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 8-point cluster of 5 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 1,
+    "n": 8,
+    "r": 1,
+    "shapes": 39,
+    "tetrahedra_glued": 5
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 8-point cluster of 5 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 1,
+    "n": 8,
+    "r": 1,
+    "shapes": 39,
+    "tetrahedra_glued": 5
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 8-point cluster of 5 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 1,
+    "n": 8,
+    "r": 1,
+    "shapes": 39,
+    "tetrahedra_glued": 5
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 9-point cluster of 6 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 9,
+    "r": 1,
+    "shapes": 46,
+    "tetrahedra_glued": 6
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 10-point cluster of 7 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 10,
+    "r": 1,
+    "shapes": 53,
+    "tetrahedra_glued": 7
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT over the unit cliques of a 11-point cluster of 8 tetrahedra",
+   "params": {
+    "instance": "face-glued cluster",
+    "k_min": 2,
+    "n": 11,
+    "r": 1,
+    "shapes": 60,
+    "tetrahedra_glued": 8
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT on the cubic2 patch at r = 1.414: unsat",
+   "params": {
+    "instance": "cubic2",
+    "k_min": 3,
+    "max_w": 6,
+    "n": 8,
+    "r": 1.4142,
+    "shapes": 72
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT on the cubic3 patch at r = 1.414: undecided",
+   "params": {
+    "instance": "cubic3",
+    "k_min": 9,
+    "max_w": 6,
+    "n": 27,
+    "r": 1.4142,
+    "shapes": 450
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT on the fcc1 patch at r = 1.000: unsat",
+   "params": {
+    "instance": "fcc1",
+    "k_min": 2,
+    "max_w": 4,
+    "n": 13,
+    "r": 1.0,
+    "shapes": 76
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "exact SAT on the fcc1 patch at r = 1.414: unsat",
+   "params": {
+    "instance": "fcc1",
+    "k_min": 5,
+    "max_w": 6,
+    "n": 13,
+    "r": 1.4143,
+    "shapes": 160
+   },
+   "screened": {
+    "backend": "sat",
+    "d": null,
+    "trials": 1
+   },
+   "seed": 0,
+   "survivors": 0,
+   "verdict": "not_run"
+  },
+  {
+   "family": "other",
+   "note": "the campaign's negative results",
+   "params": {
+    "instance": "closure"
+   },
+   "seed": 0,
+   "survivors": 0
+  }
+ ],
+ "frontier_advances": 0,
+ "negative_results": [
+  {
+   "assumptions": [
+    "CSS codes whose checks are subsets of the point set's cliques of diameter <= r (unit cliques at r = 1)",
+    "d >= 3 tested exactly: every pair of qubits split by an opposite-side check or a stabilizer of its own side",
+    "the D=3 bar at one layer, kd/n >= r^3 / (2 sqrt 2), with k recomputed from the matrices on every model",
+    "CryptoMiniSat with XOR clauses; instances closed by UNSAT, not by a time limit, unless the row says timeout"
+   ],
+   "detail": "355 clusters up to congruence, 4 to 11 points, every unit 4-, 3-, and 2-clique a check candidate: one cluster carries [[7,1,3]] at kd/n = 0.429 (g = 1.21), every other instance is UNSAT at k >= ceil(0.354 n / 3)",
+   "family": "other",
+   "params": {
+    "max_points": 11,
+    "max_tetrahedra": 8
+   },
+   "revisit_if": "a cluster family that is not face-glued (edge- or vertex-sharing tetrahedra, non-lattice complexes), or a code whose checks are mixed with unit triangles in a pattern the clusters here do not contain",
+   "what": "the D=3 club at d >= 3 has no member on face-glued unit-tetrahedral clusters up to 8 tetrahedra except the Steane code"
+  },
+  {
+   "assumptions": [
+    "CSS codes whose checks are subsets of the point set's cliques of diameter <= r (unit cliques at r = 1)",
+    "d >= 3 tested exactly: every pair of qubits split by an opposite-side check or a stabilizer of its own side",
+    "the D=3 bar at one layer, kd/n >= r^3 / (2 sqrt 2), with k recomputed from the matrices on every model",
+    "CryptoMiniSat with XOR clauses; instances closed by UNSAT, not by a time limit, unless the row says timeout"
+   ],
+   "detail": "FCC one shell: 13 points, 76 unit cliques, UNSAT at k >= 2 in 9 s; cube 2^3: 8 points, 72 shapes of diameter <= sqrt 2, UNSAT at k >= 3 in 3 s",
+   "family": "other",
+   "params": {
+    "patches": [
+     "fcc1 r=1",
+     "cubic2 r=sqrt2"
+    ]
+   },
+   "revisit_if": "larger patches with a solver budget of hours (FCC two shells is 63 points; the 3-cube and the FCC shell at r = sqrt 2 are recorded in this campaign's lattice rows)",
+   "what": "no d >= 3 code above the bar on the one-shell FCC patch at r = 1 or the 2 x 2 x 2 cube at r = sqrt 2"
+  },
+  {
+   "assumptions": [
+    "the board of 2026-11-29",
+    "one layout per entry (the schema's locality block)"
+   ],
+   "detail": "97 CSS entries with w <= 4, d >= 3, kd/n >= 0.354, all with [x, y] layouts, 90 of them at r = sqrt 2 in local-2d-single; a 3D re-layout costs the 2D cell, and the one unit-clique embedding found (Steane, g = 1.21) would trade a local-2d-single record for the club's first member",
+   "family": "other",
+   "params": {
+    "instance": "closure"
+   },
+   "revisit_if": "an entry may carry a planar and a 3D layout, or the D=3 constant is recalibrated (both maintainer decisions, issue #5840)",
+   "what": "every weight-4, d >= 3 board entry that clears the r = 1 bar already holds a planar layout"
+  }
+ ],
+ "non_frontier_survivors": 0,
+ "objective": {
+  "direction": "maximize",
+  "metric": "kd2_over_n"
+ },
+ "params": {},
+ "report": "research/campaigns/d3-club-tetrahedral-2026-11/REPORT.md",
+ "required_outputs": [],
+ "retracted": [],
+ "run_contract": null,
+ "screen_quality": [],
+ "snapshot": {
+  "branch": "research/5840-d3-club-tetrahedral",
+  "diff_sha256": null,
+  "dirty": false,
+  "head": "8bd54a66cf519db546da16731537eebecd943241",
+  "untracked_count": 18
+ },
+ "status": "completed",
+ "stopped_by": {
+  "detail": "cpu_hours reached 4.17165 of 4",
+  "type": "budget_exhausted"
+ },
+ "summary_version": 1,
+ "survivors": []
+}

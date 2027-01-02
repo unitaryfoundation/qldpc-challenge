@@ -1,0 +1,76 @@
+{
+  "campaign": {
+    "budget": {
+      "cpu_hours": 5000,
+      "gpu_hours": 100000,
+      "walltime_hours": 110000
+    },
+    "constraints": {
+      "n": [
+        1,
+        1000
+      ]
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "note": "A and B are the two fresh rungs every target runs. Rung C runs on entries with n >= 400 or d >= 20, plus any entry B left inconclusive on a side (a reading above the claim is not corroboration, research/audits/README.md); an entry outside that set leaves after B, and every entry leaves after C.",
+        "trials_cap": 1000000000
+      },
+      "bar": {
+        "axes": [
+          "d",
+          "kd2_over_n"
+        ],
+        "note": "a sweep of 601 frontier entries, not one cell; the slug is the highest-kd^2/n target",
+        "slug": "674-170-71"
+      },
+      "budget": {
+        "gpu_hours": 100000,
+        "trials_per_candidate": 1000000000,
+        "walltime_hours": 110000
+      },
+      "cell": "unrestricted~weight-any",
+      "expected_value": "A tightened frontier: each lighter logical is a revision PR that corrects a soft record, and every entry that holds gains a dated 1e8-1e9 trial reading that later campaigns can treat as a hard bar.",
+      "family": "other",
+      "feasibility": "verify/ris_gpu.py already searches board entries on any CUDA GPU and re-verifies every operator on the CPU; earlier GPU runs reached 943M trials per side at n=544. The work splits into independent units, so it scales to whatever GPU allocation picks it up, and a calibration pass sizes the rungs to that allocation.",
+      "hypothesis": "Some CSS frontier entries without an exact certificate claim a distance that a GPU information-set search at 1e8 to 1e9 trials per side, 10^4 to 10^5 times deeper than the weekly CI sweep, can lower with an explicit logical.",
+      "novelty": {
+        "against": "the witnesses committed in codes/ and the weekly refute-weekly sweep (10-17 s per entry on a CPU runner)",
+        "claim": "dated deep refutation readings for every uncertified CSS frontier entry, and distance revisions where a lighter logical exists"
+      },
+      "what_a_negative_would_teach": "That uncertified frontier claims hold at 1e9 trials, so deep GPU refutation of the current board is spent and later GPU time belongs to construction, not re-measurement."
+    },
+    "id": "board-deep-refute-gpu-2026-12",
+    "methods": {
+      "families": [
+        "other"
+      ],
+      "screening": {
+        "trials_per_candidate": 1000000000
+      }
+    },
+    "name": "Deep GPU refutation of uncertified CSS frontier entries",
+    "notes": "Three rungs of verify/ris_gpu.py, driven by run.py in this folder: A at 1e7 trials per side and B at 1e8 over all 601 targets; C at 1e9 with pair_depth 32 over the 456 with n >= 400 or d >= 20 plus the entries B left inconclusive. Fresh seeds per unit. Work is cut into units of one entry, one side and one trial chunk, each its own ledger experiment with its own seed, so a killed job loses one unit. run.py plan sets stopping.planned_complete.experiments to the units planned so far. walltime_hours counts executor hours summed over parallel workers, as Ledger.merge counts them; the calendar limit is whatever allocation runs it. A calibration pass on the target GPU sizes the trial chunks and the per-unit timeout before B and C are planned. Stabilizer entries are out of scope (ris_gpu is CSS-only). A lighter logical is re-checked with research/audits/leader_audit.py validate_witness and staged as a distance revision in the shape of research/revision_harvest.py, filed by the route in research/audits/README.md (Filing a distance revision), one PR per entry, after human review. Supersedes the unrun draft board-truth-deep-sweep-gpu-2026-11-15.",
+    "objective": {
+      "direction": "maximize",
+      "metric": "kd2_over_n"
+    },
+    "required_outputs": [
+      "experiment_ledger",
+      "negative_results",
+      "campaign_summary"
+    ],
+    "schema_version": 1,
+    "status": "draft",
+    "stopping": [
+      {
+        "experiments": 1,
+        "type": "planned_complete"
+      },
+      {
+        "type": "budget_exhausted"
+      }
+    ]
+  }
+}

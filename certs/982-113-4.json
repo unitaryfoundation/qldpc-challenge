@@ -1,0 +1,31 @@
+{
+ "d": 4,
+ "d_exact": true,
+ "d_lower": 4,
+ "encoding": "css-sides",
+ "logical_classes": 113,
+ "name": "[[982,113,4]] clipped-corner planar CSS code",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 4 exists",
+   "secs": 0.9,
+   "status": "UNSAT",
+   "value": 4
+  },
+  "Z": {
+   "exact": true,
+   "note": "no logical < 4 exists",
+   "secs": 0.9,
+   "status": "UNSAT",
+   "value": 4
+  }
+ },
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 90.0,
+ "verification": {
+  "checks_sha256": "6e38f9c6849c137e2eaf8b98c3eb74e429bbef9dfbc5ae610f7de5db9c49107f",
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py"
+ }
+}

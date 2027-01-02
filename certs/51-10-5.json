@@ -1,0 +1,29 @@
+{
+ "name": "[[51,10,5]] ancilla transvection of 50-10-5",
+ "d": 5,
+ "sides": {
+  "P": {
+   "value": 5,
+   "secs": 1.1,
+   "exact": true,
+   "status": "UNSAT",
+   "witness": [
+    15,
+    26,
+    27,
+    37,
+    40
+   ],
+   "lower_bound": 5,
+   "upper_bound": 5
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit.",
+  "checks_sha256": "8060134aba682d14ed85224d3529bb5564f84fea16c4c647ca2c3af3ff6b29c4"
+ }
+}

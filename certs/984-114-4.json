@@ -1,0 +1,33 @@
+{
+ "name": "[[984,114,4]] CSS code (984-114-4)",
+ "d": 4,
+ "d_exact": true,
+ "d_lower": 4,
+ "solver": "QEC-pages/dist-m4ri v0.17.5 (commit 012e294, method=2 connected-cluster, zero symmetry, no dmax hint) + NEON 1024-bit connected-support exact solver",
+ "symmetry": false,
+ "logical_classes": 114,
+ "encoding": "Connected-cluster exact search (dist-m4ri method=2, zero symmetry, no dmax hint) cross-checked independently.",
+ "sides": {
+  "X": {
+   "value": 4,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.038,
+   "proved_min": 4,
+   "note": "No nontrivial X-logical of weight <= 3: dist-m4ri method=2 returned exact dmin=dmax=4 in 0.0380s without symmetry."
+  },
+  "Z": {
+   "value": 4,
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0.043,
+   "proved_min": 4,
+   "note": "No nontrivial Z-logical of weight <= 3: dist-m4ri method=2 returned exact dmin=dmax=4 in 0.0430s without symmetry."
+  }
+ },
+ "verification": {
+  "level": "solver",
+  "checks_sha256": "9d0941ccf0e6cc1f7d7ead4186482827999281750ea16043391a7ed8f242d889",
+  "note": "Certified exact d_X=d_Z=4 by QEC-pages/dist-m4ri v0.17.5 (method=2, zero symmetry, 0.038s X / 0.043s Z) and NEON 1024-bit connected-support exact solver; witnesses verified in GF(2)."
+ }
+}

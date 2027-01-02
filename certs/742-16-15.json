@@ -1,0 +1,52 @@
+{
+  "d": 15,
+  "d_exact": true,
+  "d_lower": 15,
+  "encoding": "selector",
+  "ladder": {
+    "budget_per_side": null,
+    "start": 14
+  },
+  "logical_classes": 16,
+  "name": "[[742,16,15]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 14,
+          "secs": 234.6,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 15 exists",
+      "proved_min": 15,
+      "secs": 234.6,
+      "status": "UNSAT",
+      "value": 15
+    },
+    "Z": {
+      "exact": true,
+      "ladder": [
+        {
+          "W": 14,
+          "secs": 192.6,
+          "status": "UNSAT"
+        }
+      ],
+      "note": "no logical < 15 exists",
+      "proved_min": 15,
+      "secs": 192.6,
+      "status": "UNSAT",
+      "value": 15
+    }
+  },
+  "solver": "CryptoMiniSat 5.14.7 SAT",
+  "symmetry": false,
+  "tlim_per_solve": 1200,
+  "verification": {
+    "checks_sha256": "d11f28157ac57f51249793d093dcd3ce3ce57ba85532159fa26460cc8429099c",
+    "level": "solver",
+    "note": "Full 742-qubit selector SAT, both sectors UNSAT at W = 14. Ordered first by patch then by parent coordinates (x-y, x+y) on X and (x+y, x-y) on Z. See notes/742-16-15.md. The checks hash binds the submitted numbering. Solver verdict without a proof log."
+  }
+}

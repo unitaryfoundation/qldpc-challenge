@@ -1,0 +1,92 @@
+{
+ "schema_version": "0.2",
+ "name": "[[57,23,3]]",
+ "code_type": "CSS",
+ "n": 57,
+ "k": 23,
+ "checks": {
+  "X": [
+   [1, 14, 26, 33, 38, 56],
+   [2, 15, 27, 34, 38, 39],
+   [3, 16, 28, 35, 39, 40],
+   [4, 17, 29, 36, 40, 41],
+   [5, 18, 30, 37, 41, 42],
+   [0, 6, 19, 31, 42, 43],
+   [1, 7, 20, 32, 43, 44],
+   [2, 8, 21, 33, 44, 45],
+   [3, 9, 22, 34, 45, 46],
+   [5, 11, 24, 36, 47, 48],
+   [6, 12, 25, 37, 48, 49],
+   [7, 13, 19, 26, 49, 50],
+   [8, 14, 20, 27, 50, 51],
+   [9, 15, 21, 28, 51, 52],
+   [10, 16, 22, 29, 52, 53],
+   [11, 17, 23, 30, 53, 54],
+   [12, 18, 24, 31, 54, 55]
+  ],
+  "Z": [
+   [6, 9, 19, 21, 45, 49],
+   [7, 10, 20, 22, 46, 50],
+   [8, 11, 21, 23, 47, 51],
+   [9, 12, 22, 24, 48, 52],
+   [10, 13, 23, 25, 49, 53],
+   [11, 14, 24, 26, 50, 54],
+   [12, 15, 25, 27, 51, 55],
+   [13, 16, 26, 28, 52, 56],
+   [14, 17, 27, 29, 38, 53],
+   [0, 16, 29, 31, 40, 55],
+   [1, 17, 30, 32, 41, 56],
+   [2, 18, 31, 33, 38, 42],
+   [0, 3, 32, 34, 39, 43],
+   [1, 4, 33, 35, 40, 44],
+   [2, 5, 34, 36, 41, 45],
+   [3, 6, 35, 37, 42, 46],
+   [4, 7, 19, 36, 43, 47]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [2, 5, 18],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [25, 47, 48],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-24",
+    "found_at_samples": 5,
+    "survived_samples": 2000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Binary CSS code [[57,23,3]] (w=6, max row 6, max col 2, 17 X-checks, 17 Z-checks, R=0.4035, FoM=3.632), constructed via three-block-abelian-css.",
+  "origin": "submission",
+  "date": "2026-12-24",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}

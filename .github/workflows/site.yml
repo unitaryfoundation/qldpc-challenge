@@ -1,0 +1,184 @@
+name: site
+
+# Build the leaderboard site from main and publish it to GitHub Pages as an
+# Actions artifact (issue #8063). The Pages source is "GitHub Actions"
+# (build_type: workflow), so this artifact is the only thing served. Until
+# that issue this workflow committed the regenerated docs/ back onto main
+# after every merge: 3,939 HTML files and 337 MB in the working tree, 18 GB
+# of HTML churn across the history, one commit per merge, and a retry loop
+# when two merges raced. Nothing on main reads docs/, so it is gitignored and
+# never committed. The one derived file that other things do read,
+# research/repro/multisize.json, is still committed here when it changes.
+
+# Permissions are scoped per job below. The build runs repository code (the
+# kit constructors that multisize.py replays, site/build.py) with a read-only
+# token. The commit job holds contents: write and runs no repository code: it
+# is land-on-main.yml, which checks the patch the build uploaded and pushes
+# that one file. The deploy job alone gets the Pages environment.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/site.yml"
+      - "codes/**"
+      - "notes/**"        # rendered into docs/codes/<slug>.html
+      - "fieldnotes/**"   # rendered into docs/research-log.html
+      - "certs/**"
+      - "receipts/**"
+      - "site/**"
+      - "verify/**"
+      - "refs.bib"
+      - "pyproject.toml"
+      - "uv.lock"
+  # ler-weekly.yml commits new receipts in a push marked [skip ci], which
+  # starts no workflow, so the site rebuild it needs comes from here instead
+  # (issue #8063: it used to rebuild and commit the site itself).
+  workflow_run:
+    workflows: [ler-weekly]
+    types: [completed]
+    branches: [main]
+
+# Serialize builds so two quick merges deploy in order; the later run deploys
+# the later state of main.
+concurrency:
+  group: site-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.land.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # pynauty compiles itself for this machine's CPU; a cached build crashes on another.
+          enable-cache: false
+      # The board memo on main (issue #7253): the structural reports
+      # earlier builds and verify.yml's weekly run wrote, keyed on each entry's bytes, the
+      # structural verifier and the bytes of the entries it reads, so the
+      # build verifies the merge and reads the rest. This workflow runs on
+      # pushes to main only, so both ends of the cache are main's. This
+      # workflow is the one that saves the memo as main moves, and only once
+      # enough reports are new (issue #16877, the last two steps of this job).
+      - name: restore the board memo (main)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: board-memo
+          key: board-memo-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            board-memo-
+      - name: rebuild the site and the derived table
+        env:
+          QLDPC_BOARD_CACHE: ${{ github.workspace }}/board-memo
+        run: |
+          # What this build adds to the memo is newer than this file.
+          touch "$RUNNER_TEMP/memo-start"
+          # research/repro/multisize.json is derived from repro/ and the kit
+          # constructors and read by the code pages and by
+          # research/test_multisize.py. A submission PR cannot carry it (issue
+          # #3810), so it is regenerated here, after the merge; `run` leaves
+          # the file alone when no row changed. The commit job below pushes
+          # it; this job's token is read-only. The built docs/ is not
+          # committed (issue #8063).
+          uv run --frozen --extra research python research/kit/multisize.py run
+          # --fonts: `make build` plus the web fonts, downloaded at pinned
+          # digests and served from the site (issue #14060).
+          uv run python site/build.py --fonts
+          # The docs budget, measured on the site as built.
+          python verify/check_size_budget.py
+          # The custom domain travels with the artifact; Pages reads it from
+          # the site root.
+          printf 'qecchallenge.com\n' > docs/CNAME
+      - name: hand over the derived table when it changed
+        id: land
+        run: |
+          git add research/repro/multisize.json
+          if git diff --cached --quiet; then
+            echo "derived table already up to date"; exit 0
+          fi
+          mkdir "$RUNNER_TEMP/for-main"
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/for-main/change.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: keep the change for the job that lands it
+        if: steps.land.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: for-main
+          path: ${{ runner.temp }}/for-main/change.patch
+          if-no-files-found: error
+      - name: upload the built site as the Pages artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: docs
+      # Everything from here on only saves time for a later run, so nothing
+      # here may fail this job: deploy needs it, and on Dec 22 a finished
+      # build was not published because hashFiles('board-memo/**') timed out
+      # in the save step's `if:` (issue #16877). Hence a count in a step of
+      # its own, continue-on-error, and time limits well inside the job's.
+      #
+      # A copy of the memo is about 82 MB and a save per run evicted the
+      # repository's other caches, so save once 500 reports are new. A memo
+      # that lags costs time and never a verdict: a report is keyed on the
+      # bytes it was computed from, and a run verifies what is missing, at
+      # most about a minute of work for 500 entries. A changed structural
+      # verifier or an evicted cache makes every report new, so that build
+      # saves at once.
+      - name: decide whether to save the board memo
+        id: memo
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          new=$(find board-memo -name '*.json' -newer "$RUNNER_TEMP/memo-start" | wc -l)
+          echo "$new board reports are new since the restored memo"
+          if [ "$new" -ge 500 ]; then
+            echo "save=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: save the board memo (main)
+        if: always() && github.ref == 'refs/heads/main' && steps.memo.outputs.save == 'true'
+        continue-on-error: true
+        timeout-minutes: 4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: board-memo
+          key: board-memo-${{ github.run_id }}-${{ github.run_attempt }}
+
+  commit-table:
+    # Pushes research/repro/multisize.json when the build changed it. This is
+    # the only job with contents: write, and it runs nothing from the
+    # repository. A push that keeps losing the race is a warning: the next
+    # build regenerates the table.
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    permissions:
+      contents: write   # research/repro/multisize.json, committed when it changed
+      id-token: write   # see land-on-main.yml
+    uses: ./.github/workflows/land-on-main.yml
+    with:
+      path: research/repro/multisize.json
+      message: Regenerate research/repro/multisize.json
+      warn_only: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write      # the deployment
+      id-token: write   # the deploy job's OIDC token for Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: deploy the artifact to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

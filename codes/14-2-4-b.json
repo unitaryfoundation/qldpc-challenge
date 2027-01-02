@@ -1,0 +1,111 @@
+{
+ "schema_version": "0.4",
+ "name": "[[14,2,4]] Twisted Pauli contraction of a tilted square torus",
+ "code_type": "stabilizer",
+ "n": 14,
+ "k": 2,
+ "checks": {
+  "S": [
+   {
+    "X": [8, 11, 12, 13],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [1, 2, 4, 7]
+   },
+   {
+    "X": [],
+    "Z": [3, 4, 6, 9]
+   },
+   {
+    "X": [2, 5, 7, 8],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [5, 6, 8, 11]
+   },
+   {
+    "X": [],
+    "Z": [7, 8, 10, 12]
+   },
+   {
+    "X": [0, 3, 5, 6],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [0, 3, 12, 13]
+   },
+   {
+    "X": [4, 7, 9, 10],
+    "Z": []
+   },
+   {
+    "X": [1, 3, 4, 13],
+    "Z": []
+   },
+   {
+    "X": [0, 10, 12],
+    "Z": [9, 10]
+   },
+   {
+    "X": [1, 2],
+    "Z": [1, 11, 13]
+   }
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "P": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [],
+    "Z": [0, 3, 4, 10]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@22valeriy"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@22valeriy"
+  ],
+  "construction": "A twisted two-leg Pauli contraction of a tilted square torus with 16 edges, followed by a geometric placement on one plane. The parent family is the toric code.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "GPT-6.2 Sol",
+  "harness": "ChatGPT",
+  "notes": "Developed using ChatGPT; the author identifies GPT-6.2 Sol as the likely producing model, under the maintainer-approved attribution convention in PR #8059 (https://github.com/unitaryfoundation/qldpc-challenge/pull/8059#issuecomment-7346515376). The exact historical model version was not independently logged."
+ },
+ "family": "topological",
+ "locality": {
+  "coordinates": [
+   [-0.3342411354, -1.5679420665],
+   [-1.0118201007, -0.8324920343],
+   [-0.0361122069, -0.6134164534],
+   [0.6650182971, -1.6064205089],
+   [1.3007894083, -0.8345428643],
+   [-1.9853760523, -0.4227631034],
+   [-1.1502506288, 0.1578801144],
+   [-0.174542735, 0.3769556953],
+   [0.752359969, 0.001653975],
+   [1.750742394, 0.058509382],
+   [-0.8521217003, 1.1124057275],
+   [-0.4021687146, 2.0054579738],
+   [0.2754102507, 1.2700079416],
+   [1.2023129547, 0.8947062213]
+  ],
+  "layers": 1
+ }
+}

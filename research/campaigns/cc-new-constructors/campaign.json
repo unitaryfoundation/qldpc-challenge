@@ -1,0 +1,65 @@
+{
+  "campaign": {
+    "budget": {
+      "cpu_hours": 6
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "trials_cap": 200000
+      },
+      "bar": {
+        "axes": [
+          "n",
+          "k",
+          "d",
+          "w"
+        ],
+        "note": "a representative weight-8 anchor; each child is judged against its own cell/frontier",
+        "slug": "240-8-24"
+      },
+      "budget": {
+        "cpu_hours": 6,
+        "trials_per_candidate": 20000
+      },
+      "cell": "unrestricted~weight-any",
+      "expected_value": "a balanced or Plotkin child that advances the unrestricted frontier, or a negative that the board's parents are already balanced.",
+      "family": "balanced-product",
+      "feasibility": "A-BALANCE is a named constructor with the exact sector-distance relation, so a child's weaker sector is predicted before any search; the source is machine/balance_source.py. A-PLOTKIN and A-COVER are admitted constructors with their own sources. The parents are existing board entries.",
+      "hypothesis": "Balancing an asymmetric two-block parent raises its weaker sector by a classical factor (d'_tau = d_tau d_c), and the Plotkin and cover constructors open lanes no campaign has run.",
+      "novelty": {
+        "against": "the v0.4 one-step and neighbourhood lanes",
+        "claim": "A-BALANCE, A-PLOTKIN and A-COVER have no campaign on this board; the balance source in particular targets the asymmetric two-block entries the frontier keeps"
+      },
+      "what_a_negative_would_teach": "if every board parent is balanced or its balanced child is dominated, A-BALANCE is not a board-advancing route and later sessions should not balance this board's parents again."
+    },
+    "id": "cc-new-constructors",
+    "methods": {
+      "families": [
+        "balanced-product",
+        "other"
+      ],
+      "generators": [
+        "research/campaigns/cc-new-constructors/run.py::first_experiment"
+      ]
+    },
+    "name": "A-BALANCE, A-PLOTKIN and A-COVER constructor lanes",
+    "objective": {
+      "direction": "maximize",
+      "metric": "kd2_over_n"
+    },
+    "required_outputs": [
+      "experiment_ledger",
+      "surviving_candidates",
+      "negative_results",
+      "campaign_summary"
+    ],
+    "schema_version": 1,
+    "status": "draft",
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      }
+    ]
+  }
+}

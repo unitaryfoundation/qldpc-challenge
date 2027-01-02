@@ -1,0 +1,31 @@
+{
+  "d": 16,
+  "d_exact": true,
+  "d_lower": 16,
+  "encoding": "css-sides",
+  "logical_classes": 46,
+  "name": "V50 [[276,46,16]] pair-partition cyclic lift, bilayer",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "no X-logical of weight < 16 exists (cc_cakepb_par v1.2, 12/12 cubes checked by HOL4/CakeML cake_pb with 0 rejects, 4492649 nodes)",
+      "secs": 53.68,
+      "status": "UNSAT",
+      "value": 16
+    },
+    "Z": {
+      "exact": true,
+      "note": "no Z-logical of weight < 16 exists (cc_cakepb_par v1.2, 12/12 cubes checked by HOL4/CakeML cake_pb with 0 rejects, 4829239 nodes)",
+      "secs": 59.33,
+      "status": "UNSAT",
+      "value": 16
+    }
+  },
+  "solver": "qdist-cert 1.1.0 58fab249ce7a (drillablehq/qdist-cert) cc_cakepb_par + HOL4/CakeML cake_pb",
+  "symmetry": true,
+  "verification": {
+    "checks_sha256": "acfd6f8203b8d788021ecaaf0dcc8a66f285690186cc180dba4f4bae50a1dfe0",
+    "level": "solver",
+    "note": "qdist-cert 1.1.0 (github.com/drillablehq/qdist-cert @ 58fab249ce7a) direct-to-VeriPB-3.0 connected-cluster search with bliss orbit reduction; every cube refutation was checked locally by HOL4/CakeML cake_pb with 0 rejects (filed at level solver because verify/replay_proofs.py only replays kissat+drat-trim)."
+  }
+}

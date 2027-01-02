@@ -1,0 +1,101 @@
+{
+ "schema_version": "0.2",
+ "name": "[[9,5,2]]",
+ "code_type": "CSS",
+ "n": 9,
+ "k": 5,
+ "checks": {
+  "X": [
+   [0, 1, 2, 3, 4],
+   [0, 5, 6, 7, 8]
+  ],
+  "Z": [
+   [0, 1, 5, 6, 7],
+   [0, 2, 3, 4, 8]
+  ]
+ },
+ "distance": {
+  "d": 2,
+  "X": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [1, 7],
+   "witness_provenance": {
+    "found_by": [
+     "@ahrazzle"
+    ],
+    "date": "2026-12-29",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 2,
+   "confidence": "upper_bound",
+   "witness": [3, 4],
+   "witness_provenance": {
+    "found_by": [
+     "@ahrazzle"
+    ],
+    "date": "2026-12-29",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@ahrazzle"
+  ],
+  "construction": "Four checks through a common site with odd groups of peripheral qubits for every pair of opposite checks.",
+  "origin": "submission",
+  "date": "2026-12-29",
+  "model": "GPT-6",
+  "harness": "Codex",
+  "notes": "Same parameters as codes/9-5-2.json. The maximum check weight decreases from six to five.",
+  "novelty": "known_parameters"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [0.0, 0.0],
+   [0.0, 1.0],
+   [-1.0, 0.0],
+   [-2.0, 0.0],
+   [-3.0, 0.0],
+   [1.0, 0.0],
+   [2.0, 0.0],
+   [3.0, 0.0],
+   [0.0, -1.0]
+  ],
+  "layers": 1,
+  "interaction_radius": 3.1622776601683795
+ },
+ "circuit": {
+  "d_circ": {
+   "Z": {
+    "value": 2,
+    "confidence": "upper_bound",
+    "witness": [0, 19]
+   },
+   "X": {
+    "value": 2,
+    "confidence": "upper_bound",
+    "witness": [0, 11]
+   }
+  },
+  "rounds": 2,
+  "stim_version": "1.16.0",
+  "notes": "Shared schedule with 5 CNOT slots per syndrome cycle. The research note gives the wiring and schedule.",
+  "ancilla_coordinates": [
+   [-1, 1],
+   [1, -1],
+   [1, 1],
+   [-1, -1]
+  ]
+ }
+}

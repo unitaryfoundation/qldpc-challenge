@@ -1,0 +1,83 @@
+{
+ "kind": "pull-request refutations outside the claims stage 1c takes alone",
+ "source": "every REFUTED line of the distance refutation gate in a pull_request run of the verify workflow whose log was kept on 2026-12-03; one row per head commit and file; a document is the file at `path` in `commit`",
+ "logs": {
+  "first_day": "2026-09-05",
+  "last_day": "2026-12-03",
+  "failed_gate_jobs": 467,
+  "logs_read": 404,
+  "logs_missing": 63
+ },
+ "alone": {
+  "code_type": "CSS",
+  "min_n": 200,
+  "min_d": 12
+ },
+ "summary": {
+  "rows": 273,
+  "rows_with_a_RIS_hit": 242,
+  "inside": {
+   "rows": 250,
+   "by_stages": {
+    "RIS-fast": 146,
+    "RIS-fast + python RIS": 70,
+    "RIS-fast + python RIS + syndrome-decoder": 4,
+    "circulant-GB": 13,
+    "orbit-fold": 17
+   }
+  },
+  "outside": {
+   "rows": 23,
+   "css_or_unread": {
+    "rows": 1,
+    "by_stages": {
+     "orbit-fold": 1
+    }
+   },
+   "stabilizer": {
+    "rows": 22,
+    "documents": 20,
+    "by_stages": {
+     "RIS-fast": 21,
+     "python RIS": 1
+    },
+    "witness_doubled_weight_at_or_over_the_claim": 17
+   }
+  },
+  "css_python_RIS": {
+   "rows": 74,
+   "documents": 73,
+   "rows_RIS-fast_also_refuted": 74,
+   "rows_outside": 0,
+   "n": [
+    209,
+    684
+   ]
+  }
+ },
+ "entries": [
+  {"pr":2556,"commit":"8e11b0960cb55f933374ce488b39b3f8534610a9","path":"codes/139-1-21.json","date":"2026-09-30","n":139,"k":1,"d_claimed":21,"code_type":"stabilizer","outside_by":["stabilizer","n"],"hits":{"RIS#0":19},"witness":{"pauli_weight":19,"y":8,"doubled_weight":27},"ris_fast_last_progress":{"trials":5310000,"target":6252000,"seconds":308,"best_weight":21}},
+  {"pr":2625,"commit":"9a14ca441c41ee2157f328e2415e518cf32ddc2c","path":"codes/155-6-24.json","date":"2026-10-01","n":155,"k":6,"d_claimed":24,"code_type":"stabilizer","outside_by":["stabilizer","n"],"hits":{"RIS-fast":23},"witness":{"pauli_weight":23,"y":3,"doubled_weight":26}},
+  {"pr":2625,"commit":"8b8b4dadddaf55ca4c7ad6a262fa8c890774a6e5","path":"codes/155-6-25.json","date":"2026-10-01","n":155,"k":6,"d_claimed":25,"code_type":"stabilizer","outside_by":["stabilizer","n"],"hits":{"RIS-fast":24},"witness":{"pauli_weight":24,"y":2,"doubled_weight":26}},
+  {"pr":7170,"commit":"2e4a7fb25e960495326b0c8654a7ad5cc68ec926","path":"codes/189-6-20.json","date":"2026-11-21","n":189,"k":6,"d_claimed":20,"code_type":"stabilizer","outside_by":["stabilizer","n"],"hits":{"RIS-fast":19},"witness":{"pauli_weight":19,"y":3,"doubled_weight":22}},
+  {"pr":2601,"commit":"be90ef69eacf086b0b0992b4208798dbc609d085","path":"codes/235-96-9.json","date":"2026-10-01","n":235,"k":96,"d_claimed":9,"code_type":"stabilizer","outside_by":["stabilizer","d"],"hits":{"RIS-fast":8},"witness":{"pauli_weight":8,"y":2,"doubled_weight":10}},
+  {"pr":7679,"commit":"809f3e74f47132999d3540f5229673c34142b9a9","path":"codes/337-85-76.json","date":"2026-11-29","n":337,"k":85,"d_claimed":76,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":70},"witness":{"pauli_weight":70,"y":7,"doubled_weight":77}},
+  {"pr":7677,"commit":"d2757d85117a9f41e9f6d6dd31f39318437fdbcb","path":"codes/337-43-85.json","date":"2026-11-29","n":337,"k":43,"d_claimed":85,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":79},"witness":{"pauli_weight":79,"y":13,"doubled_weight":92}},
+  {"pr":7680,"commit":"a353b443f9e72ea0345a549c5a0cf46f6b185066","path":"codes/337-22-88.json","date":"2026-11-29","n":337,"k":22,"d_claimed":88,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":86},"witness":{"pauli_weight":86,"y":15,"doubled_weight":101}},
+  {"pr":7680,"commit":"eb6b0954d81faa0662e35c325c7e3baa848058aa","path":"codes/337-22-90.json","date":"2026-11-29","n":337,"k":22,"d_claimed":90,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":88},"witness":{"pauli_weight":88,"y":11,"doubled_weight":99}},
+  {"pr":7677,"commit":"7cb3dd74267718a8e6828967c13f1253fed1f1a7","path":"codes/337-43-91.json","date":"2026-11-29","n":337,"k":43,"d_claimed":91,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":85},"witness":{"pauli_weight":85,"y":9,"doubled_weight":94}},
+  {"pr":7680,"commit":"e3f01b5910d2db59612314e84b4635d23b2217ec","path":"codes/337-22-92.json","date":"2026-11-29","n":337,"k":22,"d_claimed":92,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":90},"witness":{"pauli_weight":90,"y":9,"doubled_weight":99}},
+  {"pr":7711,"commit":"763e12cd5e2127f701098f42270ba5ea89020df5","path":"codes/341-71-78.json","date":"2026-11-29","n":341,"k":71,"d_claimed":78,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":77},"witness":{"pauli_weight":77,"y":11,"doubled_weight":88}},
+  {"pr":7711,"commit":"5b44fd96345bede276529c5d2321d7da639c7974","path":"codes/341-71-84.json","date":"2026-11-29","n":341,"k":71,"d_claimed":84,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":78},"witness":{"pauli_weight":78,"y":10,"doubled_weight":88}},
+  {"pr":7244,"commit":"ce2d2ab91b5b9628fc4951f97604604464ed8e5d","path":"codes/402-137-43.json","date":"2026-11-24","n":402,"k":137,"d_claimed":43,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":30},"witness":{"pauli_weight":30,"y":0,"doubled_weight":30}},
+  {"pr":7436,"commit":"54d43e8869cfdcf1c9cd3e69b035f174df39748b","path":"codes/668-335-100.json","date":"2026-11-29","n":668,"k":335,"d_claimed":100,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":94},"witness":{"pauli_weight":94,"y":4,"doubled_weight":98}},
+  {"pr":7436,"commit":"29f02a02a1ee9a150e1f6b7299f862f3f1ea556d","path":"codes/668-335-106.json","date":"2026-11-28","n":668,"k":335,"d_claimed":106,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":100},"witness":{"pauli_weight":100,"y":6,"doubled_weight":106}},
+  {"pr":7437,"commit":"c44399b962fe554cd580f313be298f1b0b588aa0","path":"codes/668-336-110.json","date":"2026-11-27","n":668,"k":336,"d_claimed":110,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":98},"witness":{"pauli_weight":98,"y":6,"doubled_weight":104}},
+  {"pr":7439,"commit":"df7c02a5b84a31f0f099f881ece0e3c289ea4f51","path":"codes/692-348-110.json","date":"2026-11-27","n":692,"k":348,"d_claimed":110,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":108},"witness":{"pauli_weight":108,"y":9,"doubled_weight":117}},
+  {"pr":7438,"commit":"19a6c2bfaac7d88bf300786e9157423e1d0e27e0","path":"codes/692-347-114.json","date":"2026-11-27","n":692,"k":347,"d_claimed":114,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":102},"witness":{"pauli_weight":102,"y":2,"doubled_weight":104}},
+  {"pr":7438,"commit":"2646f460bbab2d74aef95219571a5fee1039740c","path":"codes/692-347-114.json","date":"2026-11-27","n":692,"k":347,"d_claimed":114,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":103},"witness":{"pauli_weight":103,"y":7,"doubled_weight":110}},
+  {"pr":7439,"commit":"129b26dcf353aa7c561ee0db529b34add501a519","path":"codes/692-348-114.json","date":"2026-11-27","n":692,"k":348,"d_claimed":114,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":110},"witness":{"pauli_weight":110,"y":5,"doubled_weight":115}},
+  {"pr":7439,"commit":"b94b42f4814f566686187b89994d5e42949f14b1","path":"codes/692-348-114.json","date":"2026-11-27","n":692,"k":348,"d_claimed":114,"code_type":"stabilizer","outside_by":["stabilizer"],"hits":{"RIS-fast":109},"witness":{"pauli_weight":109,"y":7,"doubled_weight":116}},
+  {"pr":7170,"commit":"2945e698554da040f14ef1bf9187334c01cb3739","path":"codes/192-6-20.json","date":"2026-11-21","n":192,"k":6,"d_claimed":20,"code_type":null,"outside_by":["n"],"hits":{"orbit-fold":16}}
+ ]
+}

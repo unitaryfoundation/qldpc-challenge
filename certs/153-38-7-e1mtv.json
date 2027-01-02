@@ -1,0 +1,31 @@
+{
+  "d": 7,
+  "d_exact": true,
+  "name": "153-38-7-e1mtv",
+  "sides": {
+    "P": {
+      "exact": true,
+      "lower_bound": 7,
+      "secs": 0.7,
+      "status": "UNSAT",
+      "upper_bound": 7,
+      "value": 7,
+      "witness": [
+        0,
+        30,
+        40,
+        86,
+        95,
+        112,
+        148
+      ]
+    }
+  },
+  "solver": "QEDist 0.1 aeb7006147b7 (yeon-lee/QEDist) exhaustive search (stabilizer)",
+  "tlim_per_solve": 120.0,
+  "verification": {
+    "checks_sha256": "70a30636fcce530accc7a7fed8291f97f73ac33fa255d53976a4e7f95cb43252",
+    "level": "solver",
+    "note": "QEDist Pauli-weight exhaustive search; witness re-checked by audit."
+  }
+}

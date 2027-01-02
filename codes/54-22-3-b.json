@@ -1,0 +1,90 @@
+{
+ "schema_version": "0.2",
+ "name": "[[54,22,3]]",
+ "code_type": "CSS",
+ "n": 54,
+ "k": 22,
+ "checks": {
+  "X": [
+   [10, 12, 19, 27, 36, 39],
+   [11, 13, 20, 28, 37, 40],
+   [12, 14, 21, 29, 38, 41],
+   [13, 15, 22, 30, 39, 42],
+   [14, 16, 23, 31, 40, 43],
+   [15, 17, 24, 32, 41, 44],
+   [0, 16, 25, 33, 42, 45],
+   [1, 17, 26, 34, 43, 46],
+   [1, 3, 18, 28, 45, 48],
+   [2, 4, 19, 29, 46, 49],
+   [3, 5, 20, 30, 47, 50],
+   [4, 6, 21, 31, 48, 51],
+   [5, 7, 22, 32, 49, 52],
+   [6, 8, 23, 33, 50, 53],
+   [7, 9, 24, 34, 36, 51],
+   [8, 10, 25, 35, 37, 52]
+  ],
+  "Z": [
+   [6, 8, 27, 35, 36, 51],
+   [7, 9, 18, 28, 37, 52],
+   [8, 10, 19, 29, 38, 53],
+   [9, 11, 20, 30, 36, 39],
+   [10, 12, 21, 31, 37, 40],
+   [11, 13, 22, 32, 38, 41],
+   [12, 14, 23, 33, 39, 42],
+   [13, 15, 24, 34, 40, 43],
+   [15, 17, 18, 26, 42, 45],
+   [0, 16, 19, 27, 43, 46],
+   [1, 17, 20, 28, 44, 47],
+   [0, 2, 21, 29, 45, 48],
+   [1, 3, 22, 30, 46, 49],
+   [2, 4, 23, 31, 47, 50],
+   [3, 5, 24, 32, 48, 51],
+   [4, 6, 25, 33, 49, 52]
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "X": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [4, 23, 33],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  },
+  "Z": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": [8, 35, 53],
+   "witness_provenance": {
+    "found_by": [
+     "@enk100"
+    ],
+    "date": "2026-12-21",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@enk100",
+   "Eliya Nachmani"
+  ],
+  "construction": "Antipodal square-zero t-block symmetric quasi-cyclic binary CSS code [[54,22,3]] with max check weight w=6 (A_1^2 + ... + A_t^2 = 0 construction).",
+  "origin": "submission",
+  "date": "2026-12-21",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Antigravity"
+ },
+ "family": "other"
+}

@@ -1,0 +1,28 @@
+{
+ "name": "[[312,160,4]] r=3 matched-permutation QC CSS s=6 over C_26",
+ "d": 4,
+ "sides": {
+  "X": {
+   "value": 4,
+   "secs": 0.1,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  },
+  "Z": {
+   "value": 4,
+   "secs": 0.1,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 4 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. 1 Tanner-graph symmetry generators supplied and verified by the tool.",
+  "checks_sha256": "500c45d56264857c81a59e138ef1580f30bceb4f47ea3147d0c2736b0a874ae1"
+ }
+}

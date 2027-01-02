@@ -1,0 +1,65 @@
+{
+  "campaign": {
+    "budget": {
+      "cpu_hours": 6
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "note": "matched CPU against the flat-confirm baseline",
+        "trials_cap": 200000
+      },
+      "bar": {
+        "axes": [
+          "n",
+          "k",
+          "w"
+        ],
+        "note": "a representative weight-8 anchor; each child is judged against its own cell/frontier",
+        "slug": "248-6-26"
+      },
+      "budget": {
+        "cpu_hours": 6,
+        "trials_per_candidate": 20000
+      },
+      "cell": "unrestricted~weight-8",
+      "expected_value": "a measured remeasures_avoided and a find set no worse than the flat-confirm baseline, or the statement that board certificates buy nothing on this board.",
+      "family": "bivariate-bicycle",
+      "feasibility": "board_certs reads certs/<slug>.json as sourced lower bounds and FrontierSearch(skip_confirm_when_certified=True) skips the confirmation and deep check of a candidate whose lower endpoint decides its verdict; the first candidate resting on each input is still fully audited, so a false bound is caught. Both are off by default and cost no distance.",
+      "hypothesis": "Seeding parents from their certs/ lower bounds and skipping confirmation when the carried ledger already decides the verdict lets the same CPU budget cover more moves, without changing any verdict.",
+      "novelty": {
+        "against": "the flat-confirm lanes of cc-native-lanes-2026-12-16",
+        "claim": "no campaign has seeded parents through machine/board_certs.py or used skip_confirm_when_certified; the frontier search has always re-measured every find at the flat confirm depth"
+      },
+      "what_a_negative_would_teach": "if certificate seeding changes no verdict and avoids no re-measurement at matched CPU, the board's certs are too sparse at the sizes searched and the effort belongs in the cert pipeline, not in the search."
+    },
+    "id": "cc-certified-seed-lanes",
+    "methods": {
+      "families": [
+        "bivariate-bicycle",
+        "generalized-bicycle"
+      ],
+      "generators": [
+        "research/campaigns/cc-certified-seed-lanes/run.py::first_experiment"
+      ]
+    },
+    "name": "Certificate-seeded, lower-bound-routed lanes",
+    "objective": {
+      "direction": "maximize",
+      "metric": "kd2_over_n"
+    },
+    "required_outputs": [
+      "experiment_ledger",
+      "surviving_candidates",
+      "negative_results",
+      "campaign_summary"
+    ],
+    "schema_version": 1,
+    "status": "draft",
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "name": "[[600,36,26]]",
+ "d": 26,
+ "sides": {
+  "X": {
+   "value": 26,
+   "secs": 382.2,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 26 exists"
+  },
+  "Z": {
+   "value": 26,
+   "secs": 382.2,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 26 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 0.1 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 960.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist 0.1 (aeb7006147b7) checked the translations and excluded logicals of weight at most 25 by exhaustive search on X and Z. The audit passed. Solver verdict only.",
+  "checks_sha256": "f4b11f6694f8a3b51210ba3626bb3e09731585eeaf19be1cb73d4895312fda2b"
+ }
+}

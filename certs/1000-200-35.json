@@ -1,0 +1,26 @@
+{
+ "d": 35,
+ "d_exact": false,
+ "encoding": "pauli-mechanisms",
+ "logical_classes": 200,
+ "name": "[[1000,200,35]] cyclic pair-partition lift",
+ "sides": {
+  "P": {
+   "exact": false,
+   "lower_bound": 12,
+   "note": "lower bound 12 after 180.0 s",
+   "secs": 180.0,
+   "status": "TIMEOUT",
+   "value": 35,
+   "proved_min": 12
+  }
+ },
+ "solver": "tropidist 6dfdc653ae4e (arXiv:2611.08247) exhaustive search",
+ "tlim_per_solve": 180.0,
+ "verification": {
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py",
+  "checks_sha256": "b22c7add9df966b943be09360b72cf9d2701c00c024347784010b953ea7a7ca9"
+ },
+ "d_lower": 12
+}

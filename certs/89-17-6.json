@@ -1,0 +1,30 @@
+{
+ "name": "[[89,17,6]]",
+ "d": 6,
+ "solver": "tropidist b03ec2d4077f (arXiv:2611.08247) exhaustive search",
+ "encoding": "css-sides",
+ "tlim_per_solve": 10.0,
+ "logical_classes": 17,
+ "sides": {
+  "X": {
+   "value": 7,
+   "secs": 2.9,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 7 exists"
+  },
+  "Z": {
+   "value": 6,
+   "secs": 3.3,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 6 exists"
+  }
+ },
+ "d_exact": true,
+ "verification": {
+  "level": "solver",
+  "note": "tropidist's lower bound is exhaustion inside its kernel (cut-rank dynamic program, weight-truncated DP, weight-bounded search; completeness proved in the paper, no replayable artifact), so this is a solver verdict; the vector it returned was re-verified by verify/heuristic_distance.py",
+  "checks_sha256": "0defdc2ff548d54237512dcbe01ae2de1fc22b1b88128c25cdd16d9ad6ca7859"
+ }
+}

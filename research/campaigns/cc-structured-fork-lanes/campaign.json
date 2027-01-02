@@ -1,0 +1,65 @@
+{
+  "campaign": {
+    "budget": {
+      "cpu_hours": 6
+    },
+    "direction": {
+      "abandon_criterion": {
+        "flat_fresh_rungs": 2,
+        "trials_cap": 200000
+      },
+      "bar": {
+        "axes": [
+          "n",
+          "k",
+          "d",
+          "w"
+        ],
+        "note": "a representative weight-8 anchor; each child is judged against its own cell/frontier",
+        "slug": "240-8-24"
+      },
+      "budget": {
+        "cpu_hours": 6,
+        "trials_per_candidate": 20000
+      },
+      "cell": "unrestricted~weight-any",
+      "expected_value": "a measured drop in duplicate children and in parent-reload CPU at the same distinct-child count, or a statement that neither is the bottleneck.",
+      "family": "bivariate-bicycle",
+      "feasibility": "structure_sidecar transports a validated symmetry/torus beside a state, UnarySource(carry_structure=True) puts it in the beam's symmetry slot, load_parents_pool/fork_lanes load the parents once and fork them to lane processes, and one_step_children(start_at=, dedup_children=True) resumes and dedups by ordinal. All are search control.",
+      "hypothesis": "Carrying the torus and symmetry structure lets the planner dedup children up to permutation and synthesize E-DECOUPLE ops, forking the parent pool removes the per-lane reload, and the resume cursor makes a stopped lane restart exactly.",
+      "novelty": {
+        "against": "cc-native-lanes-2026-12-16",
+        "claim": "no campaign carries structure through a lane, forks the parent pool, or resumes a one-step generator by ordinal; the native-lanes campaign reloaded parents per process and rebuilt duplicate children"
+      },
+      "what_a_negative_would_teach": "if dedup and forking change no distinct-child count at matched CPU, the lanes are dominated by the witness search and the structure sidecar has no search value on this board."
+    },
+    "id": "cc-structured-fork-lanes",
+    "methods": {
+      "families": [
+        "bivariate-bicycle",
+        "other"
+      ],
+      "generators": [
+        "research/campaigns/cc-structured-fork-lanes/run.py::first_experiment"
+      ]
+    },
+    "name": "Carried structure, forked parents and resumable lanes",
+    "objective": {
+      "direction": "maximize",
+      "metric": "kd2_over_n"
+    },
+    "required_outputs": [
+      "experiment_ledger",
+      "surviving_candidates",
+      "negative_results",
+      "campaign_summary"
+    ],
+    "schema_version": 1,
+    "status": "draft",
+    "stopping": [
+      {
+        "type": "budget_exhausted"
+      }
+    ]
+  }
+}

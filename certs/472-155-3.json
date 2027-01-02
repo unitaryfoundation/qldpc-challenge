@@ -1,0 +1,28 @@
+{
+ "name": "[[472,155,3]]",
+ "d": 3,
+ "sides": {
+  "X": {
+   "value": 3,
+   "secs": 1.6,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 3 exists"
+  },
+  "Z": {
+   "value": 3,
+   "secs": 1.6,
+   "exact": true,
+   "status": "UNSAT",
+   "note": "no logical < 3 exists"
+  }
+ },
+ "d_exact": true,
+ "solver": "QEDist 1.0.0 (yeon-lee/QEDist) exhaustive search",
+ "tlim_per_solve": 10.0,
+ "verification": {
+  "level": "solver",
+  "note": "QEDist's lower bound is exhaustive search inside its kernel (tree search with bounds and symmetries); the vector it returned was re-verified by verify/heuristic_distance.py. Solver verdict only. No symmetry generators supplied.",
+  "checks_sha256": "094addc5798a7c11208cb5e09f067f852e55d929899c90132c9b7c8bf9a965d8"
+ }
+}

@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "819760cbd420b81ed71570b8065050ac0e935087ff8ab758ad31b91b2d89a5a4",
+  "environment": {
+    "extras": [
+      "research"
+    ]
+  },
+  "manifest_version": "1",
+  "notes": "Emitted by research/kit/submit.write_repro_manifest from the screening spec; the construction stage replays the recipe with research/kit/rebuild.py and compares fingerprints.",
+  "slug": "130-80-4",
+  "spec_context": {
+    "description": "[[130,80,4]] distinct-offset matched-permutation QC r=2 s=5 over C_13 distinct-offset matched-permutation quasi-cyclic construction as recorded in provenance.construction; no kit constructor replays this rule and the shipped check matrix is pinned directly in codes/130-80-4.json"
+  },
+  "stages": {
+    "certify": {
+      "status": "applicable",
+      "tlim_seconds": 600
+    },
+    "circuits": {
+      "reason": "the entry has no circuit block",
+      "status": "not_applicable"
+    },
+    "construction": {
+      "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+      "status": "not_reproducible"
+    },
+    "ler": {
+      "reason": "the entry has no measured rate",
+      "status": "not_applicable"
+    },
+    "verify": {
+      "status": "applicable"
+    }
+  }
+}

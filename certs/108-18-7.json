@@ -1,0 +1,30 @@
+{
+ "d": 7,
+ "d_exact": true,
+ "encoding": "selector",
+ "logical_classes": 18,
+ "name": "[[108,18,7]]",
+ "sides": {
+  "X": {
+   "exact": true,
+   "note": "no logical < 7 exists",
+   "secs": 4.6,
+   "status": "UNSAT",
+   "value": 7
+  },
+  "Z": {
+   "exact": true,
+   "note": "no logical < 7 exists",
+   "secs": 2.6,
+   "status": "UNSAT",
+   "value": 7
+  }
+ },
+ "solver": "CryptoMiniSat 5.14 SAT",
+ "symmetry": false,
+ "tlim_per_solve": 600,
+ "verification": {
+  "level": "solver",
+  "note": "no proof path was run; a solver verdict with no artifact a third party can check"
+ }
+}

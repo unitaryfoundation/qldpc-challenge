@@ -1,0 +1,175 @@
+{
+ "schema_version": "0.4",
+ "name": "[[28,4,4]] connected double cover of the [[14,2,4]] code 14-2-4-b",
+ "code_type": "stabilizer",
+ "n": 28,
+ "k": 4,
+ "checks": {
+  "S": [
+   {
+    "X": [16, 22, 24, 26],
+    "Z": []
+   },
+   {
+    "X": [17, 23, 25, 27],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [2, 4, 8, 14]
+   },
+   {
+    "X": [],
+    "Z": [3, 5, 9, 15]
+   },
+   {
+    "X": [],
+    "Z": [6, 8, 12, 18]
+   },
+   {
+    "X": [],
+    "Z": [7, 9, 13, 19]
+   },
+   {
+    "X": [4, 10, 14, 16],
+    "Z": []
+   },
+   {
+    "X": [5, 11, 15, 17],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [10, 12, 16, 22]
+   },
+   {
+    "X": [],
+    "Z": [11, 13, 17, 23]
+   },
+   {
+    "X": [],
+    "Z": [14, 16, 20, 24]
+   },
+   {
+    "X": [],
+    "Z": [15, 17, 21, 25]
+   },
+   {
+    "X": [0, 6, 10, 12],
+    "Z": []
+   },
+   {
+    "X": [1, 7, 11, 13],
+    "Z": []
+   },
+   {
+    "X": [],
+    "Z": [0, 6, 25, 27]
+   },
+   {
+    "X": [],
+    "Z": [1, 7, 24, 26]
+   },
+   {
+    "X": [8, 14, 18, 20],
+    "Z": []
+   },
+   {
+    "X": [9, 15, 19, 21],
+    "Z": []
+   },
+   {
+    "X": [2, 6, 8, 27],
+    "Z": []
+   },
+   {
+    "X": [3, 7, 9, 26],
+    "Z": []
+   },
+   {
+    "X": [0, 21, 25],
+    "Z": [19, 21]
+   },
+   {
+    "X": [1, 20, 24],
+    "Z": [18, 20]
+   },
+   {
+    "X": [2, 4],
+    "Z": [2, 23, 27]
+   },
+   {
+    "X": [3, 5],
+    "Z": [3, 22, 26]
+   }
+  ]
+ },
+ "distance": {
+  "d": 4,
+  "P": {
+   "value": 4,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [1, 7, 19],
+    "Z": [19, 21]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@MicheldeMessieres"
+    ],
+    "date": "2026-12-20",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@MicheldeMessieres"
+  ],
+  "construction": "Connected 2-sheeted cover of the weight-4 stabilizer code [[14,2,4]] in codes/14-2-4-b.json (@22valeriy, a twisted Pauli contraction of a tilted square torus). Qubit 2i + s is qubit i of the base on sheet s.",
+  "origin": "submission",
+  "date": "2026-12-20",
+  "model": "Primus 1.0",
+  "harness": "Primus on Transformer Lab",
+  "references": [],
+  "notes": "Two separate copies of that [[14,2,4]] code side by side have the same n, k and d. This entry is a single connected code, as the board requires, and is not an improvement on those numbers. The base code codes/14-2-4-b.json is the work of @22valeriy, a twisted Pauli contraction of a tilted square torus. What this entry adds is the cover, its layout and the distance checks. No novelty is claimed for this construction or its parameters.",
+  "novelty": "unknown"
+ },
+ "family": "other",
+ "locality": {
+  "coordinates": [
+   [4.0, 4.0],
+   [5.0, 3.0],
+   [2.0, 5.0],
+   [7.0, 3.0],
+   [3.0, 3.0],
+   [7.0, 4.0],
+   [2.0, 4.0],
+   [6.0, 3.0],
+   [3.0, 4.0],
+   [6.0, 4.0],
+   [2.0, 2.0],
+   [6.0, 5.0],
+   [4.0, 2.0],
+   [4.0, 5.0],
+   [2.0, 3.0],
+   [7.0, 6.0],
+   [4.0, 1.0],
+   [5.0, 6.0],
+   [3.0, 2.0],
+   [5.0, 4.0],
+   [3.0, 1.0],
+   [6.0, 6.0],
+   [5.0, 2.0],
+   [3.0, 5.0],
+   [4.0, 3.0],
+   [4.0, 6.0],
+   [6.0, 2.0],
+   [3.0, 6.0]
+  ],
+  "layers": 1
+ }
+}

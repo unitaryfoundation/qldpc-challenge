@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "7e8b80c3e34e687a22d86d7e71e6403fa542a47a72d1299ec849be3212671f00",
+  "environment": {
+    "extras": [
+      "research"
+    ]
+  },
+  "manifest_version": "1",
+  "notes": "Emitted by research/kit/submit.write_repro_manifest from the screening spec; the construction stage replays the recipe with research/kit/rebuild.py and compares fingerprints.",
+  "slug": "24-12-3",
+  "spec_context": {
+    "description": "[[24,12,3]] orbit-of-Pauli non-CSS stabilizer construction; no kit constructor replays this rule and the shipped check matrix is pinned directly in codes/24-12-3.json"
+  },
+  "stages": {
+    "certify": {
+      "status": "applicable",
+      "tlim_seconds": 600
+    },
+    "circuits": {
+      "reason": "the entry has no circuit block",
+      "status": "not_applicable"
+    },
+    "construction": {
+      "reason": "the spec recorded for this entry carries no {constructor, params} recipe the kit can replay",
+      "status": "not_reproducible"
+    },
+    "ler": {
+      "reason": "the entry has no measured rate",
+      "status": "not_applicable"
+    },
+    "verify": {
+      "status": "applicable"
+    }
+  }
+}
