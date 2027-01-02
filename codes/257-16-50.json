@@ -971,27 +971,26 @@
  "distance": {
   "P": {
    "confidence": "upper_bound",
-   "value": 59,
+   "value": 50,
    "witness": {
-    "X": [0, 8, 16, 19, 39, 43, 52, 74, 78, 79, 81, 88, 89, 91, 94, 96, 127, 132, 133, 141, 142, 144, 147, 157, 162, 164, 167, 173, 176, 177, 178, 180, 182, 184, 202, 203, 211, 228, 243],
-    "Z": [0, 36, 37, 38, 44, 52, 56, 58, 64, 75, 77, 78, 89, 91, 98, 125, 136, 147, 167, 172, 173, 177, 180, 185, 198, 209, 211, 220, 229, 235, 237]
+    "X": [1, 6, 12, 19, 43, 47, 52, 65, 70, 76, 84, 89, 113, 124, 134, 137, 141, 164, 165, 166, 169, 175, 185, 188, 189, 194, 199, 202, 225, 228, 229, 231, 250, 255],
+    "Z": [7, 12, 26, 41, 47, 48, 52, 63, 76, 81, 110, 137, 145, 148, 150, 162, 164, 166, 182, 185, 188, 194, 196, 202, 212, 215, 218, 228, 250, 255]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@sjbevins"
     ],
-    "date": "2026-12-31",
-    "found_at_samples": 1,
-    "survived_samples": 1,
-    "tool": "verify/gate_changed.py witness (sisyphus)"
+    "date": "2027-01-02",
+    "tool": "sisyphus_qec",
+    "found_at_samples": 1
    }
   },
-  "d": 59
+  "d": 50
  },
  "family": "other",
  "k": 16,
  "n": 257,
- "name": "[[257,16]] X-SYMPLECTIC-HALVE child",
+ "name": "[[257,16,50]]",
  "provenance": {
   "authors": [
    "@mathysrennela"
@@ -1000,7 +999,8 @@
   "date": "2026-12-31",
   "harness": "OpenCode",
   "model": "DeepSeek V4.1 Flash",
-  "origin": "submission"
+  "origin": "submission",
+  "notes": "Distance revision 2027-01-02 (witness by @sjbevins): P side 59 -> 50 (sisyphus_qec); headline kd^2/n falls from 216.72 to 155.64."
  },
  "schema_version": "0.4"
 }
