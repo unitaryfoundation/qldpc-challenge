@@ -3439,7 +3439,7 @@
      "@enk100"
     ],
     "date": "2027-01-02",
-    "tool": "Pauli Stern ISD + verify/heuristic_distance.ris_min_pauli_logical + Pauli coset local descent",
+    "tool": "Pauli Stern ISD + RIS + Pauli coset local descent",
     "found_at_samples": 5376,
     "survived_samples": 65376
    }
