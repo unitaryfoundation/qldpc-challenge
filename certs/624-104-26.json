@@ -1,32 +1,32 @@
 {
  "name": "[[624,104,26]] pair-partition CPM code over Z/52Z",
  "d": 26,
- "d_exact": false,
+ "d_exact": true,
  "logical_classes": 104,
- "solver": "Cyclic binary-support enumeration in ISO C99, revision 1",
+ "solver": "C99 binary-support search with orbit and branch partitions",
  "encoding": "css-sides",
  "verification": {
   "level": "solver",
   "checks_sha256": "1f1d345786fd0748777ed29283d2b21e936193bf9c9fbe47f0f4bb3192c43780",
-  "note": "Exhaustive binary-support search through weight 22 on X with all 12 groups covered and a verified shift of period 52 (467,863,328 nodes). The all-ones vector belongs to both check spaces, excluding odd weight. An independently verified involution exchanges the full X and Z check spaces. Both upper witnesses were tested on the original rows. This is solver-level evidence."
+  "note": "All 12 starting blocks were exhausted through weight 24. Across the branches there were 4,166,451,438 visits, or 4,166,451,406 after removing repeated prefixes. Both check spans contain the all-ones vector, excluding odd weight. An involution exchanges the full X and Z row sets. Both weight-26 logicals were verified directly."
  },
  "sides": {
   "X": {
    "value": 26,
-   "exact": false,
-   "status": "BOUNDS",
-   "note": "No nontrivial X word of weight below 24.",
-   "proved_min": 24
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 6412.303,
+   "note": "All supports below the verified weight excluded."
   },
   "Z": {
    "value": 26,
-   "exact": false,
-   "status": "BOUNDS",
-   "note": "Exchange preserves support size, kernel and row-space membership.",
-   "proved_min": 24
+   "exact": true,
+   "status": "UNSAT",
+   "secs": 0,
+   "note": "The checked permutation preserves weight and transfers the X exclusion."
   }
  },
- "d_lower": 24,
+ "d_lower": 26,
  "formal_reference": {
   "repo": "github.com/copull-ai/proofs",
   "commit": "91ea409ddaf486306d98c7c034bfe899e6a852df",
