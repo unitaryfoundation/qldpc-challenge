@@ -31,6 +31,7 @@ from site_rules import (
     GEO_MIN_D,
     LOCALITY_LABEL,
     LOCALITY_ORDER,
+    REACH_SENTENCE,
     WEIGHT_LABEL,
     WEIGHT_ORDER,
     asym_detail,
@@ -44,6 +45,7 @@ from site_rules import (
     geo_reference,
     ler_frontier,
     ranked_entries,
+    reach_detail,
     route_tip,
     verified_gate_kinds,
     verified_gate_search_terms,
@@ -1037,6 +1039,8 @@ def board_controls(entries, records):
         "<code>circuit</code>) / <code>no-circuit</code> filter by whether "
         "the entry ships verified memory circuits; <code>modular</code> "
         "keeps the entries whose layout assigns every qubit to a module; "
+        "<code>unreached</code> keeps the upper bounds that none of CI&rsquo;s own "
+        "searches has come down to, and <code>reached</code> those one has; "
         "<code>with-gates</code> keeps the entries with a verified "
         "transversal logical gate, and <code>gate-h</code>, <code>gate-s</code>, "
         "<code>gate-cx</code>, <code>gate-permutation</code>, "
@@ -1262,6 +1266,8 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset(), page="inde
             "tier": e["tier"],
             "dlb": e["d_lb"] or 1,
             "circ": 1 if e["d_circ"] is not None else 0,
+            # search reach (verify/search_reach.py): a label, never a rank
+            "reach": e.get("reach") or "",
             "origin": "literature" if e["origin"] == "baseline" else "submitted",
             "model": e["model"].lower(),
             "date": e["date"],
@@ -1317,6 +1323,17 @@ def board_table(entries, records, lrec=frozenset(), crec=frozenset(), page="inde
                 '<span class=exactrec title="exact record: Pareto-best on (n, k, d, w) among the entries '
                 'of tier exact, a solver&rsquo;s verdict included; upper bounds are not compared">exact record</span>'
                 if i in erec
+                else ""
+            )
+            + (
+                f'<span class="reachchip {e["reach"]}" title="{reach_detail(e)}. '
+                + (
+                    "A label, never a rank"
+                    if e["reach"] == "unreached"
+                    else "The weekly sweep&rsquo;s tracking issue has it"
+                )
+                + f'">{"unreached" if e["reach"] == "unreached" else "lighter found"}</span>'
+                if e.get("reach") in ("unreached", "refuted")
                 else ""
             )
             + f'</td><td class="typecell col-type" data-label="type">{chips(e)}</td>'
@@ -1450,6 +1467,8 @@ def board_legend(asym=True):
         "have it without the star. Exact covers every certificate level: a "
         "solver&rsquo;s own verdict (solver-level) counts just as a checked "
         "proof or a formal one does, and each code page says which it has</span>"
+        '<span><span class="reachchip unreached" style="margin-left:0">unreached</span> '
+        f"{REACH_SENTENCE.split(': ', 1)[1]}</span>"
         "<span class=collegend><b>columns:</b> "
         "<b>n</b> physical qubits &middot; <b>k</b> logical qubits "
         "&middot; <b>d</b> distance (smallest undetectable error"

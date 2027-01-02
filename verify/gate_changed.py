@@ -1465,8 +1465,11 @@ def _sisyphus_code_refute(doc, doc_path, seed, seconds=None):
     or _validated_pauli on a stabilizer code, confirms it, and the witness of
     a stabilizer code is the Pauli {"X", "Z"} dict. note is the receipt's record of the stage: the sides
     searched, the limit per side, the search time and steps spent, the
-    package version, and how many proposals below the claim were rejected.
-    note["sides"] is empty when the stage does not apply: fewer
+    package version, how many proposals below the claim were rejected, and
+    the lightest weight it found when it refuted nothing (``lightest``; a
+    find at the claimed d counts only after the same validation, None when
+    there was none). That weight says whether the search reached the claim
+    at all (verify/search_reach.py). note["sides"] is empty when the stage does not apply: fewer
     than SISYPHUS_CODE_MIN_N qubits, or a claim of 1.
 
     seconds overrides the limit per side; the weekly sweep passes its own
@@ -1476,7 +1479,15 @@ def _sisyphus_code_refute(doc, doc_path, seed, seconds=None):
     """
     n = int(doc["n"])
     claimed = int(doc["distance"]["d"])
-    note = {"sides": [], "seconds_per_side": 0.0, "search_seconds": 0.0, "steps": 0, "version": None, "rejected": 0}
+    note = {
+        "sides": [],
+        "seconds_per_side": 0.0,
+        "search_seconds": 0.0,
+        "steps": 0,
+        "version": None,
+        "rejected": 0,
+        "lightest": None,
+    }
     if n < SISYPHUS_CODE_MIN_N or claimed <= 1:
         return (False, None, None, 0), note
     limit = _sisyphus_code_seconds(claimed) if seconds is None else float(seconds)
@@ -1516,7 +1527,12 @@ def _sisyphus_code_refute(doc, doc_path, seed, seconds=None):
                 return (True, w, held, note["steps"]), note
             note["rejected"] += 1
             continue
+        if w == claimed and confirmed(w, side, wit) is None:
+            # a find at the claim counts as reaching it only once it holds
+            # on the code's matrices (search_reach.py reads it as "reached")
+            continue
         lightest = w if lightest is None else min(lightest, w)
+    note["lightest"] = lightest
     return (False, lightest, None, note["steps"]), note
 
 
@@ -2088,6 +2104,11 @@ def main(argv):
                 else None
             ),
             "methods": list(results),
+            # The lightest weight each method found (None: it reported none).
+            # A search whose lightest find stays above the claimed d never
+            # reached it, and "nothing lighter" says little there
+            # (verify/search_reach.py).
+            "lightest": {m: r[1] for m, r in results.items()},
             "diff_class": cls,
             "diff_reason": why,
         }

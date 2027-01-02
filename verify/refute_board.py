@@ -62,6 +62,12 @@ is the search coverage the docstring above promises, written down, and a
 cancelled run keeps the lines it wrote. Nothing reads it back here; the
 estimator over the accumulated records is ``research/audits/recapture.py``.
 
+The report's ``lightest`` block keeps, for every checked entry, the claimed
+distance, a digest of the code, and the lightest weight each search reported,
+refuted or not. ``search_reach.py`` folds it into
+``receipts/search_reach.json``, which says whether any search here ever came
+down to the claimed weight at all; the board labels the entries where none did.
+
 The ``--report`` file is also written at each refutation, so a run killed
 later still leaves its witness. ``refute_tracking_issue.py`` reads the reports
 and keeps one issue listing the refuted entries.
@@ -87,6 +93,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import heuristic_distance as H
 import recapture as RC
+import search_reach as SR
 from qldpc_verify import file_size_error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -274,6 +281,7 @@ def refute_paths(
         "seconds": 0.0,
         "recapture": recapture,
         "recorded": 0,
+        "lightest": {},
     }
     idx = 0
     try:
@@ -310,6 +318,16 @@ def refute_paths(
                 out(f"ERROR    {rel}: refuter failed ({type(e).__name__}: {e}) -- fails closed, manual review")
                 continue
             rep["checked"] += 1
+            # What each search came down to, refuted or not: a lightest find
+            # above the claim means the search never reached it
+            # (search_reach.py folds this into receipts/search_reach.json).
+            rep["lightest"][rel] = {
+                "d": int(doc["distance"]["d"]),
+                "digest": SR.code_digest(doc),
+                "ris": d_found,
+                "words": wres[1] if wres is not None and wres[0] else None,
+                "sisyphus": sres[1] if sres is not None else None,
+            }
             if cap is not None:
                 slug = os.path.splitext(os.path.basename(p))[0]
                 RC.append_record(

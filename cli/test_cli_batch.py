@@ -1011,3 +1011,157 @@ def test_the_prose_preflight_diffs_against_the_base_the_scope_check_uses(tmp_pat
         )
         assert rc == 1 and res["error"]["stage"] == "prose-preflight"
         assert want in seen.read_text()
+
+
+def test_the_search_budget_flags_reach_every_candidates_submit(tmp_path):
+    shared = [
+        "--budget-candidates-screened",
+        "4000",
+        "--budget-tool",
+        "research/kit/search.py",
+        "--budget-json",
+        '{"cpu_hours": 2.5, "notes": "one sweep"}',
+        "--budget-llm-tokens",
+        "Claude Opus 4.8=1200",
+    ]
+    args = qldpc.build_parser().parse_args(["submit-batch", "x.json", "--authors", "@me", *shared])
+    argv = qldpc._batch_submit_argv(args, "x.json")
+    assert json.loads(argv[argv.index("--budget-json") + 1]) == {
+        "candidates_screened": 4000,
+        "tool": "research/kit/search.py",
+        "cpu_hours": 2.5,
+        "notes": "one sweep",
+        "llm_tokens": {"Claude Opus 4.8": 1200},
+    }
+    # the parallel write path builds its argv from the same place
+    argv, draft = qldpc._batch_write_argv(args, "x.json", {"n": 1})
+    os.remove(draft)
+    assert json.loads(argv[argv.index("--budget-json") + 1])["candidates_screened"] == 4000
+    plain = qldpc.build_parser().parse_args(["submit-batch", "x.json", "--authors", "@me"])
+    assert "--budget-json" not in qldpc._batch_submit_argv(plain, "x.json")  # nothing given, nothing recorded
+
+
+def test_a_manifest_budget_overrides_the_shared_one_key_by_key(tmp_path, capsys, monkeypatch):
+    _npz(tmp_path, "12-4-2")
+    _npz(tmp_path, "7-1-3")
+    manifest = tmp_path / "batch.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "defaults": {"budget": {"tool": "manifest tool"}},
+                "candidates": [
+                    "12-4-2.npz",
+                    {"path": "7-1-3.npz", "budget": {"candidates_screened": 17, "ris_trials_per_side": 50000}},
+                ],
+            }
+        )
+    )
+    seen = {}
+    real = qldpc._batch_run_submit
+
+    def spy(args, row):
+        argv = qldpc._batch_submit_argv(args, row["path"])
+        seen[os.path.basename(row["path"])] = json.loads(argv[argv.index("--budget-json") + 1])
+        return real(args, row)
+
+    monkeypatch.setattr(qldpc, "_batch_run_submit", spy)
+    out = tmp_path / "codes"
+    rc = qldpc.main(
+        [
+            "submit-batch",
+            "--model",
+            "Beam 1.0",
+            "--manifest",
+            str(manifest),
+            "--authors",
+            "@me",
+            "--out",
+            str(out),
+            "--json",
+            "--budget-candidates-screened",
+            "900",
+            "--budget-cpu-hours",
+            "3",
+            *FAST,
+        ]
+    )
+    record, _ = _record(capsys)
+    assert rc == 0, record
+    assert seen["12-4-2.npz"] == {"candidates_screened": 900, "cpu_hours": 3.0, "tool": "manifest tool"}
+    assert seen["7-1-3.npz"] == {
+        "candidates_screened": 17,
+        "ris_trials_per_side": 50000,
+        "cpu_hours": 3.0,
+        "tool": "manifest tool",
+    }
+    # the written entry records it, so the note submit generates from it states the numbers
+    entry = json.loads((out / "7-1-3.json").read_text())
+    assert entry["provenance"]["search_budget"] == seen["7-1-3.npz"]
+    args = qldpc.build_parser().parse_args(["submit", "x.npz", "--authors", "@me"])
+    report = {"computed": {"max_check_weight": 4, "weight_class": "weight-4", "locality_class": "unrestricted"}}
+    note = qldpc.note_stub(entry, report, args, "7-1-3", placeholders=False)
+    assert "17 candidates were built and screened" in note and "50,000 RIS trials per side" in note
+    assert "Search harness: manifest tool." in note and "recorded no search budget" not in note
+
+
+def test_a_bad_budget_is_refused_before_any_search_with_the_candidate_named(tmp_path, capsys, monkeypatch):
+    _npz(tmp_path, "12-4-2")
+    monkeypatch.setattr(qldpc, "_batch_run_submit", lambda *a: pytest.fail("a search ran"))
+    cases = [
+        ({"candidates_screened": "many"}, "candidates[0] (12-4-2.npz) budget candidates_screened: 'many'"),
+        ({"cpu_hours": -1}, "cpu_hours: -1 is less than the minimum"),
+        ({"trials": 5}, "unknown key(s) ['trials']"),
+        (["tool"], "must be a JSON object"),
+        ({"llm_tokens": {"Claude Opus 4.8": 1.5}}, "llm_tokens.Claude Opus 4.8"),
+    ]
+    for budget, needle in cases:
+        manifest = tmp_path / "m.json"
+        manifest.write_text(json.dumps([{"path": "12-4-2.npz", "budget": budget}]))
+        rc = qldpc.main(
+            ["submit-batch", "--model", "Beam 1.0", "--manifest", str(manifest), "--authors", "@me", "--json"]
+        )
+        record, _ = _record(capsys)
+        assert rc == 2 and needle in record["error"]["message"], (budget, record["error"])
+    rc = qldpc.main(
+        [
+            "submit-batch",
+            str(tmp_path / "12-4-2.npz"),
+            "--model",
+            "Beam 1.0",
+            "--authors",
+            "@me",
+            "--json",
+            "--budget-json",
+            '{"tool": 7}',
+        ]
+    )
+    record, _ = _record(capsys)
+    assert (
+        rc == 2
+        and "the search budget (--budget-json, --budget-*) tool: 7 is not of type 'string'"
+        in (record["error"]["message"])
+    )
+
+
+def test_a_budget_in_the_manifest_or_the_flags_gives_the_generated_note_its_search(tmp_path, capsys, monkeypatch):
+    """The batch's note check before the gate counts a candidate's manifest budget, as submit counts --budget-*."""
+    _npz(tmp_path, "7-1-3")
+    _npz(tmp_path, "12-4-2")
+    manifest = tmp_path / "m.json"
+    manifest.write_text(json.dumps(["12-4-2.npz", {"path": "7-1-3.npz", "budget": {"candidates_screened": 12}}]))
+    filed = []
+
+    def fake_open_pr(slug, out, *a, res=None, **kw):
+        filed.append(slug)
+        return 0
+
+    monkeypatch.setattr(qldpc, "open_pr", fake_open_pr)
+    out = str(tmp_path / "codes")
+    argv = ["submit-batch", "--model", "Beam 1.0", "--manifest", str(manifest), "--authors", "@me", "--out", out]
+    assert qldpc.main([*argv, *FAST, "--json", "--open-pr"]) == 1
+    rows = _by_path(_record(capsys)[0])
+    assert rows["12-4-2.npz"]["status"] == "refused" and rows["12-4-2.npz"]["error"]["stage"] == "note"
+    assert rows["7-1-3.npz"]["status"] == "filed" and filed == ["7-1-3"]
+    filed.clear()
+    assert qldpc.main([*argv, *FAST, "--json", "--open-pr", "--budget-cpu-hours", "1", "--force"]) == 0, _record(capsys)
+    assert sorted(filed) == ["12-4-2", "7-1-3"]
