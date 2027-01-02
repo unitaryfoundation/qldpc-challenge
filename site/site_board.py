@@ -1039,8 +1039,9 @@ def board_controls(entries, records):
         "keeps the entries whose layout assigns every qubit to a module; "
         "<code>with-gates</code> keeps the entries with a verified "
         "transversal logical gate, and <code>gate-h</code>, <code>gate-s</code>, "
-        "<code>gate-cx</code>, <code>gate-permutation</code>, and "
-        "<code>gate-match</code> narrow that to one kind (listed, never ranked)."
+        "<code>gate-cx</code>, <code>gate-permutation</code>, "
+        "<code>gate-match</code>, and <code>gate-diagonal</code> narrow that to one kind, "
+        "and <code>non-clifford</code> to a non-Clifford one (listed, never ranked)."
         "</p>"
         "</section>"
     )

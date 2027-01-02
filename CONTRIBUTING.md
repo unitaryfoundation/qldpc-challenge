@@ -613,13 +613,16 @@ an explicit symplectic logical basis (k X-type and k Z-type representatives
 with identity pairing) and a list of gates (`H`, `S`, block-to-block `CX`,
 qubit `permutation`, or a `match` W <= 2 diagonal layer with an optional
 `pauli_correction`, each with its claimed
-action on the logical basis). `verify/transversal_gates.py` checks stabilizer
+action on the logical basis), or a `diagonal` layer of T, S, Z, CS, CZ and CCZ
+gates, which may be non-Clifford and states the `level` and `width` of the
+layer in place of an action. `verify/transversal_gates.py` checks stabilizer
 preservation and the exact logical action modulo stabilizers over GF(2), and
 requires every X-check to have weight 0 mod 4 for `S`. The claims are CSS-only
 and non-ranking: they are listed on the code page and filterable on the board
 (`with-gates`, `gate-h`, `gate-s`, `gate-cx`, `gate-permutation`,
-`gate-match`), never enter a frontier or score. The fields are specified in
-`schema/SCHEMA.md` under `circuit` and `transversal_gates`.
+`gate-match`, `gate-diagonal`, and `non-clifford` for a level-3 layer), never
+enter a frontier or score. The fields are specified in `schema/SCHEMA.md` under
+`circuit` and `transversal_gates`.
 
 For a board entry that already has a circuit tier, `research/gate_backfill.py`
 computes the symplectic basis when one is absent, adds the `H`, `S`, and

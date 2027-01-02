@@ -19,6 +19,9 @@ the group those matrices generate is described:
 * **Signs and phases are ignored.** The group is the image in Sp(2k, 2), the
   logical Clifford group modulo Paulis and phases: ``S`` and ``S^dagger`` are
   one generator, ``signed_s`` acts as ``S`` on ``support_a | support_b``.
+* **Diagonal layers** (``diagonal``, issue #19939) may be non-Clifford, and
+  then have no symplectic matrix. They are listed under ``not_included`` and
+  take no part in the group, which is then the group of the other claims.
 * **Basis-invariant facts** per generator: ``kind`` (``css``: X-type logicals
   to X-type and Z to Z; ``hadamard``: X to Z and Z to X; ``z-phase``: Z
   fixed as a subspace, X picks up Z; ``x-phase``, its mirror; ``mixed``),
@@ -651,11 +654,14 @@ def analyse(doc, slug=None, max_block=MAX_BLOCK, max_css_k=MAX_CSS_K):
     LX, LZ, bsource = _analysis_basis(doc, block)
     stored = basis(doc, block) if isinstance(block.get("logicals"), dict) else None
     eye = np.eye(2 * k, dtype=np.int8)
-    gens, mats, cxs = [], [], []
+    gens, mats, cxs, skipped = [], [], [], []
     for idx, g in enumerate(gates):
         rec = {"index": idx, "gate": g["gate"], "name": g.get("name"), "basis_free": "logical_action" not in g}
         if g["gate"] == "match":
             rec["clifford"] = g.get("clifford")
+        if g["gate"] == "diagonal":
+            skipped.append({**rec, "level": g["level"], "width": g["width"]})
+            continue
         if g["gate"] == "CX":
             A, ok = cx_pattern(g, idx, n, k, LX, LZ, red_x)
             rec["residual_ok"] = bool(ok)
@@ -717,6 +723,7 @@ def analyse(doc, slug=None, max_block=MAX_BLOCK, max_css_k=MAX_CSS_K):
         "basis": bsource,
         "stored_basis": stored is not None,
         "generators": gens,
+        "not_included": skipped,
         "group": group,
         "block_to_block": {
             "derived_cx": "CX on every logical pair (X_i -> X_i X'_i, Z'_i -> Z_i Z'_i) in any basis: "
