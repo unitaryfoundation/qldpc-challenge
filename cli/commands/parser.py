@@ -8,6 +8,50 @@ import coordination
 from . import assemble, batch, common, gate, revise, submit, targets
 
 
+def _add_budget_options(parser, description):
+    """Add the search-budget group (--budget-json and the --budget-* flags) to ``parser``.
+
+    ``submit`` and ``submit-batch`` share it, so a batch forwards exactly the
+    options ``assemble.search_budget_from_args`` reads.
+    """
+    b = parser.add_argument_group("search budget", description)
+    b.add_argument(
+        "--budget-json",
+        default="",
+        metavar="FILE_OR_JSON",
+        help="JSON object with any of: candidates_screened, "
+        "ris_trials_per_side, cpu_hours, gpu_hours, llm_tokens "
+        "(model -> tokens), wall_clock_hours, tool, notes; a "
+        "file path or an inline '{...}'",
+    )
+    b.add_argument(
+        "--budget-candidates-screened",
+        type=int,
+        default=None,
+        metavar="N",
+        help="codes built and screened before this one",
+    )
+    b.add_argument(
+        "--budget-ris-trials-per-side",
+        type=int,
+        default=None,
+        metavar="N",
+        help="deepest RIS budget spent per side on this code during the search",
+    )
+    b.add_argument("--budget-cpu-hours", type=float, default=None, metavar="H")
+    b.add_argument("--budget-gpu-hours", type=float, default=None, metavar="H")
+    b.add_argument(
+        "--budget-llm-tokens",
+        action="append",
+        default=None,
+        metavar="MODEL=COUNT",
+        help="tokens consumed per model, repeatable, e.g. 'Claude Opus 4.8=1800000'",
+    )
+    b.add_argument("--budget-wall-clock-hours", type=float, default=None, metavar="H")
+    b.add_argument("--budget-tool", default="", help="the search harness, e.g. 'research/kit/search.py + gf2_fast'")
+    b.add_argument("--budget-notes", default="", help="what the numbers cover and what they leave out")
+
+
 def build_parser():
     """Return the command-line parser.
 
@@ -112,48 +156,13 @@ def build_parser():
         help="physical layers for a 2d-local layout (1 = single layer, 2 = bilayer); "
         "default: the draft locality's layers when the draft carries a layout, else 1",
     )
-    b = s.add_argument_group(
-        "search budget",
+    _add_budget_options(
+        s,
         "optional provenance.search_budget block (schema 0.3): what the search "
         "that produced this code cost. Self-reported and unchecked; recorded so "
         "cost per discovery is comparable across entries. Flags override keys "
         "of --budget-json.",
     )
-    b.add_argument(
-        "--budget-json",
-        default="",
-        metavar="FILE_OR_JSON",
-        help="JSON object with any of: candidates_screened, "
-        "ris_trials_per_side, cpu_hours, gpu_hours, llm_tokens "
-        "(model -> tokens), wall_clock_hours, tool, notes; a "
-        "file path or an inline '{...}'",
-    )
-    b.add_argument(
-        "--budget-candidates-screened",
-        type=int,
-        default=None,
-        metavar="N",
-        help="codes built and screened before this one",
-    )
-    b.add_argument(
-        "--budget-ris-trials-per-side",
-        type=int,
-        default=None,
-        metavar="N",
-        help="deepest RIS budget spent per side on this code during the search",
-    )
-    b.add_argument("--budget-cpu-hours", type=float, default=None, metavar="H")
-    b.add_argument("--budget-gpu-hours", type=float, default=None, metavar="H")
-    b.add_argument(
-        "--budget-llm-tokens",
-        action="append",
-        default=None,
-        metavar="MODEL=COUNT",
-        help="tokens consumed per model, repeatable, e.g. 'Claude Opus 4.8=1800000'",
-    )
-    b.add_argument("--budget-wall-clock-hours", type=float, default=None, metavar="H")
-    b.add_argument("--budget-tool", default="", help="the search harness, e.g. 'research/kit/search.py + gf2_fast'")
-    b.add_argument("--budget-notes", default="", help="what the numbers cover and what they leave out")
     c = s.add_argument_group(
         "circuit tier",
         "with --circuit (or --circuits DIR), memory_x and memory_z syndrome-extraction "
@@ -488,10 +497,17 @@ def build_parser():
         help="as for submit: every candidate carries its witness ladder and nothing is searched for "
         "(a candidate whose ladder is missing or below --min-fast-trials is refused at its own row)",
     )
-    sb.add_argument("--no-structural", action="store_true", help="as for submit: explicit fast path without the "
-                    "gate's pre-RIS stages (the PR body records that the claim was not deep-gated)")
-    sb.add_argument("--quick", action="store_true", help="as for submit: explicit fast path (--no-structural and "
-                    "--fast-trials 0) for bulk screening")
+    sb.add_argument(
+        "--no-structural",
+        action="store_true",
+        help="as for submit: explicit fast path without the "
+        "gate's pre-RIS stages (the PR body records that the claim was not deep-gated)",
+    )
+    sb.add_argument(
+        "--quick",
+        action="store_true",
+        help="as for submit: explicit fast path (--no-structural and --fast-trials 0) for bulk screening",
+    )
     sb.add_argument(
         "--min-fast-trials", type=int, default=None, help="as for submit; the floor --no-deep holds each ladder to"
     )
@@ -530,6 +546,12 @@ def build_parser():
         action="store_true",
         help="print exactly one JSON record on stdout (per-candidate status, PR URLs, "
         "counts) and move every step's prose to stderr",
+    )
+    _add_budget_options(
+        sb,
+        "as for submit: the provenance.search_budget every candidate's entry records (self-reported and "
+        "unchecked). A manifest entry's 'budget' object, with the keys --budget-json takes, overrides these "
+        "key by key for its candidate, and the generated note states the numbers.",
     )
     sb.set_defaults(func=batch.cmd_submit_batch)
 

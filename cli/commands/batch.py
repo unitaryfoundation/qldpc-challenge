@@ -105,8 +105,38 @@ MANIFEST_KEYS = (
     "peer_audit",
     "pr_title",
     "layers",
+    "budget",
 )
 _MANIFEST_FILE_KEYS = ("note_file", "peer_audit")  # resolved against the manifest's own directory
+
+
+def _budget_error(budget):
+    """Return why ``budget`` is not a provenance.search_budget the schema accepts, or ``""``.
+
+    The keys are the ones --budget-json takes and the types are the schema's own
+    (``schema/code.schema.json``), so a batch refuses a bad budget before any
+    search rather than at the write of each candidate. The numbers stay
+    self-reported: only their shape is checked.
+    """
+    if not isinstance(budget, dict):
+        return f"must be a JSON object with any of {', '.join(assemble.BUDGET_KEYS)}"
+    unknown = sorted(set(budget) - set(assemble.BUDGET_KEYS))
+    if unknown:
+        return f"has unknown key(s) {unknown}; allowed: {', '.join(assemble.BUDGET_KEYS)}"
+    import jsonschema
+
+    with open(os.path.join(common._ROOT, "schema", "code.schema.json"), encoding="utf-8") as f:
+        sub = json.load(f)["properties"]["provenance"]["properties"]["search_budget"]
+    errors = sorted(jsonschema.Draft202012Validator(sub).iter_errors(budget), key=lambda e: list(e.path))
+    if errors:
+        where = ".".join(str(p) for p in errors[0].path)
+        return f"{where or 'the object'}: {errors[0].message}"
+    return ""
+
+
+def _batch_budget(args):
+    """Return the search budget one candidate's entry records: the shared flags, its manifest ``budget`` on top."""
+    return {**assemble.search_budget_from_args(args), **(getattr(args, "budget", None) or {})}
 
 
 def _batch_manifest(path):
@@ -152,6 +182,12 @@ def _batch_manifest(path):
             )
         out_meta = {}
         for key, value in meta.items():
+            if key == "budget":
+                why = _budget_error(value)
+                if why:
+                    raise SystemExit(f"--manifest {path}: {where} budget {why}")
+                out_meta[key] = dict(value)
+                continue
             if key == "layers":
                 if isinstance(value, bool) or not isinstance(value, (int, str)):
                     raise SystemExit(
@@ -176,8 +212,11 @@ def _batch_manifest(path):
         entry = {"path": item} if isinstance(item, str) else item
         if not isinstance(entry, dict) or not isinstance(entry.get("path"), str) or not entry["path"]:
             raise SystemExit(f"--manifest {path}: candidates[{i}] must be a path or an object with a 'path'")
-        meta = check({k: v for k, v in entry.items() if k != "path"}, f"candidates[{i}]")
-        out.append((os.path.join(base, entry["path"]), {**defaults, **meta}))
+        meta = check({k: v for k, v in entry.items() if k != "path"}, f"candidates[{i}] ({entry['path']})")
+        merged = {**defaults, **meta}
+        if "budget" in defaults and "budget" in meta:  # an entry's budget overrides the defaults' key by key
+            merged["budget"] = {**defaults["budget"], **meta["budget"]}
+        out.append((os.path.join(base, entry["path"]), merged))
     if not out:
         raise SystemExit(f"--manifest {path}: lists no candidates")
     return out
@@ -419,6 +458,9 @@ def _batch_submit_argv(args, path, slug=None):
             value = ", ".join(str(v) for v in value)
         if value:
             argv += ["--" + flag.replace("_", "-"), str(value)]
+    budget = _batch_budget(args)
+    if budget:  # one inline object, so the shared flags and the manifest's budget reach submit as one record
+        argv += ["--budget-json", json.dumps(budget, sort_keys=True)]
     note = _batch_note(args, path)
     if note:
         argv += ["--note-file", note]
@@ -778,6 +820,9 @@ def cmd_submit_batch(args):
     res["stage"] = "load"
     args.authors = submit.resolve_authors(args.authors, args.anonymous)
     submit.validate_batch_flags(args)
+    why = _budget_error(assemble.search_budget_from_args(args))
+    if why:
+        raise SystemExit(f"submit-batch: the search budget (--budget-json, --budget-*) {why}")
     items, args.manifest_meta = list(args.candidates), {}
     for manifest in args.manifest:
         for path, meta in _batch_manifest(manifest):
@@ -843,7 +888,8 @@ def cmd_submit_batch(args):
         if args.open_pr and not args.dry_run:
             # the note as submit would receive it: the candidate's own file from --note-dir, or none
             merged.note_file = _batch_note(merged, path)
-            note_error = submit.note_problem(merged)
+            # a manifest budget is the candidate's own search record, as --budget-* is the shared one
+            note_error = "" if _batch_budget(merged) else submit.note_problem(merged)
             if note_error:
                 row.update(status="refused", error={"stage": "note", "message": note_error})
                 continue

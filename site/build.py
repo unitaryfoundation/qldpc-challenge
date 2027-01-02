@@ -33,6 +33,7 @@ sys.path[:0] = [os.path.join(ROOT, "verify"), os.path.join(ROOT, "site")]
 import attribution  # noqa: E402
 import ler_receipts as lr  # noqa: E402
 import ler_tools as lt  # noqa: E402
+import search_reach as sreach  # noqa: E402
 import site_fonts  # noqa: E402
 import site_og_image  # noqa: E402
 import stim  # noqa: E402
@@ -91,6 +92,7 @@ from site_rules import (  # noqa: E402
     ler_setting,
     ler_worst,
     ranked_entries,
+    reach_fields,
     schedule_depth_label,
     schedule_of_circuit,
     side_tiers,
@@ -224,9 +226,23 @@ def load_erasure_audit():
     return out
 
 
+def load_search_reach():
+    """Return {slug: row} from receipts/search_reach.json, or {} when it is absent or unreadable.
+
+    The weekly sweep's record of the lightest logical CI's own searches found
+    on each entry (verify/search_reach.py). Display only: a label, never a rank.
+    """
+    try:
+        return sreach.load(os.path.join(ROOT, sreach.REACH_PATH))["entries"]
+    except (OSError, ValueError) as exc:
+        print(f"  warning: {sreach.REACH_PATH}: {exc}; no search-reach labels")
+        return {}
+
+
 def load_entries():
     entries = []
     erasure_audit = load_erasure_audit()
+    reach_rows = load_search_reach()
     # One memoized structural pass over the board (qldpc_verify.board_reports),
     # shared with the candidate validator and the tests in the same process.
     # Site render: structural checks only, refutation is a CI/cron job.
@@ -392,6 +408,10 @@ def load_entries():
             # non-scoring erasure failure rate at p=0.1 from the committed
             # audit (issue #5808); None when the entry is not audited
             "erasure_fail": _erasure_fail(erasure_audit.get(slug)),
+            # whether CI's own searches ever came down to the claimed d
+            # (verify/search_reach.py): reached, unreached, refuted or None.
+            # A certified distance is not labelled.
+            **reach_fields(reach_rows.get(slug), doc, tier),
             "doc": doc,
             "cert": cert,
         }
