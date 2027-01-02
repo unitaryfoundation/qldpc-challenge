@@ -10,6 +10,7 @@ import os
 import random
 import subprocess
 import sys
+import time
 
 import check_frontier as F
 import pytest
@@ -806,14 +807,17 @@ def test_a_check_that_cannot_run_fails_closed_only_when_enforced(tmp_path):
     assert F.main(["--root", str(tmp_path), "--base", "main", "--enforce"]) == 1
 
 
-# ---- no stacking on unverified: a large distance-only claim waits for its peer's first weekly search
+# ---- no stacking on unverified: a large distance-only claim waits until what it beats has stood 72 hours
 
 
-def _on_main(root, files):
-    """Commit {relative path: JSON or None} to main and bring it into the PR's branch."""
+def _on_main(root, files, days_ago=0):
+    """Commit {relative path: JSON or None} to main `days_ago` days back and bring it into the PR's branch."""
+    stamp = f"@{int(time.time()) - int(days_ago * 86400)} +0000"
+    env = {**os.environ, "GIT_COMMITTER_DATE": stamp, "GIT_AUTHOR_DATE": stamp}
 
     def git(*args):
-        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, check=True)
+        cmd = ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args]
+        subprocess.run(cmd, cwd=root, check=True, env=env, capture_output=True)
 
     git("checkout", "-q", "main")
     for rel, data in files.items():
@@ -829,12 +833,6 @@ def _on_main(root, files):
     git("merge", "-q", "main")
 
 
-def _reach(rows):
-    rec = F.SR.new_file()
-    rec["entries"] = rows
-    return F.SR.dump(rec)
-
-
 PEER = _doc(A)  # 4-1-2 on main: n = 4, k = 1, w = 4, d = 2
 STACKED = {"4-1-3": _doc(B, d=3)}  # the same n, k and w at a higher d: a gain on d alone
 
@@ -844,14 +842,33 @@ def stacking(monkeypatch):
     monkeypatch.setattr(F, "STACK_MIN_D", 3)
 
 
-def test_a_distance_only_claim_on_an_unsearched_entry_is_held(repo, stacking, capsys):
+def _later(monkeypatch, hours):
+    now = F._now() + datetime.timedelta(hours=hours)
+    monkeypatch.setattr(F, "_now", lambda: now)
+
+
+def test_a_distance_only_claim_on_a_new_entry_is_held_until_it_has_stood_three_days(repo, stacking, capsys):
+    assert F.STACK_HOURS == 72
     assert repo(STACKED, "--enforce") == 1
     out = capsys.readouterr().out
-    assert (
-        "::error::codes/4-1-3.json claims d = 3 and gains on distance alone (check weight no better) "
-        "over [[4,1,2]] w=4 4-1-2.json" in out
-    )
-    assert "waiting for a first weekly search" in out and "re-run this check then and it passes" in out
+    assert "::error::codes/4-1-3.json claims d = 3 and gains on distance alone (check weight no better) " in out
+    assert "over [[4,1,2]] w=4 4-1-2.json has stood at its distance and checks only since " in out
+    assert "It can be filed from " in out and "re-run this check then and it passes" in out
+
+
+def test_the_message_gives_the_time_it_becomes_fileable(repo, tmp_path, stacking):
+    _on_main(tmp_path / "r", {"codes/4-1-2.json": _doc(A, provenance={"notes": "edited"})}, days_ago=1)
+    root = tmp_path / "r"
+    (since,) = F.stood_since(str(root), "main", ["4-1-2"]).values()
+    (message,) = F.BaseBoard(str(root), "main").refusals(F.row_of(_doc(B, d=3), "4-1-3"))
+    release = since + datetime.timedelta(hours=72)
+    assert f"only since {since:%Y-%m-%d %H:%M} UTC" in message and f"filed from {release:%Y-%m-%d %H:%M} UTC" in message
+
+
+@pytest.mark.parametrize("hours, held", [(71.5, 1), (72.5, 0)])
+def test_a_re_run_after_three_days_passes(repo, monkeypatch, stacking, hours, held):
+    _later(monkeypatch, hours)
+    assert repo(STACKED, "--enforce") == held
 
 
 def test_the_default_threshold_is_forty(repo, capsys):
@@ -859,44 +876,12 @@ def test_the_default_threshold_is_forty(repo, capsys):
     assert repo(STACKED, "--enforce") == 0
 
 
-@pytest.mark.parametrize(
-    "row, held",
-    [
-        (lambda doc: [2, 3, 1, F.SR.code_digest(doc)], False),  # searched once at its d, nothing lighter found
-        (lambda doc: [2, 2, 4, F.SR.code_digest(doc)], False),  # reached
-        (lambda doc: [2, None, 1, None], False),  # seeded from the recapture table: read on d alone
-        (lambda doc: [3, 3, 1, F.SR.code_digest(doc)], True),  # searched at another distance
-        (lambda doc: [2, 3, 1, "0" * 16], True),  # searched on other checks
-        (lambda doc: [2, 3, 0, F.SR.code_digest(doc)], True),  # no run
-    ],
-)
-def test_a_weekly_search_at_the_peers_d_and_checks_lets_it_through(repo, tmp_path, stacking, capsys, row, held):
-    _on_main(tmp_path / "r", {"receipts/search_reach.json": _reach({"4-1-2": row(PEER)})})
-    assert repo(STACKED, "--enforce") == int(held)
-    if not held:
-        assert "the weekly sweep searched it at d = 2" in capsys.readouterr().out
-
-
-def test_the_record_is_read_from_the_base_not_the_branch(repo, tmp_path, stacking):
-    root = tmp_path / "r"
-    (root / "receipts").mkdir()
-    (root / "receipts" / "search_reach.json").write_text(_reach({"4-1-2": [2, 2, 1, F.SR.code_digest(PEER)]}))
-    assert repo(STACKED, "--enforce") == 1
-
-
-def test_a_certified_peer_needs_no_search(repo, tmp_path, stacking, capsys):
+def test_a_certified_peer_is_not_waited_for(repo, tmp_path, stacking, capsys):
     root = tmp_path / "r"
     peer = _with_sides(_doc(A))
     _piece_on_main(root, "4-1-2", peer, _certificate(peer, 2))
     assert repo(STACKED, "--enforce") == 0
-    assert "its distance is certified" in capsys.readouterr().out
-
-
-def test_a_peer_the_sweep_does_not_search_holds_nothing(repo, tmp_path, stacking, capsys):
-    # a smaller entry dominates 4-1-2, so it is no cell record and outside the sweep's scope
-    _on_main(tmp_path / "r", {"codes/3-1-2.json": _doc(([[0, 1, 2]], [[0, 1]]), n=3)})
-    assert repo(STACKED, "--enforce") == 0
-    assert "it is not a cell record" in capsys.readouterr().out
+    assert "whose d is certified" in capsys.readouterr().out
 
 
 def test_a_claim_that_gains_on_more_than_d_is_not_held(repo, stacking):
@@ -905,13 +890,13 @@ def test_a_claim_that_gains_on_more_than_d_is_not_held(repo, stacking):
     assert repo({"4-1-3-b": lighter}, "--enforce") == 0  # a lighter check as well
 
 
-def test_a_peer_with_lighter_checks_counts_too(repo, tmp_path, stacking, capsys):
+def test_a_peer_with_lighter_checks_counts_too(repo, monkeypatch, tmp_path, stacking, capsys):
     # 4-1-2-l has lighter checks than the claim: not the gate's d-only peer, but a distance-only claim all the same
     _on_main(tmp_path / "r", {"codes/4-1-2-l.json": _doc(([[0, 1, 2]], [[0, 1]]))})
+    _later(monkeypatch, 24)
     assert repo(STACKED, "--enforce") == 1
     out = capsys.readouterr().out
-    assert "over [[4,1,2]] w=3 4-1-2-l.json, which is waiting" in out
-    assert "[[4,1,2]] w=4 4-1-2.json; it is not a cell record" in out  # the lighter entry dominates it
+    assert "[[4,1,2]] w=3 4-1-2-l.json has stood" in out and "[[4,1,2]] w=4 4-1-2.json has stood" in out
 
 
 def test_a_revision_is_not_judged(repo, stacking, capsys):
@@ -927,40 +912,53 @@ def test_only_the_rules_own_label_clears_it(repo, monkeypatch, stacking, capsys)
     assert f"label {F.STACK_LABEL} is set" in capsys.readouterr().out
 
 
-def test_submit_asks_the_same_question_of_the_base_board(repo, tmp_path, stacking):
+def test_submit_asks_the_same_question_of_the_base_board(repo, monkeypatch, tmp_path, stacking):
     root = tmp_path / "r"
     cand = F.row_of(_doc(B, d=3), "4-1-3")
     (message,) = F.BaseBoard(str(root), "main").refusals(cand)
     assert "gains on distance alone (check weight no better) over [[4,1,2]] w=4 4-1-2.json" in message
     assert F.BaseBoard(str(root), "main").refusals(F.row_of(_doc(A_AGAIN, d=3), "x"), _doc(A_AGAIN, d=3)) == []
-    _on_main(root, {"receipts/search_reach.json": _reach({"4-1-2": [2, 3, 1, F.SR.code_digest(PEER)]})})
+    _later(monkeypatch, 80)
     assert F.BaseBoard(str(root), "main").refusals(cand) == []
 
 
-def test_the_message_says_when_the_sweep_runs(repo, tmp_path, stacking, capsys):
-    wf = 'on:\n  schedule:\n    - cron: "0 6 * * 1"      # every Monday\n'
-    _on_main(tmp_path / "r", {F.SWEEP_WORKFLOW: wf})
-    assert repo(STACKED, "--enforce") == 1
-    assert f"The weekly sweep ({F.SWEEP_WORKFLOW}, cron '0 6 * * 1', next at " in capsys.readouterr().out
+def _history(root):
+    """Make a base with one entry: created ten days ago, a layout edit five, its distance edited in place one."""
+    subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
+    (root / "codes").mkdir()
+    times = {}
+    for days, doc in ((10, _doc(A)), (5, _doc(A, locality={"x": 1})), (1, _doc(A, d=3, locality={"x": 1}))):
+        (root / "codes" / "4-1-2.json").write_text(json.dumps(doc), encoding="utf-8")
+        stamp = int(time.time()) - days * 86400
+        env = {**os.environ, "GIT_COMMITTER_DATE": f"@{stamp} +0000", "GIT_AUTHOR_DATE": f"@{stamp} +0000"}
+        for args in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", str(days)]):
+            subprocess.run(["git", *args], cwd=root, check=True, env=env)
+        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True)
+        times[days] = (sha.stdout.strip(), datetime.datetime.fromtimestamp(stamp, datetime.timezone.utc))
+    return times
 
 
-def test_next_run_reads_a_weekly_cron():
-    utc = datetime.timezone.utc
-    saturday = datetime.datetime(2027, 1, 2, 12, 0, tzinfo=utc)
-    assert F.next_run("0 6 * * 1", saturday) == datetime.datetime(2027, 1, 4, 6, 0, tzinfo=utc)
-    monday_early = datetime.datetime(2027, 1, 4, 5, 0, tzinfo=utc)
-    assert F.next_run("0 6 * * 1", monday_early) == datetime.datetime(2027, 1, 4, 6, 0, tzinfo=utc)
-    monday_late = datetime.datetime(2027, 1, 4, 7, 0, tzinfo=utc)
-    assert F.next_run("0 6 * * 1", monday_late) == datetime.datetime(2027, 1, 11, 6, 0, tzinfo=utc)
-    assert F.next_run("0 6 * * 0", saturday) == datetime.datetime(2027, 1, 3, 6, 0, tzinfo=utc)
-    assert F.next_run("*/5 * * * *", saturday) is None
+def test_the_clock_starts_at_the_last_change_of_the_checks_or_d(tmp_path):
+    times = _history(tmp_path / "b")
+    root = str(tmp_path / "b")
+    assert F.stood_since(root, "main", ["4-1-2"]) == {"4-1-2": times[1][1]}  # d edited in place
+    assert F.stood_since(root, times[5][0], ["4-1-2"]) == {"4-1-2": times[10][1]}  # a layout edit is not a change
+    assert F.stood_since(root, "main", ["9-9-9"]) == {"9-9-9": None}  # not on the base
+    recent = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=3)
+    assert F.stood_since(root, "main", ["4-1-2", "9-9-9"], recent) == {"4-1-2": times[1][1], "9-9-9": None}
+    assert F.stood_since(root, times[5][0], ["4-1-2"], recent) == {"4-1-2": F.EARLIER}  # unchanged in the window
 
 
-def test_the_sweep_workflow_has_a_schedule_the_message_can_read():
-    with open(os.path.join(ROOT, F.SWEEP_WORKFLOW), encoding="utf-8") as f:
-        text = f.read()
-    (cron,) = F.re.findall(r"""cron:\s*["']([^"']+)["']""", text)
-    assert F.next_run(cron, datetime.datetime(2027, 1, 2, tzinfo=datetime.timezone.utc)) is not None
+def test_a_shallow_history_holds_the_claim_and_says_why(tmp_path, capsys):
+    _history(tmp_path / "b")
+    shallow = tmp_path / "shallow"
+    subprocess.run(["git", "clone", "-q", "--depth", "1", f"file://{tmp_path / 'b'}", str(shallow)], check=True)
+    assert F.stood_since(str(shallow), "HEAD", ["4-1-2"]) == {"4-1-2": None}
+    rule = F.Stacking(str(shallow), "HEAD", lambda slug: _doc(A, d=3), lambda slug: None)
+    cand = F.row_of(_doc(B, d=4), "4-1-4")
+    (message,) = rule.refusals([dict(cand, d=40)], [F.row_of(_doc(A, d=3), "4-1-2")])
+    assert "the base's history does not say since when [[4,1,3]] w=4 4-1-2.json" in message
+    assert "git fetch --unshallow" in message and "filed from" not in message
 
 
 def test_the_rules_relation_is_wider_than_the_gates():

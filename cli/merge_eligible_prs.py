@@ -22,7 +22,10 @@ reports as conflicting with its base is blocked rather than attempted.
 Whether a new code advances the board depends on every other entry, so no
 green run settles it: the tie and dominance rule of verify/check_frontier.py is
 applied again to each otherwise eligible PR, against the base branch as it is
-at that moment (issue #16844). A PR is also skipped while someone with write
+at that moment (issue #16844). So is its rule on stacked claims: a distance-only
+claim of d >= 40 over an entry that has stood less than 72 hours, an entry this
+run has just merged included, is not merged until it is old enough, so two open
+claims stacked on each other do not both get through. A PR is also skipped while someone with write
 access holds its current head with a sanity-check comment.
 
 Scope is one entry per PR: the unit the board files under a slug is
@@ -1039,6 +1042,8 @@ class Board:
         self._blobs: dict[str, str] = {}  # path -> blob
         self._docs: dict[str, Any] = {}  # blob -> document
         self._merged: dict[str, Any] = {}  # path -> document
+        self._merged_at: dict[str, Any] = {}  # path -> when this run merged it
+        self._tip = ""
 
     def _fetch_tip(self) -> str:
         line = _git("ls-remote", "--exit-code", self.url, f"refs/heads/{self.base}").decode()
@@ -1049,7 +1054,8 @@ class Board:
     def entries(self) -> dict[str, Any]:
         """Return {path: document} of the board as it is now. Raises when it cannot be read."""
         with self._lock:
-            listing = _git("ls-tree", "-r", "-z", self._fetch_tip(), "--", "codes").decode()
+            tip = self._fetch_tip()
+            listing = _git("ls-tree", "-r", "-z", tip, "--", "codes").decode()
             blobs = {}
             for item in filter(None, listing.split("\0")):
                 meta, path = item.split("\t", 1)
@@ -1064,7 +1070,7 @@ class Board:
                 size = int(out[at:end].split()[2])
                 self._docs[blob] = json.loads(out[end + 1 : end + 1 + size])
                 at = end + size + 2
-            self._blobs = blobs
+            self._blobs, self._tip = blobs, tip
             self._merged = {path: doc for path, doc in self._merged.items() if path not in blobs}
             return {**self._merged, **{path: self._docs[blob] for path, blob in blobs.items()}}
 
@@ -1072,6 +1078,28 @@ class Board:
         """Count the new entries of a PR this run has just merged."""
         with self._lock:
             self._merged.update(documents)
+            now = check_frontier._now()
+            self._merged_at.update(dict.fromkeys(documents, now))
+
+    def stacking(self, entries: dict[str, Any]) -> Any:
+        """Return check_frontier's rule on stacked claims over `entries`, the board as entries() read it.
+
+        An entry this run merged has stood since it merged; the others since
+        the tip's history says (check_frontier.stood_since), and their
+        certificates are the tip's.
+        """
+        tip = self._tip
+
+        def since(slugs: list[str], after: Any) -> dict[str, Any]:
+            merged = {s: self._merged_at.get(f"codes/{s}.json") for s in slugs if f"codes/{s}.json" in self._merged}
+            rest = [s for s in slugs if s not in merged]
+            return {**merged, **check_frontier.stood_since(_ROOT, tip, rest, after)} if rest else merged
+
+        def cert(slug: str) -> Any:
+            text = check_frontier._blobs(_ROOT, [f"{tip}:certs/{slug}.json"]).get(f"{tip}:certs/{slug}.json")
+            return json.loads(text) if text else None
+
+        return check_frontier.Stacking(_ROOT, tip, lambda slug: entries.get(f"codes/{slug}.json"), cert, since)
 
 
 def judge_new_entries(board: Board, new: dict[str, Any], removed: list[str]) -> tuple[list[Any], list[Any]]:
@@ -1115,6 +1143,33 @@ def frontier_reason(board: Board, new: dict[str, Any], removed: list[str]) -> st
     if not problems:
         return None
     return "does not advance the board as it is now: " + "; ".join(problems)
+
+
+def stacking_reason(board: Board, new: dict[str, Any], removed: list[str]) -> str | None:
+    """Name the entries too young for a distance-only claim of d >= 40 this PR adds, by check_frontier's rule.
+
+    Its green run was judged on the base as it was then: an entry merged since,
+    which this claim may beat on d alone, is not under the PR's own paths, so
+    the run still reads as current (stale_base_reason). Here the rule is asked
+    again, of the board as it is now.
+    """
+    entries = board.entries()
+    old = {path: entries[path] for path in {*new, *removed} if path in entries}
+    added, _revised, _replaced = check_frontier.split_new_and_revised(new, old)
+
+    def row(path: str, doc: Any) -> dict[str, Any]:
+        return check_frontier.row_of(doc, os.path.basename(path)[: -len(".json")], layout=False)
+
+    cands = [row(path, new[path]) for path in added if int(new[path]["distance"]["d"]) >= check_frontier.STACK_MIN_D]
+    if not cands:
+        return None
+    rows = []
+    for path, doc in entries.items():
+        n, k, d, code_type = check_frontier.axes(doc)
+        if any((n, k, code_type) == (c["n"], c["k"], c["code_type"]) and d < c["d"] for c in cands):
+            rows.append(row(path, doc))
+    problems = board.stacking(entries).refusals(cands, rows)
+    return "stacks on a claim too new to have been checked: " + "; ".join(problems) if problems else None
 
 
 @dataclass
@@ -1510,6 +1565,10 @@ def evaluate_pr(
                 unmoved = frontier_reason(board or Board(repo, base), result.new_documents, removed)
                 if unmoved:
                     result.reasons.append(unmoved)
+            if result.new_documents and check_frontier.STACK_LABEL not in labels:
+                stacked = stacking_reason(board or Board(repo, base), result.new_documents, removed)
+                if stacked:
+                    result.reasons.append(stacked)
     except Exception as exc:
         result.reasons.append(f"could not verify PR: {exc}")
         result.api_failed = _is_transient(exc)

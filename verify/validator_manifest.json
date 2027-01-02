@@ -73,7 +73,7 @@
     "verify/check_codes_format.py": "cb8bbd66f6f7087d50ef8fdc2defe600d7679b6bc7918ec5540c36b84dfa4a8f",
     "verify/check_derived.py": "979a72ca028b5bd956359035bd904d283d2d9e20a1ec2804fec7fe43e1baf8e6",
     "verify/check_claimed_distance.py": "3e1b14e023f14b66376debc965987bc7a2e4a82d671191440eb54ab1e1b6f644",
-    "verify/check_frontier.py": "906f4fd346057bcf879c752be297a2cdea0bea2ac00347f2f167bb8f977ea9c3",
+    "verify/check_frontier.py": "cfcb30953805c55d6ef1fa41d2a498d4573ac26851bdc037fc4030113d01887a",
     "verify/check_notes.py": "4db7c8c4867cae8ee0538b57b700d3ee50f8cb5b427c3beb1dc6dd4515f1803b",
     "verify/check_pr_duplicates.py": "4e15b12c8ac8dd8def8d2eb1d7f6fa8ef672956976283698acf3814e953fcf33",
     "verify/check_prose.py": "d807e5801b46bbade67818d5756db38569d3ca47f66555c9680c9dfd2d8686dd",
