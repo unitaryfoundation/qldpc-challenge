@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[233,30]] X-SYMPLECTIC-HALVE child",
+ "name": "[[233,30,39]]",
  "code_type": "stabilizer",
  "n": 233,
  "k": 30,
@@ -821,13 +821,21 @@
   ]
  },
  "distance": {
-  "d": 45,
+  "d": 39,
   "P": {
-   "value": 45,
+   "value": 39,
    "confidence": "upper_bound",
    "witness": {
-    "X": [3, 4, 5, 12, 49, 81, 100, 127, 130, 135, 136, 137, 145, 150, 164, 174, 182, 194, 197, 207, 211, 213, 224, 229],
-    "Z": [8, 18, 31, 85, 88, 94, 100, 108, 117, 122, 127, 134, 144, 151, 157, 162, 163, 167, 194, 208, 209, 214, 228, 229, 231]
+    "X": [3, 5, 6, 26, 28, 49, 51, 61, 79, 84, 133, 141, 143, 144, 154, 156, 161, 183, 187, 190, 206, 210, 213, 215, 216, 229, 230],
+    "Z": [6, 26, 29, 33, 49, 78, 101, 102, 115, 118, 133, 137, 141, 143, 156, 160, 161, 170, 179, 190, 202, 210, 215, 216]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@sjbevins"
+    ],
+    "date": "2027-01-02",
+    "tool": "sisyphus_qec",
+    "found_at_samples": 1
    }
   }
  },
@@ -839,7 +847,8 @@
   "construction": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE (spec/OPERATIONAL_SEMANTICS.md section 2, Cross-sort rules) of the CSS board entry codes/466-60-49-b.json. The halving data came from machine.halving_data.mirror_pairings (supplier: mirror). The parent's ledger is transported by SymplecticLedger.halve and validated with cross_sort_witness.validate_emitted_witness; the child's own checks are tightened with machine.pauli_search pure-type and information-set searches; the child is screened by machine.lc_to_css.screen_lc_css and the distance is the lightest witness the ledger holds, an upper bound, not a proof. Parent: codes/466-60-49-b.json at board 9cfaeae9d066; halving data mirror_pairings.",
   "date": "2026-12-31",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2027-01-02 (witness by @sjbevins): P side 45 -> 39 (sisyphus_qec); headline kd^2/n falls from 260.73 to 195.84."
  },
  "family": "other"
 }
