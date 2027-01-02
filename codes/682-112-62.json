@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[682,112,73]]",
+ "name": "[[682,112,62]]",
  "code_type": "CSS",
  "n": 682,
  "k": 112,
@@ -693,31 +693,31 @@
   ]
  },
  "distance": {
-  "d": 73,
+  "d": 62,
   "X": {
-   "value": 73,
+   "value": 62,
    "confidence": "upper_bound",
-   "witness": [11, 12, 19, 28, 29, 38, 45, 48, 57, 65, 73, 87, 88, 98, 112, 116, 162, 187, 192, 206, 221, 225, 227, 229, 230, 238, 242, 243, 279, 281, 283, 289, 323, 341, 345, 352, 357, 358, 368, 376, 383, 393, 410, 413, 422, 425, 430, 433, 439, 442, 451, 459, 463, 471, 473, 481, 493, 497, 501, 507, 515, 519, 528, 536, 538, 551, 556, 590, 591, 594, 632, 637, 669],
+   "witness": [1, 12, 13, 27, 30, 57, 69, 75, 84, 86, 114, 127, 140, 153, 155, 166, 199, 200, 210, 212, 213, 217, 240, 257, 296, 297, 325, 327, 353, 354, 370, 387, 399, 403, 409, 412, 437, 452, 475, 496, 497, 498, 513, 518, 519, 524, 525, 546, 552, 568, 579, 584, 607, 611, 633, 640, 651, 652, 665, 667, 673, 678],
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
-    "tool": "pauli_isd_v8o_k768 (mode 5, sm=6)",
-    "date": "2026-12-28",
-    "found_at_samples": 6340474193
+    "date": "2027-01-02",
+    "tool": "sisyphus_qec",
+    "found_at_samples": 1
    }
   },
   "Z": {
-   "value": 73,
+   "value": 62,
    "confidence": "upper_bound",
-   "witness": [0, 13, 45, 50, 88, 91, 92, 126, 131, 144, 146, 154, 163, 167, 175, 181, 185, 189, 201, 209, 211, 219, 223, 231, 240, 243, 249, 252, 257, 260, 269, 272, 289, 299, 306, 314, 324, 325, 330, 337, 359, 393, 399, 401, 403, 439, 440, 444, 452, 453, 455, 457, 461, 476, 490, 495, 520, 566, 570, 584, 594, 595, 609, 617, 625, 634, 637, 644, 653, 654, 663, 670, 671],
+   "witness": [4, 9, 15, 17, 30, 31, 42, 49, 71, 75, 98, 103, 114, 130, 136, 157, 158, 163, 164, 169, 184, 185, 186, 207, 230, 245, 270, 273, 279, 283, 295, 312, 328, 329, 355, 357, 385, 386, 425, 442, 465, 469, 470, 472, 482, 483, 516, 527, 529, 542, 555, 568, 596, 598, 607, 613, 625, 652, 655, 669, 670, 681],
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
-    "tool": "pauli_isd_v8o_k768 (mode 5, sm=6)",
-    "date": "2026-12-28",
-    "found_at_samples": 6340474193
+    "date": "2027-01-02",
+    "tool": "sisyphus_qec",
+    "found_at_samples": 1
    }
   }
  },
@@ -728,7 +728,8 @@
   "construction": "Cyclic generalized-bicycle CSS code over Z_341 (n = 682): H_X = [circ(a) | circ(b)], H_Z = [circ(b)^T | circ(a)^T] with a = [0, 1, 22, 32, 72, 77, 110, 258] (weight 8) and b = [0, 4, 28, 58, 84, 159, 202, 272] (weight 8), so every check has weight 16. a and b are multiples of g, the product of the minimal polynomials over GF(2) of the cyclotomic cosets of 0, 1, 3, 7, 11, 23 and 71 mod 341 (degree 56, divisor_poly=0x1d98f0510051ed7); gcd(a, x^341 - 1) = gcd(b, x^341 - 1) = g, so k = 2 deg g = 112. The distance is an upper bound: the lightest logical found by randomized information-set decoding. The X witness is the image of the Z witness under the code's X-Z symmetry (swap the two blocks and send i to -i mod 341).",
   "origin": "submission",
   "date": "2026-12-27",
-  "model": "Claude Opus 5.5"
+  "model": "Claude Opus 5.5",
+  "notes": "Distance revision 2027-01-02 (witnesses by @sjbevins): X side 73 -> 62, Z side 73 -> 62 (sisyphus_qec); headline kd^2/n falls from 875.14 to 631.27."
  },
  "family": "generalized-bicycle"
 }
