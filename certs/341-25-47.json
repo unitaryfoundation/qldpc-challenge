@@ -1,8 +1,8 @@
 {
- "d": 53,
+ "d": 47,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[341,25,53]]",
+ "name": "[[341,25,47]]",
  "sides": {
   "P": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 53
+   "value": 47
   }
  },
  "solver": "linear algebra (weight-one logical check)",
