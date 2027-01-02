@@ -144,16 +144,15 @@ def _less_revisions(added, gone, root, base):
 
     A revision lowers a distance and leaves the matrices as they were, so an
     added entry is one only when its checks are the same as those of a removed
-    entry with its n and k. Each removed entry stands for at most one added
-    one, so a correction does not exempt new codes filed beside it.
+    entry with its n and k (or both have none, which the verifier refuses).
+    Each removed entry stands for at most one added one, so a correction does
+    not exempt new codes filed beside it.
     """
     left = [(m, _checks_at(root, base, f"codes/{m[1]}.json")) for m in gone]
     out = []
     for m in added:
         mine = _checks_at(root, None, f"codes/{m[1]}.json")
-        i = next(
-            (i for i, (g, c) in enumerate(left) if g.group(2, 3) == m.group(2, 3) and c is not None and c == mine), None
-        )
+        i = next((i for i, (g, c) in enumerate(left) if g.group(2, 3) == m.group(2, 3) and c == mine), None)
         if i is None:
             out.append(m[1])
         else:
