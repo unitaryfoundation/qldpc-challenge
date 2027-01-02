@@ -847,7 +847,10 @@ def stacking(monkeypatch):
 def test_a_distance_only_claim_on_an_unsearched_entry_is_held(repo, stacking, capsys):
     assert repo(STACKED, "--enforce") == 1
     out = capsys.readouterr().out
-    assert "::error::codes/4-1-3.json claims d = 3 and gains on distance alone over [[4,1,2]] w=4 4-1-2.json" in out
+    assert (
+        "::error::codes/4-1-3.json claims d = 3 and gains on distance alone (check weight no better) "
+        "over [[4,1,2]] w=4 4-1-2.json" in out
+    )
     assert "waiting for a first weekly search" in out and "re-run this check then and it passes" in out
 
 
@@ -902,6 +905,15 @@ def test_a_claim_that_gains_on_more_than_d_is_not_held(repo, stacking):
     assert repo({"4-1-3-b": lighter}, "--enforce") == 0  # a lighter check as well
 
 
+def test_a_peer_with_lighter_checks_counts_too(repo, tmp_path, stacking, capsys):
+    # 4-1-2-l has lighter checks than the claim: not the gate's d-only peer, but a distance-only claim all the same
+    _on_main(tmp_path / "r", {"codes/4-1-2-l.json": _doc(([[0, 1, 2]], [[0, 1]]))})
+    assert repo(STACKED, "--enforce") == 1
+    out = capsys.readouterr().out
+    assert "over [[4,1,2]] w=3 4-1-2-l.json, which is waiting" in out
+    assert "[[4,1,2]] w=4 4-1-2.json; it is not a cell record" in out  # the lighter entry dominates it
+
+
 def test_a_revision_is_not_judged(repo, stacking, capsys):
     assert repo({"4-1-2": None, "4-1-3": _doc(A_AGAIN, d=3)}, "--enforce") == 0
     assert "an edit or a correction" in capsys.readouterr().out
@@ -919,7 +931,7 @@ def test_submit_asks_the_same_question_of_the_base_board(repo, tmp_path, stackin
     root = tmp_path / "r"
     cand = F.row_of(_doc(B, d=3), "4-1-3")
     (message,) = F.BaseBoard(str(root), "main").refusals(cand)
-    assert "gains on distance alone over [[4,1,2]] w=4 4-1-2.json" in message
+    assert "gains on distance alone (check weight no better) over [[4,1,2]] w=4 4-1-2.json" in message
     assert F.BaseBoard(str(root), "main").refusals(F.row_of(_doc(A_AGAIN, d=3), "x"), _doc(A_AGAIN, d=3)) == []
     _on_main(root, {"receipts/search_reach.json": _reach({"4-1-2": [2, 3, 1, F.SR.code_digest(PEER)]})})
     assert F.BaseBoard(str(root), "main").refusals(cand) == []
@@ -949,6 +961,38 @@ def test_the_sweep_workflow_has_a_schedule_the_message_can_read():
         text = f.read()
     (cron,) = F.re.findall(r"""cron:\s*["']([^"']+)["']""", text)
     assert F.next_run(cron, datetime.datetime(2027, 1, 2, tzinfo=datetime.timezone.utc)) is not None
+
+
+def test_the_rules_relation_is_wider_than_the_gates():
+    """distance_only_over: same n, k and type, check weight no better, a lower d above 1; d_only_peer is within it."""
+    rng = random.Random(8)
+    cells = ("unrestricted", "local-2d-bilayer", "local-2d-single")
+
+    def draw():
+        kind = rng.choice(("CSS", "stabilizer"))
+        return row(
+            rng.randint(10, 11),
+            rng.randint(1, 2),
+            rng.randint(1, 4),
+            rng.randint(5, 8),
+            lc=rng.choice(cells),
+            code_type=kind,
+        )
+
+    wider = set()
+    for _ in range(4000):
+        cand, b = draw(), draw()
+        want = (
+            b["code_type"] == cand["code_type"]
+            and (b["n"], b["k"]) == (cand["n"], cand["k"])
+            and b["w"] <= cand["w"]
+            and 1 < b["d"] < cand["d"]
+        )
+        assert F.distance_only_over(b, cand) == want
+        if F.d_only_peer(b, cand):
+            assert want
+        wider.add(want and not F.d_only_peer(b, cand))
+    assert wider == {True, False}
 
 
 def test_d_only_peer_is_the_gates_relation():

@@ -87,9 +87,9 @@ every later PR of its cell.
 A fourth rule holds a large distance-only claim until the entry it beats has
 been searched once by the weekly sweep ("no stacking on unverified"):
 
-    a new entry claiming d >= 40 that gains on distance alone over an entry of
-    the base board (d_only_peer: the gate's d_only_peers relation, same n, k
-    and max check weight in a cell no looser, a lower d above 1) is held while
+    a new entry claiming d >= 40 that is a distance-only claim over an entry
+    of the base board (distance_only_over: the same n, k and code type, a max
+    check weight no lighter than the entry's, a lower d above 1) is held while
     some such entry is unsearched: no certificate proves its d, it is a cell
     record (the set the sweep searches, gate_changed.board_record_slugs), and
     receipts/search_reach.json on the base has no run at its current d and
@@ -97,7 +97,9 @@ been searched once by the weekly sweep ("no stacking on unverified"):
 
 Distance-only claims of d >= 40 are where most later corrections come from,
 and they arrive in races at a few (n, k) points, each stacked on one no
-search has reached. A beaten entry that is not a cell record is never
+search has reached. The relation is wider than the gate's d_only_peers
+(d_only_peer, same check weight, which the peer audit of ./qldpc submit keeps):
+most such claims beat an entry with lighter checks. A beaten entry that is not a cell record is never
 searched by the sweep, so it holds nothing and is named in a note. The rule
 applies to CSS and non-CSS codes alike, to new entries only, with no circuit
 exception: a claim that is held passes on a re-run once the sweep's record
@@ -497,6 +499,23 @@ def d_only_peer(entry, cand):
     return same and 1 < entry["d"] < cand["d"]
 
 
+def distance_only_over(entry, cand):
+    """Report whether `cand` is a distance-only claim over `entry`, as the rule on unsearched peers reads it.
+
+    The same n, k and code type, a max check weight no better (the entry's at
+    most the candidate's) and a lower d: the candidate is better on d and on
+    nothing else. Wider than d_only_peer, which asks for the same weight and
+    a cell no looser; locality is not read. A d = 1 entry is a placeholder and
+    never counts, as there.
+    """
+    if entry.get("code_type", "CSS") != cand.get("code_type", "CSS"):
+        return False
+    if entry.get("w") is None or cand.get("w") is None:
+        return False
+    same = (entry["n"], entry["k"]) == (cand["n"], cand["k"])
+    return same and entry["w"] <= cand["w"] and 1 < entry["d"] < cand["d"]
+
+
 def _at(root, base, path):
     """Return the text of `path` on `base`, or None when the base has no such file."""
     proc = subprocess.run(["git", "show", f"{base}:{path}"], cwd=root, capture_output=True, text=True, check=False)
@@ -612,24 +631,22 @@ class SweepRecord:
         for cand in cands:
             if cand["d"] < STACK_MIN_D:
                 continue
-            near = [b for b in board if (b["n"], b["k"]) == (cand["n"], cand["k"]) and b["d"] < cand["d"]]
-            if cand["locality_class"] != "unrestricted":  # their layouts may not have been measured
-                near = [row_of(self.doc(b["slug"]), b["slug"]) for b in near if self.doc(b["slug"]) is not None]
             waiting = []
-            for peer in (b for b in near if d_only_peer(b, cand)):
+            for peer in (b for b in board if distance_only_over(b, cand)):
                 why = self.verified(peer)
                 if why is None and not is_cell_record(peer, self.doc(peer["slug"]), board, self.doc):
                     why = "it is not a cell record, which the weekly sweep does not search"
                 if why is None:
                     waiting.append(peer)
                 else:
-                    print(f"note: {describe(cand)} gains on d alone over {describe(peer)}; {why}")
+                    print(f"note: {describe(cand)} is a distance-only claim over {describe(peer)}; {why}")
             if not waiting:
                 continue
             when = when or sweep_schedule(self.root, self.base)
             named = ", ".join(describe(p) for p in waiting)
             messages.append(
-                f"codes/{cand['slug']}.json claims d = {cand['d']} and gains on distance alone over {named}, "
+                f"codes/{cand['slug']}.json claims d = {cand['d']} and gains on distance alone "
+                f"(check weight no better) over {named}, "
                 f"which {'is' if len(waiting) == 1 else 'are'} waiting for a first weekly search at that distance: "
                 f"no certificate proves it and {SR.REACH_PATH} on the base has no run at its d and checks. "
                 f"A distance-only claim of d >= {STACK_MIN_D} is not filed on an entry no search has checked yet. "
@@ -831,13 +848,13 @@ class BaseBoard:
         clear a refusal are read only in CI.
         """
         board = board_rows(self.root, set(), [cand], self.moved)
-        if doc is not None and any(holds(b, cand) or d_only_peer(b, cand) for b in board):
+        if doc is not None and any(holds(b, cand) or distance_only_over(b, cand) for b in board):
             ours = prs_api.identities(doc)[0]
             read = lambda b: _read(self.root, f"codes/{b['slug']}.json", self.moved)  # noqa: E731
             board = [
                 b
                 for b in board
-                if not ((holds(b, cand) or d_only_peer(b, cand)) and ours & prs_api.identities(read(b))[0])
+                if not ((holds(b, cand) or distance_only_over(b, cand)) and ours & prs_api.identities(read(b))[0])
             ]
         messages, held = refusals([cand], board, self.small)
         if not held:

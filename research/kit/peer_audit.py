@@ -93,7 +93,8 @@ def d_only_peers(candidate, board):
     """
     if candidate.get("d") is None:
         return []
-    # one relation, which CI's frontier check also holds large claims to (issue #4236)
+    # the gate's relation, kept in one place (issue #4236); the frontier check's rule on
+    # unsearched peers uses the wider check_frontier.distance_only_over
     return [describe(b) for b in board if check_frontier.d_only_peer(b, candidate)]
 
 

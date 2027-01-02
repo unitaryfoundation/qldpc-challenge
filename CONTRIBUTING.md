@@ -571,7 +571,8 @@ has passed, and is a warning if it has not. A maintainer who decides
 to record such a code anyway sets the `non-frontier-record` label and re-runs the job.
 
 A new entry of d >= 40 that gains on distance alone over an entry of the board (the
-same n, k and max check weight in its cell, a lower d: the gate's `d_only_peers`) waits
+same n, k and code type, a max check weight no better than the entry's, a lower d;
+wider than the gate's `d_only_peers`, which asks for the same weight) waits
 until the weekly sweep (`.github/workflows/refute-weekly.yml`) has searched each such
 entry once at its current distance and checks, as `receipts/search_reach.json` on main
 records. A beaten entry whose distance a certificate proves, or that is not a cell

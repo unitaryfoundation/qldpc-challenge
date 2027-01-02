@@ -22,7 +22,7 @@ The listing is live. A stale or thin cell is open, though it may simply be hard;
 ./qldpc submit code.npz --authors @yourhandle --json
 ```
 
-`submit` files the code tier by default; `--circuit` adds the circuit tier (about six minutes per code); circuits can also follow later.
+`submit` files the code tier by default; `--circuit` adds the circuit tier (about six minutes per code); circuits can follow later.
 
 `submit` deep-gates by default, running the gate's pre-RIS stages (orbit fold, Sisyphus at `n >= 100`) before the accelerator and refusing to file if Sisyphus cannot run. `--quick` skips both; `--dry-run` skips pre-RIS stages unless `--deep-gate`.
 
@@ -99,7 +99,7 @@ Both must exit 0. In a fork, add `upstream` first: `git remote add upstream http
 ## Common failure modes
 
 - **Paths in notes/PR body must resolve in the PR tree.** Never cite the gitignored staging directory, home-directory paths or uncommitted files; commit the script or describe the method.
-- **Refused outright:** a dominated code (no opt-in); a code that smaller entries of its cell match side by side at certified distances (unless its `g` is higher; `TRACKS.md`, "Codes side by side"); an implausible distance past Singleton, Hamming or 1.5x Gilbert-Varshamov (`--allow-implausible-distance` overrides all but Singleton — re-measure first); a d-only gain (same n,k,w) without `--peer-audit <file>` (`research/audits/leader_audit.py pair`), or at d>=40 over an unsearched entry (CONTRIBUTING.md).
+- **Refused outright:** a dominated code (no opt-in); a code that smaller entries of its cell match side by side at certified distances (unless its `g` is higher; `TRACKS.md`, "Codes side by side"); an implausible distance past Singleton, Hamming or 1.5x Gilbert-Varshamov (`--allow-implausible-distance` overrides all but Singleton — re-measure first); a d-only gain (same n,k,w) without `--peer-audit <file>` (`research/audits/leader_audit.py pair`), or at d>=40 over unsearched lighter-or-equal-w entries (CONTRIBUTING.md).
 - **The distance claim.** CI refutes a distance its search can beat; the fix is a lower claim with the lighter witness, not a refile (run `./qldpc gate` first, at more than one `--seed`). A distance is `upper_bound` until a certificate says otherwise, so the body must match the file: never call a witnessed bound certified.
 - **Revisions and renames.** A revision (changing an existing slug's d) must fold the old note forward (>=70% of body lines) or reclassify into `fieldnotes/`; a deleted or renamed code leaves `research/provenance/derived.json` stale, so run `uv run python research/derive_provenance.py --top-up` and commit it in the same PR. Repoint any entry whose `provenance.clifford_relabel_of` names the old slug, changing nothing else in it.
 - **Family tag** must match `provenance.construction`; `verify/test_family_tag_consistency.py` fails a mismatch.
