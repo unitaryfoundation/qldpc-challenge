@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[664,166,46]] weight-14 CSS doubled pair-partition CPM code, P=83",
+ "name": "[[664,166,45]] weight-14 CSS doubled pair-partition CPM code, P=83",
  "code_type": "CSS",
  "family": "pair-partition-cpm",
  "n": 664,
@@ -510,30 +510,30 @@
   ]
  },
  "distance": {
-  "d": 46,
+  "d": 45,
   "X": {
-   "value": 46,
+   "value": 45,
    "confidence": "upper_bound",
-   "witness": [15, 23, 32, 33, 48, 55, 58, 73, 138, 161, 173, 184, 225, 229, 236, 246, 256, 283, 286, 287, 319, 321, 348, 365, 368, 381, 387, 392, 416, 429, 455, 478, 480, 488, 505, 515, 538, 539, 540, 541, 547, 556, 583, 589, 620, 635],
+   "witness": [1, 19, 23, 53, 60, 62, 89, 90, 108, 113, 154, 155, 173, 195, 205, 215, 228, 238, 247, 281, 282, 283, 285, 324, 327, 332, 339, 358, 378, 380, 389, 397, 426, 450, 453, 486, 508, 519, 535, 537, 549, 574, 595, 622, 626],
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
-    "tool": "PR #20094 review witness + half-swap dual",
     "date": "2027-01-02",
+    "tool": "sisyphus_qec",
     "found_at_samples": 1
    }
   },
   "Z": {
-   "value": 46,
+   "value": 45,
    "confidence": "upper_bound",
-   "witness": [16, 33, 36, 49, 55, 60, 84, 97, 123, 146, 148, 156, 173, 183, 206, 207, 208, 209, 215, 224, 251, 257, 288, 303, 347, 355, 364, 365, 380, 387, 390, 405, 470, 493, 505, 516, 557, 561, 568, 578, 588, 615, 618, 619, 651, 653],
+   "witness": [0, 7, 26, 46, 48, 57, 65, 94, 118, 121, 154, 176, 187, 203, 205, 217, 242, 263, 290, 294, 333, 351, 355, 385, 392, 394, 421, 422, 440, 445, 486, 487, 505, 527, 537, 547, 560, 570, 579, 613, 614, 615, 617, 656, 659],
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
     ],
-    "tool": "PR #20094 review witness + half-swap dual",
     "date": "2027-01-02",
+    "tool": "sisyphus_qec",
     "found_at_samples": 1
    }
   }
@@ -546,6 +546,7 @@
   "origin": "submission",
   "date": "2027-01-02",
   "model": "Gemini 3.1 Pro",
-  "harness": "Antigravity"
+  "harness": "Antigravity",
+  "notes": "Distance revision 2027-01-02 (witnesses by @sjbevins): X side 46 -> 45, Z side 46 -> 45 (sisyphus_qec); headline kd^2/n falls from 529.00 to 506.25."
  }
 }
