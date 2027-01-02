@@ -16,6 +16,7 @@ if os.path.join(HERE, "kit") not in sys.path:
 ROOT = os.path.dirname(HERE)
 
 import erasure as E  # noqa: E402
+from erasure_pairs import pair_loss_histogram  # noqa: E402
 
 STEANE = np.array([[1, 1, 1, 1, 0, 0, 0], [1, 1, 0, 0, 1, 1, 0], [1, 0, 1, 0, 1, 0, 1]], dtype=np.int8)
 FOUR = np.array([[1, 1, 1, 1]], dtype=np.int8)
@@ -114,14 +115,14 @@ def test_logical_loss_histogram_after_erasing_1_and_5_in_class_926():
 
 
 def test_pair_loss_histogram_worked_examples():
-    assert E.pair_loss_histogram("CSS", STEANE, STEANE, [0]) == {0: 12, 2: 3}
+    assert pair_loss_histogram("CSS", STEANE, STEANE, [0]) == {0: 12, 2: 3}
     x, z = eight_qubit_checks(926)
-    assert E.pair_loss_histogram("stabilizer", x, z, [1, 5]) == {0: 7, 1: 7, 2: 1}
-    assert E.pair_loss_histogram("CSS", FOUR, FOUR, [0, 1, 2]) == {}
-    assert E.pair_loss_histogram("CSS", FOUR, FOUR, [0, 1]) == {4: 1}
+    assert pair_loss_histogram("stabilizer", x, z, [1, 5]) == {0: 7, 1: 7, 2: 1}
+    assert pair_loss_histogram("CSS", FOUR, FOUR, [0, 1, 2]) == {}
+    assert pair_loss_histogram("CSS", FOUR, FOUR, [0, 1]) == {4: 1}
     for invalid in ([0, 0], [-1], [4], [True], [1.5]):
         with pytest.raises(ValueError):
-            E.pair_loss_histogram("CSS", FOUR, FOUR, invalid)
+            pair_loss_histogram("CSS", FOUR, FOUR, invalid)
 
 
 @pytest.mark.parametrize("index", [810, 925, 926])
@@ -140,7 +141,7 @@ def test_pair_loss_histogram_all_eight_qubit_backgrounds(index):
                 else:
                     j = 1
                 by_dimension[j] += 1
-            assert E.pair_loss_histogram("stabilizer", x, z, initial) == dict(by_dimension)
+            assert pair_loss_histogram("stabilizer", x, z, initial) == dict(by_dimension)
 
 
 def test_the_monte_carlo_rate_agrees_with_the_exact_failure_polynomial():
