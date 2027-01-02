@@ -4,6 +4,7 @@ GitHub is faked. The git half runs on a temp repository, since what counts as
 a new entry rather than a correction is decided from the diff.
 """
 
+import datetime
 import json
 import os
 import random
@@ -739,7 +740,7 @@ def _github(monkeypatch, prs, docs, labels=(), passed=True):
     monkeypatch.setattr(F.prs_api, "drop_heads", lambda root, ns: None)
     monkeypatch.setattr(F.prs_api, "pr_doc", lambda root, n, p: docs[n][p])
     monkeypatch.setattr(F, "verify_passed", lambda root, repo, n: passed)
-    monkeypatch.setattr(F, "has_label", lambda repo, n: F.LABEL in labels)
+    monkeypatch.setattr(F, "has_label", lambda repo, n, label=F.LABEL: label in labels)
 
 
 PR = ("--enforce", "--repo", "o/r", "--pr-number", "20")
@@ -803,3 +804,182 @@ def test_the_maintainers_label_clears_it(repo, monkeypatch, capsys):
 def test_a_check_that_cannot_run_fails_closed_only_when_enforced(tmp_path):
     assert F.main(["--root", str(tmp_path), "--base", "main"]) == 0
     assert F.main(["--root", str(tmp_path), "--base", "main", "--enforce"]) == 1
+
+
+# ---- no stacking on unverified: a large distance-only claim waits for its peer's first weekly search
+
+
+def _on_main(root, files):
+    """Commit {relative path: JSON or None} to main and bring it into the PR's branch."""
+
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, check=True)
+
+    git("checkout", "-q", "main")
+    for rel, data in files.items():
+        path = root / rel
+        if data is None:
+            path.unlink()
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-q", "-m", "main")
+    git("checkout", "-q", "pr")
+    git("merge", "-q", "main")
+
+
+def _reach(rows):
+    rec = F.SR.new_file()
+    rec["entries"] = rows
+    return F.SR.dump(rec)
+
+
+PEER = _doc(A)  # 4-1-2 on main: n = 4, k = 1, w = 4, d = 2
+STACKED = {"4-1-3": _doc(B, d=3)}  # the same n, k and w at a higher d: a gain on d alone
+
+
+@pytest.fixture
+def stacking(monkeypatch):
+    monkeypatch.setattr(F, "STACK_MIN_D", 3)
+
+
+def test_a_distance_only_claim_on_an_unsearched_entry_is_held(repo, stacking, capsys):
+    assert repo(STACKED, "--enforce") == 1
+    out = capsys.readouterr().out
+    assert "::error::codes/4-1-3.json claims d = 3 and gains on distance alone over [[4,1,2]] w=4 4-1-2.json" in out
+    assert "waiting for a first weekly search" in out and "re-run this check then and it passes" in out
+
+
+def test_the_default_threshold_is_forty(repo, capsys):
+    assert F.STACK_MIN_D == 40
+    assert repo(STACKED, "--enforce") == 0
+
+
+@pytest.mark.parametrize(
+    "row, held",
+    [
+        (lambda doc: [2, 3, 1, F.SR.code_digest(doc)], False),  # searched once at its d, nothing lighter found
+        (lambda doc: [2, 2, 4, F.SR.code_digest(doc)], False),  # reached
+        (lambda doc: [2, None, 1, None], False),  # seeded from the recapture table: read on d alone
+        (lambda doc: [3, 3, 1, F.SR.code_digest(doc)], True),  # searched at another distance
+        (lambda doc: [2, 3, 1, "0" * 16], True),  # searched on other checks
+        (lambda doc: [2, 3, 0, F.SR.code_digest(doc)], True),  # no run
+    ],
+)
+def test_a_weekly_search_at_the_peers_d_and_checks_lets_it_through(repo, tmp_path, stacking, capsys, row, held):
+    _on_main(tmp_path / "r", {"receipts/search_reach.json": _reach({"4-1-2": row(PEER)})})
+    assert repo(STACKED, "--enforce") == int(held)
+    if not held:
+        assert "the weekly sweep searched it at d = 2" in capsys.readouterr().out
+
+
+def test_the_record_is_read_from_the_base_not_the_branch(repo, tmp_path, stacking):
+    root = tmp_path / "r"
+    (root / "receipts").mkdir()
+    (root / "receipts" / "search_reach.json").write_text(_reach({"4-1-2": [2, 2, 1, F.SR.code_digest(PEER)]}))
+    assert repo(STACKED, "--enforce") == 1
+
+
+def test_a_certified_peer_needs_no_search(repo, tmp_path, stacking, capsys):
+    root = tmp_path / "r"
+    peer = _with_sides(_doc(A))
+    _piece_on_main(root, "4-1-2", peer, _certificate(peer, 2))
+    assert repo(STACKED, "--enforce") == 0
+    assert "its distance is certified" in capsys.readouterr().out
+
+
+def test_a_peer_the_sweep_does_not_search_holds_nothing(repo, tmp_path, stacking, capsys):
+    # a smaller entry dominates 4-1-2, so it is no cell record and outside the sweep's scope
+    _on_main(tmp_path / "r", {"codes/3-1-2.json": _doc(([[0, 1, 2]], [[0, 1]]), n=3)})
+    assert repo(STACKED, "--enforce") == 0
+    assert "it is not a cell record" in capsys.readouterr().out
+
+
+def test_a_claim_that_gains_on_more_than_d_is_not_held(repo, stacking):
+    assert repo({"4-2-3": _doc(B, d=3, k=2)}, "--enforce") == 0  # more k as well
+    lighter = _doc(([[0, 1, 2]], [[0, 1], [2, 3]]), d=3)
+    assert repo({"4-1-3-b": lighter}, "--enforce") == 0  # a lighter check as well
+
+
+def test_a_revision_is_not_judged(repo, stacking, capsys):
+    assert repo({"4-1-2": None, "4-1-3": _doc(A_AGAIN, d=3)}, "--enforce") == 0
+    assert "an edit or a correction" in capsys.readouterr().out
+
+
+def test_only_the_rules_own_label_clears_it(repo, monkeypatch, stacking, capsys):
+    _github(monkeypatch, [], {}, labels=[F.LABEL])
+    assert repo(STACKED, *PR) == 1
+    _github(monkeypatch, [], {}, labels=[F.STACK_LABEL])
+    assert repo({"4-1-3": _doc(B, d=3, extra=1)}, *PR) == 0
+    assert f"label {F.STACK_LABEL} is set" in capsys.readouterr().out
+
+
+def test_submit_asks_the_same_question_of_the_base_board(repo, tmp_path, stacking):
+    root = tmp_path / "r"
+    cand = F.row_of(_doc(B, d=3), "4-1-3")
+    (message,) = F.BaseBoard(str(root), "main").refusals(cand)
+    assert "gains on distance alone over [[4,1,2]] w=4 4-1-2.json" in message
+    assert F.BaseBoard(str(root), "main").refusals(F.row_of(_doc(A_AGAIN, d=3), "x"), _doc(A_AGAIN, d=3)) == []
+    _on_main(root, {"receipts/search_reach.json": _reach({"4-1-2": [2, 3, 1, F.SR.code_digest(PEER)]})})
+    assert F.BaseBoard(str(root), "main").refusals(cand) == []
+
+
+def test_the_message_says_when_the_sweep_runs(repo, tmp_path, stacking, capsys):
+    wf = 'on:\n  schedule:\n    - cron: "0 6 * * 1"      # every Monday\n'
+    _on_main(tmp_path / "r", {F.SWEEP_WORKFLOW: wf})
+    assert repo(STACKED, "--enforce") == 1
+    assert f"The weekly sweep ({F.SWEEP_WORKFLOW}, cron '0 6 * * 1', next at " in capsys.readouterr().out
+
+
+def test_next_run_reads_a_weekly_cron():
+    utc = datetime.timezone.utc
+    saturday = datetime.datetime(2027, 1, 2, 12, 0, tzinfo=utc)
+    assert F.next_run("0 6 * * 1", saturday) == datetime.datetime(2027, 1, 4, 6, 0, tzinfo=utc)
+    monday_early = datetime.datetime(2027, 1, 4, 5, 0, tzinfo=utc)
+    assert F.next_run("0 6 * * 1", monday_early) == datetime.datetime(2027, 1, 4, 6, 0, tzinfo=utc)
+    monday_late = datetime.datetime(2027, 1, 4, 7, 0, tzinfo=utc)
+    assert F.next_run("0 6 * * 1", monday_late) == datetime.datetime(2027, 1, 11, 6, 0, tzinfo=utc)
+    assert F.next_run("0 6 * * 0", saturday) == datetime.datetime(2027, 1, 3, 6, 0, tzinfo=utc)
+    assert F.next_run("*/5 * * * *", saturday) is None
+
+
+def test_the_sweep_workflow_has_a_schedule_the_message_can_read():
+    with open(os.path.join(ROOT, F.SWEEP_WORKFLOW), encoding="utf-8") as f:
+        text = f.read()
+    (cron,) = F.re.findall(r"""cron:\s*["']([^"']+)["']""", text)
+    assert F.next_run(cron, datetime.datetime(2027, 1, 2, tzinfo=datetime.timezone.utc)) is not None
+
+
+def test_d_only_peer_is_the_gates_relation():
+    """validate_candidate.py's novelty: dominated on d alone, over an entry of d > 1, in a cell no looser."""
+    rng = random.Random(7)
+    cells = ("unrestricted", "local-2d-bilayer", "local-2d-single")
+
+    def draw():
+        return row(rng.randint(10, 11), rng.randint(1, 2), rng.randint(1, 4), rng.randint(5, 8), lc=rng.choice(cells))
+
+    seen = set()
+    for _ in range(4000):
+        cand, b = draw(), draw()
+        in_cell = (
+            F._WEIGHT_ORDER[b["weight_class"]] <= F._WEIGHT_ORDER[cand["weight_class"]]
+            and F._LOCAL_ORDER[b["locality_class"]] <= F._LOCAL_ORDER[cand["locality_class"]]
+        )
+        gains = [
+            ax
+            for ax, better in (("n", b["n"] > cand["n"]), ("k", b["k"] < cand["k"]), ("d", b["d"] < cand["d"]))
+            + (("w", b["w"] > cand["w"]),)
+            if better
+        ]
+        dominated = b["n"] >= cand["n"] and b["k"] <= cand["k"] and b["d"] <= cand["d"] and b["w"] >= cand["w"]
+        gate = in_cell and dominated and gains == ["d"] and b["d"] > 1
+        assert F.d_only_peer(b, cand) == gate
+        seen.add(gate)
+    assert seen == {True, False}
+    sys.path.insert(0, os.path.join(ROOT, "research", "kit"))
+    import peer_audit
+
+    cand = row(10, 1, 4, 6, "cand")
+    board = [row(10, 1, 3, 6, "p"), row(10, 1, 1, 6, "placeholder"), row(10, 1, 3, 5, "lighter")]
+    assert peer_audit.d_only_peers(cand, board) == ["[[10,1,3]] w=6 p.json"]

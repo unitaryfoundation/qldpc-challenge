@@ -570,6 +570,16 @@ too. A tie with an earlier open PR holds the later one if the earlier PR's `veri
 has passed, and is a warning if it has not. A maintainer who decides
 to record such a code anyway sets the `non-frontier-record` label and re-runs the job.
 
+A new entry of d >= 40 that gains on distance alone over an entry of the board (the
+same n, k and max check weight in its cell, a lower d: the gate's `d_only_peers`) waits
+until the weekly sweep (`.github/workflows/refute-weekly.yml`) has searched each such
+entry once at its current distance and checks, as `receipts/search_reach.json` on main
+records. A beaten entry whose distance a certificate proves, or that is not a cell
+record (the sweep searches records only), does not hold it. The refusal names the
+entry and when the sweep runs; re-run the job once its record has landed. This applies
+to CSS and non-CSS codes alike, and never to a revision. A maintainer who decides to
+file such a claim before the search sets the `unsearched-peer-ok` label.
+
 A correction that lowers a distance is never refused. CI compares the entry with the
 current board at its new distance by the same rules, and puts a warning on the entry when
 the correction costs it the point it held; whether it stays is a maintainer's decision (issue #19937).
