@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[233,29]] X-SYMPLECTIC-HALVE child",
+ "name": "[[233,29,38]]",
  "code_type": "stabilizer",
  "n": 233,
  "k": 29,
@@ -825,22 +825,21 @@
   ]
  },
  "distance": {
-  "d": 44,
+  "d": 38,
   "P": {
-   "value": 44,
+   "value": 38,
    "confidence": "upper_bound",
    "witness": {
-    "X": [5, 20, 22, 32, 45, 48, 62, 68, 77, 97, 124, 126, 127, 131, 137, 138, 141, 142, 144, 159, 162, 164, 174, 183, 191, 210, 214, 218, 219],
-    "Z": [13, 16, 23, 42, 59, 68, 74, 81, 97, 101, 102, 124, 136, 142, 151, 156, 162, 176, 183, 206, 210, 218, 230]
+    "X": [1, 2, 20, 30, 37, 45, 56, 70, 85, 120, 135, 148, 177, 193, 199, 203, 206, 213, 217, 220, 228],
+    "Z": [8, 23, 37, 44, 48, 55, 67, 73, 76, 85, 100, 116, 126, 135, 153, 188, 190, 195, 205, 206, 217, 220, 223]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@sjbevins"
     ],
-    "date": "2026-12-31",
-    "found_at_samples": 1,
-    "survived_samples": 1,
-    "tool": "verify/gate_changed.py witness (sisyphus)"
+    "date": "2027-01-02",
+    "tool": "sisyphus_qec",
+    "found_at_samples": 1
    }
   }
  },
@@ -852,7 +851,8 @@
   "construction": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE (spec/OPERATIONAL_SEMANTICS.md section 2, Cross-sort rules) of the CSS board entry codes/466-58-50-b.json. The halving data came from machine.halving_data.mirror_pairings (supplier: mirror). The parent's ledger is transported by SymplecticLedger.halve and validated with cross_sort_witness.validate_emitted_witness; the child's own checks are tightened with machine.pauli_search pure-type and information-set searches; the child is screened by machine.lc_to_css.screen_lc_css and the distance is the lightest witness the ledger holds, an upper bound, not a proof. Parent: codes/466-58-50-b.json at board 9cfaeae9d066; halving data mirror_pairings.",
   "date": "2026-12-31",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2027-01-02 (witness by @sjbevins): P side 44 -> 38 (sisyphus_qec); headline kd^2/n falls from 240.96 to 179.73."
  },
  "family": "other"
 }
