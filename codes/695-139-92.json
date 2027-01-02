@@ -2,7 +2,7 @@
  "schema_version": "0.8",
  "name": "[[695,139,92]] weight-12 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 139",
  "code_type": "stabilizer",
- "family": "quasi-cyclic",
+ "family": "pair-partition-cpm",
  "n": 695,
  "k": 139,
  "checks": {
