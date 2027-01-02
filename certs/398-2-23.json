@@ -1,0 +1,30 @@
+{
+  "name": "[[398,2,23]] two strips in the square torus",
+  "d": 23,
+  "d_exact": true,
+  "solver": "Distinct-site simple cycles with two arrivals in ISO C99",
+  "encoding": "paired Pauli transitions",
+  "sides": {
+    "P": {
+      "value": 23,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 35521.63,
+      "note": "No nontrivial logical has weight at most 22. The submitted operator has weight 23."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "ca5a098faea3c6399bb6398da52eae1345ebe17efeba8ed7c61115746d7eddb9",
+    "note": "From 85 starting edges the search visited 3528739661 nodes. The two axes at one site share a unit cost. The exact lower bound comes from exhaustive traversal with distance pruning."
+  },
+  "formal_reference": {
+    "repo": "github.com/copull-ai/proofs",
+    "commit": "91ea409ddaf486306d98c7c034bfe899e6a852df",
+    "theorem": "QldpcCongruentProof.sealed_pair",
+    "checker": "Lean 4.36.0, leanchecker and nanoda_bin, no imports, no axioms",
+    "axioms": [],
+    "build": "cd certificates/qldpc-square-cover/proof && lean -j1 -o SquareCover.olean SquareCover.lean && LEAN_PATH=. leanchecker SquareCover",
+    "note": "Generic implication for n=398, r=396 and b=22. The two words commute with all rows and anticommute with one another. The first has weight 23. The lemma gives the upper witness and reduces equality to the lower exclusion, which is an external solver result."
+  }
+}
