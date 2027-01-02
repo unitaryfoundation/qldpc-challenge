@@ -1,0 +1,23 @@
+{
+  "name": "[[840,1,40]]",
+  "d": 40,
+  "d_exact": true,
+  "d_lower": 40,
+  "logical_classes": 1,
+  "solver": "Exhaustive integer winding test, rectangular double cover, version 1",
+  "encoding": "Even edge sets with one or two edges per occupied qubit, reduced to integer displacement constraints",
+  "sides": {
+    "P": {
+      "value": 40,
+      "proved_min": 40,
+      "status": "UNSAT",
+      "exact": true,
+      "note": "A lighter logical requires either a short even winding or two independent cycles with total diagonal sum at most 80. Both cases are excluded. The horizontal Pauli path attains weight 40."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "note": "The finite test binds each single-site syndrome column to a diagonal edge and checks the two cut parities, the short displacements and all nonparallel pairs. The cycle and spanning-tree reduction is a mathematical argument in notes/840-1-40.md. No formal verification of this reduction is claimed.",
+    "checks_sha256": "bb758b4e39a02c32081d639034affcd0b0f90ca6843c09c71c578c4f28708065"
+  }
+}
