@@ -1,0 +1,30 @@
+{
+  "name": "[[588,104,24]] pair-partition CPM code over Z/49Z",
+  "d": 24,
+  "d_exact": true,
+  "d_lower": 24,
+  "logical_classes": 104,
+  "solver": "Exhaustive support search with cyclic translation, sector exchange and integral row prices in ISO C99",
+  "encoding": "css-sides",
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "a572475d5efe7408072acbf9d19b22a60929bca1f6fb4307c7e86da702b6eba1",
+    "note": "Exhaustive search through weight 22 closed all 12 X starts in 7,810,387 nodes. The explicit coordinate involution maps the actual X and Z row sets onto each other. Both check spaces contain the all-ones vector, so all pure logicals have even weight. Both upper witnesses have weight 24."
+  },
+  "sides": {
+    "X": {
+      "value": 24,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 79.913,
+      "note": "No nontrivial X support of weight below 24 by exhaustion."
+    },
+    "Z": {
+      "value": 24,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 0,
+      "note": "The checked coordinate permutation preserves weight and exchanges both check spaces."
+    }
+  }
+}

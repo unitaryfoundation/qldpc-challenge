@@ -169,6 +169,7 @@ def make_submission(
     seed=0,
     found_by=None,
     witnesses=None,
+    witness_depth=None,
     witness=None,
     model=None,
     harness=None,
@@ -205,8 +206,8 @@ def make_submission(
         DEPRECATED and ignored for ranking; retained only for backward
         compatibility. Track membership is computed by the verifier. Leave unset.
     trials, seed : int
-        Budget/seed for the witness search. Both are recorded on each side's
-        ``witness_provenance`` (issue #2779): ``found_at_samples`` and
+        Budget/seed for the witness search. Both are recorded on each searched
+        side's ``witness_provenance`` (issue #2779): ``found_at_samples`` and
         ``survived_samples`` are ``trials``, since the search runs its whole
         budget and keeps the lightest operator it saw, so nothing lighter was
         found in ``trials`` samples; ``seeds`` are the X and Z seeds.
@@ -228,7 +229,14 @@ def make_submission(
         are re-checked here against the same two conditions the search
         validated them with (commutes with the opposite checks, outside the
         row space of its own), so a caller cannot hand in an operator the
-        verifier will reject.
+        verifier will reject. This call searches neither side then, so neither
+        gets a ``witness_provenance`` unless ``witness_depth`` states its depth
+        (issue #18059).
+    witness_depth : optional dict
+        ``{"X": {"trials", "tool"}, "Z": {...}}``, only with ``witnesses``: the
+        search behind each precomputed witness. State a side's ``trials`` only
+        when that many samples found nothing lighter on that side; a two-sided
+        pass that returned one word does not show that for the heavier side.
     witness : optional dict or ``surrogate.LogicalWitness``
         One side's lightest logical, as ``search.screen`` keeps it on each
         record (``{"side", "weight", "support"}``, with ``trials`` and
@@ -236,8 +244,8 @@ def make_submission(
         given and re-checked like ``witnesses``; only the other side is
         searched here, so a survivor the accelerator bounded at ``d`` is not
         re-staged above it by a shorter NumPy search (issue #7740). Its
-        ``witness_provenance`` records the screen's trials and tool when the
-        dict carries them.
+        ``witness_provenance`` records the screen's trials and tool, and is
+        left out when the dict carries no trials.
     model : optional str or list of str
         The model that produced the code, written to ``provenance.model``
         when given. A single name or a list (an ensemble of models). Name it
@@ -277,21 +285,28 @@ def make_submission(
     k = compute_k(HX, HZ)
 
     screened = {}  # side -> (trials, tool) for a witness the screen found
+    searched = set()  # sides this call searched
     if witnesses is not None:
         wx, xwit, wz, zwit = witnesses
         wx, wz = int(wx), int(wz)
         xwit = [int(q) for q in xwit]
         zwit = [int(q) for q in zwit]
+        for side, said in (witness_depth or {}).items():
+            screened[side] = (said.get("trials"), said.get("tool") or "unrecorded")
+    elif witness_depth is not None:
+        raise ValueError("witness_depth describes precomputed witnesses; pass it with witnesses=")
     else:
         known = _screen_witness(witness)
         if known is not None and known["side"] == "X":
             wx, xwit = known["weight"], known["support"]
         else:
             wx, xwit = lightest_logical(HX, HZ, trials=trials, seed=seed)
+            searched.add("X")
         if known is not None and known["side"] == "Z":
             wz, zwit = known["weight"], known["support"]
         else:
             wz, zwit = lightest_logical(HZ, HX, trials=trials, seed=seed + 1)
+            searched.add("Z")
         if known is not None:
             screened[known["side"]] = (known.get("trials"), known.get("tool"))
     if not xwit or not zwit:
@@ -308,23 +323,44 @@ def make_submission(
     handles = _handles(found_by if found_by is not None else authors)
 
     def _provenance(side, side_seed):
-        # The budget and the tool are this call's search unless the screen
-        # found the side's witness and said what it spent.
-        spent, tool = screened.get(side, (None, None))
-        samples = int(spent) if spent else int(trials)
-        return {
-            "found_by": handles,
-            "date": today,
-            "found_at_samples": samples,
-            "survived_samples": samples,
-            "tool": tool or "research/kit/surrogate.lightest_logical",
-            "seeds": [int(side_seed)],
-        }
+        # Record a depth only for a side this call searched, or for a witness
+        # that came with its own trial count (issue #18059).
+        if side in screened:
+            spent, tool = screened[side]
+            if not isinstance(spent, (int, np.integer)) or isinstance(spent, bool) or spent < 1:
+                return None
+            block = {
+                "found_by": handles,
+                "date": today,
+                "found_at_samples": int(spent),
+                "survived_samples": int(spent),
+                "tool": tool or "research/kit/surrogate.lightest_logical",
+            }
+            # `seed` is this call's; it says nothing about a search made before it
+            return block if witnesses is not None else {**block, "seeds": [int(side_seed)]}
+        if side in searched:
+            samples = int(trials)
+            return {
+                "found_by": handles,
+                "date": today,
+                "found_at_samples": samples,
+                "survived_samples": samples,
+                "tool": "research/kit/surrogate.lightest_logical",
+                "seeds": [int(side_seed)],
+            }
+        return None
+
+    prov_by_side = {}
+    if handles:
+        for side, side_seed in (("X", seed), ("Z", seed + 1)):
+            wp = _provenance(side, side_seed)
+            if wp is not None:
+                prov_by_side[side] = wp
 
     doc = {
         # 0.2 is the version that introduced witness_provenance; the schema
         # refuses the block under 0.1 so the version stays meaningful.
-        "schema_version": "0.2" if handles else "0.1",
+        "schema_version": "0.2" if prov_by_side else "0.1",
         "name": name,
         "code_type": "CSS",
         "n": int(n),
@@ -343,9 +379,8 @@ def make_submission(
             "notes": notes or "",
         },
     }
-    if handles:
-        doc["distance"]["X"]["witness_provenance"] = _provenance("X", seed)
-        doc["distance"]["Z"]["witness_provenance"] = _provenance("Z", seed + 1)
+    for side, wp in prov_by_side.items():
+        doc["distance"][side]["witness_provenance"] = wp
     if model is not None:
         canonical = attribution.canonical_model(model)
         if canonical:

@@ -1,0 +1,23 @@
+{
+  "name": "[[800,80,16]]",
+  "d": 16,
+  "d_exact": true,
+  "d_lower": 16,
+  "logical_classes": 80,
+  "solver": "Symplectic conjugation, complete enumeration on two sites and the certified exclusions of 512-64-16 and 288-16-19",
+  "encoding": "Controlled Z acting at one position of each data block",
+  "sides": {
+    "P": {
+      "value": 16,
+      "proved_min": 16,
+      "status": "UNSAT",
+      "exact": true,
+      "note": "Pull back by the inverse controlled Z. Weight can decrease under the forward map only if both contacts are occupied. A nonidentity spectator in the normalizer then has support on another site. A logical of weight 16 avoids both contacts."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "note": "The two-site proof in notes/800-80-16.md uses both parent lower bounds. Their SHA-256 digests are recorded there.",
+    "checks_sha256": "7db0b6a4a3d494cfe51a558411e7bea81e37750f26a6b51ea4cfb7d1d502b770"
+  }
+}

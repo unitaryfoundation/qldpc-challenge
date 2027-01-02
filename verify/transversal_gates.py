@@ -4,9 +4,10 @@ Transversal-gate claims (issue #1850, stage 1): the GF(2) check behind
 
 A transversal gate on a CSS code is a qubit permutation, optionally composed
 with one single-qubit Clifford applied to every qubit (H or S), or a CX from
-each qubit of one code block to a qubit of a second block. Every one of these
-maps Paulis to Paulis, so its action is a linear map on symplectic vectors
-(x | z) over GF(2), and the two facts a claim rests on are linear algebra:
+each qubit of one code block to a qubit of a second block. Every type but the
+`diagonal` of stage 4 below, which has its own check, maps Paulis to Paulis, so
+its action is a linear map on symplectic vectors (x | z) over GF(2), and the two
+facts a claim rests on are linear algebra:
 
   preserves   the image of every stabilizer generator lies in the stabilizer
               group (x-part in rowspace(H_X), z-part in rowspace(H_Z), per
@@ -135,6 +136,68 @@ Checked against dense conjugation for every assignment of the qubits to
 A, B or neither on [[4,2,2]], the [[6,4,2]] test code and a [[5,2,1]] code
 whose Z checks are not all even on a set the X checks miss.
 
+Stage 4 (issue #19939) adds the `diagonal` type, the first that can be
+non-Clifford: `layer` is an explicit list of {gate, qubits} with gates T, S,
+Z, CS, CZ, CCZ and the daggers TDG, SDG, CSDG, on one block, no permutation.
+The layer is diagonal, so it is decided by integer arithmetic on its phases.
+
+  phase       On the basis state |v> the layer is exp(2 pi i f(v) / 8), with
+              f(v) the sum over the gates of weight * (product of the gate's
+              bits of v) mod 8: T = 1, S = CS = 2, Z = CZ = CCZ = 4, and a
+              dagger negates. A gate on r qubits has weight u 2^(r-1).
+  expansion   Let g_1 .. g_m generate ker(H_Z): independent X checks, then k
+              logical X representatives. Every function F(t) = f(XOR_j t_j g_j)
+              of the bits t is a unique multilinear polynomial over Z/8,
+              F(t) = sum_J c_J prod_{j in J} t_j, and Moebius inversion gives
+              c_J = sum_{T subset J} (-1)^(|J|-|T|) f(XOR_{j in T} g_j).
+  preserves   A code state is a sum over a coset v + rowspace(H_X) of ker(H_Z)
+              with equal amplitudes, so the layer maps the code space to itself
+              iff f is constant on every such coset, that is iff F does not
+              depend on the stabilizer bits, that is (uniqueness) iff c_J = 0
+              for every J holding a stabilizer generator.
+  action      The other c_J are the logical gate, phases included: it is
+              T^(c_i) on logical i, CS^(c_ij / 2) on a pair, CCZ^(c_ijk / 4)
+              on a triple.
+  |J| <= 3    The bit of v on qubit q is the parity of {t_j : g_j has q} =: A,
+              which as an integer is sum_{0 != B subset A} (-2)^(|B|-1) t_B.
+              So a gate on qubits with sets A_1 .. A_r contributes
+              u 2^(r-1) prod_i (-2)^(|B_i|-1) t_(B_1 u .. u B_r), a multiple of
+              2^(r-1 + sum |B_i| - r) = 2^(sum |B_i| - 1), and sum |B_i| is at
+              least |J| for J the union. Hence 2^(|J|-1) divides c_J: it is 0
+              mod 8 for |J| > 3, c_ij is even and c_ijk is 0 or 4, so sets of
+              size at most 3 decide everything. For |J| = 3 only terms with
+              sum |B_i| = 3 survive mod 8, where the B_i are a partition of J,
+              so c_xyz / 4 is the parity over the gates with u odd of
+              sum over the maps s of {1,2,3} onto the gate's qubits of
+              x_s(1) y_s(2) z_s(3). That form is what _PhaseLayer sums.
+  level       X_i D X_i D^dagger for the logical gate D has phase
+              F(a + e_i) - F(a). It is a Pauli for every i iff all c_i are
+              even, all c_ij are 0 mod 4 and all c_ijk are 0; then D is
+              Clifford (level 2, or a Pauli when also c_i = 0 mod 4 and
+              c_ij = 0), otherwise it is at level 3. The level is a property of
+              the operator, so it does not depend on the logical basis, though
+              the individual c_J do. A claim states its `level`, 2 or 3, and it
+              must be the computed one; a layer that acts as a logical Pauli or
+              the identity is refused, as for the other types.
+  width       Qubits that share a gate are coupled. `width` is the size of the
+              largest connected block of coupled qubits, and must be stated
+              correctly: the layer is one step of depth 1 only for hardware
+              whose native gates act on that many qubits. The report also says
+              whether the listed gates are strictly disjoint. Gates on one
+              qubit set that cancel are refused, so every listed coupling is
+              real. A wide layer is not refused, and nothing here claims fault
+              tolerance.
+
+The logical action is recomputed and only summarised in the report: the
+number of logical T, S, Z, CS, CZ and CCZ type coefficients, in the declared
+logical basis or, when the block declares none, in one the verifier picks. A
+`logical_action` on a diagonal claim is refused. The cost grows with the cube
+of the number m of generators, so a claim with more than
+DIAGONAL_MAX_GENERATORS of them or DIAGONAL_MAX_GATES gates is refused, as is a
+block with more than DIAGONAL_MAX_CLAIMS diagonal claims. Checked against dense
+state vectors on [[4,2,2]], [[8,3,2]], [[15,1,3]] and random CSS codes in
+test_transversal_gates.py.
+
 `computed["action"]` in the report is the claim as the verifier accepted
 it (sorted), not an independent recomputation: it is only populated when
 the induced action matched the claim modulo stabilizers, so it is safe to
@@ -155,13 +218,33 @@ in. The basis-free form keeps the verified fact and drops the table, and
 `computed["basis_free"]` marks it, with an empty `action`.
 """
 
+import itertools
 import re
 
 import gf2
 import numpy as np
 
-GATES = ("permutation", "H", "S", "CX", "match", "signed_s")
+GATES = ("permutation", "H", "S", "CX", "match", "signed_s", "diagonal")
 MATCH_CLIFFORDS = ("S", "SHS")
+# diagonal layers: gate -> (number of qubits, phase weight in units of 2 pi / 8)
+DIAGONAL_GATES = {
+    "T": (1, 1),
+    "TDG": (1, 7),
+    "S": (1, 2),
+    "SDG": (1, 6),
+    "Z": (1, 4),
+    "CS": (2, 2),
+    "CSDG": (2, 6),
+    "CZ": (2, 4),
+    "CCZ": (3, 4),
+}
+DIAGONAL_LEVELS = (2, 3)
+# size limits of the cubic check: one core took 13 s on the densest claim they
+# allow (512 logical qubits, n = 1000, 4000 random CCZ) and 2 s on 125 copies of
+# [[8,3,2]] (500 generators, n = 1000, sparse checks)
+DIAGONAL_MAX_GENERATORS = 512
+DIAGONAL_MAX_GATES = 4000
+DIAGONAL_MAX_CLAIMS = 4
 _LABEL = re.compile(r"^([XZ])([0-9]+)('?)$")
 
 
@@ -401,6 +484,195 @@ def _signed_errors(g, idx, n):
     return [], (ind_a, ind_b)
 
 
+def _diagonal_errors(g, idx, n):
+    """Return ([errors], net) for the fields of a `diagonal` claim.
+
+    net maps each sorted qubit tuple to the total weight mod 8 of the gates
+    on it. A gate is listed once per qubit set, and the gates on a set may not
+    cancel, so `net` couples exactly the qubits the list couples.
+    """
+    where = f"gates[{idx}]"
+    for key in ("permutation", "logical_action"):
+        if key in g:
+            return [f"{where} (diagonal) does not take a {key}"], None
+    errs = []
+    if type(g.get("level")) is not int or g["level"] not in DIAGONAL_LEVELS:
+        errs.append(f"{where}.level must be one of {list(DIAGONAL_LEVELS)}")
+    if type(g.get("width")) is not int or g["width"] < 1:
+        errs.append(f"{where}.width must be a positive integer")
+    layer = g.get("layer")
+    if not isinstance(layer, list) or not layer:
+        return [*errs, f"{where} (diagonal) needs a non-empty `layer` list of {{gate, qubits}}"], None
+    if len(layer) > DIAGONAL_MAX_GATES:
+        return [*errs, f"{where}.layer has {len(layer)} gates; the limit is {DIAGONAL_MAX_GATES}"], None
+    net, seen = {}, set()
+    for i, item in enumerate(layer):
+        if not isinstance(item, dict) or set(item) != {"gate", "qubits"}:
+            errs.append(f"{where}.layer[{i}] must be an object with exactly the keys gate and qubits")
+            break
+        name, qubits = item["gate"], item["qubits"]
+        if not isinstance(name, str) or name not in DIAGONAL_GATES:
+            errs.append(f"{where}.layer[{i}].gate must be one of {list(DIAGONAL_GATES)}")
+            break
+        arity, weight = DIAGONAL_GATES[name]
+        if (
+            not isinstance(qubits, list)
+            or any(type(q) is not int or q < 0 or q >= n for q in qubits)
+            or len(set(qubits)) != len(qubits)
+            or len(qubits) != arity
+        ):
+            errs.append(f"{where}.layer[{i}]: {name} needs {arity} distinct qubit indices below n={n}")
+            break
+        key = tuple(sorted(qubits))
+        if (name, key) in seen:
+            errs.append(f"{where}.layer[{i}] repeats {name} on qubits {list(key)}")
+            break
+        seen.add((name, key))
+        net[key] = (net.get(key, 0) + weight) % 8
+    else:
+        cancelled = [list(key) for key, w in net.items() if w == 0]
+        if cancelled:
+            errs.append(f"{where}.layer: the gates on qubits {cancelled[0]} cancel; leave them out")
+    return errs, (None if errs else net)
+
+
+def _diagonal_width(net):
+    """Size of the largest block of qubits connected through shared gates."""
+    block = {}
+    for key in net:
+        merged = set(key).union(*(block.get(q, ()) for q in key))
+        for q in merged:
+            block[q] = merged
+    return max(len(b) for b in block.values())
+
+
+def _diagonal_key(net):
+    """Return the layer modulo single-qubit Z, so modulo Paulis, as a hashable key."""
+    reduced = {key: w % 4 if len(key) == 1 else w for key, w in net.items()}
+    return frozenset((key, w) for key, w in reduced.items() if w)
+
+
+class _PhaseLayer:
+    """The phase function f of a diagonal layer, and its coefficients c_J, |J| <= 3."""
+
+    def __init__(self, net):
+        self.parts = []  # per gate size r: (qubits, one row per gate; weights)
+        terms = []  # (s(1), s(2), s(3)) for every gate with u odd and every map s onto its qubits
+        for r in (1, 2, 3):
+            keys = [key for key in net if len(key) == r]
+            if not keys:
+                continue
+            Q = np.array(keys, dtype=np.int64)
+            w = np.array([net[key] for key in keys], dtype=np.int64)
+            self.parts.append((Q, w))
+            odd = Q[(w >> (r - 1)) % 2 == 1]
+            terms += [odd[:, s] for s in itertools.product(range(r), repeat=3) if len(set(s)) == r]
+        self.terms = np.concatenate(terms)
+
+    def coefficients(self, x, G):
+        """(c_x, [c_xy for rows y of G], [[c_xyz / 4 for rows z] for rows y]).
+
+        Only gates that touch the support of x contribute to c_xy and c_xyz,
+        so a sparse x is cheap. The float products are sums of at most n ones,
+        hence exact.
+        """
+        single, pairs = 0, np.zeros(len(G), dtype=np.int64)
+        for qubits, weights in self.parts:
+            hit = x[qubits].any(axis=1)
+            Q, w = qubits[hit], weights[hit]
+            fx = x[Q].all(axis=1).astype(np.int64)
+            single += int(fx @ w)
+            Y = G[:, Q]
+            pairs += (Y ^ x[Q]).all(axis=2) @ w - Y.all(axis=2) @ w - fx @ w
+        terms = self.terms[x[self.terms[:, 0]] != 0]
+        cols2, at2 = np.unique(terms[:, 1], return_inverse=True)
+        cols3, at3 = np.unique(terms[:, 2], return_inverse=True)
+        shape = (len(cols2), len(cols3))
+        M = np.bincount(at2 * shape[1] + at3, minlength=shape[0] * shape[1]).reshape(shape) % 2
+        left = (G[:, cols2].astype(np.float32) @ M.astype(np.float32)) % 2
+        triples = (left @ G[:, cols3].T.astype(np.float32)) % 2
+        return single % 8, pairs % 8, triples
+
+
+def _diagonal_logicals(HX, HZ, LX, red_x, kernels):
+    """Return (stabilizer rows of HX that are independent, logical X rows), or None.
+
+    Together the rows are a basis of ker(H_Z). None means the declared logical
+    X operators do not complete one, so f would not be tested on all of it.
+    """
+    stab = np.asarray(gf2.rref(HX.T)[1], dtype=np.int64)
+    K = kernels()[0]
+    if LX is None:
+        LX = gf2.rref(red_x.reduce(K))[0]
+    if len(stab) + len(LX) != len(K) or gf2.rank(np.concatenate([HX[stab], LX])) != len(K):
+        return None
+    return stab, LX
+
+
+def _diagonal_check(g, idx, net, HX, HZ, LX, red_x, kernels, computed):
+    """([preservation errors], [action errors]) for a well-formed `diagonal` claim.
+
+    Fills `computed` with the width, disjointness, and, when the layer
+    preserves the code space, the level and the summary of the logical action.
+    """
+    where = f"gates[{idx}] (diagonal)"
+    touched = [q for key in net for q in key]
+    computed["layer_size"] = len(g["layer"])
+    computed["layer_qubits"] = len(set(touched))
+    computed["width"] = _diagonal_width(net)
+    computed["disjoint"] = sum(len(item["qubits"]) for item in g["layer"]) == len(set(touched))
+    perrs = []
+    if g["width"] != computed["width"]:
+        perrs.append(
+            f"{where}: claimed width {g['width']}, but the largest block of qubits coupled by the gates "
+            f"has {computed['width']}"
+        )
+    m = HZ.shape[1] - gf2.rank(HZ)
+    if m > DIAGONAL_MAX_GENERATORS:
+        perrs.append(
+            f"{where}: too large to check: ker(H_Z) has {m} generators (X checks plus logical qubits) and "
+            f"the limit is {DIAGONAL_MAX_GENERATORS}"
+        )
+        return perrs, []
+    basis = _diagonal_logicals(HX, HZ, LX, red_x, kernels)
+    if basis is None:
+        return [*perrs, f"{where}: the X checks and logicals.X do not generate ker(H_Z)"], []
+    stab, L = basis
+    phase = _PhaseLayer(net)
+    G = np.concatenate([HX[stab], L])
+    bad = []
+    for i, row in enumerate(stab):
+        single, pairs, triples = phase.coefficients(G[i], G[i + 1 :])
+        if single or pairs.any() or triples.any():
+            bad.append(int(row))
+            if len(bad) == 4:
+                break
+    if bad:
+        perrs.append(
+            f"{where}: the phase of the layer changes under X checks {bad} (a coefficient c_J with that check "
+            "in J is not 0 mod 8), so the layer leaves the code space"
+        )
+        return perrs, []
+    counts = dict.fromkeys(("T", "S", "Z", "CS", "CZ", "CCZ"), 0)
+    for i in range(len(L)):
+        single, pairs, triples = phase.coefficients(L[i], L[i + 1 :])
+        if single:
+            counts["T" if single % 2 else "S" if single % 4 else "Z"] += 1
+        counts["CS"] += int(np.count_nonzero(pairs % 4))
+        counts["CZ"] += int(np.count_nonzero(pairs == 4))
+        counts["CCZ"] += int(np.triu(triples, 1).sum())
+    level = 3 if counts["T"] or counts["CS"] or counts["CCZ"] else 2 if counts["S"] or counts["CZ"] else 1
+    computed["level"] = level
+    computed["logical_counts"] = counts
+    computed["counts_basis"] = "declared" if LX is not None else "verifier"
+    if level == 1:
+        return perrs, [f"{where} acts as a logical Pauli or the identity: not a logical gate modulo Paulis"]
+    if level != g["level"]:
+        kind = "non-Clifford" if level == 3 else "Clifford"
+        return perrs, [f"{where}: claimed level {g['level']}, but the logical action is {kind} (level {level})"]
+    return perrs, []
+
+
 def _corrected_phase_errors(idx, match, pinv, p, HX, HZ, count, correction):
     """Return the phase errors of a `match` claim with a Pauli correction.
 
@@ -467,6 +739,15 @@ def _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z, kernels=None):
     correction = None
     if gate != "match" and "pauli_correction" in g:
         return [f"gates[{idx}] ({gate}) does not take a pauli_correction; only match does"], [], computed
+    if gate == "diagonal":
+        derrs, net = _diagonal_errors(g, idx, n)
+        if derrs:
+            return derrs, [], computed
+        # no action is claimed or stored, as for a basis-free claim
+        computed["basis_free"] = True
+        perrs, aerrs = _diagonal_check(g, idx, net, HX, HZ, LX, red_x, kernels, computed)
+        computed["verified"] = not perrs and not aerrs
+        return perrs, aerrs, computed
     if gate == "signed_s":
         serrs, signed = _signed_errors(g, idx, n)
         if serrs:
@@ -728,6 +1009,18 @@ def verify_gates(doc, HX, HZ):
             cache["k"] = (gf2.kernel_basis(HZ), gf2.kernel_basis(HX))
         return cache["k"]
 
+    diagonal = [i for i, g in enumerate(gates) if isinstance(g, dict) and g.get("gate") == "diagonal"]
+    if len(diagonal) > DIAGONAL_MAX_CLAIMS:
+        checks.append(
+            (
+                "diagonal_claims_within_limit",
+                False,
+                f"{source}.gates has {len(diagonal)} diagonal claims; the limit is {DIAGONAL_MAX_CLAIMS}",
+            )
+        )
+        return checks, computed
+
+    diagonal_layers = {}  # diagonal layer modulo Paulis -> first claim with it
     layers = {}  # bare match layer -> (first claim with it, whether any so far is corrected)
     for idx, g in enumerate(gates):
         perrs, aerrs, comp = _gate_errors(g, idx, n, k, HX, HZ, LX, LZ, red_x, red_z, kernels)
@@ -743,7 +1036,20 @@ def verify_gates(doc, HX, HZ):
                     "the same logical gate modulo Paulis, so it is claimed once"
                 )
                 comp["verified"] = False
+        if comp["gate"] == "diagonal" and "width" in comp:
+            first = diagonal_layers.setdefault(_diagonal_key(_diagonal_errors(g, idx, n)[1]), idx)
+            if first != idx:
+                aerrs.append(
+                    f"gates[{idx}] (diagonal) has the same layer as gates[{first}] up to Z gates: "
+                    "the same logical gate modulo Paulis, so it is claimed once"
+                )
+                comp["verified"] = False
         what = comp["gate"]
+        if comp["gate"] == "diagonal" and "width" in comp:
+            what = (
+                f"diagonal layer of {comp['layer_size']} gates on {comp['layer_qubits']} qubits, width "
+                f"{comp['width']}, gates {'' if comp['disjoint'] else 'not '}on disjoint qubits"
+            )
         if comp["gate"] == "match" and "clifford" in comp:
             what = (
                 f"{comp['clifford']} on {comp['support_size']} qubits "
@@ -766,7 +1072,16 @@ def verify_gates(doc, HX, HZ):
                 "; ".join(perrs[:4]) or f"{what}: every stabilizer generator maps into the stabilizer group",
             )
         )
-        if comp.get("basis_free"):
+        if comp["gate"] == "diagonal":
+            counts = comp.get("logical_counts") or {}
+            ok_detail = "not evaluated: the layer was refused before its logical action was computed"
+            if counts:
+                ok_detail = (
+                    f"the logical action is at level {comp.get('level')} of the Clifford hierarchy; its nonzero "
+                    f"coefficients by type, in the {comp.get('counts_basis')} logical basis: "
+                    + ", ".join(f"{c} {name}" for name, c in counts.items() if c)
+                )
+        elif comp.get("basis_free"):
             ok_detail = (
                 "basis-free claim: the gate moves a logical operator modulo stabilizers, so it is a "
                 "logical gate, not a code automorphism (no logical basis declared, so no action is recorded)"

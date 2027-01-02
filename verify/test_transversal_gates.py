@@ -15,6 +15,7 @@ exercise the schema. The site test renders one code page with verified gates.
 Run: uv run pytest verify/test_transversal_gates.py
 """
 
+import collections
 import copy
 import glob
 import importlib.util
@@ -1500,3 +1501,470 @@ def test_site_shows_the_pauli_correction(tmp_path):
     assert "X = [1, 2]; Z = [0, 1, 3]" in page and "Y where both" in page
     # one diagonal-layer chip, and no S chip for S on every qubit up to a Pauli
     assert build.verified_gate_kinds(e) == ["match"]
+
+
+# ---------------------------------------------------------------------------
+# "diagonal": T, S, Z, CS, CZ, CCZ layers, possibly non-Clifford (issue #19939)
+# ---------------------------------------------------------------------------
+
+# gate -> its diagonal, written out so the tests share no weight table with the verifier
+_W8 = np.exp(2j * np.pi / 8)
+_DIAGONALS = {
+    "T": [1, _W8],
+    "TDG": [1, _W8.conjugate()],
+    "S": [1, 1j],
+    "SDG": [1, -1j],
+    "Z": [1, -1],
+    "CS": [1, 1, 1, 1j],
+    "CSDG": [1, 1, 1, -1j],
+    "CZ": [1, 1, 1, -1],
+    "CCZ": [1, 1, 1, 1, 1, 1, 1, -1],
+}
+
+# X check: all 8 corners of the cube; Z checks: faces. Corner q has bits q.
+CUBE832 = {
+    "schema_version": "0.8",
+    "name": "[[8,3,2]] cube code",
+    "code_type": "CSS",
+    "n": 8,
+    "k": 3,
+    "checks": {"X": [list(range(8))], "Z": [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 4, 5], [0, 2, 4, 6]]},
+    "distance": {
+        "d": 2,
+        "X": {"value": 4, "confidence": "upper_bound", "witness": [0, 1, 2, 3]},
+        "Z": {"value": 2, "confidence": "upper_bound", "witness": [0, 1]},
+    },
+    "provenance": {"authors": ["@tester"], "origin": "submission", "construction": "test", "date": "2026-12-30"},
+}
+# qubit q carries q + 1: X checks on the 4 bits, Z checks on the bits and their pairwise products
+_RM = [[q for q in range(15) if (q + 1) >> b & 1] for b in range(4)]
+RM1513 = {
+    **CUBE832,
+    "name": "[[15,1,3]] code",
+    "n": 15,
+    "k": 1,
+    "checks": {"X": _RM, "Z": _RM + [sorted(set(a) & set(b)) for a, b in itertools.combinations(_RM, 2)]},
+    "distance": {
+        "d": 3,
+        "X": {"value": 7, "confidence": "upper_bound", "witness": [q for q in range(15) if not (q + 1) & 1]},
+        "Z": {"value": 3, "confidence": "upper_bound", "witness": [0, 1, 2]},
+    },
+}
+
+
+def _layer(*gates):
+    """[{gate, qubits}] from (name, qubit, ...) tuples."""
+    return [{"gate": name, "qubits": list(qubits)} for name, *qubits in gates]
+
+
+def _diag(layer, level=3, width=1, **more):
+    return {"gate": "diagonal", "layer": layer, "level": level, "width": width, **more}
+
+
+CUBE_T = _layer(*[("T" if q.bit_count() % 2 == 0 else "TDG", q) for q in range(8)])
+
+
+def _diagonal_report(HX, HZ, k, gates, logicals=None):
+    """({check label: (ok, detail)}, computed) straight from verify_gates, without the schema."""
+    import transversal_gates as TG
+
+    HX, HZ = np.array(HX, dtype=np.int8), np.array(HZ, dtype=np.int8)
+    block = {"gates": gates} if logicals is None else {"gates": gates, "logicals": logicals}
+    checks, computed = TG.verify_gates({"n": HX.shape[1], "k": k, "transversal_gates": block}, HX, HZ)
+    return {c[0]: (c[1], c[2]) for c in checks}, computed
+
+
+def _dense_diagonal_truth(HX, HZ, layer):
+    """(preserves, level, logical diagonal) from state vectors; level and diagonal are None if not preserved.
+
+    The layer is applied to each code state as a 2^n vector. The logical gate
+    is read off the code states, and its level from conjugating the logical X
+    of every basis state shift: 1 if all images are X up to a phase, 2 if all
+    are X times a Pauli Z^b, 3 otherwise.
+    """
+    n = HX.shape[1]
+    weights = 1 << np.arange(n)
+    bits = np.arange(2**n)[:, None] >> np.arange(n) & 1
+    phase = np.ones(2**n, dtype=complex)
+    for item in layer:
+        index = sum(bits[:, q] << i for i, q in enumerate(item["qubits"]))
+        phase *= np.array(_DIAGONALS[item["gate"]])[index]
+    span = {0}
+    for row in HX:
+        span |= {s ^ int(row @ weights) for s in span}
+    # logical X operators picked greedily, so the code states are labelled by a in F_2^k
+    shifts, reached = [], set(span)
+    for v in np.flatnonzero(~(bits @ HZ.T % 2).any(axis=1)).tolist():
+        if v not in reached:
+            shifts.append(v)
+            reached |= {v ^ r for r in reached}
+    k = len(shifts)
+    states = np.zeros((2**n, 2**k))
+    for a in range(2**k):
+        rep = 0
+        for i in range(k):
+            rep ^= shifts[i] * (a >> i & 1)
+        states[[rep ^ s for s in span], a] = len(span) ** -0.5
+    out = phase[:, None] * states
+    logical = states.T @ out
+    if not np.allclose(states @ logical, out, atol=1e-9):
+        return False, None, None
+    D = np.diag(logical)
+    assert np.allclose(logical, np.diag(D))
+    a = np.arange(2**k)
+    characters = np.array([[(-1) ** (x & b).bit_count() for x in a] for b in a])
+    level = 1
+    for i in range(k):
+        ratio = D[a ^ (1 << i)] * D.conj()  # the diagonal of X_i^dagger D X_i D^dagger
+        ratio = ratio / ratio[0]
+        if not any(np.allclose(ratio, c) for c in characters):
+            return True, 3, D
+        if not np.allclose(ratio, 1):
+            level = 2
+    return True, level, D
+
+
+def _blocks_width(layer):
+    """Return the largest connected block by repeated merging, independently of the verifier."""
+    blocks = []
+    for item in layer:
+        new = set(item["qubits"])
+        blocks = [b for b in blocks if not (b & new and (new.update(b) or True))] + [new]
+    return max(len(b) for b in blocks)
+
+
+def _assert_diagonal_matches_dense(HX, HZ, layer):
+    """Compare the verifier with the dense truth for every claimed level; return the true level or 0."""
+    HX, HZ = np.array(HX, dtype=np.int8), np.array(HZ, dtype=np.int8)
+    k = HX.shape[1] - qv.gf2.rank(HX) - qv.gf2.rank(HZ)
+    preserves, level, _ = _dense_diagonal_truth(HX, HZ, layer)
+    for claimed in (2, 3):
+        checks, [comp] = _diagonal_report(HX, HZ, k, [_diag(layer, claimed, _blocks_width(layer))])
+        assert checks["gate_0_preserves_stabilizers"][0] == preserves, (HX, HZ, layer, checks)
+        assert comp["verified"] == (preserves and level == claimed), (HX, HZ, layer, level, comp)
+        if preserves:
+            assert comp["level"] == level, (HX, HZ, layer, level, comp)
+    return level if preserves else 0
+
+
+def test_cube_code_t_layer_is_a_logical_ccz():
+    doc = basis_free(CUBE832, [_diag(CUBE_T, name="logical CCZ")])
+    r = qv.verify(doc)
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+    [comp] = r["computed"]["transversal_gates"]
+    assert comp["level"] == 3 and comp["width"] == 1 and comp["disjoint"] and comp["action"] == {}
+    assert comp["logical_counts"] == {"T": 0, "S": 0, "Z": 0, "CS": 0, "CZ": 0, "CCZ": 1}
+    json.dumps(r)  # plain JSON types only
+    # the dense logical gate is diagonal with one -1 among its 8 entries: CCZ
+    HX, HZ = (np.array(m, dtype=np.int8) for m in _rows(CUBE832))
+    preserves, level, D = _dense_diagonal_truth(HX, HZ, CUBE_T)
+    assert preserves and level == 3 and np.allclose(np.sort(D.real), [-1] + [1] * 7) and np.allclose(D.imag, 0)
+    # the same claim in the legacy in-circuit form, with a declared basis
+    logicals = {"X": [[0, 1, 2, 3], [0, 1, 4, 5], [0, 2, 4, 6]], "Z": [[0, 4], [0, 2], [0, 1]]}
+    r = qv.verify(with_gates(CUBE832, logicals, [_diag(CUBE_T)]))
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+    assert r["computed"]["transversal_gates"][0]["counts_basis"] == "declared"
+
+
+@pytest.mark.parametrize(("gate", "logical"), [("T", "TDG"), ("TDG", "T")])
+def test_1513_transversal_t_is_a_logical_t_dagger(gate, logical):
+    layer = _layer(*[(gate, q) for q in range(15)])
+    r = qv.verify(basis_free(RM1513, [_diag(layer)]))
+    assert r["ok"], [c for c in r["checks"] if not c["ok"]]
+    counts = r["computed"]["transversal_gates"][0]["logical_counts"]
+    assert {name: c for name, c in counts.items() if c} == {"T": 1}
+    HX, HZ = (np.array(m, dtype=np.int8) for m in _rows(RM1513))
+    preserves, level, D = _dense_diagonal_truth(HX, HZ, layer)
+    assert preserves and level == 3 and np.allclose(D, _DIAGONALS[logical])
+    # one T missing, or one turned into its inverse, leaves the code space
+    for broken in (layer[1:], [*_layer(("TDG" if gate == "T" else "T", 0)), *layer[1:]]):
+        r = qv.verify(basis_free(RM1513, [_diag(broken)]))
+        assert not r["ok"] and not status(r, "gate_0_preserves_stabilizers")
+
+
+def test_clifford_layers_agree_with_the_s_and_match_types():
+    # [[4,2,2]] and the Steane code: uniform S as a diagonal layer, and an S/CZ match layer
+    for base in (FOUR22, STEANE, SIX42):
+        HX, HZ = _rows(base)
+        uniform = _layer(*[("S", q) for q in range(base["n"])])
+        s = qv.verify(basis_free(base, [{"gate": "S"}]))
+        d = qv.verify(basis_free(base, [_diag(uniform, 2)]))
+        assert status(s, "gate_0_preserves_stabilizers") == status(d, "gate_0_preserves_stabilizers")
+        assert s["ok"] == d["ok"]
+        for support, pairs in (([0, 1], [[2, 3]]), ([], [[0, 1], [2, 3]]), ([0], [[1, 2]]), ([0, 3], [[1, 2]])):
+            match = {"gate": "match", "clifford": "S", "support": support, "pairs": pairs}
+            layer = _layer(*[("S", q) for q in support], *[("CZ", *p) for p in pairs])
+            m, _ = _diagonal_report(HX, HZ, base["k"], [match])
+            d, _ = _diagonal_report(HX, HZ, base["k"], [_diag(layer, 2, 2)])
+            verdicts = [(r["gate_0_preserves_stabilizers"][0], r["gate_0_logical_action"][0]) for r in (m, d)]
+            # the action is compared only for a layer that preserves the code
+            assert verdicts[0] == verdicts[1] or verdicts[0][0] is verdicts[1][0] is False, (
+                base["name"],
+                support,
+                pairs,
+            )
+
+
+def test_diagonal_rule_matches_state_vectors_on_422():
+    """Random layers with every gate on [[4,2,2]], whose logical gates can only be Clifford or not preserve."""
+    rng = np.random.default_rng(19939)
+    HX, HZ = _rows(FOUR22)
+    seen = collections.Counter()
+    seen[_assert_diagonal_matches_dense(HX, HZ, _layer(("S", 0), ("S", 1), ("SDG", 2), ("SDG", 3)))] += 1
+    seen[_assert_diagonal_matches_dense(HX, HZ, _layer(("CZ", 0, 1), ("CZ", 2, 3)))] += 1
+    seen[_assert_diagonal_matches_dense(HX, HZ, _layer(("Z", 0), ("Z", 1)))] += 1
+    for _ in range(150):
+        seen[_assert_diagonal_matches_dense(HX, HZ, _random_layer(rng, 4))] += 1
+    assert seen[0] > 20 and seen[1] and seen[2], seen
+
+
+def _random_layer(rng, n, clifford=False):
+    """Return a random well-formed layer of 1 to 6 gates on distinct qubit sets."""
+    names = [g for g in _DIAGONALS if not clifford or g in ("S", "SDG", "Z", "CZ")]
+    while True:
+        layer, sets = [], set()
+        for _ in range(rng.integers(1, 7)):
+            name = str(rng.choice(names))
+            arity = len(_DIAGONALS[name]).bit_length() - 1
+            if arity > n:
+                continue
+            qubits = [int(q) for q in rng.choice(n, arity, replace=False)]
+            if (key := frozenset(qubits)) not in sets:
+                sets.add(key)
+                layer.append({"gate": name, "qubits": qubits})
+        if layer:
+            return layer
+
+
+def test_diagonal_rule_matches_state_vectors_on_random_codes():
+    """Random CSS codes and layers: verdict, level and width against dense simulation, both ways."""
+    rng = np.random.default_rng(1)
+    seen = collections.Counter()
+    for _ in range(700):
+        n = int(rng.integers(3, 7))
+        HX = rng.integers(0, 2, (int(rng.integers(0, 3)), n)).astype(np.int8)
+        K = qv.gf2.kernel_basis(HX) if len(HX) else np.eye(n, dtype=np.int8)
+        mix = rng.integers(0, 2, (int(rng.integers(0, 3)), len(K)))
+        HZ = (mix @ K % 2).astype(np.int8).reshape(-1, n)
+        seen[_assert_diagonal_matches_dense(HX, HZ, _random_layer(rng, n, clifford=rng.random() < 0.3))] += 1
+    # both verdicts and every level are exercised
+    assert min(seen[level] for level in (0, 1, 2, 3)) >= 30, seen
+
+
+def test_diagonal_coefficients_are_the_phase_polynomial():
+    """c_J from the closed form, |J| <= 3, reproduces f on every combination of random generators."""
+    import transversal_gates as TG
+
+    rng = np.random.default_rng(7)
+    for _ in range(60):
+        n, m = int(rng.integers(3, 8)), 5
+        G = rng.integers(0, 2, (m, n)).astype(np.int8)
+        layer = _random_layer(rng, n)
+        errs, net = TG._diagonal_errors(_diag(layer), 0, n)
+        if errs:
+            assert "cancel" in errs[0]
+            continue
+        phase = TG._PhaseLayer(net)
+        coefficients = {}
+        for i in range(m):
+            single, pairs, triples = phase.coefficients(G[i], G[i + 1 :])
+            coefficients[(i,)] = single
+            for j in range(i + 1, m):
+                coefficients[i, j] = int(pairs[j - i - 1])
+                for h in range(j + 1, m):
+                    coefficients[i, j, h] = 4 * int(triples[j - i - 1, h - i - 1])
+        for t in itertools.product((0, 1), repeat=m):
+            v = np.array(t) @ G % 2
+            truth = np.prod([_DIAGONALS[g["gate"]][-1] for g in layer if all(v[q] for q in g["qubits"])] or [1])
+            total = sum(c for J, c in coefficients.items() if all(t[j] for j in J))
+            assert np.isclose(truth, _W8**total)
+
+
+def _parity_phase_layer(blocks, zs):
+    """T^(+-1) of the parity of each 4-qubit block, and Z on `zs`, written as T, CS and CCZ gates.
+
+    The parity of bits is sum_B (-2)^(|B|-1) prod B, so T on it is T on each
+    bit, CS^dagger on each pair and CCZ on each triple (the 4-fold term is 0 mod 8).
+    """
+    out = [("Z", q) for q in zs]
+    for start, sign in blocks:
+        block = range(start, start + 4)
+        out += [("T" if sign > 0 else "TDG", q) for q in block]
+        out += [("CSDG" if sign > 0 else "CS", *p) for p in itertools.combinations(block, 2)]
+        out += [("CCZ", *t) for t in itertools.combinations(block, 3)]
+    return _layer(*out)
+
+
+def test_board_entry_64_20_8_has_a_width_4_non_clifford_layer():
+    """Accept a level-3 layer on codes/64-20-8.json, the first case of issue #19939.
+
+    The layer is not the paper's: it was found by solving c_J = 0 over Z/8 for
+    gates inside the blocks {4i, .., 4i + 3}.
+    """
+    with open(os.path.join(ROOT, "codes", "64-20-8.json"), encoding="utf-8") as f:
+        HX, HZ = _rows(json.load(f))
+    blocks = [(16, -1), (20, 1), (24, 1), (28, -1), (32, 1), (36, -1), (40, -1), (44, 1)]
+    layer = _parity_phase_layer(blocks, [3, 5, 10, 12, 16, 18, 21, 22, 24, 25, 32, 33, 35, 37, 40, 44, 45, 46])
+    checks, [comp] = _diagonal_report(HX, HZ, 20, [_diag(layer, 3, 4)])
+    assert comp["verified"] and comp["level"] == 3 and comp["width"] == 4 and not comp["disjoint"], checks
+    assert comp["logical_counts"]["CCZ"] > 0
+
+    def phase(v, gates):
+        return np.prod([_DIAGONALS[g["gate"]][-1] for g in gates if all(v[q] for q in g["qubits"])] or [1])
+
+    rng = np.random.default_rng(64)
+    K, SX = qv.gf2.kernel_basis(np.array(HZ)), np.array(HX)
+    pairs = [(rng.integers(0, 2, len(K)) @ K % 2, rng.integers(0, 2, len(SX)) @ SX % 2) for _ in range(200)]
+    assert all(np.isclose(phase(v, layer), phase(v ^ x, layer)) for v, x in pairs)
+    for drop in (0, 20, 30, len(layer) - 1):
+        broken = layer[:drop] + layer[drop + 1 :]
+        checks, _ = _diagonal_report(HX, HZ, 20, [_diag(broken, 3, 4)])
+        assert not checks["gate_0_preserves_stabilizers"][0]
+        assert not all(np.isclose(phase(v, broken), phase(v ^ x, broken)) for v, x in pairs)
+
+
+def test_diagonal_wrong_level_width_and_trivial_layers_rejected():
+    uniform_s = _layer(*[("S", q) for q in range(7)])
+    assert qv.verify(basis_free(STEANE, [_diag(uniform_s, 2)]))["ok"]
+    for base, layer, level, width, label, words in (
+        (STEANE, uniform_s, 3, 1, "gate_0_logical_action", "claimed level 3, but the logical action is Clifford"),
+        (CUBE832, CUBE_T, 2, 1, "gate_0_logical_action", "claimed level 2, but the logical action is non-Clifford"),
+        (CUBE832, CUBE_T, 3, 2, "gate_0_preserves_stabilizers", "claimed width 2"),
+        # a logical Pauli, and a Z check (the identity)
+        (CUBE832, _layer(("Z", 0), ("Z", 1)), 3, 1, "gate_0_logical_action", "logical Pauli or the identity"),
+        (
+            CUBE832,
+            _layer(*[("Z", q) for q in range(4)]),
+            2,
+            1,
+            "gate_0_logical_action",
+            "logical Pauli or the identity",
+        ),
+    ):
+        r = qv.verify(basis_free(base, [_diag(layer, level, width)]))
+        assert not r["ok"] and not r["computed"]["transversal_gates"][0]["verified"]
+        [detail] = [c["detail"] for c in r["checks"] if c["check"] == label and not c["ok"]]
+        assert words in detail
+
+
+def test_diagonal_width_is_the_largest_coupled_block():
+    import transversal_gates as TG
+
+    for gates, width, disjoint in (
+        ([("T", 0), ("T", 5)], 1, True),
+        ([("T", 0), ("CZ", 1, 2), ("CCZ", 3, 4, 5)], 3, True),
+        ([("T", 0), ("S", 0)], 1, False),
+        ([("CS", 0, 1), ("CZ", 0, 1)], 2, False),
+        ([("CZ", 0, 1), ("CZ", 2, 3), ("CZ", 4, 5), ("CZ", 1, 2)], 4, False),
+        ([("CZ", 0, 1), ("CZ", 2, 3), ("CZ", 4, 5), ("CCZ", 1, 2, 4)], 6, False),
+    ):
+        layer = _layer(*gates)
+        _, net = TG._diagonal_errors(_diag(layer), 0, 6)
+        assert TG._diagonal_width(net) == _blocks_width(layer) == width
+        # no checks at all: every layer preserves the (trivial) code space
+        none = np.zeros((0, 6), dtype=np.int8)
+        _, [comp] = _diagonal_report(none, none, 6, [_diag(layer, 3, width)])
+        assert comp["width"] == width and comp["disjoint"] is disjoint
+
+
+def test_same_diagonal_layer_claimed_twice_rejected():
+    other = [*CUBE_T, *_layer(("Z", 0), ("Z", 1))]  # the same gate times a logical Pauli
+    for second in (list(reversed(CUBE_T)), other):
+        checks, computed = _diagonal_report(*_rows(CUBE832), 3, [_diag(CUBE_T), _diag(second)])
+        assert computed[0]["verified"] and not computed[1]["verified"]
+        assert "claimed once" in checks["gate_1_logical_action"][1]
+
+
+def test_oversize_diagonal_claims_are_refused():
+    import transversal_gates as TG
+
+    m = TG.DIAGONAL_MAX_GENERATORS
+    layer = _layer(("T", 0))
+    for n, ok in ((m, True), (m + 1, False)):
+        none = np.zeros((0, n), dtype=np.int8)
+        checks, [comp] = _diagonal_report(none, none, n, [_diag(layer)])
+        assert comp["verified"] is ok
+        assert ok or f"the limit is {m}" in checks["gate_0_preserves_stabilizers"][1]
+    HX, HZ = _rows(CUBE832)
+    checks, _ = _diagonal_report(HX, HZ, 3, [_diag(layer * (TG.DIAGONAL_MAX_GATES + 1))])
+    assert f"the limit is {TG.DIAGONAL_MAX_GATES}" in checks["gate_0_preserves_stabilizers"][1]
+    checks, _ = _diagonal_report(HX, HZ, 3, [_diag(CUBE_T)] * (TG.DIAGONAL_MAX_CLAIMS + 1))
+    assert not checks["diagonal_claims_within_limit"][0]
+
+
+def test_malformed_diagonal_claims_rejected():
+    """The schema refuses each, and the verifier on its own returns an error, never an exception."""
+    HX, HZ = _rows(CUBE832)
+    good = _diag(CUBE_T)
+    assert qv.verify(basis_free(CUBE832, [good]))["ok"]
+
+    def layer(item):
+        return {**good, "layer": [item]}
+
+    schema_bad = [
+        *({k: v for k, v in good.items() if k != key} for key in ("layer", "level", "width")),
+        *({**good, "layer": bad} for bad in ([], None, "T", {}, 3, [3], [["T", [0]]], [None])),
+        *({**good, "level": bad} for bad in (0, 1, 4, "3", None, [3], 2.5)),
+        *({**good, "width": bad} for bad in (0, -1, "1", None, [1], 1.5)),
+        *(layer({"gate": bad, "qubits": [0]}) for bad in ("H", "t", "CCCZ", None, 3, ["T"], {})),
+        *(layer({"gate": "T", "qubits": bad}) for bad in ([], [-1], ["0"], [0.5], [None], [[0]], None, 0, "0")),
+        layer({"gate": "T"}),
+        layer({"gate": "T", "qubits": [0], "power": 2}),
+        layer({"gate": "CZ", "qubits": [1, 1]}),
+        layer({"gate": "CCZ", "qubits": [0, 1, 2, 3]}),
+        {**good, "permutation": list(range(8))},
+        {**good, "logical_action": {"X0": ["X0"]}},
+        {**good, "pauli_correction": {"X": [0], "Z": []}},
+    ]
+    verifier_bad = [
+        layer({"gate": "T", "qubits": [8]}),
+        layer({"gate": "T", "qubits": [True]}),
+        layer({"gate": "T", "qubits": [0, 1]}),
+        layer({"gate": "CZ", "qubits": [0]}),
+        layer({"gate": "CCZ", "qubits": [0, 1]}),
+        {**good, "level": True},
+        {**good, "width": True},
+        {**good, "layer": [*CUBE_T, CUBE_T[0]]},
+        {**good, "layer": [*CUBE_T, *_layer(("CZ", 0, 1), ("CZ", 1, 0))]},
+        {**good, "layer": [*CUBE_T, *_layer(("TDG", 0))]},
+        {**good, "layer": _layer(("CS", 0, 1), ("CS", 2, 3), ("CSDG", 1, 0))},
+    ]
+    for g in schema_bad + verifier_bad:
+        checks, computed = _diagonal_report(HX, HZ, 3, [g])
+        assert any(not ok for ok, _ in checks.values()), g
+        assert not any(comp["verified"] for comp in computed), g
+        assert not qv.verify(basis_free(CUBE832, [g]))["ok"], g
+    for g in schema_bad:
+        assert qv.structure_errors(basis_free(CUBE832, [g])), g
+    # the fields are refused on every other kind
+    for key in ("layer", "level", "width"):
+        assert qv.structure_errors(basis_free(CUBE832, [{"gate": "S", key: good[key]}]))
+
+
+def test_diagonal_basis_that_does_not_generate_the_kernel_is_refused():
+    """A wrong k with a matching declared basis would leave part of ker(H_Z) untested."""
+    logicals = {"X": [[0, 1, 2, 3]], "Z": [[0, 4]]}
+    checks, [comp] = _diagonal_report(*_rows(CUBE832), 1, [_diag(CUBE_T)], logicals)
+    assert checks["transversal_logicals_valid"][0] and not comp["verified"]
+    assert "do not generate ker(H_Z)" in checks["gate_0_preserves_stabilizers"][1]
+
+
+def test_site_shows_a_verified_diagonal_layer(tmp_path):
+    spec = importlib.util.spec_from_file_location("site_build_diagonal", os.path.join(ROOT, "site", "build.py"))
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    codes = tmp_path / "codes"
+    codes.mkdir()
+    (codes / "8-3-2.json").write_text(json.dumps(basis_free(CUBE832, [_diag(CUBE_T, name="<b>CCZ</b>")])))
+    build.ROOT = str(tmp_path)
+    [e] = build.load_entries()
+    page = "".join(build.detail_page(e))
+    assert "phase layer of 8 gates on 8 qubits, width 1, gates on disjoint qubits" in page
+    assert "non-Clifford logical gate (level 3)" in page and "1 CCZ" in page and "TDG[1]" in page
+    assert "<b>CCZ</b>" not in page
+    assert build.verified_gate_kinds(e) == ["diagonal"]
+    terms = build.verified_gate_search_terms(e).split()
+    assert {"with-gates", "gate-diagonal", "non-clifford"} <= set(terms)
+    # a Clifford layer gets the same chip and no non-clifford term
+    e["gates"][0]["level"] = 2
+    assert "non-clifford" not in build.verified_gate_search_terms(e)

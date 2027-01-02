@@ -32,9 +32,9 @@ zero.
   any (locality class, check-weight class) cell they live in beats them on
   all four of n, k, d, w — **145 were dominated** by other submissions before
   the close, and **3 fall outside the eligibility box** (n ≤ 1000, w ≤ 8,
-  d ≤ 40): [[396,10,37]] at w = 12 (`codes/396-10-37.json`),
-  [[684,12,66]] and [[684,20,48]] at d > 40 (`codes/684-12-66.json`,
-  `codes/684-20-48.json`).
+  d ≤ 40): [[396,10,37]] at w = 12 (`codes/396-10-33.json` (then 396-10-37)),
+  [[684,12,66]] and [[684,20,48]] at d > 40 (`codes/684-12-45.json` (then 684-12-66),
+  `codes/684-20-36.json` (then 684-20-48)).
 - Of the 289 records, **27 score for participants**; the other 262 belong to
   @MathysRennela and 5 to @vprusso, both organizers and therefore excluded
   per the ratified rules. Organizer codes still dominate on the board —

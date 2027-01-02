@@ -1,0 +1,67 @@
+{
+ "schema_version": "0.4",
+ "name": "[[14,8,3]]",
+ "code_type": "stabilizer",
+ "n": 14,
+ "k": 8,
+ "checks": {
+  "S": [
+   {
+    "X": [0, 3, 5, 8, 9, 10, 11],
+    "Z": [4, 5, 9, 11, 12, 13]
+   },
+   {
+    "X": [4, 5, 9, 11, 12, 13],
+    "Z": [0, 3, 4, 8, 10, 12, 13]
+   },
+   {
+    "X": [1, 4, 6, 7, 9, 10, 11, 12],
+    "Z": [5, 6, 10, 12, 13]
+   },
+   {
+    "X": [5, 6, 10, 12, 13],
+    "Z": [1, 4, 5, 7, 9, 11, 13]
+   },
+   {
+    "X": [2, 4, 7, 8, 9, 10],
+    "Z": [3, 4, 6, 8, 10, 11, 12]
+   },
+   {
+    "X": [3, 4, 6, 8, 10, 11, 12],
+    "Z": [2, 3, 6, 7, 9, 11, 12]
+   }
+  ]
+ },
+ "distance": {
+  "d": 3,
+  "P": {
+   "value": 3,
+   "confidence": "upper_bound",
+   "witness": {
+    "X": [1],
+    "Z": [1, 8, 10]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@mathysrennela"
+    ],
+    "date": "2027-01-01",
+    "found_at_samples": 20000,
+    "survived_samples": 2000000,
+    "tool": "verify/heuristic_distance.ris_min_pauli_logical",
+    "seeds": [0]
+   }
+  }
+ },
+ "provenance": {
+  "authors": [
+   "@mathysrennela"
+  ],
+  "construction": "contributed via qldpc submit",
+  "origin": "submission",
+  "date": "2027-01-01",
+  "model": "Claude Sonnet 5.6",
+  "harness": "Claude Code"
+ },
+ "family": "other"
+}

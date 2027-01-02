@@ -165,10 +165,13 @@ Transversal gates (issue #1850, display per #11082):
   / `circuit.gates` fields: an explicit symplectic logical basis and a list of
   claimed transversal logical gates (`H` or `S` on every qubit, a qubit
   `permutation`, a block-to-block `CX`, or a `match` W <= 2 diagonal layer)
-  with their claimed action on that basis. `verify/transversal_gates.py`
+  with their claimed action on that basis, or a `diagonal` layer of T, S, Z,
+  CS, CZ and CCZ gates with its stated level and width. `verify/transversal_gates.py`
   checks over GF(2) that each gate maps every stabilizer generator into the
   stabilizer group and induces exactly the claimed logical action modulo
-  stabilizers; `S` also requires every X-check to have weight 0 mod 4. The
+  stabilizers; `S` also requires every X-check to have weight 0 mod 4. For a
+  `diagonal` layer, which may be non-Clifford, it checks the phases mod 8 and
+  recomputes the level and the width (issue #19939). The
   gate fields are CSS-only, witness-backed and never rank: a verified gate is
   a listed, non-scoring code fact, shown on the code page and filterable on
   the board with `with-gates` and `gate-<kind>`.

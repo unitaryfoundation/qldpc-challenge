@@ -1,0 +1,25 @@
+{
+  "d": 14,
+  "d_exact": true,
+  "encoding": "pauli-mechanisms",
+  "logical_classes": 30,
+  "name": "[[261,30,14]]",
+  "sides": {
+    "P": {
+      "exact": true,
+      "note": "no logical < 14 exists",
+      "secs": 3525.1,
+      "status": "UNSAT",
+      "value": 14,
+      "proved_min": 14
+    }
+  },
+  "solver": "tropidist 6dfdc653ae4e (arXiv:2611.08247) exhaustive search",
+  "tlim_per_solve": 44400.0,
+  "verification": {
+    "level": "solver",
+    "note": "The unseeded exhaustive Pauli search started at weight one. The supplied weight-14 logical and an anticommuting partner were each checked separately.",
+    "checks_sha256": "6b156448bdcc9ee885c2b5d8b4dd94f02edcfd41e4dbbad121c38e7bf5a13deb"
+  },
+  "d_lower": 14
+}

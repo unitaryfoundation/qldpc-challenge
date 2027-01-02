@@ -1,0 +1,30 @@
+{
+  "name": "[[350,50,20]] paired cyclic lift over Z/25Z",
+  "d": 20,
+  "d_exact": true,
+  "d_lower": 20,
+  "logical_classes": 50,
+  "solver": "Exhaustive support search with cyclic translation, sector exchange and integral row prices in ISO C99",
+  "encoding": "css-sides",
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "4a41bb05f841e8f799638347ab497edb78e52df0ef53050969e173b6d7dee63c",
+    "note": "Exhaustive search through weight 18 closed all 14 X starts in 1,339,249 nodes. The explicit coordinate involution maps the actual X and Z row sets onto each other. Both check spaces contain the all-ones vector, so all pure logicals have even weight. Both upper witnesses have weight 20."
+  },
+  "sides": {
+    "X": {
+      "value": 20,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 11.262,
+      "note": "No nontrivial X support of weight below 20 by exhaustion."
+    },
+    "Z": {
+      "value": 20,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 0,
+      "note": "The checked coordinate permutation preserves weight and exchanges both check spaces."
+    }
+  }
+}

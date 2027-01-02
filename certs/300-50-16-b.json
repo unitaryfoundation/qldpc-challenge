@@ -1,0 +1,33 @@
+{
+  "d": 16,
+  "d_exact": true,
+  "encoding": "css-sides",
+  "logical_classes": 50,
+  "name": "[[300,50,16]]",
+  "sides": {
+    "X": {
+      "exact": true,
+      "note": "The exhaustive search reached its time limit at lower bound 15. Opposite checks 0 to 74 sum to the all-ones vector, excluding odd weight 15. The combined result excludes all weights below 16.",
+      "secs": 2251.2,
+      "status": "UNSAT",
+      "value": 16,
+      "proved_min": 16
+    },
+    "Z": {
+      "exact": true,
+      "note": "The exhaustive search reached its time limit at lower bound 15. Opposite checks 0 to 74 sum to the all-ones vector, excluding odd weight 15. The combined result excludes all weights below 16.",
+      "secs": 2251.1,
+      "status": "UNSAT",
+      "value": 16,
+      "proved_min": 16
+    }
+  },
+  "solver": "tropidist 6dfdc653ae4e (arXiv:2611.08247) exhaustive search plus CSS row parity",
+  "tlim_per_solve": 2250.0,
+  "verification": {
+    "level": "solver",
+    "note": "The solver established at least 15 on both sides before timeout. The last step to 16 is a binary parity calculation. The side status combines both tests. No proof log is available for the full distance.",
+    "checks_sha256": "9e79046d5cd51f8da5c70e799ee0e91b1c42a934b8e3a679ed2dfdde3ef4ca43"
+  },
+  "d_lower": 16
+}
