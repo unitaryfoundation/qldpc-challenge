@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[685,137,97]] weight-12 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 137",
+ "name": "[[685,137,89]] weight-12 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 137",
  "code_type": "stabilizer",
  "n": 685,
  "k": 137,
@@ -2201,21 +2201,21 @@
   ]
  },
  "distance": {
-  "d": 97,
+  "d": 89,
   "P": {
-   "value": 97,
+   "value": 89,
    "confidence": "upper_bound",
    "witness": {
-    "X": [7, 22, 23, 25, 30, 38, 48, 52, 72, 73, 82, 94, 98, 104, 108, 110, 124, 125, 128, 139, 185, 251, 256, 276, 291, 305, 306, 310, 312, 316, 319, 327, 366, 371, 372, 383, 387, 393, 394, 396, 417, 430, 431, 437, 446, 455, 459, 460, 469, 480, 487, 512, 524, 526, 537, 539, 540, 574],
-    "Z": [4, 41, 59, 69, 72, 91, 97, 98, 111, 125, 126, 174, 175, 221, 241, 246, 276, 278, 280, 281, 292, 307, 310, 315, 316, 333, 335, 336, 349, 353, 357, 358, 363, 365, 366, 368, 383, 393, 394, 397, 401, 430, 449, 450, 455, 501, 521, 574, 594, 599, 663, 665]
+    "X": [37, 38, 42, 45, 50, 62, 106, 114, 115, 118, 123, 139, 141, 144, 147, 150, 151, 203, 206, 207, 208, 209, 211, 213, 216, 218, 268, 270, 391, 414, 477, 488, 491, 545, 547, 570, 576, 580, 632, 650],
+    "Z": [37, 41, 45, 46, 47, 49, 53, 56, 57, 106, 107, 108, 109, 114, 115, 118, 120, 121, 124, 125, 128, 137, 138, 139, 141, 142, 151, 197, 201, 205, 206, 207, 208, 211, 212, 223, 268, 272, 277, 325, 326, 332, 334, 336, 337, 338, 342, 345, 398, 406, 410, 417, 421, 422, 423, 425, 483, 487, 488, 489, 490, 491, 493, 573, 657]
    },
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@ishaybee"
     ],
     "date": "2027-01-02",
-    "found_at_samples": 2320,
-    "tool": "Pauli-Sisyphus v6 + Pauli-Anneal SA + coset_hammer v2 + Stern RIS + orbit-f",
+    "found_at_samples": 1,
+    "tool": "PR #20059 review witness (weight 89)",
     "survived_samples": 2320
    }
   }
@@ -2225,7 +2225,7 @@
   "authors": [
    "@enk100"
   ],
-  "construction": "Unlifted 4 by 5 mirror-shift pair-partition CPM stabilizer code [[685,137]] over prime circulant size P = 137. For row j in {0..3} and shift s in Z_137, generator (j, s) places X on qubit 137*c + ((a + s) mod 137) for each a in A[j][c] and Z on qubit 137*c + ((b - s) mod 137) for each b in B[j][c] over blocks c = 0..4 (a qubit hit by both carries Y), with A = [[[3,4],[105],[32],[36],[]],[[],[],[36,107],[47],[104]],[[35],[61],[],[63,73],[3,13,78]],[[35],[112,131],[29],[47],[]]] and B = [[[25,81,82],[118],[97],[53],[60]],[[131],[96],[8,38,125],[12,97],[37]],[[],[85,87],[],[82],[43,53]],[[128],[14,15,36],[20],[26],[113]]]. All 548 generators commute pairwise and have GF(2) symplectic rank 548, so k = 137. Maximum check Pauli weight is 12. Distance (upper bound): weight-97 nontrivial Pauli logical witness (|X|=58, |Z|=52, |Y|=13).",
+  "construction": "Unlifted 4 by 5 mirror-shift pair-partition CPM stabilizer code [[685,137]] over prime circulant size P = 137. For row j in {0..3} and shift s in Z_137, generator (j, s) places X on qubit 137*c + ((a + s) mod 137) for each a in A[j][c] and Z on qubit 137*c + ((b - s) mod 137) for each b in B[j][c] over blocks c = 0..4 (a qubit hit by both carries Y), with A = [[[3,4],[105],[32],[36],[]],[[],[],[36,107],[47],[104]],[[35],[61],[],[63,73],[3,13,78]],[[35],[112,131],[29],[47],[]]] and B = [[[25,81,82],[118],[97],[53],[60]],[[131],[96],[8,38,125],[12,97],[37]],[[],[85,87],[],[82],[43,53]],[[128],[14,15,36],[20],[26],[113]]]. All 548 generators commute pairwise and have GF(2) symplectic rank 548, so k = 137. Maximum check Pauli weight is 12. Distance (upper bound): weight-89 nontrivial Pauli logical witness (|X|=40, |Z|=65, |Y|=16).",
   "origin": "submission",
   "date": "2027-01-02",
   "model": "Gemini 3.1 Pro",
