@@ -83,6 +83,14 @@ def build_parser():
     )
     s.add_argument("--construction", default="", help="how the code was built (family, polynomials, search)")
     s.add_argument(
+        "--derived-from",
+        default="",
+        metavar="ENTRY:OPERATION",
+        help="the board entry the code was built from and the operation, e.g. codes/204-22-17.json:halve "
+        "(provenance.derived_from, issue #19522); required when --construction names a board entry. "
+        "Operations: halve, double, lift, shorten, puncture, check_deletion, check_addition, template, other",
+    )
+    s.add_argument(
         "--model",
         default="",
         help="self-reported model that produced the code/search, named to a "

@@ -418,6 +418,21 @@ jobs:
             exit 0
           fi
           uv run --frozen python verify/check_frontier.py --enforce --root ../submitted --base origin/${{ github.base_ref }} --repo "${{ github.repository }}" --pr-number "${{ github.event.pull_request.number }}"
+      - name: "parent of a derived new entry (issue #19522)"
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true'
+        working-directory: trusted
+        # Refuses a new entry whose provenance.construction names a board entry
+        # without provenance.derived_from, one whose declared parent is not on
+        # the board, and one whose n and k do not fit the declared operation.
+        # Revisions and entries already on the board are not judged. The
+        # trusted copy runs, so the guard is for the pull request that adds
+        # the script to the base.
+        run: |
+          if [ ! -f verify/check_derived.py ]; then
+            echo "::notice::verify/check_derived.py is not on the base branch yet; skipped"
+            exit 0
+          fi
+          uv run --frozen python verify/check_derived.py --enforce --root ../submitted --base origin/${{ github.base_ref }}
       - name: "claimed distance against a random code's (issue #18508, never blocks)"
         if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true'
         working-directory: trusted

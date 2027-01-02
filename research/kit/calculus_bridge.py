@@ -562,13 +562,30 @@ def evaluate_state(state, **kwargs):
     return evaluate_matrices(HX, HZ, **kwargs)
 
 
+# The provenance.derived_from operation a one-parent code-calculus rule is
+# (verify/check_derived.py, issue #19522), read off the board's entries: each
+# rule's children fit its operation's n and k rule.
+DERIVED_OPERATION = {
+    "X-SYMPLECTIC-HALVE": "halve",
+    "X-SYMPLECTIC-DOUBLE": "double",
+    "A-COVER": "lift",
+    "E-PEEL": "shorten",
+    "E-GRAFT": "shorten",
+    "E-PUNCTURE": "puncture",
+    "C-DELETE-CHECK": "check_deletion",
+    "C-ADD-CHECK": "check_addition",
+}
+
+
 def derivation_metadata(rule, parents, *, family=None, detail=None, root=_ROOT):
     """Build canonical, family-consistent provenance metadata for a code-calculus derivation.
 
     Validates that every parent slug resolves to ``codes/<slug>.json`` under
     ``root``, checks/infers ``family`` against ``verify/family_rules.py`` so
     submissions never trip ``test_family_tag_consistency.py``, and formats a
-    rule-and-parents PR title fragment.
+    rule-and-parents PR title fragment. ``derived_from`` is the
+    ``provenance.derived_from`` value when the rule has one parent and an
+    operation in :data:`DERIVED_OPERATION`, else None.
     """
     import family_rules
 
@@ -597,9 +614,11 @@ def derivation_metadata(rule, parents, *, family=None, detail=None, root=_ROOT):
         raise ValueError(
             f"family tag {chosen!r} conflicts with construction text (verify/family_rules expects {inferred!r})"
         )
+    operation = DERIVED_OPERATION.get(str(rule)) if len(norm_parents) == 1 else None
     return {
         "family": chosen,
         "parents": norm_parents,
+        "derived_from": {"entry": norm_parents[0], "operation": operation} if operation else None,
         "construction": construction,
         "title_suffix": f"{rule} ({', '.join(os.path.basename(p)[:-5] for p in norm_parents)})"
         if norm_parents

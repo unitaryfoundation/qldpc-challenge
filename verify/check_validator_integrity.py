@@ -117,6 +117,7 @@ TRUSTED = (
     "verify/check_authorship.py",
     "verify/check_certs.py",
     "verify/check_codes_format.py",
+    "verify/check_derived.py",
     "verify/check_claimed_distance.py",
     "verify/check_frontier.py",
     "verify/check_notes.py",

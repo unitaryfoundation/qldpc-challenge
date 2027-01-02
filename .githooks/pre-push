@@ -81,6 +81,19 @@ if [ -n "$added_codes" ] && [ -f verify/check_frontier.py ] && [ "${QLDPC_NON_FR
     fi
 fi
 
+# The parent rule the verify job enforces on a new entry (issue #19522): a
+# construction that names a board entry declares provenance.derived_from, and
+# its n and k fit the operation.
+if [ -n "$added_codes" ] && [ -f verify/check_derived.py ]; then
+    if "$PY" -c 'import numpy' >/dev/null 2>&1; then
+        "$PY" verify/check_derived.py --enforce --base "$BASE"
+    elif command -v uv >/dev/null 2>&1; then
+        uv run --frozen python verify/check_derived.py --enforce --base "$BASE"
+    else
+        echo "[pre-push] warning: numpy/uv not found; skipping the parent check on new entries" >&2
+    fi
+fi
+
 if [ -f verify/check_added_blobs.py ]; then
     "$PY" verify/check_added_blobs.py --base "$BASE"
 fi
