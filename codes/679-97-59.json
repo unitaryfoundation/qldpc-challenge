@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[679,97,61]] weight-9 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 97",
+ "name": "[[679,97,59]] weight-9 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 97",
  "code_type": "stabilizer",
  "n": 679,
  "k": 97,
@@ -2337,13 +2337,21 @@
   ]
  },
  "distance": {
-  "d": 61,
+  "d": 59,
   "P": {
-   "value": 61,
+   "value": 59,
    "confidence": "upper_bound",
    "witness": {
-    "X": [1, 9, 18, 21, 22, 29, 33, 34, 58, 62, 70, 77, 107, 132, 136, 150, 155, 218, 223, 227, 243, 247, 251, 263, 272, 297, 300, 309, 332, 393, 429, 432, 491, 499, 519, 528, 544, 548, 587, 627, 667],
-    "Z": [31, 34, 38, 46, 58, 79, 86, 91, 107, 143, 151, 169, 243, 247, 263, 302, 310, 314, 317, 351, 386, 393, 429, 462, 519, 524, 528, 544, 573, 595, 631]
+    "X": [0, 8, 16, 17, 25, 28, 51, 74, 92, 114, 132, 134, 139, 192, 218, 259, 282, 285, 295, 300, 316, 345, 365, 409, 432, 480, 495, 502, 511, 518, 560, 571, 666, 674, 675],
+    "Z": [0, 16, 42, 59, 64, 83, 106, 108, 115, 133, 192, 201, 241, 244, 257, 295, 322, 345, 371, 413, 415, 436, 447, 463, 470, 512, 525, 537, 560, 577, 674]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@sjbevins"
+    ],
+    "date": "2027-01-01",
+    "found_at_samples": 1,
+    "tool": "2n symplectic Pauli-weight ISD (asymmetric 3:1 X-heavy)"
    }
   }
  },
@@ -2355,7 +2363,7 @@
   "origin": "submission",
   "date": "2026-12-31",
   "model": "Claude Opus 5.5",
-  "notes": "Distance revised from 62 to 61 with a weight-61 logical posted in review of #19660."
+  "notes": "Distance revised from 62 to 61 with a weight-61 logical posted in review of #19660. Distance revised from 61 to 59 on 2027-01-01 with a weight-59 logical found by @sjbevins."
  },
  "family": "pair-partition-cpm"
 }
