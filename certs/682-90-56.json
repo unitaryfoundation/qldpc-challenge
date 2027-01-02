@@ -1,0 +1,38 @@
+{
+ "d": 56,
+ "d_exact": false,
+ "d_lower": 2,
+ "name": "[[682,90,56]] weight-14 cyclic generalized-bicycle CSS code over Z_341",
+ "sides": {
+  "X": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 56
+  },
+  "Z": {
+   "exact": false,
+   "ladder": [
+    {
+     "W": 1,
+     "status": "UNSAT"
+    }
+   ],
+   "proved_min": 2,
+   "status": "UNSAT",
+   "value": 56
+  }
+ },
+ "solver": "linear algebra (weight-one logical check)",
+ "verification": {
+  "checks_sha256": "459f181231d4fc823beed7ac6b022f1d947b3dbf27ddfdf700095691e735f751",
+  "level": "solver",
+  "note": "Proved d >= 2 by exact linear algebra: no weight-1 logical exists on either side."
+ }
+}

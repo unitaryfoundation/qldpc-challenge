@@ -404,6 +404,20 @@ jobs:
             exit 0
           fi
           uv run --frozen python verify/check_frontier.py --enforce --root ../submitted --base origin/${{ github.base_ref }} --repo "${{ github.repository }}" --pr-number "${{ github.event.pull_request.number }}"
+      - name: "claimed distance against a random code's (issue #18508, never blocks)"
+        if: github.event_name == 'pull_request' && steps.changes.outputs.codes_changed == 'true'
+        working-directory: trusted
+        # Prints a warning on the pull request for a claim far above the
+        # Gilbert-Varshamov distance, for a person to look at. Such a claim can
+        # be right, so this refuses nothing. continue-on-error, so that a fault
+        # in the check itself cannot hold a submission either.
+        continue-on-error: true
+        run: |
+          if [ -f verify/check_claimed_distance.py ]; then
+            uv run --frozen python verify/check_claimed_distance.py --root ../submitted --base origin/${{ github.base_ref }}
+          else
+            echo "::notice::verify/check_claimed_distance.py is not on the base branch yet; skipped"
+          fi
       - name: certificate levels (no cert may claim evidence it lacks)
         working-directory: submitted
         run: uv run --frozen python verify/check_certs.py
