@@ -411,6 +411,20 @@ def test_a_side_by_side_match_needs_a_certificate_on_the_base(repo, tmp_path, ca
         assert "note: [[8,2,2]]" in out and "this holds nothing" in out
 
 
+def _second_entry_on_main(root, slug, doc):
+    """Add an entry to main and bring it into the PR's branch."""
+
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, check=True)
+
+    git("checkout", "-q", "main")
+    (root / "codes" / f"{slug}.json").write_text(json.dumps(doc))
+    git("add", "-A")
+    git("commit", "-q", "-m", "second")
+    git("checkout", "-q", "pr")
+    git("merge", "-q", "main")
+
+
 def _piece_on_main(root, slug, piece, cert):
     """Leave one entry and its certificate on main and start the PR's branch from there."""
 
@@ -464,6 +478,54 @@ def test_a_piece_the_pr_corrects_counts_at_its_new_distance_without_its_proof(re
     assert repo({"4-1-3": None, "4-1-2": lower} if renamed else {"4-1-3": lower}, "--enforce") == 0
     out = capsys.readouterr().out
     assert "side by side, which give [[8,2,2]]" in out and "this holds nothing" in out  # at 2, and only claimed
+
+
+@pytest.mark.parametrize("renamed", [True, False])
+def test_a_correction_to_a_held_point_warns_and_stands(repo, tmp_path, capsys, renamed):
+    _second_entry_on_main(tmp_path / "r", "4-1-2-b", _doc(B))
+    lower = _doc(A_AGAIN, d=1)
+    assert repo({"4-1-2": None, "4-1-1": lower} if renamed else {"4-1-2": lower}, "--enforce") == 0
+    out = capsys.readouterr().out
+    assert "::warning::at its corrected distance (d = 2 -> 1)" in out and "it is dominated by [[4,1,2]]" in out
+    assert "::error" not in out
+
+
+def test_a_correction_that_still_holds_its_point_and_an_edit_say_nothing(repo, tmp_path, capsys):
+    _second_entry_on_main(tmp_path / "r", "4-1-2-b", _doc(B))
+    assert repo({"4-1-2": _doc(A, provenance={"notes": "edited"})}, "--enforce") == 0
+    assert "::warning" not in capsys.readouterr().out  # tied since before this PR, and no distance moved
+
+
+def test_a_correction_nothing_else_matches_says_nothing(repo, capsys):
+    assert repo({"4-1-2": _doc(A, d=1)}, "--enforce") == 0
+    assert "::warning" not in capsys.readouterr().out
+
+
+def test_a_correction_is_judged_side_by_side_too(repo, tmp_path, capsys):
+    piece = _with_sides(_doc(A), 2)
+    _piece_on_main(tmp_path / "r", "4-1-2", piece, _certificate(piece, 2))
+    pair = ([[0, 1, 2, 3]], [[4, 5, 6, 7]])
+    _second_entry_on_main(tmp_path / "r", "8-2-3", _doc(pair, d=3, n=8, k=2))
+    assert repo({"8-2-3": None, "8-2-2": _doc(pair, n=8, k=2)}, "--enforce") == 0
+    out = capsys.readouterr().out
+    assert "::warning::at its corrected distance (d = 3 -> 2)" in out and "2 x 4-1-2.json, side by side" in out
+
+
+def test_a_corrected_entry_does_not_hide_a_refused_one(repo, tmp_path, capsys):
+    _second_entry_on_main(tmp_path / "r", "4-1-2-b", _doc(B))
+    third = ([[0, 1, 2, 3]], [[0, 2], [1, 3]])
+    assert repo({"4-1-2": _doc(A, d=1), "4-1-2-c": _doc(third)}, "--enforce") == 1
+    out = capsys.readouterr().out
+    assert "::error::codes/4-1-2-c.json" in out and "::warning::at its corrected distance" in out
+
+
+def test_a_fault_while_judging_a_correction_holds_nothing(repo, monkeypatch, capsys):
+    def broken(*args):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(F, "refusals", broken)
+    assert repo({"4-1-2": _doc(A, d=1)}, "--enforce") == 0
+    assert "could not be compared at its lower distance (RuntimeError: boom)" in capsys.readouterr().out
 
 
 def test_the_circuit_exception_covers_a_side_by_side_match():

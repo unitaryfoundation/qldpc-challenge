@@ -566,6 +566,10 @@ too. A tie with an earlier open PR holds the later one if the earlier PR's `veri
 has passed, and is a warning if it has not. A maintainer who decides
 to record such a code anyway sets the `non-frontier-record` label and re-runs the job.
 
+A correction that lowers a distance is never refused. CI compares the entry with the
+current board at its new distance by the same rules, and prints a warning when it no
+longer holds a point of its own; whether it stays is a maintainer's decision (issue #19937).
+
 The gate's WL-signature collision is a flag, not a verdict. The question is
 settled when someone exhibits the permutation, as issue #2643 did for four
 pairs, and from then on the pair is a duplicate and this applies:
