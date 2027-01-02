@@ -56,12 +56,12 @@ Machine mode: pass `--json`. Exit code 0 = success. On failure, `res.error` name
 - `--construction "..."` — how it was built.
 - `--pr-title "Add [[50,34,3]]: C-DELETE-CHECK of 51-34-4"` — the PR title and commit message, when the default `Add [[n,k,d]] <descriptor>` hides the rule and parents a reviewer reads first. The default descriptor is `--construction`, else `--family`, else the draft's own, so a staged candidate filed with `--no-deep` still names its construction; a title that names only `[[n,k,d]]` is refused.
 - `--coords coords.npz --layers 2` — 2D layout (layers required with coords).
-- `--note-file note.md` — note staged as `notes/<slug>.md` (10 KiB cap); always pass one (else the CLI warns and ships none).
+- `--note-file note.md` — note staged as `notes/<slug>.md` (10 KiB cap); CI refuses a new entry without one.
 - `--circuit` — also build and verify the circuit tier (`--no-circuit` is the default). Gate claims: CONTRIBUTING.md.
 - `--open-pr` — create branch, commit, push, open the PR.
 - `--base-ref origin/main` — independent PRs from one checkout.
 - `--slug 32-14-4-b` — suffixed slug when (n,k,d) collides; `--auto-slug` picks the next free one when the colliding code differs (a same-code collision is a revision, checked as one).
-- `--stub-note` — with no `--note-file`, stage a generated note (the run's own data, each unrecorded section saying so, no placeholders) for `--open-pr` to ship.
+- `--stub-note` — with no `--note-file`, stage a generated note; `--open-pr` ships it only with `--budget-*` figures.
 - `--dry-run` — build + verify, write nothing; the record carries the full `doc`.
 
 ## Bulk submission
@@ -69,10 +69,10 @@ Machine mode: pass `--json`. Exit code 0 = success. On failure, `res.error` name
 One command for a batch (issue #7449). It loads every candidate, drops duplicates inside the batch (the same code, or a probable permutation of one) and codes already on the board, runs each survivor through `submit` with the shared flags, and with `--open-pr` files each as its own PR from `--base-ref` (default `origin/main`):
 
 ```bash
-./qldpc submit-batch research/candidates/<run>/*.json --authors @yourhandle --open-pr --json --summary-file batch.json
+./qldpc submit-batch research/candidates/<run>/*.json --authors @yourhandle --note-dir <dir> --open-pr --json
 ```
 
-The batch gates every survivor before filing any and keeps only board-advancing codes of distance at least 2, distinct in (n, k, d, w) and cell from each other and the board (issues #7564, #13536). An exact tie is refused though the gate labels it `board_advancing`. A distinct code whose (n, k, d) is taken gets the next free suffix; a missing note is generated. The flags (`--jobs`, `--manifest`, `--note-dir`, `--against-open-prs`, `--no-auto-slug`, `--no-stub-note`, `--no-trivial-cert`), statuses and exit code are in CONTRIBUTING.md, "Bulk submission playbook".
+The batch gates every survivor before filing any and keeps only board-advancing codes of distance at least 2, distinct in (n, k, d, w) and cell from each other and the board (issues #7564, #13536). An exact tie is refused though the gate labels it `board_advancing`. A distinct code whose (n, k, d) is taken gets the next free suffix; a missing note is refused before gating. The flags (`--jobs`, `--manifest`, `--note-dir`, `--against-open-prs`, `--no-auto-slug`, `--no-stub-note`, `--no-trivial-cert`), statuses and exit code are in CONTRIBUTING.md, "Bulk submission playbook".
 
 ## Before pushing
 
@@ -106,14 +106,14 @@ Both must exit 0. In a fork, add `upstream` first: `git remote add upstream http
 - **The PR title.** `Add [[n,k,d]]` alone names no code. The default title appends the construction, else the family, read from `--construction`/`--family` or the draft's own; a title that is only `Add [[n,k,d]]` while the entry carries a family is refused. `--pr-title` overrides the default.
 - **One new code per PR.** No stray files under `research/` or directories under `repro/`.
 - **The `codes/` artifact.** One file `codes/<slug>.json`, never a directory; no `.dem` files or oversized entries (`verify/check_added_blobs.py`); a hand-written JSON (indent 2, a misnamed file) fails `pr-checks`; `preflight` runs `verify/check_codes_format.py`, whose `--fix` rewrites it.
-- **Notes.** A note named `<n>-<k>-<d>.md` states its own `[[n,k,d]]` first and follows the sections of `notes/TEMPLATE.md`; a fieldnote you add credits your own GitHub handle in its frontmatter `author:` line (CI passes `--pr-author` to the prose check).
+- **Notes.** A note named `<n>-<k>-<d>.md` states its own `[[n,k,d]]` first, then how the code is built, how it was found, and what its distance rests on (`notes/README.md`); a fieldnote you add credits your own GitHub handle in its frontmatter `author:` line (CI passes `--pr-author` to the prose check).
 
 ## Minimal checklist before requesting review
 
 1. `./qldpc submit ... --json` exits 0.
 2. `./qldpc preflight --body-file <body.md>` exits 0.
 3. PR body prompts replaced with real content; checklist boxes ticked only when true.
-4. Note present at `notes/<slug>.md` (or deliberately omitted).
+4. Note present at `notes/<slug>.md` (required).
 5. `certs/<slug>.json` with the trivial lower bound d >= 2 is minted by `submit` for a d > 1 entry and travels with the PR (`--no-trivial-cert` skips it; `python research/certs/trivial_bound.py --only-missing` fills gaps later).
 
 ## Anti-patterns (do not do)
