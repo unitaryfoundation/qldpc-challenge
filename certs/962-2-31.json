@@ -1,0 +1,36 @@
+{
+  "name": "[[962,2,31]]",
+  "d": 31,
+  "d_exact": true,
+  "logical_classes": 2,
+  "solver": "All roots on four sheets by breadth-first search in ISO C99",
+  "encoding": "css-sides",
+  "sides": {
+    "X": {
+      "value": 31,
+      "status": "UNSAT",
+      "exact": true,
+      "note": "All 481 roots, both parity bits. No nonzero class at weight at most 30. A submitted witness attains weight 31."
+    },
+    "Z": {
+      "value": 31,
+      "status": "UNSAT",
+      "exact": true,
+      "note": "All 481 roots, both parity bits. No nonzero class at weight at most 30. A submitted witness attains weight 31."
+    }
+  },
+  "formal_reference": {
+    "repo": "github.com/copull-ai/proofs",
+    "commit": "91ea409ddaf486306d98c7c034bfe899e6a852df",
+    "theorem": "QldpcCongruentProof.Tilted.tilt_962_2_31",
+    "checker": "Lean 4.36.0, leanchecker and nanoda_bin, no imports, no axioms",
+    "axioms": [],
+    "build": "cd certificates/qldpc-tilted-torus/proof && lean -j1 -o Tilted.olean Tilted.lean && LEAN_PATH=. leanchecker Tilted",
+    "note": "The specified checks, points and probes satisfy the exact distance, locality, rank and score conclusions conditional on finite arithmetic, translation and span tests. The tests run separately. This theorem does not verify the solver run."
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "431ffac0548bdb62986c89fefa26d9ead642fdf00eaf96ae6799fb56988000c2",
+    "note": "In each incidence graph the three nonzero classes have minima 31, 31, 32. A shorter logical cycle sum would contain a shorter nonzero closed walk. Independent translation counting gives the same minimum."
+  }
+}
