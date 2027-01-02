@@ -510,6 +510,35 @@ Two principles drive the format:
     marks the entry. `clifford_block_size` (optional, integer >= 2) records
     the block size. Only the single-qubit case is detected automatically;
     declaring the block case is the submitter's duty.
+  - `derived_from` (optional; issue #19522): `{"entry": "codes/<slug>.json",
+    "operation": "<name>"}`, the board entry this code was built from and the
+    operation. A new entry whose `construction` names a board entry (a
+    `codes/<slug>.json` path other than its own) must carry it, unless it
+    carries `clifford_relabel_of`; one that names an entry only to compare
+    with it or credit it moves that path to the note or `references`.
+    `verify/check_derived.py` checks, on new entries only, that the parent is
+    on the board (the base branch, or added by the same PR) and that `n` and
+    `k` fit the operation:
+
+    | operation | what it is | checked |
+    |---|---|---|
+    | `halve` | symplectic halving or mirror fold (X-SYMPLECTIC-HALVE) | n = parent n / 2, k = parent k / 2 |
+    | `double` | symplectic doubling (X-SYMPLECTIC-DOUBLE) | n = 2 parent n, k = 2 parent k |
+    | `lift` | cover or lift of the parent code itself by a group of order m (A-COVER) | n = m parent n, m >= 2 |
+    | `shorten` | qubits removed (shortening, contraction, site projection, E-PEEL, E-GRAFT), checks added to repair or not | n < parent n |
+    | `puncture` | qubits removed by puncturing (E-PUNCTURE), checks added to repair or not | n < parent n |
+    | `check_deletion` | checks removed, qubits kept (C-DELETE-CHECK) | n = parent n, k >= parent k |
+    | `check_addition` | checks added, qubits kept (C-ADD-CHECK) | n = parent n, k <= parent k |
+    | `template` | the parent's base matrix, template, pairing or support pattern reused at new parameters (a new lift period, new shifts, a new fold) | the parent only |
+    | `other` | anything else (copies glued, a concatenation, a check split, a deformation, several steps) | the parent only |
+
+    Where k is not listed, it is not fixed by the operation and is not
+    checked. The check cannot tell a derived code from an independent one, so
+    the requirement rests on what the construction text names. The field names
+    the parent as it was when the entry was filed; a later rename of the
+    parent does not change it. `./qldpc submit --derived-from
+    codes/<parent>.json:<operation>` and `research/kit/promote.py`'s
+    `evidence.derived_from` fill it.
 - `family` (optional): the construction family, a Layer-2 tag from a fixed
   vocabulary (`bivariate-bicycle`, `generalized-bicycle`, `2bga-coset`,
   `hypergraph-product`, `lifted-product`, `balanced-product`, `quantum-tanner`,

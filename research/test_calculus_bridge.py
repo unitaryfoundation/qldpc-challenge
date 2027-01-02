@@ -229,6 +229,17 @@ def test_derivation_metadata_validates_parents_and_family():
         CB.derivation_metadata("A-PRODUCT", ["999999-1-1"], root=ROOT)
 
 
+def test_derivation_metadata_declares_a_one_parent_rules_parent():
+    """provenance.derived_from (issue #19522): one parent and a rule with an operation, or nothing."""
+    assert CB.derivation_metadata("A-PRODUCT", ["12-4-2", "7-1-3"], family="other", root=ROOT)["derived_from"] is None
+    meta = CB.derivation_metadata("C-DELETE-CHECK", ["12-4-2"], family="other", root=ROOT)
+    assert meta["derived_from"] == {"entry": "codes/12-4-2.json", "operation": "check_deletion"}
+    assert CB.derivation_metadata("E-NEW-RULE", ["12-4-2"], family="other", root=ROOT)["derived_from"] is None
+    import check_derived
+
+    assert set(CB.DERIVED_OPERATION.values()) <= set(check_derived.OPERATIONS)
+
+
 def test_restage_tightened_writes_corrected_candidate(tmp_path):
     import coordination
 

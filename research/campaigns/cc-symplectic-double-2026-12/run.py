@@ -182,6 +182,7 @@ def apply_double(doc, trials, seed):
         date="2026-12-21",
         authors=AUTHORS,
     )
+    child["provenance"]["derived_from"] = {"entry": "codes/%s.json" % doc.get("_slug"), "operation": "double"}
     child = tighten_css(child, trials, seed)
     return child, check_weight(child)
 

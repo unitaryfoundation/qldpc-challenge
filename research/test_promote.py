@@ -508,6 +508,18 @@ def test_unknown_evidence_key_is_refused():
     assert any("unknown evidence key" in b for b in rep["blocked_by"])
 
 
+def test_a_construction_naming_a_board_entry_needs_its_parent():
+    """The verify job's parent rule, asked before the gate is spent (verify/check_derived.py, issue #19522)."""
+    doc = _doc()
+    doc["provenance"]["construction"] = "Bivariate bicycle on Z_6 x Z_6, after the pattern of codes/12-4-2.json."
+    rep = P.promote(doc, _evidence(construction=None), write=False)
+    assert any("codes/12-4-2.json" in b and "derived_from" in b for b in rep["blocked_by"])
+    assert rep["gates"] == {}
+    declared = {"entry": "codes/12-4-2.json", "operation": "template"}
+    out = P.build_doc(doc, _evidence(construction=None, derived_from=declared), P.ladder_facts(SETTLED, 6))
+    assert out["provenance"]["derived_from"] == declared
+
+
 def test_placeholder_construction_is_refused():
     doc = _doc()
     doc["provenance"]["construction"] = P._CLI_DEFAULT_CONSTRUCTION

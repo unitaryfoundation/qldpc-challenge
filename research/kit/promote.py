@@ -97,6 +97,7 @@ import attribution  # noqa: E402
 import board_memo  # noqa: E402
 import bounds  # noqa: E402
 import check_codes_format  # noqa: E402
+import check_derived  # noqa: E402
 import check_prose  # noqa: E402
 import coordination  # noqa: E402
 import equivalence  # noqa: E402
@@ -145,6 +146,7 @@ EVIDENCE_KEYS = EVIDENCE_REQUIRED + (
     "tools",
     "peer_audit",
     "construction",
+    "derived_from",
     "references",
     "equivalence",
     "budget",
@@ -321,6 +323,16 @@ def _lane_placeholders(node, path="doc"):
     return found
 
 
+def _board_entry(root, slug):
+    """Return ``root``'s codes/<slug>.json, or None when it has none."""
+    try:
+        with open(os.path.join(root, "codes", f"{slug}.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return doc if isinstance(doc, dict) else None
+
+
 def build_doc(candidate, evidence, facts, *, authors=None, date=None):
     """Return the document to submit: the validated candidate plus its provenance.
 
@@ -355,6 +367,8 @@ def build_doc(candidate, evidence, facts, *, authors=None, date=None):
     prov["construction"] = construction
     if evidence.get("references"):
         prov["references"] = list(evidence["references"])
+    if evidence.get("derived_from"):
+        prov["derived_from"] = dict(evidence["derived_from"])  # the parent and operation (issue #19522)
     tools = evidence.get("tools") or {}
     candidate_model = prov.get("model")
     tools_model = tools.get("model")
@@ -1157,6 +1171,12 @@ def promote(
             allowed=allow_implausible_distance,
             attach=f"pass allow_implausible_distance=True ({bounds.FLAG}) to package it anyway",
         )
+    )
+    # The parent rule the verify job applies to a new entry (verify/check_derived.py, issue #19522).
+    own = slug or candidate_slug(doc)
+    blocked.extend(
+        f"{what}; {fix} (in the candidate's provenance or evidence.derived_from)"
+        for what, fix in check_derived.findings(f"codes/{own}.json", doc, lambda s: _board_entry(root, s))
     )
     if blocked:
         return report

@@ -594,6 +594,9 @@ def _provenance(args, draft=None):
     budget = search_budget_from_args(args)
     if budget:
         prov["search_budget"] = budget
+    declared = derived_from_from_args(args, draft)
+    if declared:
+        prov["derived_from"] = declared
     if not reuse or not isinstance(draft, dict):
         return prov
     dprov = draft.get("provenance") or {}
@@ -626,6 +629,36 @@ def _provenance(args, draft=None):
             flush=True,
         )
     return prov
+
+
+def derived_from_from_args(args, draft=None):
+    """Return ``provenance.derived_from`` (issue #19522): ``--derived-from``, else a reused draft's own, else None.
+
+    ``--derived-from codes/<parent>.json:<operation>`` names the board entry the
+    code was built from; a bare ``<parent slug>`` is read as its path. The
+    draft's declaration is kept in the reuse modes, where its construction is
+    kept as well, and whenever the construction the entry gets names the same
+    parent. ``verify/check_derived.py`` judges the value.
+    """
+    given = (getattr(args, "derived_from", "") or "").strip()
+    if given:
+        entry, sep, operation = given.rpartition(":")
+        if not sep or not entry or not operation:
+            raise SystemExit(
+                f"--derived-from {given!r}: expected codes/<parent>.json:<operation>, e.g. codes/204-22-17.json:halve"
+            )
+        if not entry.startswith("codes/"):
+            entry = f"codes/{entry}"
+        if not entry.endswith(".json"):
+            entry = f"{entry}.json"
+        return {"entry": entry, "operation": operation}
+    reuse = getattr(args, "reuse_witnesses", False) or getattr(args, "no_deep", False)
+    declared = ((draft or {}).get("provenance") or {}).get("derived_from") if isinstance(draft, dict) else None
+    if not isinstance(declared, dict):
+        return None
+    if reuse or str(declared.get("entry")) in _effective_construction(args, draft):
+        return dict(declared)
+    return None
 
 
 def _effective_construction(args, draft=None):

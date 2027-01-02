@@ -98,6 +98,7 @@ MANIFEST_KEYS = (
     "name",
     "notes",
     "construction",
+    "derived_from",
     "family",
     "model",
     "harness",
@@ -440,7 +441,18 @@ def _batch_submit_argv(args, path, slug=None):
         argv += ["--min-fast-trials", str(args.min_fast_trials)]
     if getattr(args, "layers", None) is not None:
         argv += ["--layers", str(args.layers)]
-    for flag in ("model", "harness", "construction", "family", "slug", "name", "notes", "peer_audit", "pr_title"):
+    for flag in (
+        "model",
+        "harness",
+        "construction",
+        "derived_from",
+        "family",
+        "slug",
+        "name",
+        "notes",
+        "peer_audit",
+        "pr_title",
+    ):
         value = getattr(args, flag, "")
         if isinstance(value, (list, tuple)):
             value = ", ".join(str(v) for v in value)
