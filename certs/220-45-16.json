@@ -1,0 +1,102 @@
+{
+  "name": "[[220,45,16]]",
+  "d": 16,
+  "d_lower": 16,
+  "d_exact": true,
+  "logical_classes": 45,
+  "tlim_per_solve": 46800,
+  "solver": "tropidist 6dfdc653ae4e exhaustive search with simultaneous period-44 translations",
+  "encoding": "pauli-mechanisms",
+  "sides": {
+    "P": {
+      "value": 16,
+      "proved_min": 16,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 18676.974,
+      "ladder": [
+        {
+          "W": 1,
+          "status": "UNSAT",
+          "secs": 0.0
+        },
+        {
+          "W": 2,
+          "status": "UNSAT",
+          "secs": 0.0
+        },
+        {
+          "W": 3,
+          "status": "UNSAT",
+          "secs": 0.0
+        },
+        {
+          "W": 4,
+          "status": "UNSAT",
+          "secs": 0.001
+        },
+        {
+          "W": 5,
+          "status": "UNSAT",
+          "secs": 0.001
+        },
+        {
+          "W": 6,
+          "status": "UNSAT",
+          "secs": 0.065
+        },
+        {
+          "W": 7,
+          "status": "UNSAT",
+          "secs": 0.02
+        },
+        {
+          "W": 8,
+          "status": "UNSAT",
+          "secs": 0.09
+        },
+        {
+          "W": 9,
+          "status": "UNSAT",
+          "secs": 0.817
+        },
+        {
+          "W": 10,
+          "status": "UNSAT",
+          "secs": 2.596
+        },
+        {
+          "W": 11,
+          "status": "UNSAT",
+          "secs": 10.86
+        },
+        {
+          "W": 12,
+          "status": "UNSAT",
+          "secs": 47.409
+        },
+        {
+          "W": 13,
+          "status": "UNSAT",
+          "secs": 713.822
+        },
+        {
+          "W": 14,
+          "status": "UNSAT",
+          "secs": 2670.866
+        },
+        {
+          "W": 15,
+          "status": "UNSAT",
+          "secs": 15230.426
+        }
+      ],
+      "note": "Weights 1 through 15 exhaust the Pauli search. Every rung lists the time in the search kernel."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "cecafd0e3a50f0ddaf88cf0293e7df1a4a2a540c6fe57d0f1fe06bb4f7bfdfb9",
+    "note": "All 90 logical indicators are tested at matches. The 15 anchors represent all 660 Pauli columns. The row space enlarged by the logical indicators is invariant under translation. A weight-16 logical is checked separately. No proof log is supplied."
+  }
+}
