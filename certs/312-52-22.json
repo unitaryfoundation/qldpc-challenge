@@ -1,0 +1,23 @@
+{
+  "name": "[[312,52,22]] reversed symplectic lift over Z/52Z",
+  "d": 22,
+  "d_lower": 19,
+  "d_exact": false,
+  "logical_classes": 52,
+  "solver": "Exhaustive mixed Pauli search with independent binary support bound in ISO C99",
+  "encoding": "pauli-mechanisms",
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "88b1780646f15f9f31607f8590a62fa318ac96b22caef2d6c9b1405caa9e56f9",
+    "note": "Binary search through weight 24 excluded all nontrivial supports in 51,490,525 nodes. All-Y membership excludes odd binary weight. Physical search through weight 18 covered all possible starting letters using the verified half-period symmetry, visiting 253,350,606 nodes. The explicit witness attains weight 22."
+  },
+  "sides": {
+    "P": {
+      "value": 22,
+      "exact": false,
+      "status": "BOUNDS",
+      "proved_min": 19,
+      "note": "A physical logical word on t sites with b pure letters satisfies 2t-b >= 26. All words with t <= 18 and b <= 10 were covered."
+    }
+  }
+}
