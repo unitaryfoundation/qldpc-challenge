@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[636,106,48]] weight-10 CSS doubling of a 5x6 reversed pair-partition CPM code (P=53)",
+ "name": "[[636,106,39]] weight-10 CSS doubling of a 5x6 reversed pair-partition CPM code (P=53)",
  "code_type": "CSS",
  "family": "pair-partition-cpm",
  "n": 636,
@@ -542,32 +542,31 @@
   ]
  },
  "distance": {
-  "d": 48,
+  "d": 39,
   "X": {
-   "value": 48,
+   "value": 39,
    "confidence": "upper_bound",
-   "witness": [14, 42, 49, 76, 84, 88, 96, 111, 120, 127, 151, 171, 177, 180, 187, 194, 197, 209, 215, 222, 250, 254, 255, 261, 267, 289, 294, 295, 307, 346, 347, 348, 352, 361, 429, 443, 463, 468, 500, 514, 524, 540, 544, 573, 594, 613, 631, 633],
+   "witness": [5, 21, 42, 56, 88, 150, 153, 159, 162, 187, 189, 194, 222, 230, 240, 243, 254, 259, 299, 324, 327, 337, 340, 348, 353, 362, 367, 421, 444, 464, 474, 549, 552, 553, 568, 573, 574, 587, 602],
    "witness_provenance": {
     "found_by": [
+     "@ishaybee",
      "@enk100"
     ],
     "date": "2027-01-02",
-    "tool": "sisyphus-qec (2x90s/side) + coset_hammer (25s) + orbit_fold",
-    "survived_samples": 33215,
+    "tool": "half-swap duality image of review witness on PR #20014",
     "found_at_samples": 1
    }
   },
   "Z": {
-   "value": 48,
+   "value": 39,
    "confidence": "upper_bound",
-   "witness": [28, 29, 30, 34, 43, 111, 125, 145, 150, 182, 196, 206, 222, 226, 255, 276, 295, 313, 315, 332, 360, 367, 394, 402, 406, 414, 429, 438, 445, 469, 489, 495, 498, 505, 512, 515, 527, 533, 540, 568, 572, 573, 579, 585, 607, 612, 613, 625],
+   "witness": [6, 9, 19, 22, 30, 35, 44, 49, 103, 126, 146, 156, 231, 234, 235, 250, 255, 256, 269, 284, 323, 339, 360, 374, 406, 468, 471, 477, 480, 505, 507, 512, 540, 548, 558, 561, 572, 577, 617],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@ishaybee"
     ],
     "date": "2027-01-02",
-    "tool": "sisyphus-qec (2x90s/side) + coset_hammer (25s) + orbit_fold",
-    "survived_samples": 32290,
+    "tool": "independent review refutation on PR #20014",
     "found_at_samples": 1
    }
   }
