@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[257,33]] X-SYMPLECTIC-HALVE child",
+ "name": "[[257,33,41]]",
  "code_type": "stabilizer",
  "n": 257,
  "k": 33,
@@ -905,13 +905,21 @@
   ]
  },
  "distance": {
-  "d": 53,
+  "d": 41,
   "P": {
-   "value": 53,
+   "value": 41,
    "confidence": "upper_bound",
    "witness": {
-    "X": [0, 5, 6, 8, 16, 20, 29, 30, 42, 44, 50, 59, 75, 87, 90, 111, 119, 121, 143, 148, 163, 164, 170, 179, 185, 189, 202, 204, 211, 214, 216, 229, 233],
-    "Z": [0, 1, 17, 29, 52, 53, 60, 95, 105, 117, 126, 128, 140, 148, 159, 168, 181, 183, 191, 214, 223, 224, 245, 247]
+    "X": [1, 2, 10, 11, 25, 39, 47, 56, 71, 77, 92, 93, 108, 115, 122, 124, 130, 131, 139, 154, 162, 169, 185, 192, 199, 206, 213, 214, 215, 223, 228, 237],
+    "Z": [11, 25, 41, 48, 56, 86, 101, 109, 124, 154, 162, 169, 185, 199, 214, 222, 223, 244, 245, 253]
+   },
+   "witness_provenance": {
+    "found_by": [
+     "@sjbevins"
+    ],
+    "date": "2027-01-02",
+    "tool": "sisyphus_qec",
+    "found_at_samples": 1
    }
   }
  },
@@ -923,7 +931,8 @@
   "construction": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE (spec/OPERATIONAL_SEMANTICS.md section 2, Cross-sort rules) of the CSS board entry codes/514-66-57.json. The halving data came from machine.halving_data.mirror_pairings (supplier: mirror). The parent's ledger is transported by SymplecticLedger.halve and validated with cross_sort_witness.validate_emitted_witness; the child's own checks are tightened with machine.pauli_search pure-type and information-set searches; the child is screened by machine.lc_to_css.screen_lc_css and the distance is the lightest witness the ledger holds, an upper bound, not a proof. Parent: codes/514-66-57.json at board a02e4761890d; halving data mirror_pairings.",
   "date": "2026-12-31",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2027-01-02 (witness by @sjbevins): P side 53 -> 41 (sisyphus_qec); headline kd^2/n falls from 360.69 to 215.85."
  },
  "family": "other"
 }
