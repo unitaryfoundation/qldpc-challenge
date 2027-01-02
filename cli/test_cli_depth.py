@@ -546,3 +546,93 @@ def test_a_fresh_one_sided_search_makes_the_draft_acceptable_again(monkeypatch, 
     args = _ns(no_deep=True, min_fast_trials=20_000)
     qldpc._no_deep_requirement(args, doc, ("X", "Z"))
     assert args.reuse_witnesses
+
+
+# a non-CSS claim is searched by Pauli weight: a Y is one qubit, not two (issue #18059)
+
+# how a letter relabelling acts on (x, z): the image of X and the image of Z
+_LETTERS = {"X": (1, 0), "Y": (1, 1), "Z": (0, 1)}
+
+
+def _relabelled_surface(x_to, z_to):
+    """Return (A, B, Pauli map) of the 3 x 5 surface code with its X and Z relabelled; d = 3 in letter ``z_to``."""
+    (a, b), (c, d) = _LETTERS[x_to], _LETTERS[z_to]
+    HX, HZ = _surface(3, 5)
+    n = HX.shape[1]
+
+    def relabel(M):
+        x, z = M[:, :n], M[:, n:]
+        return np.hstack([(a * x + c * z) % 2, (b * x + d * z) % 2]).astype(np.int8)
+
+    S = relabel(np.vstack([np.hstack([HX, 0 * HX]), np.hstack([0 * HZ, HZ])]))
+    return S[:, :n], S[:, n:], relabel
+
+
+def _pauli_draft(A, B, v, depth=5):
+    wp = {"found_by": ["@me"], "date": "2026-12-24", "found_at_samples": 5, "survived_samples": depth, "tool": "seed"}
+    w = int(qldpc.hd.pauli_weight_rows(v[None, :], A.shape[1])[0])
+    side = {"value": w, "witness": qldpc.hd.pauli_witness(v, A.shape[1]), "witness_provenance": wp}
+    return {"code_type": "stabilizer", "checks": {}, "distance": {"d": w, "P": side}}
+
+
+def _weight_five_x_draft(A, B, relabel):
+    HX, HZ = _surface(3, 5)
+    x = _light_and_heavy(HX, HZ)[1]
+    return _pauli_draft(A, B, relabel(np.hstack([x, 0 * x])[None, :])[0])
+
+
+@pytest.mark.skipif(qldpc.hd._fast is None, reason="the accelerator is not built")
+def test_a_lighter_pure_y_logical_is_not_hidden_by_a_heavier_x_one(monkeypatch):
+    # XXXXX is 5 bits of (x | z) and YYY is 6, so a search by bits reports d = 5
+    A, B, relabel = _relabelled_surface("X", "Y")
+    draft = _weight_five_x_draft(A, B, relabel)
+    assert draft["distance"]["d"] == 5
+    # the relabelled surface code is CSS up to a local Clifford, which submit refuses; the search is what is tested
+    monkeypatch.setattr(assemble, "is_css_up_to_local_clifford", lambda A, B: None)
+    doc = assemble.build_stabilizer_submission(A, B, _submit_args(draft, reuse_witnesses=True))
+    side = doc["distance"]["P"]
+    assert doc["distance"]["d"] == side["value"] == 3
+    assert side["witness"]["X"] == side["witness"]["Z"] and len(side["witness"]["X"]) == 3  # YYY
+    assert side["witness_provenance"]["survived_samples"] == 1000
+
+
+@pytest.mark.skipif(qldpc.hd._fast is None, reason="the accelerator is not built")
+@pytest.mark.parametrize("x_to,z_to", [(a, b) for a in "XYZ" for b in "XYZ" if a != b])
+def test_the_pauli_search_finds_the_distance_in_every_letter(monkeypatch, x_to, z_to):
+    A, B, _ = _relabelled_surface(x_to, z_to)
+    n = A.shape[1]
+    fast, words = qldpc.hd._fast, []
+
+    def one_frame(*a, **kw):
+        # let one frame at a time answer, so that each frame's map back to (x | z) is checked
+        words.append(None)
+        return fast.fold_rand_witness(*a, **kw) if (len(words) - 1) % 3 == frame else (None, [])
+
+    monkeypatch.setattr(qldpc.hd, "_fast", argparse.Namespace(fold_rand_witness=one_frame))
+    for frame in range(3):
+        w, v = assemble._pauli_search(A, B, 1000, 0)
+        assert w == 3 == int(qldpc.hd.pauli_weight_rows(v[None, :], n)[0])
+        assert qldpc.hd.valid_pauli_logical(v, A, B)
+    assert len(words) == 9
+
+
+def test_a_pauli_claim_earns_a_depth_only_from_a_null_result_by_pauli_weight(monkeypatch):
+    A, B, relabel = _relabelled_surface("X", "Y")
+    n = A.shape[1]
+    P = _weight_five_x_draft(A, B, relabel)["distance"]["P"]
+    v = np.zeros(2 * n, dtype=np.int8)
+    v[P["witness"]["X"] + [n + q for q in P["witness"]["Z"]]] = 1
+
+    def run(fast):
+        monkeypatch.setattr(qldpc.hd, "_fast", fast)
+        dP, _, wp = assemble._accelerator_tighten_pauli(_submit_args(), A, B, 5, v, dict(P["witness_provenance"]))
+        return dP, wp["survived_samples"]
+
+    def answers(w, sup):
+        return argparse.Namespace(fold_rand_witness=lambda *a, **kw: (w, sup))
+
+    assert run(answers(None, [])) == (5, 1000)  # nothing seen
+    assert run(answers(7, [0])) == (5, 1000)  # nothing lighter seen
+    assert run(answers(1, [0])) == (5, 5)  # lighter, but no logical: dropped, and not a null result
+    # an accelerator that can only count bits settles nothing
+    assert run(argparse.Namespace(distance_rand_witness=lambda *a: (5, "X", [0]))) == (5, 5)

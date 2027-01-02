@@ -786,16 +786,6 @@ def _bump_survived(wp, samples):
     return wp
 
 
-def _accelerator_witness_provenance(args):
-    """Return a witness_provenance for a witness the accelerator just found.
-
-    The draft's block describes the draft's witness, not this one, so it
-    cannot travel with it. This records the pass that produced the witness
-    that is actually in the document.
-    """
-    return _search_witness_provenance(args, "gf2_fast", int(getattr(args, "fast_trials", 0)))
-
-
 def _accelerator_tighten(args, HX, HZ, dX, witX, dZ, witZ, wp_x, wp_z):
     """Let the accelerator lower each side of a CSS claim, and record the depth each side survived.
 
@@ -843,17 +833,81 @@ def _accelerator_tighten(args, HX, HZ, dX, witX, dZ, witZ, wp_x, wp_z):
     return (*state["X"][:2], *state["Z"][:2], state["X"][2], state["Z"][2])
 
 
+PAULI_TOOL = "gf2_fast.fold_rand_witness (Pauli weight)"
+
+
+def _pauli_search(A, B, trials, seed):
+    """Return (weight, 2n-vector) of the lightest logical the accelerator sees, by Pauli weight.
+
+    ``distance_rand_witness`` on the doubled matrices keeps the word lightest
+    over the 2n bits of (x | z), where each Y counts twice, so a logical
+    lighter in Pauli weight could be seen and not reported (issue #18059).
+    ``fold_rand_witness`` scores a column pair (x_q, z_q) once. Called with
+    every qubit as its own orbit it is the same random search of the
+    normalizer, ranked by Pauli weight.
+
+    The random information sets still pick bits, which favours operators that
+    are sparse as bits. So the whole budget runs in each of three frames that
+    relabel the letters on every qubit: (x | z), (x | x + z) and (x + z | z).
+    Pauli weight is the same in all of them, and each letter is a single bit
+    in two. In a frame with coordinates (p | q), two Paulis commute iff
+    p.q' + q.p' = 0, whichever frame it is. A normalizer of dimension 14 or
+    less is enumerated instead of sampled.
+
+    (None, None) means that no frame found a logical. The word is a proposal:
+    the caller validates it.
+    """
+    n = A.shape[1]
+    S, SL = hd.doubled_matrices(A, B)
+    L = gf2.logical_basis(SL, S)
+    best, wit = None, None
+
+    def split(M):
+        x, z = M[:, :n].astype(np.int8), M[:, n:].astype(np.int8)
+        return (x, z), (x, x ^ z), (x ^ z, z)
+
+    for frame, ((sp, sq), (lp, lq)) in enumerate(zip(split(S), split(L), strict=True)):
+        w, sup = hd._fast.fold_rand_witness(
+            np.hstack([sq, sp]), np.hstack([lq, lp]), [1] * n, n, int(trials), int(seed), 8, threads=8
+        )
+        if w is None or (best is not None and w >= best):
+            continue
+        v = np.zeros(2 * n, dtype=np.int8)
+        v[list(sup)] = 1
+        p, q = v[:n], v[n:]
+        best, wit = int(w), np.concatenate([(p, q), (p, p ^ q), (p ^ q, q)][frame])
+    return best, wit
+
+
+def _accelerator_tighten_pauli(args, A, B, dP, witP, wp):
+    """Let the accelerator lower a stabilizer code's claim; return ``(dP, witP, wp)``.
+
+    The claim earns the pass's depth only when nothing lighter by Pauli weight
+    was left standing: a proposal below the claim that fails validation is not
+    a null result.
+    """
+    if not hasattr(hd._fast, "fold_rand_witness"):
+        print("    this accelerator cannot search by Pauli weight; the recorded depth is unchanged", flush=True)
+        return dP, witP, wp
+    w, v = _pauli_search(A, B, args.fast_trials, args.seed)
+    if w is not None and w < dP:
+        if int(hd.pauli_weight_rows(v[None, :], A.shape[1])[0]) != w or not hd.valid_pauli_logical(v, A, B):
+            return dP, witP, wp
+        print(f"    accelerator tightened d to {w}", flush=True)
+        return w, v, _search_witness_provenance(args, PAULI_TOOL, args.fast_trials)
+    return dP, witP, _bump_survived(wp, args.fast_trials)
+
+
 # building the submission
 def build_stabilizer_submission(A, B, args):
     """Build the submission of a general stabilizer code S = (A | B).
 
     Isotropy in place of CSS commutation, k = n - rank S, check weight
-    |A_i union B_i|, and one Pauli-weight distance witness (RIS by Pauli
-    weight, tightened by the accelerator on the doubled matrices and
-    re-scored). Writes code_type "stabilizer" at schema 0.4. A code whose
-    every row is pure X or pure Z, or becomes so under single-qubit
-    Cliffords, is refused here with the same instruction the verifier gives:
-    type it CSS.
+    |A_i union B_i|, and one Pauli-weight distance witness (RIS, then the
+    accelerator, both by Pauli weight). Writes code_type "stabilizer" at
+    schema 0.4. A code whose every row is pure X or pure Z, or becomes so
+    under single-qubit Cliffords, is refused here with the same instruction
+    the verifier gives: type it CSS.
     """
     n = A.shape[1]
     if B.shape != A.shape:
@@ -927,25 +981,14 @@ def build_stabilizer_submission(A, B, args):
     # --no-structural/--quick are the explicit fast path.
     if _structural_enabled(args):
         dP, witP, wp_reused = _structural_tighten_pauli(args, A, B, k, dP, witP, wp_reused)
-    # accelerator on the symplectic doubling; runs on reused witnesses too.
+    # The accelerator, by Pauli weight; runs on reused witnesses too.
     # A reused witness that the accelerator lightens is a different witness,
     # so the draft's witness_provenance no longer describes it.
     if getattr(args, "no_deep", False):
         print("  --no-deep: no search run by submit; the claim rests on the draft's ladder", flush=True)
     elif hd._fast is not None and args.fast_trials > 0:
-        print(f"  accelerator pass on the doubled matrices ({args.fast_trials} trials)...", flush=True)
-        HX2, HZ2 = hd.doubled_matrices(A, B)
-        wf, side, sup = hd._fast.distance_rand_witness(HX2, HZ2, args.fast_trials, args.seed, 8, 8)
-        if wf is not None and side in ("X", "Z"):
-            v = np.zeros(2 * n, dtype=np.int8)
-            v[list(sup)] = 1
-            v = hd._pauli_from_doubled(v, side, n)
-            wp = int(hd.pauli_weight_rows(v[None, :], n)[0])
-            if wp < dP and hd.valid_pauli_logical(v, A, B):
-                dP, witP = wp, v
-                wp_reused = _accelerator_witness_provenance(args)
-                print(f"    accelerator tightened d to {wp}", flush=True)
-        wp_reused = _bump_survived(wp_reused, args.fast_trials)
+        print(f"  accelerator pass by Pauli weight ({args.fast_trials} trials in each of 3 frames)...", flush=True)
+        dP, witP, wp_reused = _accelerator_tighten_pauli(args, A, B, dP, witP, wp_reused)
     print(f"  distance (witnessed upper bound, Pauli weight) d<={dP}", flush=True)
 
     pside = {"value": int(dP), "confidence": "upper_bound", "witness": hd.pauli_witness(witP, n)}
