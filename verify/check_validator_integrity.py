@@ -119,6 +119,7 @@ TRUSTED = (
     "verify/check_codes_format.py",
     "verify/check_claimed_distance.py",
     "verify/check_frontier.py",
+    "verify/check_notes.py",
     "verify/check_pr_duplicates.py",
     "verify/check_prose.py",
     "verify/check_size_budget.py",

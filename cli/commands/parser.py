@@ -80,7 +80,8 @@ def build_parser():
         "--stub-note",
         action="store_true",
         help="with no --note-file, stage a generated note whose unrecorded sections say so, with no "
-        "placeholders, and let --open-pr ship it; submit-batch passes this",
+        "placeholders; --open-pr ships it only with a search budget (--budget-*) for it to state, since "
+        "CI refuses a note that does not say how the code was found. submit-batch passes this",
     )
     s.add_argument("--date", default="", help="submission date (YYYY-MM-DD); defaults to today")
     s.add_argument("--name", default="")
@@ -431,7 +432,7 @@ def build_parser():
         "--note-dir",
         default="",
         metavar="DIR",
-        help="DIR/<candidate file stem>.md is passed as --note-file when it exists; otherwise submit stages its stub",
+        help="DIR/<candidate file stem>.md is passed as --note-file when it exists; --open-pr needs one per candidate",
     )
     sb.add_argument(
         "--no-auto-slug",

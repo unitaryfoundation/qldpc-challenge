@@ -295,7 +295,7 @@ By hand, the entry is `code_type: "stabilizer"`, `schema_version: "0.4"`,
 
 ## Share the search, not just the code
 
-A submission should ship with a public **research note** —
+A submission ships with a public **research note** —
 `notes/<n>-<k>-<d>.md`, in the same PR as the code (pass
 `--note-file yournote.md` to `./qldpc submit` and it is staged for you).
 The note is the how: your hypothesis, what you swept and at what depth, the
@@ -311,10 +311,11 @@ Why this is worth your 20 minutes: the board's value compounds through shared
 search experience, not just shared codes — the same way the ECDSA Fail
 challenge makes every submission carry its method. Distance inflation, barren
 families, and decoder quirks get rediscovered expensively by every
-competitor unless someone writes them down once. Notes are requested for all
-new submissions today and may become CI-required after an adoption period;
-literature baselines are exempt (their note documents the reproduction
-instead).
+competitor unless someone writes them down once. CI refuses a new entry without a
+note, or with one that does not say how the code is built, how it was found and what
+its distance rests on. The layout is free
+([the minimum](notes/README.md#the-minimum), issue #19522). A literature baseline's
+note documents the source and the reproduction.
 
 **Negative results are contributions too.** A route you can show is barren, a
 heuristic that fails outside its regime, a calibration finding — PR it as a
@@ -1066,7 +1067,7 @@ Moved here from SUBMIT.md, which keeps the one command and a summary (issue #769
 - The batch gates every survivor before it files any, and files only board-advancing codes of distance at least 2 that are distinct in (n, k, d, w) and track cell (issue #7564): a d = 1 placeholder is dropped (`placeholder`), a candidate another candidate of the batch dominates in its cell is dropped (`dominated`), a second code at the same (n, k, d, w) in the same cell is dropped (`parameter-tie`), and a declared point the board already holds or dominates is refused before its search is spent (`refused`).
 - `--against-open-prs` also dedups against the codes in open PRs (fetched with `gh`).
 - `--jobs N` gates N candidates at once (`0`: one per CPU; default 1). Every candidate is first gated as a dry run in worker processes, the batch's frontier rules run on the gated parameters, and the survivors are then written in worker processes from their gated documents, with the file slugs pinned in the order given before the writes start so the names come out exactly as a serial batch's. When `--fast-trials` is at or above the reuse floor (`submit`'s `--min-fast-trials`, 1,000,000 by default) the write reuses the gating pass's witness ladder with `--no-deep`, so the accelerator runs once per candidate, not twice; below the floor the write is a full seeded run, as before. A write that lands on other parameters than its gating run is discarded as `write-mismatch`.
-- `--note-dir DIR` passes `DIR/<candidate stem>.md` as the note when it exists. A candidate with no note ships a generated one (`submit --stub-note`) and a candidate whose (n, k, d) a different code holds files under the next free suffix (`submit --auto-slug`), so neither stops the batch (issue #7698); `--no-stub-note` and `--no-auto-slug` restore `submit`'s own refusals.
+- `--note-dir DIR` passes `DIR/<candidate stem>.md` as the note when it exists. A candidate with no note is refused before gating when `--open-pr` is given, since CI would refuse the generated one (issue #19522). A candidate whose (n, k, d) a different code holds files under the next free suffix (`submit --auto-slug`, issue #7698); `--no-auto-slug` restores `submit`'s own refusal.
 - A directory or glob may hold the kit's sidecar files (`*.verdict.json`, `*.recipe.json`, `*.preflight.json`, `*.peer-audit.json`, ...); they are skipped and listed under `skipped` in the record (issue #7557).
 - `--manifest FILE` reads the candidates from a JSON file instead of argv (issue #7571): a list of paths, or `{"defaults": {...}, "candidates": [...]}` whose entries are a path or `{"path": ..., ...}` with any of `note_file`, `slug`, `name`, `notes`, `construction`, `family`, `model`, `harness`, `peer_audit`. An entry's keys override the shared flags for that candidate, relative paths are taken against the manifest's directory, and every entry is validated before any search runs:
 

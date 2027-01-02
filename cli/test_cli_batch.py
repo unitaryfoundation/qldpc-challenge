@@ -191,6 +191,7 @@ def test_a_code_main_took_during_the_batch_is_dropped_and_the_rest_are_filed(tmp
         res["pr_url"] = "https://github.com/o/r/pull/1"
         return 0
 
+    monkeypatch.setattr(submit, "note_problem", lambda args: "")  # its own tests cover it
     monkeypatch.setattr(qldpc, "open_pr", fake_open_pr)
     a, b, out = _npz(tmp_path, "12-4-2"), _npz(tmp_path, "7-1-3"), str(tmp_path / "codes")
     qldpc.main(
@@ -200,6 +201,16 @@ def test_a_code_main_took_during_the_batch_is_dropped_and_the_rest_are_filed(tmp
     rows = _by_path(record)
     assert rows["12-4-2.npz"]["status"] == "refused" and rows["7-1-3.npz"]["status"] == "filed"
     assert os.listdir(out) == ["7-1-3.json"] and not record["stopped_early"]
+
+
+def test_a_candidate_without_a_note_is_refused_before_its_gate(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(qldpc, "open_pr", lambda *a, **k: pytest.fail("a pull request was opened"))
+    monkeypatch.setattr(qldpc, "build_submission", lambda *a, **k: pytest.fail("a search was spent"))
+    out = str(tmp_path / "codes")
+    argv = ["submit-batch", "--model", "Beam 1.0", _npz(tmp_path, "7-1-3"), "--authors", "@me", "--out", out, *FAST]
+    assert qldpc.main([*argv, "--json", "--open-pr"]) == 1
+    row = _by_path(_record(capsys)[0])["7-1-3.npz"]
+    assert row["status"] == "refused" and row["error"]["stage"] == "note"
 
 
 def test_open_pr_files_each_code_from_the_base_ref_and_stops_on_a_failure(tmp_path, capsys, monkeypatch):
@@ -214,6 +225,7 @@ def test_open_pr_files_each_code_from_the_base_ref_and_stops_on_a_failure(tmp_pa
         res["pr_number"] = len(calls)
         return 0
 
+    monkeypatch.setattr(submit, "note_problem", lambda args: "")  # its own tests cover it
     monkeypatch.setattr(qldpc, "open_pr", fake_open_pr)
     a = _npz(tmp_path, "12-4-2")
     b = _npz(tmp_path, "7-1-3")
@@ -507,6 +519,7 @@ def test_open_pr_is_called_with_each_candidates_own_slug(tmp_path, capsys, monke
         res["pr_url"] = f"https://github.com/o/r/pull/{len(slugs)}"
         return 0
 
+    monkeypatch.setattr(submit, "note_problem", lambda args: "")  # its own tests cover it
     monkeypatch.setattr(qldpc, "open_pr", fake_open_pr)
     a, b = _npz(tmp_path, "12-4-2"), _npz(tmp_path, "7-1-3")
     out = str(tmp_path / "codes")

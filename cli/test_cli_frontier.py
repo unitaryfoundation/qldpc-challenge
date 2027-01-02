@@ -211,6 +211,7 @@ def _open_pr_run(npz, out, monkeypatch, live, *, d=None):
         with open(source, "w", encoding="utf-8") as fh:
             json.dump({**doc, "distance": {**doc["distance"], "d": d}}, fh)
     argv = ["submit", source, "--authors", "@me", "--model", "human", "--json", "--open-pr", "--out", out, *FAST]
+    argv += ["--budget-tool", "a test"]  # what the generated note states as the search
     return qldpc.main(argv)
 
 

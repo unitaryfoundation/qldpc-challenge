@@ -50,6 +50,10 @@ write-up, or trimming prose) leaves the identity alone and passes. In both
 checks the previous narrative can be carried forward in the note under the
 fold-in heading or into a fieldnote the PR touches (PR #3053).
 
+A new entry needs a note, and the note has to say how the code is built, how it
+was found and what its distance rests on (issue #19522). check_notes.py holds
+that rule.
+
 Only files CHANGED by the PR are checked. Notes already on the board are left
 alone; this guards what arrives from here on. `--all` sweeps every committed
 notes/ and fieldnotes/ file instead: the weekly prose-sweep workflow runs it and
@@ -721,7 +725,14 @@ def main(argv):
         verify_dir = os.path.dirname(os.path.abspath(__file__))
         if verify_dir not in sys.path:
             sys.path.insert(0, verify_dir)
+        import check_notes
         import check_submission_scope
+
+        if not check_notes.check_new_entries(args.base, root, problems, args.files):
+            if files is not args.files:
+                print("failing closed")
+                return 1
+            print("skipping the new-entry note check")
 
         deleted_slugs = check_submission_scope.deleted_code_slugs(args.base, root)
         if deleted_slugs is None:
@@ -769,6 +780,10 @@ def main(argv):
             "not in a\ncommitted file: fix it by editing the PR body. Nothing in "
             "the tree has to\nchange for it."
         )
+
+    if any(why.startswith(("new entry without", "the note ")) for _, why, _ in problems):
+        print("\nA note says how the code is built, how it was found and what its distance")
+        print("rests on, in any layout: see notes/README.md, 'The minimum'.")
 
     if any(why.startswith("distance revision") for _, why, _ in problems):
         print("\nA distance revision keeps the note it replaces: `git mv` it to the new")

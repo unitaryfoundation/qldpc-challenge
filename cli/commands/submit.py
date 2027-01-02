@@ -1196,6 +1196,23 @@ def live_problems(row, board, *, doc=None, may_have_circuits=False):
     return [f"on main now, {m}" for m in board.refusals(row, doc)]
 
 
+def note_problem(args):
+    """Return why CI would refuse the note this run ships with a new entry, or "" when it can pass.
+
+    Asked before a search is spent. With no --note-file the note is generated
+    from what the run records, and without a search budget that says nothing
+    about how the code was found, which verify/check_notes.py refuses. A
+    written note is read by the prose pre-flight, where the slug is known.
+    """
+    if getattr(args, "note_file", "") or assemble.search_budget_from_args(args):
+        return ""
+    return (
+        "a new entry needs a note that says how the code was found (verify/check_notes.py): pass "
+        "--note-file (--note-dir in a batch), or to submit, record the search with the --budget-* flags "
+        "for the generated note to state"
+    )
+
+
 def _declared_frontier_check(coords, draft, args, res):
     """Ask main's board about the declared distance, before a search is spent; returns an exit code.
 
@@ -1565,6 +1582,9 @@ def cmd_submit(args):
         required_error = _model_required_error(args)
         if required_error:
             raise SystemExit(required_error)
+        note_error = note_problem(args)
+        if note_error:
+            raise SystemExit(note_error)
     elif not args.dry_run and not (args.model or "").strip():
         print(
             "  warning: no --model given; the entry is written with an empty "
@@ -1796,8 +1816,8 @@ def cmd_submit(args):
     res["circuits_dir"] = circuits_dir
 
     # the public research note (notes/<slug>.md): how the code was found —
-    # search narrative, sweep sizes, confirmation ladder, dead ends. Requested
-    # for every submission; rendered on the code's site page and in the
+    # search narrative, sweep sizes, confirmation ladder, dead ends. Required
+    # for a new entry (verify/check_notes.py); rendered on the code's site page and in the
     # research log. See notes/README.md and notes/TEMPLATE.md.
     note_out = None
     if args.note_file:

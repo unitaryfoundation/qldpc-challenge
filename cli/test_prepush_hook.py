@@ -30,6 +30,8 @@ def _init_repo(tmp_path):
         "check_added_blobs.py",
         "check_tree_consistency.py",
         "check_prose.py",
+        "check_notes.py",
+        "check_submission_scope.py",
     ):
         shutil.copy2(os.path.join(_ROOT, "verify", fn), repo / "verify" / fn)
 
@@ -54,6 +56,14 @@ def _init_repo(tmp_path):
     git("commit", "-q", "-m", "base")
     git("checkout", "-q", "-b", "pr")
     return repo, git
+
+
+NOTE = (
+    "# [[{}]] a test code\n\nThe checks join qubits [0, 1] and [2, 3] in pairs, one check of each type. They were written by "
+    "hand for this test and nothing was searched. The distance is exact, since every pair of qubits was tried "
+    "and the lightest logical is stored in the entry. Nothing else about it was looked at, it is far too small "
+    "to be useful, and it is here only so that the hook has a new entry with a note to read.\n"
+)
 
 
 def _run_hook(repo, *, extra_env=None):
@@ -81,6 +91,11 @@ def test_prepush_passes_clean_diff_under_10s(tmp_path):
     (repo / "codes" / "6-2-2.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     git("add", "codes/6-2-2.json")
     git("commit", "-q", "-m", "add valid code")
+    bare, _ = _run_hook(repo)  # an added entry alone is enough for the hook to ask for its note
+    assert bare.returncode != 0 and "new entry without a note" in bare.stdout + bare.stderr
+    (repo / "notes" / "6-2-2.md").write_text(NOTE.format("6,2,2"), encoding="utf-8")
+    git("add", "notes/6-2-2.md")
+    git("commit", "-q", "-m", "add its note")
     proc, dt = _run_hook(repo)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert dt < 10.0, f"pre-push took {dt:.2f}s (budget <10s)"
@@ -109,7 +124,8 @@ def test_prepush_runs_the_frontier_rule_ci_enforces(tmp_path):
     doc = json.loads((repo / "codes" / "4-1-1.json").read_text(encoding="utf-8"))
     doc["checks"] = {"X": [[0, 2]], "Z": [[1, 3]]}
     (repo / "codes" / "4-1-1-b.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
-    git("add", ".gitignore", "codes/4-1-1-b.json")
+    (repo / "notes" / "4-1-1-b.md").write_text(NOTE.format("4,1,1"), encoding="utf-8")
+    git("add", ".gitignore", "codes/4-1-1-b.json", "notes/4-1-1-b.md")
     git("commit", "-q", "-m", "a second code at an occupied point")
 
     proc, dt = _run_hook(repo)
