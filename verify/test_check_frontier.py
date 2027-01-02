@@ -4,11 +4,13 @@ GitHub is faked. The git half runs on a temp repository, since what counts as
 a new entry rather than a correction is decided from the diff.
 """
 
+import datetime
 import json
 import os
 import random
 import subprocess
 import sys
+import time
 
 import check_frontier as F
 import pytest
@@ -739,7 +741,7 @@ def _github(monkeypatch, prs, docs, labels=(), passed=True):
     monkeypatch.setattr(F.prs_api, "drop_heads", lambda root, ns: None)
     monkeypatch.setattr(F.prs_api, "pr_doc", lambda root, n, p: docs[n][p])
     monkeypatch.setattr(F, "verify_passed", lambda root, repo, n: passed)
-    monkeypatch.setattr(F, "has_label", lambda repo, n: F.LABEL in labels)
+    monkeypatch.setattr(F, "has_label", lambda repo, n, label=F.LABEL: label in labels)
 
 
 PR = ("--enforce", "--repo", "o/r", "--pr-number", "20")
@@ -803,3 +805,223 @@ def test_the_maintainers_label_clears_it(repo, monkeypatch, capsys):
 def test_a_check_that_cannot_run_fails_closed_only_when_enforced(tmp_path):
     assert F.main(["--root", str(tmp_path), "--base", "main"]) == 0
     assert F.main(["--root", str(tmp_path), "--base", "main", "--enforce"]) == 1
+
+
+# ---- no stacking on unverified: a large distance-only claim waits until what it beats has stood 72 hours
+
+
+def _on_main(root, files, days_ago=0):
+    """Commit {relative path: JSON or None} to main `days_ago` days back and bring it into the PR's branch."""
+    stamp = f"@{int(time.time()) - int(days_ago * 86400)} +0000"
+    env = {**os.environ, "GIT_COMMITTER_DATE": stamp, "GIT_AUTHOR_DATE": stamp}
+
+    def git(*args):
+        cmd = ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args]
+        subprocess.run(cmd, cwd=root, check=True, env=env, capture_output=True)
+
+    git("checkout", "-q", "main")
+    for rel, data in files.items():
+        path = root / rel
+        if data is None:
+            path.unlink()
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-q", "-m", "main")
+    git("checkout", "-q", "pr")
+    git("merge", "-q", "main")
+
+
+PEER = _doc(A)  # 4-1-2 on main: n = 4, k = 1, w = 4, d = 2
+STACKED = {"4-1-3": _doc(B, d=3)}  # the same n, k and w at a higher d: a gain on d alone
+
+
+@pytest.fixture
+def stacking(monkeypatch):
+    monkeypatch.setattr(F, "STACK_MIN_D", 3)
+
+
+def _later(monkeypatch, hours):
+    now = F._now() + datetime.timedelta(hours=hours)
+    monkeypatch.setattr(F, "_now", lambda: now)
+
+
+def test_a_distance_only_claim_on_a_new_entry_is_held_until_it_has_stood_three_days(repo, stacking, capsys):
+    assert F.STACK_HOURS == 72
+    assert repo(STACKED, "--enforce") == 1
+    out = capsys.readouterr().out
+    assert "::error::codes/4-1-3.json claims d = 3 and gains on distance alone (check weight no better) " in out
+    assert "over [[4,1,2]] w=4 4-1-2.json has stood at its distance and checks only since " in out
+    assert "It can be filed from " in out and "re-run this check then and it passes" in out
+
+
+def test_the_message_gives_the_time_it_becomes_fileable(repo, tmp_path, stacking):
+    _on_main(tmp_path / "r", {"codes/4-1-2.json": _doc(A, provenance={"notes": "edited"})}, days_ago=1)
+    root = tmp_path / "r"
+    (since,) = F.stood_since(str(root), "main", ["4-1-2"]).values()
+    (message,) = F.BaseBoard(str(root), "main").refusals(F.row_of(_doc(B, d=3), "4-1-3"))
+    release = since + datetime.timedelta(hours=72)
+    assert f"only since {since:%Y-%m-%d %H:%M} UTC" in message and f"filed from {release:%Y-%m-%d %H:%M} UTC" in message
+
+
+@pytest.mark.parametrize("hours, held", [(71.5, 1), (72.5, 0)])
+def test_a_re_run_after_three_days_passes(repo, monkeypatch, stacking, hours, held):
+    _later(monkeypatch, hours)
+    assert repo(STACKED, "--enforce") == held
+
+
+def test_the_default_threshold_is_forty(repo, capsys):
+    assert F.STACK_MIN_D == 40
+    assert repo(STACKED, "--enforce") == 0
+
+
+def test_a_certified_peer_is_not_waited_for(repo, tmp_path, stacking, capsys):
+    root = tmp_path / "r"
+    peer = _with_sides(_doc(A))
+    _piece_on_main(root, "4-1-2", peer, _certificate(peer, 2))
+    assert repo(STACKED, "--enforce") == 0
+    assert "whose d is certified" in capsys.readouterr().out
+
+
+def test_a_claim_that_gains_on_more_than_d_is_not_held(repo, stacking):
+    assert repo({"4-2-3": _doc(B, d=3, k=2)}, "--enforce") == 0  # more k as well
+    lighter = _doc(([[0, 1, 2]], [[0, 1], [2, 3]]), d=3)
+    assert repo({"4-1-3-b": lighter}, "--enforce") == 0  # a lighter check as well
+
+
+def test_a_peer_with_lighter_checks_counts_too(repo, monkeypatch, tmp_path, stacking, capsys):
+    # 4-1-2-l has lighter checks than the claim: not the gate's d-only peer, but a distance-only claim all the same
+    _on_main(tmp_path / "r", {"codes/4-1-2-l.json": _doc(([[0, 1, 2]], [[0, 1]]))})
+    _later(monkeypatch, 24)
+    assert repo(STACKED, "--enforce") == 1
+    out = capsys.readouterr().out
+    assert "[[4,1,2]] w=3 4-1-2-l.json has stood" in out and "[[4,1,2]] w=4 4-1-2.json has stood" in out
+
+
+def test_a_revision_is_not_judged(repo, stacking, capsys):
+    assert repo({"4-1-2": None, "4-1-3": _doc(A_AGAIN, d=3)}, "--enforce") == 0
+    assert "an edit or a correction" in capsys.readouterr().out
+
+
+def test_only_the_rules_own_label_clears_it(repo, monkeypatch, stacking, capsys):
+    _github(monkeypatch, [], {}, labels=[F.LABEL])
+    assert repo(STACKED, *PR) == 1
+    _github(monkeypatch, [], {}, labels=[F.STACK_LABEL])
+    assert repo({"4-1-3": _doc(B, d=3, extra=1)}, *PR) == 0
+    assert f"label {F.STACK_LABEL} is set" in capsys.readouterr().out
+
+
+def test_submit_asks_the_same_question_of_the_base_board(repo, monkeypatch, tmp_path, stacking):
+    root = tmp_path / "r"
+    cand = F.row_of(_doc(B, d=3), "4-1-3")
+    (message,) = F.BaseBoard(str(root), "main").refusals(cand)
+    assert "gains on distance alone (check weight no better) over [[4,1,2]] w=4 4-1-2.json" in message
+    assert F.BaseBoard(str(root), "main").refusals(F.row_of(_doc(A_AGAIN, d=3), "x"), _doc(A_AGAIN, d=3)) == []
+    _later(monkeypatch, 80)
+    assert F.BaseBoard(str(root), "main").refusals(cand) == []
+
+
+def _history(root):
+    """Make a base with one entry: created ten days ago, a layout edit five, its distance edited in place one."""
+    subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
+    (root / "codes").mkdir()
+    times = {}
+    for days, doc in ((10, _doc(A)), (5, _doc(A, locality={"x": 1})), (1, _doc(A, d=3, locality={"x": 1}))):
+        (root / "codes" / "4-1-2.json").write_text(json.dumps(doc), encoding="utf-8")
+        stamp = int(time.time()) - days * 86400
+        env = {**os.environ, "GIT_COMMITTER_DATE": f"@{stamp} +0000", "GIT_AUTHOR_DATE": f"@{stamp} +0000"}
+        for args in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", str(days)]):
+            subprocess.run(["git", *args], cwd=root, check=True, env=env)
+        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True)
+        times[days] = (sha.stdout.strip(), datetime.datetime.fromtimestamp(stamp, datetime.timezone.utc))
+    return times
+
+
+def test_the_clock_starts_at_the_last_change_of_the_checks_or_d(tmp_path):
+    times = _history(tmp_path / "b")
+    root = str(tmp_path / "b")
+    assert F.stood_since(root, "main", ["4-1-2"]) == {"4-1-2": times[1][1]}  # d edited in place
+    assert F.stood_since(root, times[5][0], ["4-1-2"]) == {"4-1-2": times[10][1]}  # a layout edit is not a change
+    assert F.stood_since(root, "main", ["9-9-9"]) == {"9-9-9": None}  # not on the base
+    recent = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=3)
+    assert F.stood_since(root, "main", ["4-1-2", "9-9-9"], recent) == {"4-1-2": times[1][1], "9-9-9": None}
+    assert F.stood_since(root, times[5][0], ["4-1-2"], recent) == {"4-1-2": F.EARLIER}  # unchanged in the window
+
+
+def test_a_shallow_history_holds_the_claim_and_says_why(tmp_path, capsys):
+    _history(tmp_path / "b")
+    shallow = tmp_path / "shallow"
+    subprocess.run(["git", "clone", "-q", "--depth", "1", f"file://{tmp_path / 'b'}", str(shallow)], check=True)
+    assert F.stood_since(str(shallow), "HEAD", ["4-1-2"]) == {"4-1-2": None}
+    rule = F.Stacking(str(shallow), "HEAD", lambda slug: _doc(A, d=3), lambda slug: None)
+    cand = F.row_of(_doc(B, d=4), "4-1-4")
+    (message,) = rule.refusals([dict(cand, d=40)], [F.row_of(_doc(A, d=3), "4-1-2")])
+    assert "the base's history does not say since when [[4,1,3]] w=4 4-1-2.json" in message
+    assert "git fetch --unshallow" in message and "filed from" not in message
+
+
+def test_the_rules_relation_is_wider_than_the_gates():
+    """distance_only_over: same n, k and type, check weight no better, a lower d above 1; d_only_peer is within it."""
+    rng = random.Random(8)
+    cells = ("unrestricted", "local-2d-bilayer", "local-2d-single")
+
+    def draw():
+        kind = rng.choice(("CSS", "stabilizer"))
+        return row(
+            rng.randint(10, 11),
+            rng.randint(1, 2),
+            rng.randint(1, 4),
+            rng.randint(5, 8),
+            lc=rng.choice(cells),
+            code_type=kind,
+        )
+
+    wider = set()
+    for _ in range(4000):
+        cand, b = draw(), draw()
+        want = (
+            b["code_type"] == cand["code_type"]
+            and (b["n"], b["k"]) == (cand["n"], cand["k"])
+            and b["w"] <= cand["w"]
+            and 1 < b["d"] < cand["d"]
+        )
+        assert F.distance_only_over(b, cand) == want
+        if F.d_only_peer(b, cand):
+            assert want
+        wider.add(want and not F.d_only_peer(b, cand))
+    assert wider == {True, False}
+
+
+def test_d_only_peer_is_the_gates_relation():
+    """validate_candidate.py's novelty: dominated on d alone, over an entry of d > 1, in a cell no looser."""
+    rng = random.Random(7)
+    cells = ("unrestricted", "local-2d-bilayer", "local-2d-single")
+
+    def draw():
+        return row(rng.randint(10, 11), rng.randint(1, 2), rng.randint(1, 4), rng.randint(5, 8), lc=rng.choice(cells))
+
+    seen = set()
+    for _ in range(4000):
+        cand, b = draw(), draw()
+        in_cell = (
+            F._WEIGHT_ORDER[b["weight_class"]] <= F._WEIGHT_ORDER[cand["weight_class"]]
+            and F._LOCAL_ORDER[b["locality_class"]] <= F._LOCAL_ORDER[cand["locality_class"]]
+        )
+        gains = [
+            ax
+            for ax, better in (("n", b["n"] > cand["n"]), ("k", b["k"] < cand["k"]), ("d", b["d"] < cand["d"]))
+            + (("w", b["w"] > cand["w"]),)
+            if better
+        ]
+        dominated = b["n"] >= cand["n"] and b["k"] <= cand["k"] and b["d"] <= cand["d"] and b["w"] >= cand["w"]
+        gate = in_cell and dominated and gains == ["d"] and b["d"] > 1
+        assert F.d_only_peer(b, cand) == gate
+        seen.add(gate)
+    assert seen == {True, False}
+    sys.path.insert(0, os.path.join(ROOT, "research", "kit"))
+    import peer_audit
+
+    cand = row(10, 1, 4, 6, "cand")
+    board = [row(10, 1, 3, 6, "p"), row(10, 1, 1, 6, "placeholder"), row(10, 1, 3, 5, "lighter")]
+    assert peer_audit.d_only_peers(cand, board) == ["[[10,1,3]] w=6 p.json"]

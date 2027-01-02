@@ -40,7 +40,7 @@ _VERIFY = os.path.join(_ROOT, "verify")
 if _VERIFY not in sys.path:
     sys.path.insert(0, _VERIFY)
 
-from validate_candidate import _LOCAL_ORDER, _WEIGHT_ORDER  # noqa: E402
+import check_frontier  # noqa: E402
 
 AUDIT_SCHEMA = "qldpc-peer-audit/1"
 CREDIBLE = "credible"
@@ -84,29 +84,18 @@ def describe(entry):
 def d_only_peers(candidate, board):
     """Return the board entries the candidate beats on d and on nothing else.
 
-    The rule is the gate's (``verify/validate_candidate.py``, novelty): an entry
-    on the same board, in a cell no looser than the candidate's, with the same
-    n, k, and max check weight and a lower claimed d. Rows are shaped like
+    The rule is the gate's (``verify/validate_candidate.py``, novelty) and is
+    ``verify/check_frontier.d_only_peer``: an entry on the same board, in a
+    cell no looser than the candidate's, with the same n, k, and max check
+    weight and a lower claimed d above 1. Rows are shaped like
     ``site/build.load_entries`` and ``cli/qldpc._entry_for``; a row with no
     recorded weight cannot be compared and is skipped.
     """
-    n, k, d, w = candidate["n"], candidate["k"], candidate["d"], candidate.get("w")
-    if d is None or d <= 1:
+    if candidate.get("d") is None:
         return []
-    code_type = candidate.get("code_type", "CSS")
-    wc = _WEIGHT_ORDER.get(candidate.get("weight_class"), 9)
-    lc = _LOCAL_ORDER.get(candidate.get("locality_class"), 9)
-    out = []
-    for b in board:
-        if b.get("code_type", "CSS") != code_type or b.get("w") is None or w is None:
-            continue
-        if _WEIGHT_ORDER.get(b.get("weight_class"), 9) > wc or _LOCAL_ORDER.get(b.get("locality_class"), 9) > lc:
-            continue
-        # a d = 1 entry is a placeholder, not a real distance claim: beating it
-        # on d alone is not the suspect (inflated-bound) pattern.
-        if (b["n"], b["k"], b["w"]) == (n, k, w) and b.get("d", 0) > 1 and b["d"] < d:
-            out.append(describe(b))
-    return out
+    # the gate's relation, kept in one place (issue #4236); the frontier check's rule on
+    # unsearched peers uses the wider check_frontier.distance_only_over
+    return [describe(b) for b in board if check_frontier.d_only_peer(b, candidate)]
 
 
 def pair_command(

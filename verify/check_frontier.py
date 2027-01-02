@@ -84,6 +84,36 @@ jobs overlap can therefore both pass; the later one fails on its next run.
 Dominance by an open PR never holds: one PR with an inflated d would then hold
 every later PR of its cell.
 
+A fourth rule holds a large distance-only claim until what it beats has stood
+for three days ("no stacking on unverified"):
+
+    a new entry claiming d >= 40 that is a distance-only claim over an entry
+    of the base board (distance_only_over: the same n, k and code type, a max
+    check weight no better than the entry's, a lower d above 1) is held while
+    some such entry, whose d no certificate on the base proves, has stood at
+    its current distance and checks for less than 72 hours (STACK_HOURS).
+
+An entry has stood since the base commit that created it or last changed its
+checks or distance.d (stood_since); a distance correction, which files a new
+slug or edits d, starts the clock again. The time is measured when the check
+runs, so a held claim passes on a re-run once the entry is old enough, and
+the message says when that is. Where the base's history cannot say (a
+shallow clone), the claim is held and the message says how to fetch it.
+
+The case for the rule is not that distance-only claims are more often wrong:
+at d >= 40 other claims are lowered at least as often. It is that these claims
+arrive in races at a few (n, k) points, each stacked on one nobody has had
+time to check, so one inflated bound breeds the next. Three days give a search
+by anyone the time to land first. The relation is wider than the gate's
+d_only_peers (d_only_peer, the same check weight, which the peer audit of
+./qldpc submit keeps): most such claims beat an entry with lighter checks.
+The rule applies to CSS and non-CSS codes alike and to new entries only, with
+no circuit exception. cli/merge_eligible_prs.py applies it again at merge
+time, so that two open claims stacked on each other do not both get through.
+The override is the label `stacked-claim-ok`, read live like
+`non-frontier-record`, which it does not replace: each clears the refusals of
+its own rule.
+
 CI passes --enforce. Without it every finding is a warning and the exit status is 0.
 
 Usage:
@@ -96,6 +126,7 @@ certs/ that the base changed since the branch left it is read from the base.
 
 import argparse
 import concurrent.futures
+import datetime
 import json
 import os
 import re
@@ -109,6 +140,9 @@ import qldpc_verify as Q  # noqa: E402
 from validate_candidate import _LOCAL_ORDER, _WEIGHT_ORDER  # noqa: E402
 
 LABEL = "non-frontier-record"
+STACK_LABEL = "stacked-claim-ok"  # the maintainers' override of the rule on stacked claims
+STACK_MIN_D = 40  # a distance-only claim from here on waits until what it beats has stood STACK_HOURS
+STACK_HOURS = 72
 GEO_MIN_D = 3  # the site's headline asks the same: a d = 2 tiling scores high and encodes nothing asymptotic
 GEO_MARGIN = 1e-6  # relative; a gain in g below this is the rounding the verifier's 1e-9 tolerance lets into r^4
 _SLUG = re.compile(r"^codes/(\d+)-(\d+)-(\d+)(?:-[^/]*)?\.json$")
@@ -449,6 +483,227 @@ def advances_circuit_frontier(cand, holders, board):
     )
 
 
+def d_only_peer(entry, cand):
+    """Report whether `cand` beats `entry` on distance alone: the gate's d_only_peers relation.
+
+    ``verify/validate_candidate.py`` (novelty) names these peers and
+    ``research/kit/peer_audit.d_only_peers``, which ``./qldpc submit`` and
+    ``promote.py`` refuse on, calls this: an entry of the same code type, in a
+    cell no looser than the candidate's, with the same n, k and max check weight
+    and a lower d. A d = 1 entry is a placeholder and never a peer. A row with
+    no weight cannot be compared.
+    """
+    if entry.get("code_type", "CSS") != cand.get("code_type", "CSS"):
+        return False
+    if entry.get("w") is None or cand.get("w") is None:
+        return False
+    if _WEIGHT_ORDER.get(entry.get("weight_class"), 9) > _WEIGHT_ORDER.get(cand.get("weight_class"), 9):
+        return False
+    if _LOCAL_ORDER.get(entry.get("locality_class"), 9) > _LOCAL_ORDER.get(cand.get("locality_class"), 9):
+        return False
+    same = (entry["n"], entry["k"], entry["w"]) == (cand["n"], cand["k"], cand["w"])
+    return same and 1 < entry["d"] < cand["d"]
+
+
+def distance_only_over(entry, cand):
+    """Report whether `cand` is a distance-only claim over `entry`, as the rule on unsearched peers reads it.
+
+    The same n, k and code type, a max check weight no better (the entry's at
+    most the candidate's) and a lower d: the candidate is better on d and on
+    nothing else. Wider than d_only_peer, which asks for the same weight and
+    a cell no looser; locality is not read. A d = 1 entry is a placeholder and
+    never counts, as there.
+    """
+    if entry.get("code_type", "CSS") != cand.get("code_type", "CSS"):
+        return False
+    if entry.get("w") is None or cand.get("w") is None:
+        return False
+    same = (entry["n"], entry["k"]) == (cand["n"], cand["k"])
+    return same and entry["w"] <= cand["w"] and 1 < entry["d"] < cand["d"]
+
+
+def _now():
+    """Return the time the rule on stacked claims measures against: now, in UTC."""
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+def _blobs(root, names):
+    """Return {name: text} for git object names (blobs, or rev:path), None for one git does not have."""
+    names = sorted(set(names))
+    if not names:
+        return {}
+    proc = subprocess.run(
+        ["git", "cat-file", "--batch"],
+        cwd=root,
+        input="".join(f"{n}\n" for n in names).encode(),
+        capture_output=True,
+        check=True,
+    )
+    data, at, out = proc.stdout, 0, {}
+    for name in names:
+        end = data.index(b"\n", at)
+        head = data[at:end].split()
+        if head[-1] == b"missing":
+            out[name], at = None, end + 1
+            continue
+        size = int(head[-1])
+        out[name] = data[end + 1 : end + 1 + size].decode()
+        at = end + size + 2
+    return out
+
+
+def _shallow_commits(root):
+    """Return the boundary commits of a shallow clone; none in a clone with its whole history."""
+    path = _git(root, "rev-parse", "--git-path", "shallow").strip()
+    path = path if os.path.isabs(path) else os.path.join(root, path)
+    try:
+        with open(path, encoding="utf-8") as f:
+            return set(f.read().split())
+    except FileNotFoundError:
+        return set()
+
+
+def _claim(text):
+    """Return what a change to an entry is judged on: its checks and its claimed distance."""
+    doc = json.loads(text)
+    return doc.get("checks"), int(doc["distance"]["d"])
+
+
+EARLIER = datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)  # stood_since: since before `after`
+
+
+def stood_since(root, base, slugs, after=None):
+    """Return {slug: the time the entry has stood at its current distance and checks since, or None}.
+
+    The time is that of the commit on the base's first-parent line that last
+    changed the entry's checks or distance.d, or created it: an edit that keeps
+    both (a layout, a note, circuits) does not restart the clock, and a
+    distance correction, which files a new slug or edits d, does. None when the
+    commit cannot be found: the entry is not on the base, or the clone is
+    shallow and the history stops before it.
+
+    With `after`, only the commits since then are read (the whole history
+    takes about 10 s), and an entry of the base that none of them changed
+    stands since EARLIER.
+    """
+    paths = {f"codes/{slug}.json": slug for slug in slugs}
+    out = dict.fromkeys(slugs)
+    if not paths:
+        return out
+    window = [f"--since={int(after.timestamp())}"] if after is not None else []
+    log = _git(
+        root,
+        "log",
+        "--first-parent",
+        "--raw",
+        "--no-renames",
+        "--no-abbrev",
+        "--format=%x00%H %ct",
+        *window,
+        base,
+        "--",
+        *paths,
+    )
+    touches = {}  # path -> [(commit, time, status, old blob, new blob)], newest first
+    commit = when = None
+    for line in log.splitlines():
+        if line.startswith("\0"):
+            commit, stamp = line[1:].split()
+            when = datetime.datetime.fromtimestamp(int(stamp), datetime.timezone.utc)
+        elif line.startswith(":") and commit:
+            meta, path = line.split("\t", 1)
+            parts = meta.split()
+            touches.setdefault(path, []).append((commit, when, parts[4][0], parts[2], parts[3]))
+    shallow = _shallow_commits(root)
+    wanted = {b for seq in touches.values() for _, _, st, old, new in seq if st == "M" for b in (old, new)}
+    texts = _blobs(root, wanted)
+    if after is not None:
+        listed = set(_git(root, "ls-tree", "--name-only", base, "--", *paths).split())
+        out.update({slug: EARLIER for path, slug in paths.items() if path in listed})
+    for path, slug in paths.items():
+        for commit, when, status, old, new in touches.get(path, []):
+            if status == "D":
+                out[slug] = None
+                break  # deleted on the base since: the entry is not there now
+            if status == "M" and (texts[old] is None or texts[new] is None):
+                out[slug] = None
+                break  # a version git cannot read: unknown
+            if status == "A" or _claim(texts[old]) != _claim(texts[new]):
+                out[slug] = None if commit in shallow else when
+                break
+    return out
+
+
+class Stacking:
+    """The rule on stacked claims, over the base's board, its certificates and its history."""
+
+    def __init__(self, root, base, doc, cert, since=None):
+        """Read an entry's base document with `doc(slug)` and certificate with `cert(slug)`.
+
+        `since(slugs, after)`, {slug: time or None}, says how long each has
+        stood, reading no further back than `after`; the default reads the
+        base's history (stood_since).
+        """
+        self.root, self.base, self.doc, self.cert = root, base, doc, cert
+        self.since = since or (lambda slugs, after: stood_since(root, base, slugs, after))
+
+    def refusals(self, cands, board, now=None):
+        """Return the messages for the `cands` stacked on an entry of `board` too young to have been checked.
+
+        `board` is the base's board and must hold every base entry of each
+        candidate's n, k and code type. Only candidates of d >= STACK_MIN_D
+        are asked about.
+        """
+        now = now or _now()
+        messages = []
+        for cand in cands:
+            if cand["d"] < STACK_MIN_D:
+                continue
+            peers = []
+            for peer in (b for b in board if distance_only_over(b, cand)):
+                doc = self.doc(peer["slug"])
+                if doc is not None and proved_distance(doc, self.cert(peer["slug"])) >= peer["d"]:
+                    print(
+                        f"note: {describe(cand)} is a distance-only claim over {describe(peer)}, whose d is certified"
+                    )
+                    continue
+                peers.append(peer)
+            after = now - datetime.timedelta(hours=STACK_HOURS)
+            since = self.since([p["slug"] for p in peers], after) if peers else {}
+            young, unknown = [], []
+            for peer in peers:
+                at = since.get(peer["slug"])
+                if at is None:
+                    unknown.append(peer)
+                elif now - at < datetime.timedelta(hours=STACK_HOURS):
+                    young.append((peer, at))
+            if not young and not unknown:
+                continue
+            parts = []
+            if young:
+                parts += [
+                    f"{describe(p)} has stood at its distance and checks only since {at:%Y-%m-%d %H:%M} UTC"
+                    for p, at in young
+                ]
+            if unknown:
+                parts += [
+                    f"the base's history does not say since when {describe(p)} has stood at its distance and checks "
+                    "(a shallow clone? run git fetch --unshallow)"
+                    for p in unknown
+                ]
+            text = (
+                f"codes/{cand['slug']}.json claims d = {cand['d']} and gains on distance alone "
+                f"(check weight no better) over {'; '.join(parts)}. A distance-only claim of d >= {STACK_MIN_D} "
+                f"waits until every entry it beats that way has stood for {STACK_HOURS} hours, so that it is not "
+                "stacked on a claim nobody has had time to check"
+            )
+            if young and not unknown:
+                release = max(at for _, at in young) + datetime.timedelta(hours=STACK_HOURS)
+                text += f". It can be filed from {release:%Y-%m-%d %H:%M} UTC: re-run this check then and it passes"
+            messages.append(text)
+        return messages
+
+
 def _git(root, *args):
     return prs_api._run(["git", *args], cwd=root)
 
@@ -626,25 +881,42 @@ class BaseBoard:
 
     def __init__(self, root, base, earlier=None):
         """Read the board at `base`, keeping what an `earlier` BaseBoard of the same commit has read."""
-        self.root, self.moved = root, local_changes(root, base)
+        self.root, self.base, self.moved = root, base, local_changes(root, base)
         self.commit = _git(root, "rev-parse", f"{base}^{{commit}}").strip()
         self.small = SmallEntries(root, self.moved)
         if earlier is not None and earlier.commit == self.commit:
             self.small.rows = earlier.small.rows
 
+    def stacking(self):
+        """Return the rule on stacked claims over this base."""
+        return Stacking(
+            self.root,
+            self.base,
+            lambda slug: _read(self.root, f"codes/{slug}.json", self.moved),
+            lambda slug: _read(self.root, f"certs/{slug}.json", self.moved),
+        )
+
     def refusals(self, cand, doc=None):
         """Return why CI would refuse this row as a new entry.
 
         With `doc`, the candidate's document, an entry that is the same code
-        does not hold it: that is a revision or a duplicate, which other checks
-        decide.
+        neither holds it nor is a peer it gains over on d alone: that is a
+        revision or a duplicate, which other checks decide. The labels that
+        clear a refusal are read only in CI.
         """
         board = board_rows(self.root, set(), [cand], self.moved)
-        if doc is not None and any(holds(b, cand) for b in board):
+        if doc is not None and any(holds(b, cand) or distance_only_over(b, cand) for b in board):
             ours = prs_api.identities(doc)[0]
             read = lambda b: _read(self.root, f"codes/{b['slug']}.json", self.moved)  # noqa: E731
-            board = [b for b in board if not (holds(b, cand) and ours & prs_api.identities(read(b))[0])]
-        return refusals([cand], board, self.small)[0]
+            board = [
+                b
+                for b in board
+                if not ((holds(b, cand) or distance_only_over(b, cand)) and ours & prs_api.identities(read(b))[0])
+            ]
+        messages, held = refusals([cand], board, self.small)
+        if not held:
+            messages += self.stacking().refusals([cand], board)
+        return messages
 
 
 def verify_passed(root, repo, number):
@@ -712,10 +984,10 @@ def open_pr_ties(root, repo, pr_number, cands):
     return ties
 
 
-def has_label(repo, pr_number):
-    """Report whether the PR carries the maintainer's label now."""
+def has_label(repo, pr_number, label=LABEL):
+    """Report whether the PR carries the maintainer's `label` now."""
     out = prs_api._run(["gh", "api", f"repos/{repo}/issues/{pr_number}/labels?per_page=100", "--jq", ".[].name"])
-    return LABEL in out.splitlines()
+    return label in out.splitlines()
 
 
 def check(root, base, repo=None, pr_number=None):
@@ -768,6 +1040,14 @@ def check(root, base, repo=None, pr_number=None):
         return []
     board = base_rows + list(now.values()) + rows(old, replaced)
     messages, held = refusals(cands, board, small)
+    # the base's own board: what the PR edits or deletes counts as the base has it
+    stacking = Stacking(
+        root,
+        base,
+        lambda slug: _read(root, f"codes/{slug}.json", small.moved),
+        lambda slug: _read(root, f"certs/{slug}.json", small.moved),
+    )
+    stacked = stacking.refusals([c for c in cands if c["slug"] not in held], base_rows + rows(old, sorted(old)))
     if repo and pr_number:
         free = [c for c in cands if c["slug"] not in held]
         try:
@@ -787,10 +1067,17 @@ def check(root, base, repo=None, pr_number=None):
             print(f"label {LABEL} is set: a maintainer records these as non-frontier entries")
             for m in messages:
                 print(f"  {m}")
-            return []
-    if not messages:
+            messages = []
+        if stacked and has_label(repo, pr_number, STACK_LABEL):
+            print(
+                f"label {STACK_LABEL} is set: a maintainer files these before what they beat is {STACK_HOURS} hours old"
+            )
+            for m in stacked:
+                print(f"  {m}")
+            stacked = []
+    if not messages and not stacked:
         print(f"{len(cands)} new entr{'y' if len(cands) == 1 else 'ies'}: each holds a point of its own")
-    return messages
+    return messages + stacked
 
 
 def fetch_ref(root, source, branch, ref):

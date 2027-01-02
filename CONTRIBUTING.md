@@ -595,6 +595,20 @@ too. A tie with an earlier open PR holds the later one if the earlier PR's `veri
 has passed, and is a warning if it has not. A maintainer who decides
 to record such a code anyway sets the `non-frontier-record` label and re-runs the job.
 
+A new entry of d >= 40 that gains on distance alone over an entry of the board (the
+same n, k and code type, a max check weight no better than the entry's, a lower d;
+wider than the gate's `d_only_peers`, which asks for the same weight) waits until each
+such entry has stood at its current distance and checks for 72 hours: since the commit
+on main that created it or last changed its checks or `distance.d`. A distance
+correction starts the clock again. A beaten entry whose distance a certificate on main
+proves does not hold it. The refusal says when the claim can be filed; re-run the job
+then. The rule is not that such claims are more often wrong: it stops a claim being
+stacked on one nobody has had time to check. It applies to CSS and non-CSS codes alike,
+never to a revision, and again at merge time (`cli/merge_eligible_prs.py`). It reads
+main's history, so run it in a clone with the whole history (`git fetch --unshallow`);
+in a shallow clone it holds the claim and says so. A maintainer who decides to file
+such a claim earlier sets the `stacked-claim-ok` label.
+
 A correction that lowers a distance is never refused. CI compares the entry with the
 current board at its new distance by the same rules, and puts a warning on the entry when
 the correction costs it the point it held; whether it stays is a maintainer's decision (issue #19937).

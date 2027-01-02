@@ -7,7 +7,9 @@ that comments are only ever posted in --merge mode.
 """
 
 import json
+import os
 import subprocess
+import time
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -82,6 +84,7 @@ def _no_thread_and_no_board(monkeypatch):
     """No comments, and a frontier rule that holds nothing: the tests of either set their own."""
     monkeypatch.setattr(merge_eligible_prs, "list_comments", lambda _repo, _number: [])
     monkeypatch.setattr(merge_eligible_prs, "frontier_reason", lambda _board, _new, _removed: None)
+    monkeypatch.setattr(merge_eligible_prs, "stacking_reason", lambda _board, _new, _removed: None)
 
 
 def test_metadata_requires_model_and_declared_authors():
@@ -1416,6 +1419,7 @@ def test_safe_only_is_the_cli_default_and_no_safe_only_opts_out(monkeypatch):
 # --- the board as it is at the merge, and holds (issue #16844) ---------------
 
 FRONTIER_REASON = merge_eligible_prs.frontier_reason
+STACKING_REASON = merge_eligible_prs.stacking_reason
 
 
 def _entry(n, k, d, weight=4, **extra):
@@ -1446,13 +1450,16 @@ def remote(tmp_path, monkeypatch):
     _git(root, "config", "user.name", "t")
     monkeypatch.setattr(merge_eligible_prs, "_ROOT", str(clone))
     monkeypatch.setattr(merge_eligible_prs, "frontier_reason", FRONTIER_REASON)
+    monkeypatch.setattr(merge_eligible_prs, "stacking_reason", STACKING_REASON)
     board = merge_eligible_prs.Board("example/repo", "main")
     board.url = str(root)
 
-    def publish(slug, doc):
+    def publish(slug, doc, days_ago=0):
         (root / "codes" / f"{slug}.json").write_text(json.dumps(doc))
         _git(root, "add", "-A")
-        _git(root, "commit", "-q", "-m", slug)
+        stamp = f"@{int(time.time()) - days_ago * 86400} +0000"
+        env = {**os.environ, "GIT_COMMITTER_DATE": stamp, "GIT_AUTHOR_DATE": stamp}
+        subprocess.run(["git", "commit", "-q", "-m", slug], cwd=root, check=True, capture_output=True, env=env)
 
     return publish, board
 
@@ -1520,6 +1527,39 @@ def test_an_entry_merged_by_this_run_counts_before_the_remote_shows_it(remote):
     assert merge_eligible_prs.frontier_reason(board, new, []) is None
     board.note_merged({"codes/20-6-3.json": _entry(20, 6, 3)})
     assert "20-6-3.json" in merge_eligible_prs.frontier_reason(board, new, [])
+
+
+def test_two_stacked_claims_do_not_both_get_through(monkeypatch, remote):
+    """Both green on a base with an old [[20,6,3]]; once the first merges, the second is stacked on it."""
+    publish, board = remote
+    monkeypatch.setattr(merge_eligible_prs.check_frontier, "STACK_MIN_D", 3)
+    publish("20-6-3", _entry(20, 6, 3), days_ago=10)
+    first, second = {"codes/20-6-5.json": _entry(20, 6, 5)}, {"codes/20-6-7.json": _entry(20, 6, 7)}
+    assert merge_eligible_prs.stacking_reason(board, first, []) is None
+    assert merge_eligible_prs.stacking_reason(board, second, []) is None
+    board.note_merged(first)
+    reason = merge_eligible_prs.stacking_reason(board, second, [])
+    assert reason.startswith("stacks on a claim too new to have been checked: codes/20-6-7.json")
+    assert "[[20,6,5]] w=4 20-6-5.json has stood at its distance and checks only since" in reason
+    _open_pr(monkeypatch, second)
+    result = merge_eligible_prs.evaluate_pr("example/repo", _pr(), "main", board=board)
+    assert not result.eligible and result.reasons == [reason]
+    labelled = {**_pr(), "labels": [{"name": merge_eligible_prs.check_frontier.STACK_LABEL}]}
+    assert merge_eligible_prs.evaluate_pr("example/repo", labelled, "main", board=board).eligible
+
+
+def test_a_stacked_claim_is_released_once_what_it_beats_is_old_enough(monkeypatch, remote):
+    publish, board = remote
+    monkeypatch.setattr(merge_eligible_prs.check_frontier, "STACK_MIN_D", 3)
+    publish("20-6-5", _entry(20, 6, 5), days_ago=2)
+    new = {"codes/20-6-7.json": _entry(20, 6, 7)}
+    assert "20-6-5.json" in merge_eligible_prs.stacking_reason(board, new, [])
+    publish("20-6-4", _entry(20, 6, 4, weight=3))  # lighter checks, just now: it holds the claim as well
+    assert "20-6-4.json" in merge_eligible_prs.stacking_reason(board, new, [])
+    monkeypatch.setattr(merge_eligible_prs.check_frontier, "STACK_HOURS", 24)
+    reason = merge_eligible_prs.stacking_reason(board, new, [])
+    assert "20-6-4.json" in reason and "20-6-5.json" not in reason
+    assert merge_eligible_prs.stacking_reason(board, {"codes/20-6-7.json": _entry(20, 6, 7, weight=2)}, []) is None
 
 
 def test_the_merge_loop_tells_the_board_what_it_merged(monkeypatch):
