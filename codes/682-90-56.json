@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[682,90,74]] weight-14 cyclic generalized-bicycle CSS code over Z_341",
+ "name": "[[682,90,56]] weight-14 cyclic generalized-bicycle CSS code over Z_341",
  "code_type": "CSS",
  "n": 682,
  "k": 90,
@@ -693,31 +693,30 @@
   ]
  },
  "distance": {
-  "d": 74,
+  "d": 56,
   "X": {
-   "value": 74,
+   "value": 56,
    "confidence": "upper_bound",
-   "witness": [3, 11, 24, 26, 27, 28, 29, 35, 42, 46, 47, 48, 52, 65, 99, 103, 106, 146, 147, 173, 199, 204, 205, 206, 238, 244, 255, 267, 295, 301, 306, 312, 324, 345, 351, 360, 382, 388, 389, 399, 404, 405, 421, 427, 438, 454, 459, 465, 477, 481, 482, 492, 493, 498, 510, 516, 525, 526, 537, 548, 579, 580, 586, 597, 608, 614, 625, 636, 646, 647, 657, 668, 674, 680],
+   "witness": [0, 7, 18, 58, 69, 89, 94, 100, 105, 115, 119, 120, 203, 221, 242, 246, 247, 253, 257, 258, 272, 303, 308, 330, 342, 348, 353, 364, 381, 419, 424, 440, 451, 452, 458, 468, 469, 474, 479, 484, 486, 507, 534, 545, 567, 594, 605, 606, 611, 612, 617, 622, 634, 639, 654, 661],
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@sjbevins"
     ],
     "date": "2027-01-02",
-    "tool": "independent review refutation on PR #20002",
+    "tool": "sisyphus_qec",
     "found_at_samples": 1
    }
   },
   "Z": {
-   "value": 74,
+   "value": 56,
    "confidence": "upper_bound",
-   "witness": [2, 8, 14, 25, 35, 36, 46, 57, 68, 74, 85, 96, 102, 103, 134, 145, 156, 157, 166, 172, 184, 189, 190, 200, 201, 205, 217, 223, 228, 244, 255, 261, 277, 278, 283, 293, 294, 300, 322, 331, 337, 358, 370, 376, 381, 387, 415, 427, 438, 444, 476, 477, 478, 483, 509, 535, 536, 576, 579, 583, 617, 630, 634, 635, 636, 640, 647, 653, 654, 655, 656, 658, 671, 679],
+   "witness": [1, 6, 11, 16, 17, 27, 33, 34, 45, 61, 66, 104, 121, 132, 137, 143, 165, 172, 187, 192, 204, 209, 214, 215, 220, 221, 232, 259, 281, 292, 319, 340, 365, 366, 370, 380, 385, 391, 396, 416, 427, 467, 478, 485, 496, 518, 523, 554, 568, 569, 573, 579, 580, 584, 605, 623],
    "witness_provenance": {
     "found_by": [
-     "@ishaybee",
-     "@enk100"
+     "@sjbevins"
     ],
     "date": "2027-01-02",
-    "tool": "GB cyclic-duality image of weight-74 X witness",
+    "tool": "sisyphus_qec",
     "found_at_samples": 1
    }
   }
@@ -729,7 +728,7 @@
   "construction": "Cyclic generalized-bicycle CSS code over Z_341 (n = 682): H_X = [circ(a) | circ(b)], H_Z = [circ(b)^T | circ(a)^T] with a = [0, 1, 12, 60, 127, 138, 215, 314, 336] (weight 9) and b = [0, 1, 52, 152, 336] (weight 5), so every check has weight 14. gcd(a, b, x^341 - 1) has degree 45 (divisor_poly=0x2d0a4195018b), so k = 2 deg g = 90. Distance is an upper bound audited by Sisyphus (240.0s per side, 1 worker, Z=268065 shots, X=227660 shots), gf2_fast (10k 2-block + 10k single-block trials), and verify/qldpc_verify.py.",
   "references": [],
   "date": "2027-01-01",
-  "notes": "",
+  "notes": "Distance revision 2027-01-02 (witnesses by @sjbevins): X side 74 -> 56, Z side 74 -> 56 (sisyphus_qec); headline kd^2/n falls from 722.64 to 413.84.",
   "model": "Gemini 3.1 Pro"
  },
  "family": "generalized-bicycle"
