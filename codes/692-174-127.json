@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[692,174,132]] weight-24 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 173",
+ "name": "[[692,174,127]] weight-24 unlifted non-CSS mirror-shift pair-partition CPM stabilizer code, P = 173",
  "code_type": "stabilizer",
  "n": 692,
  "k": 174,
@@ -2085,21 +2085,21 @@
   ]
  },
  "distance": {
-  "d": 132,
+  "d": 127,
   "P": {
-   "value": 132,
+   "value": 127,
    "confidence": "upper_bound",
    "witness": {
-    "X": [20, 29, 48, 57, 76, 77, 114, 156, 196, 197, 203, 204, 239, 240, 241, 247, 260, 266, 320, 333, 341, 342, 349, 350, 354, 369, 375, 377, 378, 383, 385, 387, 389, 395, 403, 406, 413, 418, 420, 428, 432, 435, 446, 448, 452, 453, 454, 465, 485, 486, 488, 489, 490, 506, 507, 514, 516, 518, 549, 558, 577, 586, 605, 606, 643, 685],
-    "Z": [8, 17, 54, 96, 133, 134, 153, 162, 177, 184, 185, 212, 213, 215, 221, 231, 250, 256, 257, 293, 315, 331, 348, 358, 359, 361, 367, 368, 373, 374, 376, 384, 392, 393, 396, 403, 406, 411, 415, 417, 424, 427, 437, 438, 443, 448, 452, 453, 455, 457, 458, 462, 463, 468, 476, 477, 481, 482, 487, 494, 495, 496, 497, 501, 506, 515, 558, 595, 596, 615, 624, 643, 652, 689]
+    "X": [1, 4, 29, 32, 33, 34, 35, 36, 39, 61, 62, 65, 96, 99, 103, 105, 107, 108, 112, 131, 133, 137, 144, 145, 165, 170, 172, 361, 363, 364, 373, 397, 398, 399, 401, 403, 405, 428, 429, 432, 436, 437, 438, 442, 469, 470, 473, 474, 475, 476, 498, 500, 505, 506, 509, 523, 524, 529, 530, 531, 537, 559, 561, 562, 565, 567, 568, 570, 571, 572, 573, 599, 600, 603, 604, 605, 627, 631, 635, 638, 639, 642, 662, 664],
+    "Z": [1, 6, 8, 10, 29, 32, 36, 37, 38, 39, 42, 70, 77, 99, 107, 108, 111, 112, 114, 133, 139, 142, 143, 144, 168, 169, 170, 362, 364, 365, 398, 399, 430, 431, 437, 438, 466, 471, 473, 499, 501, 505, 506, 507, 510, 524, 526, 529, 530, 532, 536, 537, 539, 558, 559, 561, 564, 566, 568, 571, 572, 574, 594, 600, 601, 605, 608, 627, 634, 635, 640, 642, 662, 665, 667, 668, 676, 677]
    },
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@sjbevins"
     ],
     "date": "2027-01-02",
-    "found_at_samples": 5000000,
-    "tool": "PairingBlitz+Cramer+coset_hammer+pool_hammer+OF+RIS",
+    "found_at_samples": 1,
+    "tool": "PR #20061 review witness (3-block deleted-subcode Pauli ISD)",
     "survived_samples": 5000000
    }
   }
@@ -2109,7 +2109,7 @@
   "authors": [
    "@enk100"
   ],
-  "construction": "Unlifted 3 by 4 mirror-shift pair-partition CPM stabilizer code [[692,174]] over prime circulant size P = 173. For row j in {0..2} and shift s in Z_173, generator (j, s) places X on qubit 173*c + ((a + s) mod 173) for each a in A[j][c] and Z on qubit 173*c + ((b - s) mod 173) for each b in B[j][c] over blocks c = 0..3 (a qubit hit by both carries Y), with A = [[[148],[27,71,75,100,108,141,144],[29,129],[158]],[[137],[79],[15,43],[8,69,74,79,118,124,157]],[[6,35,50,55,62,94,133,155],[132],[103,140],[167]]] and B = [[[62],[5,7,15,45,75,100,133,139,159],[151,152],[5]],[[134],[72],[1,95],[51,65,83,93,94,121,144,154,159]],[[21,55,77,83,91,116,124,134],[76],[115,134],[158]]]. All 519 generators commute pairwise and have GF(2) symplectic rank 518, so k = 174. Maximum check Pauli weight is 24. Distance (upper bound): weight-132 nontrivial Pauli logical witness (|X|=66, |Z|=74, |Y|=8).",
+  "construction": "Unlifted 3 by 4 mirror-shift pair-partition CPM stabilizer code [[692,174]] over prime circulant size P = 173. For row j in {0..2} and shift s in Z_173, generator (j, s) places X on qubit 173*c + ((a + s) mod 173) for each a in A[j][c] and Z on qubit 173*c + ((b - s) mod 173) for each b in B[j][c] over blocks c = 0..3 (a qubit hit by both carries Y), with A = [[[148],[27,71,75,100,108,141,144],[29,129],[158]],[[137],[79],[15,43],[8,69,74,79,118,124,157]],[[6,35,50,55,62,94,133,155],[132],[103,140],[167]]] and B = [[[62],[5,7,15,45,75,100,133,139,159],[151,152],[5]],[[134],[72],[1,95],[51,65,83,93,94,121,144,154,159]],[[21,55,77,83,91,116,124,134],[76],[115,134],[158]]]. All 519 generators commute pairwise and have GF(2) symplectic rank 518, so k = 174. Maximum check Pauli weight is 24. Distance (upper bound): weight-127 nontrivial Pauli logical witness (|X|=84, |Z|=78, |Y|=35).",
   "origin": "submission",
   "date": "2027-01-02",
   "model": "Gemini 3.1 Pro",
