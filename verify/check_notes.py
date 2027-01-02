@@ -27,7 +27,8 @@ ends. What is refused is the generated line that stands in for the whole search.
 This reads words, so it cannot tell a true account from an invented one, and a
 note can pass it and still be poor. That part stays with the reviewer. Notes on
 the board already are not judged, and neither is a distance revision, whose note
-check_prose.py makes carry the old text.
+check_prose.py makes carry the old text. A revision is an
+entry with the checks of one the PR removes, each removal standing for one addition.
 """
 
 import json
@@ -126,11 +127,42 @@ def shortfalls(text, slug, fieldnotes="", construction=""):
     return found
 
 
-def new_entries(base, root):
-    """Return the slugs of the entries added since `base`, less distance revisions; None if git failed.
+def _checks_at(root, rev, path):
+    """Return the `checks` of `path` at git revision `rev`, or of the working tree file when rev is None."""
+    try:
+        if rev is None:
+            with open(os.path.join(root, path), encoding="utf-8") as f:
+                return json.load(f).get("checks")
+        out = subprocess.check_output(["git", "show", f"{rev}:{path}"], cwd=root, text=True, stderr=subprocess.DEVNULL)
+        return json.loads(out).get("checks")
+    except (subprocess.CalledProcessError, OSError, ValueError, AttributeError):
+        return None
 
-    An entry added beside the removal of one with the same n and k is a revision.
+
+def _less_revisions(added, gone, root, base):
+    """Return the slugs of `added` that are not distance revisions of an entry in `gone`.
+
+    A revision lowers a distance and leaves the matrices as they were, so an
+    added entry is one only when its checks are the same as those of a removed
+    entry with its n and k. Each removed entry stands for at most one added
+    one, so a correction does not exempt new codes filed beside it.
     """
+    left = [(m, _checks_at(root, base, f"codes/{m[1]}.json")) for m in gone]
+    out = []
+    for m in added:
+        mine = _checks_at(root, None, f"codes/{m[1]}.json")
+        i = next(
+            (i for i, (g, c) in enumerate(left) if g.group(2, 3) == m.group(2, 3) and c is not None and c == mine), None
+        )
+        if i is None:
+            out.append(m[1])
+        else:
+            left.pop(i)
+    return out
+
+
+def new_entries(base, root):
+    """Return the slugs of the entries added since `base`, less distance revisions; None if git failed."""
     try:
         out = subprocess.check_output(
             ["git", "diff", "--name-status", "--no-renames", f"{base}...HEAD", "--", "codes/"], cwd=root, text=True
@@ -138,32 +170,33 @@ def new_entries(base, root):
     except (subprocess.CalledProcessError, OSError) as e:
         print(f"could not diff vs {base}: {e}")
         return None
-    added, gone = [], set()
+    added, gone = [], []
     for row in out.splitlines():
         status, _, path = row.partition("\t")
         m = CODE.match(path)
         if m and status == "A":
             added.append(m)
         elif m and status == "D":
-            gone.add(m.group(2, 3))
-    return [m[1] for m in added if m.group(2, 3) not in gone]
+            gone.append(m)
+    return _less_revisions(added, gone, root, base)
 
 
 def staged_entries(files, base, root):
     """Return the slugs among `files` that have no commit yet: what a packaging tool is about to add.
 
-    An entry that replaces one missing from the working tree is a revision.
+    An entry with the checks of one that is missing from the working tree is a revision of it.
     """
-    slugs = [m[1] for m in map(CODE.match, files or []) if m]
-    if not slugs:
+    added = [m for m in map(CODE.match, files or []) if m]
+    if not added:
         return []
     try:
         out = subprocess.check_output(["git", "ls-tree", "--name-only", base, "codes/"], cwd=root, text=True)
     except (subprocess.CalledProcessError, OSError):
         return []
-    there = {m[1]: m.group(2, 3) for m in map(CODE.match, out.splitlines()) if m}
-    gone = {nk for slug, nk in there.items() if not os.path.exists(os.path.join(root, "codes", f"{slug}.json"))}
-    return [s for s in slugs if s not in there and tuple(s.split("-")[:2]) not in gone]
+    there = [m for m in map(CODE.match, out.splitlines()) if m]
+    names = {m[1] for m in there}
+    gone = [m for m in there if not os.path.exists(os.path.join(root, "codes", f"{m[1]}.json"))]
+    return _less_revisions([m for m in added if m[1] not in names], gone, root, base)
 
 
 def check_new_entries(base, root, problems, files=None):

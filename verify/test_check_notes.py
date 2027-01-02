@@ -135,6 +135,32 @@ def test_an_edit_or_a_distance_revision_of_an_entry_without_a_note_passes(repo):
     assert repo({"codes/18-2-4.json": None, "codes/18-2-3.json": entry(18, 2, 3)}) == 0
 
 
+def other(n, k, d, i):
+    return {**entry(n, k, d), "checks": {"X": [[i]], "Z": [[i + 1]]}}
+
+
+def test_a_correction_exempts_only_itself_not_new_codes_at_its_n_and_k(repo, capsys):
+    files = {"codes/18-2-4.json": None, "codes/18-2-3.json": entry(18, 2, 3)}
+    files |= {f"codes/18-2-{d}-b.json": other(18, 2, d, d) for d in (5, 6)}
+    assert repo(files) == 1
+    out = capsys.readouterr().out
+    assert "codes/18-2-5-b.json: new entry without a note" in out and "codes/18-2-6-b.json" in out
+    assert "18-2-3.json" not in out
+
+
+def test_new_matrices_under_a_removed_entrys_n_and_k_are_a_new_entry(repo, capsys):
+    assert repo({"codes/18-2-4.json": None, "codes/18-2-3.json": other(18, 2, 3, 5)}) == 1
+    assert "codes/18-2-3.json: new entry without a note" in capsys.readouterr().out
+
+
+def test_the_packaging_tools_tell_a_staged_correction_from_a_staged_new_code(repo, capsys):
+    files = {"codes/18-2-4.json": None, "codes/18-2-3.json": entry(18, 2, 3), "codes/18-2-5-b.json": other(18, 2, 5, 5)}
+    flags = ["--files", "codes/18-2-3.json", "codes/18-2-5-b.json"]
+    assert repo(files, *flags, commit=False) == 1
+    out = capsys.readouterr().out
+    assert "codes/18-2-5-b.json: new entry without a note" in out and "18-2-3.json:" not in out
+
+
 def test_a_batch_can_cite_one_fieldnote_for_its_search(repo, capsys):
     note = GOOD.replace(FOUND, "How we got here is written up in `fieldnotes/2026-12-01-sweep.md`, once for the batch.")
     files = {"codes/72-12-6.json": entry(72, 12, 6), "notes/72-12-6.md": note}
