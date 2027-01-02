@@ -1,0 +1,23 @@
+{
+  "name": "[[752,101,14]]",
+  "d": 14,
+  "d_exact": true,
+  "d_lower": 14,
+  "logical_classes": 101,
+  "solver": "Symplectic conjugation, complete enumeration on two sites and the certified exclusions of 518-74-14 and 234-27-14",
+  "encoding": "Controlled Z acting at one position of each data block",
+  "sides": {
+    "P": {
+      "value": 14,
+      "proved_min": 14,
+      "status": "UNSAT",
+      "exact": true,
+      "note": "Pull back by the inverse controlled Z. Weight can decrease under the forward map only if both contacts are occupied. A nonidentity spectator in the normalizer then has support on another site. A logical of weight 14 avoids both contacts."
+    }
+  },
+  "verification": {
+    "level": "solver",
+    "note": "The two-site proof in notes/752-101-14.md uses both parent lower bounds. Their SHA-256 digests are recorded there.",
+    "checks_sha256": "35b4e7e1231d7e383fae3d094676eded6243d3f3e660906e0e7f6bec0eb52055"
+  }
+}
