@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[636,108,42]] weight-10 CSS doubled reversed pair-partition CPM code (P=53)",
+ "name": "[[636,108,39]] weight-10 CSS doubled reversed pair-partition CPM code (P=53)",
  "code_type": "CSS",
  "family": "pair-partition-cpm",
  "n": 636,
@@ -542,31 +542,31 @@
   ]
  },
  "distance": {
-  "d": 42,
+  "d": 39,
   "X": {
-   "value": 42,
+   "value": 39,
    "confidence": "upper_bound",
-   "witness": [2, 55, 58, 85, 88, 116, 140, 145, 146, 148, 161, 196, 201, 225, 233, 246, 249, 269, 270, 287, 295, 311, 356, 372, 373, 384, 389, 399, 407, 408, 458, 473, 475, 487, 507, 532, 545, 556, 558, 619, 626, 630],
+   "witness": [2, 27, 43, 52, 60, 68, 73, 82, 145, 202, 222, 234, 247, 256, 280, 290, 304, 317, 334, 348, 350, 354, 359, 400, 403, 422, 435, 438, 510, 515, 521, 535, 540, 543, 568, 582, 606, 615, 634],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@ishaybee"
     ],
     "date": "2027-01-02",
-    "tool": "verify/gate_changed.py sisyphus + half-swap dual",
+    "tool": "PR #20052 review witness + half-swap dual (weight 39)",
     "found_at_samples": 1,
     "survived_samples": 36580
    }
   },
   "Z": {
-   "value": 42,
+   "value": 39,
    "confidence": "upper_bound",
-   "witness": [38, 54, 55, 66, 71, 81, 89, 90, 140, 155, 157, 169, 189, 214, 227, 238, 240, 301, 308, 312, 320, 373, 376, 403, 406, 434, 458, 463, 464, 466, 479, 514, 519, 543, 551, 564, 567, 587, 588, 605, 613, 629],
+   "witness": [16, 30, 32, 36, 41, 82, 85, 104, 117, 120, 192, 197, 203, 217, 222, 225, 250, 264, 288, 297, 316, 320, 345, 361, 370, 378, 386, 391, 400, 463, 520, 540, 552, 565, 574, 598, 608, 622, 635],
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@ishaybee"
     ],
     "date": "2027-01-02",
-    "tool": "verify/gate_changed.py sisyphus + half-swap dual",
+    "tool": "PR #20052 review witness (weight 39)",
     "found_at_samples": 1,
     "survived_samples": 36935
    }
