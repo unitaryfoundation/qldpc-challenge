@@ -15,6 +15,7 @@ import sys
 import calculus_bridge as CB
 import pytest
 import qldpc_verify
+import side_depth
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -289,7 +290,10 @@ def test_restage_tightened_records_the_ladder_depth(tmp_path):
     assert x["found_at_samples"] == x["survived_samples"] == 2_000_000
     assert x["seeds"] == [3_000_009] and x["tool"].endswith("(fast)") and x["found_by"] == ["@someone"]
     # Z held the old claim, which the three earlier rungs did not beat on either side.
-    assert out["distance"]["Z"]["witness_provenance"]["survived_samples"] == 200_000
+    z = out["distance"]["Z"]["witness_provenance"]
+    assert z["survived_samples"] == 200_000
+    # Z is the heavier side now; its block says what settled it, so submit --no-deep accepts it (issue #18059)
+    assert side_depth.problem(out["distance"]) is None and z["tool"].endswith("; settled by the kit's deep ladder")
 
 
 def test_restage_tightened_leaves_a_side_above_the_old_claim_alone(tmp_path):

@@ -485,3 +485,64 @@ def test_the_built_accelerator_finds_both_sides_of_an_asymmetric_code(monkeypatc
     dX, dZ, wp_x, wp_z = _tighten(monkeypatch, qldpc.hd._fast, HX, HZ, ones(x, HX), ones(z, HZ))
     assert (dX, dZ) == (l2, l1)
     assert wp_x["survived_samples"] == wp_z["survived_samples"] == 1000
+
+
+# a depth the heavier side never survived is neither accepted nor carried over (issue #18059)
+
+
+def _submit_args(draft=None, **over):
+    args = qldpc.build_parser().parse_args(["submit", "x.json", "--authors", "@me", "--quick"])
+    over = {"trials": 50, "fast_trials": 1000, "_draft": draft, "_coords": None, **over}
+    vars(args).update(over)
+    return args
+
+
+def _pre_17030(doc, heavier, found=20_000, survived=2_000_000):
+    """Give a document the blocks the two-sided pass used to leave: the seed's tool, the pass's depth on both sides."""
+    for side in ("X", "Z"):
+        doc["distance"][side]["witness_provenance"] = {
+            "found_by": ["@me"],
+            "date": "2026-12-20",
+            "found_at_samples": found,
+            "survived_samples": survived,
+            "tool": "verify/heuristic_distance.ris_min_logical",
+            "seeds": [0],
+        }
+    lighter = "Z" if heavier == "X" else "X"
+    assert doc["distance"][heavier]["value"] > doc["distance"][lighter]["value"]
+    return doc
+
+
+@pytest.mark.parametrize("heavier", ["X", "Z"])
+def test_no_deep_refuses_a_seed_witness_raised_by_the_two_sided_pass(tmp_path, heavier):
+    _, doc = _draft(tmp_path)
+    doc["distance"][heavier]["value"] = 4
+    _pre_17030(doc, heavier)
+    with pytest.raises(SystemExit, match=f"heavier side \\({heavier}=4 > .*two-sided pass"):
+        qldpc._no_deep_requirement(_ns(no_deep=True), doc, ("X", "Z"))
+    # a search that recorded its own budget claims no more than it ran
+    wp = doc["distance"][heavier]["witness_provenance"]
+    wp["found_at_samples"] = wp["survived_samples"]
+    qldpc._no_deep_requirement(_ns(no_deep=True), doc, ("X", "Z"))
+    # so does a side whose block names the search that settled it
+    wp["found_at_samples"] = 7
+    wp["tool"] += "; settled by my search"
+    qldpc._no_deep_requirement(_ns(no_deep=True), doc, ("X", "Z"))
+
+
+@pytest.mark.skipif(qldpc.hd._fast is None, reason="the accelerator is not built")
+@pytest.mark.parametrize("l1,l2,heavier", [(3, 7, "X"), (7, 3, "Z")])
+def test_a_fresh_one_sided_search_makes_the_draft_acceptable_again(monkeypatch, l1, l2, heavier):
+    HX, HZ = _surface(l1, l2)
+    draft = _pre_17030(assemble.build_submission(HX, HZ, _submit_args()), heavier)
+    # without an accelerator pass the draft's depth is dropped, not carried
+    thin = assemble.build_submission(HX, HZ, _submit_args(draft, reuse_witnesses=True, fast_trials=0))
+    assert thin["distance"][heavier]["witness_provenance"]["survived_samples"] == 20_000
+    # with one, the depth is what the pass ran, and the next --no-deep accepts it
+    doc = assemble.build_submission(HX, HZ, _submit_args(draft, reuse_witnesses=True, fast_trials=30_000))
+    wp = doc["distance"][heavier]["witness_provenance"]
+    assert (wp["found_at_samples"], wp["survived_samples"]) == (20_000, 30_000)
+    assert wp["tool"].endswith("; settled by gf2_fast.dem_rand_witness") and len(wp["tool"]) <= 80
+    args = _ns(no_deep=True, min_fast_trials=20_000)
+    qldpc._no_deep_requirement(args, doc, ("X", "Z"))
+    assert args.reuse_witnesses

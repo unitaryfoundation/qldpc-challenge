@@ -10,6 +10,7 @@ import family_rules
 import gf2
 import heuristic_distance as hd
 import numpy as np
+import side_depth
 from check_authorship import HANDLE
 from qldpc_verify import is_css_up_to_local_clifford
 
@@ -212,7 +213,9 @@ def _no_deep_requirement(args, draft, sides):
     floor ``research/kit/promote.py`` requires before it reuses a witness
     instead of re-searching (``--min-fast-trials``, the same floor the reuse
     path holds the accelerator pass to), so a draft that records no survival
-    depth, or a thinner one, is refused with the fix named. The verifier's
+    depth, or a thinner one, is refused with the fix named, and so is one
+    whose heavier side holds a depth that only a two-sided pass may stand
+    behind (``research/kit/side_depth.py``, issue #18059). The verifier's
     own refutation still runs on the document. Records the ladder on
     ``args._ladder`` for the PR body and the peer-audit depth.
     """
@@ -224,6 +227,9 @@ def _no_deep_requirement(args, draft, sides):
             "ladder from (only a .json draft carries distance witnesses and "
             "their witness_provenance); drop the flag"
         )
+    unbacked = side_depth.problem(draft.get("distance"))
+    if unbacked:
+        raise SystemExit(f"--no-deep: {unbacked}")
     floor = int(getattr(args, "min_fast_trials", REUSE_MIN_FAST_TRIALS) or 0)
     ladder = {}
     for side in sides:
@@ -258,19 +264,6 @@ def _no_deep_requirement(args, draft, sides):
             "tool": wp.get("tool"),
             "seeds": list(wp.get("seeds") or []),
         }
-    if tuple(sides) == ("X", "Z"):
-        vx, vz = _draft_claimed(draft, "X"), _draft_claimed(draft, "Z")
-        if vx is not None and vz is not None and vx != vz:
-            heavier = "X" if vx > vz else "Z"
-            lighter = "Z" if heavier == "X" else "X"
-            tool = str(ladder[heavier].get("tool") or "")
-            if tool in {"gf2_fast", "gf2_fast.distance_rand_witness"}:
-                raise SystemExit(
-                    f"--no-deep: the draft's heavier side ({heavier}={max(vx, vz)} > {lighter}={min(vx, vz)}) "
-                    f"records tool={tool!r}, a two-sided pass that only reports the lightest word across both sides "
-                    f"and may not have settled {heavier} (issue #18059); drop --no-deep to run a one-sided search on "
-                    f"{heavier} before accepting the draft"
-                )
     args._ladder = ladder
     args.reuse_witnesses = True  # the witnesses are the draft's; nothing is searched for
 
@@ -720,7 +713,10 @@ def _reuse_witness_provenance(draft, side):
 
     A block that does not fit the schema is dropped rather than written: the
     document has to stay valid, and the block is a record of who found the
-    witness, not a claim the verifier checks.
+    witness, not a claim the verifier checks. A depth the draft's heavier
+    side may never have survived (``side_depth.unsettled``) is not carried:
+    the block goes back to the depth its witness was found at, and this run's
+    own pass raises it.
     """
     if not isinstance(draft, dict):
         return None
@@ -744,7 +740,11 @@ def _reuse_witness_provenance(draft, side):
             f"  dropping the draft's {side} witness_provenance: found_at_samples is not a positive integer", flush=True
         )
         return None
-    return dict(wp)
+    wp = dict(wp)
+    if side in (side_depth.unsettled(draft.get("distance")) or ())[:1]:
+        print(f"  the draft's {side} survived_samples may come from a two-sided pass; not carried over", flush=True)
+        wp["survived_samples"] = samples
+    return wp
 
 
 def _search_witness_provenance(args, tool, samples):
@@ -1071,6 +1071,15 @@ def build_submission(HX, HZ, args):
     if wp_z:
         zside["witness_provenance"] = wp_z
     dist = {"d": int(d), "X": xside, "Z": zside}
+    # No unbacked depth came in with the draft (_reuse_witness_provenance drops
+    # it), so a heavier side that holds this run's depth earned it from the
+    # one-sided search in _accelerator_tighten. Say so, or a later --no-deep
+    # could not tell the two apart.
+    pair = side_depth.unsettled(dist)
+    if pair and not getattr(args, "no_deep", False) and getattr(hd._fast, "dem_rand_witness", None):
+        wp = dist[pair[0]]["witness_provenance"]
+        if 0 < args.fast_trials <= wp["survived_samples"]:
+            side_depth.mark_settled(wp, side_depth.ONE_SIDED_TOOL)
     prov = _provenance(args, draft)
 
     # witness_provenance (a 0.2 feature) requires 0.2 or later; a code
