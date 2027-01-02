@@ -26,6 +26,22 @@ import validation_gate as G  # noqa: E402
 real = pytest.mark.skipif(not os.environ.get(DC.ENV_PYTHON), reason=f"needs Distcert in {DC.ENV_PYTHON}")
 
 
+# tests of the warm-up and the pin check themselves
+_OWN_CHECKS = {
+    "test_a_cold_cache_is_compiled_outside_the_deadline_and_a_failed_compile_is_an_error",
+    "test_a_build_other_than_the_pin_is_refused_unless_allowed",
+}
+
+
+@pytest.fixture(autouse=True)
+def _evaluated_build(request, monkeypatch):
+    """Treat the stand-in interpreters as the evaluated build, already compiled: they are not a Distcert install."""
+    if request.node.get_closest_marker("skipif") or request.node.name in _OWN_CHECKS:
+        return
+    monkeypatch.setattr(DC, "warm", lambda python, mode: None)
+    monkeypatch.setattr(DC, "installed_commit", lambda python: DC.PIN)
+
+
 def _logical(doc, side):
     return sorted(doc["distance"][side]["witness"])
 
@@ -137,6 +153,8 @@ def test_failures_are_one_line_and_a_missing_tool_names_the_install(tmp_path):
 def test_the_audit_keeps_the_support_of_a_refutation(tmp_path):
     doc = copy.deepcopy(G.steane())
     light = _logical(doc, "X")
+    for key in ("X", "Z"):
+        doc["distance"][key]["value"] = 4
     doc["distance"]["d"] = 4
     path = tmp_path / "claim.json"
     path.write_text(json.dumps(doc))
@@ -153,3 +171,93 @@ def test_the_tool_itself_certifies_steane_and_refutes_an_overclaim():
     assert rec["lower"] <= 3 and (rec["upper"] is None or rec["upper"] == 3)
     assert DC.run(doc, "exact", python=py, tlim=10)["lower"] == 3
     assert DC.run(doc, "upper", python=py, tlim=3)["upper"] == 3
+
+
+def test_a_cold_cache_is_compiled_outside_the_deadline_and_a_failed_compile_is_an_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(DC, "_warm", set())
+
+    def interpreter(name, body):
+        exe = tmp_path / name
+        exe.write_text(f"#!{sys.executable}\nimport sys\n{body}\n")
+        exe.chmod(exe.stat().st_mode | stat.S_IXUSR)
+        return str(exe)
+
+    calls = tmp_path / "calls"
+    py = interpreter("good", f"open({str(calls)!r}, 'a').write(sys.argv[-1] + chr(10))")
+    DC.warm(py, "lower")
+    DC.warm(py, "lower")
+    assert calls.read_text().split() == ["lower"]  # once per interpreter and process
+    bad = interpreter("bad", "sys.exit(print('boom', file=sys.stderr) or 1)")
+    with pytest.raises(DC.DistcertError, match="compiling the lower mode's kernels failed: boom"):
+        DC.warm(bad, "lower")
+
+
+def test_a_build_other_than_the_pin_is_refused_unless_allowed(tmp_path, monkeypatch):
+    monkeypatch.setattr(DC, "warm", lambda python, mode: None)
+    py = _fake(tmp_path, _writes(lower=3))
+    for commit, words in (("0" * 40, "commit 000000000000"), (None, "not recorded")):
+        monkeypatch.setattr(DC, "installed_commit", lambda python, c=commit: c)
+        with pytest.raises(DC.DistcertError, match=words):
+            C.certify(G.steane(), python=py, tlim=5)
+        cert = C.certify(G.steane(), python=py, tlim=5, allow_unpinned=True)
+        assert cert["d_exact"] and cert["solver"].startswith("Distcert " + (commit[:12] if commit else "unpinned"))
+
+
+def test_each_entry_keeps_its_certificates_in_a_folder_of_its_own(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(
+        C, "certify", lambda doc, **kw: seen.append(kw["certificate_dir"]) or {"d_exact": True, "sides": {}}
+    )
+    monkeypatch.setattr(DC, "find_python", lambda path: "py")
+    for slug in ("7-1-3", "12-3-3"):
+        C.main([os.path.join(_ROOT, "codes", f"{slug}.json"), "--certificates", str(tmp_path)])
+    assert seen == [str(tmp_path / "7-1-3"), str(tmp_path / "12-3-3")]
+
+
+def _row_of(rec):
+    return lambda doc, mode, **kw: {"status": "ok", "wall": 1.0, "timeline": [[0.5, None, rec["upper"]]], **rec}
+
+
+def test_a_find_is_judged_against_its_own_sides_claim_and_keeps_its_support(tmp_path):
+    doc = copy.deepcopy(G.steane())
+    doc["distance"]["X"]["value"] = 5  # d stays 3, from the Z side
+    path = tmp_path / "7-1-3.json"
+    path.write_text(json.dumps(doc))
+    support = [0, 1, 2, 3]
+    row = U.audit(str(path), python="py", seconds=1, seed=0, runner=_row_of({"upper": 4, "logical": ["X", support]}))
+    assert row["status"] == "refuted" and row["side_claimed"] == 5 and row["witness"] == support
+    row = U.audit(str(path), python="py", seconds=1, seed=0, runner=_row_of({"upper": 3, "logical": ["Z", [4, 5, 6]]}))
+    assert row["status"] == "reached" and "witness" not in row
+
+
+def test_a_rerun_resumes_the_record_and_never_erases_a_find(tmp_path, monkeypatch):
+    out = tmp_path / "rec.json"
+    monkeypatch.setattr(DC, "pin_problem", lambda python: "")
+    monkeypatch.setattr(DC, "solver_string", lambda python: "Distcert test")
+    monkeypatch.setattr(DC, "find_python", lambda path: "py")
+    first = {"slug": "7-1-3", "seed": 0, "seconds": 60.0, "status": "refuted", "witness": [1, 2]}
+    out.write_text(json.dumps({"tool": "Distcert test", "rows": [first]}))
+    ran = []
+    monkeypatch.setattr(
+        U,
+        "audit",
+        lambda path, **kw: (
+            ran.append(path)
+            or {"slug": os.path.basename(path)[:-5], "seed": kw["seed"], "seconds": kw["seconds"], "status": "missed"}
+        ),
+    )
+    paths = [os.path.join(_ROOT, "codes", f"{s}.json") for s in ("7-1-3", "12-3-3")]
+    assert U.main([*paths, "--out", str(out)]) == 1  # the kept refutation still counts
+    rows = json.loads(out.read_text())["rows"]
+    assert ran == paths[1:] and rows[0] == first and [r["slug"] for r in rows] == ["7-1-3", "12-3-3"]
+    out.write_text(json.dumps({"tool": "Distcert other", "rows": []}))
+    with pytest.raises(SystemExit):
+        U.main([*paths, "--out", str(out)])
+
+
+def test_shards_split_the_list_without_overlap():
+    paths = [f"codes/{i}.json" for i in range(7)]
+    parts = [U.shard(paths, f"{i}/3") for i in range(3)]
+    assert sorted(sum(parts, [])) == sorted(paths) and parts[0] == paths[0::3]
+    with pytest.raises(ValueError):
+        U.shard(paths, "3/3")

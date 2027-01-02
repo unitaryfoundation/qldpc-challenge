@@ -55,7 +55,9 @@ it had 2 workers for 30 s per side).
   X-Z duality on 20, which halves its work. Other families are thinly tested.
 - Outside the sample, in runs of 5 to 60 minutes, it found logicals below the
   filed distance of five current generalized-bicycle entries: [[682,2]],
-  [[461,10]], [[662,60]] and two [[466,58]] codes. Those corrections are to be filed separately.
+  [[461,10]], [[662,60]] and two [[466,58]] codes. They are now corrected: #19958 and
+  #19959 ([[466,58]]), #19980 ([[682,2]]), #19981 ([[461,10]]) and #19983
+  ([[662,60]]). #19982, which lowered [[674,86]], came from it too.
 
 ## Proving distances
 

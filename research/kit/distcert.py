@@ -58,7 +58,12 @@ else:
     else:
         r = distcert.compute_distance(Hx, Hz, **kw)
     out = {"lower": int(r.lower), "check_seconds": r.check_seconds, "notes": list(r.notes), "timeline": r.timeline}
-out.update(upper=r.upper, seconds=r.seconds, duality=r.duality is not None, logical=None)
+dual = [int(q) for q in r.duality] if r.duality is not None else None
+out.update(upper=r.upper, seconds=r.seconds, duality=dual, logical=None)
+if dual is not None and opt.get("certificate_dir"):
+    # verify_certificates needs the permutation to return the bound of a run that proved sector X only
+    with open(opt["certificate_dir"] + "/duality.json", "w") as f:
+        json.dump(dual, f)
 if r.logical is not None:
     out["logical"] = [r.logical[0], [int(q) for q in r.logical[1]]]
 u = resource.getrusage(resource.RUSAGE_SELF)
@@ -66,6 +71,17 @@ out["cpu_seconds"], out["maxrss"] = round(u.ru_utime + u.ru_stime, 2), u.ru_maxr
 with open(dst, "w") as f:
     json.dump(out, f, default=float)
 """
+
+
+# Compiles one mode's kernels, and the checker's, into numba's disk cache; seconds when they are cached.
+_WARMUP = r"""
+import sys
+import distcert
+distcert.warmup(sys.argv[1])
+"""
+# Compiling took 35 to 37 minutes under load for the exact and lower modes, so the warm-up gets its own, long limit.
+WARMUP_SECONDS = 3 * 3600.0
+_warm = set()
 
 
 class DistcertError(RuntimeError):
@@ -132,6 +148,43 @@ def is_logical(doc, side, support):
     return bool(HD._valid_logical(v, H["Z" if side == "X" else "X"], H[side]))
 
 
+def warm(python, mode):
+    """Compile ``mode``'s kernels before a timed run, once per interpreter and process.
+
+    A cold numba cache costs tens of minutes, and inside a run's deadline it
+    would be killed and read as a timeout. It is done here instead, with its
+    own limit, and a failure is an error, not a timeout.
+    """
+    if (python, mode) in _warm:
+        return
+    env = {**os.environ, "OMP_NUM_THREADS": "1", "NUMBA_NUM_THREADS": "1"}
+    try:
+        subprocess.run(
+            [python, "-I", "-c", _WARMUP, mode],
+            capture_output=True,
+            text=True,
+            timeout=WARMUP_SECONDS,
+            check=True,
+            env=env,
+        )
+    except subprocess.TimeoutExpired:
+        raise DistcertError(f"compiling the {mode} mode's kernels took over {WARMUP_SECONDS:g} s") from None
+    except subprocess.CalledProcessError as e:
+        raise DistcertError(
+            f"compiling the {mode} mode's kernels failed: {_error_line(e.stderr or e.stdout)}"
+        ) from None
+    _warm.add((python, mode))
+
+
+def pin_problem(python):
+    """Return why the installed Distcert is not the evaluated build, or "" when it is."""
+    commit = installed_commit(python)
+    if commit == PIN:
+        return ""
+    found = f"commit {commit[:12]}" if commit else "a build whose commit is not recorded"
+    return f"Distcert is installed from {found}, not the evaluated {PIN[:12]}. " + INSTALL
+
+
 def deadline(tlim, mode):
     """Return the wall clock one run may use before the wrapper kills it."""
     return float(tlim) * (1.1 if mode == "upper" else 1.0 + CHECK_FACTOR) + FLOOR
@@ -157,8 +210,11 @@ def run(doc, mode, *, python, tlim, side=None, target=None, seed=0, certificate_
     if mode == "exact" and (side or target):
         raise ValueError("the exact mode takes neither a side nor a target")
     Hx, Hz = check_matrices(doc)
+    warm(python, mode)  # outside the deadline: a cold cache is not a timeout
     opt = {"mode": mode, "side": side, "target": target, "tlim": float(tlim), "seed": int(seed)}
     opt["certificate_dir"] = os.path.abspath(certificate_dir) if certificate_dir else None
+    if opt["certificate_dir"]:
+        os.makedirs(opt["certificate_dir"], exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="distcert-run-") as tmp:
         src, dst = os.path.join(tmp, "code.npz"), os.path.join(tmp, "out.json")
         np.savez(src, Hx=Hx, Hz=Hz)

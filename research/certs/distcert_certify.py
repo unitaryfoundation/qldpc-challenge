@@ -11,11 +11,21 @@ checker alone. ``verify/check_certs.py`` cannot replay these certificates, so
 the level recorded is "solver", as for tropidist and QEDist.
 
     uv run python research/certs/distcert_certify.py codes/<slug>.json --distcert /path/to/venv \
-        [--tlim 600] [--json] [--certificates DIR]
+        [--tlim 600] [--json] [--certificates DIR] [--allow-unpinned]
 
 When both sides claim the same distance, one whole-code run covers both (an
 X-Z duality the tool verifies then halves the work); otherwise each side is
 run at its own claim. ``--tlim`` is the search time per side.
+
+``--certificates DIR`` keeps each entry's streams in ``DIR/<slug>/``, with a
+side's own run in ``X/`` or ``Z/`` under it, and beside them ``duality.json``
+when the tool proved sector X alone under a verified X-Z duality: replaying
+those streams with ``distcert.verify_certificates`` needs that permutation.
+Streams can reach gigabytes on hard codes.
+
+A build other than ``distcert.PIN`` is refused unless ``--allow-unpinned`` is
+given, so that a solver-level record comes from the build that was evaluated;
+the record names the commit that ran either way.
 """
 
 import argparse
@@ -59,9 +69,17 @@ def side_block(side, claim, rec, *, tlim):
     return blk
 
 
-def certify(doc, *, python, tlim=600, seed=0, certificate_dir=None, runner=None):
-    """Certify an entry's claimed distance; return the record ``tropidist_certify.certify`` would."""
+def certify(doc, *, python, tlim=600, seed=0, certificate_dir=None, runner=None, allow_unpinned=False):
+    """Certify an entry's claimed distance; return the record ``tropidist_certify.certify`` would.
+
+    Raises DistcertError when the installed build is not ``DC.PIN``, unless
+    ``allow_unpinned``.
+    """
     run = runner or DC.run
+    if python is not None and not allow_unpinned:
+        problem = DC.pin_problem(python)
+        if problem:
+            raise DC.DistcertError(problem + " (or pass --allow-unpinned)")
     Hx, Hz = DC.check_matrices(doc)
     dist, n = doc["distance"], doc["n"]
     d = int(dist["d"])
@@ -104,7 +122,10 @@ def main(argv=None):
     )
     ap.add_argument("--tlim", type=float, default=600, help="search seconds per side (default 600)")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--certificates", default=None, metavar="DIR", help="keep the certificate streams here")
+    ap.add_argument(
+        "--certificates", default=None, metavar="DIR", help="keep each entry's certificate streams in DIR/<slug>/"
+    )
+    ap.add_argument("--allow-unpinned", action="store_true", help="run a Distcert build other than the evaluated one")
     ap.add_argument("--json", action="store_true", help="print the record instead of a summary line")
     a = ap.parse_args(argv)
     with open(a.path, encoding="utf-8") as f:
@@ -112,7 +133,10 @@ def main(argv=None):
     slug = os.path.splitext(os.path.basename(a.path))[0]
     try:
         python = DC.find_python(a.distcert)
-        out = certify(doc, python=python, tlim=a.tlim, seed=a.seed, certificate_dir=a.certificates)
+        cdir = os.path.join(a.certificates, slug) if a.certificates else None
+        out = certify(
+            doc, python=python, tlim=a.tlim, seed=a.seed, certificate_dir=cdir, allow_unpinned=a.allow_unpinned
+        )
     except (ValueError, DC.DistcertError) as e:
         print(f"{slug}: {e}", file=sys.stderr)
         return 2
