@@ -1,10 +1,10 @@
 {
- "d": 73,
+ "d": 69,
  "d_exact": false,
  "d_lower": 17,
  "encoding": "css-sides",
  "logical_classes": 86,
- "name": "[[674,86,73]] prime-circulant generalized-bicycle CSS code over Z_337, w=16",
+ "name": "[[674,86,69]] prime-circulant generalized-bicycle CSS code over Z_337, w=16",
  "sides": {
   "X": {
    "exact": false,
@@ -13,7 +13,7 @@
    "proved_min": 17,
    "secs": 90.0,
    "status": "TIMEOUT",
-   "value": 86
+   "value": 69
   },
   "Z": {
    "exact": false,
