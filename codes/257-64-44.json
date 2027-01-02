@@ -777,29 +777,28 @@
  },
  "code_type": "stabilizer",
  "distance": {
+  "d": 44,
   "P": {
+   "value": 44,
    "confidence": "upper_bound",
-   "value": 46,
    "witness": {
-    "X": [1, 15, 20, 22, 27, 42, 50, 51, 54, 55, 68, 71, 88, 101, 106, 120, 121, 136, 146, 152, 169, 180, 184, 196, 202, 209, 224, 233, 247, 254, 255, 256],
-    "Z": [20, 32, 46, 50, 51, 68, 80, 83, 119, 120, 125, 138, 141, 150, 152, 167, 180, 196, 197, 204, 241, 253, 255, 256]
+    "X": [12, 17, 20, 51, 52, 65, 69, 78, 79, 83, 84, 87, 89, 104, 111, 121, 124, 132, 138, 145, 156, 164, 177, 204, 224, 236, 255],
+    "Z": [10, 12, 20, 21, 23, 29, 37, 52, 54, 65, 69, 75, 124, 126, 132, 141, 156, 175, 184, 192, 196, 204, 212, 227, 238, 240, 255]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@sjbevins"
     ],
-    "date": "2026-12-31",
-    "found_at_samples": 1,
-    "survived_samples": 1,
-    "tool": "verify/gate_changed.py witness (sisyphus)"
+    "date": "2027-01-02",
+    "tool": "gpu_symp_isd_v5 + gpu_pad_hot",
+    "found_at_samples": 1000000
    }
-  },
-  "d": 46
+  }
  },
  "family": "other",
  "k": 64,
  "n": 257,
- "name": "[[257,64]] X-SYMPLECTIC-HALVE child",
+ "name": "[[257,64,44]] stabilizer code (distance revision)",
  "provenance": {
   "authors": [
    "@mathysrennela"
