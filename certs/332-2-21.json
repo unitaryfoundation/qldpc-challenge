@@ -1,0 +1,30 @@
+{
+  "d": 21,
+  "d_exact": true,
+  "encoding": "paired Pauli transitions",
+  "name": "[[332,2,21]] two strips in the square torus",
+  "sides": {
+    "P": {
+      "exact": true,
+      "note": "No logical word of weight at most 20. There is a nontrivial word of weight 21.",
+      "secs": 6038.51,
+      "status": "UNSAT",
+      "value": 21
+    }
+  },
+  "solver": "Distinct-site cycle search in ISO C99",
+  "verification": {
+    "checks_sha256": "6426a4d010a4f99f3d068f858aa55add9c3cf93e59e1eb9d5debb462d8e71183",
+    "level": "solver",
+    "note": "A search from 73 starting edges visited 705981034 nodes. The two axes at the same position cost one in total. The lower bound is a solver result."
+  },
+  "formal_reference": {
+    "repo": "github.com/copull-ai/proofs",
+    "commit": "91ea409ddaf486306d98c7c034bfe899e6a852df",
+    "theorem": "QldpcCongruentProof.sealed_pair",
+    "checker": "Lean 4.36.0, leanchecker and nanoda_bin, no imports, no axioms",
+    "axioms": [],
+    "build": "cd certificates/qldpc-square-cover/proof && lean -j1 -o SquareCover.olean SquareCover.lean && LEAN_PATH=. leanchecker SquareCover",
+    "note": "Generic implication with n=332, r=330, b=20. The supplied words commute with every row, anticommute with one another and the first has weight 21. The lemma gives the upper witness and reduces exact distance to a lower-bound test. The data and search are external. Evidence remains at solver level."
+  }
+}
