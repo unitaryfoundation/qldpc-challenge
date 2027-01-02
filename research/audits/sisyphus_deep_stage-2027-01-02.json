@@ -1,0 +1,99 @@
+{
+ "what": "What verify/deep_sisyphus.py rests on: how often entries claiming d >= 40 were lowered, what first lowered the CSS ones, and job 0 of the stage as built on documents at the claim they were added with.",
+ "setup": {
+  "sisyphus": "0.2.1",
+  "workers": 4,
+  "seed": "deep_sisyphus.job_seed(document bytes, 0)",
+  "css_seconds_per_side": 240,
+  "stabilizer_seconds": 900,
+  "machine": "4 cores shared with other work, load 12 to 16; one search at a time"
+ },
+ "population": {
+  "added": "2026-12-03 to 2027-01-02, slug d >= 40; a file whose commit also deletes an entry with the same n and k is a revision and is left out",
+  "lowered_by": "2027-01-02",
+  "css": 48,
+  "css_lowered": 29,
+  "stabilizer": 234,
+  "stabilizer_lowered": 105
+ },
+ "first_corrections": {
+  "what": "each lowered CSS entry of the population: the commit that first lowered it and the search its note names; steps are those the note gives for each 240 s, 4-worker Sisyphus run",
+  "columns": ["n", "k", "claimed", "d_now", "search", "steps_per_run", "commit"],
+  "rows": [
+    [674, 168, 73, 66, "gpu", [], "8620797c6"],
+    [670, 170, 73, 65, "sisyphus 240 s, 4 workers", [], "ddb94fdf0"],
+    [682, 42, 87, 70, "ris or isd", [], "44115736d"],
+    [682, 40, 66, 58, "not named", [], "6ee25fd45"],
+    [312, 2, 40, 34, "gpu", [], "a1c5464d4"],
+    [682, 152, 77, 70, "sisyphus 240 s, 4 workers", [4938430, 2400260], "7a01d18d4"],
+    [676, 142, 78, 72, "sisyphus 240 s, 4 workers", [5009005, 5002590], "655277e73"],
+    [672, 170, 71, 65, "gpu", [], "9f03eb4a4"],
+    [678, 226, 64, 56, "sisyphus 240 s, 4 workers", [5239025, 5248725], "63e6cb84d"],
+    [996, 166, 40, 36, "sisyphus, other setting", [], "cf1c3dcc7"],
+    [682, 72, 77, 61, "sisyphus 240 s, 4 workers", [2825275], "776a066ac"],
+    [996, 166, 40, 34, "sisyphus, other setting", [], "d86cbbe0a"],
+    [658, 170, 67, 64, "not named", [], "9f863e714"],
+    [670, 142, 77, 65, "sisyphus 240 s, 4 workers", [4929865, 747150], "dd0821f6e"],
+    [682, 60, 92, 86, "sisyphus 240 s, 4 workers", [5160950], "852243f4d"],
+    [662, 60, 88, 82, "sisyphus 240 s, 4 workers", [1696610, 5176665], "d2f694b8f"],
+    [682, 60, 87, 63, "sisyphus 240 s, 4 workers", [4919955, 1573000], "53a353cd3"],
+    [674, 126, 82, 76, "sisyphus 240 s, 4 workers", [4222515], "1a57b1bb2"],
+    [682, 50, 66, 54, "sisyphus, other setting", [], "ff185f980"],
+    [682, 62, 82, 49, "sisyphus 240 s, 4 workers", [2784095, 2008335], "818fe33ae"],
+    [682, 40, 71, 63, "sisyphus, other setting", [], "b4f93b928"],
+    [682, 120, 82, 79, "sisyphus 240 s, 4 workers", [474585, 5157755], "c3250c176"],
+    [682, 80, 82, 70, "not named", [], "b975fd6fd"],
+    [682, 112, 78, 62, "not named", [], "d79b8f6bb"],
+    [682, 62, 69, 67, "not named", [], "1ebb29950"],
+    [682, 132, 64, 54, "gpu", [], "e988be16b"],
+    [682, 132, 82, 75, "ris or isd", [], "c242b16ca"],
+    [682, 90, 74, 56, "not named", [], "da2d61af7"],
+    [682, 92, 77, 64, "not named", [], "63e669c53"]
+   ]
+ },
+ "runs": {
+  "what": "job 0 of the stage as built on the document as its adding commit holds it; no search confirmed a logical under its claim",
+  "groups": {
+   "css_lowered": "CSS entries of the population later lowered: random.Random(20270102).sample(8) of the 28 added files in a first count that still held revisions, of which these are the 5 that are not, and random.Random(20270103).sample(3) of the other lowered ones, as many as the time allowed (1 of the 8 and 2 of the 3 were not run)",
+   "css_revision": "the 3 of the first draw that are revisions, a lowered entry refiled at a new claim and lowered again; the stage does not search a tightening",
+   "stab_lowered": "stabilizer entries of the population later lowered: the first 2 of random.Random(20270102).sample(3) of the 96 in the first count, 900 s each",
+   "css_kept": "a CSS entry never lowered, added before 2026-12-26: the first of random.Random(20270102).sample(3) of 9"
+  },
+  "columns": ["group", "n", "k", "claimed", "d_now", "lightest_confirmed", "least_seen", "search_s", "steps_per_side", "added_in"],
+  "rows": [
+    ["css_lowered", 674, 168, 73, 66, null, 74, 481, null, "97eb90cbe"],
+    ["css_lowered", 658, 170, 67, 64, null, 72, 481, null, "c5284d7c4"],
+    ["css_revision", 670, 170, 67, 65, null, 74, 481, null, "ddb94fdf0"],
+    ["css_revision", 670, 142, 73, 65, null, 75, 481, null, "dd0821f6e"],
+    ["css_revision", 682, 62, 57, 49, null, 88, 481, null, "818fe33ae"],
+    ["css_lowered", 682, 120, 82, 79, null, 87, 481, null, "885ecf32c"],
+    ["stab_lowered", 679, 194, 97, 74, null, 154, 898, null, "fbe9c7dcb"],
+    ["stab_lowered", 674, 86, 101, 99, null, 106, 897, null, "86ef4e900"],
+    ["css_lowered", 682, 42, 87, 70, null, 95, 481, [1039240, 718935], "96769759b"],
+    ["css_lowered", 682, 152, 77, 70, null, 81, 482, [476525, 794385], "41a8ee55f"],
+    ["css_kept", 480, 16, 56, 56, null, 56, 482, [754210, 835610], "ab27690ea"]
+   ]
+ },
+ "lift": {
+  "what": "Sisyphus on the exact 3n lift (x, z, x xor z) of a stabilizer code, whose Hamming weight is twice the Pauli weight, 240 s, 4 workers, searching on below each hit; hits confirmed by gate_changed._validated_pauli",
+  "columns": ["n", "k", "claimed", "d_now", "hits_weight_and_s", "least_seen", "shots"],
+  "rows": [
+    [679, 194, 97, 74, [], 156, 269345]
+   ]
+ },
+ "periodic_sector": {
+  "what": "for each CSS document: the structural symmetry of largest order, and for each of its subgroups whether the logicals constant on its orbits, added to the row space, would include the claimed witness (the variant applies only then)",
+  "columns": ["n", "k", "claimed", "symmetry_order", "sector_reps_holding_the_claimed_witness"],
+  "rows": [
+    [682, 50, 66, 341, 10],
+    [674, 168, 73, 337, null],
+    [658, 170, 67, null, null],
+    [670, 170, 67, null, null],
+    [670, 142, 73, null, null],
+    [682, 62, 57, 341, null],
+    [682, 120, 82, 341, null],
+    [682, 42, 87, 341, null],
+    [682, 60, 92, 341, null]
+   ]
+ }
+}

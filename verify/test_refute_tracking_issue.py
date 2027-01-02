@@ -373,13 +373,15 @@ def _workflow_job(name):
 
 def test_the_issue_job_runs_whatever_the_other_jobs_did():
     job = _workflow_job("refutations")
-    assert "always()" in job and "needs: [refute-board, summary, frontier-audit]" in job
+    assert "always()" in job and "needs: [refute-board, deep-sweep, summary, frontier-audit]" in job
+    # the deep Sisyphus sweep's parts are read with the shards, and counted with them
+    assert '"reports/refute-shard-*.json" "reports/refute-deep-*.json"' in job and "SHARDS + DEEP_SHARDS" in job
     assert "issues: write" in job and "contents: write" not in job
     assert "ref: main" in job and "persist-credentials: false" in job
     summary = _workflow_job("summary")
     assert "issues: write" not in summary
-    # a failed publication does not skip the coverage table
-    assert summary.count("if: ${{ !cancelled() }}") == 1
+    # a failed publication does not skip the coverage tables, the shards' and the deep sweep's
+    assert summary.count("if: ${{ !cancelled() }}") == 2
     # the audit waits for no other job, and the issue closes only if it passed
     audit = _workflow_job("frontier-audit")
     assert "board_frontier_audit.py" in audit and "needs:" not in audit and "write" not in audit

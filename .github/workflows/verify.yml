@@ -122,6 +122,7 @@ jobs:
       ris_changed: ${{ steps.decide.outputs.ris_changed }}
       proof_replay: ${{ steps.replays.outputs.proof_replay }}
       formal_replay: ${{ steps.replays.outputs.formal_replay }}
+      deep_sisyphus: ${{ steps.deep.outputs.deep_sisyphus }}
     steps:
       - name: check out submitted tree
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -132,6 +133,8 @@ jobs:
             .github/workflows/verify.yml
             verify/ci_replays_needed.py
             verify/ci_main_covered.sh
+            verify/ci_deep_needed.py
+            verify/deep_sisyphus.py
           sparse-checkout-cone-mode: false
       - name: find the last commit a run on main covered (push to main)
         if: github.event_name == 'push'
@@ -215,6 +218,17 @@ jobs:
           BASE: origin/${{ github.base_ref }}
         run: |
           out=$(python3 verify/ci_replays_needed.py "$BASE") || out=$(printf 'proof_replay=true\nformal_replay=true')
+          printf '%s\n' "$out" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+      # Whether the deep Sisyphus stage has an entry to search: an added or
+      # edited claim of d >= 40 (verify/ci_deep_needed.py). It answers `true`
+      # for anything it cannot read, and a script that fails starts the stage.
+      - name: decide whether this run needs the deep Sisyphus stage
+        if: github.event_name == 'pull_request'
+        id: deep
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          out=$(python3 verify/ci_deep_needed.py "$BASE") || out=deep_sisyphus=true
           printf '%s\n' "$out" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
 
   # Compile-only coverage for the optional CUDA accelerator.  This deliberately
@@ -855,6 +869,113 @@ jobs:
           name: verification-receipts-${{ github.event.pull_request.number }}
           path: receipts/
           if-no-files-found: warn
+
+  # The deep Sisyphus stage (verify/deep_sisyphus.py; the comment above its
+  # DEEP_MIN_D says what it rests on). A pull request that adds or raises a
+  # claim of d >= 40 on a CSS code gets DEEP_JOBS more Sisyphus searches of
+  # it, one per job here and each on a seed of its own, beside the `verify`
+  # job's stage 1c: 240 s per side. About half of such claims were lowered
+  # after they merged, 12 of the 29 CSS ones first by one such search. A job that confirms a lighter logical keeps searching below
+  # it and fails with the lightest it confirmed and its witness; the summary
+  # job names the lightest over all jobs, so the claim is lowered once. A
+  # proposal counts only after the pinned python stack confirms it, and a
+  # search that cannot run fails the job (fail closed).
+  #
+  # The base branch's copy of the stage runs (the `trusted` tree), against
+  # the submitted tree, as for the distance gate; the guard below is for the
+  # pull request that adds it to the base. `detect` starts these jobs only
+  # for a change with a claim they search (verify/ci_deep_needed.py). No uv
+  # cache, for the reason the `verify` job gives. The jobs need nothing else
+  # from `verify` and run beside it, so the wall time of a pull request grows
+  # only when this stage outlasts the gate.
+  deep-sisyphus:
+    needs: detect
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (!cancelled() && github.event_name == 'pull_request' && needs.detect.outputs.deep_sisyphus == 'true')
+    concurrency:
+      group: verify-deep-sisyphus-${{ matrix.job }}-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    # 8 minutes per entry (15 per stabilizer entry, if deep_sisyphus.py's
+    # DEEP_STABILIZER is turned on), plus set-up.
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [0, 1, 2, 3]
+    env:
+      DEEP_JOBS: 4
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - name: check out submitted tree
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0          # the stage diffs against the base, as the gate does
+          filter: blob:none
+          path: submitted
+      - name: check out trusted verifier tree (base branch)
+        working-directory: submitted
+        run: git worktree add --detach ../trusted "origin/${{ github.base_ref }}"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: deep Sisyphus search, one seed (trusted verifier)
+        working-directory: trusted
+        run: |
+          if [ ! -f verify/deep_sisyphus.py ]; then
+            echo "::notice::verify/deep_sisyphus.py is not on the base branch yet; skipped"
+            exit 0
+          fi
+          uv run --frozen --extra research python verify/deep_sisyphus.py --code-root ../submitted "origin/${{ github.base_ref }}" --job "${{ matrix.job }}/$DEEP_JOBS" --report "../deep-sisyphus-${{ matrix.job }}.json"
+      - name: upload the job report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deep-sisyphus-${{ matrix.job }}
+          path: deep-sisyphus-${{ matrix.job }}.json
+          if-no-files-found: warn
+
+  # The lightest logical over every job of the deep stage, and the one check
+  # that says whether the stage passed: it fails unless every job reported
+  # and none refuted the claim or failed to search. Skipped by design when
+  # `detect` found nothing for the stage to search.
+  deep-sisyphus-summary:
+    needs: [detect, deep-sisyphus]
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && (always() && github.event_name == 'pull_request')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      DEEP_JOBS: 4
+    steps:
+      - name: check out the trusted summary (base branch)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            verify/deep_sisyphus.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.detect.outputs.deep_sisyphus == 'true'
+        continue-on-error: true   # no job may have left one; the count below fails then
+        with:
+          pattern: deep-sisyphus-*
+          merge-multiple: true
+          path: reports
+      - name: every job searched and none refuted the claim
+        env:
+          DETECT: ${{ needs.detect.result }}
+          NEEDED: ${{ needs.detect.outputs.deep_sisyphus }}
+          RESULT: ${{ needs.deep-sisyphus.result }}
+        run: |
+          [ "$DETECT" = success ] || { echo "change detection did not finish: $DETECT"; exit 1; }
+          if [ "$NEEDED" != true ]; then
+            echo "no added or raised claim of d >= 40: the deep stage is skipped by design"; exit 0
+          fi
+          if [ ! -f verify/deep_sisyphus.py ]; then
+            echo "verify/deep_sisyphus.py is not on the base branch yet; skipped"; exit 0
+          fi
+          echo "deep Sisyphus jobs: $RESULT"
+          python3 verify/deep_sisyphus.py --summarize "reports/deep-sisyphus-*.json" --expect "$DEEP_JOBS"
 
   # The self-tests (issue #7801). Every test_*.py that run_tests.py collects,
   # as SHARDS jobs of `run_tests.py --shard I/K`: shard I runs a disjoint set
