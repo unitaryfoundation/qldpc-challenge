@@ -16,6 +16,7 @@ if os.path.join(HERE, "kit") not in sys.path:
 ROOT = os.path.dirname(HERE)
 
 import erasure as E  # noqa: E402
+from erasure_pairs import pair_loss_histogram  # noqa: E402
 
 STEANE = np.array([[1, 1, 1, 1, 0, 0, 0], [1, 1, 0, 0, 1, 1, 0], [1, 0, 1, 0, 1, 0, 1]], dtype=np.int8)
 FOUR = np.array([[1, 1, 1, 1]], dtype=np.int8)
@@ -111,6 +112,36 @@ def test_logical_loss_histogram_after_erasing_1_and_5_in_class_926():
     assert by_dimension[0] == {(0, 6), (2, 3), (2, 4), (2, 6), (2, 7), (3, 6), (6, 7)}
     assert by_dimension[2] == {(0, 2)}
     assert {j: len(pairs) for j, pairs in by_dimension.items()} == {0: 7, 1: 7, 2: 1}
+
+
+def test_pair_loss_histogram_worked_examples():
+    assert pair_loss_histogram("CSS", STEANE, STEANE, [0]) == {0: 12, 2: 3}
+    x, z = eight_qubit_checks(926)
+    assert pair_loss_histogram("stabilizer", x, z, [1, 5]) == {0: 7, 1: 7, 2: 1}
+    assert pair_loss_histogram("CSS", FOUR, FOUR, [0, 1, 2]) == {}
+    assert pair_loss_histogram("CSS", FOUR, FOUR, [0, 1]) == {4: 1}
+    for invalid in ([0, 0], [-1], [4], [True], [1.5]):
+        with pytest.raises(ValueError):
+            pair_loss_histogram("CSS", FOUR, FOUR, invalid)
+
+
+@pytest.mark.parametrize("index", [810, 925, 926])
+def test_pair_loss_histogram_all_eight_qubit_backgrounds(index):
+    x, z = eight_qubit_checks(index)
+    qubits = set(range(8))
+    for weight in range(9):
+        for initial in itertools.combinations(range(8), weight):
+            by_dimension = Counter()
+            for pair in itertools.combinations(sorted(qubits - set(initial)), 2):
+                erased = set(initial).union(pair)
+                if E.stabilizer_erasure_correctable(x, z, sorted(erased)):
+                    j = 0
+                elif E.stabilizer_erasure_correctable(x, z, sorted(qubits - erased)):
+                    j = 2
+                else:
+                    j = 1
+                by_dimension[j] += 1
+            assert pair_loss_histogram("stabilizer", x, z, initial) == dict(by_dimension)
 
 
 def test_the_monte_carlo_rate_agrees_with_the_exact_failure_polynomial():
