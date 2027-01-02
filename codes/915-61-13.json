@@ -1,6 +1,6 @@
 {
  "schema_version": "0.8",
- "name": "[[915,61,14]] weight-5 non-CSS folded pair-partition CPM stabilizer code (14x15, P=61)",
+ "name": "[[915,61,13]] weight-5 non-CSS folded pair-partition CPM stabilizer code (14x15, P=61)",
  "code_type": "stabilizer",
  "family": "pair-partition-cpm",
  "n": 915,
@@ -3426,21 +3426,21 @@
   ]
  },
  "distance": {
-  "d": 14,
+  "d": 13,
   "P": {
-   "value": 14,
+   "value": 13,
    "confidence": "upper_bound",
    "witness": {
-    "X": [425, 558, 571, 662, 795, 801],
-    "Z": [90, 103, 151, 164, 425, 486, 571, 662, 668, 883, 896]
+    "X": [2, 93, 120, 382, 520, 625, 703, 788, 832],
+    "Z": [120, 127, 496, 520, 631, 703, 805, 832]
    },
    "witness_provenance": {
     "found_by": [
-     "@enk100"
+     "@ishaybee"
     ],
     "date": "2027-01-02",
-    "tool": "Pauli Stern ISD + RIS + Pauli coset local descent",
-    "found_at_samples": 5376,
+    "tool": "PR #20023 review witness (weight 13)",
+    "found_at_samples": 1,
     "survived_samples": 65376
    }
   }

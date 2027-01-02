@@ -1,8 +1,8 @@
 {
- "d": 14,
+ "d": 13,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[915,61,14]] weight-5 non-CSS folded pair-partition CPM stabilizer code (14x15, P=61)",
+ "name": "[[915,61,13]] weight-5 non-CSS folded pair-partition CPM stabilizer code (14x15, P=61)",
  "sides": {
   "P": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 14
+   "value": 13
   }
  },
  "solver": "linear algebra (weight-one logical check)",
