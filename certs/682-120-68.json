@@ -1,8 +1,8 @@
 {
- "d": 80,
+ "d": 68,
  "d_exact": false,
  "d_lower": 2,
- "name": "[[682,120,80]] weight-22 cyclic generalized-bicycle CSS code over Z_341",
+ "name": "[[682,120,68]] weight-22 cyclic generalized-bicycle CSS code over Z_341",
  "sides": {
   "X": {
    "exact": false,
@@ -14,7 +14,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 80
+   "value": 68
   },
   "Z": {
    "exact": false,
@@ -26,7 +26,7 @@
    ],
    "proved_min": 2,
    "status": "UNSAT",
-   "value": 80
+   "value": 68
   }
  },
  "solver": "linear algebra (weight-one logical check)",
