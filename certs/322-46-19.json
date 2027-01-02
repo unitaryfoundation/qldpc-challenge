@@ -1,0 +1,30 @@
+{
+  "name": "[[322,46,19]] paired cyclic lift over Z/23Z",
+  "d": 19,
+  "d_exact": true,
+  "d_lower": 19,
+  "logical_classes": 46,
+  "solver": "Exhaustive support search with cyclic translation, sector exchange and integral row prices in ISO C99",
+  "encoding": "css-sides",
+  "verification": {
+    "level": "solver",
+    "checks_sha256": "308fc2d81e2e3cb5998b06c2d11b530bbcded9d36f645a3fe67b59d12225d6e8",
+    "note": "Exhaustive search through weight 18 closed all 14 X starts in 1,639,647 nodes. The explicit coordinate involution maps the actual X and Z row sets onto each other. Both upper witnesses have weight 19."
+  },
+  "sides": {
+    "X": {
+      "value": 19,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 12.675,
+      "note": "No nontrivial X support of weight below 19 by exhaustion."
+    },
+    "Z": {
+      "value": 19,
+      "exact": true,
+      "status": "UNSAT",
+      "secs": 0,
+      "note": "The checked coordinate permutation preserves weight and exchanges both check spaces."
+    }
+  }
+}
