@@ -12,6 +12,7 @@ import attribution
 import circuit_tools as ctools
 import family_rules
 import ler_tools as lt
+import search_reach
 import stim
 from check_certs import checks_sha256
 from ler_verify import gate_point, points_of
@@ -35,6 +36,45 @@ def cert_consistent(cert, doc):
         if cv is not None and dv is not None and cv != dv:
             return False
     return True
+
+
+# One sentence for the legend and the code page: what the unreached label says.
+REACH_SENTENCE = (
+    "unreached: CI&rsquo;s own distance searches (the weekly sweep&rsquo;s RIS and "
+    "Sisyphus runs) never found a logical as light as the claimed d on this code, "
+    "so &ldquo;nothing lighter found&rdquo; has not been tested there; a label, "
+    "never a rank, and certified distances carry none"
+)
+
+
+def reach_fields(row, doc, tier):
+    """Return the entry's search-reach fields for the board (verify/search_reach.py).
+
+    ``reach`` is ``reached`` (a CI search found a logical of weight exactly
+    d), ``unreached`` (CI searched and its lightest find was above d),
+    ``refuted`` (it found a lighter one; the sweep's tracking issue has it),
+    or None: no record for this code at this d, or a certified distance,
+    which is not labelled. ``reach_row`` is the record row, for the page.
+    """
+    if tier == "exact":
+        return {"reach": None, "reach_row": None}
+    st = search_reach.status(row, int(doc["distance"]["d"]), search_reach.code_digest(doc))
+    return {"reach": st, "reach_row": row if st else None}
+
+
+def reach_detail(e):
+    """Return the one-line description of the entry's search reach, or None without a record."""
+    st, row = e.get("reach"), e.get("reach_row")
+    if not st:
+        return None
+    d, w, runs = row[0], row[1], row[2]
+    ran = f"{runs} sweep run{'s' if runs != 1 else ''}"
+    if st == "reached":
+        return f"reached: CI&rsquo;s own searches found a logical of weight {d} in {ran}"
+    if st == "refuted":
+        return f"refuted: CI&rsquo;s own searches found a logical of weight {w} &lt; {d} in {ran}"
+    lightest = f"their lightest find was weight {w}" if w is not None else f"they found nothing at or below weight {d}"
+    return f"unreached: in {ran} of CI&rsquo;s own searches {lightest}, so none came down to the claimed d = {d}"
 
 
 def side_tiers(cert, doc):

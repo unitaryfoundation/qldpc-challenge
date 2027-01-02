@@ -3,7 +3,7 @@ name: land-on-main
 # Commits one file or directory to main for the workflows that keep derived
 # data there (issue #14051): arxiv-watch-weekly, certification-queue,
 # certify-weekly, erasure-weekly, layouts-weekly, ler-weekly,
-# provenance-top-up and site. The caller's own job does the work and uploads
+# provenance-top-up, refute-weekly (receipts/search_reach.json) and site. The caller's own job does the work and uploads
 # a patch as the artifact `for-main`; this is the only place that pushes it.
 #
 # The push has to pass a rule that requires green checks on main, which a

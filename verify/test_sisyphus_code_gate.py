@@ -192,6 +192,31 @@ def test_a_word_no_lighter_than_the_claim_does_not_refute(monkeypatch):
     assert note["sides"] == ["X", "Z"] and note["rejected"] == 0
 
 
+def test_the_note_keeps_the_lightest_find_that_held(monkeypatch):
+    """A find at the claim is kept as the lightest only once it holds; a heavier one is kept as it came.
+
+    verify/search_reach.py reads it: a lightest find equal to the claim is a
+    search that reached d, one above it a search that never came down to d.
+    """
+    doc = _doc(L)
+    logicals = _toric()[2]
+    monkeypatch.setattr(
+        gc, "_sisyphus_propose", _proposer({"X": {"lightest": L, "witness": logicals["X"]}, "Z": {"lightest": L + 3}})
+    )
+    res, note = gc._sisyphus_code_refute(doc, "doc.json", seed=0)
+    assert res == (False, L, None, 200) and note["lightest"] == L
+    # the same weight on a word that is not a logical of the code does not count
+    bad = [*logicals["X"][:-1], logicals["X"][0]]
+    monkeypatch.setattr(
+        gc, "_sisyphus_propose", _proposer({"X": {"lightest": L, "witness": bad}, "Z": {"lightest": L + 3}})
+    )
+    res, note = gc._sisyphus_code_refute(doc, "doc.json", seed=0)
+    assert res == (False, L + 3, None, 200) and note["lightest"] == L + 3
+    assert note["rejected"] == 0, "rejected counts proposals below the claim only"
+    monkeypatch.setattr(gc, "_sisyphus_propose", _proposer({}))
+    assert gc._sisyphus_code_refute(doc, "doc.json", seed=0)[1]["lightest"] is None
+
+
 def _bad_proposals():
     HX, _, logicals = _toric()
     x = logicals["X"]

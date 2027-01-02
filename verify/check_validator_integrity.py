@@ -156,6 +156,7 @@ TRUSTED = (
     "verify/refute_tracking_issue.py",
     "verify/sat_certify.py",
     "verify/schedule_watch.py",
+    "verify/search_reach.py",
     "verify/sisyphus_propose.py",
     "verify/transversal_gates.py",
     "verify/validate_candidate.py",

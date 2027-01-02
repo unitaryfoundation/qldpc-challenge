@@ -664,6 +664,12 @@ border:1px solid #a7f3d0;vertical-align:2px;white-space:nowrap}}
 .circrec{{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
 padding:3px 6px;border-radius:5px;background:#eef2ff;color:#3730a3;
 border:1px solid #c7d2fe;vertical-align:2px;white-space:nowrap}}
+/* an upper bound none of CI's own searches has come down to
+   (verify/search_reach.py); "lighter found" when one went below it */
+.reachchip{{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
+padding:3px 6px;border-radius:5px;background:#fff;color:#92400e;
+border:1px dashed #f59e0b;vertical-align:2px;white-space:nowrap}}
+.reachchip.refuted{{color:#b91c1c;border:1px solid #fca5a5}}
 /* the frontier over exact distances alone (issue #17480) */
 .exactrec{{display:inline-block;margin-left:7px;font-size:10px;line-height:1;
 padding:3px 6px;border-radius:5px;background:#fff;color:#065f46;
@@ -1278,7 +1284,7 @@ document.addEventListener('click',e=>{
  const vfront=document.getElementById('viewfront'),vall=document.getElementById('viewall');
  let all=false,once=null;
  // the terms that narrow a list; every other text is a name, a slug, an author
- const narrows=/^([a-z]+[<>=].*|record|frontier|exact|certified|bounded|partial|upper-bound|unproven|circuit|(with|no)-(circuit|layout)|with-gates|gate-.*|modular|literature|submitted|2d-local)$/;
+ const narrows=/^([a-z]+[<>=].*|record|frontier|exact|certified|bounded|partial|upper-bound|unproven|circuit|(with|no)-(circuit|layout)|with-gates|gate-.*|modular|literature|submitted|2d-local|reached|unreached)$/;
  const tabterms=new Set([...document.querySelectorAll('.ttab')].map(t=>t.dataset.q));
  const terms=()=>q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);
  const others=l=>l.filter(t=>!narrows.test(t)&&!tabterms.has(t));
@@ -1341,6 +1347,11 @@ document.addEventListener('click',e=>{
   // 'bounded': a proven lower bound below the witness (partial certificate)
   if(t==='bounded'||t==='partial')return r.ds.tier!=='exact'&&+r.ds.dlb>=2;
   if(t==='upper-bound'||t==='unproven')return r.ds.tier!=='exact';
+  // Search reach (verify/search_reach.py): whether CI's own searches ever came
+  // down to the claimed d. Matched on the row's flag, since 'reached' is a
+  // substring of 'unreached'.
+  if(t==='unreached')return r.ds.reach==='unreached';
+  if(t==='reached')return r.ds.reach==='reached';
   // Circuit tier (issue #731). 'with-circuit' keeps the entries that ship
   // verified syndrome-extraction memory circuits (the gear chip); the plain
   // 'circuit' alias is what people type. Matched on the row's flag rather

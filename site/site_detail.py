@@ -25,6 +25,7 @@ from site_rules import (
     layout_dimension,
     novelty_label,
     pauli_string,
+    reach_detail,
     route_tip,
     schedule_depth_label,
 )
@@ -629,6 +630,12 @@ def detail_page(e, recipe=None):
             if e.get("relabel_of")
             else ""
         )
+        + (
+            f'<span class="reachchip {e["reach"]}" title="{reach_detail(e)}">'
+            f"{'unreached' if e['reach'] == 'unreached' else 'lighter found'}</span>"
+            if e.get("reach") in ("unreached", "refuted")
+            else ""
+        )
         + "</div>"
     )
     if e.get("relabel_of"):
@@ -830,6 +837,14 @@ def detail_page(e, recipe=None):
             "<div class=kv><b>certificate</b> "
             "<span class=cert-no>none yet &middot; distance stands as a "
             "self-certified upper bound (d &le;)</span></div>"
+        )
+    reach = reach_detail(e)
+    if reach:
+        P.append(
+            f"<div class=kv><b>independent search</b> {reach} "
+            "<span class=claimed>(the weekly sweep&rsquo;s own searches, not the "
+            "submitter&rsquo;s, from receipts/search_reach.json; a label, never a "
+            "rank)</span></div>"
         )
     P.append(formal_reference_block(cert))
     P.append("</section>")
