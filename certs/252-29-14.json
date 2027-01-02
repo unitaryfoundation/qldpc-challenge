@@ -1,0 +1,25 @@
+{
+  "name": "[[252,29,14]]",
+  "d": 14,
+  "solver": "tropidist 6dfdc653ae4e (arXiv:2611.08247) exhaustive search",
+  "encoding": "pauli-mechanisms",
+  "tlim_per_solve": 36300,
+  "logical_classes": 29,
+  "sides": {
+    "P": {
+      "value": 14,
+      "secs": 9334.8,
+      "exact": true,
+      "status": "UNSAT",
+      "note": "no logical < 14 exists",
+      "proved_min": 14
+    }
+  },
+  "d_exact": true,
+  "verification": {
+    "level": "solver",
+    "note": "The retained raw solver record reaches 14 from weight one. Its two inputs were regenerated and checked byte for byte. The weight-14 logical also passed independent validation.",
+    "checks_sha256": "923d7b116412057244739389ce4a4b5f34b6fef737ac65d62a50c10bd09ea8b8"
+  },
+  "d_lower": 14
+}
