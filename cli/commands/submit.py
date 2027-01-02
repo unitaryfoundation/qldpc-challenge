@@ -25,7 +25,6 @@ from build import LOCALITY_LABEL, WEIGHT_LABEL, cells
 
 from . import assemble, common, gate
 
-
 # the pull request
 # `gh pr create --fill` copies the commit message, so a one-line commit gives a
 # PR with an empty body and the reviewer learns nothing about the code (#404).
@@ -1208,8 +1207,8 @@ def note_problem(args):
         return ""
     return (
         "a new entry needs a note that says how the code was found (verify/check_notes.py): pass "
-        "--note-file (--note-dir in a batch), or to submit, record the search with the --budget-* flags "
-        "for the generated note to state"
+        "--note-file (--note-dir in a batch), or record the search with the --budget-* flags (in a batch, "
+        "also a manifest entry's budget) for the generated note to state"
     )
 
 

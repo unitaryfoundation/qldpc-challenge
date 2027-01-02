@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[257,32,55]]",
+ "name": "[[257,32,53]]",
  "code_type": "stabilizer",
  "n": 257,
  "k": 32,
@@ -909,23 +909,21 @@
   ]
  },
  "distance": {
-  "d": 55,
+  "d": 53,
   "P": {
-   "value": 55,
+   "value": 53,
    "confidence": "upper_bound",
    "witness": {
-    "X": [2, 16, 21, 39, 53, 57, 60, 63, 94, 105, 114, 126, 140, 144, 148, 153, 175, 176, 184, 190, 193, 197, 212, 231, 238, 249, 251, 253, 254],
-    "Z": [2, 8, 19, 20, 21, 22, 53, 58, 63, 69, 85, 93, 94, 102, 103, 105, 116, 118, 125, 134, 140, 148, 149, 158, 161, 170, 172, 191, 204, 208, 214, 232, 234, 249, 251, 254, 255]
+    "X": [12, 35, 39, 46, 58, 66, 81, 86, 88, 89, 97, 99, 114, 121, 128, 136, 168, 185, 199, 201, 204, 208, 242, 244, 245, 249],
+    "Z": [1, 11, 22, 27, 29, 33, 39, 42, 56, 58, 63, 67, 69, 77, 88, 89, 94, 97, 111, 147, 158, 166, 168, 170, 175, 176, 180, 181, 185, 199, 206, 212, 216, 218, 235, 244]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@sjbevins"
     ],
-    "date": "2026-12-28",
-    "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "verify/gate_changed.py witness (sisyphus); gf2_fast 20k survival",
-    "seeds": [0]
+    "date": "2027-01-02",
+    "tool": "sisyphus_qec",
+    "found_at_samples": 1
    }
   }
  },
@@ -937,7 +935,8 @@
   "origin": "submission",
   "date": "2026-12-28",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2027-01-02 (witness by @sjbevins): P side 55 -> 53 (sisyphus_qec); headline kd^2/n falls from 376.65 to 349.76."
  },
  "family": "other"
 }

@@ -1,4 +1,4 @@
-"""Eight workflows commit derived data to main, and all of them do it through one job (issue #14051).
+"""Nine workflows commit derived data to main, and all of them do it through one job (issue #14051).
 
 land-on-main.yml may push with the token of a GitHub App that the branch rule
 lets past, so these tests pin what keeps that token narrow: one workflow holds
@@ -25,6 +25,7 @@ CALLERS = {
     "layouts-weekly.yml": ("land", "sweep", "research/local2d/sweep_attempts.jsonl"),
     "ler-weekly.yml": ("land", "replicate", "receipts/ler"),
     "provenance-top-up.yml": ("land", "top-up", "research/provenance/derived.json"),
+    "refute-weekly.yml": ("land", "reach", "receipts/search_reach.json"),
     "site.yml": ("commit-table", "build", "research/repro/multisize.json"),
 }
 # They also push a branch of their own and open a pull request from it.

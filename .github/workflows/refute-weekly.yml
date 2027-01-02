@@ -207,6 +207,74 @@ jobs:
           uv run --frozen --extra research python verify/refute_board.py
           --summarize "reports/refute-deep-*.json" --expect ${{ env.DEEP_SHARDS }}
 
+  # Whether any search here ever came down to each entry's claimed distance
+  # (verify/search_reach.py): the shard reports' lightest finds, folded into
+  # receipts/search_reach.json, which the board reads to label an upper bound
+  # that no independent search has reached. The first run seeds the file from
+  # the recapture table. After `summary` only so the table it reads is this
+  # week's; it runs whatever that job's verdict was.
+  reach:
+    needs: [refute-board, summary]
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.land.outputs.changed }}
+      message: ${{ steps.land.outputs.message }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: refute-shard-*
+          merge-multiple: true
+          path: reports
+      - name: fold the shards' lightest finds into the record
+        run: |
+          table=()
+          if [ ! -f receipts/search_reach.json ]; then
+            # first run: seed from the recapture table; no table, no seed
+            if uv run --frozen python research/audits/recapture.py pull; then
+              table=(--table research/audits/recapture)
+            fi
+          fi
+          uv run --frozen python verify/search_reach.py update --reports "reports/refute-shard-*.json" "${table[@]}"
+          uv run --frozen python verify/search_reach.py report >> "$GITHUB_STEP_SUMMARY"
+      - name: hand over the record, to be committed by the land job
+        id: land
+        run: |
+          git add receipts/search_reach.json
+          if git diff --cached --quiet; then
+            echo "no record changed"; exit 0
+          fi
+          mkdir "$RUNNER_TEMP/for-main"
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/for-main/change.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "message=Weekly search-reach record" >> "$GITHUB_OUTPUT"
+      - name: keep the change for the job that lands it
+        if: steps.land.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: for-main
+          path: ${{ runner.temp }}/for-main/change.patch
+          if-no-files-found: error
+
+  land:
+    needs: reach
+    if: (github.event_name != 'schedule' || github.repository == 'unitaryfoundation/qldpc-challenge') && !cancelled() && needs.reach.outputs.changed == 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/land-on-main.yml
+    with:
+      path: receipts/search_reach.json
+      message: ${{ needs.reach.outputs.message }}
+
   # Reads the board and no shard report, so it waits for no shard. Part of it
   # compares every entry with every other one: 11,755 entries take about 10
   # minutes, and twice as many would take close to 30.
