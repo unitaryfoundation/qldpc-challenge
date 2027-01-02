@@ -1,6 +1,6 @@
 {
  "schema_version": "0.2",
- "name": "[[682,42,79]]",
+ "name": "[[682,42,70]]",
  "code_type": "CSS",
  "n": 682,
  "k": 42,
@@ -693,32 +693,31 @@
   ]
  },
  "distance": {
-  "d": 79,
+  "d": 70,
   "X": {
-   "value": 81,
+   "value": 70,
    "confidence": "upper_bound",
-   "witness": [5, 33, 36, 54, 116, 163, 175, 176, 205, 209, 220, 252, 291, 301, 304, 309, 335, 337, 356, 358, 368, 369, 392, 393, 395, 413, 416, 421, 424, 426, 430, 438, 439, 441, 446, 447, 449, 461, 468, 469, 472, 474, 477, 479, 483, 487, 488, 494, 498, 499, 502, 505, 507, 512, 513, 515, 516, 519, 520, 521, 524, 532, 536, 538, 540, 542, 544, 546, 548, 552, 553, 556, 560, 561, 564, 631, 632, 639, 653, 667, 676],
+   "witness": [16, 31, 34, 37, 38, 62, 80, 87, 89, 90, 99, 101, 109, 120, 131, 137, 163, 167, 170, 190, 195, 199, 212, 231, 236, 248, 257, 259, 263, 278, 282, 285, 288, 289, 292, 299, 307, 311, 315, 339, 374, 375, 381, 405, 407, 411, 431, 440, 452, 454, 473, 488, 489, 495, 506, 517, 521, 552, 553, 561, 564, 568, 569, 579, 601, 612, 626, 627, 642, 656],
    "witness_provenance": {
     "found_by": [
-     "@FarLab"
+     "@sjbevins"
     ],
-    "date": "2026-12-11",
-    "found_at_samples": 1,
-    "tool": "verify/gf2_fast distance_rand_witness, pair depth None",
-    "seeds": [2129234070]
+    "date": "2027-01-02",
+    "tool": "sisyphus_qec",
+    "found_at_samples": 1
    }
   },
   "Z": {
-   "value": 79,
+   "value": 70,
    "confidence": "upper_bound",
-   "witness": [3, 9, 20, 21, 29, 36, 52, 85, 88, 109, 111, 125, 131, 136, 161, 163, 168, 169, 174, 197, 200, 203, 206, 209, 211, 215, 218, 220, 228, 229, 234, 237, 248, 249, 257, 258, 278, 303, 318, 324, 329, 352, 358, 363, 364, 383, 393, 397, 399, 404, 421, 425, 436, 452, 459, 461, 504, 509, 510, 524, 535, 540, 555, 558, 559, 562, 572, 574, 591, 608, 622, 624, 630, 645, 650, 655, 665, 666, 680],
+   "witness": [26, 40, 55, 56, 70, 81, 103, 113, 114, 118, 121, 129, 130, 161, 165, 176, 187, 193, 194, 209, 228, 230, 242, 251, 271, 275, 277, 301, 307, 308, 343, 367, 371, 375, 383, 390, 393, 394, 397, 400, 404, 419, 423, 425, 434, 446, 451, 470, 483, 487, 492, 512, 515, 519, 545, 551, 562, 573, 581, 583, 592, 593, 595, 602, 620, 644, 645, 648, 651, 666],
    "witness_provenance": {
     "found_by": [
-     "@ishaybee"
+     "@sjbevins"
     ],
-    "date": "2026-12-28",
-    "found_at_samples": 573659,
-    "tool": "information-set decoding: one-side run on the Z checks"
+    "date": "2027-01-02",
+    "tool": "sisyphus_qec",
+    "found_at_samples": 1
    }
   }
  },
@@ -731,7 +730,7 @@
   "date": "2026-12-10",
   "model": "Gemini 4 Neon",
   "harness": "Gemini CLI",
-  "notes": "Distance revision 2026-12-10 (witness by @FarLab): Z side 87 -> 85 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth None), 1 trials per side, seed 1644013747). Distance revision 2026-12-11 (witness by @FarLab): X side 87 -> 81 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth None), 1 trials per side, seed 2129234070)."
+  "notes": "Distance revision 2026-12-10 (witness by @FarLab): Z side 87 -> 85 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth None), 1 trials per side, seed 1644013747). Distance revision 2026-12-11 (witness by @FarLab): X side 87 -> 81 (CPU random-information-set search (verify/gf2_fast.cpp, distance_rand_witness, pair depth None), 1 trials per side, seed 2129234070). Distance revision 2027-01-02 (witnesses by @sjbevins): X side 81 -> 70, Z side 79 -> 70 (sisyphus_qec); headline kd^2/n falls from 384.34 to 301.76."
  },
  "family": "generalized-bicycle"
 }
