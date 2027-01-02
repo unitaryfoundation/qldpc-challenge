@@ -1,6 +1,6 @@
 {
  "schema_version": "0.4",
- "name": "[[331,30,76]]",
+ "name": "[[331,30,58]]",
  "code_type": "stabilizer",
  "n": 331,
  "k": 30,
@@ -1213,23 +1213,21 @@
   ]
  },
  "distance": {
-  "d": 76,
+  "d": 58,
   "P": {
-   "value": 76,
+   "value": 58,
    "confidence": "upper_bound",
    "witness": {
-    "X": [7, 8, 16, 23, 37, 39, 52, 56, 67, 68, 83, 86, 88, 93, 99, 100, 107, 111, 120, 124, 127, 128, 143, 160, 167, 177, 188, 196, 199, 200, 203, 208, 215, 226, 247, 256, 262, 264, 273, 275, 279, 285, 296, 315, 330],
-    "Z": [7, 12, 16, 18, 32, 43, 49, 51, 52, 61, 62, 66, 70, 104, 112, 123, 124, 137, 161, 163, 170, 177, 190, 197, 199, 205, 209, 217, 234, 238, 254, 257, 265, 269, 283, 284, 286]
+    "X": [8, 9, 22, 26, 31, 33, 37, 41, 43, 48, 50, 54, 60, 63, 71, 77, 120, 126, 135, 137, 164, 166, 167, 184, 201, 204, 209, 224, 234, 236, 243, 251, 268, 272, 273, 275, 281, 284, 285, 300, 302, 305, 322, 324, 325, 330],
+    "Z": [9, 19, 24, 26, 33, 41, 50, 90, 103, 128, 145, 171, 200, 234, 268, 280, 286, 300, 306, 321]
    },
    "witness_provenance": {
     "found_by": [
-     "@mathysrennela"
+     "@sjbevins"
     ],
-    "date": "2026-12-28",
-    "found_at_samples": 1,
-    "survived_samples": 20000,
-    "tool": "code-calculus v0.4.0 X-SYMPLECTIC-HALVE witness; gf2_fast survival",
-    "seeds": [0]
+    "date": "2027-01-02",
+    "tool": "sisyphus_qec",
+    "found_at_samples": 1
    }
   }
  },
@@ -1241,7 +1239,8 @@
   "origin": "submission",
   "date": "2026-12-28",
   "model": "DeepSeek V4.1 Flash",
-  "harness": "OpenCode"
+  "harness": "OpenCode",
+  "notes": "Distance revision 2027-01-02 (witness by @sjbevins): P side 76 -> 58 (sisyphus_qec); headline kd^2/n falls from 523.50 to 304.89."
  },
  "family": "other"
 }
