@@ -2681,7 +2681,9 @@ def _verify_semantic(doc, report, record, refute=False, seed=None, cert=None, re
     #     logical basis. Pure GF(2): the gate must map every stabilizer
     #     generator into the stabilizer group and induce exactly the claimed
     #     action modulo stabilizers (transversal_gates.py documents the phase
-    #     condition S additionally needs). A claim may omit its action
+    #     condition S additionally needs). A `diagonal` layer (issue #19939)
+    #     may be non-Clifford and is checked on its phases mod 8 instead, with
+    #     its level and width recomputed. A claim may omit its action
     #     (basis-free): it is then checked to preserve the stabilizers and to
     #     move some logical operator, and the block may omit the basis.
     #     Witness-backed and penalty-only: a verified gate is recorded in the computed block and listed on the

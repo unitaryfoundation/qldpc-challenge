@@ -196,7 +196,10 @@ Useful flags:
   `witness_provenance` records, so every side must carry `survived_samples`
   at or above 1,000,000 (the floor `research/kit/promote.py` reuses a witness
   at; `--min-fast-trials` lowers it knowingly). A draft that records no
-  survival depth is refused rather than filed thin. The verifier's own
+  survival depth is refused rather than filed thin, and so is one whose
+  heavier side may hold the depth of a two-sided pass, which reports only the
+  lighter side (issue #18059): `--reuse-witnesses` searches that side on its
+  own and records the depth. The verifier's own
   refutation still runs, unless `research/kit/coordination.py gate` left a
   verdict beside the draft for the same content under the same verifier pin
   (issue #9071; `promote.py` reuses it the same way, and CI always runs the
@@ -567,6 +570,10 @@ too. A tie with an earlier open PR holds the later one if the earlier PR's `veri
 has passed, and is a warning if it has not. A maintainer who decides
 to record such a code anyway sets the `non-frontier-record` label and re-runs the job.
 
+A correction that lowers a distance is never refused. CI compares the entry with the
+current board at its new distance by the same rules, and puts a warning on the entry when
+the correction costs it the point it held; whether it stays is a maintainer's decision (issue #19937).
+
 CI prints a warning, and refuses nothing, when a new claim is more than 1.25 times the
 Gilbert-Varshamov distance at n >= 100 and no certificate proves it
 (`verify/check_claimed_distance.py`, issue #18508). A search that stopped too early looks
@@ -619,13 +626,16 @@ an explicit symplectic logical basis (k X-type and k Z-type representatives
 with identity pairing) and a list of gates (`H`, `S`, block-to-block `CX`,
 qubit `permutation`, or a `match` W <= 2 diagonal layer with an optional
 `pauli_correction`, each with its claimed
-action on the logical basis). `verify/transversal_gates.py` checks stabilizer
+action on the logical basis), or a `diagonal` layer of T, S, Z, CS, CZ and CCZ
+gates, which may be non-Clifford and states the `level` and `width` of the
+layer in place of an action. `verify/transversal_gates.py` checks stabilizer
 preservation and the exact logical action modulo stabilizers over GF(2), and
 requires every X-check to have weight 0 mod 4 for `S`. The claims are CSS-only
 and non-ranking: they are listed on the code page and filterable on the board
 (`with-gates`, `gate-h`, `gate-s`, `gate-cx`, `gate-permutation`,
-`gate-match`), never enter a frontier or score. The fields are specified in
-`schema/SCHEMA.md` under `circuit` and `transversal_gates`.
+`gate-match`, `gate-diagonal`, and `non-clifford` for a level-3 layer), never
+enter a frontier or score. The fields are specified in `schema/SCHEMA.md` under
+`circuit` and `transversal_gates`.
 
 For a board entry that already has a circuit tier, `research/gate_backfill.py`
 computes the symplectic basis when one is absent, adds the `H`, `S`, and

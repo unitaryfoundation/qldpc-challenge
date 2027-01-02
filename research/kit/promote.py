@@ -107,6 +107,7 @@ import prescreen  # noqa: E402
 import qldpc as cli  # noqa: E402
 import qldpc_verify  # noqa: E402
 import rebuild  # noqa: E402
+import side_depth  # noqa: E402
 import validate_candidate as gate  # noqa: E402
 from submit import (  # noqa: E402
     construction_stage,
@@ -1122,6 +1123,11 @@ def promote(
     except PromoteError as e:
         blocked.append(str(e))
         return report
+    # witness_provenance is carried as it stands, so a depth the heavier side
+    # may not have survived is refused, as ./qldpc submit --no-deep does (issue #18059).
+    unbacked = side_depth.problem(doc.get("distance"))
+    if unbacked:
+        blocked.append(unbacked)
     tools_model = (evidence.get("tools") or {}).get("model")
     prov_model = (candidate.get("provenance") or {}).get("model")
     if (

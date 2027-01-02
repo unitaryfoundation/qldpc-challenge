@@ -931,6 +931,12 @@ def detail_page(e, recipe=None):
             "uniform Clifford, or block-to-block CX; action checked "
             "over GF(2) modulo stabilizers)</span></div>"
         )
+        if any(g["gate"] == "diagonal" for g in gates):
+            out.append(
+                "<div class=kv><span class=claimed>A diagonal phase layer is checked on its phases mod 8. Its width is "
+                "the largest block of qubits connected through shared gates; the layer has depth 1 only if a gate "
+                "on that many qubits is native.</span></div>"
+            )
         # computed.transversal_gates has one entry per claim, in claim
         # order (verify_gates appends as it walks the gate block), so the
         # two lists align by index. A derived CX claim (issue #11597) has no
@@ -949,6 +955,7 @@ def detail_page(e, recipe=None):
                 "CX": "CX between two blocks (control unprimed, target primed)",
                 "match": "W<=2 diagonal layer",
                 "signed_s": "XS on one sublattice, XS^dagger on the other",
+                "diagonal": "diagonal phase layer",
             }[g["gate"]]
             if g["gate"] == "match" and "clifford" in g:
                 ent = "CZ" if g["clifford"] == "S" else "CZ#"
@@ -970,6 +977,17 @@ def detail_page(e, recipe=None):
                 # basis-free claim: verified to be a logical gate, with no
                 # basis declared and so no action to show
                 how = "logical gate (basis-free claim: no logical basis declared, action not recorded)"
+            if g["gate"] == "diagonal":
+                kind = (
+                    f"phase layer of {g['layer_size']} gates on {g['layer_qubits']} qubits, width {g['width']}, "
+                    f"gates {'' if g['disjoint'] else 'not '}on disjoint qubits"
+                )
+                counts = ", ".join(f"{c} {name}" for name, c in g["logical_counts"].items() if c)
+                how = (
+                    f"{'non-Clifford' if g['level'] == 3 else 'Clifford'} logical gate (level {g['level']}) "
+                    f"<span class=claimed>(coefficients by type in the {g['counts_basis']} logical basis: "
+                    f"{counts})</span>"
+                )
             detail = None
             if not g.get("basis_free"):
                 # The logical action is a 2m x 2m binary symplectic matrix;
@@ -1003,6 +1021,12 @@ def detail_page(e, recipe=None):
                     f"<details><summary>qubit permutation (image of "
                     f"each qubit)</summary><div class=wit>"
                     f"{html.escape(str(perm))}</div></details>"
+                )
+            if g["gate"] == "diagonal":
+                listing = " ".join(f"{t['gate']}{t['qubits']}" for t in spec["layer"])
+                out.append(
+                    f"<details><summary>gates of the layer</summary><div class=wit>"
+                    f"{html.escape(listing)}</div></details>"
                 )
             corr = spec.get("pauli_correction")
             if corr and g.get("pauli_correction"):

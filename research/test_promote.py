@@ -488,6 +488,19 @@ def test_candidate_without_a_witness_is_refused():
     assert any("no distance block" in b for b in rep["blocked_by"])
 
 
+def test_a_depth_the_heavier_side_may_not_have_survived_is_refused():
+    """The candidate's blocks are carried as they stand, so promote asks what --no-deep asks (issue #18059)."""
+    doc = _doc()
+    side = doc["distance"]["X"]
+    side["value"] += 2
+    side["witness_provenance"].update(found_at_samples=20_000, survived_samples=2_000_000)
+    rep = P.promote(doc, _evidence(), write=False)
+    assert any("heavier side (X=" in b and "does not settle X" in b for b in rep["blocked_by"])
+    assert rep["gates"] == {}  # refused before the gate is spent
+    side["witness_provenance"]["tool"] += "; settled by my search"
+    assert P.side_depth.problem(doc["distance"]) is None
+
+
 def test_unknown_evidence_key_is_refused():
     ev = _evidence()
     ev["laddr"] = []
