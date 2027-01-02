@@ -1,6 +1,6 @@
 {
  "schema_version": "0.3",
- "name": "[[674,44,66]]",
+ "name": "[[674,44,61]]",
  "code_type": "CSS",
  "n": 674,
  "k": 44,
@@ -685,11 +685,11 @@
   ]
  },
  "distance": {
-  "d": 66,
+  "d": 61,
   "X": {
-   "value": 66,
+   "value": 61,
    "confidence": "upper_bound",
-   "witness": [0, 21, 30, 36, 51, 54, 72, 76, 77, 80, 84, 106, 113, 117, 120, 127, 130, 132, 164, 165, 167, 168, 175, 183, 190, 201, 208, 218, 219, 234, 238, 248, 249, 278, 279, 293, 304, 321, 347, 350, 353, 357, 361, 390, 399, 406, 420, 432, 440, 443, 469, 471, 473, 482, 508, 515, 520, 549, 599, 602, 606, 618, 643, 645, 647, 657],
+   "witness": [4, 7, 10, 25, 35, 36, 39, 43, 55, 58, 59, 89, 109, 124, 126, 128, 142, 153, 171, 186, 200, 201, 204, 249, 252, 253, 270, 274, 283, 285, 289, 300, 302, 304, 307, 317, 382, 388, 414, 425, 426, 446, 449, 458, 470, 476, 482, 485, 488, 540, 572, 593, 600, 607, 619, 629, 634, 639, 657, 664, 666],
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
@@ -700,9 +700,9 @@
    }
   },
   "Z": {
-   "value": 66,
+   "value": 61,
    "confidence": "upper_bound",
-   "witness": [17, 27, 29, 31, 56, 68, 72, 75, 125, 154, 159, 166, 192, 201, 203, 205, 231, 234, 242, 254, 268, 275, 284, 313, 317, 321, 324, 327, 337, 353, 370, 381, 395, 396, 425, 426, 436, 440, 455, 456, 466, 473, 484, 491, 499, 506, 507, 509, 510, 542, 544, 547, 554, 557, 561, 568, 590, 594, 597, 598, 602, 620, 623, 638, 644, 653],
+   "witness": [8, 10, 17, 35, 40, 45, 55, 67, 74, 81, 102, 134, 186, 189, 192, 198, 204, 216, 225, 228, 248, 249, 260, 286, 292, 357, 367, 370, 372, 374, 385, 389, 391, 400, 404, 421, 422, 425, 470, 473, 474, 488, 503, 521, 532, 546, 548, 550, 565, 585, 615, 616, 619, 631, 635, 638, 639, 649, 664, 667, 670],
    "witness_provenance": {
     "found_by": [
      "@sjbevins"
@@ -728,7 +728,7 @@
    "tool": "research/cyclic_defining_set.py + gf2_fast",
    "notes": "One sweep over BCH-designed divisor ideals on Z_127 and Z_337 (29 records staged, 10 on the mutual Pareto frontier); per-code deep confirm at 100k RIS trials/side; wall clock shared across the batch and inflated by concurrent campaigns on this machine."
   },
-  "notes": "The search_budget tool string names cyclic_defining_set.py under a research/ path; that script is kept in the authors' own repo and is not a file of this repository. Distance revision 2026-10-15 from the weekly Perlmutter re-verification sweep of 2026-10-10 (witnesses by @vprusso): X side 95 -> 89 (GPU randomized information-set search (verify/ris_gpu.py, pair depth 8), 300,000,000 trials per side on an NVIDIA A100, seed 1); Z side 95 -> 91 (GPU randomized information-set search (verify/ris_gpu.py, pair depth 8), 300,000,000 trials per side on an NVIDIA A100, seed 2). Distance revision 2026-11-23 (witness by @FarLab): Z side 91 -> 87 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 100,741,180 trials on this side on an NVIDIA L40, seed 275022618). Distance revision 2026-11-30 (witnesses by @FarLab): X side 89 -> 84 (modified Sisyphus low-weight codeword search (a local copy of the PyPI package sisyphus-qec 0.2.1, side_distance, with stabilizer-generator polish and symmetry-restricted sub-searches; method in this entry's note), one run of 300 s on this side with 4 workers, seed 2); Z side 87 -> 82 (modified Sisyphus low-weight codeword search (a local copy of the PyPI package sisyphus-qec 0.2.1, side_distance, with stabilizer-generator polish and symmetry-restricted sub-searches; method in this entry's note), one run of 300 s on this side with 4 workers, seed 1). Distance revision 2027-01-02 (witnesses by @sjbevins): X side 84 -> 66, Z side 74 -> 66 (sisyphus_qec); headline kd^2/n falls from 357.48 to 284.37."
+  "notes": "The search_budget tool string names cyclic_defining_set.py under a research/ path; that script is kept in the authors' own repo and is not a file of this repository. Distance revision 2026-10-15 from the weekly Perlmutter re-verification sweep of 2026-10-10 (witnesses by @vprusso): X side 95 -> 89 (GPU randomized information-set search (verify/ris_gpu.py, pair depth 8), 300,000,000 trials per side on an NVIDIA A100, seed 1); Z side 95 -> 91 (GPU randomized information-set search (verify/ris_gpu.py, pair depth 8), 300,000,000 trials per side on an NVIDIA A100, seed 2). Distance revision 2026-11-23 (witness by @FarLab): Z side 91 -> 87 (GPU random-information-set search (verify/ris_gpu.py, recover mode, pair depth 16), 100,741,180 trials on this side on an NVIDIA L40, seed 275022618). Distance revision 2026-11-30 (witnesses by @FarLab): X side 89 -> 84 (modified Sisyphus low-weight codeword search (a local copy of the PyPI package sisyphus-qec 0.2.1, side_distance, with stabilizer-generator polish and symmetry-restricted sub-searches; method in this entry's note), one run of 300 s on this side with 4 workers, seed 2); Z side 87 -> 82 (modified Sisyphus low-weight codeword search (a local copy of the PyPI package sisyphus-qec 0.2.1, side_distance, with stabilizer-generator polish and symmetry-restricted sub-searches; method in this entry's note), one run of 300 s on this side with 4 workers, seed 1). Distance revision 2027-01-02 (witnesses by @sjbevins): X side 84 -> 66, Z side 74 -> 66 (sisyphus_qec); headline kd^2/n falls from 357.48 to 284.37. Distance revision 2027-01-02 (witnesses by @sjbevins): X side 66 -> 61, Z side 66 -> 61 (sisyphus_qec); headline kd^2/n falls from 284.37 to 242.91."
  },
  "family": "generalized-bicycle"
 }
